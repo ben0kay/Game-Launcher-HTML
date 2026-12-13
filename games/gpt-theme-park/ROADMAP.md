@@ -6,7 +6,7 @@ Before making any changes, read and follow the repository-root AGENTS.md and gam
 
 This instruction precedes every Arcade Ideas prompt, including the specialized CORE and VIS preambles. Existing plan-specific requirements still apply.
 
-Status: v0.5.210. CONSTRUCT-05 adds shared full-footprint foundations throughout timed construction. MENU-FIX-02 removes the conflicting menu motion veto, isolates the title frame branch and restores original walker appearance. LAND-VIS-03 fixes the ground-detail override using a separate unowned meadow material. MENU-FIX-01 makes title walkers more visible and separates menu motion from in-park decorations. MENU-01–04 enrich the existing title diorama with ambient rides, visitors, arrivals, scenery and motion-aware rendering. LAND-VIS-02 darkens and further desaturates unowned grass. LAND-VIS-01 distinguishes unowned muted meadow from the original bright owned grass. QUEUE-01 tolerance increased by 50%. QUEUE-01 implements actual-wait patience and individual queue abandonment. VISITOR-11 implements the simplified scenery enjoyment phase. KRAKEN-VIS-04 joins the tentacles to the enlarged mantle and replaces the deck with a recessed abyss and spiked enclosure. KRAKEN-VIS-03 enlarges the central Kraken head by 60% while preserving both footprints and motion. KRAKEN-VIS-02 rebuilds the Kraken as a menacing 12×12 sea-monster ride with save-safe compact legacy art. PATH-HINT-01 adds a compact desktop cursor hint for shared path placement; no placement or save changes. PATH-CONTINUE-01 extends public paving from each successful endpoint until Done or right-click. SCENERY-RANDOM-01 adds an optional square-scenery rotation and height variation mode with saved per-object appearance. All Fields — Random research mode implemented, using shared per-field work and weighted eligible candidates. RES-HIDE-01 hides undiscovered research and assets until revelation. RES-UI-02 adds a blueprint-style reveal, discovery sound, unread badge and acquisition history. RES-UI-01 adds visual research field cards, live progress and centre-screen discovery notifications. Asset hover labels add delayed registry-backed names and a softer shared selection outline. SCENERY-LINE-01 adds held straight-row scenery placement, rotated spacing, valid-slot previews and staggered Nature growth. NATURE-02 assigns the existing growth animation to all Nature-tagged scenery via a shared registry default; per-asset overrides remain available. NATURE-01 growth visibility fix honors the explicit placement preference and starts the longer timeline at the first presentation frame. SCIENTIST-01 enables scientist recruitment and shared staff behavior ahead of RES-03–05; actual lab work and wages remain planned. MUSIC-01–03 adds the empty soundtrack foundation and settings; MP3 content is deferred. Major Plan 3 RES-01 through RES-06 are implemented, including category discovery, funding and manual blueprint acquisition. RES-07 and RES-08 are implemented. RES-09–10 remain planned. WEATHER-01 implements calendar-driven seasons, a sunny-only weather registry, daily weighted selection, persistence and a compact HUD indicator; later weather visuals and gameplay remain deferred. CODEX-03 adds lazy registry-model thumbnails shared with the build catalogue. CODEX-02 adds asset metadata and shared selected-structure descriptions. Repeating 365-day park calendar starts May 1; future seasons and climate can consume the shared date fields without resetting elapsed simulation time. Connected ride queues display an automatic entrance arch at the guest-facing end; this is visual-only. CODEX-01 adds the main-menu Guide and registry-backed Assets tab. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.210. CONSTRUCT-05 adds shared full-footprint foundations throughout timed construction. MENU-FIX-02 removes the conflicting menu motion veto, isolates the title frame branch and restores original walker appearance. LAND-VIS-03 fixes the ground-detail override using a separate unowned meadow material. MENU-FIX-01 makes title walkers more visible and separates menu motion from in-park decorations. MENU-01–04 enrich the existing title diorama with ambient rides, visitors, arrivals, scenery and motion-aware rendering. LAND-VIS-02 darkens and further desaturates unowned grass. LAND-VIS-01 distinguishes unowned muted meadow from the original bright owned grass. QUEUE-01 tolerance increased by 50%. QUEUE-01 implements actual-wait patience and individual queue abandonment. VISITOR-11 implements the simplified scenery enjoyment phase. KRAKEN-VIS-04 joins the tentacles to the enlarged mantle and replaces the deck with a recessed abyss and spiked enclosure. KRAKEN-VIS-03 enlarges the central Kraken head by 60% while preserving both footprints and motion. KRAKEN-VIS-02 rebuilds the Kraken as a menacing 12×12 sea-monster ride with save-safe compact legacy art. PATH-HINT-01 adds a compact desktop cursor hint for shared path placement; no placement or save changes. PATH-CONTINUE-01 extends public paving from each successful endpoint until Done or right-click. SCENERY-RANDOM-01 adds an optional square-scenery rotation and height variation mode with saved per-object appearance. All Fields — Random research mode implemented, using shared per-field work and weighted eligible candidates. RES-HIDE-01 hides undiscovered research and assets until revelation. RES-UI-02 adds a blueprint-style reveal, discovery sound, unread badge and acquisition history. RES-UI-01 adds visual research field cards, live progress and centre-screen discovery notifications. Asset hover labels add delayed registry-backed names and a softer shared selection outline. SCENERY-LINE-01 adds held straight-row scenery placement, rotated spacing, valid-slot previews and staggered Nature growth. NATURE-02 assigns the existing growth animation to all Nature-tagged scenery via a shared registry default; per-asset overrides remain available. NATURE-01 growth visibility fix honors the explicit placement preference and starts the longer timeline at the first presentation frame. SCIENTIST-01 enables scientist recruitment and shared staff behavior ahead of RES-03–05; actual lab work and wages remain planned. MUSIC-01–03 adds the empty soundtrack foundation and settings; MP3 content is deferred. Major Plan 3 RES-01 through RES-06 are implemented, including category discovery, funding and manual blueprint acquisition. RES-07 and RES-08 are implemented. RES-09–10 remain planned. WEATHER-01 implements calendar-driven seasons, a sunny-only weather registry, daily weighted selection, persistence and a compact HUD indicator; later weather visuals and gameplay remain deferred. CODEX-03 adds lazy registry-model thumbnails shared with the build catalogue. CODEX-02 adds asset metadata and shared selected-structure descriptions. Repeating 365-day park calendar starts May 1; future seasons and climate can consume the shared date fields without resetting elapsed simulation time. Connected ride queues display an automatic entrance arch at the guest-facing end; this is visual-only. CODEX-01 adds the main-menu Guide and registry-backed Assets tab. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas menu mirrors the active major plans; stable IDs retain surviving local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -14,162 +14,9 @@ Bullfrog's Theme Park World (1999 / Sim Theme Park): expressive cartoon worlds, 
 
 References: https://www.gamespot.com/articles/theme-park-world-ready-to-amuse/1100-2450701/ ; https://en.wikipedia.org/wiki/Theme_Park_World
 
-## Loose roadmap
+## Completed original foundations
 
-### Phase 1 — Main menu & park UI
-
-**Implemented** · `gpt-park-01`
-
-Create a standalone browser game with a colorful Theme Park World-inspired title screen, New Park, Continue (disabled until a save exists), Settings and a return-to-menu flow. Build a small angled 3D park preview and a compact in-game HUD with icon-based build categories, cash, guest count and time controls. Clearly distinguish working controls from future placeholders.
-
-### Phase 2 — Camera & construction
-
-**Implemented** · `gpt-park-02`
-
-Add responsive pan, rotate and zoom controls and a reusable catalogue for placing paths, one ride, one shop and scenery. Validate footprints and deduct construction costs.
-
-### Phase 2.1 — Path editor & portrait play
-
-**Implemented — device testing outstanding** · `gpt-park-021`
-
-Drag a rectangle to lay paths, show an edit grid and live cost, and animate the tiles into place. Keep single-tap placement, pinch/pan navigation and touch-friendly portrait UI; preserve existing saves. Implemented v0.2.1; v0.5.7 adds focused placement with the bottom footer hidden, compact floating controls and expanded portrait viewport. Actual phone and browser testing remains outstanding.
-
-### Phase 3 — Visitor foundation
-
-**Implemented — device testing outstanding** · `gpt-park-03`
-
-Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, stamina, mood and boredom; wander and leave, with thought icons and inspection. v0.5.6: nonmodal live corner inspector and animated route visualization using existing next-hop maps. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8.
-
-### Phase 3.1 — Ride placement & queue construction
-
-**Implemented — browser verification outstanding** · `gpt-park-031`
-
-Implemented: reusable rotated building footprints and entrance/exit ports; merry-go-round previews; automatically select the queue tool; straight single-width ride-owned chains, curved corners, no branches/crossings, and public-paving connections. Queue service and visitor decisions remain Phase 4.
-
-### Phase 4 — Working rides & queues
-
-**Implemented — browser verification outstanding** · `gpt-park-04`
-
-Implemented v0.4: eight seat slots, spinning carousel, random reachable ride destinations, FIFO spaced queue movement, ticket prices and income, shared full-train or last-boarding dispatch (v0.5.20), condition foundation, close/open controls and reusable structure inspector. Shared path placement effects and FPS/triangle metrics. Future ride catalogue, real maintenance/staffing and needs fulfillment remain separate passes.
-
-### Phase 4.1 — Expanded grounds & compact navy UI
-
-**Implemented — browser verification outstanding** · `gpt-park-041`
-
-Implemented: 9× landscape, original starter plot surrounded by tall perimeter walls, public road and coach bay, parking frontage, dark compact UI and full-landscape overview. Expansion purchases and vehicle simulation remain future work.
-
-### Phase 4.2 — Coaster prototype & construction polish
-
-**Implemented — browser verification outstanding** · `gpt-park-042`
-
-Implemented: static preset 12 × 12 looping coaster, rotated shared access ports, reusable closed centreline, one vertical inversion, station and parked train; right-click cancel, selected object highlight, and connected paving aprons. Coaster operation and animation are deferred.
-
-### Phase 4.3 — Skyloop operation & ride inspector
-
-**Implemented — browser verification outstanding** · `gpt-park-043`
-
-Implemented: themed named station, operating 12-seat train following the closed 3D track, ride-specific seat transforms, extendable connected queues, model-derived thumbnails and improved management console. Full browser verification outstanding.
-
-### Phase 4.4 — Player-built Splash Ride
-
-**Implemented** · `gpt-park-044`
-
-Place a station, draw and undo track points, then close the circuit at the return socket. Rounded channels and four-seat boats share the same route. Public paving added afterward lifts the water channel into a bridge, with level pedestrian access below and pitched boats on the ramps. A circuit can cross itself at grade. Open banks merge the water at the crossing while the boat stays on its authored route.
-
-### Phase 4.4 — Day & night atmosphere
-
-**Implemented — browser verification outstanding** · `gpt-park-044`
-
-Implemented: smooth ambient colour and brightness transitions driven by the saved park clock; warm sunset, cool readable nights, and a reusable night-strength value for future lamps and building emissive details. No changes to building meshes, operation, pathfinding or clock speed.
-
-### UI refinement — Park personality
-
-**Implemented — browser verification outstanding** · `gpt-park-ui-personality`
-
-Implemented v0.4.7: colourful category accents, illustrated build cards, tactile hover/press feedback, animated changes to cash/guest/mood values, sun/moon clock icon and collapsible park guide. Navy base, existing game controls and portrait layout retained. No simulation or renderer changes.
-
-### Phase 4.8 — Road frontage & visitor transport
-
-**Implemented — browser verification outstanding** · `gpt-park-road-arrivals`
-
-Implemented: continuous road and coach lay-by, clear bay markings, improved parking entrances and 72 shared parking stalls, cars with family groups, coach drop-offs, exterior pedestrian routes and family return-to-car departures. Vehicle and visitor capacity limits preserve mobile performance. Future work: traffic yielding, pickup schedules and transport demand simulation.
-
-### Phase 5 — Shops & visitor needs
-
-**Implemented foundation** · `gpt-park-05`
-
-Lemonade stands snap to public paving, match the path at their foundation and serve thirsty guests through short walk-up lines. Guests reroute to another reachable stand when one is busy and lose happiness when they cannot get a drink. Food, toilets and rest service remain planned.
-
-### Phase 6 — Park atmosphere
-
-**Started — optional time-of-day shadows and HUD transitions in v0.5.71** · `gpt-park-06`
-
-Improve rounded cartoon art, playful animations, scenery, ambient audio and day/night lighting. Add decorative variations and a coherent visual identity. The optional shadow pass follows the park clock, with longer shadows near dawn and sunset.
-
-### Phase 7 — Staff & maintenance
-
-**Planned** · `gpt-park-07`
-
-Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Major Plan 3 owns the detailed staff rollout and reuses Major Plan 2’s visitor needs and facility foundations.
-
-### Phase 8 — Economy & progression
-
-**Planned** · `gpt-park-08`
-
-Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement. Implemented land expansion: purchase adjacent 3 × 3 plots under Manage using large rectangular drags or freehand brush shapes, with combined cost preview, to extend construction, guest routing and the perimeter. The main gate and public frontage stay in place.
-
-### Phase 9 — Attraction catalogue & themes
-
-**Planned** · `gpt-park-09`
-
-Expand rides and shop types in small batches. Explore distinct fantasy, spooky and space-themed asset sets while reusing existing construction and service systems.
-
-### Phase 10 — Explore your park
-
-**Planned** · `gpt-park-10`
-
-Experiment with a visitor-level camera and riding selected attractions, inspired by Theme Park World. Keep management controls accessible and treat this as optional.
-
-### Phase 11 — Scale, mobile & polish
-
-**Planned** · `gpt-park-11`
-
-Profile larger parks and crowds on desktop and portrait phones. Optimize mesh batches, rendering resolution and simulation scheduling; improve touch controls, save reliability and accessibility.
-
-## Development approach
-
-Keep passes small and modular; no required backend or bundler. Preserve local save compatibility. Test each change on desktop and portrait phones when possible; use batching and lower render resolution before reducing visual identity. Phase order may be adjusted as features develop.
-
-### Scenery refinement — Public paving
-
-**Implemented** · `gpt-park-scenery-overlays`
-
-Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear.
-
-### Scenery expansion — Asset families
-
-**Implemented** · `gpt-park-scenery-collection`
-
-Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shrubs, Furniture and Decor. Compact nested category buttons, cached model-derived thumbnails, public-paving placement and original save IDs. Lamps, bins, seating and fountains are decorative only for now.
-
-### Scenery placement — Randomize
-
-**Implemented — browser verification outstanding** · `SCENERY-RANDOM-01` · Toggle full-circle cosmetic yaw and ±10% height variation for square Scenery-tagged assets, including rows. Store per-instance values without changing grid footprints or prices. Shared mesh transforms and bench seat poses follow the variation.
-
-### Scenery placement — Drag rows
-
-**Implemented — browser verification outstanding** · `SCENERY-LINE-01` · Hold and drag to preview up to 24 grid-aligned scenery placements; release to build the clear slots with one payment. Existing rotated footprints and validation govern spacing. Growth staggers in drag order. Touch camera mode and two-finger gestures remain available.
-
-### Scenery expansion — Grand decorations
-
-**Implemented** · `gpt-park-grand-scenery`
-
-Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower island and Garden gazebo, 2×1 Long hedge, and 3×2 Lily pond. Existing groups, model previews, rotation, footprint validation, public-paving overlays and saves are reused. Water and furniture remain decorative.
-
-### Phone installation and compact controls
-
-**Implemented in v0.5.8.** Standalone Android browser installation, game-scoped offline caching, condensed portrait stats and a single build toolbar with expandable view controls.
-
+The original Living Theme Park development plan is retired. The title/menu, navy UI, responsive camera, path/queue/building placement, Skyloop and Splash Ride, visitor and road-arrival foundations, land expansion, scenery collections, public-paving compatibility, scenery randomization/rows, clock-driven lighting, saves and installable portrait/offline shell are established. Preserve their stable asset IDs, placement, saves and working behavior; do not reimplement them. Detailed visitor work belongs to Plan 2, research/staff/economy to Plan 3, attraction/transport/POV content to Plan 5, visuals/audio to Plan 6, architecture/save verification to Plan 7 and performance to Plan 9. Device and browser verification remains part of those active plans. The original detailed phase history remains in Git.
 
 ## Major Plan 2 — Visitor Life, Families & All-Ages Park
 
@@ -177,7 +24,7 @@ Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower i
 
 A deeper, semi-realistic visitor simulation in 14 small passes, from shared happiness and age profiles to seating, restaurants, family outings and park-wide demand. Make a successful park welcoming to different ages and personalities without forcing the player to micromanage individual guests. Builds on the current visitor, ride, shop, transport and navigation foundations.
 
-The existing Major Plan 1 remains intact. Its Phase 5 delegates detailed visitor needs and facility work to this plan, and its later economy, attraction and performance phases consume the shared systems here. Existing visitors, lemonade, working rides, car/coach arrivals, route visualization and saved parks form the starting point. Each phase below shows its implementation status.
+The original visitor foundation is already implemented. Existing visitors, lemonade, working rides, car/coach arrivals, route visualization and saved parks form the starting point. Plan 2 owns visitor needs, services, companion behavior and demand; other plans consume those shared systems. Each phase builds on current gameplay.
 
 ### Phase 1 — Shared needs & happiness
 
@@ -293,7 +140,7 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 **0 of 9 remaining phases implemented** · `gpt-park-research`
 
-Remaining research, staffing, facilities and park-management work in one ordered plan. Reuse the implemented discovery, blueprint, retrofit and staff-job systems; do not rebuild them.
+Remaining research, staffing, facilities, finances and park-management work in one ordered plan. Reuse the implemented discovery, blueprint, retrofit and staff-job systems; do not rebuild them.
 
 **Completed baseline (retired from the active task list):** RES-01–08 — unlock requirements, milestones, research UI/discovery secrecy, Research Centre and scientist recruitment/work, autonomous research and funding, blueprint acquisition, upgrade registry/effective stats/visual hooks, per-building save state, and paid Skyloop rapid-loading retrofit (v0.5.206). Former Plan 4 already provides mechanic/janitor/scientist recruitment, roster, patrols, shared needs, lounge breaks, shared job dispatch, ride breakdown repairs and research posts. Former Phase 6C is covered by RES-04/05; former Phase 6B retrofit work is covered by RES-08. These are existing foundations to preserve, not implementation prompts. Browser/device verification remains part of the final phase.
 
@@ -350,11 +197,13 @@ Reuse Major Plan 2 needs, facilities and visitor demand, and the existing `simul
 - Implement the remaining RES-UI-03 branching visual tree and RES-VIS-01 lab visual polish using shared previews, anonymous undiscovered nodes, dependency links, and existing occupied-post state. Keep mobile navigation and list fallback; decorative lab motion must be bounded and optional.
 - Validate cycles, dead ends and incompatible upgrades; distinguish permanent unlocks, installation requirements, operating conditions and costs. Recommend broad fields or discovered designs from visitor demand without auto-spending. Any park-wide effect requires explicit global scope and a shared modifier API. Reserve multiple simultaneous fields and scientist specializations for later expansion; test branching, exhaustion, choices and saved work.
 
-### Phase 8 — Unified staff & operations dashboard (OPS-08)
+### Phase 8 — Staff, operations & finances dashboard (OPS-08)
 
 **Planned** · `gpt-park-staff-08`
 
 - Extend the existing staff roster and inspector rather than replacing them. Add compact coverage, wage totals, welfare occupancy, morale, training, construction/repair/retrofit/cleaning queues and overdue work views. Reuse registered job metadata and existing research/finance data; provide actionable alerts and location shortcuts.
+- Add a configurable park entrance fee, defaulting to free for existing and new parks. Use each guest's actual budget and the authoritative gate-entry transaction: display the fee before admission, collect it exactly once on entry, turn away unaffordable guests safely, and do not charge staff or returning/exiting guests. Coordinate with Plan 5 Idea 18 gate opening/closing; keep individual attraction prices separate.
+- Extend the existing park statistics and OPS-01 payroll ledger into a compact finances view: separate entrance, ride, shop and other income from wages, funding, construction, land, hiring, blueprint, retrofit, repair and other operating expenditure. Show cash flow and operating profit with clearly defined categories and period totals; preserve saved counters and avoid double-counting. Use one authoritative payment/event path and bounded aggregation rather than a parallel economy or per-frame scans. Test old saves, free entry, affordability, refunds, duplicate admission/payment and pause/speed behavior.
 - Use bounded aggregate updates, not per-frame UI rebuilds or full world scans. Keep desktop and portrait mobile layouts usable. Test shift handovers, disconnected facilities, job reassignment, saved state, pause/speed changes and keyboard/focus behavior.
 
 ### Phase 9 — Signature discoveries, economy & integrated verification (RES-10)
@@ -362,7 +211,7 @@ Reuse Major Plan 2 needs, facilities and visitor demand, and the existing `simul
 **Planned** · `gpt-park-research-06`
 
 - Add signature late-game technologies (e.g. a lantern-lit garden railway) through the existing shared progression and asset registries. Expand real discoveries across rides, shops, scenery, facilities and infrastructure; keep starter assets available and permanent legitimate grants intact. Use reachable milestones; the 1,000-concurrent-visitor target remains a future stretch goal until measured capacity supports it.
-- Balance one unified economy: staffing wages, research funding, hiring, blueprint acquisition, construction, retrofit/maintenance, visitor income and land. Compare small and large teams, low/high funding and a starter versus mature park; avoid runaway costs and impossible prerequisites.
+- Balance one unified economy: staffing wages, research funding, hiring, blueprint acquisition, construction, retrofit/maintenance, park entrance fees, visitor income and land. Compare small and large teams, low/high funding and a starter versus mature park; avoid runaway costs and impossible prerequisites.
 - Run integrated seeded regression and desktop/mobile/offline checks for existing research/blueprint/retrofit systems plus new payroll, welfare, shifts, staffing, construction, cleaning, training and dashboard features. Cover interruption, access loss, duplicate charges, independent parks, saves, old saves, pause/speed, visitor safety and performance. Document actual verification and authoring recipes; keep outstanding features planned.
 
 ### Skyloop perimeter & scenery polish
@@ -465,10 +314,6 @@ Skyloop track contact sounds share the track placement timeline and prioritized 
 
 **Implemented foundation — v0.5.125** · Non-spatial music, stable registry, empty playlists, shuffle, transitions, device-local controls. Menu and gameplay contexts automatic; optional overrides are API hooks. Actual media and browser verification outstanding.
 
-### MUSIC-04 — Soundtrack content
-
-**Planned** · Import MP3s, assign playlists, balance loudness and verify desktop/mobile playback.
-
 ### AUDIO-03 — Material-specific path placement
 
 **Implemented foundation — v0.5.45** · `gpt-park-audio-03`
@@ -564,13 +409,27 @@ The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person
 
 Idea 04 (improved ride cameras) should reuse this foundation.
 
+### Idea 22 — Traffic, coach pickups & transport demand
+
+**Planned** · `gpt-park-extra-22`
+
+- Extend the existing car/coach arrivals, parking slots, public frontage, exterior routes and return-to-car behavior with simple traffic yielding and spacing at shared conflict points. Preserve map metadata and current vehicle/guest caps; use bounded reservations rather than a full road-traffic simulation.
+- Add coach pickup schedules and safe passenger regrouping/departure, reusing Plan 2 companion intent and Idea 18 park closing. Scale arrivals modestly with demand, reputation and available transport capacity; avoid stranded guests, deadlocks, double admissions or uncontrolled visitor growth. Show transport occupancy and waiting reasons; test disconnected access, closing, save/load and mobile performance.
+
+### Idea 23 — Fantasy, spooky & space-themed asset collections
+
+**Planned** · `gpt-park-extra-23`
+
+- Add small, coherent fantasy, spooky and space-themed collections of rides, shops and scenery using the existing asset, model, construction, service and motion registries. Start with visual variants and a few distinct attractions rather than duplicating simulation or creating a new theme engine.
+- Coordinate new content with Plan 2 attraction suitability, Plan 3 research/unlocks and existing Plan 5 aquarium, dinosaur, seasonal and show ideas. Reuse shared gameplay and material contracts, retain stable asset IDs and saved footprints, and validate build access, preview, animation, guest use and mobile rendering. No compulsory theme bonuses or duplicated content.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`
 
 A modular, optional graphics overhaul inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.
 
-This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 and GFX-04 shipped in v0.5.79. GFX-06 shipped in v0.5.83. GFX-07 is implemented in v0.5.130. GFX-05 and GFX-08 through GFX-10 remain planned.
+This owns remaining park atmosphere, graphics and audio polish, not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 and GFX-04 shipped in v0.5.79. GFX-06 shipped in v0.5.83. GFX-07 is implemented in v0.5.130. GFX-05 and GFX-08 through GFX-10 remain planned. MUSIC-04 owns remaining soundtrack content and ambient audio using the implemented audio foundations.
 
 ### GFX-01 — Graphics settings & baseline
 
@@ -640,6 +499,13 @@ Graphics settings include model detail and smooth shading for the trial assets. 
 
 - Add reusable emissive material response and bounded optional glow for ride bulbs, signs and lamps, driven by existing day/night values. Keep functional park lighting and coverage mechanics separate for future gameplay; no new lighting-based needs or hazards. Consider restrained optional bloom, exposure/colour tone and vignette only if they improve readability.
 - Expose separate glow/bloom and atmosphere controls. Use cheap emissive colour fallback without post-processing; if bloom is introduced, use reduced-resolution buffers, capability checks and no per-light full-scene passes. Keep daytime glow restrained and HUD crisp.
+
+### MUSIC-04 — Soundtrack content & ambient audio
+
+**Planned** · `music-04`
+
+- Populate the existing soundtrack registry with supplied original or appropriately licensed MP3s; assign menu, general, themed, seasonal and event playlists as suitable. Reuse MUSIC-01–03 shuffle, transitions, screen contexts and device-local controls. Do not generate placeholder requests, invent unavailable tracks or create a second music player.
+- Extend the existing positional sound mixer with restrained park ambience, ride motor/cycle cues and environmental or visitor sounds where useful. Use the shared voice budget, distance culling and category volumes; avoid per-guest audio or repetitive noise. Balance music, ambience and effects, preserve mute/pause and reduced resource use, and verify desktop/mobile autoplay, offline assets and playback. Defer media additions until suitable rights-cleared files are available.
 
 ### GFX-10 — Quality presets, performance & regression
 

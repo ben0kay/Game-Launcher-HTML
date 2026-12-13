@@ -8743,168 +8743,6 @@ const GAMES = [
     ],
     "ideas": [
       {
-        "id": "gpt-park-foundation",
-        "title": "Major Plan 1 — Living Theme Park",
-        "description": "Phases 1–4 including 2.1, 3.1, 4.1, 4.2 and 4.3 are implemented in v0.4.4. Future work includes shops, staff, expanded attractions and land purchasing. Device testing remains outstanding. Clock-driven ambient lighting is implemented; local lights follow later.",
-        "phases": [
-          {
-            "id": "gpt-park-01",
-            "title": "Phase 1 — Main menu & park UI",
-            "items": [
-              "Create a standalone browser game with a colorful Theme Park World-inspired title screen, New Park, Continue (disabled until a save exists), Settings and a return-to-menu flow. Build a small angled 3D park preview and a compact in-game HUD with icon-based build categories, cash, guest count and time controls. Clearly distinguish working controls from future placeholders."
-            ]
-          },
-          {
-            "id": "gpt-park-02",
-            "title": "Phase 2 — Camera & construction",
-            "items": [
-              "Add responsive pan, rotate and zoom controls and a reusable catalogue for placing paths, one ride, one shop and scenery. Validate footprints and deduct construction costs."
-            ]
-          },
-          {
-            "id": "gpt-park-021",
-            "title": "Phase 2.1 — Path editor & portrait play",
-            "items": [
-              "Drag a rectangle to lay paths, show an edit grid and live cost, and animate the tiles into place. Keep single-tap placement, pinch/pan navigation and touch-friendly portrait UI; preserve existing saves. Implemented v0.2.1; actual phone and browser testing remains outstanding."
-            ]
-          },
-          {
-            "id": "gpt-park-03",
-            "title": "Phase 3 — Visitor foundation",
-            "items": [
-              "Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, energy, mood and boredom; wander and leave, with thought icons and inspection. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8."
-            ]
-          },
-          {
-            "id": "gpt-park-031",
-            "title": "Phase 3.1 — Ride placement & queue construction",
-            "items": [
-              "Implemented: reusable rotated building footprints and entrance/exit ports; merry-go-round previews; automatically select the queue tool; straight single-width ride-owned chains, curved corners, no branches/crossings, and public-paving connections. Queue service and visitor decisions remain Phase 4."
-            ]
-          },
-          {
-            "id": "gpt-park-04",
-            "title": "Phase 4 — Working rides & queues",
-            "items": [
-              "Implemented v0.4: eight seat slots, spinning carousel, random reachable ride destinations, FIFO spaced queue movement, ticket prices and income, condition foundation, close/open controls and reusable structure inspector. Shared path placement effects and FPS/triangle metrics. Future ride catalogue, real maintenance/staffing and needs fulfillment remain separate passes."
-            ]
-          },
-          {
-            "id": "gpt-park-041",
-            "title": "Phase 4.1 — Expanded grounds & compact navy UI",
-            "items": [
-              "Implemented: 9× landscape, original starter plot surrounded by tall perimeter walls, public road and coach bay, parking frontage, dark compact UI and full-landscape overview. Expansion purchases and vehicle simulation remain future work."
-            ]
-          },
-          {
-            "id": "gpt-park-042",
-            "title": "Phase 4.2 — Coaster prototype & construction polish",
-            "items": [
-              "Implemented: static preset 12 × 12 looping coaster, rotated shared access ports, reusable closed centreline, one vertical inversion, station and parked train; right-click cancel, selected object highlight, and connected paving aprons. Coaster operation and animation are deferred."
-            ]
-          },
-          {
-            "id": "gpt-park-043",
-            "title": "Phase 4.3 — Skyloop operation & ride inspector",
-            "items": [
-              "Implemented: themed named station, operating 12-seat train following the closed 3D track, ride-specific seat transforms, extendable connected queues, model-derived thumbnails and improved management console. Full browser verification outstanding."
-            ]
-          },
-          {
-            "id": "gpt-park-044",
-            "title": "Phase 4.4 — Player-built Splash Ride",
-            "items": [
-              "Implemented: point-by-point flat water circuits with undo, rounded channels, four-seat boats and pedestrian underpasses where later public paving crosses a completed channel."
-            ]
-          },
-          {
-            "id": "gpt-park-ui-personality",
-            "title": "UI refinement — Park personality",
-            "items": [
-              "Implemented v0.4.7: colourful category accents, illustrated build cards, tactile hover/press feedback, animated changes to cash/guest/mood values, sun/moon clock icon and collapsible park guide. Navy base, existing game controls and portrait layout retained. No simulation or renderer changes."
-            ]
-          },
-          {
-            "id": "gpt-park-road-arrivals",
-            "title": "Phase 4.8 — Road frontage & visitor transport",
-            "items": [
-              "Implemented: continuous road and coach lay-by, clear bay markings, improved parking entrances and 72 shared parking stalls, cars with family groups, coach drop-offs, exterior pedestrian routes and family return-to-car departures. Vehicle and visitor capacity limits preserve mobile performance. Future work: traffic yielding, pickup schedules and transport demand simulation."
-            ]
-          },
-          {
-            "id": "gpt-park-05",
-            "title": "Phase 5 — Shops & visitor needs",
-            "items": [
-              "Food, drinks, toilets, benches and basic guest hunger, thirst and energy. Give visitors individual thoughts and purposeful destinations without overcomplicating simulation. Detailed implementation is now organized in Major Plan 2 — Visitor Life, Families & All-Ages Park; use its shared needs and facility phases instead of duplicating the systems."
-            ]
-          },
-          {
-            "id": "gpt-park-06",
-            "title": "Phase 6 — Park atmosphere",
-            "items": [
-              "Improve rounded cartoon art, playful animations, scenery, ambient audio and day/night lighting. Add decorative variations and a coherent visual identity."
-            ]
-          },
-          {
-            "id": "gpt-park-07",
-            "title": "Phase 7 — Staff & maintenance",
-            "items": [
-              "Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Give rides and staff simple inspection panels."
-            ]
-          },
-          {
-            "id": "gpt-park-08",
-            "title": "Phase 8 — Economy & progression",
-            "items": [
-              "Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement.",
-              "Introduce purchasable adjacent land parcels and relocate the perimeter walls while preserving existing buildings and public frontage."
-            ]
-          },
-          {
-            "id": "gpt-park-09",
-            "title": "Phase 9 — Attraction catalogue & themes",
-            "items": [
-              "Expand rides and shop types in small batches. Explore distinct fantasy, spooky and space-themed asset sets while reusing existing construction and service systems."
-            ]
-          },
-          {
-            "id": "gpt-park-10",
-            "title": "Phase 10 — Explore your park",
-            "items": [
-              "Experiment with a visitor-level camera and riding selected attractions, inspired by Theme Park World. Keep management controls accessible and treat this as optional."
-            ]
-          },
-          {
-            "id": "gpt-park-11",
-            "title": "Phase 11 — Scale, mobile & polish",
-            "items": [
-              "Profile larger parks and crowds on desktop and portrait phones. Optimize mesh batches, rendering resolution and simulation scheduling; improve touch controls, save reliability and accessibility."
-            ]
-          },
-          {
-            "id": "gpt-park-scenery-overlays",
-            "title": "Scenery refinement — Public paving",
-            "items": [
-              "Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear."
-            ]
-          },
-          {
-            "id": "gpt-park-scenery-collection",
-            "title": "Scenery expansion — Asset families",
-            "items": [
-              "Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shrubs, Furniture and Decor. Compact nested category buttons, cached model-derived thumbnails, public-paving placement and original save IDs. Lamps, bins, seating and fountains are decorative only for now."
-            ]
-          },
-          {
-            "id": "gpt-park-grand-scenery",
-            "title": "Scenery expansion — Grand decorations",
-            "items": [
-              "Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower island and Garden gazebo, 2×1 Long hedge, and 3×2 Lily pond. Existing groups, model previews, rotation, footprint validation, public-paving overlays and saves are reused. Water and furniture remain decorative."
-            ]
-          }
-        ]
-      },
-      {
         "id": "gpt-park-visitor-life",
         "title": "Major Plan 2 — Visitor Life, Families & All-Ages Park",
         "description": "A deeper, semi-realistic visitor simulation in 14 small passes, from shared happiness and age profiles to seating, restaurants, family outings and park-wide demand. Make a successful park welcoming to different ages and personalities without forcing the player to micromanage individual guests. Builds on the current visitor, ride, shop, transport and navigation foundations.",
@@ -9026,7 +8864,7 @@ const GAMES = [
       {
         "id": "gpt-park-research",
         "title": "Major Plan 3 — Research, Staff & Park Operations",
-        "description": "Remaining research, staffing, facilities and park-management work in one ordered plan. Reuse the implemented discovery, blueprint, retrofit and staff-job systems; do not rebuild them.",
+        "description": "Remaining research, staffing, facilities, finances and park-management work in one ordered plan. Reuse the implemented discovery, blueprint, retrofit and staff-job systems; do not rebuild them.",
         "phases": [
           {
             "id": "gpt-park-staff-03",
@@ -9088,9 +8926,11 @@ const GAMES = [
           },
           {
             "id": "gpt-park-staff-08",
-            "title": "Phase 8 — Unified staff & operations dashboard (OPS-08)",
+            "title": "Phase 8 — Staff, operations & finances dashboard (OPS-08)",
             "items": [
               "Extend the existing staff roster and inspector rather than replacing them. Add compact coverage, wage totals, welfare occupancy, morale, training, construction/repair/retrofit/cleaning queues and overdue work views. Reuse registered job metadata and existing research/finance data; provide actionable alerts and location shortcuts.",
+              "Add a configurable park entrance fee, defaulting to free for existing and new parks. Use each guest's actual budget and the authoritative gate-entry transaction: display the fee before admission, collect it exactly once on entry, turn away unaffordable guests safely, and do not charge staff or returning/exiting guests. Coordinate with Plan 5 Idea 18 gate opening/closing; keep individual attraction prices separate.",
+              "Extend the existing park statistics and OPS-01 payroll ledger into a compact finances view: separate entrance, ride, shop and other income from wages, funding, construction, land, hiring, blueprint, retrofit, repair and other operating expenditure. Show cash flow and operating profit with clearly defined categories and period totals; preserve saved counters and avoid double-counting. Use one authoritative payment/event path and bounded aggregation rather than a parallel economy or per-frame scans. Test old saves, free entry, affordability, refunds, duplicate admission/payment and pause/speed behavior.",
               "Use bounded aggregate updates, not per-frame UI rebuilds or full world scans. Keep desktop and portrait mobile layouts usable. Test shift handovers, disconnected facilities, job reassignment, saved state, pause/speed changes and keyboard/focus behavior."
             ]
           },
@@ -9099,7 +8939,7 @@ const GAMES = [
             "title": "Phase 9 — Signature discoveries, economy & integrated verification (RES-10)",
             "items": [
               "Add signature late-game technologies (e.g. a lantern-lit garden railway) through the existing shared progression and asset registries. Expand real discoveries across rides, shops, scenery, facilities and infrastructure; keep starter assets available and permanent legitimate grants intact. Use reachable milestones; the 1,000-concurrent-visitor target remains a future stretch goal until measured capacity supports it.",
-              "Balance one unified economy: staffing wages, research funding, hiring, blueprint acquisition, construction, retrofit/maintenance, visitor income and land. Compare small and large teams, low/high funding and a starter versus mature park; avoid runaway costs and impossible prerequisites.",
+              "Balance one unified economy: staffing wages, research funding, hiring, blueprint acquisition, construction, retrofit/maintenance, park entrance fees, visitor income and land. Compare small and large teams, low/high funding and a starter versus mature park; avoid runaway costs and impossible prerequisites.",
               "Run integrated seeded regression and desktop/mobile/offline checks for existing research/blueprint/retrofit systems plus new payroll, welfare, shifts, staffing, construction, cleaning, training and dashboard features. Cover interruption, access loss, duplicate charges, independent parks, saves, old saves, pause/speed, visitor safety and performance. Document actual verification and authoring recipes; keep outstanding features planned."
             ]
           }
@@ -9108,7 +8948,7 @@ const GAMES = [
       {
         "id": "gpt-park-extras-v1",
         "title": "Major Plan 5 — Expanded Park Life & Attractions",
-        "description": "Independent, bite-sized expansion ideas requested by the park designer. Pick any item in any order once its relevant foundations are available; numbering is for reference only, not a required implementation sequence. Reuse existing visitor, staff, service, research, construction and ride systems from Plans 1–4, preserve the current cartoon 3D style and saved parks, and test each addition separately.",
+        "description": "Independent, bite-sized expansion ideas requested by the park designer. Pick any item in any order once its relevant foundations are available; numbering is for reference only, not a required implementation sequence. Reuse existing visitor, staff, service, research, construction and ride systems from the implemented foundations and Plans 2–3, preserve the current cartoon 3D style and saved parks, and test each addition separately.",
         "phases": [
           {
             "id": "gpt-park-extra-01",
@@ -9298,13 +9138,29 @@ const GAMES = [
             "items": [
               "Add occasional vandalism incidents that can damage park scenery, benches, bins, signs and suitable facility fixtures, with visible damage variants and modest local happiness effects. Integrate with the existing planned crime, security guard and CCTV systems: camera coverage can detect incidents, guards investigate/respond, and existing maintenance staff repair damaged assets through shared job reservations. Use stable asset IDs, persist damage and repair state, avoid destroying essential path access, and balance incident frequency so security investment is useful without constant disruption."
             ]
+          },
+          {
+            "id": "gpt-park-extra-22",
+            "title": "Idea 22 — Traffic, coach pickups & transport demand",
+            "items": [
+              "Extend the existing car/coach arrivals, parking slots, public frontage, exterior routes and return-to-car behavior with simple traffic yielding and spacing at shared conflict points. Preserve map metadata and current vehicle/guest caps; use bounded reservations rather than a full road-traffic simulation.",
+              "Add coach pickup schedules and safe passenger regrouping/departure, reusing Plan 2 companion intent and Idea 18 park closing. Scale arrivals modestly with demand, reputation and available transport capacity; avoid stranded guests, deadlocks, double admissions or uncontrolled visitor growth. Show transport occupancy and waiting reasons; test disconnected access, closing, save/load and mobile performance."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-23",
+            "title": "Idea 23 — Fantasy, spooky & space-themed asset collections",
+            "items": [
+              "Add small, coherent fantasy, spooky and space-themed collections of rides, shops and scenery using the existing asset, model, construction, service and motion registries. Start with visual variants and a few distinct attractions rather than duplicating simulation or creating a new theme engine.",
+              "Coordinate new content with Plan 2 attraction suitability, Plan 3 research/unlocks and existing Plan 5 aquarium, dinosaur, seasonal and show ideas. Reuse shared gameplay and material contracts, retain stable asset IDs and saved footprints, and validate build access, preview, animation, guest use and mobile rendering. No compulsory theme bonuses or duplicated content."
+            ]
           }
         ]
       },
       {
         "id": "gpt-park-graphics-overhaul",
         "title": "Major Plan 6 — Graphics, Lighting & Visual Polish",
-        "description": "A modular, optional graphics overhaul inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.",
+        "description": "A modular, optional graphics and audio polish inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.",
         "phases": [
           {
             "id": "gfx-01",
@@ -9376,6 +9232,14 @@ const GAMES = [
             "items": [
               "Add reusable emissive material response and bounded optional glow for ride bulbs, signs and lamps, driven by existing day/night values. Keep functional park lighting and coverage mechanics separate for future gameplay; no new lighting-based needs or hazards. Consider restrained optional bloom, exposure/colour tone and vignette only if they improve readability.",
               "Expose separate glow/bloom and atmosphere controls. Use cheap emissive colour fallback without post-processing; if bloom is introduced, use reduced-resolution buffers, capability checks and no per-light full-scene passes. Keep daytime glow restrained and HUD crisp."
+            ]
+          },
+          {
+            "id": "music-04",
+            "title": "MUSIC-04 — Soundtrack content & ambient audio",
+            "items": [
+              "Populate the existing soundtrack registry with supplied original or appropriately licensed MP3s; assign menu, general, themed, seasonal and event playlists as suitable. Reuse MUSIC-01–03 shuffle, transitions, screen contexts and device-local controls. Do not generate placeholder requests, invent unavailable tracks or create a second music player.",
+              "Extend the existing positional sound mixer with restrained park ambience, ride motor/cycle cues and environmental or visitor sounds where useful. Use the shared voice budget, distance culling and category volumes; avoid per-guest audio or repetitive noise. Balance music, ambience and effects, preserve mute/pause and reduced resource use, and verify desktop/mobile autoplay, offline assets and playback. Defer media additions until suitable rights-cleared files are available."
             ]
           },
           {
