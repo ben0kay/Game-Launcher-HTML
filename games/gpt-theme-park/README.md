@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.261
+# GPT Theme Park — v0.5.262
 
 Roadmap planning only: CORE-16A–C adds shared asset configuration, generated inspector controls and safe per-building setting transactions. Major Plan 5 Idea 26 (FLEET-01–05) pilots independent Splash boats, passenger limits, spacing, crossing reservations and safe operation; COASTER-05 references the reusable foundation. Existing gameplay, settings and saves remain unchanged.
 
@@ -947,3 +947,6 @@ OPS-03A/B — v0.5.258: hire ride attendants through the existing Recruitment Ce
 
 
 OPS-03C/D — v0.5.261: `simulation/staff/ride-attendant-posts.js` owns frozen bounded qualification modifiers (1.00/1.05/1.10/1.15/1.20) and stable per-post coverage observations attached to live ride records. Shared dispatcher assignment/phase notifications refresh coverage; constant-time reads validate current worker eligibility, welfare, payroll, qualification, access and shared operational state. Queue admission snapshots the multiplier into the existing tolerance, leaving capacity, prices, cycles, retrofits and existing queue visits unchanged. The existing ride inspector shows assigned employee, stars, status and active bonus. No new save data, per-frame roster scans, shifts, required staffing or model changes. OPS-03 implemented; live browser/device verification pending.
+
+
+CORE-15A/B — `simulation/visitors/recreation-policy.js` owns immutable ordered recreation definitions, weights and labels; `urgency.js` derives probabilities from the supplied recreation distribution and exports service labels. `debug/visitor-population.js` combines these labels for both population forecasts and `debug/visitor-lab.js`. `ParkRecreationPolicy.create([...ParkRecreationPolicy.channels, definition])` creates an isolated setup-time policy; the live game still uses the built-in policy. CORE-15C must wire each simulation's policy into live offers, admission and preview (and expose it as `simulation.recreationPolicy` for Lab labels). No scheduler, facility, save or tuning changes. CORE-15D full seeded gameplay and device profiling remain outstanding.

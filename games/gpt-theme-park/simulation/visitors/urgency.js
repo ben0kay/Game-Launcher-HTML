@@ -3,6 +3,8 @@
 const ParkVisitorUrgency=(()=>{
  const B=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const channels={hunger:'food',thirst:'drink',toilet:'toilet',stamina:'rest'};
+ const serviceLabels=Object.freeze({food:'Food',drink:'Drinks',toilet:'Toilets',service:'Other service',rest:'Rest'});
+ const serviceIds=Object.keys(serviceLabels);
  const severity=(guest,need)=>need==='stamina'?100-guest.stamina:guest[need];
  function chance(guest,need,curves=B.urgency,threshold=60){
   const n=severity(guest,need),curve=curves[need];
@@ -40,12 +42,15 @@ const ParkVisitorUrgency=(()=>{
    const total=group.options.reduce((n,o)=>n+o.weight,0);
    for(const option of group.options)options.push({...option,probability:share*group.weight/weightSum*option.weight/total});
   }
-  for(const [channel,probability] of Object.entries(recreation))if(probability>0)options.push({channel,probability:probability*(1-share)});
-  const probabilities={food:0,drink:0,toilet:0,service:0,rest:0,ride:0,shopping:0,carnival:0,explore:0};
+  const probabilities={};for(const id of serviceIds)probabilities[id]=0;
+  for(const [channel,probability] of Object.entries(recreation)){
+   probabilities[channel]=0;
+   if(probability>0)options.push({channel,probability:probability*(1-share)});
+  }
   for(const option of options)probabilities[option.channel]+=option.probability;
   return {probabilities,options};
  }
  function choose(plan,random){let roll=random(),last=null;for(const o of plan.options){if(o.probability<=0)continue;last=o;if((roll-=o.probability)<0)return o}return last}
- return {severity,chance,earlyEligible,distribution,choose};
+ return {serviceLabels,severity,chance,earlyEligible,distribution,choose};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorUrgency;

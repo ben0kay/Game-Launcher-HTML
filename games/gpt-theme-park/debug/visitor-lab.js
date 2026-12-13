@@ -3,7 +3,7 @@
 const ParkVisitorLab=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../simulation/visitors/behaviour-settings.js');
  const Pop=typeof ParkVisitorPopulation!=='undefined'?ParkVisitorPopulation:require('./visitor-population.js');
- const ages=[10,16,35,72],channels={food:'Food',drink:'Drinks',toilet:'Toilets',service:'Other service',rest:'Rest',ride:'Rides',shopping:'Shopping',carnival:'Carnival games',explore:'Explore'};
+ const ages=[10,16,35,72];
  const clone=source=>({ageProfiles:source.ageProfiles.map(p=>({...p})),decisions:{...source.decisions},queue:{...source.queue},urgency:Object.fromEntries(Object.entries(source.urgency).map(([k,v])=>[k,[...v]]))});
  const fresh=()=>({hunger:25,thirst:30,toilet:15,stamina:85,mood:85,money:40,mobility:'walking',gender:'female'});
  const scenarioFields={hunger:['Hunger',0,100,1],thirst:['Thirst',0,100,1],toilet:['Toilet need',0,100,1],stamina:['Stamina',0,100,1],mood:['Happiness',0,100,1],money:['Budget ($)',0,100,1]};
@@ -81,7 +81,7 @@ const ParkVisitorLab=(()=>{
    const r=populationReport;popResults.append(make('h4','',r.sampled+' paired visitor samples'));if(!r.active.activityCount){popResults.append(make('p','lab-note','Connect a public path to the gate and run again.'));return}
    const table=(headers,rows)=>{const t=make('table','lab-table'),head=make('thead'),tr=make('tr');for(const label of headers)tr.append(make('th','',label));head.append(tr);t.append(head);const body=make('tbody');for(const data of rows){const row=make('tr');data.forEach((v,i)=>row.append(make(i?'td':'th','',String(v))));body.append(row)}t.append(body);return t};
    const pair=(label,a,b)=>[label,fmt(a),fmt(b),a==null||b==null?'—':((b-a)*100).toFixed(1)];
-   const rows=Object.entries(channels).map(([k,label])=>pair(label,r.active.choices[k],r.draft.choices[k]));
+   const rows=Object.entries(Pop.labelsFor(sim)).map(([k,label])=>pair(label,r.active.choices[k],r.draft.choices[k]));
    for(const [key,label] of [['queueAbandonment','Queue exit by test wait'],['meanThrill','Mean thrill preference'],['meanShopping','Mean shopping preference']])rows.push(pair(label,r.active[key],r.draft[key]));
    rows.push(['Mean first queue check (sim s)',r.active.meanQueueThreshold?.toFixed(1)??'—',r.draft.meanQueueThreshold?.toFixed(1)??'—','—']);
    popResults.append(make('p','lab-note','Expected next-choice shares, not actual attendance.'),table(['Activity / metric','Active','Draft','Δ pp'],rows),make('h4','','Age-group comparison'),table(['Age','Samples','Ride A / D','Queue exit A / D'],r.ageGroups.map(g=>[g.label,g.active.count,fmt(g.active.choices.ride)+' / '+fmt(g.draft.choices.ride),fmt(g.active.queueAbandonment)+' / '+fmt(g.draft.queueAbandonment)])));for(const n of r.notes)popResults.append(make('p','lab-note',n));
@@ -111,12 +111,12 @@ const ParkVisitorLab=(()=>{
    applyButton.disabled=!dirty;
    if(!current){bars.append(make('p','lab-note','Connect a public path to the main gate to evaluate available activities.'));return}
    bars.append(make('p','lab-note',current.reason));
-   for(const [key,label] of Object.entries(channels)){
+   for(const [key,label] of Object.entries(Pop.labelsFor(sim))){
     const probability=current.probabilities[key]??0,row=make('div','lab-prob'),line=make('div','lab-slider-head'),track=make('div','lab-track'),fill=make('div','lab-fill');
     line.append(make('span','',label),make('b','',fmt(probability)));fill.style.width=(probability*100)+'%';fill.dataset.channel=key;track.append(fill);row.append(line,track);bars.append(row);
    }
    const table=make('table','lab-table'),thead=make('thead'),tr=make('tr');tr.append(make('th','','Activity'));for(const profile of draft.ageProfiles)tr.append(make('th','',profile.label==='Older adult'?'65+':profile.label));thead.append(tr);table.append(thead);
-   const tbody=make('tbody');for(const [key,label] of Object.entries(channels)){const line=make('tr');line.append(make('th','',label));for(const preview of previews)line.append(make('td','',fmt(preview?.probabilities[key]??0)));tbody.append(line)}table.append(tbody);compare.append(table);
+   const tbody=make('tbody');for(const [key,label] of Object.entries(Pop.labelsFor(sim))){const line=make('tr');line.append(make('th','',label));for(const preview of previews)line.append(make('td','',fmt(preview?.probabilities[key]??0)));tbody.append(line)}table.append(tbody);compare.append(table);
    if(current.details.length){detail.append(make('h4','','Service and ride destinations / choice shares'));for(const item of current.details.filter(x=>x.probability>0).sort((a,b)=>b.probability-a.probability).slice(0,12)){const row=make('div','lab-slider-head');row.append(make('span','',item.label),make('b','',fmt(item.probability)));detail.append(row)}}
   }
   async function copySettings(){

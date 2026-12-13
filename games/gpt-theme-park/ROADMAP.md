@@ -965,7 +965,12 @@ CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.
 
 ### CORE-15 — Extensible recreation decisions
 
-**Planned** · `core-15`
+**A/B foundation implemented in v0.5.262; C/D planned** · `core-15`
+
+- A — immutable setup-time channel definitions, preserved weight formulas/order and isolated policy factory.
+- B — dynamic urgency probabilities and shared Lab/population labels, existing tuning unchanged.
+- C — wire per-simulation policy into offer generation, eligibility, selection, admission and destination previews. Preserve existing providers and all decision side effects.
+- D — complete seeded live parity, full/closed facility, browse claim, synthetic provider integration and comparable FOUND-04D.1B performance verification. Do not mark CORE-15 complete on A/B alone.
 
 - Extend the existing visitor activity provider and recreation-policy contracts with registered recreation channels for offer generation, eligibility, appeal/weight, selection and admission. Migrate current ride, shopping, carnival and explore outcomes, reusing shared facility providers and existing visit logic.
 - Keep service/rest priority, cooldowns, existing channel IDs/order, exact probability formulas, RNG consumption, failure behavior and Visitor Lab preview parity. Derive preview labels/probabilities from the same policy; no separate debug decision engine, no per-guest registry rebuilds.

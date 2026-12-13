@@ -29,3 +29,10 @@ VISITOR-03: `simulation.previewVisitor(scenario,tuning)` creates a median-profil
 
 
 VISITOR-04: prepareVisitorPreview(raw) normalizes once and returns a read-only hypothetical preview function accepting caller-owned RNG and optional queue ride/wait. The median preview remains compatible. Population sampling uses matched seeds, cumulative queue checks and cancellable batches, not actual guest creation or competing capacity.
+
+
+## CORE-15A/B recreation policy
+
+`ParkRecreationPolicy.channels` and `.labels` are immutable setup-time definitions in original ride, shopping, carnival, explore order. `create(definitions)` validates unique non-service IDs, labels and weight functions, requires the explore fallback, and returns an independent immutable policy. `weight(personality, offer, settings, activity)` is pure; return a finite nonnegative weight and zero for an unavailable offer. No RNG, admissions, claims or network search in weights. `distribution` includes all registered IDs, including zero probabilities; `choose` uses exactly one RNG call. Append extensions after the four existing channels to preserve built-in order. Urgency combines the full distribution with existing service/rest options. The Lab and population forecast use shared service and recreation labels; the existing tuning schema remains unchanged.
+
+A/B deliberately leave `built-in-activities.js` and the simulation scheduler unchanged. In C, build the policy once per simulation, wire it to both decisionPlan and previewDecision, and expose the same instance as `simulation.recreationPolicy` for Lab labels. Extend channel definitions with provider-owned offer/admission/preview hooks rather than duplicating facility engines. Existing live decision side effects, cooldowns, browse reservations, RNG order and needs flush before decisions remain authoritative. Synthetic policy tests are not synthetic live admission tests; D still owns full integration and device verification.
