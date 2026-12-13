@@ -1033,3 +1033,5 @@ Implemented: 500 ms desktop mouse dwell, projected asset name and cached subtle 
 Building creation standard consolidation (v0.5.154): documented the current asset definition fields, capability/group values, automatic profiles, progression gates and authoring examples in the existing single standard. No new feature or gameplay changes.
 
 Kraken (v0.5.159): 10×10 radial-wave thrill ride, eight moving arms, 16 seats, shared passenger/mesh pose, counter-rotating head, front entrance and rear exit, research blueprint and staged construction. Browser and balance verification outstanding.
+
+Temporary desktop debug tools (v0.5.161): isolated debug.js panel, cash grant, staggered ordinary guest injection, all public asset grants; no mobile panel, normal traffic limit unchanged. Remove after testing.

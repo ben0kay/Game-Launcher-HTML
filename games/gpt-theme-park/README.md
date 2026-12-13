@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.160
+# GPT Theme Park — v0.5.161
 
 RES-07A: the empty live catalogue in `assets/progression/upgrades.js` and validated read-only registry in `simulation/progression/upgrade-registry.js` expose `ParkModel.upgrades`. Multiple compatible upgrades, stable IDs, purchased blueprint references, shared progression requirements, explicit installed prerequisites, additive family levels and exclusive groups are supported. Stat/capability/visual descriptors are metadata only until RES-07B/C implement validated effect handlers; no live research or save changes. RES-07D owns per-building installation state/UI and RES-08 owns the first live retrofit.
 
@@ -665,3 +665,7 @@ Fund Rides and staff a connected Research Centre to discover the Ferris wheel de
 ### Kraken · Radial-wave thrill ride
 
 A 10×10 octopus ride with eight lifting arms, two upright seats per arm, independent counter-rotating head, 24-second ride cycle and smooth return to rest. `rides.js` provides the common radial-wave pose shared by moving meshes and passengers; `assets/models/rides/spinners.js` supplies the themed platform, construction site, preview and three lazy cached moving templates. Normal queue/front entry and rear exit, maintenance and closure. Kraken costs $9,500 to build, $10 admission and $2,400 for the blueprint, with 5,400 research work after Ferris blueprint acquisition. Ages 12–64. No save schema changes; live visual and balance verification outstanding.
+
+### Temporary desktop debug panel
+
+`debug.js` owns the left-side temporary panel and all test commands. Desktop (fine pointer/hover, width >760px) only, in an active park. Add $100,000 to current cash; queue 500 direct ordinary gate arrivals at five per 250 ms while simulation runs, waiting for connected gate access and room under 536 total guests; ordinary traffic cap is unchanged. No mass vehicle creation or special guest behavior. Unlock all grants currently locked public asset IDs using existing saved grants without changing research completions, milestone awards or blueprint purchases. Cash and grants persist if the test park is saved; guest queue is transient and clears on park changes. Disable/remove by removing debug.js script from HTML and matching offline precache entry (bump cache); app hooks are optional. Browser verification outstanding.

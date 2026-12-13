@@ -183,6 +183,14 @@ const ParkVisitors=(()=>{
    return guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
   }
   function setCap(n){activeCap=Math.max(1,Math.min(cap,n))}
+  // Explicit arrivals use ordinary guest creation and gate routing. The optional
+  // ceiling applies only to this call; normal traffic retains its usual cap.
+  function spawnGuests(count,ceiling=activeCap){
+   if(!Number.isSafeInteger(count)||count<=0||!Number.isSafeInteger(ceiling)||ceiling<=0||!parkOpen()||!net.roots.length)return 0;
+   const n=Math.max(0,Math.min(count,ceiling-guests.length));
+   for(let i=0;i<n;i++)guests.push(make(pick(net.roots)));
+   return n;
+  }
   const activities=createActivityPlanner();
   const {setRideOpen}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
    chooseNext,onPayment,random,Needs,Model:M});
@@ -277,7 +285,7 @@ const ParkVisitors=(()=>{
   }
   function tick(dt){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route),get guests(){return guests},get network(){return net}};
+  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();
