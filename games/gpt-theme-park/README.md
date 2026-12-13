@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.213
+# GPT Theme Park — v0.5.214
 
 Major Plan 8 retirement: VIS-01–08 renderer modularisation is implemented; the completed VIS-08 plan is no longer an active Arcade Ideas path. Retain the historical summary and outstanding live browser/device verification in ROADMAP.md. Do not repeat the extraction; continue GFX and PERF in their existing plans and retain all renderer tests.
 
@@ -811,3 +811,6 @@ VISITOR-01/02: `simulation/visitors/behaviour-settings.js` centralizes age profi
 VISITOR-03: desktop Debug → Visitors expands to 950px where space permits. Lazy `debug/visitor-lab.js` and scoped CSS provide test needs/budget/mobility, age profile and recreational channel sliders, exact conditional next-choice bars and four-age comparison. Uses `simulation.previewVisitor` on a fresh median-profile hypothetical visitor at the first connected gate, actual read-only service/rest/recreation offers and current capacity/price/access. Preview excludes custom providers, is event-driven, and never reserves, mutates or samples simulation RNG. Draft edits only take effect through Apply; age changes affect newly spawned visitors, channel decisions affect subsequent choices, session-local until reload/new park. Revert and load defaults into draft available; population sampling, presets and export/import remain VISITOR-04. No changes to saves or default balance.
 
 Visitor Lab review: preview suppresses shopping after an unsuccessful essential-service attempt, matching the live shop cooldown; the destination list is labelled specifically for services and rides.
+
+
+Visitor Lab review: reset debug scroll on tab changes; no layout, save or default balance change. Added focused 80-visitor mixed-arrival simulation, real Chromium saved-park/slider/apply/compact-panel/arrival/portrait checks, and explicit browsing tuning in the legacy cancellation fixture. Focused visitor tests run before global portal checks so an unrelated failure does not suppress them. Browser/device verification pending at commit time.

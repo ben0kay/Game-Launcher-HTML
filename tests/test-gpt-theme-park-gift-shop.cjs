@@ -76,7 +76,8 @@ const walker=sim.guests.find(o=>o.inside);
 assert(walker);
 const far=M.tileKey(p(22,37));
 Object.assign(walker,V.center(far),{node:far,target:null,stage:'wandering',elapsed:0,shopCooldown:0,
- turnWait:0,hunger:15,thirst:15,toilet:15,mood:80,pace:2});
+ turnWait:0,recreationCooldown:0,hunger:15,thirst:15,toilet:15,mood:80,pace:2,stamina:95});
+sim.setTuning({decisions:{ride:0,carnival:0,explore:0,shopping:1}});
 M.setVisitSetting(b,'visitSeconds',20);
 sim.updateNetwork(s.builds);
 sim.tick(.1);

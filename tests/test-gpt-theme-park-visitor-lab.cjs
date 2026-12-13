@@ -11,3 +11,32 @@ sim.setTuning(draft);assert.equal(sim.tuning.decisions.explore,3);assert.equal(o
 assert.equal(sim.previewVisitor({age:10}).guest.personality.shopping,.99);
 const p=V.profileForAge(10,'walking',2,()=>.5,baseline);assert(Math.abs(p.personality.shopping-.2)<1e-9);
 console.log('Visitor Lab: validated session tuning, no-gate handling, read-only preview and isolated simulation defaults passed.');
+
+const M=require('../games/gpt-theme-park/model.js'),park=M.defaults(),point=(x,z)=>({x,z});
+assert(M.placePaths(park,'plaza',point(16,37),point(22,37)).ok);
+assert(M.placePaths(park,'garden',point(19,38),point(19,39)).ok);
+const gift=M.place(park,'balloon_shop',16,35,0).build;
+const food=M.place(park,'burger',20,35,0).build;
+assert(gift&&food);park.minutes=Math.max(gift.completesAt,food.completesAt);M.finishConstruction(park.builds,park.minutes);
+let seed=1234;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+const play=V.create({random:rand,cap:1});play.updateNetwork(park.builds);
+const calm={age:35,hunger:10,thirst:10,toilet:10,stamina:95,money:40};
+let next=play.previewVisitor(calm);assert(next.probabilities.shopping>0&&next.probabilities.shopping<1);assert.equal(next.probabilities.ride,0);
+assert.equal(play.previewVisitor({...calm,hunger:95}).probabilities.food,1);
+const noBrowse=B.normalizeTuning({decisions:{shopping:0}});
+assert.equal(play.previewVisitor(calm,noBrowse).probabilities.shopping,0);assert(play.previewVisitor(calm).probabilities.shopping>0);
+assert.equal(play.spawnGuests(80,80),80);
+const record=[...play.shops.shops.values()].find(s=>s.build===gift);assert(record?.access);
+let explored=false,shopped=false,peak=0;
+for(let i=0;i<450;i++){
+ play.tick(.1);
+ const reserved=record.browseClaims.size+record.indoorGuests.length+record.line.length;
+ assert(reserved<=4,'optional browsing never overbooks the gift shop');peak=Math.max(peak,reserved);
+ explored ||=play.guests.some(g=>g.inside&&g.stage==='wandering');
+ shopped ||=play.guests.some(g=>g.browseTrip);
+ assert(play.guests.every(g=>Number.isFinite(g.x)&&Number.isFinite(g.z)&&Number.isFinite(g.mood)));
+}
+assert(explored&&shopped,'mixed arrivals rather than compulsory shopping');assert(play.stats().arrivals>0);
+const before=JSON.stringify(park);play.setTuning(noBrowse);assert.equal(play.previewVisitor(calm).probabilities.shopping,0);assert.equal(JSON.stringify(park),before,'session tuning never writes park state');
+assert.equal(V.create().tuning.decisions.shopping,B.decisions.shopping);
+console.log('Live simulation play: 80 visitors, 45 simulation seconds, peak gift-shop occupancy/claims '+peak+', service priority, preview and session isolation passed.');

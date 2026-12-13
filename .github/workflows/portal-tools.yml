@@ -21,7 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node core/check.cjs
+      - name: Theme Park visitor regressions
+        run: |
+          node tests/test-gpt-theme-park-visitor-balance.cjs
+          node tests/test-gpt-theme-park-visitor-lab.cjs
+          node tests/test-gpt-theme-park-activity-providers.cjs
+          node tests/test-gpt-theme-park-debug.cjs
+      - if: always()
+        run: node core/check.cjs
   browser-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
