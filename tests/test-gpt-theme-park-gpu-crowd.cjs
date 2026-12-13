@@ -58,3 +58,27 @@ assert.equal(adjustable.prepare(people,templates,active,true,prof).size,3);asser
 adjustable.setBudget(1);assert.equal(adjustable.atlasBytes,0);assert.equal(adjustable.prepare(people,templates,active,true,prof).size,0);
 adjustable.setBudget();assert.equal(adjustable.budget,G.BUDGET);assert.equal(G.budgetFromMiB(999),G.BUDGET);assert.equal(G.budgetFromMiB(undefined),G.BUDGET);adjustable.clear();
 console.log('Live atlas budget changes, cached page reuse, safe shrink and default passed.');
+
+// Multi-page consolidated bytes and offsets match original draws.
+const pointerCalls=[];gl.vertexAttribPointer=(...args)=>pointerCalls.push(args);
+const sample=Array.from({length:70},(_,i)=>g(100+i)),meshes=sample.map((_,i)=>t(i)),ids=new Set(sample.map(v=>v.id));
+const oldBatch=G.create(fake,buffers,B),newBatch=G.create(fake,buffers,B),view={applyProjection(){}};
+oldBatch.prepare(sample,meshes,ids,true,prof);let startUpload=bufferUploads.length,startDraw=draws.length;
+const oldStats=oldBatch.draw(view,100,100,[1,1,1],true,prof,restore),oldBytes=bufferUploads.slice(startUpload).flat(),oldDraws=draws.slice(startDraw);
+newBatch.setBatchOptions({singleUpload:true});newBatch.prepare(sample,meshes,ids,true,prof);startUpload=bufferUploads.length;startDraw=draws.length;pointerCalls.length=0;
+assert.deepEqual(newBatch.draw(view,100,100,[1,1,1],true,prof,restore),oldStats);
+assert.equal(bufferUploads.length-startUpload,1);assert.deepEqual(bufferUploads.at(-1),oldBytes);assert.deepEqual(draws.slice(startDraw),oldDraws);
+assert.deepEqual(pointerCalls.filter(a=>a[0]===1).map(a=>a[5]),[0,32*64,64*64]);
+newBatch.setBatchOptions({singleUpload:true,pack:true,pageCapacity:128});assert.equal(newBatch.atlasBytes,0);
+assert.equal(newBatch.prepare(sample,meshes,ids,true,prof).size,70);assert.equal(newBatch.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,1);
+assert(newBatch.atlasBytes<=newBatch.budget);newBatch.clear();oldBatch.clear();
+const smallGl=new Proxy({...gl,getParameter:k=>k===3?128:8},{get:(o,k)=>o[k]??(()=>{})});
+const bounded=G.create(smallGl,buffers,B);bounded.setBatchOptions({singleUpload:true,pack:true,pageCapacity:256});
+assert.equal(bounded.prepare(sample,meshes,ids,true,prof).size,70);assert.equal(bounded.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,2);bounded.clear();
+const packed=G.create(fake,buffers,B);packed.setBatchOptions({singleUpload:true,pack:true,pageCapacity:32});
+const few=sample.slice(0,2);packed.prepare(few,meshes.slice(0,2),new Set(few.map(v=>v.id)),true,prof);
+packed.prepare(sample.slice(0,12),meshes.slice(0,12),new Set(sample.slice(0,12).map(v=>v.id)),true,prof);
+const survivors=[...sample.slice(0,2),...sample.slice(8,12)],survivorMeshes=[...meshes.slice(0,2),...meshes.slice(8,12)],survivorIds=new Set(survivors.map(v=>v.id));
+for(let i=0;i<28;i++)packed.prepare(survivors,survivorMeshes,survivorIds,true,prof);
+assert.equal(packed.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,1);assert.equal(packed.prepare(survivors,survivorMeshes,survivorIds,true,prof).size,6);packed.clear();
+console.log('Consolidated bytes/offsets, larger pages, device cap and bounded compaction passed.');

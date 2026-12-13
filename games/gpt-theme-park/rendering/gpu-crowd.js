@@ -3,6 +3,9 @@
 // bounded float atlas, shared vertex-index streams, compact per-instance pose.
 const ParkGpuCrowd=(()=>{
  const PAGE_SIZE=32,STRIDE=16,BUDGET=96*1048576;
+ const PAGE_OPTIONS=Object.freeze([32,64,128,256]),DESKTOP_PAGE_SIZE=128,COMPACT_LIMIT=8;
+ const pageSizeOption=value=>PAGE_OPTIONS.includes(value)?value:PAGE_SIZE;
+ const INSTANCE_ATTRIBUTES=[['aPose',4,0],['aWalk',3,16],['aRight',3,28],['aUp',3,40],['aForward',3,52]];
  const BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]);
  function budgetFromMiB(value){return BUDGET_OPTIONS_MIB.includes(value)?value*1048576:BUDGET}
  const attributes=['aVertex','aPose','aWalk','aRight','aUp','aForward'];
@@ -65,6 +68,7 @@ const ParkGpuCrowd=(()=>{
   let ext=null,maxSize=0,program=null,loc=null,instanceBuffer=null,atlasBytes=0,failed=false,validated=false,enhanced=false,rows=2,frame=0;
   const groups=new Map(),accepted=new Set(),candidates=new Map(),batches=[],visibleTemplates=new Set();
   let instances=new Float32Array(0),scratch=new Float32Array(0);
+  let consolidated=false,packing=false,pageSize=PAGE_SIZE,compactionMoves=0;
   function initialize(){
    if(failed)return false;if(program)return true;
    const stages=[];
@@ -122,7 +126,8 @@ const ParkGpuCrowd=(()=>{
    }
   }
   function newPage(group,remaining){
-   let slots=Math.min(PAGE_SIZE,Math.max(4,2**Math.ceil(Math.log2(Math.max(1,remaining))))),bytes=group.n*rows*slots*16;
+   const cap=Math.min(pageSize,2**Math.floor(Math.log2(Math.max(1,Math.floor(maxSize/rows)))));
+   let slots=Math.min(cap,Math.max(packing?8:4,2**Math.ceil(Math.log2(Math.max(1,remaining))))),bytes=group.n*rows*slots*16;
    evictCold(bytes);
    while(slots>1&&atlasBytes+bytes>budget){slots/=2;bytes=group.n*rows*slots*16}
    if(atlasBytes+bytes>budget)return null;
@@ -133,12 +138,10 @@ const ParkGpuCrowd=(()=>{
    for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,group.n,height,0,gl.RGBA,gl.FLOAT,null);
    if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);return null}
-   const page={texture,height,bytes,used:0,free:Array.from({length:slots},(_,i)=>slots-1-i),people:[],lastSeen:frame};
+   const page={texture,height,bytes,used:0,visible:0,free:Array.from({length:slots},(_,i)=>slots-1-i),people:[],lastSeen:frame};
    group.pages.push(page);atlasBytes+=bytes;return page;
   }
-  function entry(group,t,g,prof,remaining){
-   let e=group.entries.get(t);if(e){e.page.lastSeen=frame;return e}
-   const page=group.pages.find(p=>p.free.length)||newPage(group,remaining);if(!page)return null;
+  function uploadTemplate(group,page,t,prof){
    const n=group.n,length=n*4*rows;if(scratch.length<length)scratch=new Float32Array(length);
    for(let i=0,j=0;i<n;i++,j+=vertexStride){
     const o=i*4,c=(n+i)*4;
@@ -150,13 +153,37 @@ const ParkGpuCrowd=(()=>{
    gl.texSubImage2D(gl.TEXTURE_2D,0,0,slot*rows,n,rows,gl.RGBA,gl.FLOAT,scratch.subarray(0,length));
    if(gl.getError()!==gl.NO_ERROR){page.free.push(slot);return null}
    prof?.count('uploadBytes',length*4);prof?.count('gpuTemplateUploadBytes',length*4);
-   page.used++;page.lastSeen=frame;e={page,slot,id:g.id};group.entries.set(t,e);return e;
+   page.used++;page.lastSeen=frame;return slot;
+  }
+  function entry(group,t,g,prof,remaining){
+   let e=group.entries.get(t);if(e){e.page.lastSeen=frame;return e}
+   let page=null;
+   if(packing){for(const p of group.pages)if(p.free.length&&(!page||p.visible>page.visible||p.visible===page.visible&&p.used>page.used))page=p}
+   else page=group.pages.find(p=>p.free.length);
+   page=page||newPage(group,remaining);if(!page)return null;
+   const slot=uploadTemplate(group,page,t,prof);if(slot===null)return null;
+   e={page,slot,id:g.id};group.entries.set(t,e);if(packing)page.visible++;return e;
+  }
+  // Bounded maintenance: copy exact templates to existing pages, retaining old slots on failure.
+  function compact(group,prof,limit){
+   if(!limit||group.pages.length<2)return 0;
+   let source=null,target=null;
+   for(const p of group.pages){if(!p.used||p.used>limit)continue;
+    for(const q of group.pages)if(q!==p&&q.used>=p.used&&q.free.length>=p.used&&(!target||q.used>target.used)){source=p;target=q}}
+   if(!source)return 0;
+   let moved=0;
+   for(const [t,e] of group.entries)if(e.page===source){
+    const slot=uploadTemplate(group,target,t,prof);if(slot===null)break;
+    source.free.push(e.slot);source.used--;e.page=target;e.slot=slot;moved++;
+   }
+   if(!source.used){releasePage(source);group.pages.splice(group.pages.indexOf(source),1)}
+   return moved;
   }
   function prepare(people,templates,active,animate,prof){
-   accepted.clear();batches.length=0;candidates.clear();visibleTemplates.clear();frame++;
+   accepted.clear();batches.length=0;candidates.clear();visibleTemplates.clear();frame++;compactionMoves=0;
    if(!initialize()){prof?.count('gpuUnavailable',1);return accepted}
    prune(active);
-   for(const group of groups.values())for(const page of group.pages)page.people.length=0;
+   for(const group of groups.values())for(const page of group.pages){page.people.length=0;page.visible=0}
    for(let i=0;i<people.length;i++){
     const g=people[i],t=templates[i],n=t.length/vertexStride;
     if(!supportedPose(g)||!Number.isInteger(n)||n<3||n>maxSize)continue;
@@ -166,13 +193,30 @@ const ParkGpuCrowd=(()=>{
     for(const [n,ids] of candidates){
      if(ids.length<2)continue;
      const group=groupFor(n);if(!group)continue;
-     for(let j=0;j<ids.length;j++){const i=ids[j],g=people[i],e=entry(group,templates[i],g,prof,ids.length-j);if(e)e.page.people.push({g,slot:e.slot})}
+     if(packing&&frame%30===0&&compactionMoves<COMPACT_LIMIT)compactionMoves+=compact(group,prof,COMPACT_LIMIT-compactionMoves);
+     let missing=ids.length;
+     if(packing)for(const i of ids){const e=group.entries.get(templates[i]);if(e){e.page.visible++;missing--}}
+     for(let j=0;j<ids.length;j++){
+      const i=ids[j],g=people[i],t=templates[i],cached=group.entries.has(t),e=entry(group,t,g,prof,packing?missing:ids.length-j);
+      if(packing&&!cached)missing--;if(e)e.page.people.push({g,slot:e.slot})
+     }
      for(const page of group.pages)if(page.people.length>=2){batches.push({group,page});for(const {g} of page.people)accepted.add(g)}
     }
    }catch(error){clear();failed=true;prof?.count('gpuUnavailable',1)}
    finally{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0)}
    prof?.count('gpuAtlasBytes',atlasBytes);prof?.count('gpuAtlasBudgetBytes',budget);prof?.count('gpuEnhanced',enhanced?1:0);prof?.count('gpuInstances',accepted.size);prof?.count('gpuBatches',batches.length);
+   if(prof){
+    let pages=0,slots=0,used=0,partial=0,singletons=0,visiblePages=0;
+    for(const group of groups.values())for(const page of group.pages){pages++;slots+=page.used+page.free.length;used+=page.used;if(page.free.length)partial++;if(page.people.length===1)singletons++;if(page.people.length)visiblePages++}
+    prof.count('gpuGeometryGroups',groups.size);prof.count('gpuAtlasPages',pages);prof.count('gpuAtlasSlots',slots);prof.count('gpuAtlasUsedSlots',used);
+    prof.count('gpuAtlasPartialPages',partial);prof.count('gpuAtlasVisiblePages',visiblePages);prof.count('gpuSingletonPages',singletons);prof.count('gpuAtlasCompactionMoves',compactionMoves);prof.count('gpuAtlasPageCapacity',Math.min(pageSize,Math.floor(maxSize/rows)));
+   }
    return accepted;
+  }
+  function ensureInstances(needed){if(instances.length<needed)instances=new Float32Array(Math.max(needed,instances.length*2,256))}
+  function uploadInstances(needed,prof){
+   const data=instances.subarray(0,needed),mark=prof?.mark();
+   buffers.bufferUpload(instanceBuffer,data,gl.DYNAMIC_DRAW);prof?.end('gpuInstanceUpload',mark);prof?.count('gpuInstanceUploadBytes',data.byteLength);prof?.count('gpuInstanceUploadCalls',1);
   }
   function draw(view,width,height,ambient,animate,prof,restoreProgram,options={}){
    if(!batches.length||!program)return {triangles:0,drawCalls:0};
@@ -190,17 +234,25 @@ const ParkGpuCrowd=(()=>{
      gl.uniform4f(loc.uSunLight,...sun.direction,sun.day*(graphics?.sunIntensity??.75));
     }
     gl.activeTexture(gl.TEXTURE1);
+    let base=0;
+    if(consolidated){
+     let needed=0;for(const {page} of batches)needed+=page.people.length*STRIDE;
+     ensureInstances(needed);let o=0;
+     for(const {page} of batches)for(const {g,slot} of page.people)o=writeInstance(instances,o,g,slot,animate);
+     uploadInstances(needed,prof);
+    }
+    let boundGroup=null;
     for(const {group,page} of batches){
      const count=page.people.length,needed=count*STRIDE;
-     if(instances.length<needed)instances=new Float32Array(Math.max(needed,instances.length*2,256));
-     let o=0;
-     for(const {g,slot} of page.people)o=writeInstance(instances,o,g,slot,animate);
-     const data=instances.subarray(0,needed),uploadMark=prof?.mark();buffers.bufferUpload(instanceBuffer,data,gl.DYNAMIC_DRAW);prof?.end('gpuInstanceUpload',uploadMark);prof?.count('gpuInstanceUploadBytes',data.byteLength);
+     if(!consolidated){ensureInstances(needed);let o=0;for(const {g,slot} of page.people)o=writeInstance(instances,o,g,slot,animate);uploadInstances(needed,prof)}
      gl.bindTexture(gl.TEXTURE_2D,page.texture);gl.uniform2f(loc.uAtlasSize,group.n,page.height);
-     gl.bindBuffer(gl.ARRAY_BUFFER,group.index);gl.enableVertexAttribArray(loc.aVertex);gl.vertexAttribPointer(loc.aVertex,1,gl.FLOAT,false,4,0);ext.vertexAttribDivisorANGLE(loc.aVertex,0);
+     if(!consolidated||boundGroup!==group){
+      gl.bindBuffer(gl.ARRAY_BUFFER,group.index);gl.enableVertexAttribArray(loc.aVertex);gl.vertexAttribPointer(loc.aVertex,1,gl.FLOAT,false,4,0);ext.vertexAttribDivisorANGLE(loc.aVertex,0);boundGroup=group;
+     }
      gl.bindBuffer(gl.ARRAY_BUFFER,instanceBuffer);
-     for(const [key,size,offset] of [['aPose',4,0],['aWalk',3,16],['aRight',3,28],['aUp',3,40],['aForward',3,52]]){const a=loc[key];gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,STRIDE*4,offset);ext.vertexAttribDivisorANGLE(a,1)}
+     for(const [key,size,offset] of INSTANCE_ATTRIBUTES){const a=loc[key];gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,STRIDE*4,offset+base*4);ext.vertexAttribDivisorANGLE(a,1)}
      ext.drawArraysInstancedANGLE(gl.TRIANGLES,0,group.n,count);triangles+=group.n*count/3;drawCalls++;
+     if(consolidated)base+=needed;
     }
     if(!validated){if(gl.getError()!==gl.NO_ERROR)throw Error('GPU crowd draw validation failed');validated=true}
    }catch(error){drawFailed=true;failed=true}
@@ -217,8 +269,13 @@ const ParkGpuCrowd=(()=>{
    if(next===budget)return;
    budget=next;if(atlasBytes>budget)clear();
   }
-  return {prepare,draw,clear,configure,setBudget,get atlasBytes(){return atlasBytes},get budget(){return budget}};
+  function setBatchOptions({singleUpload=false,pack=false,pageCapacity=PAGE_SIZE}={}){
+   const next=pack?pageSizeOption(pageCapacity):PAGE_SIZE;
+   if(next!==pageSize||!!pack!==packing){clear();pageSize=next;packing=!!pack}
+   consolidated=!!singleUpload;
+  }
+  return {prepare,draw,clear,configure,setBudget,setBatchOptions,get atlasBytes(){return atlasBytes},get budget(){return budget}};
  }
- return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET,BUDGET_OPTIONS_MIB,budgetFromMiB};
+ return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET,BUDGET_OPTIONS_MIB,budgetFromMiB,PAGE_OPTIONS,DESKTOP_PAGE_SIZE,pageSizeOption};
 })();
 if(typeof module!=='undefined')module.exports=ParkGpuCrowd;

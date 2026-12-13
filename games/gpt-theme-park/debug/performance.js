@@ -3,10 +3,10 @@
 const ParkPerformance=(()=>{
  const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','thoughts','overlays'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
- const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
+ const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const defaultBudgetMiB=gpuBudget.BUDGET/1048576;
- const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'])),gpuAtlasBudgetMiB:defaultBudgetMiB});
+ const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'])),gpuAtlasBudgetMiB:defaultBudgetMiB,gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE});
  const empty=()=>Object.fromEntries(keys.map(k=>[k,0]));
  function summarize(samples,elapsed){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
@@ -36,6 +36,10 @@ const ParkPerformance=(()=>{
    lodTransitions:sum(samples,s=>s.lodTransitions??0),lodMaxTransitionsPerFrame:samples.reduce((max,s)=>Math.max(max,s.lodTransitions??0),0),lodPending:latest?.lodPending??0,
    lodHighTriangles:latest?.lodHighTriangles??0,lodMediumTriangles:latest?.lodMediumTriangles??0,lodLowTriangles:latest?.lodLowTriangles??0,
    gpuInstances:latest?.gpuInstances??0,cpuInstances:latest?.cpuInstances??0,gpuBatches:latest?.gpuBatches??0,gpuAtlasMiB:round((latest?.gpuAtlasBytes??0)/1048576),gpuAtlasBudgetMiB:round((latest?.gpuAtlasBudgetBytes??0)/1048576),gpuEnhanced:!!latest?.gpuEnhanced,gpuUnavailable:!!latest?.gpuUnavailable,
+   gpuGeometryGroups:latest?.gpuGeometryGroups??0,gpuAtlasPages:latest?.gpuAtlasPages??0,gpuAtlasSlots:latest?.gpuAtlasSlots??0,gpuAtlasUsedSlots:latest?.gpuAtlasUsedSlots??0,
+   gpuAtlasOccupancyPercent:round(latest?.gpuAtlasSlots?100*(latest.gpuAtlasUsedSlots??0)/latest.gpuAtlasSlots:0),gpuAtlasPartialPages:latest?.gpuAtlasPartialPages??0,gpuAtlasVisiblePages:latest?.gpuAtlasVisiblePages??0,gpuSingletonPages:latest?.gpuSingletonPages??0,
+   gpuAtlasPageCapacity:latest?.gpuAtlasPageCapacity??0,gpuAtlasCompactionMoves:sum(samples,s=>s.gpuAtlasCompactionMoves??0),gpuInstanceUploadsPerFrame:round(avg(drawn,s=>s.gpuInstanceUploadCalls??0)),
+   gpuVisitorsPerBatch:round(latest?.gpuBatches?(latest.gpuInstances??0)/latest.gpuBatches:0),
    gpuInstanceUploadMiBPerSecond:round(sum(samples,s=>s.gpuInstanceUploadBytes??0)/1048576/sec),gpuTemplateUploadMiBPerSecond:round(sum(samples,s=>s.gpuTemplateUploadBytes??0)/1048576/sec),
    triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),
    uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
@@ -87,7 +91,7 @@ const ParkPerformance=(()=>{
   const profiler=create({onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
    for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
-   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
+   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads · '+s.gpuInstanceUploadsPerFrame+' uploads/frame · '+s.gpuVisitorsPerBatch+' people/batch · '+s.gpuGeometryGroups+' geometry groups · '+s.gpuAtlasPages+' atlas pages ('+s.gpuAtlasOccupancyPercent+'% filled, '+s.gpuAtlasPartialPages+' partial, '+s.gpuSingletonPages+' singleton visible)'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
    if(r)notice.textContent='10-second capture ready. Copy report.';
   }});
@@ -112,8 +116,14 @@ const ParkPerformance=(()=>{
   budgetSelect.value=String(flags.gpuAtlasBudgetMiB);
   budgetSelect.addEventListener('change',()=>{if(!enabled())return;flags.gpuAtlasBudgetMiB=gpuBudget.budgetFromMiB(Number(budgetSelect.value))/1048576;budgetSelect.value=String(flags.gpuAtlasBudgetMiB);invalidate()});
   budgetRow.append(el('span','GPU atlas budget'),budgetSelect);toggles.append(budgetRow);
+  const pageRow=el('label'),pageSelect=el('select');
+  pageSelect.setAttribute('aria-label','GPU atlas page capacity');pageSelect.title='Maximum templates per compatible atlas page. Changing capacity rebuilds the cache; warm up before recording. Original batching uses 32.';
+  for(const size of gpuBudget.PAGE_OPTIONS){const option=el('option',size+' templates');option.value=String(size);pageSelect.append(option)}
+  pageSelect.value=String(flags.gpuAtlasPageSize);
+  pageSelect.addEventListener('change',()=>{if(!enabled())return;flags.gpuAtlasPageSize=gpuBudget.pageSizeOption(Number(pageSelect.value));pageSelect.value=String(flags.gpuAtlasPageSize);invalidate()});
+  pageRow.append(el('span','GPU atlas page capacity'),pageSelect);toggles.append(pageRow);
   const restore=el('button','Restore default switches');restore.type='button';
-  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];budgetSelect.value=String(flags.gpuAtlasBudgetMiB)}
+  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];budgetSelect.value=String(flags.gpuAtlasBudgetMiB);pageSelect.value=String(flags.gpuAtlasPageSize)}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
   host.append(summary,actions,table,counters,toggles,notice);
   function reset(){restoreFlags();profiler.reset();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Waiting for frames…';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}

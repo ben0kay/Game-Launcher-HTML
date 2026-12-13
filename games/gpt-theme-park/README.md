@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.238
+# GPT Theme Park — v0.5.239
+
+PERF GPU batching: one instance buffer upload with per-page byte offsets; desktop Profiler optimized batching on, adaptive 128-template maximum (32/64/128/256 selector), bounded by GL texture size and atlas budget. Prefer visible, fuller pages and allocate for missing templates. Every 30 preparations up to eight exact templates may migrate to fuller existing pages; failed copies retain old entries. Original switch restores 32-slot allocation and per-batch uploads. Changing packing/page capacity clears cache. Non-debug/mobile retain 32-slot allocation and 96 MiB ceiling with one instance upload. Reports include uploads/frame, geometry groups, occupancy, pages, batch size and migration counts. No geometry, shader, save or simulation changes. Warm caches before A/B; device performance unverified.
 
 LIGHT-VIS-01: extend the Tall park lamp pole to give 50% more actual mesh height (3.32 → 4.98 world units), and Garden lantern to give 25% more height (2.21 → 2.7625). Keep lamp heads, bases, horizontal extents, emissive materials and triangle counts unchanged. Correct declared heights to match the mesh, and scale existing groundLight radii from 3.7 to 5.55 and 2.35 to 2.9375 respectively; strength and warm colour unchanged. Shared ground-light batching, IDs, footprints, prices and saves are unchanged. Browser appearance verification outstanding.
 

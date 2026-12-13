@@ -355,7 +355,11 @@ const ParkScene=(()=>{
  gpuCrowd?.setBudget(ParkGpuCrowd.budgetFromMiB(diag?.gpuAtlasBudgetMiB));
  const gpu=diag?.gpuCrowd!==false&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
  if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
- if(gpu)gpu.configure(directional||reflection>0);
+ if(gpu){
+  gpu.configure(directional||reflection>0);
+  const optimized=diag?.optimizedGpuBatching!==false;
+  gpu.setBatchOptions({singleUpload:optimized,pack:!!diag&&optimized,pageCapacity:diag?.gpuAtlasPageSize});
+ }
  if(guests.length&&diag?.crowd!==false){
   const renderedPeople=perspective?guests.filter(person=>person.id!==hiddenPersonId):guests;
   const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
