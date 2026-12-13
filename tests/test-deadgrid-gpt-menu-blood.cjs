@@ -20,7 +20,7 @@ function runMenuChecks(files){
   assert(snapshot===JSON.stringify(world),"Blood renderer mutated simulation");
   s.elapsed+=1;fx.clear();B.burst(fx,world,cam);assert(fx.data.length===0,"Death burst persists");
   B.ground(mesh,world);assert(mesh.data.length===first.length,"Ground splat disappeared");
-  assert(!D.createWorld().combat,"Training has combat decals");
+  assert(!D.createWorld().combat,"Fresh world has stale decals");
   const capped=C.create(D.createWorld(),D.collision,1,{...DeadgridEncounterData.cargoYard,maxBloodSplats:2});
   for(let i=0;i<4;i++){capped.state.enemies.push({id:i,x:400,y:352,hp:20,radius:12});capped.trace(400,352,1,0,Infinity);}
   assert(capped.state.blood.length===2&&capped.state.bloodRevision===4,"Decal bound failed");
@@ -28,7 +28,7 @@ function runMenuChecks(files){
   assert(releases.length&&files["index.html"].includes("content/releases.js?v="+releases[0].version),"Release cache version mismatch");
   assert(new Set(releases.map(r=>r.version)).size===releases.length,"Duplicate version");
   // Run the actual app against lightweight DOM/RAF and render/audio stubs.
-  let focused=null,frames=0,rafId=0,draw3D=0,draw2D=0,audioOn=false;
+  let focused=null,frames=0,rafId=0,draw3D=0,audioOn=false,active=false,fail=false,onLost;
   const queued=new Map(),selectors=new Map(),listeners={},bodyClasses=new Set();
   function node(){return {hidden:false,inert:false,textContent:"",children:[],events:{},addEventListener(k,fn){this.events[k]=fn;},setAttribute(){},append(...nodes){this.children.push(...nodes);},focus(){focused=this;},querySelector(k){return select(k);},getBoundingClientRect(){return {width:800,height:600,left:0,top:0};},getContext(){return {setTransform(){},clearRect(){}};}};}
   function select(k){if(!selectors.has(k))selectors.set(k,node());return selectors.get(k);}
@@ -37,26 +37,29 @@ function runMenuChecks(files){
   const window={devicePixelRatio:1,addEventListener(k,fn){listeners[k]=fn;}};
   const menu=load("ui/main-menu.js","DeadgridMainMenu",{document});
   const audio={muted:false,setMuted(v){this.muted=v;},setEnabled(v){audioOn=v;},stopAll(){},unlock(){},setVisible(){},play(){}};
-  const mode={active:false,setActive(v){if(this.active===v)return;this.active=v;this.cb(v);},draw(){draw3D++;return true;}};
+  const factory={create(c,lost){if(fail)throw Error("WebGL unavailable");active=true;onLost=lost;return {draw(){draw3D++;},destroy(){active=false;}};}};
   const deps={document,window,Deadgrid:D,DeadgridCombat:C,DeadgridEncounterData,DeadgridReleases:releases,DeadgridMainMenu:menu,DeadgridWeapons:load("content/weapons.js","DeadgridWeapons"),DeadgridVitals:load("simulation/combat/vitals.js","DeadgridVitals"),DeadgridLoadoutHud:{create(){return {update(){}};}},
-    DeadgridMode3D:{create(c,b,cb){mode.cb=cb;return mode;}},
+    DeadgridRenderer3D:factory,
     DeadgridAudio:{create(){return audio;}},DeadgridCombatHud:{create(){return {update(){},overlay(){}};}},
     ResizeObserver:class{observe(){}},requestAnimationFrame(fn){frames++;queued.set(++rafId,fn);return rafId;},cancelAnimationFrame(id){queued.delete(id);},
-    drawDeadgrid(){draw2D++;},drawDeadgridControls(){}};
+    drawDeadgridControls(){}};
   const app=new Function(...Object.keys(deps),files["app.js"]+"\nreturn {get playing(){return playing;},get world(){return world;}};")(...Object.values(deps));
   assert(!app.playing&&queued.size===0&&header.inert&&bodyClasses.has("menu-open"),"Menu did not suspend gameplay");
   assert(select("[data-release-version]").textContent.startsWith("v"+releases[0].version)&&select("[data-release-history]").children.length===releases.length,"Menu release text missing");
-  select("#start-combat").events.click();assert(app.playing&&mode.active&&audioOn&&app.world.combat&&queued.size===1&&!header.inert,"3D deployment failed");
+  select("#start-combat").events.click();assert(app.playing&&active&&audioOn&&app.world.combat&&queued.size===1&&!header.inert,"3D deployment failed");
   const [id,fn]=queued.entries().next().value;queued.delete(id);fn(1000);
   assert(draw3D===1&&queued.size===1,"Combat frame loop failed");
-  select("#open-menu").events.click();assert(!app.playing&&!mode.active&&!audioOn&&!app.world.combat&&queued.size===0,"Return to menu leaked activity");
-  select("#start-training").events.click();assert(app.playing&&!mode.active&&!app.world.combat&&queued.size===1,"2D training launch failed");
-  const [id2,fn2]=queued.entries().next().value;queued.delete(id2);fn2(2000);assert(draw2D===1&&queued.size===1,"2D frame loop failed");
+  select("#open-menu").events.click();assert(!app.playing&&!active&&!audioOn&&!app.world.combat&&queued.size===0,"Return to menu leaked activity");
+  fail=true;select("#start-combat").events.click();assert(!app.playing&&!active&&queued.size===0&&select("#deploy-error").textContent.includes("WebGL"),"No error handling");
+  fail=false;select("#start-combat").events.click();assert(app.playing&&active&&queued.size===1,"Retry failed");
+  onLost("WebGL context lost");assert(!app.playing&&!active&&queued.size===0,"Context loss failed");
+  select("#start-combat").events.click();assert(app.playing&&active&&queued.size===1,"Redeploy failed");
+  assert(!files["index.html"].includes("start-training")&&!files["index.html"].includes("view-mode"),"Legacy UI remains");
   document.hidden=true;listeners.visibilitychange();assert(queued.size===0,"Hidden game still running");
   document.hidden=false;listeners.visibilitychange();listeners.visibilitychange();assert(queued.size===1,"Duplicate RAF");
   listeners.keydown({code:"Escape",preventDefault(){}});assert(!app.playing&&queued.size===0&&focused===select("#start-combat"),"Escape menu failed");
-  return {release:releases[0].version,decals:1,groundVertices:first.length/7,menuFrames:frames,modeTransitions:true};
+  return {release:releases[0].version,decals:1,groundVertices:first.length/7,menuFrames:frames,deployLifecycle:true};
 }
 const root=path.join(__dirname,'..','games','deadgrid-gpt');
-const files=Object.fromEntries(["engine.js","app.js","index.html","render.js","content/encounters.js","simulation/combat/pursuit.js","simulation/combat/encounter.js","rendering/3d/combat-models.js","rendering/3d/renderer.js","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/mode.js","ui/combat-hud.js","audio/combat-audio.js","rendering/3d/blood.js","content/releases.js","ui/main-menu.js","content/weapons.js","simulation/combat/vitals.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
+const files=Object.fromEntries(["engine.js","app.js","index.html","content/encounters.js","simulation/combat/pursuit.js","simulation/combat/encounter.js","rendering/3d/combat-models.js","rendering/3d/renderer.js","rendering/3d/mesh.js","rendering/3d/models.js","ui/combat-hud.js","audio/combat-audio.js","rendering/3d/blood.js","content/releases.js","ui/main-menu.js","content/weapons.js","simulation/combat/vitals.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
 console.log('Deadgrid GPT menu and decals:',runMenuChecks(files));

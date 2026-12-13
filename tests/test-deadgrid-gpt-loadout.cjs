@@ -21,7 +21,7 @@ function runLoadoutChecks(f){
  assert(hit<1&&c.state.enemies.slice(0,4).every(e=>e.hp===120)&&c.state.enemies[4].hp===240,"Rail must hit four targets then stop");
  const b={damage:120,pierce:3,hitIds:[]};c.trace(150,400,65,0,Infinity,b);c.trace(195,400,10,0,Infinity,b);assert(!c.state.enemies.some(e=>e.id===101)&&b.hitIds.length===1,"Repeated overlap mishandled");
  const blocked=c.state.enemies.find(e=>e.id===102);c.trace(150,400,300,0,.1,{damage:120,pierce:3,hitIds:[]});assert(blocked.hp===120,"Rail penetrated solid cover");
- const clean=D.createWorld(map);D.step(clean,{x:0,y:0,aim:{x:900,y:400},fire:true},1/120);assert(clean.bullets.length===1&&!clean.bullets[0].style,"2D changed");
+ const clean=D.createWorld(map);D.step(clean,{x:0,y:0,aim:{x:900,y:400},fire:true},1/120);assert(clean.bullets.length===1&&!clean.bullets[0].style,"Baseline isolated engine test changed");
  const wave=D.createWorld(),session=C.create(wave,D.collision,2,DeadgridEncounterData.cargoYard,null,()=>.5,W),seen=new Set();
  for(let i=0;i<120*30&&session.state.phase==="combat";i++){session.tick(1/120);for(const enemy of [...session.state.enemies]){seen.add(enemy.type);for(let j=0;j<Math.ceil(enemy.hp/20);j++)session.trace(enemy.x,enemy.y,1,0,Infinity);}}
  assert(seen.has("husk")&&seen.has("skitter")&&seen.has("bulwark")&&session.state.phase==="exit","Mixed wave failed");

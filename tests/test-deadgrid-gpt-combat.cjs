@@ -7,7 +7,7 @@ function runChecks(files){
   const D=exec(files["engine.js"],"Deadgrid"),DeadgridEncounterData=exec(files["content/encounters.js"],"DeadgridEncounterData"),DeadgridPursuit=exec(files["simulation/combat/pursuit.js"],"DeadgridPursuit");
   const C=exec(files["simulation/combat/encounter.js"],"DeadgridCombat",{DeadgridEncounterData,DeadgridPursuit});
   const dt=1/120,w=D.createWorld(),session=C.create(w,D.collision),s=session.state;
-  assert(!D.createWorld().combat,"2D has encounter");
+  assert(!D.createWorld().combat,"Fresh simulation has encounter");
   assert(s.total===12&&s.health===100&&!s.exit.active,"Wrong initial state");
   for(let i=0;i<100;i++)session.tick(dt);
   assert(s.portals.length>0&&s.enemies.length===0,"Portal warmup missing");
@@ -45,9 +45,9 @@ function runChecks(files){
   const snapshot=JSON.stringify(targetWorld);A.draw(solid,glow,targetWorld,cam);
   assert(solid.data.length>0&&glow.data.length>0&&[...solid.data,...glow.data].every(Number.isFinite),"Invalid encounter geometry");
   assert(JSON.stringify(targetWorld)===snapshot,"Renderer changed combat state");
-  assert(files["app.js"].includes("resetScene(active, 1)")&&files["app.js"].includes("Deadgrid.step(world, sampleInput(), tick, encounter)"),"Mode gate missing");
+  assert(files["app.js"].includes("resetScene(1)")&&files["app.js"].includes("Deadgrid.step(world, sampleInput(), tick, encounter)"),"Combat lifecycle missing");
   return {waveKills:s.kills,frames,enemyRoute:true,playerDeath:true,exitEntry:true,meshVertices:(solid.data.length+glow.data.length)/7};
 }
 const root=path.join(__dirname,'..','games','deadgrid-gpt');
-const files=Object.fromEntries(["engine.js","app.js","index.html","render.js","content/encounters.js","simulation/combat/pursuit.js","simulation/combat/encounter.js","rendering/3d/combat-models.js","rendering/3d/renderer.js","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/mode.js","ui/combat-hud.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
+const files=Object.fromEntries(["engine.js","app.js","index.html","content/encounters.js","simulation/combat/pursuit.js","simulation/combat/encounter.js","rendering/3d/combat-models.js","rendering/3d/renderer.js","rendering/3d/mesh.js","rendering/3d/models.js","ui/combat-hud.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
 console.log('Deadgrid GPT combat:',runChecks(files));

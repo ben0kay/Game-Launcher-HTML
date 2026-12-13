@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 function runChecks(files){
   const assert=(v,msg)=>{if(!v)throw Error(msg);};
-  for(const key of ["engine.js","render.js","app.js","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/renderer.js","rendering/3d/mode.js"])new Function(files[key]);
+  for(const key of ["engine.js","ui/controls-overlay.js","app.js","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/renderer.js"])new Function(files[key]);
   const exec=(src,name,deps={})=>new Function(...Object.keys(deps),src+"\nreturn "+name+";")(...Object.values(deps));
   const Deadgrid=exec(files["engine.js"],"Deadgrid");
   const DeadgridMesh3D=exec(files["rendering/3d/mesh.js"],"DeadgridMesh3D");
@@ -25,23 +25,20 @@ function runChecks(files){
   const button={textContent:"3D",setAttribute(){},addEventListener(k,f){this[k]=f;}};
   const canvas={width:800,height:600,parentNode:{insertBefore(){creates++;}}};
   const DeadgridRenderer3D=exec(files["rendering/3d/renderer.js"],"DeadgridRenderer3D",{DeadgridMesh3D,DeadgridModels3D,document});
-  const DeadgridMode3D=exec(files["rendering/3d/mode.js"],"DeadgridMode3D",{DeadgridRenderer3D});
-  const mode=DeadgridMode3D.create(canvas,button,()=>{changes++;});
-  assert(!mode.active&&!mode.draw(world,camera,Deadgrid.weapon)&&creates===0,"2D should have no WebGL surface");
-  button.click();assert(mode.active&&button.textContent==="2D"&&creates===1,"3D toggle failed");
-  assert(mode.draw(world,camera,Deadgrid.weapon)&&staticUploads===1&&draws>=2,"3D render failed");
-  mode.draw(world,camera,Deadgrid.weapon);assert(staticUploads===1,"Static mesh uploaded again");
+  assert(creates===0,"No GPU before deployment");
+  let renderer=DeadgridRenderer3D.create(canvas,()=>{changes++;renderer.destroy();});
+  renderer.draw(world,camera,Deadgrid.weapon);assert(staticUploads===1&&draws>=2,"3D render failed");
+  renderer.draw(world,camera,Deadgrid.weapon);assert(staticUploads===1,"Static mesh uploaded again");
   assert(JSON.stringify(world)===before,"Renderer mutated simulation");
   const fresh=Deadgrid.createWorld({...world.map,blocks:world.map.blocks.slice()});
-  mode.draw(fresh,camera,Deadgrid.weapon);assert(staticUploads===2,"Changed map did not rebuild");
-  button.click();assert(!mode.active&&button.textContent==="3D"&&deleted===3&&removed===1&&losses===1,"Resources not released");
-  assert(!mode.draw(world,camera,Deadgrid.weapon),"2D must bypass renderer");
-  button.click();assert(mode.active&&mode.draw(world,camera,Deadgrid.weapon),"Re-enable failed");
-  events.webglcontextlost({preventDefault(){}});assert(!mode.active&&button.textContent==="3D"&&removed===2,"Lost context did not fall back");
-  assert(changes===4,"Incorrect mode change count");
-  assert(files["index.html"].indexOf("rendering/3d/mode.js")<files["index.html"].indexOf("app.js")&&files["app.js"].includes("drawDeadgridControls"),"Integration missing");
-  return {vertices,uploads,draws,staticUploads,toggleCycles:2};
+  renderer.draw(fresh,camera,Deadgrid.weapon);assert(staticUploads===2,"Changed map did not rebuild");
+  renderer.destroy();renderer.destroy();assert(deleted===3&&removed===1&&losses===1,"Resources not released");
+  renderer=DeadgridRenderer3D.create(canvas,()=>{changes++;renderer.destroy();});
+  renderer.draw(world,camera,Deadgrid.weapon);
+  events.webglcontextlost({preventDefault(){}});assert(removed===2&&changes===1,"Lost context cleanup failed");
+  assert(!files["index.html"].includes("render.js?")&&!files["index.html"].includes("rendering/3d/mode.js")&&!files["app.js"].includes("drawDeadgrid(")&&files["app.js"].includes("drawDeadgridControls"),"Legacy renderer remains");
+  return {vertices,uploads,draws,staticUploads,deployCycles:2};
 }
 const root=path.join(__dirname,'..','games','deadgrid-gpt');
-const files=Object.fromEntries(["engine.js","render.js","app.js","index.html","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/renderer.js","rendering/3d/mode.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
+const files=Object.fromEntries(["engine.js","ui/controls-overlay.js","app.js","index.html","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/renderer.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
 console.log('Deadgrid GPT 3D:',runChecks(files));

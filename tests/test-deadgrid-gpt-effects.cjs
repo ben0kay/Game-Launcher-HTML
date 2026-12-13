@@ -8,7 +8,7 @@ function runFxChecks(files){
   const events=[],w=D.createWorld(),e=C.create(w,D.collision,1,DeadgridEncounterData.cargoYard,(kind)=>events.push(kind),(()=>{let i=0;return ()=>i++%2?0:1;})());
   const a=e.shotAngle(0,1,1),max=3.25*Math.PI/180;assert(Math.abs(a-max)<1e-8,"Spread max incorrect");
   const normal=D.createWorld(),aim={x:1000,y:normal.player.y};
-  D.step(normal,{x:0,y:0,aim,fire:true},1/120);assert(normal.bullets.length&&normal.bullets[0].vy===0,"2D accuracy changed");
+  D.step(normal,{x:0,y:0,aim,fire:true},1/120);assert(normal.bullets.length&&normal.bullets[0].vy===0,"Baseline simulation accuracy changed");
   D.step(w,{x:0,y:0,aim,fire:true},1/120,e);assert(w.bullets.length&&Math.abs(w.bullets[0].vy)>0,"3D spread not applied");
   for(let i=0;i<120*3;i++)e.tick(1/120);
   for(const k of ["shot","riftCharge","riftEmerge","riftCollapse"])assert(events.includes(k),"Missing event "+k);
@@ -33,7 +33,7 @@ function runFxChecks(files){
     resume(){this.state="running";return Promise.resolve();}suspend(){this.state="suspended";return Promise.resolve();}
   }
   const Audio=run("audio/combat-audio.js","DeadgridAudio"),audio=Audio.create(FakeAudio),p={x:0,y:0};
-  audio.play("shot",p,p);assert(contexts===0&&starts===0,"2D audio not lazy");
+  audio.play("shot",p,p);assert(contexts===0&&starts===0,"Menu audio not lazy");
   audio.setEnabled(true);assert(contexts===1,"Audio did not unlock");
   for(const k of ["shot","riftCharge","riftEmerge","riftCollapse","exitOpen"])audio.play(k,p,p);
   assert(starts>=15,"Missing sound layers");

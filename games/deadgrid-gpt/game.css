@@ -16,12 +16,10 @@ footer { text-align: center; font-size: .82rem; color: #c0d1cd; border-top: 1px 
 @media (pointer: coarse) { .touch { display: inline; } .desktop { display: none; } }
 
 .header-actions { display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
-#view-mode { min-width: 3rem; color: #a8e9d6; cursor: pointer; }
-#view-mode[aria-pressed="true"] { background: #335c52; border-color: #91e2c7; }
 #game-canvas { position: relative; z-index: 1; }
 .webgl-surface { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .arena-name { z-index: 2; }
-@media (max-width: 360px) { header { gap: .3rem; padding-inline: .4rem; } h1 { letter-spacing: .04em; } button { padding-inline: .4rem; } #view-mode { min-width: 2.3rem; } }
+@media (max-width: 360px) { header { gap: .3rem; padding-inline: .4rem; } h1 { letter-spacing: .04em; } button { padding-inline: .4rem; } }
 
 #combat-hud { position:absolute; z-index:2; top:2.3rem; left:1rem; max-width:calc(100% - 2rem); pointer-events:none; font:700 .75rem system-ui; color:#d8eee5; }
 #combat-hud[hidden] { display:none; }
@@ -74,3 +72,6 @@ body.menu-open > header, body.menu-open > main, body.menu-open > footer { visibi
 #reload{right:4.65rem;}#sprint:not([hidden]),#reload:not([hidden]){display:none;}
 @media(pointer:coarse){#sprint:not([hidden]),#reload:not([hidden]){display:block;}#sprint:active{background:#335c52;}}
 @media(max-width:360px){#vitals{gap:.35rem;padding-inline:.4rem;}.vital>div{font-size:.55rem;}}
+
+#deploy-error{max-width:310px;color:#ffb0a8;font-size:.82rem;line-height:1.4;}
+#deploy-error[hidden]{display:none;}

@@ -32,28 +32,33 @@ soundButton.addEventListener("click", () => {
 const combatHud = DeadgridCombatHud.create(document.querySelector("#combat-hud"),document.querySelector("#vitals"));
 const loadoutHud=DeadgridLoadoutHud.create(document.querySelector("#loadout"),DeadgridWeapons,id=>{if(playing&&encounter){encounter.selectWeapon(id);loadoutHud.update(encounter.state.weaponId);canvas.focus({preventScroll:true});}});
 function cycleWeapon(delta){if(playing&&encounter){encounter.cycleWeapon(delta);loadoutHud.update(encounter.state.weaponId);}}
-const mode3D = DeadgridMode3D.create(canvas, document.querySelector("#view-mode"), (active, error) => {
-  document.querySelector("#view-status").textContent = error ? "· 2D (3D unavailable)" : active ? "· 3D experimental" : "· 2D";
-  combatAudio.setEnabled(active && playing);
-  soundButton.hidden = !active;
-  resetScene(active, 1);
-});
+let renderer=null;
 const menu = DeadgridMainMenu.create(document.querySelector("#title-screen"), DeadgridReleases, startGame);
 function stopFrames(){
   if(frameId!==null)cancelAnimationFrame(frameId);
   frameId=null;lastTime=null;accumulator=0;clearInput();
 }
 function startFrames(){if(playing&&!document.hidden&&frameId===null)frameId=requestAnimationFrame(frame);}
-function startGame(combat){
-  playing=true;menu.setOpen(false);
-  if(mode3D.active!==combat)mode3D.setActive(combat);else resetScene(combat,1);
-  startFrames();
+function startGame(){
+  if(playing)return;
+  menu.setError("");
+  try{
+    renderer=DeadgridRenderer3D.create(canvas,renderFailed);
+    playing=true;menu.setOpen(false);combatAudio.setEnabled(true);
+    resetScene(1);startFrames();
+  }catch(error){renderFailed(error.message);}
 }
 function showMenu(){
-  playing=false;stopFrames();
-  combatAudio.setEnabled(false);
-  if(mode3D.active)mode3D.setActive(false);else resetScene(false,1);
+  playing=false;stopFrames();combatAudio.setEnabled(false);
+  const old=renderer;renderer=null;if(old)old.destroy();
+  encounter=null;world=Deadgrid.createWorld();camera=Deadgrid.createCamera(world.player);
+  sprintButton.hidden=true;reloadButton.hidden=true;
+  loadoutHud.update(null);combatHud.update(null);
   menu.setOpen(true);
+}
+function renderFailed(message){
+  showMenu();
+  menu.setError("3D unavailable: "+(message||"WebGL error")+". Try Deploy again or enable hardware acceleration.");
 }
 document.querySelector("#open-menu").addEventListener("click",showMenu);
 
@@ -88,14 +93,14 @@ window.addEventListener("keydown", event => {
   if (!playing || !moveKeys.has(event.code) || event.target.closest?.("a, button")) return;
   event.preventDefault();
   keys.add(event.code);
-  if (mode3D.active && event.code === "Space" && !event.repeat) combatAudio.unlock();
+  if (event.code === "Space" && !event.repeat) combatAudio.unlock();
 });
 window.addEventListener("keyup", event => keys.delete(event.code));
 canvas.addEventListener("wheel",event=>{if(!playing||!encounter||!event.deltaY)return;event.preventDefault();cycleWeapon(event.deltaY>0?1:-1);},{passive:false});
 window.addEventListener("blur", clearInput);
 canvas.addEventListener("pointerdown", event => {
   if (!playing || event.button !== 0) return;
-  if (mode3D.active) combatAudio.unlock();
+  combatAudio.unlock();
   const point = position(event);
   if (event.pointerType === "mouse") {
     cursor = point;
@@ -136,12 +141,12 @@ canvas.addEventListener("pointerleave", event => {
   if (event.pointerType === "mouse") cursor = null;
 });
 
-function resetScene(combat, round = 1) {
+function resetScene(round = 1) {
   const retained=round>1?encounter?.state.weaponId:null;
   combatAudio.stopAll();
   world = Deadgrid.createWorld();
   camera = Deadgrid.createCamera(world.player);
-  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play, Math.random, DeadgridWeapons, DeadgridVitals.create) : null;
+  encounter = DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play, Math.random, DeadgridWeapons, DeadgridVitals.create);
   sprintButton.hidden=!encounter;reloadButton.hidden=!encounter;
   if(retained&&encounter)encounter.selectWeapon(retained);
   loadoutHud.update(encounter?.state.weaponId);
@@ -150,7 +155,7 @@ function resetScene(combat, round = 1) {
   resize();
   if(playing)canvas.focus({ preventScroll: true });
 }
-document.querySelector("#reset").addEventListener("click", () => resetScene(mode3D.active, encounter?.state.round || 1));
+document.querySelector("#reset").addEventListener("click", () => {if(playing)resetScene(encounter.state.round);});
 
 function sampleInput() {
   const { move, aim } = sticks;
@@ -161,7 +166,7 @@ function sampleInput() {
   }
   return {
     x, y, sprint:keys.has("ShiftRight")||touchSprint,
-    aim: cursor && camera.toWorld(cursor.x, cursor.y, (encounter?.weapon||Deadgrid.weapon).height),
+    aim: cursor && camera.toWorld(cursor.x, cursor.y, encounter.weapon.height),
     fire: mouseDown || keys.has("Space"),
   };
 }
@@ -172,25 +177,21 @@ function frame(time) {
   accumulator += lastTime === null ? 0 : Math.min((time - lastTime) / 1000, .05);
   lastTime = time;
   while (accumulator >= tick) {
-    if (!encounter || encounter.state.phase !== "dead") {
+    if (encounter.state.phase !== "dead") {
       Deadgrid.step(world, sampleInput(), tick, encounter);
-      if (encounter) {
-        encounter.tick(tick);
-        if (encounter.state.phase === "complete") resetScene(true, encounter.state.round + 1);
-      }
+      encounter.tick(tick);
+      if (encounter.state.phase === "complete") resetScene(encounter.state.round + 1);
       camera.follow(world.player, tick);
     }
     accumulator -= tick;
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  if (mode3D.active && mode3D.draw(world, camera, encounter?.weapon||Deadgrid.weapon)) {
-    ctx.clearRect(0, 0, camera.width, camera.height);
-    drawDeadgridControls(ctx, Object.values(sticks), cursor);
-    combatHud.update(encounter?.state);
-    combatHud.overlay(ctx, encounter?.state, camera);
-  } else {
-    drawDeadgrid(ctx, world, camera, Object.values(sticks), cursor);
-  }
+  try{renderer.draw(world,camera,encounter.weapon);}catch(error){renderFailed(error.message);return;}
+  if(!playing)return;
+  ctx.clearRect(0, 0, camera.width, camera.height);
+  drawDeadgridControls(ctx, Object.values(sticks), cursor);
+  combatHud.update(encounter.state);
+  combatHud.overlay(ctx, encounter.state, camera);
   startFrames();
 }
 

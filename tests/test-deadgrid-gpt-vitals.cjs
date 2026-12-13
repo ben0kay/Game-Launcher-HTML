@@ -10,7 +10,7 @@ function runVitalsChecks(f){
   const a=make(),b=D.createWorld(map);
   for(let i=0;i<120;i++){D.step(a.w,{x:1,y:0,sprint:true},dt,a.c);D.step(b,{x:1,y:0,sprint:true},dt);}
   const dist=w=>Math.hypot(w.player.x-500,w.player.y-500);
-  assert(Math.abs(dist(a.w)/dist(b)-1.28)<.001,"Sprint speed or 2D changed");
+  assert(Math.abs(dist(a.w)/dist(b)-1.28)<.001,"Sprint speed or base movement changed");
   assert(Math.abs(a.s.stamina-78)<.001,"Stamina drain");
   for(let i=0;i<120;i++)D.step(a.w,{x:0,y:0,sprint:true},dt,a.c);
   assert(a.s.stamina>78,"Idle sprint drained stamina");
@@ -61,7 +61,7 @@ function runVitalsChecks(f){
   const H=load("ui/combat-hud.js","DeadgridCombatHud").create(node("root"),node("vitals"));
   H.update(s);assert(node("[data-meter=ammo]").value===6&&!node("vitals").hidden,"HUD ammo mismatch");
   H.update(null);assert(node("vitals").hidden,"HUD not hidden in training");
-  assert(f["app.js"].includes('keys.has("ShiftRight")')&&f["index.html"].includes("content/releases.js?v=0.1.2"),"Integration missing");
+  assert(f["app.js"].includes('keys.has("ShiftRight")')&&/content\/releases\.js\?v=\d+\.\d+\.\d+/.test(f["index.html"]),"Integration missing");
   return {sprintMultiplier:1.28,meleeDamage:12,dodge:true,reloads:true,knockback:true,attackModels:3,hud:true};
 }
 const root=path.join(__dirname,'..','games','deadgrid-gpt');

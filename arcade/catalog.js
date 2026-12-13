@@ -8553,8 +8553,8 @@ const GAMES = [
     "theme": "deadgrid-gpt",
     "cover": "assets/covers/deadgrid-gpt.webp",
     "updatedAt": "2026-12-12T14:23:00Z",
-    "description": "Move, aim and fire in a sci-fi cargo yard with switchable 2D and experimental 3D views.",
-    "summary": "A standalone DeadGrid2D-inspired prototype with a smooth follow camera and an expanded industrial arena for testing movement and weapon handling.",
+    "description": "Survive alien hordes in a 3D isometric sci-fi cargo yard with three weapons and rift-based waves.",
+    "summary": "A standalone 3D combat game inspired by the original DeadGrid2D, with a smooth follow camera and industrial arena.",
     "infoStats": [
       {
         "value": "1",
@@ -8562,7 +8562,7 @@ const GAMES = [
       },
       {
         "value": "3",
-        "label": "3D Weapons"
+        "label": "Weapons"
       }
     ],
     "contents": [
@@ -8571,19 +8571,19 @@ const GAMES = [
         "items": [
           "Arena — Navigate a 1536 × 1280 steel-deck yard with solid containers, crates and marked boundaries.",
           "Camera — A smooth follow camera tracks your character in a 2:1 isometric view.",
-          "3D experiment — Switch between the original Canvas 2D training sandbox and a WebGL 3D combat run; switching starts a fresh scene.",
+          "3D renderer — GPU-accelerated geometry, depth testing and animated models.",
           "Character — Articulated walking legs, tactical armor and subtle movement dust.",
-          "Main menu — Deploy into 3D combat or 2D training and inspect the versioned What’s New history."
+          "Main menu — Deploy into combat and inspect the versioned What’s New history."
         ]
       },
       {
         "title": "3D combat",
-        "items": ["Rift portals — Animated energy rifts charge, crackle and collapse with positional sound; staggering Husks pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, animated melee wind-up and strikes, projectile knockback, wave counter and Reset to retry. Enemy deaths leave blood splats on the ground. Combat runs only in 3D. Right Shift sprints using stamina, R reloads, and the bottom HUD displays health, stamina and magazine ammunition. Skitters weave at high speed; armored Bulwarks arrive from wave two."]
+        "items": ["Rift portals — Animated energy rifts charge, crackle and collapse with positional sound; staggering Husks pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, animated melee wind-up and strikes, projectile knockback, wave counter and Reset to retry. Enemy deaths leave blood splats on the ground. Right Shift sprints using stamina, R reloads, and the bottom HUD displays health, stamina and magazine ammunition. Skitters weave at high speed; armored Bulwarks arrive from wave two."]
       },
       {
         "title": "Weapon handling",
         "items": [
-          "Minigun — Hold fire for fast glowing bolts, layered muzzle flash and visible impacts on solid cover. 3D adds rotary weapon sounds and subtle configurable aim spread. Switch to the five-pellet 12G Scatter or piercing Railspike with the wheel, 1–3 or touch buttons.",
+          "Minigun — Hold fire for fast glowing bolts, layered muzzle flash and visible impacts on solid cover. Includes rotary weapon sounds and subtle configurable aim spread. Switch to the five-pellet 12G Scatter or piercing Railspike with the wheel, 1–3 or touch buttons.",
           "Reset — Return to the spawn point and clear active shots."
         ]
       },
@@ -8603,7 +8603,7 @@ const GAMES = [
         "phases": [
           {
             "id": "phase-1",
-            "title": "Phase 1 — Movement and weapon sandbox",
+            "title": "Phase 1 — Movement and combat foundation",
             "items": [
               "Load a small industrial arena from map data and use a shared collision layer for cover.",
               "Keep isometric projection, follow camera and simulation separate from input and rendering. Support keyboard and mouse as well as twin-stick touch."

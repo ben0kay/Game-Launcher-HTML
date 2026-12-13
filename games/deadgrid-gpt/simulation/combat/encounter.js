@@ -1,6 +1,6 @@
 "use strict";
-// Renderer-independent optional combat session. The engine retains movement,
-// collision and projectile ownership. No encounter is created or ticked in 2D.
+// Renderer-independent combat session. The engine retains movement,
+// collision and projectile ownership. No encounter is ticked outside a deployed game.
 const DeadgridCombat = (() => {
   function circleHit(x,y,dx,dy,e){
     const ox=x-e.x,oy=y-e.y,c=ox*ox+oy*oy-e.radius*e.radius;

@@ -13,16 +13,16 @@ const DeadgridMainMenu = (() => {
       date.dateTime=entry.date;date.textContent=entry.date;
       note.textContent=entry.notes;article.append(heading,date,note);list.append(article);
     }
-    const play=root.querySelector("#start-combat"),training=root.querySelector("#start-training");
-    play.addEventListener("click",()=>onStart(true));
-    training.addEventListener("click",()=>onStart(false));
+    const play=root.querySelector("#start-combat"),error=root.querySelector("#deploy-error");
+    play.addEventListener("click",()=>onStart());
+    function setError(message){error.textContent=message;error.hidden=!message;}
     function setOpen(open){
       root.hidden=!open;
       document.body.classList.toggle("menu-open",open);
       for(const el of document.querySelectorAll("body > header, body > main, body > footer"))el.inert=open;
       if(open)play.focus({preventScroll:true});
     }
-    return {setOpen};
+    return {setOpen,setError};
   }
   return {create};
 })();
