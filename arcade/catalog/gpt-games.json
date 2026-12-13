@@ -988,7 +988,8 @@
                 "title": "COASTER-05 — Compiled train operation & shared ride lifecycle",
                 "items": [
                   "Compile a valid closed 3D circuit once per committed route revision using Track Core arc-length/orientation/time tables and station alignment. Select a reusable custom-coaster motion adapter with the compiled circuit instead of Skyloop's hardwired preset or Splash's boat pose. Reuse car meshes, boarding slots, shared seat transforms, passenger POV, queue and exit access, dispatch, prices, condition, repair/retrofit and safe evacuation. Start with a single train and a bounded grade-dependent lift/descent/braking speed profile, not full physics.",
-                  "Use cached distance/time lookup and shared per-car pose sampling; avoid per-passenger spline compilation, independent camera paths or duplicate physics. Keep train, riders and camera synchronized across graphics quality, pause and accelerated time. Prevent admissions while incomplete/constructing/disconnected/closed; finish or evacuate occupied rides safely via CORE-13. No live editing of occupied circuits; preserve completed paid work and normal maintenance semantics."
+                  "Use cached distance/time lookup and shared per-car pose sampling; avoid per-passenger spline compilation, independent camera paths or duplicate physics. Keep train, riders and camera synchronized across graphics quality, pause and accelerated time. Prevent admissions while incomplete/constructing/disconnected/closed; finish or evacuate occupied rides safely via CORE-13. No live editing of occupied circuits; preserve completed paid work and normal maintenance semantics.",
+                  "Reuse FLEET-01 shared carrier/seat identity and pose-cache contract and CORE-16A–C configuration descriptors where applicable; coordinate FLEET-02/05 spacing, station and closure policies so future independent trains can share them. First custom coaster remains one train; do not require Splash-specific geometry or implement multiple coaster trains in COASTER-05. If fleet foundations are not yet delivered, preserve a compatible single-carrier adapter and defer multi-train work until FLEET is verified."
                 ]
               },
               {
@@ -997,6 +998,56 @@
                 "items": [
                   "Persist only validated compact pillar/control data, profile ID and durable construction/payment state; derive meshes, clearance index and compiled motion on load. Preserve legacy Splash and Skyloop saves unchanged. Safely resume incomplete circuits, close and drain before editing, validate demolition/relocation and access protection, and reject malformed or over-limit routes without silently losing paid progress.",
                   "Profile short/long and multiple circuits during idle operation, cursor movement, slider drag, add/undo/edit, completion and load. Measure compile/validation time, navigation/provider rebuild counts, CPU/GPU mesh bytes, uploads, triangles, draw calls and frame/tick times on desktop and portrait mobile with representative crowds (1,000 then 2,000–5,000 as feasible). Compare against the same park without custom coasters; coordinate PERF-07A.4 rather than duplicate caches. Require zero routine track recompiles or mesh uploads while unchanged, no graph rebuild for elevated-only edits that do not change access/ground occupancy, and bounded local invalidation on actual changes. Test save/restore, invalid crossings, costs, staff repairs, closure and exact existing ride parity; report measured results and outstanding device tests before expanding scope."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "gpt-park-extra-26",
+            "title": "Idea 26 — Multiple-vehicle rides & configurable operations",
+            "items": [
+              "Extend the shared ride lifecycle and motion providers with independent vehicles on a common compiled route. Pilot on Splash Ride: retain the existing four physical seats per boat, allow 1–4 boats and a configurable 1–4 passenger boarding limit per boat. Existing parks retain one boat, four seats, 10-second dispatch timeout and current speed. Do not alter Skyloop, Ferris wheel or other existing rides unless explicitly opted in.",
+              "Reuse CORE-10 ride motion, CORE-13 shared operational state, CORE-16A–C asset configuration/inspector foundation, existing queue, pricing, maintenance, save and access APIs, and cached Track Core/ ParkTrack distance sampling. FLEET-01–03 may proceed after relevant shared lifecycle/access prerequisites; complete CORE-16A–C before FLEET-04. Coordinate PERF-07A.4 and COASTER-05; no parallel ride engine, dynamic physics or per-passenger path searches."
+            ],
+            "subphases": [
+              {
+                "id": "fleet-01",
+                "title": "FLEET-01 — Shared independent vehicle & passenger state",
+                "items": [
+                  "Audit existing ParkRides lifecycle, ParkRideMotion, Splash route/boat/seat geometry, indexed wheel boarding and Skyloop car slots. Add an opt-in reusable vehicle-fleet operation profile with stable carrier IDs, individual distance, station/boarding/departing/travelling/waiting/unloading states, occupancy and per-vehicle dispatch timing. Keep physical seat offsets immutable and assign passengers by carrier and seat; retain one shared ride queue, fare/refund logic, needs, accessibility and exit handling. Single-vehicle behavior remains the default.",
+                  "Reuse one compiled route and shared motion provider; cache each carrier pose once per simulation/pose revision and derive seat/POV transforms from it. Keep bounded arrays and deterministic ordering, avoid per-rider route lookup or per-vehicle geometry compilation. Add pure lifecycle fixtures and single-boat parity before changing the live Splash profile; distinguish a train's cars from independently dispatched trains."
+                ]
+              },
+              {
+                "id": "fleet-02",
+                "title": "FLEET-02 — Spacing, crossings & station reservations",
+                "items": [
+                  "Implement deterministic distance-based following and safe dispatch on the shared route, with a single station boarding/unloading reservation, ordered arrival/holding and no overtaking. Pilot target minimum centre-to-centre gap 4 world units at existing Splash speed 2.7 units/s, validated against actual hull dimensions, passenger envelope, curves and station geometry. Compute feasible fleet count (maximum 4) from track length, safe holding/staging space and conflicts, not length alone; reject unsupported counts with a clear reason. Allow boats to slow/stop behind a blocked carrier without overlap or crossing the station boundary.",
+                  "At route compile/edit/load, detect and cache conflict zones for Splash's self-intersections, shared/overlapping channel sections, tight curves and any crossing vehicle envelopes; use exclusive bounded reservations, deterministic priority and safe release. Separate elevated crossings only if actual clearance permits. Reject ambiguous or deadlocking layouts for multi-vehicle operation, retain valid single-boat legacy routes, and prove safe recovery or reject infeasible initialization. No pairwise geometric scans or physics per tick; bounded neighbor and conflict-zone checks, including large dt, wraparound, pause, acceleration and station blockage."
+                ]
+              },
+              {
+                "id": "fleet-03",
+                "title": "FLEET-03 — Splash Ride multiple boats",
+                "items": [
+                  "Opt Splash into the shared fleet profile. Support 1–4 boats (effective maximum from FLEET-02) with four existing physical seats each; independently load and dispatch while other boats circulate, stop at the dock, unload only the returning boat's passengers and board the next available carrier through the same FIFO queue. Preserve default single-boat dispatch, queue patience, fare accounting, passenger enjoyment and normal exit. Use a controlled test configuration before exposing player settings.",
+                  "Draw each active boat using the same cached hull mesh and indexed ParkRideMotion pose; visitors and POV use the exact matching carrier/seat pose. Reuse existing culling and batching; no per-frame geometry rebuild, no extra public navigation rebuild. Validate visual/seat alignment through all rotations, bridges and track crossings; no spawning boats on occupied spans or teleporting passengers."
+                ]
+              },
+              {
+                "id": "fleet-04",
+                "title": "FLEET-04 — Configurable fleet capacity & ride inspector",
+                "items": [
+                  "Require CORE-16A–C and FLEET-01–03. Register Splash's number of boats (1–4, constrained by route feasibility), passenger boarding limit per boat (1–4, never above physical seats), dispatch timeout (proposed 5–30 seconds, default 10 before existing upgrades), and optional minimum spacing (proposed 4–10 world units, never below validated geometry minimum). Show requested/effective values, live boats and occupancy, total configured capacity, queue, and useful disabled/limit reasons in the shared inspector. Keep these bounds tunable via profile; no hardcoded asset-specific controls. Preserve existing speed.",
+                  "Use shared safe setting transactions: fleet count and physical/boarding configuration changes apply after closing admissions and draining all carriers and station reservations; no live deletion, forced reseating or stranded riders. Validate changed spacing and track feasibility before commit, handle reset and cancellation, preserve manual/repair/retrofit closure and prior operating intent. Reuse existing save/default contracts. Keep new settings per ride instance, not global; future coasters can opt into the same registry without implementing multiple trains here."
+                ]
+              },
+              {
+                "id": "fleet-05",
+                "title": "FLEET-05 — Closure, saves & performance verification",
+                "items": [
+                  "Integrate all carriers with shared CORE-13 closure/admission/drain, maintenance, breakdown, hazard, retrofit, staff work, demolition, access protection and park closing. Stop admissions; finish dispatched trips or safely evacuate under existing policy; refund undeparted fares once, release conflict/station reservations, and permit repair only when all guests and workers are safe. Define deterministic empty-carrier parking/draining and restart with no stranded or overlapping boats.",
+                  "Persist only validated configuration and durable existing ride state; follow current visitor save policy and rebuild derived fleet/route/pose/conflict caches on load. Test legacy one-boat saves, multiple independent rides, invalid settings, route edits, reset, short/long routes, intersection contention, full stations, 1–4 boats with 1–4 passengers, payment/closure and existing ride parity. Measure simulation/render CPU, frame/tick times, pose calls, geometry uploads, draw calls and navigation rebuild counts with fixed desktop and portrait mobile scenes and representative crowds. Expect one compiled route and one cached mesh per boat type, bounded local scheduling and zero unchanged geometry uploads; report measured results, not assumed performance."
                 ]
               }
             ]
@@ -1237,7 +1288,34 @@
             "items": [
               "Extend the existing structure inspector section registration contract with focused runtime context contributions or lazy selectors. Replace the central hardcoded ride, carnival, shop, research and lounge lookups where practical using existing facility, staff and research interfaces.",
               "Preserve current DOM IDs, sections, summary priority, focus, controls, live metrics, thumbnail and refresh cadence, hidden discovery metadata and desktop/mobile appearance. Do not introduce duplicate inspector layouts or per-frame DOM reconstruction.",
-              "Test selection changes, availability, pricing, staffing, upgrades and a synthetic capability section that does not require editing the central context builder; maintain compatible context adapters for existing sections as needed."
+              "Test selection changes, availability, pricing, staffing, upgrades and a synthetic capability section that does not require editing the central context builder; maintain compatible context adapters for existing sections as needed.",
+              "Extend this existing inspector foundation through CORE-16A–C: one shared per-building configuration contract for opt-in settings, generated controls, validated edits and persistence. Reuse existing price, service, age, operational and upgrade APIs; coordinate CORE-07, CORE-13 and FLEET-04 rather than create parallel settings or UI systems."
+            ],
+            "subphases": [
+              {
+                "id": "core-16a",
+                "title": "CORE-16A — Shared asset configuration registry",
+                "items": [
+                  "Complete or preserve the parent CORE-16 lazy context/provider work. Define reusable setting descriptors with stable IDs, labels, units, control type, default, finite min/max/step or enum choices, applicable capabilities, effective limit and change policy. Validate definitions in the existing asset registry; asset definitions opt into registered settings, never branch on building ID. Keep immutable definitions separate from per-instance overrides and derived effective values.",
+                  "Wrap or migrate existing ride age and indoor visit capacity/duration controls as parity examples; reuse their existing authoritative model setters and save fields through adapters instead of storing duplicate values. Keep guest pricing, installed upgrades, staffing and progression effects owned by their current systems. Provide a shared resolved-settings API with bounded values, dynamic limits and explainable rejection; physical geometry, accessibility, capacity and operational safety always override requested settings. Do not activate new ride behavior yet."
+                ]
+              },
+              {
+                "id": "core-16b",
+                "title": "CORE-16B — Data-driven inspector controls",
+                "items": [
+                  "Add a compact Operating configuration section through the existing registered inspector sections and CORE-16 context contributions. Generate labelled native controls (stepper, slider, select or toggle) only for supported settings, with defaults, limits, units, tooltips, effective values, disabled/pending reasons and reset. Preserve existing inspector section layout, discovery secrecy, keyboard focus and portrait mobile ergonomics; do not add a separate inspector or duplicate controls.",
+                  "Build controls only when selected asset/settings schema changes; update values and availability at the existing UI cadence without replacing focused inputs or reconstructing the DOM per frame. Use explicit Apply for changes requiring safe shutdown and confirmation; live-safe changes use the authoritative setter. Verify switching between different assets, multiple instances, invalid values and synthetic new setting registration without editing the central inspector."
+                ]
+              },
+              {
+                "id": "core-16c",
+                "title": "CORE-16C — Safe application, persistence & compatibility",
+                "items": [
+                  "Use one model-level validated setting transaction with explicit live-safe, empty/idle-only and close-drain-apply policies. Coordinate CORE-13 operational state: stop new admissions, let dispatched riders finish, refund undeparted riders when applicable, preserve unrelated manual/breakdown/hazard/retrofit closure reasons, and reopen only when safe and consistent with previous operating intent. Reject invalid edits without mutation or payment; avoid ejecting passengers or changing physical seats mid-cycle.",
+                  "Persist compact validated per-instance overrides through existing save, migration and relocation contracts; missing settings use legacy defaults, unknown or malformed values normalize safely, and derived caches are not saved. Define deterministic cancellation/resume for pending edits and preserve any paid work. Invalidate only affected ride/settings caches on committed change; no global navigation or mesh rebuild for ordinary settings edits. Cover old saves, round trips, moves, reset, independent buildings, closure and no-op settings; document the configuration and inspector extension standards. FLEET-04 is the first new ride configuration consumer."
+                ]
+              }
             ]
           },
           {
