@@ -92,14 +92,17 @@ const ParkCarnival=(()=>{
   }
   function reserveParty(leader,game,guests){
    const room=Math.min(game.def.capacity,limit(game)-game.waiting.length);
-   if(room<=0||!reserveAt(leader,game,leader.id))return false;
-   let count=1;
+   if(room<=0)return false;
+   // Capture the group at the original path node before admission mutates the leader.
+   const party=[leader],node=leader.target??leader.node;
    if(leader.family&&leader.groupId!=null){
     for(const guest of guests){
-     if(count>=room)break;
-     if(guest!==leader&&guest.groupId===leader.groupId&&(guest.target??guest.node)===(leader.target??leader.node)&&qualifies(guest,game)&&reserveAt(guest,game,leader.id))count++;
+     if(party.length>=room)break;
+     if(guest!==leader&&guest.groupId===leader.groupId&&(guest.target??guest.node)===node&&qualifies(guest,game))party.push(guest);
     }
    }
+   if(!reserveAt(leader,game,leader.id))return false;
+   for(let i=1;i<party.length;i++)reserveAt(party[i],game,leader.id);
    return true;
   }
   function reserveAt(person,game,party=person.id){
