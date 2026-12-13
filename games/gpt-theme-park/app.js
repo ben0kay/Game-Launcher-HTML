@@ -1057,6 +1057,8 @@
  function openUpgradeResearch(id){refreshOperatingStatistics();researchPanel.openDiscovery(id);markDiscoveriesViewed();invalidate()}
  $('research-toggle').onclick=openResearch;
  $('research-done').onclick=()=>researchDialog.close();
+ const assetViewer=ParkAssetViewer.create({document,model:M,preview:S.preview,thumbnails:sceneryThumbs,guide:guideDialog,
+  allowed:id=>!researchView.assetHidden(inPark?state:null,id)});
  let guideBuilt=false,guideCodexProgress;
  function openGuide(){
   if(!guideBuilt){
@@ -1066,7 +1068,7 @@
   if(inPark)refreshOperatingStatistics();
   const park=inPark?state:null,progress=park?.progression??null;
   if(guideCodexProgress!==progress){
-   ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)});
+   ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)},assetViewer.open);
    guideCodexProgress=progress;
   }
   ParkAssetCodex.updateRequirements($('guide-assets'),M,rule=>researchView.describe(rule,park),park);

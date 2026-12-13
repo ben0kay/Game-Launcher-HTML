@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.281';
+const CACHE = PREFIX + 'v0.5.282';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -14,7 +14,7 @@ const assets = new Set([
   'ui/pov/walking-view.css?v=3',
   'ui/styles/navy.css?v=60',
   'ui/guide/guide.css?v=1',
-  'ui/codex/codex.css?v=3',
+  'ui/codex/codex.css?v=4',
   'ui/progression/research.css?v=7',
    'ui/inspectors/asset-hover.css?v=1',
   'ui/placement/cursor-hint.css?v=2',
@@ -147,7 +147,7 @@ const assets = new Set([
   'rendering/upgrade-visuals.js?v=1',
   'rendering/placed-models.js?v=3',
   'rendering/overlays.js?v=6',
-  'rendering/preview.js?v=2',
+  'rendering/preview.js?v=3',
   'rendering/construction.js?v=6',
   'rendering/ground-lights.js?v=1',
   'rendering/scene.js?v=111',
@@ -162,7 +162,9 @@ const assets = new Set([
   'ui/guide/park-guide.js?v=22',
   'ui/asset-thumbnails.js?v=1',
   'ui/progression/locked-cards.js?v=2',
-  'ui/codex/asset-codex.js?v=5',
+  'ui/codex/asset-codex.js?v=6',
+  'rendering/asset-orbit-renderer.js?v=1',
+  'ui/codex/asset-viewer.js?v=1',
   'ui/inspectors/shared-sections.js?v=4',
   'ui/inspectors/service-sections.js?v=2',
   'ui/inspectors/staff-section.js?v=2',
@@ -190,7 +192,7 @@ const assets = new Set([
   'runtime/frame-loop.js?v=1',
   'ui/staff/assignment-selection.js?v=2',
   'ui/inspectors/gate-inspector.js?v=1',
-  'app.js?v=158',
+  'app.js?v=159',
   'park-install.js?v=2',
   'park.webmanifest',
   'icon-192.png',

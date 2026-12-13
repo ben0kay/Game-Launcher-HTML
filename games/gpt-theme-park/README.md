@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.281
+# GPT Theme Park — v0.5.282
+
+**CODEX-06A/B:** Known physical asset thumbnails in the Park Guide open a single full-screen rest-pose viewer. `rendering/preview.js` shares the existing geometry capture; `rendering/asset-orbit-renderer.js` uploads one model only and draws on input/resize; `ui/codex/asset-viewer.js` owns mouse/touch orbit, pinch/wheel zoom, keyboard/buttons, modal focus and resource disposal. No context or extra mesh while browsing, no continuous viewer RAF, no simulation/save changes. Preserves research concealment and static fallback. CODEX-04 remains browsing/filtering; optional animation CODEX-06C remains planned. Focused tests added; full browser/CI verification pending.
 
 **SHOW-01–03 review:** Previous focused CI tests passed. The stage now opts into ordinary structural condition/maintenance so shared close/reopen and save flags work. Stationary wheelchair spaces are reserved for wheelchair users; ordinary guests wait for the next cycle if chairs are full. The shared dance/bow bank lazily uploads only requested visible poses, removing the initial 44-mesh burst; repeated poses are reused. No changes to existing moving rides, 30/60-second timings or staffing. Added real-model closure/save and reserved-seat tests; current CI/device validation pending.
 

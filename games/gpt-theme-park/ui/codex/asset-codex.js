@@ -21,7 +21,7 @@ const ParkAssetCodex=(()=>{
   });
   return {categories,total:seen.size};
  }
- function render(root,M,doc=root.ownerDocument,thumbnails=null,visibility=null){
+ function render(root,M,doc=root.ownerDocument,thumbnails=null,visibility=null,openPreview=null){
   const {categories,total}=content(M);
   const el=(tag,cls,value)=>{
    const node=doc.createElement(tag);
@@ -57,7 +57,13 @@ const ParkAssetCodex=(()=>{
        card.setAttribute('aria-label','Locked · Discover through research');card.append(emblem);cards.append(card);continue;
       }
       card.dataset.assetId=asset.id;
-      const fallback=icon(asset.art||'i-'+category.icon),art=el('div','codex-art');
+      const interactive=typeof openPreview==='function'&&M.items[asset.id].capabilities?.placement!=='landPurchase';
+      const fallback=icon(asset.art||'i-'+category.icon),art=el(interactive?'button':'div','codex-art');
+      if(interactive){
+       art.type='button';art.classList.add('codex-art-interactive');
+       art.setAttribute('aria-label','View '+asset.name+' in 3D');art.title='View in 3D';
+       art.addEventListener('click',()=>{if(!visibility?.hidden(asset.id))openPreview(asset.id,art);});
+      }
       art.append(fallback);card.append(art,body);
       if(thumbnails)pending.push({id:asset.id,target:art,apply:src=>{
        const img=el('img','codex-thumbnail');img.alt='';img.draggable=false;img.decoding='async';img.src=src;

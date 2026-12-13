@@ -1,14 +1,12 @@
 'use strict';
 const ParkModelPreview=(()=>{
  function create(geo,detail,visuals,object,captureVertices,vertexStride){
-  return function preview(b,canvas){
-   if(!b||!canvas)return false;
-   const ctx=canvas.getContext('2d');
-   if(!ctx)return false;
+  // Both thumbnail and interactive inspection read the same registered rest-pose geometry.
+  function capture(b){
+   if(!b)return [];
    const profile=geo.getModelProfile();
-   let data;
    try{
-    data=captureVertices(()=>{
+    return captureVertices(()=>{
      geo.setModelProfile(detail.profile());
      const obj={...b,x:0,z:0,rot:0};
      object(obj,null,null,null,true);
@@ -17,6 +15,12 @@ const ParkModelPreview=(()=>{
    }finally{
     geo.setModelProfile(profile);
    }
+  }
+  function preview(b,canvas){
+   if(!b||!canvas)return false;
+   const ctx=canvas.getContext('2d');
+   if(!ctx)return false;
+   const data=capture(b);
    const W=canvas.width,H=canvas.height;
    ctx.clearRect(0,0,W,H);
    if(!data.length)return false;
@@ -44,7 +48,9 @@ const ParkModelPreview=(()=>{
     ctx.closePath();ctx.fill();
    }
    return true;
-  };
+  }
+  preview.capture=capture;
+  return preview;
  }
  return {create};
 })();

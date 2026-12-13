@@ -234,3 +234,6 @@ SHOW-02/03 — v0.5.280: `open_air_stage` uses stationary ride profile under Att
 
 
 SHOW-01–03 review — v0.5.281: stationary shows reserve authored wheelchair spaces for wheelchair users; never place ordinary guests in those spaces. Stage uses ordinary condition maintenance (not mechanical breakdown profile) to participate in shared shutdown. Cache each requested visible performer frame once across all stages; no all-frame upload burst at dispatch. Maintain FIFO, timing, existing ride behavior and save compatibility.
+
+
+CODEX-06A/B — v0.5.282: retain static codex thumbnails and research visibility. `ParkScene.preview.capture` reuses the registered rest-pose geometry and restores shared scratch/profile. `rendering/asset-orbit-renderer.js` owns a single isolated demand-drawn WebGL viewport; `ui/codex/asset-viewer.js` owns the temporary full-screen modal, input and cleanup. Generate one mesh only after an explicit known physical asset click; no animation, persistent viewer, idle render loop, additional park entities or saved state. Preserve CODEX-04/05 IDs and future animation scope.
