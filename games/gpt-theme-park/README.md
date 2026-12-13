@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.227
+# GPT Theme Park — v0.5.228
+
+MENU-NEWS-01: the in-park pause dialog has a compact What’s new toggle. It copies the existing title-menu release-note articles on opening, with no second authored list or network requests. Desktop uses an adjacent scrollable panel, narrow screens stack it under the pause actions. Closing the pause dialog resets the panel; Escape closes the panel first. No gameplay, save or title-menu behavior changes. Browser layout verification outstanding.
 
 OPS-01: simulation/staff/payroll.js owns one park-time wage ledger. Role metadata supplies five qualification rates; ParkModel.staffDailyWage is the shared quote. Whole-dollar wage credit is purchased before each funded work interval; fractional unused credit and cumulative paid wages persist. If funds cannot cover the next interval, all staff suspend new work and leave active assignments safely; partial repair/retrofit progress remains and already completed work can finish egress. Resume automatically when funded. No offline accrual, negative cash or backdated bills for old saves. Rates cover all hired staff time until shift support in OPS-03. OPS-08 should consume this ledger rather than duplicate it.
 

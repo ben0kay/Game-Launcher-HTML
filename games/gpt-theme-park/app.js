@@ -1170,7 +1170,24 @@
   motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';
   applySettings(M.graphicsPreset('classic',phone.matches));
  });
- function openPauseMenu(){if(!menuDialog.open){menuDialog.showModal();invalidate()}}
+ // The title menu remains the sole authored release-note source.
+ function setPauseUpdates(open){
+  const button=$('pause-updates-toggle'),panel=$('pause-updates'),body=$('pause-updates-body');
+  if(open){
+   const source=document.querySelector('.game-updates .updates-body');
+   body.replaceChildren(...Array.from(source.children,node=>node.cloneNode(true)));
+   body.scrollTop=0;
+  }
+  panel.hidden=!open;
+  button.setAttribute('aria-expanded',String(open));
+  menuDialog.classList.toggle('updates-open',open);
+ }
+ $('pause-updates-toggle').addEventListener('click',()=>setPauseUpdates($('pause-updates').hidden));
+ menuDialog.addEventListener('close',()=>setPauseUpdates(false));
+ menuDialog.addEventListener('cancel',event=>{
+  if(!$('pause-updates').hidden){event.preventDefault();setPauseUpdates(false);$('pause-updates-toggle').focus()}
+ });
+ function openPauseMenu(){if(!menuDialog.open){setPauseUpdates(false);menuDialog.showModal();invalidate()}}
  $('return-menu').addEventListener('click',openPauseMenu);
  $('stay').addEventListener('click',()=>menuDialog.close());
  $('pause-settings').onclick=openSettings;
