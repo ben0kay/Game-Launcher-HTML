@@ -630,10 +630,12 @@ RATING-00/00B — v0.5.270: ordinary transport arrivals have no total population
 
 #### RATING-01 — Shared park rating foundation
 
-**Planned** · `rating-01`
+**Implemented foundation** · `rating-01`
 
 - Create an extensible 0–100 park rating with data-driven weighted components; start with cleanliness and guest satisfaction from existing metrics, neutral/missing-sample treatment and minimum evidence. Support future reliability, attraction variety/readiness, service coverage, value and staff performance through registered components. Empty parks or a few happy arrivals must not automatically receive a high effective demand score; expose insufficient evidence/provisional rating and use low starter demand until credible samples. Integrate LITTER-05 cleanliness when available, without making RATING-00/00B depend on litter work.
 - Update on a slow park-time cadence using incremental metrics; clamp scores, avoid double-counting litter-related happiness, distinguish current quality from long-term reputation, and retain stable legacy defaults. Do not change arrival rates in this phase. Test missing data, empty and sparse parks, credible samples, poor satisfaction, clean/dirty parks, rating stability and performance.
+
+RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated weighted component registry, cached 0–100 quality score and ten named star tiers. Visitor satisfaction combines the most recent 32 completed visit moods (saved) with current guests who have spent at least 60 simulation seconds inside; require at least five completed visits and ten total observations before rating. Until then display New Park with empty stars; missing components are excluded, not assumed perfect. Recalculate every 20 park minutes using the existing HUD stats traversal, not a per-tick visitor scan. Cash/Guests/Rating remain in the same HUD stats group, with compact portrait styling. Cleanliness can register independently after LITTER-00/05; no cleanliness penalty or reputation/arrival-rate change yet. RATING-02 remains planned. Focused tests and actual device/CI verification outstanding as applicable.
 
 #### RATING-02 — Reputation & attendance demand
 

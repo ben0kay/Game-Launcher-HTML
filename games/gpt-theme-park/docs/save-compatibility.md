@@ -28,3 +28,6 @@ OPS-02 reuses the existing optional staff hunger, thirst, toilet, stamina and mo
 
 
 RATING-00B: optional `introCoachPending:true` is written only when the player starts a new park. Current-format normalization preserves only literal true; missing or malformed values mean no starter gift. The flag is removed when the starter coach successfully unloads. A save during inbound travel or blocked admission retains intent, and reload retries through the ordinary transport lane. A save after unload does not recreate the coach, consistent with transient visitors/vehicles. No payload version bump or storage-key change.
+
+
+RATING-01: optional `ratingFeedback` is an array of up to 32 recent completed-visit mood scores (finite 0–100). Normalize to integer values, ignore malformed entries and omit empty history; older saves remain unrated until enough new feedback. Rating, components, stars and live guest samples are derived and are not saved. No schema version bump.

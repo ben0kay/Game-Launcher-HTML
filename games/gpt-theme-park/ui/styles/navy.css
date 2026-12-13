@@ -452,3 +452,11 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #assignment-prompt-dialog .dialog-actions{flex-wrap:wrap;justify-content:stretch}
 #assignment-prompt-dialog .dialog-actions button{flex:1 1 145px;min-height:44px;white-space:normal}
 #assignment-prompt-yes:disabled{opacity:.45}
+
+/* RATING-01: two compact lines, including the complete ten-star scale on portrait phones. */
+.stats .park-rating-stat{min-width:0;flex-shrink:0;gap:0;padding-inline:10px}
+.stats .park-rating-stat>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
+.stats .park-rating-stat small{font-size:9px;white-space:nowrap;letter-spacing:0;text-transform:none}
+.stats .park-rating-stat b{font-size:13px;letter-spacing:1px;line-height:1.05;white-space:nowrap;color:#ffd17a}
+#park-rating-empty{color:#8097ad}
+@media(max-width:760px){.stats .park-rating-stat{flex:0 0 auto;padding-inline:5px}.stats .park-rating-stat small{font-size:8px}.stats .park-rating-stat b{font-size:10px;letter-spacing:0}}

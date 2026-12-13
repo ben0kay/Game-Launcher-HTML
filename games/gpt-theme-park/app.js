@@ -304,9 +304,9 @@
    }).join('');
   }
  }
- const {paintGuests,paintClock}=ParkHudDisplay.create({$,M,S,document,getPark:()=>state,getVisitors:()=>visitors,
+ const {paintGuests,paintClock}=ParkHudDisplay.create({$,M,S,document,getPark:()=>state,getVisitors:()=>visitors,getRating:()=>parkRating,
   animate:()=>inPark&&!reduced&&settings.motion,paintInsights});
- let parkStatistics=null,parkMilestones=null,parkResearch=null,lastOperatingSample=0;
+ let parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,lastOperatingSample=0;
  function evaluateMilestones(){
   const earned=parkMilestones.evaluate();
   syncResearchProgress();
@@ -339,12 +339,14 @@
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
   state=park;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
+  parkRating=ParkRating.create(state);
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);
   closeStaff();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
   visitors=V.create({
    vehicleArrivals:true,vehicleLimit:phone.matches?5:8,
    arrivalDemand:{starterPending:state.introCoachPending===true,onStarterComplete:()=>{delete state.introCoachPending}},
    onThoughtChange:thoughtBubbles.changed,onVisitorRemoved:thoughtBubbles.removed,
+   onVisitorDeparture:mood=>parkRating.recordDeparture(mood),
    onPayment(fee){state.cash+=fee;parkStatistics.guestPayment(fee);evaluateMilestones();paintClock();},
    onGateCrossing(entered){parkStatistics.gateCrossed(entered);if(entered)evaluateMilestones();}
   });

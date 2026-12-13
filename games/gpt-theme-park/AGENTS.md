@@ -216,3 +216,6 @@ OPS-03H.1 / walking balance — v0.5.271: `ui/staff/assignment-selection.js` own
 
 
 Walking balance — v0.5.272: visitor walking, shop exit and staff walking now derive their base stamina consumption from one `walkingStaminaRate` constant in `simulation/visitors/behaviour-settings.js` (-0.13 points per simulation second). Staff and visitor hunger/thirst/toilet rates, personality multipliers, pace rules, rest, queue and work profiles remain independent. No new settings, save fields or runtime processing.
+
+
+RATING-01: `simulation/progression/park-rating.js` owns quality rating, stable named star tiers, bounded completed-visit feedback and weighted component registration (`register({id,label,weight,read})`; return finite 0–100 or null when unavailable). Register new cleanliness/reliability components there via park setup, not HUD conditionals. `update` uses cached 20-park-minute sampling and existing visitor stats; no per-frame visitor scan, no rating-driven demand until RATING-02. New parks require actual completed-visit evidence. Persist bounded feedback only; recompute derived score and tiers. Keep ten stars next to Cash/Guests and portrait layout compact.

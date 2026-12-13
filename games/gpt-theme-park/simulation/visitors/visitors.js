@@ -10,6 +10,7 @@ const ParkVisitors=(()=>{
  const QueuePatience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./queue-patience.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
+ const Rating=typeof ParkRating!=='undefined'?ParkRating:require('../progression/park-rating.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const {center}=Movement;
  const OUTSIDE=M.FRONTAGE.roadZ-2.5;
@@ -135,7 +136,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,recreationChannels}={}){
+ function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,recreationChannels}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
   function setTuning(raw){tuning=Balance.normalizeTuning(raw);return tuning}
@@ -301,6 +302,7 @@ const ParkVisitors=(()=>{
    const reason=g.departureReason??'visitComplete';
    departureReasons[reason]=(departureReasons[reason]||0)+1;
    lastDeparture={id:g.id,reason,mood:Math.round(g.mood),visitSeconds:Math.round(g.visitTime)};
+   if(g.visitTime>0)onVisitorDeparture?.(g.mood);
   }
   function checkDeparture(g,dt,open,activity){
    if(routineHz&&g.routineNeeds?.elapsed>0&&(!open||g.departureReason||g.visitTime+dt-g.lastDepartureCheck+1e-6>=departureInterval(g,open,balance)))Needs.flushRoutine(g);
@@ -389,7 +391,14 @@ const ParkVisitors=(()=>{
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
   function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0){randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof,detailed,requestedHz);left-=slice}}
-  function stats(){let inside=0,mood=0;for(const g of guests)if(g.inside){inside++;mood+=g.mood}return {inside,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside?Math.round(mood/inside):null}}
+  function stats(includeRating=false){
+   let inside=0,mood=0,count=0,sum=0;
+   for(const g of guests)if(g.inside){inside++;mood+=g.mood;
+    if(includeRating&&g.visitTime>=Rating.rules.minimumVisitSeconds&&Number.isFinite(g.mood)&&g.mood>=0&&g.mood<=100){count++;sum+=g.mood}}
+   const result={inside,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside?Math.round(mood/inside):null};
+   if(includeRating)result.ratingSample={count,sum};
+   return result;
+  }
   return {get tuning(){return tuning},recreationPolicy,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
