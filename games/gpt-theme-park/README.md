@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.191
+# GPT Theme Park — v0.5.192
 
 POV look-around adds a session-only control for mouse, touch and keyboard. Horizontal look is limited to 90° per side relative to the followed heading. Turning the control off recenters the view.
 
@@ -757,3 +757,6 @@ PERF-06 follow-up (v0.5.189): ordinary camera-driven LOD transitions use a circu
 
 
 PERF-07A.1 foundation: `simulation/placement/change-scope.js` owns explicit committed-placement change domains. Append-only passive scenery updates occupancy and scenery influence without resyncing navigation, facilities or staff; seating/operational scenery still syncs facilities. Queue and track edits reuse public graph arrays but refresh facility routes. Scene caches moving rides, queue links, access arrows and water separately; full/destructive operations remain conservative. Debug capture includes event/stage timings, rebuild counts/total/peak times, max frame interval and peak frame upload. Full static chunking and placement animation handoff remain planned; device measurements outstanding.
+
+
+PERF-07A.2 foundation: `rendering/static-chunks.js` caches placed-object meshes by 8×8 tile anchor chunk and compares ordered object identity and visual dependency snapshots. Whole footprints are never split. Unchanged chunks retain GPU buffers during placement/selection/effect completion; queue signatures and paving dependencies invalidate affected chunks. Full layout mutations and model profile changes still conservatively regenerate all chunks. Track channels/access aprons are separately cached by layout/profile; path effects have their own key. Shadow pass draws the same chunks. Captures now distinguish chunk rebuilds, detail and path-effect rebuilds. Owner baseline: Enhanced, 911→928 objects, 14 guests, 12 full static rebuilds totaling 6167.8 ms, peak 617.1 ms, max frame 666.9 ms; no other placement mesh domains rebuilt. Post-change device benchmarks, visual parity and chunk size tuning remain outstanding.

@@ -81,7 +81,7 @@ const ParkPathModels=(()=>{
  }
  // Standalone preview uses the same rail and paving geometry without mutating live links.
  function previewQueue(b){queueTile(b,(b.x+.5)*2,(b.z+.5)*2,{a:[0,-1],b:[0,1]});}
- return {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile};
+ return {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature:b=>JSON.stringify(queueLinks.get(b)??null)};
  }
  return {create};
 })();

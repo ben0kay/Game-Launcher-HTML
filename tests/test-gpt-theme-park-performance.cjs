@@ -19,3 +19,17 @@ const visitors=V.create(),park=M.defaults();visitors.updateNetwork(park.builds);
 visitors.updateNetwork(park.builds,Q.resolve('queue'));assert.notEqual(visitors.network,net);assert.equal(visitors.network.distance,net.distance);visitors.updateNetwork(park.builds,Q.resolve('path'));assert.notEqual(visitors.network.distance,net.distance);
 let tick=0;const q=P.create({clock:()=>tick});q.setActive(true);q.record({});q.measurePlacement('tree',()=>{q.placementStage('commit',()=>tick+=4);q.placementStage('occupancy',()=>tick+=2)});q.begin(0);q.count('staticRebuilds',1);q.count('staticRebuildMs',7);q.finish({drawn:true});q.begin(10000);q.finish({drawn:true});assert.equal(q.report.placementEvents[0].ms,6);assert.deepEqual(q.report.placementEvents[0].stages,{commit:4,occupancy:2});assert.equal(q.report.placementRebuilds.static.peakMs,7);
 console.log('Scoped placement revisions, network preservation and out-of-frame placement profiling passed.');
+
+const Chunks=require('../games/gpt-theme-park/rendering/static-chunks.js');
+let generated=[],disposed=[],serial=0;const chunks=Chunks.create({upload(fn){const id=++serial;fn();return {id}},release(m){disposed.push(m.id)}});
+const tree={id:'tree',x:1,z:1},other={id:'tree',x:9,z:1},edge={id:'ride',x:7,z:7},added={id:'tree',x:2,z:1};
+const entry=(b,signature=b.id)=>({b,signature}),build=e=>generated.push(e.b);
+const initial=[entry(tree),entry(other),entry(edge)];
+assert.equal(chunks.sync(initial,'high:1',build).rebuilt,2);assert.equal(generated.length,3);
+generated=[];assert.equal(chunks.sync(initial,'high:1',build).rebuilt,0);assert.equal(generated.length,0);
+assert.equal(chunks.sync([...initial,entry(added)],'high:1',build).rebuilt,1);assert.deepEqual(generated,[tree,edge,added]);assert.equal(disposed.length,1);
+generated=[];assert.equal(chunks.sync([entry(tree),entry(other,'new queue or paving dependency'),entry(edge),entry(added)],'high:1',build).rebuilt,1);assert.deepEqual(generated,[other]);
+assert.equal(chunks.sync([entry(other,'new queue or paving dependency')],'high:1',build).removed,1);
+assert.equal(chunks.sync([entry(other,'new queue or paving dependency')],'low:1',build).rebuilt,1);
+const draws=[];chunks.draw(m=>draws.push(m));assert.equal(draws.length,1);chunks.clear();assert.equal(chunks.size,0);
+console.log('Static chunk cache local updates, dependency changes, whole-footprint ownership, removals, quality invalidation and disposal passed.');

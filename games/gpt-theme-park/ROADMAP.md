@@ -1046,7 +1046,7 @@ Next action: reload v0.5.166 or later, spawn 500 guests, maintain a comparable p
 
 #### PERF-07A.2 — Chunk-based static mesh caching
 
-**Planned** · `perf-07a-2`
+**Foundation implemented v0.5.192 — device validation and tuning pending** · `perf-07a-2`
 
 - Introduce a reusable spatial static-mesh cache with bounded chunk size and dirty-chunk tracking; reuse the registered placed-model builders and existing buffer lifecycle. Rebuild and upload only chunks affected by placement, removal, relocation, completion or dependent neighboring geometry; handle multi-tile footprints, queue/access geometry, selection, shadows and detail-profile changes conservatively.
 - Keep moving meshes and temporary placement effects separate. Preserve world transforms, lighting, material attributes, render ordering and appearance; dispose invalid GPU resources on load, menu, context loss and quality changes. Avoid one draw call per asset and tune chunk size against draw-call, CPU, upload and memory measurements.
@@ -1188,3 +1188,6 @@ PERF-06 follow-up (v0.5.189): cap ordinary camera-driven character mesh transiti
 
 
 PERF-07A.1 (v0.5.190): append-only passive scenery bypasses public graph and provider/staff resync; path/queue/track scoped invalidation separates moving rides, water, queue links and access markers from static revision. Out-of-frame placement stages and render rebuild timings included in profiler. Full/destructive operations remain conservative. Full static batch still rebuilds; placement/animation capture, device validation, chunk caching and custom track caching remain open.
+
+
+PERF-07A.2 (v0.5.192): owner Enhanced baseline 911→928 objects, 14 guests, 12 static rebuilds totaling 6167.8 ms (peak 617.1 ms), max frame 666.9 ms; no ride/queue/access/water rebuilds. Cache 8×8 tile static object chunks, retain unchanged buffers, include visual dependency signatures and profile/full-edit invalidation, draw the same chunks in the sun pass, separate path FX and track/apron batch scheduling. Profiler includes chunk counts and separate detail/FX times. Full/unknown operations and zoom profile changes still invalidate all chunks; independent track geometry caching and animation refinements remain planned. Device verification outstanding.

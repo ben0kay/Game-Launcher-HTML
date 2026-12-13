@@ -86,7 +86,7 @@ const ParkShadows=(()=>{
   beginGroundShade(true);
   gl.uniform3f(loc.uShadow,shadow.x,shadow.z,shadow.alpha);
   mesh(boundaryShadowMesh);
-  mesh(buildMesh);
+  if(typeof buildMesh==='function')buildMesh();else mesh(buildMesh);
   mesh(selectedMesh);
   drawTemporary?.();
   gl.uniform3f(loc.uShadow,0,0,0);

@@ -14,10 +14,10 @@ const ParkScene=(()=>{
  function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes:buffers.bufferBytes}}
  const loc={};
  let size={w:0,h:0},triangles=0;
- let staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh;
+ let staticMesh,spinMesh,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
  let hoverOutline=null,hoverKey=null;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
- let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null;
+ let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null,detailsKey=null,fxKey=null;
  const {makeProgram,vertex:worldVertex,fragment:worldFragment}=ParkShaders.create(gl,ParkGeometry.materials);
  const lightingPass=ParkLighting.create(gl,loc,graphicsSupport);
  let verts=[];
@@ -48,7 +48,7 @@ const ParkScene=(()=>{
  const {parking}=ParkParkingModels.create(geo,ParkModel,lamp);
  const {arrivalGround}=ParkWaterfrontModels.create(geo,ParkModel);
  const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,gate,parking,perimeter);
- const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile}=ParkPathModels.create(geo,ParkModel);
+ const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
  const {makeStatic,makeWheel}=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
  const {channel,waterFlow,trackGhost}=ParkCustomTrackModels.create(geo,ParkModel,ParkTrack);
@@ -131,6 +131,7 @@ const ParkScene=(()=>{
   guestContact:(guests,high)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest),
   boundary:parcels=>{gate();perimeter(ParkModel.boundary({parcels}))}
  });
+ const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh});
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
  function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null){
@@ -172,7 +173,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(gpuActive){gpuCrowd.clear();gpuActive=false}mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
+ if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;if(gpuActive){gpuCrowd.clear();gpuActive=false}mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -213,19 +214,41 @@ const ParkScene=(()=>{
    for(const b of builds)for(const p of ParkModel.buildingPorts(b))accessArrow(p);
   });accessKey=accessRevision;rebuildEnd('access',mark);
  }
+ // The global layout/FX key schedules lightweight dependency inspection only.
+ // Full/unknown mutations and graphics detail changes remain conservative.
+ const profile=geo.getModelProfile().key;
+ let layoutMap;
+ const occupancy=()=>layoutMap??=ParkModel.occupancy(park);
  if(buildKey!==keyBuild){
-  const mark=prof?.mark();
-  const pending=new Set(fx?fx.tiles:[]),map=ParkModel.occupancy(park);
-  const paths=new Set(builds.filter(b=>ParkModel.publicPath(b.id)).map(ParkModel.tileKey));
-  buildMesh=replace(buildMesh,()=>{
+  const mark=prof?.mark(),pending=new Set(fx?.tiles??[]),map=occupancy(),entries=[];
+  for(const b of builds){
+   if(pending.has(b)||growing.has(b)||b===selection||ParkModel.constructing(b))continue;
+   const paving=ParkModel.shopPaving(park,b,map),sceneryBase=ParkModel.sceneryPaving(park,b,map);
+   // Geometry dependencies are snapshots, not mutable references to a prior build.
+   const signature=JSON.stringify([b.id,b.x,b.z,b.rot,b.sceneryVariant?.yaw,b.sceneryVariant?.height,b.installedUpgrades,paving,sceneryBase,b.id==='queue'?queueSignature(b):null]);
+   entries.push({b,paving,sceneryBase,signature});
+  }
+  const result=staticChunks.sync(entries,profile+':'+rideRevision,entry=>object(entry.b,entry.paving,entry.sceneryBase));
+  prof?.count('staticChunksRebuilt',result.rebuilt);prof?.count('staticChunksRemoved',result.removed);
+  if(result.rebuilt||result.removed)rebuildEnd('static',mark);
+  buildKey=keyBuild;
+ }
+ // Track supports and access aprons have broader occupancy dependencies.
+ // Keep them separate from animation completion; independent track caching is PERF-07A.4.
+ const nextDetailsKey=revision+':'+profile;
+ if(detailsKey!==nextDetailsKey){
+  const mark=prof?.mark(),map=occupancy(),paths=new Set(builds.filter(b=>ParkModel.publicPath(b.id)).map(ParkModel.tileKey));
+  detailsMesh=replace(detailsMesh,()=>{
    for(const b of builds){
-    if(!pending.has(b)&&!growing.has(b)&&b!==selection&&!ParkModel.constructing(b)){
-     object(b,ParkModel.shopPaving(park,b,map),ParkModel.sceneryPaving(park,b,map));
-    }
     if(b.route)channel(rides.get(ParkModel.ownerKey(b))?.track||ParkModel.trackLine(b,paths),null,map);
     accessAprons(b,builds,map);
    }
   });
+  detailsKey=nextDetailsKey;rebuildEnd('details',mark);
+ }
+ const nextFxKey=fx?fx.id+':'+queueRevision+':'+profile:null;
+ if(fxKey!==nextFxKey){
+  const mark=prof?.mark();
   if(fx){
    fxMesh=replace(fxMesh,()=>{
     const delays=[];
@@ -236,11 +259,10 @@ const ParkScene=(()=>{
     }
     return delays;
    });
-  }else if(fxMesh){
-   releaseMesh(fxMesh);fxMesh=null;
-  }
-  buildKey=keyBuild;rebuildEnd('static',mark);
+  }else if(fxMesh){releaseMesh(fxMesh);fxMesh=null}
+  fxKey=nextFxKey;rebuildEnd('pathFx',mark);
  }
+ prof?.count('staticChunks',staticChunks.size);
  if(waterKey!==waterRevision){
   const mark=prof?.mark();waterKey=waterRevision;
   const paths=new Set(builds.filter(b=>ParkModel.publicPath(b.id)).map(ParkModel.tileKey));
@@ -286,11 +308,12 @@ const ParkScene=(()=>{
    {x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]});
  }
  if(showGrid)overlay(gridMesh);
- mesh(buildMesh);
+ const drawStatic=()=>{staticChunks.draw(mesh);mesh(detailsMesh)};
+ drawStatic();
  mesh(selectedMesh,0,-1,0,[0,0],.20);
  growthMeshes.draw(growth,mesh,selection);
  const shadowMark=prof?.mark();
- const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
+ const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,drawStatic,selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
  shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===false?[]:guests,mesh);prof?.end('shadows',shadowMark);
  if(animate&&waterMesh?.count){
   gl.uniform1f(loc.uWaterFlow,1);
@@ -340,6 +363,6 @@ const ParkScene=(()=>{
  return Math.round(triangles);
 
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,available:true};
 })();
