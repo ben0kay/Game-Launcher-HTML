@@ -1011,7 +1011,7 @@ Next action: reload v0.5.166 or later, spawn 500 guests, maintain a comparable p
 
 ### PERF-05 — GPU animation & character appearance parity
 
-**Planned** · `perf-05`
+**Experimental implementation v0.5.178; real GPU/visual parity verification outstanding** · `perf-05`
 
 - Extend GPU backend to reproduce standing, walking bob/leg phase, seated and ride-basis transforms, directional normals, reduced motion, character body/scale, clothing, hair, colors, staff uniforms and accessibility equipment. Use compatible template groups and per-instance parameters where valid; preserve all existing variants or fall back to CPU for unsupported cases.
 - Keep shader/instance packing and cache lifecycle modular. Benchmark identical original/optimized CPU/GPU scenes with stable populations, verify no passenger drift, flicker or lighting regressions, and compare upload bandwidth. Enable by default only after measured parity and performance; retain fallback.
@@ -1130,3 +1130,5 @@ PERF-03 (v0.5.171): conservative orthographic character culling before template 
 PERF stress harness (v0.5.172): desktop Cheats expands staggered arrivals to 500/1,000/2,000/5,000, bounded to 5,036 active guests, progress and cancel; normal arrival cap and simulation unchanged. Use for PERF-04–07 benchmarks. Large crowd throughput and memory remain unverified on device.
 
 PERF-04 (v0.5.176): optional WebGL1 instanced crowd atlas, exact per-template position/color, compact 32-byte instance records, bounded 96 MiB atlas, ambient-only standing/walking support, CPU fallback, profiler counters. No default renderer change. Real browser validation and PERF-05 pose/lighting expansion pending.
+
+PERF-05 (v0.5.178): full pose basis instances, seated/ride support, POV projection, shared lighting shader, adaptive bounded atlas pages and cold-page eviction; CPU fallback preserved, opt-in pending device testing. PERF-04 user captures: CPU 1,000 visitors 41.02 FPS / 22.47 ms / 1062.25 MiB/s; GPU 1,179 visitors at end, 1,101 of 1,149 submitted on GPU, 59.98 FPS / 6.16 ms / 95.89 MiB/s, atlas 60.18 MiB. Different visitor/building counts, not controlled A/B; GPU execution time unavailable. PERF-06 remains planned.

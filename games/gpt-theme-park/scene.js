@@ -18,7 +18,7 @@ const ParkScene=(()=>{
  let hoverOutline=null,hoverKey=null;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1;
- const {makeProgram}=ParkShaders.create(gl,ParkGeometry.materials);
+ const {makeProgram,vertex:worldVertex,fragment:worldFragment}=ParkShaders.create(gl,ParkGeometry.materials);
  const lightingPass=ParkLighting.create(gl,loc,graphicsSupport);
  let verts=[];
  const geo=ParkGeometry.create(()=>verts,vertexStride);
@@ -119,7 +119,7 @@ const ParkScene=(()=>{
  function setPerspective(camera,personId=null){perspective=camera;hiddenPersonId=personId}
  function project(x,y,z){return (perspective||view).project(x,y,z)};
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
- const gpuCrowd=typeof ParkGpuCrowd==='undefined'?null:ParkGpuCrowd.create(gl,buffers,ParkMeshBuffers);
+ const gpuCrowd=typeof ParkGpuCrowd==='undefined'?null:ParkGpuCrowd.create(gl,buffers,{...ParkMeshBuffers,worldVertex,worldFragment});
  let gpuActive=false;
  const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,captureVertices,vertexStride);
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
@@ -309,17 +309,18 @@ const ParkScene=(()=>{
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);
- const gpu=diag?.gpuCrowd===true&&!perspective&&!directional&&!reflection&&!ground&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
+ const gpu=diag?.gpuCrowd===true&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
  if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
+ if(gpu)gpu.configure(directional||reflection>0);
  if(guests.length&&diag?.crowd!==false){
   const renderedPeople=perspective?guests.filter(person=>person.id!==hiddenPersonId):guests;
   const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
-  mesh(crowd.upload(renderedPeople,walking,directional,prof,diag?.optimizedCrowd!==false,frustum,gpu));
+  mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu));
   if(gpu){
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
-   const stats=gpu.draw(view,size.w,size.h,lighting.ambient,walking,prof,program);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
-   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional,null,diag?.optimizedCrowd!==false,frustum));}
+   const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection});triangles+=stats.triangles;drawCalls+=stats.drawCalls;
+   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum));}
   }
   if(diag?.gpuCrowd===true&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();

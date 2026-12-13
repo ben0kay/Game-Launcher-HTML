@@ -9653,7 +9653,7 @@ const GAMES = [
       {
         "id": "gpt-park-performance",
         "title": "Major Plan 9 — Large Crowds & Rendering Performance",
-        "description": "Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A, 02 and 03 implemented; PERF-04 experimental foundation implemented; on-device A/B measurements pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
+        "description": "Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A, 02 and 03 implemented; PERF-04 measured successfully on-device; PERF-05 experimental parity expansion implemented, visual/scale verification pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
         "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve gameplay, saves, stable IDs, close-up character geometry, appearance variety, mobility aids, seating and ride poses. Follow the existing modular renderer, model and simulation contracts. Keep normal desktop/mobile behavior, offline caching and reduced-motion support. Do not introduce per-guest draw calls or a second gameplay engine. Measure each change in the existing desktop profiler with identical settings, camera, population and simulation conditions. Keep a reversible comparison path for experimental rendering, preserve WebGL fallback and report actual measurements and verification limitations. Do not reduce character triangles globally or optimize visitor AI speculatively. Keep documentation, cache versions and tests current.",
         "phases": [
           {
@@ -9698,7 +9698,7 @@ const GAMES = [
           },
           {
             "id": "perf-05",
-            "title": "PERF-05 — GPU animation & character appearance parity",
+            "title": "PERF-05 — GPU animation & character appearance parity (experimental v0.5.178)",
             "items": [
               "Extend GPU backend to reproduce standing, walking bob/leg phase, seated and ride-basis transforms, directional normals, reduced motion, character body/scale, clothing, hair, colors, staff uniforms and accessibility equipment. Use compatible template groups and per-instance parameters where valid; preserve all existing variants or fall back to CPU for unsupported cases.",
               "Keep shader/instance packing and cache lifecycle modular. Benchmark identical original/optimized CPU/GPU scenes with stable populations, verify no passenger drift, flicker or lighting regressions, and compare upload bandwidth. Enable by default only after measured parity and performance; retain fallback."

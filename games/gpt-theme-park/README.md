@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.177
+# GPT Theme Park — v0.5.178
 
 CORE-09: `ui/placement/tool-registry.js` resolves active tools using stable IDs. The shared toolbar and pointer handlers in `app.js` dispatch to existing preview, validation and build transactions. See [the placement tool contract](docs/placement-tools.md).
 
@@ -713,3 +713,7 @@ Desktop Cheats supports +500, +1,000, +2,000 and +5,000 extra visitors in batche
 ### PERF-04 · Experimental GPU crowd foundation
 
 `rendering/gpu-crowd.js` lazily detects ANGLE_instanced_arrays, OES_texture_float and vertex texture support. In ambient-only graphics (Performance preset), groups exact local character templates by vertex count and stores original position/color rows in 32-slot float atlas pages. Shared vertex-index streams and 32-byte instances carry position, heading and walking phase; GPU reconstructs original world vertices. No cosmetic quantization or shared clone geometry. Only pages with two or more visible compatible instances are submitted; unsupported poses, singleton groups, allocation failures, 96 MiB atlas budget overflow and perspective POV or directional/reflection/ground graphics remain on CPU. Off-screen cache retained, departed slots reclaimed, empty pages released, resources cleared on menu/toggle/context loss. Profiler experiment defaults OFF; reports CPU/GPU counts, atlas memory, batch counts and instance/template upload bandwidth. GPU execution time still unmeasured. Mock GL validation only; real shader compilation, browser visual parity and throughput pending. PERF-05 owns complex seated/ride poses and enhanced lighting parity.
+
+### PERF-05 · GPU pose and lighting parity (experimental)
+
+The opt-in GPU crowd backend accepts valid seated and ride-basis poses, mobility aids and staff using 64-byte instances with full basis vectors and existing exact character templates. Walking eligibility and local seat lift mirror CPU packing. Orthographic and POV camera projection share the camera APIs. Ambient graphics retain two float atlas rows; directional sunlight/reflections use a third normal/shade row and the existing world shader source with transformed eight-bit octahedral normals. Character materials bypass ground texture; CPU fallback packs normals for reflections too. Adaptive atlas pages reclaim departed slots and evict wholly cold off-screen pages under the same 96 MiB ceiling. More unique characters or enhanced lighting can still exhaust the ceiling. GPU experiment remains off by default pending browser/visual/scale tests. No geometry, saves or simulation changes.

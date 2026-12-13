@@ -2,45 +2,84 @@
 // Experimental WebGL1 instancing: exact local position/color templates in a
 // bounded float atlas, shared vertex-index streams, compact per-instance pose.
 const ParkGpuCrowd=(()=>{
- const PAGE_SIZE=32,STRIDE=8,BUDGET=96*1048576;
+ const PAGE_SIZE=32,STRIDE=16,BUDGET=96*1048576;
+ const attributes=['aVertex','aPose','aWalk','aRight','aUp','aForward'];
+ const atlasInputs=`attribute float aVertex; attribute vec4 aPose; attribute vec3 aWalk,aRight,aUp,aForward;
+ uniform highp sampler2D uAtlas; uniform vec2 uAtlasSize; uniform float uAtlasRows;`;
+ const poseSource=`
+  float x=(aVertex+0.5)/uAtlasSize.x;
+  float row=aPose.w*uAtlasRows;
+  vec3 local=texture2D(uAtlas,vec2(x,(row+0.5)/uAtlasSize.y)).xyz;
+  vec3 aColor=texture2D(uAtlas,vec2(x,(row+1.5)/uAtlasSize.y)).xyz;
+  if(aWalk.z>0.0 && local.y<aWalk.z)
+   local.z+=(local.x<0.0?aWalk.y:aWalk.x)*(1.0-local.y/aWalk.z);
+  local.y+=0.10;
+  vec3 p=aPose.xyz+aRight*local.x+aUp*local.y+aForward*local.z;
+ `;
  const vertex=`precision highp float;
- attribute float aVertex; attribute vec4 aPose,aWalk;
- uniform highp sampler2D uAtlas; uniform vec2 uAtlasSize,uScale,uOffset; uniform vec4 uClip;
+ ${atlasInputs}
+ uniform vec2 uScale,uOffset; uniform vec4 uClip;
  uniform vec3 uRight,uUp,uForward,uCenter,uAmbient;
  varying mediump vec3 vColor;
- void main(){
-  float x=(aVertex+0.5)/uAtlasSize.x;
-  vec3 p=texture2D(uAtlas,vec2(x,(aWalk.w*2.0+0.5)/uAtlasSize.y)).xyz;
-  vec3 col=texture2D(uAtlas,vec2(x,(aWalk.w*2.0+1.5)/uAtlasSize.y)).xyz;
-  if(aWalk.z>0.0 && p.y<aWalk.z)
-   p.z+=(p.x<0.0?aWalk.y:aWalk.x)*(1.0-p.y/aWalk.z);
-  float c=cos(aPose.w),s=sin(aPose.w);
-  vec3 d=vec3(aPose.x+p.x*c+p.z*s,aPose.y+p.y,aPose.z-p.x*s+p.z*c)-uCenter;
-  float depth=-dot(d,uForward);gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,depth*uClip.x+uClip.y,depth*uClip.z+uClip.w);
-  vColor=col*uAmbient;
+ void main(){${poseSource}
+  vec3 d=p-uCenter;float depth=-dot(d,uForward);
+  gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,depth*uClip.x+uClip.y,depth*uClip.z+uClip.w);
+  vColor=aColor*uAmbient;
  }`;
  const fragment='precision mediump float; varying mediump vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
- const supportedPose=g=>!g.rideBasis&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&Number.isFinite(g.x)&&Number.isFinite(g.z)&&Number.isFinite(g.heading)&&Number.isFinite(g.scale)&&g.scale>0&&Number.isFinite(g.y??0);
- function create(gl,buffers,{vertexStride=10,budget=BUDGET}={}){
-  let ext=null,maxSize=0,program=null,loc=null,instanceBuffer=null,atlasBytes=0,failed=false,validated=false;
-  const groups=new Map(),accepted=new Set(),candidates=new Map(),batches=[];
+ // Derive the enhanced variant from the authoritative world material shader.
+ function enhancedSources(worldVertex,worldFragment){
+  const header='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay;';
+  const normalAttribute='attribute vec4 aNormalShade;';
+  const beginning='void main(){vWaterDistance=aDelay;vec3 p=aPos;';
+  const normalStart='vec3 normal=decodeNormal(aNormalShade.xy);';
+  if(!worldVertex?.includes(header)||!worldVertex.includes(normalAttribute)||!worldVertex.includes(beginning)||!worldVertex.includes(normalStart)||!worldFragment)return null;
+  const normalSource=`
+   vec4 sourceNormal=texture2D(uAtlas,vec2(x,(row+2.5)/uAtlasSize.y));
+   vec3 raw=aRight*sourceNormal.x+aUp*sourceNormal.y+aForward*sourceNormal.z;
+   float len=abs(raw.x)+abs(raw.y)+abs(raw.z);
+   vec2 oct=raw.xz/max(len,0.0000001);
+   if(raw.y<0.0)oct=(1.0-abs(oct.yx))*mix(vec2(-1.0),vec2(1.0),step(vec2(0.0),oct));
+   vec2 encoded=floor(127.5*(oct+1.0)+0.5)/255.0;
+   float mat=floor(sourceNormal.w/2.0);
+   vec4 aNormalShade=vec4(encoded,floor(255.0*(sourceNormal.w-2.0*mat)+0.5)/255.0,mat/255.0);
+   vec3 normal=decodeNormal(aNormalShade.xy);
+  `;
+  return {vertex:'#define PARK_SUNLIGHT\nprecision highp float;\n'+worldVertex.replace(header,atlasInputs).replace(normalAttribute,'').replace(beginning,'void main(){float aDelay=0.0;vWaterDistance=aDelay;'+poseSource).replace(normalStart,normalSource),fragment:'#define PARK_SUNLIGHT\n'+worldFragment};
+ }
+ const finiteAxis=a=>a&&a.length===3&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&Number.isFinite(a[2]);
+ const supportedPose=g=>Number.isFinite(g.x)&&Number.isFinite(g.z)&&Number.isFinite(g.scale)&&g.scale>0&&Number.isFinite(g.y??0)&&
+  (g.rideBasis?Number.isFinite(g.y)&&finiteAxis(g.rideBasis.right)&&finiteAxis(g.rideBasis.up)&&finiteAxis(g.rideBasis.forward):Number.isFinite(g.heading));
+ function writeInstance(dst,o,g,slot,animate){
+  const basis=g.rideBasis,walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&Number.isFinite(g.walk);
+  const phase=walking?Math.sin(g.walk):0;
+  dst[o++]=g.x;dst[o++]=(g.y||0)+(basis?0:Math.abs(phase)*.055);dst[o++]=g.z;dst[o++]=slot;
+  dst[o++]=phase*.11;dst[o++]=walking?Math.sin(g.walk+Math.PI)*.11:0;dst[o++]=walking?.48*g.scale:0;
+  if(basis){for(const axis of [basis.right,basis.up,basis.forward])for(let i=0;i<3;i++)dst[o++]=axis[i]}
+  else{const c=Math.cos(g.heading),s=Math.sin(g.heading);dst[o++]=c;dst[o++]=0;dst[o++]=-s;dst[o++]=0;dst[o++]=1;dst[o++]=0;dst[o++]=s;dst[o++]=0;dst[o++]=c}
+  return o;
+ }
+ function create(gl,buffers,{vertexStride=10,budget=BUDGET,worldVertex,worldFragment}={}){
+  let ext=null,maxSize=0,program=null,loc=null,instanceBuffer=null,atlasBytes=0,failed=false,validated=false,enhanced=false,rows=2,frame=0;
+  const groups=new Map(),accepted=new Set(),candidates=new Map(),batches=[],visibleTemplates=new Set();
   let instances=new Float32Array(0),scratch=new Float32Array(0);
   function initialize(){
    if(failed)return false;if(program)return true;
    const stages=[];
    try{
     ext=gl.getExtension('ANGLE_instanced_arrays');
-    if(!ext||typeof ext.drawArraysInstancedANGLE!=='function'||!gl.getExtension('OES_texture_float')||gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)<1||gl.getParameter(gl.MAX_VERTEX_ATTRIBS)<3)throw Error('Instancing or float vertex textures unavailable');
-    maxSize=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(!(maxSize>=64))throw Error('Texture capacity unavailable');
-    for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+    if(!ext||typeof ext.drawArraysInstancedANGLE!=='function'||!gl.getExtension('OES_texture_float')||gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)<1||gl.getParameter(gl.MAX_VERTEX_ATTRIBS)<attributes.length)throw Error('Instancing or float vertex textures unavailable');
+    maxSize=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(!(maxSize>=PAGE_SIZE*rows))throw Error('Texture capacity unavailable');
+    const sources=enhanced?enhancedSources(worldVertex,worldFragment):{vertex,fragment};if(!sources)throw Error('Shared lighting shader unavailable');
+    for(const [type,source] of [[gl.VERTEX_SHADER,sources.vertex],[gl.FRAGMENT_SHADER,sources.fragment]]){
      const sh=gl.createShader(type);if(!sh)throw Error('Shader allocation failed');stages.push(sh);gl.shaderSource(sh,source);gl.compileShader(sh);
      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
     }
     program=gl.createProgram();if(!program)throw Error('Program allocation failed');
     for(const sh of stages)gl.attachShader(program,sh);gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-    loc={};for(const k of ['aVertex','aPose','aWalk']){loc[k]=gl.getAttribLocation(program,k);if(loc[k]<0)throw Error('Missing '+k)}
-    for(const k of ['uAtlas','uAtlasSize','uScale','uOffset','uRight','uUp','uForward','uCenter','uAmbient','uClip'])loc[k]=gl.getUniformLocation(program,k);
+    loc={};for(const k of attributes){loc[k]=gl.getAttribLocation(program,k);if(loc[k]<0)throw Error('Missing '+k)}
+    for(const k of ['uAtlas','uAtlasSize','uAtlasRows','uScale','uOffset','uRight','uUp','uForward','uCenter','uAmbient','uClip','uBuildProgress','uWallClear','uSunEnabled','uSoftDiffuse','uSkyFill','uReflections','uSunLight','uGroundDetail'])loc[k]=gl.getUniformLocation(program,k);
     instanceBuffer=buffers.createBuffer();if(!instanceBuffer)throw Error('Buffer allocation failed');return true;
    }catch(error){if(program)gl.deleteProgram(program);program=null;failed=true;return false}
    finally{for(const sh of stages)gl.deleteShader(sh)}
@@ -48,7 +87,7 @@ const ParkGpuCrowd=(()=>{
   function releasePage(page){gl.deleteTexture(page.texture);atlasBytes-=page.bytes}
   function clear(){
    for(const group of groups.values()){for(const page of group.pages)releasePage(page);buffers.releaseBuffer(group.index)}
-   groups.clear();candidates.clear();accepted.clear();batches.length=0;atlasBytes=0;
+   groups.clear();candidates.clear();accepted.clear();visibleTemplates.clear();batches.length=0;atlasBytes=0;
    if(instanceBuffer){buffers.releaseBuffer(instanceBuffer);instanceBuffer=null}
    if(program){gl.deleteProgram(program);program=null}validated=false;
    instances=new Float32Array(0);scratch=new Float32Array(0);
@@ -67,87 +106,111 @@ const ParkGpuCrowd=(()=>{
    buffers.bufferUpload(index,data,gl.STATIC_DRAW);
    group={n,index,pages:[],entries:new Map()};groups.set(n,group);return group;
   }
-  function newPage(group){
-   const height=2*PAGE_SIZE,bytes=group.n*height*16;
+  // Reclaim wholly cold offscreen pages only when new demand exceeds the budget.
+  function evictCold(bytes){
+   if(atlasBytes+bytes<=budget)return;
+   for(const group of groups.values()){
+    for(let i=group.pages.length-1;i>=0&&atlasBytes+bytes>budget;i--){
+     const page=group.pages[i];if(frame-page.lastSeen<120)continue;
+     let visible=false;for(const [t,e] of group.entries)if(e.page===page&&visibleTemplates.has(t)){visible=true;break}
+     if(visible)continue;
+     for(const [t,e] of group.entries)if(e.page===page)group.entries.delete(t);
+     releasePage(page);group.pages.splice(i,1);
+    }
+   }
+  }
+  function newPage(group,remaining){
+   let slots=Math.min(PAGE_SIZE,Math.max(4,2**Math.ceil(Math.log2(Math.max(1,remaining))))),bytes=group.n*rows*slots*16;
+   evictCold(bytes);
+   while(slots>1&&atlasBytes+bytes>budget){slots/=2;bytes=group.n*rows*slots*16}
    if(atlasBytes+bytes>budget)return null;
+   const height=rows*slots;
    const texture=gl.createTexture();if(!texture)return null;
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texture);
    for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.NEAREST);
    for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,group.n,height,0,gl.RGBA,gl.FLOAT,null);
    if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);return null}
-   const page={texture,height,bytes,used:0,free:Array.from({length:PAGE_SIZE},(_,i)=>PAGE_SIZE-1-i),people:[]};
+   const page={texture,height,bytes,used:0,free:Array.from({length:slots},(_,i)=>slots-1-i),people:[],lastSeen:frame};
    group.pages.push(page);atlasBytes+=bytes;return page;
   }
-  function entry(group,t,g,prof){
-   let e=group.entries.get(t);if(e)return e;
-   const page=group.pages.find(p=>p.free.length)||newPage(group);if(!page)return null;
-   const n=group.n,length=n*8;if(scratch.length<length)scratch=new Float32Array(length);
+  function entry(group,t,g,prof,remaining){
+   let e=group.entries.get(t);if(e){e.page.lastSeen=frame;return e}
+   const page=group.pages.find(p=>p.free.length)||newPage(group,remaining);if(!page)return null;
+   const n=group.n,length=n*4*rows;if(scratch.length<length)scratch=new Float32Array(length);
    for(let i=0,j=0;i<n;i++,j+=vertexStride){
     const o=i*4,c=(n+i)*4;
     scratch[o]=t[j];scratch[o+1]=t[j+1];scratch[o+2]=t[j+2];scratch[o+3]=1;
     scratch[c]=t[j+3];scratch[c+1]=t[j+4];scratch[c+2]=t[j+5];scratch[c+3]=1;
+    if(enhanced){const q=(2*n+i)*4;scratch[q]=t[j+6];scratch[q+1]=t[j+7];scratch[q+2]=t[j+8];scratch[q+3]=t[j+9]}
    }
    const slot=page.free.pop();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,page.texture);
-   gl.texSubImage2D(gl.TEXTURE_2D,0,0,slot*2,n,2,gl.RGBA,gl.FLOAT,scratch.subarray(0,length));
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,slot*rows,n,rows,gl.RGBA,gl.FLOAT,scratch.subarray(0,length));
    if(gl.getError()!==gl.NO_ERROR){page.free.push(slot);return null}
    prof?.count('uploadBytes',length*4);prof?.count('gpuTemplateUploadBytes',length*4);
-   page.used++;e={page,slot,id:g.id};group.entries.set(t,e);return e;
+   page.used++;page.lastSeen=frame;e={page,slot,id:g.id};group.entries.set(t,e);return e;
   }
   function prepare(people,templates,active,animate,prof){
-   accepted.clear();batches.length=0;candidates.clear();
+   accepted.clear();batches.length=0;candidates.clear();visibleTemplates.clear();frame++;
    if(!initialize()){prof?.count('gpuUnavailable',1);return accepted}
    prune(active);
    for(const group of groups.values())for(const page of group.pages)page.people.length=0;
    for(let i=0;i<people.length;i++){
     const g=people[i],t=templates[i],n=t.length/vertexStride;
     if(!supportedPose(g)||!Number.isInteger(n)||n<3||n>maxSize)continue;
-    if(!candidates.has(n))candidates.set(n,[]);candidates.get(n).push(i);
+    if(!candidates.has(n))candidates.set(n,[]);candidates.get(n).push(i);visibleTemplates.add(t);
    }
    try{
     for(const [n,ids] of candidates){
      if(ids.length<2)continue;
      const group=groupFor(n);if(!group)continue;
-     for(const i of ids){const g=people[i],e=entry(group,templates[i],g,prof);if(e)e.page.people.push({g,slot:e.slot})}
+     for(let j=0;j<ids.length;j++){const i=ids[j],g=people[i],e=entry(group,templates[i],g,prof,ids.length-j);if(e)e.page.people.push({g,slot:e.slot})}
      for(const page of group.pages)if(page.people.length>=2){batches.push({group,page});for(const {g} of page.people)accepted.add(g)}
     }
    }catch(error){clear();failed=true;prof?.count('gpuUnavailable',1)}
    finally{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0)}
-   prof?.count('gpuAtlasBytes',atlasBytes);prof?.count('gpuInstances',accepted.size);prof?.count('gpuBatches',batches.length);
+   prof?.count('gpuAtlasBytes',atlasBytes);prof?.count('gpuAtlasBudgetBytes',budget);prof?.count('gpuEnhanced',enhanced?1:0);prof?.count('gpuInstances',accepted.size);prof?.count('gpuBatches',batches.length);
    return accepted;
   }
-  function draw(view,width,height,ambient,animate,prof,restoreProgram){
+  function draw(view,width,height,ambient,animate,prof,restoreProgram,options={}){
    if(!batches.length||!program)return {triangles:0,drawCalls:0};
    let triangles=0,drawCalls=0,drawFailed=false;const mark=prof?.mark();
    try{
-    gl.useProgram(program);view.applyProjection(gl,loc,false,width,height);gl.uniform3f(loc.uAmbient,...ambient);gl.uniform1i(loc.uAtlas,1);
+    gl.useProgram(program);
+    if(options.perspective)view.applyProjection(gl,loc,width,height);else view.applyProjection(gl,loc,false,width,height);
+    gl.uniform3f(loc.uAmbient,...ambient);gl.uniform1i(loc.uAtlas,1);gl.uniform1f(loc.uAtlasRows,rows);
+    if(enhanced){
+     const {graphics,sun,directional,reflection}=options;
+     gl.uniform1f(loc.uBuildProgress,-1);gl.uniform1f(loc.uWallClear,-1);
+     gl.uniform1f(loc.uSunEnabled,directional?1:0);gl.uniform1f(loc.uReflections,reflection||0);
+     gl.uniform1f(loc.uGroundDetail,0);
+     gl.uniform1f(loc.uSoftDiffuse,graphics?.softDiffuse?1:0);gl.uniform1f(loc.uSkyFill,graphics?.ambientFill??1);
+     gl.uniform4f(loc.uSunLight,...sun.direction,sun.day*(graphics?.sunIntensity??.75));
+    }
     gl.activeTexture(gl.TEXTURE1);
     for(const {group,page} of batches){
      const count=page.people.length,needed=count*STRIDE;
      if(instances.length<needed)instances=new Float32Array(Math.max(needed,instances.length*2,256));
      let o=0;
-     for(const {g,slot} of page.people){
-      const walking=animate&&g.mobility!=='wheelchair'&&Number.isFinite(g.walk),phase=walking?Math.sin(g.walk):0;
-      instances[o++]=g.x;instances[o++]=(g.y||0)+.10+Math.abs(phase)*.055;instances[o++]=g.z;instances[o++]=g.heading;
-      instances[o++]=phase*.11;instances[o++]=walking?Math.sin(g.walk+Math.PI)*.11:0;instances[o++]=walking?.48*g.scale:0;instances[o++]=slot;
-     }
+     for(const {g,slot} of page.people)o=writeInstance(instances,o,g,slot,animate);
      const data=instances.subarray(0,needed),uploadMark=prof?.mark();buffers.bufferUpload(instanceBuffer,data,gl.DYNAMIC_DRAW);prof?.end('gpuInstanceUpload',uploadMark);prof?.count('gpuInstanceUploadBytes',data.byteLength);
      gl.bindTexture(gl.TEXTURE_2D,page.texture);gl.uniform2f(loc.uAtlasSize,group.n,page.height);
      gl.bindBuffer(gl.ARRAY_BUFFER,group.index);gl.enableVertexAttribArray(loc.aVertex);gl.vertexAttribPointer(loc.aVertex,1,gl.FLOAT,false,4,0);ext.vertexAttribDivisorANGLE(loc.aVertex,0);
      gl.bindBuffer(gl.ARRAY_BUFFER,instanceBuffer);
-     for(const [key,offset] of [['aPose',0],['aWalk',16]]){const a=loc[key];gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,32,offset);ext.vertexAttribDivisorANGLE(a,1)}
+     for(const [key,size,offset] of [['aPose',4,0],['aWalk',3,16],['aRight',3,28],['aUp',3,40],['aForward',3,52]]){const a=loc[key];gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,STRIDE*4,offset);ext.vertexAttribDivisorANGLE(a,1)}
      ext.drawArraysInstancedANGLE(gl.TRIANGLES,0,group.n,count);triangles+=group.n*count/3;drawCalls++;
     }
     if(!validated){if(gl.getError()!==gl.NO_ERROR)throw Error('GPU crowd draw validation failed');validated=true}
    }catch(error){drawFailed=true;failed=true}
    finally{
-    for(const key of ['aVertex','aPose','aWalk']){ext.vertexAttribDivisorANGLE(loc[key],0);gl.disableVertexAttribArray(loc[key])}
+    for(const key of attributes){ext.vertexAttribDivisorANGLE(loc[key],0);gl.disableVertexAttribArray(loc[key])}
     gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.useProgram(restoreProgram);prof?.end('gpuDraw',mark);
    }
    if(drawFailed)clear();return {triangles,drawCalls,failed:drawFailed};
   }
-  return {prepare,draw,clear,get atlasBytes(){return atlasBytes}};
+  function configure(value){value=!!value;if(value!==enhanced){clear();enhanced=value;rows=enhanced?3:2;failed=false}}
+  return {prepare,draw,clear,configure,get atlasBytes(){return atlasBytes}};
  }
- return {create,supportedPose,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET};
+ return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET};
 })();
 if(typeof module!=='undefined')module.exports=ParkGpuCrowd;
