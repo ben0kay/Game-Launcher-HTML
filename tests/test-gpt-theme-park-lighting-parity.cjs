@@ -26,6 +26,6 @@ const nextMaker=(gl,loc,stencil,d)=>{const a=H.create(gl,loc,stencil,d);return f
 const hash=value=>{let n=2166136261;const str=JSON.stringify(value);for(let i=0;i<str.length;i++)n=Math.imul(n^str.charCodeAt(i),16777619);return n>>>0};
 const src=S.create(null,G.materials);
 const actual={vertex:hash(src.vertex),fragment:hash(src.fragment),noise:hash(Array.from(L.groundNoise())),lighting:hash(Array.from({length:1440},(_,t)=>[L.daylight(t),L.sunlight(t,35)])),classic:hash(lightTrace(L.create,false,false)),enhanced:hash(lightTrace(L.create,true,false)),textureFailure:hash(lightTrace(L.create,true,true)),stencil:hash(passTrace(nextMaker,true)),noStencil:hash(passTrace(nextMaker,false)),compile:hash(shaderTrace(gl=>S.create(gl,G.materials),false)),fallback:hash(shaderTrace(gl=>S.create(gl,G.materials),true))};
-// Original non-shader parity fingerprints from v0.5.111; shader source and compile/fallback fingerprints updated for LAND-VIS-03.
-assert.deepEqual(actual,{"vertex":1555699062,"fragment":2081676310,"noise":2446333089,"lighting":3705795542,"classic":665722594,"enhanced":538257800,"textureFailure":536896199,"stencil":4148643443,"noStencil":1947613349,"compile":3269322638,"fallback":2665028138});
+// Original non-shader parity fingerprints from v0.5.111. Shader source/compile fingerprints updated for the intentional emissive and LIGHT-01 colour paths; non-shader fingerprints unchanged.
+assert.deepEqual(actual,{"vertex":3273520272,"fragment":2705437998,"noise":2446333089,"lighting":3705795542,"classic":665722594,"enhanced":538257800,"textureFailure":536896199,"stencil":4148643443,"noStencil":1947613349,"compile":1850208410,"fallback":3765995510});
 console.log('Lighting, shader compilation/fallback, texture and stencil pass parity passed.');

@@ -12,19 +12,27 @@ const ParkGroundLights=(()=>{
    if(revision===nextRevision)return;
    const next=new Map();
    for(const build of builds){
-    const light=model.items[build.id]?.groundLight;
-    if(!light||model.constructing(build))continue;
+    const lights=model.items[build.id]?.lights;
+    if(!lights?.length||model.constructing(build))continue;
     const f=model.footprint(build.id,build.x,build.z,build.rot);
-    const x=(f.x+f.w/2)*model.TILE,z=(f.z+f.h/2)*model.TILE;
-    const key=Math.floor(x/chunkSize)+':'+Math.floor(z/chunkSize);
-    let chunk=next.get(key);
-    if(!chunk){
-     chunk={lights:[],signature:'',reach:0,cx:(Math.floor(x/chunkSize)+.5)*chunkSize,cz:(Math.floor(z/chunkSize)+.5)*chunkSize};
-     next.set(key,chunk);
+    const cx=(f.x+f.w/2)*model.TILE,cz=(f.z+f.h/2)*model.TILE;
+    const variation=model.sceneryAppearance?.(build);
+    const angle=(build.rot??0)*Math.PI/2+(variation?.yaw??0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    for(const light of lights){
+     const x=cx+light.x*c-light.z*s,z=cz+light.x*s+light.z*c;
+     const radius=light.radius??light.height*light.spread*(variation?.height??1);
+     // 0 means historical amber. A positive exact float carries RGB24 + 1.
+     const tint=light.color===undefined?0:parseInt(light.color.slice(1),16)+1;
+     const key=Math.floor(x/chunkSize)+':'+Math.floor(z/chunkSize);
+     let chunk=next.get(key);
+     if(!chunk){
+      chunk={lights:[],signature:'',reach:0,cx:(Math.floor(x/chunkSize)+.5)*chunkSize,cz:(Math.floor(z/chunkSize)+.5)*chunkSize};
+      next.set(key,chunk);
+     }
+     chunk.lights.push({x,z,radius,strength:light.strength,tint});
+     chunk.signature+=x+','+z+','+radius+','+light.strength+','+tint+';';
+     chunk.reach=Math.max(chunk.reach,radius);
     }
-    chunk.lights.push({x,z,...light});
-    chunk.signature+=x+','+z+','+light.radius+','+light.strength+';';
-    chunk.reach=Math.max(chunk.reach,light.radius);
    }
    for(const [key,old] of chunks){
     const replacement=next.get(key);
@@ -42,9 +50,16 @@ const ParkGroundLights=(()=>{
     if(!visibility(chunk.cx,height,chunk.cz,Math.SQRT1_2*chunkSize+chunk.reach))continue;
     chunk.mesh??=upload(()=>{
      const verts=getVertices();
-     for(const {x,z,radius,strength} of chunk.lights){
-      for(const [u,v] of corners)verts.push(x+u*radius,height,z+v*radius,u,v,strength,0,1,0,1);
+     // Reuse the existing optional float auxiliary attribute. Default-amber
+     // chunks need no extra buffer; mixed colours remain one batched draw.
+     const tints=chunk.lights.some(light=>light.tint!==0)?[]:null;
+     for(const {x,z,radius,strength,tint} of chunk.lights){
+      for(const [u,v] of corners){
+       verts.push(x+u*radius,height,z+v*radius,u,v,strength,0,1,0,1);
+       if(tints)tints.push(tint);
+      }
      }
+     return tints;
     });
     if(!drawing){
      drawing=true;

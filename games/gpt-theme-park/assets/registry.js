@@ -104,6 +104,26 @@ const ParkAssetRegistry=(()=>{
   // Preserve legacy style metadata and allow a profile-only declaration.
   return {...c,profile,geometry,shell,finish,lift};
  }
+ // Ground lights are authored in unrotated model-centred world units.
+ // Normalize once; old centred groundLight records remain accepted.
+ function resolveLights(item){
+  if(item.lights===undefined&&item.groundLight===undefined)return undefined;
+  const invalid=()=>{throw new Error('Invalid ground lights for '+item.id)};
+  if(item.lights!==undefined&&item.groundLight!==undefined)invalid();
+  const raw=item.lights===undefined?[item.groundLight]:item.lights;
+  if(!Array.isArray(raw)||!raw.length||raw.length>128)invalid();
+  return Object.freeze(Array.from(raw,light=>{
+   if(!light||typeof light!=='object'||Array.isArray(light)||Object.keys(light).some(k=>!['x','z','height','radius','spread','strength','color'].includes(k)))invalid();
+   const {x=0,z=0,height,radius,spread=1.2,strength=.30,color}=light;
+   if(![x,z,strength].every(Number.isFinite)||strength<=0||strength>1||
+      (height!==undefined&&(!Number.isFinite(height)||height<=0))||
+      (radius!==undefined&&(!Number.isFinite(radius)||radius<=0||radius>64))||
+      (radius===undefined&&(height===undefined||!Number.isFinite(spread)||spread<=0||height*spread>64))||
+      (radius!==undefined&&light.spread!==undefined)||
+      (color!==undefined&&(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))))invalid();
+   return Object.freeze({x,z,strength,...(height===undefined?{}:{height}),...(radius===undefined?{spread}:{radius}),...(color===undefined?{}:{color:color.toLowerCase()})});
+  }));
+ }
  function create(definitions){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
@@ -127,8 +147,8 @@ const ParkAssetRegistry=(()=>{
    const placementEffect=resolvePlacementEffect(item);
    const construction=resolveConstruction(item);
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
-   const visualMetadata=UpgradeVisuals.normalizeAsset(item);
-   const registered=Object.keys(visualMetadata).length?{...resolved,...visualMetadata}:resolved;
+   const visualMetadata=UpgradeVisuals.normalizeAsset(item),lights=resolveLights(item);
+   const registered=Object.keys(visualMetadata).length||lights!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights})}:resolved;
    items[id]=construction===undefined?registered:{...registered,construction};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);

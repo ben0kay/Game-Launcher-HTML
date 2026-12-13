@@ -284,6 +284,23 @@ Unknown visual IDs fail definition validation. Mixed gameplay/visual upgrades re
 
 **RES-07D state and inspector** — `ParkModel.upgradeState.rows(park,build)` provides discovery-safe compatible rows, current/proposed effect factors and separate fees. Use existing blueprint acquisition, never targeted research. `installedUpgrades` is an optional array of completed stable IDs. `upgradeWork` is an optional `{id,paidCost,duration,elapsed}` object in game minutes; cost and original duration survive balance changes. `upgradeState.copy(target,source,progress)` validates known compatible purchased IDs, dependency chains, exclusivity and work bounds without mutating the source. Invalid paid state rejects save load or relocation. RES-08 owns payment, safe shutdown, worker scheduling and completion and uses existing render invalidation. Do not grant effects from active work. No upgrade-specific fields are required in ordinary asset definitions.
 
+### 1F. Shared ground lighting (LIGHT-01)
+
+Use `surface(hex,'emissive')` on the visible bulb, sign or window in the model. It brightens with the existing nighttime shader but does not cast light onto the ground. Separately declare optional `lights` in the asset definition to paint ground illumination:
+
+```js
+lights:[
+  {x:-3,z:2,height:3,radius:4,strength:.25,color:'#ffdf95'},
+  {x: 3,z:2,height:3,spread:1.2,strength:.22,color:'#8beaff'}
+]
+```
+
+- Coordinates x/z are local world units from the unrotated footprint centre (+Z is front, 2 units per tile); omitted offsets default to zero. Put sources at actual fixtures, or shift the pool toward a counter/path. Rotation and saved scenery yaw follow the same transform as the model.
+- Provide a positive radius (at most 64 world units), or a positive source height and optional spread multiplier (default 1.2). Derived radius is height × spread, also affected by saved scenery height variation. Explicit radius remains fixed, even if height is declared. Source height is metadata for coverage, not the Y position of the ground decal.
+- Strength is in (0,1], default .30. Optional color is a six-digit #RRGGBB string; omission preserves the historical amber (1,.72,.36). Different colours in the same chunk are batched. Maximum 128 sources per asset; omit lights entirely for unlit assets. Legacy single centred `groundLight:{radius,strength}` is normalized by the registry; do not declare both fields.
+- Add as many authored fixture positions as needed within the limit (e.g. perimeter lamps or station lights); no asset-specific renderer. Existing lamps use explicit radii. The lemonade stand uses one offset pool toward its serving path. Decorative mesh geometry and ground-light data are intentionally independent; this does not create lamp geometry automatically.
+- Lights fade with park time, skip timed construction, use revision-cached chunks and cull by radius. They are flat additive pools, not true point lights, occluded light volumes or shadows; no effect on gameplay, energy cost or saves. Validate all rotations, palette, culling, removal and both shader variants. Do not implement dynamic lighting in a model builder.
+
 ## 2. Model and art
 
 Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. If a family needs a new script, load it before `rendering/scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.
