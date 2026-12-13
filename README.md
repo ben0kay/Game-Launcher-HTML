@@ -22,6 +22,8 @@ GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/R
 
 **[Stock Market](stock-market.html)** — major Nexus category for visual stock and ETF research and beginner investing education, with Canadian and US coverage planned. [MARKET-01–MARKET-14 roadmap](stock-market-roadmap.html) covers market data, interactive charts, research, learning, watchlists, fundamentals, paper investing, Canadian reference and validation. The initial page has a fictional, explicitly labelled educational chart; no market data or trading is connected.
 
+**[Major Plan 3 — Repository Architecture & Folder Organization](nexus-roadmap.html#org-01):** planned ORG-01–ORG-16 phased source-tree restructuring around major Nexus categories, subcategories and shared core. See the [preliminary inventory and target hierarchy](docs/nexus-repository-organization.md). Planning only; no runtime files moved. Existing public URLs, PWA scopes and saves remain protected.
+
 ## Repository structure
 
 | File | Purpose |
