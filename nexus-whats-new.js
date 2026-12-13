@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-city-01-foundation","date":"2026-12-13","area":"Creation Studio","summary":"CITY-01 adds reproducible flat 2D city layouts, five editable presets, reference streets and schematic land use, compact settings, camera controls and generation statistics.","href":"creation-city.html"},
   {"id":"2026-12-13-utility-toolbox-foundation","date":"2026-12-13","area":"Utility Toolbox","summary":"Added Utility Toolbox as a major Nexus tab with planned tool groups and a 12-phase development roadmap.","href":"utility-toolbox.html"},
   {"id":"2026-12-13-city-generator-roadmap","date":"2026-12-13","area":"Creation Studio","summary":"Added City Generator to Studio navigation with a planned workspace and 12-phase roadmap for procedural, game-ready cities.","href":"creation-city.html"},
   {"id":"2026-12-13-entertainment-ent06-charts","date":"2026-12-13","area":"Entertainment","summary":"ENT-06 adds daily and weekly movie/TV charts, rank movement and an independent Netflix Canada Top 10 collector.","href":"entertainment.html"},

@@ -1,0 +1,26 @@
+/* CITY-01: only city-specific preview and controls; shared Studio shell stays authoritative. */
+.city-workshop .studio-shell{max-width:1600px}
+.city-workshop .city-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.city-workshop .city-quick,.city-workshop .city-camera{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.city-workshop .city-quick label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);min-width:0}
+.city-workshop .city-quick input{width:min(170px,44vw);min-width:0}
+.city-workshop .city-quick select{max-width:100%}
+.city-workshop .city-toolbar button,.city-workshop .city-toolbar select,.city-workshop .city-toolbar input{padding:6px 8px;min-height:32px}
+.city-workshop .studio-stage{padding:7px}
+.city-workshop .studio-viewport canvas{cursor:grab;outline-offset:-3px}
+.city-workshop .studio-viewport canvas.dragging{cursor:grabbing}
+.city-workshop .city-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:var(--muted);padding:2px 4px}
+.city-workshop .city-legend[hidden]{display:none}
+.city-workshop .city-legend span{display:flex;align-items:center;gap:4px}
+.city-workshop .city-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid var(--line)}
+.city-workshop .city-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:4px;margin:0}
+.city-workshop .city-stats div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 7px;min-width:0}
+.city-workshop .city-stats dt{font-size:10px;color:var(--muted)}
+.city-workshop .city-stats dd{font-size:13px;font-weight:700;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.city-workshop .city-size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.city-workshop .city-size input{width:100%;min-width:0}
+.city-workshop .settings-pane h3{font-size:13px;margin:0 0 8px}
+.city-workshop .settings-pane .small-note{font-size:11px}
+.city-workshop .studio-generate .primary{flex:1}
+.city-workshop .city-status{overflow-wrap:anywhere;margin:0}
+.city-workshop .studio-shell:fullscreen{max-width:none;width:100%;height:100%;overflow:auto;background:var(--bg);padding:12px}
