@@ -1120,3 +1120,5 @@ PERF-01 (v0.5.164): desktop-only live CPU profiler, capture/report and temporary
 PERF-01A / PERF-02 (v0.5.166): single-owner RAF scheduling, unique frame interval statistics with duplicate counters, optimized CPU crowd packing and reference toggle. No triangle reduction; focused parity tests. PERF-03 off-screen culling, PERF-04 GPU instancing foundation, PERF-05 GPU animation/appearance, PERF-06 LOD, PERF-07 measured follow-up remain planned.
 
 PERF-03 (v0.5.171): conservative orthographic character culling before template lookup/packing/upload, off-screen cache retention, zero-survivor upload skip, profiler switch and counters. No simulation or shadow changes; PERF-04 remains planned. Focused projection and buffer regression passed; real device tests outstanding.
+
+PERF stress harness (v0.5.172): desktop Cheats expands staggered arrivals to 500/1,000/2,000/5,000, bounded to 5,036 active guests, progress and cancel; normal arrival cap and simulation unchanged. Use for PERF-04–07 benchmarks. Large crowd throughput and memory remain unverified on device.

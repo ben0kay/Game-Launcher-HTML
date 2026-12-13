@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.171
+# GPT Theme Park — v0.5.172
 
 KRAKEN-VIS-03: enlarge the Kraken mantle and facial details by 60% in all three axes, while leaving the mechanical mounting collar, tentacles, platforms, seating and shared radial-wave motion unchanged. Update registered model height for both layouts; no save or gameplay changes. Cached mesh triangle counts are unchanged. Live appearance verification outstanding.
 
@@ -697,3 +697,7 @@ Major Plan 9 — Large Crowds & Rendering Performance: see [the phased roadmap](
 ### PERF-03 · Off-screen character culling
 
 `rendering/camera.js` snapshots the actual orthographic drawing-buffer projection and supplies a conservative sphere visibility predicate with eight-pixel padding. `rendering/crowd.js` rejects render-eligible guests/staff before template lookup, vertex transforms or uploads; a 2.5-world-unit radius scaled for larger characters encloses current bodies, walking offsets, seated poses and equipment around the live position. Orthogonal ride bases preserve the envelope. Depth is intentionally not culled; invalid positions/bounds fail open. Off-screen templates remain cached until departure, and all-culled crowds skip buffer upload. Default on, desktop Profiler > Off-screen culling compares unchanged geometry against full submission. Reports expose eligiblePeople, culledPeople and visiblePeople (submitted). Simulation, UI, contact shadows, geometry, saves and prices are unchanged. Real browser edge/performance verification pending.
+
+### Debug crowd stress batches
+
+Desktop Cheats supports +500, +1,000, +2,000 and +5,000 extra visitors in batches of 5/10/20/50 every 250 ms (~25 seconds at normal frame cadence). One pending request at a time; no multi-batch catch-up. The debug-only active visitor ceiling is 5,036 (ordinary desktop traffic still 36); a request is reduced to available headroom at start, and progress shows the actual requested total, spawned count and current active count. Ordinary arrivals/departures, gate connectivity, simulation pause and park reset retain their behavior. Cancel stops remaining arrivals without deleting existing guests. No new save fields, renderer changes or normal population cap changes. Browser-scale performance not yet measured.

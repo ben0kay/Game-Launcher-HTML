@@ -13,6 +13,14 @@ assert.equal(s.tick(.1,spawn),0);assert.equal(s.tick(.15,spawn),5);
 for(let i=0;i<99;i++)s.tick(.25,spawn);
 assert.equal(made,500);assert.equal(s.pending,0);
 assert(s.start());s.tick(.25,()=>0);assert.equal(s.pending,500);s.reset();assert.equal(s.pending,0);
+for(const count of D.SPAWN_OPTIONS){
+ const batch=D.createSpawner();assert(batch.start(count,0));assert.equal(batch.total,count);assert.equal(batch.batch,count/100);
+ let total=0;for(let i=0;i<100;i++)batch.tick(.25,(n,ceiling)=>{assert(n<=50);assert(ceiling<=D.MAX_PEOPLE);total+=n;return n});
+ assert.equal(total,count);assert.equal(batch.pending,0);
+}
+const bounded=D.createSpawner();assert(!bounded.start(750));assert(!bounded.start(500,D.MAX_PEOPLE));assert(bounded.start(5000,500));assert.equal(bounded.total,4536);assert.equal(bounded.ceiling,5036);
+assert.equal(bounded.tick(10,n=>n),50,'no multiple batches in a frame');assert.equal(bounded.pending,4486);bounded.reset();assert.equal(bounded.pending,0);
+assert(bounded.start(500,1000));assert.equal(bounded.ceiling,1500);assert.equal(bounded.total,500);
 const v=V.create({cap:36,random:()=>.4});
 assert.equal(v.spawnGuests(5,536),0);
 v.updateNetwork([{id:'garden',x:19,z:39}]);
