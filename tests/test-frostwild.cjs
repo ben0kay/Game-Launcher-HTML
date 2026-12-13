@@ -36,4 +36,19 @@ for(const id of ['slash','overhead']){
  const frames=F.items.attacks[id].poses;assert.equal(JSON.stringify(frames[0].slice(1)),JSON.stringify(frames.at(-1).slice(1)));
  for(let t=0;t<=F.items.attacks[id].duration;t+=.01){const {p,m}=swordPose(id,t);assert(p.every(Number.isFinite)&&m.every(Number.isFinite));for(let j=0;j<9;j+=3)assert(Math.abs(Math.hypot(m[j],m[j+1],m[j+2])-1)<.0001);}
 }
+// Real trail encounter, timed attack impacts, occlusion, death, and rendering-only shake.
+const fightPlayer=F.player.create(),fight=F.combat.create(F.collision.create()),foe=fight.actors[0],gear=F.equipment.create();
+assert.equal(fightPlayer.hp,100);assert.equal(foe.hp,65);assert.equal(fight.strike(fightPlayer,'slash'),null);
+assert(F.equipment.attack(gear,'primary'));assert.equal(F.equipment.update(gear,.28),null);assert.equal(F.equipment.update(gear,.02),'slash');assert.equal(F.equipment.update(gear,.03),null);F.equipment.cancel(gear);
+fightPlayer.z=-1;fightPlayer.x=F.terrain.trail(-1);fightPlayer.y=F.terrain.ground(fightPlayer.x,fightPlayer.z)+C.eye;
+let received=0;for(let i=0;i<500;i++)if(fight.tick(fightPlayer,.02))received++;
+assert(received>0&&fightPlayer.hp>0&&fightPlayer.hp<100);
+const dist=Math.hypot(fightPlayer.x-foe.x,fightPlayer.z-foe.z);assert(dist<2);
+fightPlayer.yaw=Math.atan2(foe.x-fightPlayer.x,fightPlayer.z-foe.z);fightPlayer.pitch=Math.atan2(foe.y+1.05-fightPlayer.y,dist);
+fightPlayer.yaw+=Math.PI;assert.equal(fight.strike(fightPlayer,'slash'),null);fightPlayer.yaw-=Math.PI;
+for(let i=0;i<2;i++){assert(F.equipment.attack(gear,'secondary'));let impacts=0;for(let j=0;j<50;j++){const id=F.equipment.update(gear,.02);if(id){impacts++;assert(fight.strike(fightPlayer,id));}}assert.equal(impacts,1);}
+assert.equal(foe.hp,0);assert.equal(foe.state,'dead');const remaining=fightPlayer.hp;for(let i=0;i<150;i++)fight.tick(fightPlayer,.02);assert.equal(fightPlayer.hp,remaining);
+assert(!F.combat.canHit({x:0,z:0},{x:0,z:-1},2,1,0,0,{clear:()=>false},100,100));
+const rig=F.skeletonRig.create(),bones=F.skeletonMesh.build(),jointIds=new Set();assert(bones.every(Number.isFinite));assert(bones.length/33<5000);for(let i=0;i<bones.length;i+=11)jointIds.add(bones[i+9]);assert.equal(jointIds.size,F.skeletonRig.count);assert(F.skeletonRig.pose(rig,foe,0).every(Number.isFinite));
+const shake=F.cameraShake.create();F.cameraShake.trigger(shake,.02,.2);F.cameraShake.update(shake,.04);assert(shake.yaw!==0&&shake.pitch!==0);const yaw=fightPlayer.yaw,pitch=fightPlayer.pitch;F.camera.update(F.camera.create(),fightPlayer,16/9,shake);assert.equal(fightPlayer.yaw,yaw);assert.equal(fightPlayer.pitch,pitch);F.cameraShake.update(shake,.3);assert.equal(shake.yaw,0);assert.equal(shake.pitch,0);
 console.log('Frostwild world/LOD/seams/collision/stream checks passed: '+ids.size+' local objects; LOD triangles '+meshes.map(m=>m.count/3).join('/')+'; spawn resident MiB '+(firstBytes/1048576).toFixed(1));

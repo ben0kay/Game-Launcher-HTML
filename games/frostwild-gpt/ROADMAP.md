@@ -8,4 +8,5 @@
 - FROST-02 — Terrain and vegetation refinement: varied tree silhouettes, snow coverage, terrain detail and GPU performance measurements.
 - FROST-03 — Exploration landmarks: trails, ruins and reusable scenery placement/collision.
 - FROST-04 — Interaction foundation: inspect/pick up objects and a small inventory.
-- FROST-05 — Optional RPG systems: define the desired direction before implementing combat, quests or progression.
+- FROST-05A — First combat foundation: timed player melee, health, one sword-wielding skeleton, pursuit, wind-up/strike/recovery, death, retry and optional camera shake. Implemented; browser/device acceptance pending.
+- FROST-05 — RPG expansion: define next steps for additional enemies, advanced navigation, loot, blocking, quests and progression.

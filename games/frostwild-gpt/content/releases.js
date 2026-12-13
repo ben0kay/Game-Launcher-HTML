@@ -1,6 +1,7 @@
 'use strict';
 (function(F){
 F.releases=[
+ {version:'0.4.0',date:'2026-12-13',title:'First skeleton encounter',notes:'Rigged sword-wielding skeleton with pursuit and telegraphed attack, timed player melee damage, health displays, death and retry, impact feedback and optional camera shake.'},
  {version:'0.3.1',date:'2026-12-13',title:'Longsword presentation polish',notes:'Longer tapered steel blade with fuller and bevels, right-hand screen-relative stance, broader sweeping slash and edge-aligned overhead strike. Existing hotbar and world unchanged.'},
  {version:'0.3.0',date:'2026-12-13',title:'Sword and alpine terrain',notes:'First-person iron sword, two timed attacks, eight-slot equipment hotbar, rare mountain regions and continuous rock/snow blends. No enemies or damage system yet.'},
  {version:'0.2.0',date:'2026-12-13',title:'Desktop open world',notes:'2.048 km wilderness, deterministic worker chunk streaming, three tree/rock LODs, bounded collision and GPU residency, desktop-only input and world map.'},

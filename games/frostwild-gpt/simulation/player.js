@@ -1,7 +1,7 @@
 'use strict';
 (function(F){
 const C=F.config;
-function create(){const p={...C.spawn,y:0,yaw:0,pitch:0,bob:0};p.y=F.terrain.ground(p.x,p.z)+C.eye;return p;}
+function create(){const p={...C.spawn,y:0,yaw:0,pitch:0,bob:0,hp:100,maxHp:100};p.y=F.terrain.ground(p.x,p.z)+C.eye;return p;}
 function look(p,dx,dy,invert){p.yaw=(p.yaw+dx*C.sensitivity)%(Math.PI*2);p.pitch=F.clamp(p.pitch+dy*C.sensitivity*(invert?1:-1),-1.48,1.48);}
 function update(p,collision,keys,dt){
  const f=Number(keys.has('ArrowUp')||keys.has('KeyW'))-Number(keys.has('ArrowDown')||keys.has('KeyS'));

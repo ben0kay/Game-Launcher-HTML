@@ -2,8 +2,9 @@
 (function(F){
 const C=F.config;
 function create(){return {right:new Float32Array(3),up:new Float32Array(3),forward:new Float32Array(3),x:0,y:0,z:0,aspect:1,h:1,v:1,hn:1,vn:1};}
-function update(c,p,aspect){
- const s=Math.sin(p.yaw),a=Math.cos(p.yaw),sp=Math.sin(p.pitch),cp=Math.cos(p.pitch);
+function update(c,p,aspect,shake){
+ const yaw=p.yaw+(shake?.yaw||0),pitch=F.clamp(p.pitch+(shake?.pitch||0),-1.55,1.55);
+ const s=Math.sin(yaw),a=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
  c.right[0]=a;c.right[1]=0;c.right[2]=s;
  c.forward[0]=s*cp;c.forward[1]=sp;c.forward[2]=-a*cp;
  c.up[0]=-s*sp;c.up[1]=cp;c.up[2]=a*sp;
