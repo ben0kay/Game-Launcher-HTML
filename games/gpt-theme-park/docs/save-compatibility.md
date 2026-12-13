@@ -25,3 +25,6 @@ RES-07D adds optional per-building `installedUpgrades` and `upgradeWork: {id,pai
 OPS-01 adds optional park-wide payroll: {paid,credit,suspended}. Paid is cumulative whole dollars; credit is unused prepaid wages in [0,1), and suspended records funding status. Missing fields are legacy zero-cost history, malformed ledgers reject rather than discard payments. Format remains version 3. Credit survives dismissal and reload; no wall-clock or retroactive accrual.
 
 OPS-02 reuses the existing optional staff hunger, thirst, toilet, stamina and mood fields. Facility claims, destinations and break progress are runtime-only. On load employees re-evaluate their saved needs and claim a new slot if appropriate.
+
+
+RATING-00B: optional `introCoachPending:true` is written only when the player starts a new park. Current-format normalization preserves only literal true; missing or malformed values mean no starter gift. The flag is removed when the starter coach successfully unloads. A save during inbound travel or blocked admission retains intent, and reload retries through the ordinary transport lane. A save after unload does not recreate the coach, consistent with transient visitors/vehicles. No payload version bump or storage-key change.

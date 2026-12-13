@@ -135,13 +135,13 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,cap=36,onPayment=()=>{},onGateCrossing=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,recreationChannels}={}){
+ function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,recreationChannels}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
   function setTuning(raw){tuning=Balance.normalizeTuning(raw);return tuning}
   let lastDeparture=null,departureMood=0;
   const demand=Facilities.createDemand();
-  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:cap<=20?5:8}):null;
+  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
@@ -166,13 +166,13 @@ const ParkVisitors=(()=>{
   }
    // Group arrivals become ordinary visitors at the gate; exterior waypoints never enter the park path graph.
   function unload(v){
-   if(!net.roots.length||guests.length+v.count>activeCap)return 0;
-   const root=pick(net.roots);
+   if(!net.roots.length||(!arrivalDemand&&guests.length+v.count>activeCap))return 0;
+   const root=pick(net.roots),arrivalGroup=arrivalDemand?{admitted:false}:null;
    for(let i=0;i<v.count;i++){
     const family=v.type==='car';
     const age=family?Math.floor(i===0?rnd(24,58):i===1?rnd(24,62):rnd(7,18)):undefined;
     const g=make(root,age);
-    g.groupId=v.id;g.arrivalType=v.type;g.family=family;g.external=v.walk.map(p=>({...p}));g.externalIndex=0;g.externalDelay=i*.48;
+    g.groupId=v.id;if(arrivalGroup)g.arrivalGroup=arrivalGroup;g.arrivalType=v.type;g.family=family;g.external=v.walk.map(p=>({...p}));g.externalIndex=0;g.externalDelay=i*.48;
     g.x=g.external[0].x+(i%2?.28:-.28);g.z=g.external[0].z;g.stage='arriving';g.target=root;
     if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
    }return v.count;
@@ -197,10 +197,11 @@ const ParkVisitors=(()=>{
    if(!n)return true;
    return guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
   }
-  function setCap(n){activeCap=Math.max(1,Math.min(cap,n))}
+  // Explicit finite caps remain for isolated legacy/test simulations only.
+  function setCap(n){if(!arrivalDemand&&Number.isFinite(cap))activeCap=Math.max(1,Math.min(cap,n))}
   // Explicit arrivals use ordinary guest creation and gate routing. The optional
   // ceiling applies only to this call; normal traffic retains its usual cap.
-  function spawnGuests(count,ceiling=activeCap){
+  function spawnGuests(count,ceiling=Number.isFinite(activeCap)?activeCap:guests.length+count){
    if(!Number.isSafeInteger(count)||count<=0||!Number.isSafeInteger(ceiling)||ceiling<=0||!parkOpen()||!net.roots.length)return 0;
    const n=Math.max(0,Math.min(count,ceiling-guests.length));
    for(let i=0;i<n;i++)guests.push(make(pick(net.roots)));
@@ -289,7 +290,7 @@ const ParkVisitors=(()=>{
    if(!Movement.walk(g,destination,dt,.0001))return;
    if(g.external&&g.externalIndex<g.external.length){g.externalIndex++;if(g.externalIndex<g.external.length)return;g.external=null;if(g.stage==='outside'){recordDeparture(g);return}return}
    if(g.stage==='outside'){recordDeparture(g);return}
-   if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++;onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
+   if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++;if(g.arrivalGroup){transport?.recordAdmission(g.arrivalGroup);delete g.arrivalGroup}onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
    if(g.departureReason&&g.stage==='wandering')g.stage='leaving';
    walking.arrived(g);g.previous=g.node;g.node=g.target;g.target=null;
    chooseNext(g);
@@ -325,7 +326,7 @@ const ParkVisitors=(()=>{
     // A single parked-car query can short-circuit without a full scan or Set.
     // Multiple queries share a tick-local snapshot; unload invalidates both.
     let groups=null,queried=false;
-    transport.tick(dt,{room:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,
+    transport.tick(dt,{room:arrivalDemand?Infinity:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,
      unload:v=>{const n=unload(v);groups=null;queried=false;return n},
      groupPresent:id=>{if(!queried){queried=true;return guests.some(g=>g.groupId===id&&g.stage!=='gone')}if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
    }

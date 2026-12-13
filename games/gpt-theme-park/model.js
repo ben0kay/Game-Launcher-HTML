@@ -520,7 +520,7 @@ const ParkModel=(function createForMap(definition){
   }
  }
  function normalize(s){if(!s||!Migrations.supports(s.version)||(s.mapId===undefined?MAP.id!==defaultMap.id:s.mapId!==MAP.id)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:Migrations.currentVersion,...mapIdentity,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};const savedPayroll=Payroll.normalize(s.payroll);if(savedPayroll===null)return null;if(savedPayroll!==undefined)out.payroll=savedPayroll;const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ const out={version:Migrations.currentVersion,...mapIdentity,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};if(s.version===Migrations.currentVersion&&s.introCoachPending===true)out.introCoachPending=true;const savedPayroll=Payroll.normalize(s.payroll);if(savedPayroll===null)return null;if(savedPayroll!==undefined)out.payroll=savedPayroll;const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
   if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
   const ownedPlots=new Set(),parcels=[];

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.269
+# GPT Theme Park — v0.5.270
+
+RATING-00/00B — v0.5.270: ordinary transport arrivals have no total population limit; app.js no longer resets 36/20. The existing finite-cap mode remains only for explicit test/legacy callers; debug injection keeps its own ceiling. `simulation/transport/arrival-demand.js` owns one park-wide simulation-time scheduler (10s checks, 20% car / 3% coach, approximately 6.36 requested passengers per simulation minute before transport constraints), one pending starter coach, bounded request drops and requested/dispatched/unloaded/admitted counters. Starter intent is persisted only for explicitly new parks until the introductory coach unloads; old saves do not get a bonus coach. Visitors remain transient on reload, including those already unloaded. Existing vehicle limits (8 desktop / 5 portrait at park launch), serialized moving cars and one active coach are interim transport bottlenecks, not population caps. VISIT-01 unchanged. Focused isolated scheduler/transport verification and new integration regressions; full CI and actual device balancing outstanding.
 
 VISIT-01 balance follow-up: happiness can extend personal visits by up to two park hours (60 simulation seconds), instead of 90 minutes. The 12-hour global limit, personal baselines, early departure rules and needs scheduling remain unchanged.
 

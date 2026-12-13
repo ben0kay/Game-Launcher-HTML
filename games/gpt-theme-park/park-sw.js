@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.269-runtime.1';
+const CACHE = PREFIX + 'v0.5.270-runtime.1';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -57,7 +57,7 @@ const assets = new Set([
   'simulation/facilities/operational-state.js?v=2',
   'simulation/staff/assignments.js?v=1',
   'simulation/staff/dispatch-choice.js?v=1',
-  'model.js?v=103',
+  'model.js?v=104',
   'simulation/placement/scenery-line.js?v=1',
   'simulation/placement/change-scope.js?v=1',
   'rendering/path-fx.js?v=12',
@@ -81,7 +81,8 @@ const assets = new Set([
   'simulation/visitors/queue-patience.js?v=5',
   'simulation/rides/motion.js?v=2',
   'simulation/rides/rides.js?v=54',
-  'simulation/transport/transport.js?v=17',
+  'simulation/transport/arrival-demand.js?v=1',
+  'simulation/transport/transport.js?v=18',
   'simulation/facilities/shops.js?v=43',
   'simulation/facilities/carnival.js?v=11',
   'simulation/facilities/registry.js?v=3',
@@ -90,7 +91,7 @@ const assets = new Set([
   'simulation/facilities/audience.js?v=1',
   'simulation/facilities/facilities.js?v=10',
   'simulation/visitors/thought-definitions.js?v=1',
-  'simulation/visitors/visitors.js?v=69',
+  'simulation/visitors/visitors.js?v=70',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=5',
   'simulation/staff/job-registry.js?v=1',
@@ -185,7 +186,7 @@ const assets = new Set([
   'ui/placement/demolition.js?v=1',
   'runtime/frame-loop.js?v=1',
   'ui/staff/assignment-selection.js?v=1',
-  'app.js?v=152',
+  'app.js?v=153',
   'park-install.js?v=2',
   'park.webmanifest',
   'icon-192.png',
