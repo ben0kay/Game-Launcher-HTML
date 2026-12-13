@@ -1,13 +1,41 @@
 'use strict';
 
-// Optional visible stationary posts. No ride admission or queue rules are changed.
+// Optional stationary posts and ride-local service modifiers. Never gate admission.
 const ParkRideAttendantPosts=(()=>{
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
+ // One bounded qualification policy shared by all opted-in rides. Future
+ // service effects can extend the frozen modifier records, not the queue engine.
+ const modifiers=Object.freeze([1,1.05,1.10,1.15,1.20].map(queueToleranceMultiplier=>Object.freeze({queueToleranceMultiplier})));
+ const neutral=modifiers[0];
+ const qualification=worker=>Number.isInteger(worker?.stars)&&worker.stars>=1&&worker.stars<=5?worker.stars:0;
+ const modifierFor=stars=>modifiers[stars-1]??neutral;
  function create(M){
   let sites=new Map();
   const available=site=>sites.get(site.build)===site&&!!site.route&&!!site.ride?.ready&&!site.ride.evacuating&&
    M.operationalAvailable(site.build);
+  // Keep one mutable observation per post. Job lifecycle notifications update it;
+  // a constant-time read also validates live shutdown flags and qualification
+  // (including changes between staff ticks). No roster scan or new allocation.
+  function coverage(site){
+   const state={worker:null,stars:0,occupied:false,status:'unstaffed',modifiers:neutral,queueToleranceMultiplier:1};
+   function read(){
+    const job=site.job,worker=job?.worker??null,stars=qualification(worker);
+    const open=available(site);
+    const occupied=!!(open&&worker&&stars&&worker.roleId==='ride_attendant'&&job.phase==='work'&&
+      !worker.rest&&!worker.payrollPaused&&!worker.pendingDismissal&&!worker.hidden);
+    const status=!worker?(open?'unstaffed':'unavailable'):worker.pendingDismissal?'leaving':
+      worker.payrollPaused?'payroll-paused':worker.rest?'on-break':job.phase==='exit'?'leaving':
+      !open||!stars||worker.roleId!=='ride_attendant'||worker.hidden?'unavailable':occupied?'on-post':'en-route';
+    const effects=occupied?modifierFor(stars):neutral;
+    if(state.worker!==worker||state.stars!==stars||state.occupied!==occupied||state.status!==status||state.modifiers!==effects){
+     state.worker=worker;state.stars=stars;state.occupied=occupied;state.status=status;
+     state.modifiers=effects;state.queueToleranceMultiplier=effects.queueToleranceMultiplier;
+    }
+    return state;
+   }
+   return {read};
+  }
   function worldPoint(build,local){
    const f=M.footprint(build.id,build.x,build.z,build.rot??0);
    let x=local.x,z=local.z;
@@ -31,16 +59,20 @@ const ParkRideAttendantPosts=(()=>{
     let site;
     if(prior&&prior.revision===revision&&prior.entry===entry){site=prior;}
     else{
-     site={build,revision,entry};
+     site={build,revision,entry,job:null};
+     site.coverage=coverage(site);
      const standing={...worldPoint(build,post),heading:post.facing-(build.rot??0)*Math.PI/2};
      site.target={key:'attendant:'+revision,build,entry,route:null,
       waypoints:[...post.approach.map(p=>worldPoint(build,p)),standing],
       exitPoint:entry===null?null:{...Movement.center(entry),y:0},
-      safe:()=>available(site)};
+      safe:()=>available(site),assignmentChanged:job=>{site.job=job;site.coverage.read();}};
     }
+    if(site.ride&&site.ride!==ride&&site.ride.attendantState===site.coverage)delete site.ride.attendantState;
     site.ride=ride;site.route=route;site.target.route=route;next.set(build,site);
    }
+   for(const [build,prior] of sites)if(next.get(build)!==prior&&prior.ride?.attendantState===prior.coverage)delete prior.ride.attendantState;
    sites=next;
+   for(const site of sites.values()){if(site.ride)site.ride.attendantState=site.coverage;site.coverage.read();}
   }
   const provider={id:'ride-attendant-post',roleIds:['ride_attendant'],label:'Attending',stationary:true,
    workStage:'staffIdle',safeDismissal:true,sync,
@@ -48,6 +80,6 @@ const ParkRideAttendantPosts=(()=>{
    target:post=>post};
   return {provider,worldPoint};
  }
- return {create};
+ return {create,modifierFor};
 })();
 if(typeof module!=='undefined')module.exports=ParkRideAttendantPosts;

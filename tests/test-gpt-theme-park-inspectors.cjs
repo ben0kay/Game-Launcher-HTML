@@ -120,6 +120,7 @@ const restaurantShop=visitors.shops.shops.get(M.ownerKey(restaurant));
 restaurantShop.indoorGuests.push({shopSeat:0});inspector.paint();
 assert.match($('shop-tables').textContent,/Table 1 1\//);
 select(ride);
+assert.equal(hidden('ride-attendant-fields'),true);assert.equal(hidden('ride-automatic'),false);
 assert.equal($('structure-description').textContent,M.items.mini_roundabout.description);
 assert.equal(hidden('shop-price'),true);
 assert.equal(doc.activeElement,$('structure-close'),'hidden control yields focus to Close');
@@ -162,3 +163,14 @@ inspector.register({id:'test-extra',matches:({i})=>i.cat==='scenery',paint(){ext
 inspector.paint();select(restroom);inspector.paint();
 assert.equal(extensionPaints,1);assert.equal(extensionExits,1);
 console.log('Inspector sections: selection, focus, price/reset, service, condition, ride/carnival and staff controls passed.');
+
+// Exercise the real ride section with a declared optional post and stable cache.
+const rideRecord=visitors.rides.rides.get(M.ownerKey(ride));
+const rideItem=M.items[ride.id],oldPost=rideItem.attendantPost;
+try{
+ rideItem.attendantPost={};const row={worker:{name:'Rose Kim'},stars:5,status:'on-post',queueToleranceMultiplier:1.2};
+ rideRecord.attendantState={read:()=>row};select(ride);
+ assert.equal(hidden('ride-attendant-fields'),false);assert.equal($('ride-attendant-name').textContent,'Rose Kim');assert.equal($('ride-attendant-stars').textContent,'★★★★★');assert.equal($('ride-attendant-bonus').textContent,'Queue patience +20%');
+ row.status='en-route';row.queueToleranceMultiplier=1;inspector.paint();assert.equal($('ride-attendant-status').textContent,'En route');assert.equal($('ride-attendant-bonus').textContent,'No active bonus');
+ select(restroom);assert.equal(hidden('ride-attendant-fields'),true);
+}finally{if(oldPost===undefined)delete rideItem.attendantPost;else rideItem.attendantPost=oldPost;delete rideRecord.attendantState;}

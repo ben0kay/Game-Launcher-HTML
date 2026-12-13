@@ -187,6 +187,7 @@ const ParkStaff=(()=>{
    job.worker.job=null;
    job.worker.staffInterior=false;
    job.worker=null;
+   job.target.assignmentChanged?.(null);
   }
   function releaseJob(job,completed=false){
    if(job.worker){
@@ -211,6 +212,7 @@ const ParkStaff=(()=>{
      if(job){
       if(!insideJob(job)){
        if(!target.route&&job.worker){job.target.cancel?.(job.worker);unassign(job);job.phase=null;}
+       if(job.target!==target&&job.worker){job.target.assignmentChanged?.(null);target.assignmentChanged?.(job);}
        job.target=target;
       }
      }else{
@@ -255,7 +257,7 @@ const ParkStaff=(()=>{
     }
     if(!winner)continue;
     if(provider.exclusiveBuilding)exclusive.add(job.target.build);
-    job.worker=winner;winner.job=job;job.phase='approach';job.index=0;
+    job.worker=winner;winner.job=job;job.index=0;setJobPhase(job,'approach');
    }
   }
   function walkPublic(worker,dt){
@@ -277,15 +279,16 @@ const ParkStaff=(()=>{
    }
    return true;
   }
+  function setJobPhase(job,phase){job.phase=phase;job.target.assignmentChanged?.(job);}
   function beginExit(job){
    if(job.phase==='exit')return;
    job.index=job.phase==='work'?job.target.waypoints.length-2:job.index-1;
-   job.phase='exit';
+   setJobPhase(job,'exit');
   }
   function stepJob(worker,dt){
    const job=worker.job,{target}=job;
    if(job.phase==='approach'){
-    if(worker.target===null&&worker.node===target.entry)job.phase='waiting';
+    if(worker.target===null&&worker.node===target.entry)setJobPhase(job,'waiting');
     else {
      if(worker.target===null){
       const next=target.route?.[worker.node];
@@ -297,12 +300,12 @@ const ParkStaff=(()=>{
    }
    if(job.phase==='waiting'){
     worker.stage='staffIdle';
-    if(target.safe())job.phase='enter';
+    if(target.safe())setJobPhase(job,'enter');
     return;
    }
    if(job.phase==='enter'){
     worker.stage='staffWalking';
-    if(walkServicePath(worker,job,dt,1))job.phase='work';
+    if(walkServicePath(worker,job,dt,1))setJobPhase(job,'work');
     return;
    }
    if(job.phase==='work'){

@@ -26,9 +26,10 @@ const ParkQueuePatience=(()=>{
   }
   return .95;
  }
- function enter(guest,def,settings=balance){
+ function enter(guest,def,settings=balance,serviceMultiplier=1){
   guest.rideQueueSeconds=0;
-  guest.rideQueueTolerance=tolerance(guest,def,settings);
+  // Snapshot the service modifier for this visit; later staffing changes never reroll it.
+  guest.rideQueueTolerance=tolerance(guest,def,settings)*(Number.isFinite(serviceMultiplier)&&serviceMultiplier>0?serviceMultiplier:1);
   guest.rideQueueNextCheck=guest.rideQueueTolerance;
   guest.queueAbandoned=false;
  }

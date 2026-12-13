@@ -8,7 +8,7 @@ const ParkStaffCatalogue=(function(){
    security:{id:'security',name:'Security',icon:'⬟',description:'Help maintain a safe and orderly park.'},
    medic:{id:'medic',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
    scientist:{id:'scientist',name:'Scientist',icon:'⚗',description:'Work in connected Research Centres to discover new attractions and improvements.',qualification:'All qualifications; higher skill produces more research.',wages:Object.freeze([40,50,65,85,110]),recruitable:true,uniform:{shirt:'#f5f6ef',trousers:'#34435b',portrait:'#d9e6e9',tool:'clipboard'}},
-   ride_attendant:{id:'ride_attendant',name:'Ride attendant',icon:'🎟',description:'Staff optional ride posts and remain at the station while on duty.',qualification:'All qualifications; ride service bonuses are planned.',wages:Object.freeze([20,25,35,45,55]),recruitable:true,uniform:{shirt:'#e4b456',trousers:'#263d52',hat:'#263d52',hatStyle:'cap',portrait:'#ba8b42'}},
+   ride_attendant:{id:'ride_attendant',name:'Ride attendant',icon:'🎟',description:'Staff optional ride posts and remain at the station while on duty.',qualification:'All qualifications; higher skill increases queue patience (up to 20%) while stationed.',wages:Object.freeze([20,25,35,45,55]),recruitable:true,uniform:{shirt:'#e4b456',trousers:'#263d52',hat:'#263d52',hatStyle:'cap',portrait:'#ba8b42'}},
    entertainer:{id:'entertainer',name:'Entertainer',icon:'★',description:'Bring energy and enjoyment to visitors.'}
   });
   const staffCandidates=Object.freeze({

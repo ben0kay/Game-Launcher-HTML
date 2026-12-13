@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.260
+# GPT Theme Park — v0.5.261
 
 Roadmap planning only: CORE-16A–C adds shared asset configuration, generated inspector controls and safe per-building setting transactions. Major Plan 5 Idea 26 (FLEET-01–05) pilots independent Splash boats, passenger limits, spacing, crossing reservations and safe operation; COASTER-05 references the reusable foundation. Existing gameplay, settings and saves remain unchanged.
 
@@ -944,3 +944,6 @@ Major Plan 3 revised: OPS-03 now owns optional stationary ride attendants and a 
 
 
 OPS-03A/B — v0.5.258: hire ride attendants through the existing Recruitment Centre; five qualifications use the existing payroll and welfare. Skyloop declares one optional visible exit-side station post using model-centred coordinates, standing height, facing and safe approach. `simulation/staff/ride-attendant-posts.js` registers stationary jobs with the shared dispatcher; route maps rebuild only on network sync. Workers occupy one post, leave safely when closed, unpaid, dismissed or taking a break, and are reassigned through existing logic. No queue modifier, required staffing, ride geometry, shift or save schema change. OPS-03C/D remain planned; browser/device verification pending.
+
+
+OPS-03C/D — v0.5.261: `simulation/staff/ride-attendant-posts.js` owns frozen bounded qualification modifiers (1.00/1.05/1.10/1.15/1.20) and stable per-post coverage observations attached to live ride records. Shared dispatcher assignment/phase notifications refresh coverage; constant-time reads validate current worker eligibility, welfare, payroll, qualification, access and shared operational state. Queue admission snapshots the multiplier into the existing tolerance, leaving capacity, prices, cycles, retrofits and existing queue visits unchanged. The existing ride inspector shows assigned employee, stars, status and active bonus. No new save data, per-frame roster scans, shifts, required staffing or model changes. OPS-03 implemented; live browser/device verification pending.

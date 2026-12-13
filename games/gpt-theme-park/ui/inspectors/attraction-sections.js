@@ -32,6 +32,18 @@ const ParkInspectorRides=(()=>{
     $('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';
     $('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';
     $('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;
+    const supportsPost=!!ctx.i.attendantPost,staffing=r.attendantState?.read();
+    $('ride-attendant-fields').hidden=!supportsPost;
+    $('ride-automatic').hidden=supportsPost;
+    if(supportsPost){
+     const labels={'unstaffed':'Unstaffed','unavailable':'Post unavailable','en-route':'En route','on-post':'On post','on-break':'On break','leaving':'Leaving post','payroll-paused':'Payroll paused'};
+     text('ride-attendant-name',staffing?.worker?.name??'None');
+     const stars=staffing?.stars??0;
+     text('ride-attendant-stars',stars?'★'.repeat(stars)+'☆'.repeat(5-stars):'—');
+     text('ride-attendant-status',labels[staffing?.status]??'Post unavailable');
+     const bonus=Math.round(((staffing?.queueToleranceMultiplier??1)-1)*100);
+     text('ride-attendant-bonus',bonus>0?'Queue patience +'+bonus+'%':'No active bonus');
+    }
     text('ride-cycles',r.cycles);
     text('ride-revenue','$'+r.revenue.toLocaleString('en-US'));
     text('ride-open',b.open===false?'Open ride':'Close ride');
