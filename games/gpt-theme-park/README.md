@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.218
+# GPT Theme Park — v0.5.219
 
 Original expansion retirement: the initial Living Theme Park plan is no longer an active Ideas path. Its implemented foundations are summarized in ROADMAP.md. OPS-08 now owns entrance fees and finances; Plan 5 Ideas 22 and 23 own transport and themed collections; Plan 6 MUSIC-04 owns soundtrack content and ambient audio. Preserve existing registry and payment systems, surviving phase IDs, saves, tests and Plan 2/3/5/6/7/9 numbering. No duplicate implementation prompts.
 
@@ -825,3 +825,6 @@ Queue preview counter: authoritative queue planning supplies current/proposed/ma
 
 
 Visitor Lab Queues tab: shared normalized queue tuning exposes tolerance multiplier, check interval and retry cooldown, plus the existing per-age patience setting. Read-only forecasts use real ride appeal and median starting patience, independent of gate connectivity. Display first abandonment-check threshold and conditional chance at test wait for all four ages. Applying changes affects new guest patience, new queue-entry tolerances, subsequent check intervals and exit cooldowns; existing stored thresholds stay intact. Defaults, saves, ride operation and other UI unchanged.
+
+
+Visitor Lab copy report: explicit Copy settings / report exports a versioned JSON snapshot of all editable draft age/channel/queue fields, active balance, test scenario and read-only age-group activity and queue forecasts. Draft values may be exported without applying them. Clipboard fallback is a selectable text area. No visitor records, save data, gameplay modifications or background sampling.

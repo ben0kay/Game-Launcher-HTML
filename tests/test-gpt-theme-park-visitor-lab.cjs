@@ -40,3 +40,17 @@ assert(explored&&shopped,'mixed arrivals rather than compulsory shopping');asser
 const before=JSON.stringify(park);play.setTuning(noBrowse);assert.equal(play.previewVisitor(calm).probabilities.shopping,0);assert.equal(JSON.stringify(park),before,'session tuning never writes park state');
 assert.equal(V.create().tuning.decisions.shopping,B.decisions.shopping);
 console.log('Live simulation play: 80 visitors, 45 simulation seconds, peak gift-shop occupancy/claims '+peak+', service priority, preview and session isolation passed.');
+
+const Lab=require('../games/gpt-theme-park/debug/visitor-lab.js');
+const raw={ageProfiles:[{shopping:.8}],decisions:{shopping:0},queue:{toleranceMultiplier:2}};
+const stateBefore=JSON.stringify(play.tuning),seedBefore=seed,report=Lab.buildReport(play,raw,calm,2,'coaster',45,'v0.5.219');
+assert.equal(report.reportVersion,1);assert.equal(report.gameVersion,'v0.5.219');assert.equal(report.draftApplied,false);
+assert.equal(report.settings.ageProfiles.length,4);assert.equal(report.settings.ageProfiles[0].shopping,.8);assert(!('before' in report.settings.ageProfiles[3]));
+assert.equal(report.settings.decisions.shopping,0);assert.equal(report.settings.queue.toleranceMultiplier,2);
+assert.equal(report.activeSettings.queue.toleranceMultiplier,1.5);assert.equal(report.activityForecasts.length,4);assert.equal(report.queueForecasts.length,4);
+assert.equal(report.testScenario.selectedAge,35);assert.equal(report.queueScenario.waitSimulationSeconds,45);
+assert.equal(JSON.stringify(play.tuning),stateBefore);assert.equal(seed,seedBefore);
+assert.equal(Lab.buildReport(play,play.tuning,calm,2,'coaster',45).draftApplied,true);
+assert.equal(Lab.buildReport(V.create(),raw,calm,2,'coaster',45).activityForecasts[0].preview,null);
+assert.deepEqual(JSON.parse(JSON.stringify(report)),report);
+console.log('Visitor Lab export: draft/active distinction, complete editable fields, forecasts, JSON round trip, no RNG or tuning mutation passed.');

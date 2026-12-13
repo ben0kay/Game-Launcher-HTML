@@ -6,9 +6,26 @@ const ParkVisitorLab=(()=>{
  const clone=source=>({ageProfiles:source.ageProfiles.map(p=>({...p})),decisions:{...source.decisions},queue:{...source.queue}});
  const fresh=()=>({hunger:25,thirst:30,toilet:15,stamina:85,mood:85,money:40,mobility:'walking',gender:'female'});
  const scenarioFields={hunger:['Hunger',0,100,1],thirst:['Thirst',0,100,1],toilet:['Toilet need',0,100,1],stamina:['Stamina',0,100,1],mood:['Happiness',0,100,1],money:['Budget ($)',0,100,1]};
+ // Export only editable balance values, never guest records, park saves or internal fields.
+ function reportSettings(raw){
+  const settings=Balance.normalizeTuning(raw),pick=(source,fields)=>Object.fromEntries(Object.keys(fields).map(key=>[key,source[key]]));
+  return {ageProfiles:settings.ageProfiles.map(profile=>({label:profile.label,...pick(profile,Balance.ageFields)})),decisions:pick(settings.decisions,Balance.decisionFields),queue:pick(settings.queue,Balance.queueFields)};
+ }
+ function buildReport(sim,draft,scenario,age,queueRide,wait,gameVersion=null){
+  const settings=Balance.normalizeTuning(draft),candidate=reportSettings(settings),active=reportSettings(sim.tuning);
+  const activityForecasts=ages.map((a,i)=>{
+   const result=sim.previewVisitor({...scenario,age:a},settings);
+   return {ageGroup:settings.ageProfiles[i].label,age:a,preview:result?{probabilities:result.probabilities,reason:result.reason,details:result.details}:null};
+  });
+  const queueForecasts=ages.map(a=>({age:a,...sim.previewQueue(a,queueRide,wait,settings)}));
+  return {reportVersion:1,gameVersion,kind:'visitor-lab-balance',draftApplied:JSON.stringify(candidate)===JSON.stringify(active),settings:candidate,activeSettings:active,
+   testScenario:{...scenario,selectedAge:ages[age]},queueScenario:{rideId:queueRide,waitSimulationSeconds:wait},
+   activityForecasts,queueForecasts,
+   notes:['Settings are session-local; the draft is the proposed code balance, not the test scenario.','Activity probabilities represent one fresh decision at the gate, not measured population behaviour.','Queue thresholds use simulation seconds; probability is conditional per check, not cumulative.']};
+ }
  function mount({document,host,getVisitors,enabled,invalidate}){
   let mounted=false,visible=false,sim=null,draft=null,scenario=fresh(),age=2,section='scenario',dirty=false,queueRide='coaster',queueScenario={wait:45};
-  let controls,bars,compare,detail,status,ageSelect,applyButton,sectionTabs,activityView,queueView,queueResults;
+  let controls,bars,compare,detail,status,ageSelect,applyButton,sectionTabs,activityView,queueView,queueResults,copyNotice,copyFallback;
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
   function button(label,fn){const n=make('button','',label);n.type='button';n.addEventListener('click',()=>{if(visible&&enabled())fn()});return n}
   function select(label,options,value,onChange){const wrap=make('label','lab-select'),input=make('select');wrap.append(make('span','',label));for(const [id,text] of options){const o=make('option','',text);o.value=id;input.append(o)}input.value=String(value);input.addEventListener('change',()=>{if(visible&&enabled())onChange(input.value)});wrap.append(input);return wrap}
@@ -65,6 +82,15 @@ const ParkVisitorLab=(()=>{
    const tbody=make('tbody');for(const [key,label] of Object.entries(channels)){const line=make('tr');line.append(make('th','',label));for(const preview of previews)line.append(make('td','',fmt(preview?.probabilities[key]??0)));tbody.append(line)}table.append(tbody);compare.append(table);
    if(current.details.length){detail.append(make('h4','','Service and ride destinations / choice shares'));for(const item of current.details.filter(x=>x.probability>0).sort((a,b)=>b.probability-a.probability).slice(0,12)){const row=make('div','lab-slider-head');row.append(make('span','',item.label),make('b','',fmt(item.probability)));detail.append(row)}}
   }
+  async function copySettings(){
+   if(!sim||getVisitors()!==sim)return;
+   const version=document.querySelector?.('.title-footer .version')?.textContent?.match(/v\d+\.\d+\.\d+/)?.[0]??null;
+   const report=buildReport(sim,draft,scenario,age,queueRide,queueScenario.wait,version);
+   const value='GPT Theme Park — Visitor Lab report\n'+JSON.stringify(report,null,2);
+   copyFallback.hidden=true;
+   try{await navigator.clipboard.writeText(value);if(visible)copyNotice.textContent='Settings and forecasts copied.'}
+   catch{if(!visible||getVisitors()!==sim)return;copyFallback.value=value;copyFallback.hidden=false;copyFallback.focus();copyFallback.select();copyNotice.textContent='Copy the selected report manually.'}
+  }
   function build(){
    mounted=true;host.classList.add('visitor-lab');const top=make('div','lab-top');top.append(make('h3','','Visitor Behaviour Lab'),make('p','lab-note','A read-only test visitor at the first connected gate. Current access, capacity, prices and age restrictions are used. One fresh decision, not whole-visit statistics. Custom providers are excluded. Applied settings last until the park is reloaded or replaced.'));
    ageSelect=make('div','lab-age');const ageInput=select('Age group',Balance.ageProfiles.map((p,i)=>[String(i),p.label+' ('+ages[i]+')']),age,v=>{age=Number(v);renderControls();paint()});ageSelect.append(ageInput,button('Refresh park offers',paint));top.append(ageSelect);
@@ -74,13 +100,14 @@ const ParkVisitorLab=(()=>{
    grid.append(left,right);
    const footer=make('div','lab-footer');status=make('output');status.setAttribute('aria-live','polite');applyButton=button('Apply to current park',()=>{if(getVisitors()!==sim)return;draft=clone(sim.setTuning(draft));dirty=false;renderControls();paint();invalidate()});
    const revert=button('Revert draft',()=>{draft=clone(sim.tuning);dirty=false;renderControls();paint()}),defaults=button('Load defaults into draft',()=>{draft=clone(Balance.normalizeTuning());dirty=true;renderControls();paint()});
-   footer.append(status,applyButton,revert,defaults);host.append(top,grid,footer);
+   const copy=button('Copy settings / report',copySettings);copyNotice=make('output');copyNotice.setAttribute('aria-live','polite');copyFallback=make('textarea');copyFallback.readOnly=true;copyFallback.hidden=true;copyFallback.setAttribute('aria-label','Visitor Lab report to copy manually');
+   footer.append(status,applyButton,revert,defaults,copy,copyNotice,copyFallback);host.append(top,grid,footer);
   }
   function show(){visible=true;if(!mounted)build();const next=getVisitors();if(next!==sim){sim=next;draft=clone(sim.tuning);scenario=fresh();queueRide='coaster';queueScenario={wait:45};dirty=false;section='scenario';age=2;const input=ageSelect.querySelector('select');input.value=String(age)}renderControls();paint()}
-  function hide(){visible=false}
+  function hide(){visible=false;if(copyFallback){copyFallback.hidden=true;copyFallback.value='';copyNotice.textContent=''}}
   function reset(){hide();sim=null;draft=null;dirty=false}
   return {show,hide,reset};
  }
- return {mount};
+ return {mount,buildReport};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorLab;

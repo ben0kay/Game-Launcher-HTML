@@ -914,3 +914,5 @@ Shared gameplay limits (v0.5.215): centralized opt-in registry, total 64-tile pe
 Shared limit UI (v0.5.216): optional queue total / maximum on the existing cursor hint and touch placement status, red overflow and authoritative commit rejection.
 
 VISITOR-03 queue tuning (v0.5.217): add Queues subtab with shared draft settings and read-only actual threshold/per-check forecasts for each age and selected ride. Session-only apply; existing queued thresholds preserved. No default balance change.
+
+VISITOR-04 partial (v0.5.219): explicit copy/export report for draft and active visitor balance, hypothetical scenario and actual policy forecasts. Population sampling, presets and import remain separate planned work.
