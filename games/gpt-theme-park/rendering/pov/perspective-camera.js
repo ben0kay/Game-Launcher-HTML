@@ -1,0 +1,59 @@
+'use strict';
+const ParkPerspectiveCamera=(()=>{
+ const near=.10;
+ const verticalFov=58*Math.PI/180;
+
+ function create(canvas,land){
+  const far=Math.hypot(land.maxX-land.minX,land.maxZ-land.minZ)+200;
+  const depthScale=(far+near)/(far-near);
+  const depthOffset=-2*far*near/(far-near);
+  const halfHeight=Math.tan(verticalFov/2);
+  let x=0,y=0,z=0,heading=0,sin=0,cos=1;
+
+  function follow(person,eyeHeight,dt=null){
+   const eyeY=(person.y||0)+eyeHeight;
+   const moved=x!==person.x||y!==eyeY||z!==person.z;
+   const target=person.heading;
+   const turn=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));
+   heading=dt===null?target:heading+turn*(1-Math.exp(-12*dt));
+   sin=Math.sin(heading);cos=Math.cos(heading);
+   x=person.x;y=eyeY;z=person.z;
+   return moved||Math.abs(turn)>.001;
+  }
+
+  function applyProjection(gl,loc,width,height){
+   gl.uniform3f(loc.uRight,-cos,0,sin);
+   gl.uniform3f(loc.uUp,0,1,0);
+   gl.uniform3f(loc.uForward,-sin,0,-cos);
+   gl.uniform3f(loc.uCenter,x,y,z);
+   gl.uniform2f(loc.uScale,height/(width*halfHeight),1/halfHeight);
+   gl.uniform2f(loc.uOffset,0,0);
+   gl.uniform4f(loc.uClip,depthScale,depthOffset,1,0);
+  }
+
+  function project(px,py,pz){
+   const rect=canvas.getBoundingClientRect();
+   const dx=px-x,dz=pz-z,depth=dx*sin+dz*cos;
+   if(!rect.width||!rect.height||depth<near||depth>far)return null;
+   const pixels=rect.height/(2*depth*halfHeight);
+   return {x:rect.left+rect.width/2+(-dx*cos+dz*sin)*pixels,
+    y:rect.top+rect.height/2-(py-y)*pixels,span:depth*halfHeight};
+  }
+
+  function sphereVisibility(width,height,marginPixels=8){
+   const margin=2*marginPixels/height;
+   const horizontal=halfHeight*(width/height+margin),vertical=halfHeight*(1+margin);
+   const sideNormal=Math.hypot(1,horizontal),topNormal=Math.hypot(1,vertical);
+   return (px,py,pz,radius)=>{
+    const dx=px-x,dz=pz-z,depth=dx*sin+dz*cos;
+    return !(depth+radius<near||depth-radius>far||
+     Math.abs(-dx*cos+dz*sin)>depth*horizontal+radius*sideNormal||
+     Math.abs(py-y)>depth*vertical+radius*topNormal);
+   };
+  }
+
+  return {follow,applyProjection,project,sphereVisibility};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkPerspectiveCamera;

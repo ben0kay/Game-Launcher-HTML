@@ -1,11 +1,16 @@
 'use strict';
 const ParkCharacterBody=(()=>{
+ const headOffset=.74;
+ function walkingEyeHeight(g){
+  const bodyY=g.mobility==='wheelchair'?.45:.48*g.scale;
+  return .10+bodyY+(headOffset+.07)*g.scale;
+ }
  function create(geo,clothing,hair,equipment,staff){
   const {box,sphere,rod}=geo;
   const {garment,upperDetails,lowerClothing}=clothing;
   const {guestHair}=hair,{wheelchair,cane}=equipment,{staffUniform}=staff;
  function visitorBody(g,s,bodyY,seated,chair){
-  const a=g.appearance,w=.46*s*a.shoulder,waist=w*a.waist,depth=.34*s*a.torso,headY=bodyY+.74*s,r=a.head*s;
+  const a=g.appearance,w=.46*s*a.shoulder,waist=w*a.waist,depth=.34*s*a.torso,headY=bodyY+headOffset*s,r=a.head*s;
   garment(bodyY,.60*s,waist,w,depth,a.topColor);
   sphere(0,headY,0,.26*r,.29*r,.25*r,g.skin,8,5);
   guestHair(a,s,headY);
@@ -19,7 +24,7 @@ const ParkCharacterBody=(()=>{
  }
  function legacyBody(g,s,bodyY,seated,chair){
   box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
-  sphere(0,bodyY+.74*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
+  sphere(0,bodyY+headOffset*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
   sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
   staffUniform(g,s,bodyY);
   for(const side of [-1,1]){rod([side*.25*s,bodyY+.46*s,0],[side*.34*s,bodyY+.12*s,.06],.075*s,g.skin,5)}
@@ -31,6 +36,6 @@ const ParkCharacterBody=(()=>{
  }
   return {visitorBody,legacyBody};
  }
- return {create};
+ return {create,walkingEyeHeight};
 })();
 if(typeof module!=='undefined')module.exports=ParkCharacterBody;

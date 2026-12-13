@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.174
+# GPT Theme Park — v0.5.175
+
+POV-01 / walking portion of POV-02: select a guest in public view and choose **POV** in their inspector. The perspective math lives in `rendering/pov/perspective-camera.js`. `ui/pov/walking-view.js` owns tracking, the session lifecycle and the `enabled` feature switch. Exit POV or Escape restores management framing. The session ends when the guest leaves public view or the park. POV state is session-only.
 
 KRAKEN-VIS-04: an enlarged lobed mantle skirt and raised, thicker tentacle roots overlap the shared pivot without changing arm endpoints or passenger poses. The static platform uses open annular geometry, shaded recessed walls and a dark floor to suggest an abyss above the existing terrain mesh; no terrain excavation or pathing changes. Dark spear-tipped fences and lantern pillars retain the front/rear gate gaps on both footprint sizes. Static geometry is batched and moving templates remain cached. Browser appearance/FPS verification outstanding.
 

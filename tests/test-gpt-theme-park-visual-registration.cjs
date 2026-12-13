@@ -22,7 +22,10 @@ const gl=new Proxy({
  },
  ARRAY_BUFFER:1,STATIC_DRAW:2,DYNAMIC_DRAW:3,
  deleteBuffer(buffer){if(recordTransfers)transfers.push(['delete',buffer?.id??null])},
- drawArrays:(_,start,count)=>{trace.push([start,count,bound.content,[...uniforms]])}
+ drawArrays:(_,start,count)=>{
+  assert.deepEqual(uniforms.get('uClip'),[.0009,0,0,1]);
+  trace.push([start,count,bound.content,[...uniforms].filter(([name])=>name!=='uClip')]);
+ }
 },{get:(obj,key)=>obj[key]??(key.startsWith('uniform')?((name,...args)=>{uniforms.set(name,args)}):(()=>0))});
 const canvas={clientWidth:1024,clientHeight:768,getContext:()=>gl,addEventListener(){}};
 const fallback={hidden:true};

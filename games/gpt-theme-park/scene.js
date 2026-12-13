@@ -88,7 +88,7 @@ const ParkScene=(()=>{
   graphicsSupport.sunlight=graphicsSupport.reflections=graphicsSupport.ground=lightingSupported;
   gl.useProgram(program);
   for(const key of ['aPos','aColor','aDelay','aNormalShade'])loc[key]=gl.getAttribLocation(program,key);
-  const uniformNames=['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress','uBuildMotion','uWallClear','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient','uSunEnabled','uSoftDiffuse','uSkyFill','uSunLight','uReflections','uGroundDetail','uGroundPixels','uGroundNoise','uContact','uShadow','uWaterFlow','uWaterTime'];
+  const uniformNames=['uRight','uUp','uForward','uCenter','uScale','uOffset','uClip','uAngle','uBuildProgress','uBuildMotion','uWallClear','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient','uSunEnabled','uSoftDiffuse','uSkyFill','uSunLight','uReflections','uGroundDetail','uGroundPixels','uGroundNoise','uContact','uShadow','uWaterFlow','uWaterTime'];
   for(const key of uniformNames)loc[key]=gl.getUniformLocation(program,key);
   ParkVisualRegistry.prepare(visuals,ParkModel.items,upload);
   carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));
@@ -114,7 +114,10 @@ const ParkScene=(()=>{
   }
  }
  const view=ParkCamera.create(canvas,ParkModel);
- const {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure}=view;
+ const {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,hitStructure}=view;
+ let perspective=null,hiddenPersonId=null;
+ function setPerspective(camera,personId=null){perspective=camera;hiddenPersonId=personId}
+ function project(x,y,z){return (perspective||view).project(x,y,z)};
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
  const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,captureVertices,vertexStride);
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
@@ -134,7 +137,9 @@ const ParkScene=(()=>{
  buffers.setProfiler?.(prof);
  const {lighting,sun,directional,reflection,ground}=lightingPass.apply(menu,minutes,graphics,lightingSupported,size.h,view.span);
  const contact=shadowSupported&&!menu?(graphics?.contactOcclusion??0):0;
- gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);view.applyProjection(gl,loc,menu,size.w,size.h);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(perspective&&!menu)perspective.applyProjection(gl,loc,size.w,size.h);
+ else view.applyProjection(gl,loc,menu,size.w,size.h);
  function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1,wallClear=-1){
   if(!m||!m.count)return;
   gl.uniform1f(loc.uWallClear,wallClear);
@@ -166,7 +171,7 @@ const ParkScene=(()=>{
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
  if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
- updateModelProfile(graphics);
+ if(!perspective)updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
   landKey=ownedKey;
@@ -302,11 +307,15 @@ const ParkScene=(()=>{
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);
- if(guests.length&&diag?.crowd!==false)mesh(crowd.upload(guests,animate&&diag?.walking!==false,directional,prof,diag?.optimizedCrowd!==false,diag?.offscreenCulling===false?null:view.sphereVisibility(size.w,size.h)));else crowd.clear();
+ if(guests.length&&diag?.crowd!==false){
+  const renderedPeople=perspective?guests.filter(person=>person.id!==hiddenPersonId):guests;
+  const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h);
+  mesh(crowd.upload(renderedPeople,animate&&diag?.walking!==false,directional,prof,diag?.optimizedCrowd!==false,frustum));
+ }else crowd.clear();
  buffers.setProfiler?.(null);
  return Math.round(triangles);
 
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,available:true};
+ return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,available:true};
 })();

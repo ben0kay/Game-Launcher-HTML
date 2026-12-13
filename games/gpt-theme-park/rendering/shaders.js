@@ -20,7 +20,7 @@ vec3 decodeNormal(vec2 encoded){
 }
 uniform vec4 uSunLight;
 #endif
- uniform mediump float uContact; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vWaterDistance=aDelay;vec3 p=aPos;
+ uniform mediump float uContact; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform vec4 uClip; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vWaterDistance=aDelay;vec3 p=aPos;
 #ifdef PARK_SUNLIGHT
 vec3 normal=decodeNormal(aNormalShade.xy);
 vGround=vec3(0.0);
@@ -37,7 +37,7 @@ normal.xy=vec2(c*normal.x-s*normal.y,s*normal.x+c*normal.y);
 #ifdef PARK_SUNLIGHT
 normal.xz=vec2(C*normal.x-S*normal.z,S*normal.x+C*normal.z);
 #endif
-} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=uBuildMotion*(3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle)); flash=uBuildMotion*max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} if(uWallClear>=0.0){float drop=clamp((uWallClear-aDelay)/0.72,0.0,1.0);p.y-=2.85*drop*drop*(3.0-2.0*drop);waiting=waiting||drop>=1.0;} vCasterHeight=p.y; if(uShadow.z>0.0){p.xz+=uShadow.xy*max(0.0,p.y-0.16);p.y=0.16;} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.0009,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} if(uContact>0.0){vColor=aColor;return;} vec3 surface=aColor*uAmbient;
+} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=uBuildMotion*(3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle)); flash=uBuildMotion*max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} if(uWallClear>=0.0){float drop=clamp((uWallClear-aDelay)/0.72,0.0,1.0);p.y-=2.85*drop*drop*(3.0-2.0*drop);waiting=waiting||drop>=1.0;} vCasterHeight=p.y; if(uShadow.z>0.0){p.xz+=uShadow.xy*max(0.0,p.y-0.16);p.y=0.16;} vec3 d=p-uCenter; float depth=-dot(d,uForward); gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,depth*uClip.x+uClip.y,depth*uClip.z+uClip.w); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} if(uContact>0.0){vColor=aColor;return;} vec3 surface=aColor*uAmbient;
 #ifdef PARK_SUNLIGHT
 float materialId=floor(aNormalShade.w*255.0+0.5);
 vec3 assetColor=aColor;
@@ -57,7 +57,7 @@ if(uSunEnabled>0.5 && uShadow.z<=0.0){
 }
  if(uReflections>0.0 && materialId>0.0 && uShadow.z<=0.0){
   vec2 material=materialResponse(materialId);
-  vec3 n=normalize(normal),view=normalize(uForward);
+  vec3 n=normalize(normal),view=uClip.z>0.0?normalize(-d):normalize(uForward);
   vec3 reflected=reflect(-view,n);
   float sky=mix(0.23,0.78,smoothstep(-0.32,0.85,reflected.y));
   float edge=1.0-clamp(dot(n,view),0.0,1.0);

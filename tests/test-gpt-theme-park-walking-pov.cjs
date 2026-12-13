@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Camera=require('../games/gpt-theme-park/rendering/pov/perspective-camera.js');
+const {walkingEyeHeight}=require('../games/gpt-theme-park/assets/models/characters/body.js');
+const land={minX:-500,maxX:500,minZ:-500,maxZ:500};
+const person={x:10,y:0,z:20,heading:0,scale:1};
+const eye=walkingEyeHeight(person);
+assert(walkingEyeHeight({...person,mobility:'wheelchair'})<eye);
+assert(walkingEyeHeight({...person,scale:.7})<eye);
+for(const [width,height] of [[1280,720],[390,844]]){
+ const rect={width,height,left:13,top:21};
+ const camera=Camera.create({getBoundingClientRect:()=>rect},land);
+ camera.follow(person,eye);
+ assert.deepEqual(camera.project(10,eye,30),{x:13+width/2,y:21+height/2,span:10*Math.tan(29*Math.PI/180)});
+ assert.equal(camera.project(10,eye,19),null);
+ assert.equal(camera.project(10,eye,20.05),null);
+ assert(camera.project(8,eye,30).x>camera.project(8,eye,40).x);
+ const uniforms={};
+ const gl=Object.fromEntries([2,3,4].map(size=>['uniform'+size+'f',(name,...values)=>{uniforms[name]=values}]));
+ const loc=Object.fromEntries(['uRight','uUp','uForward','uCenter','uScale','uOffset','uClip'].map(name=>[name,name]));
+ camera.applyProjection(gl,loc,width,height);
+ const [depthScale,depthOffset,wScale,wOffset]=uniforms.uClip;
+ const ndcDepth=d=>(d*depthScale+depthOffset)/(d*wScale+wOffset);
+ assert(Math.abs(ndcDepth(.1)+1)<1e-10);
+ assert(Math.abs(ndcDepth(Math.hypot(1000,1000)+200)-1)<1e-10);
+ assert(ndcDepth(1)<ndcDepth(20));
+ const frustum=camera.sphereVisibility(width,height);
+ assert(frustum(10,eye,22,1));
+ assert(!frustum(10,eye,16,1));
+ assert(!frustum(100,eye,22,1));
+ assert(camera.follow({...person,z:21},eye,1/60));
+ camera.follow({...person,heading:Math.PI-.01},eye);
+ camera.follow({...person,heading:-Math.PI+.01},eye,1/60);
+ assert(camera.project(10,eye,10));
+}
+console.log('Walking POV eye height, projection, depth, frustum, movement and heading seam verified.');

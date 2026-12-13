@@ -5,8 +5,8 @@ for(const [w,h] of [[1024,768],[390,844],[800,800]]){
  const canvas={clientWidth:w,clientHeight:h,getBoundingClientRect:()=>({left:13,top:27,width:w,height:h})};
  const C=Camera.create(canvas,M);
  const center=()=>C.pick(13+w/2,27+h/2);
- const frame=(menu)=>{const calls=[],gl={uniform3f:(...a)=>calls.push(a),uniform2f:(...a)=>calls.push(a)},loc=Object.fromEntries(['uRight','uUp','uForward','uCenter','uScale','uOffset'].map(k=>[k,k]));C.applyProjection(gl,loc,menu,w,h);return Object.fromEntries(calls.map(([key,...a])=>[key,a]))};
- const initial=frame(false);assert.deepEqual(initial.uCenter,[40,0,42]);near(initial.uScale[1],1/45);
+ const frame=(menu)=>{const calls=[],gl={uniform4f:(...a)=>calls.push(a),uniform3f:(...a)=>calls.push(a),uniform2f:(...a)=>calls.push(a)},loc=Object.fromEntries(['uRight','uUp','uForward','uCenter','uScale','uOffset','uClip'].map(k=>[k,k]));C.applyProjection(gl,loc,menu,w,h);return Object.fromEntries(calls.map(([key,...a])=>[key,a]))};
+ const initial=frame(false);assert.deepEqual(initial.uClip,[.0009,0,0,1]);assert.deepEqual(initial.uCenter,[40,0,42]);near(initial.uScale[1],1/45);
  assert.deepEqual(frame(true).uCenter,[14,2,14]);near(frame(true).uScale[1],1/Math.max(w/h>1.15?21:19,23/(w/h)));
  for(let i=0;i<4;i++){C.rotate(Math.PI/2);C.pan(31,-17);C.zoom(.85);for(const [x,z] of [[0,0],[40,40],[-8,23]]){const p=C.project(x,0,z),q=C.pick(p.x,p.y);near(q.x,x);near(q.z,z);}}
  const b={id:'carousel',x:10,z:10,rot:1},p=C.project(24,2,24);assert.equal(C.hitStructure(p.x,p.y,[b]),b);

@@ -5,7 +5,7 @@ for(const [w,h] of [[2552,922],[390,844],[761,761],[1914,691]]){
  const camera=Camera.create({clientWidth:w,clientHeight:h,getBoundingClientRect:()=>({width:w,height:h,left:0,top:0})},model);
  camera.focusAt(40,40,false);camera.zoom(.01);
  for(let rot=0;rot<8;rot++){
-  const uniforms={},gl={uniform3f:(k,...v)=>uniforms[k]=v,uniform2f:(k,...v)=>uniforms[k]=v},loc=Object.fromEntries(['uRight','uUp','uForward','uCenter','uScale','uOffset'].map(k=>[k,k]));
+  const uniforms={},gl={uniform4f:(k,...v)=>uniforms[k]=v,uniform3f:(k,...v)=>uniforms[k]=v,uniform2f:(k,...v)=>uniforms[k]=v},loc=Object.fromEntries(['uRight','uUp','uForward','uCenter','uScale','uOffset','uClip'].map(k=>[k,k]));
   camera.applyProjection(gl,loc,false,w,h);
   const test=camera.sphereVisibility(w,h,8),r=uniforms.uRight,u=uniforms.uUp,f=uniforms.uForward;
   const center=uniforms.uCenter,hw=1/uniforms.uScale[0],hh=1/uniforms.uScale[1],margin=16*hh/h;
