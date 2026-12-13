@@ -11,7 +11,9 @@
    const cab=record(R.cab.build());owned.push(['deleteBuffer',cab.buffer]);
    const quad=buffer(new Float32Array([-1,-1,1,-1,-1,1,1,1]));owned.push(['deleteBuffer',quad]);
    stream=R.stream.create(m=>({...record(m.vertices),x:m.x,z:m.z,lod:m.lod}),m=>gl.deleteBuffer(m.buffer),wake);
-   const common=['uRight','uUp','uForward','uAspect'],u=R.webgl.uniforms(gl,scene,[...common,'uEye','uOffset']),s=R.webgl.uniforms(gl,sky,common);
+   const grass=R.materials.create(gl,'grass');owned.push(['deleteTexture',grass]);
+   const gravel=R.materials.create(gl,'gravel');owned.push(['deleteTexture',gravel]);
+   const common=['uRight','uUp','uForward','uAspect'],u=R.webgl.uniforms(gl,scene,[...common,'uEye','uOffset','uGrass','uGravel']),s=R.webgl.uniforms(gl,sky,common);
    const attrs=['aPosition','aNormal','aColor','aKind'].map((n,i)=>({loc:gl.getAttribLocation(scene,n),size:i===3?1:3,offset:i*12})),skyLoc=gl.getAttribLocation(sky,'aPosition');
    const stats={triangles:0,drawCalls:0,loaded:0,target:0,bytes:0,lods:[0,0,0]};
    function prepare(camera,train,quality){
@@ -25,6 +27,8 @@
     const view=a=>{gl.uniform3fv(a.uRight,camera.right);gl.uniform3fv(a.uUp,camera.up);gl.uniform3fv(a.uForward,camera.forward);gl.uniform1f(a.uAspect,camera.aspect);};
     gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(scene);view(u);gl.uniform3f(u.uEye,camera.x,camera.y,camera.z);gl.uniform3f(u.uOffset,0,0,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,grass);gl.uniform1i(u.uGrass,0);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gravel);gl.uniform1i(u.uGravel,1);
     for(const a of attrs)gl.enableVertexAttribArray(a.loc);
     function mesh(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);for(const a of attrs)gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,40,a.offset);gl.drawArrays(gl.TRIANGLES,0,m.count);stats.drawCalls++;stats.triangles+=m.count/3;}
     // Opaque cab first; avoid shading landscape behind solid walls.

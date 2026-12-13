@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-railfront-naturalistic-visuals","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.2.0 replaces basic blocky visuals with smoother terrain, mipmapped grass and gravel, organic trees, atmospheric lighting and a more detailed locomotive cab.","href":"arcade.html"},
   {"id":"2026-12-13-railfront-menu-rendering","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.1.1 adds a start menu, loading progress, version history, and fixes redundant worker-wait rendering, track depth and scenery placement.","href":"arcade.html"},
   {"id":"2026-12-13-railfront-prototype","date":"2026-12-13","area":"Arcade","summary":"Added Railfront GPT v0.1.0, a stationary first-person locomotive cab with streamed green countryside, raised railway track and three scenery detail levels.","href":"arcade.html"},
   {"id":"2026-12-13-frostwild-sword-alpine","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.3.0 adds an iron sword with two attacks, an eight-slot hotbar, and rare rocky, snowy mountains blended into the streamed wilderness.","href":"games/frostwild-gpt/index.html"},

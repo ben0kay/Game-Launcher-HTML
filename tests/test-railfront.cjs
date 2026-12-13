@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),base='../games/railfront-gpt/';
-for(const p of ['core/config','world/route','world/terrain','train/state','rendering/mesh','rendering/railway','rendering/chunks','rendering/stream','content/releases','train/cab','rendering/camera'])require(base+p+'.js');
+for(const p of ['core/config','world/route','world/terrain','train/state','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab','rendering/camera'])require(base+p+'.js');
 const R=globalThis.Rail,C=R.config;
 assert.equal(R.route.definition.end-R.route.definition.start,16384);
 assert.equal(R.terrain.height(0,100),0);
@@ -41,3 +41,15 @@ try{
  asyncStream.dispose();assert(worker.terminated);
 }finally{if(original===undefined)delete globalThis.Worker;else globalThis.Worker=original;}
 console.log('Railfront loading, track clearance, release metadata and streaming contracts pass.');
+
+const tree=R.terrain.trees(1,1)[0];
+assert(tree);
+const counts=[0,1,2].map(lod=>{const m=R.mesh.builder();R.scenery.append(m,[tree],lod);const v=m.finish();assert(v.every(Number.isFinite));return v.length;});
+assert(counts[0]>counts[1]&&counts[1]>counts[2]);
+for(const type of ['grass','gravel']){
+ const tex=R.materials.pixels(type);assert.equal(tex.length,256*256*4);
+ assert(tex.some((v,i)=>i%4!==3&&v<180));assert.equal(tex[3],255);
+}
+const m=R.mesh.builder();m.bevelBox(0,0,0,1,1,1,.1,[.4,.5,.6]);m.tube([0,0,0],[0,1,0],.2,.1,12,[.3,.4,.5]);assert(m.finish().every(Number.isFinite));
+const spawn=R.chunks.desired({x:.46,z:.36});const total=spawn.reduce((n,d)=>n+R.chunks.build(d.x,d.z,d.lod).vertices.byteLength,0);assert(total<C.maxBytes);
+console.log('Railfront organic vegetation, textures, beveled primitives and revised geometry budget pass.');

@@ -7,3 +7,5 @@ Read the root AGENTS.md and Arcade, runtime and delivery standards before changi
 - Test node tests/test-railfront.cjs and node core/check.cjs; check desktop hardware WebGL, pointer lock, context restoration and performance. Prepend a release record in content/releases.js, keep the latest version synchronized with core/config.js, update roadmap, README, Arcade source catalogue via generator, and one Nexus What's New entry. No force pushes.
 
 - The menu must not initialize WebGL or chunks. Start Game owns loading, cancellation and disposal. Worker waits must not spin the animation loop.
+
+- Visual foundations: preserve smooth terrain normals across chunk seams, material IDs, deterministic organic vegetation profiles and texture mipmaps. Reuse metric beveled panels and tapered primitives for cab detail. Keep visual-only changes out of train simulation; check screenshots and measure frame times rather than assuming realism or FPS from geometry counts.

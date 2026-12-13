@@ -10582,14 +10582,14 @@ const GAMES = [
     "title": "Railfront GPT",
     "platform": "gpt",
     "category": "Simulation",
-    "description": "A first-person locomotive cab overlooking a vast green railway landscape with streamed WebGL terrain.",
+    "description": "Look out of a detailed locomotive cab onto a vast streamed countryside with natural vegetation, textured terrain and railway.",
     "file": "games/railfront-gpt/index.html",
     "sourcePath": "games/railfront-gpt",
     "roadmapPath": "games/railfront-gpt/ROADMAP.md",
     "guidePath": "games/railfront-gpt/AGENTS.md",
     "theme": "railfront-gpt",
-    "updatedAt": "2026-12-13T19:40:00Z",
-    "summary": "Look around a stationary 3D locomotive cab on a raised gravel railway. A deterministic 16.384 km square countryside streams nearby chunks with three scenery detail levels. Start Game loads the world with progress; the main menu includes version history. Desktop-only initial foundation; driving and interactive controls are future work.",
+    "updatedAt": "2026-12-13T19:47:00Z",
+    "summary": "Look around a stationary 3D locomotive cab on a raised gravel railway. A deterministic 16.384 km square countryside with smoothly shaded terrain, textured grass and gravel, mixed trees and atmospheric skies streams nearby chunks with three scenery detail levels. Start Game loads the world with progress; the main menu includes version history. Desktop-only initial foundation; driving and interactive controls are future work.",
     "infoStats": [
       {
         "value": "16.384 km",
@@ -10610,7 +10610,8 @@ const GAMES = [
         "items": [
           "First-person view — Actual 3D windshield, side windows, console, levers and instruments.",
           "Mouse — Inverted Y by default, pointer lock or drag, R resets view, Escape releases.",
-          "Main menu — Start Game loads the map; return releases world resources; What's New displays version history."
+          "Main menu — Start Game loads the map; return releases world resources; What's New displays version history.",
+          "Cab presentation — Beveled metal panels, angled desk, circular gauges, stationary digital speed readout, rounded controls and wipers."
         ]
       },
       {
@@ -10618,7 +10619,8 @@ const GAMES = [
         "items": [
           "Countryside — Gently rolling green terrain, sparse deterministic trees, raised gravel, sleepers and steel rails.",
           "Streaming — Bounded chunk window, worker generation, distance detail, culling and GPU memory limit.",
-          "Rendering review — Worker-driven updates, LOD hysteresis, track clearance and depth precision improvements."
+          "Rendering review — Worker-driven updates, LOD hysteresis, track clearance and depth precision improvements.",
+          "Natural countryside — Smooth normals, grass and gravel mipmaps, irregular broadleaf/conifer LODs, grass tufts and cloud shading."
         ]
       },
       {
