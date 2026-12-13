@@ -29,10 +29,20 @@ for(const g of rows){
  }
  api.clear();
 }
-assert.equal(total,3957228);assert.equal(hash>>>0,1978139109);
+// Intentional character-only visual revision; previous high-detail baseline was 3957228 vertices, hash 1978139109.
+assert.equal(total,3102570);assert.equal(hash>>>0,785974285);
 const g=rows[0],h=rows[1];g.stage=h.stage='wandering';
 const standing=api.guestTemplate(g);api.guestTemplate(h);
 api.prune(new Set([g.id]));assert.equal(api.cache.size,1);assert.equal(api.guestTemplate(g),standing);
 assert.notEqual(api.guestTemplate({...g}),standing,'reused id replaces previous guest');
 api.clear();assert.equal(api.cache.size,0);
-console.log('Character baseline mesh parity and cache lifecycle: '+rows.length+' appearance/mobility fixtures passed.');
+console.log('Character reduced mesh fingerprint and cache lifecycle: '+rows.length+' appearance/mobility fixtures passed.');
+
+// All profiles remain strictly ordered across the authored appearance and pose fixtures.
+let sums={high:0,medium:0,low:0};
+for(const g of rows){for(const stage of ['wandering','riding']){g.stage=stage;let last=Infinity;for(const detail of ['high','medium','low']){const mesh=api.guestTemplate(g,detail);assert(mesh.length<last);assert(mesh.length%30===0&&mesh.every(Number.isFinite));last=mesh.length;if(!g.role)sums[detail]+=mesh.length/30;}}api.clear()}
+assert.equal(sums.high,686464);assert.equal(sums.medium,444288);assert.equal(sums.low,312896);
+// Character pole omission removes only degenerate faces; the default world primitive is unchanged.
+const G=vm.runInNewContext(scripts.join('\n')+'\nParkGeometry');
+let v=[];const geo=G.create(()=>v);geo.sphere(0,0,0,1,1,1,'#ffffff',8,5);const full=v.slice();v=[];geo.sphere(0,0,0,1,1,1,'#ffffff',8,5,false);assert.deepEqual(v,full);v=[];geo.sphere(0,0,0,1,1,1,'#ffffff',8,5,true);assert.equal(v.length/30,64);const expected=[];for(let j=0;j<5;j++)for(let i=0;i<8;i++){const offset=(j*8+i)*60;if(j<4)expected.push(...full.slice(offset,offset+30));if(j>0)expected.push(...full.slice(offset+30,offset+60));}assert.deepEqual(v,expected);
+console.log('All reduced LOD profiles and exact nondegenerate sphere faces verified.');

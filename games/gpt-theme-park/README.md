@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.248
+# GPT Theme Park — v0.5.249
+
+CHAR-GEO-01: character-only visual tessellation pass. Shared sphere primitive optionally omits its redundant pole triangles; default world geometry is byte-identical. Character profiles opt in at all LODs, cap high sphere tessellation at 10×5 and head rings at four, medium rods at three sides, and retain low profile's minimum shape resolution. No additional cache, shader, gameplay, save or LOD threshold changes. Actual 80 standing outfit/hair combinations per mobility type: regular walking H/M/L means 310.55→250.60, 232.15→189.80, 167.50→142.70 triangles (19.3%, 18.2%, 14.8%); wheelchair H/M/L 702.15→530.20, 367.75→277.40, 223.10→166.30. Across the full unweighted standing/seated visitor fixture matrix, reductions 21.5%, 20.3%, 17.9% respectively; not a population-weighted prediction. All 969 appearance/mobility fixtures preserve finite mesh data, LOD order and cache lifetime. Actual device FPS and close-up visual review pending.
 
 VISITOR-LAB-UI: widen the desktop lab to 1280px and keep slider values, tabs, selects and tables within their responsive grid columns; other debug tabs and mobile visibility remain unchanged.
 
