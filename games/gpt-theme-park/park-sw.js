@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.187';
+const CACHE = PREFIX + 'v0.5.188';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -99,7 +99,7 @@ const assets = new Set([
   'assets/models/characters/body.js?v=3',
   'assets/models/characters/templates.js?v=3',
   'rendering/camera.js?v=6',
-  'rendering/pov/perspective-camera.js?v=3',
+  'rendering/pov/perspective-camera.js?v=4',
   'rendering/shaders.js?v=2',
   'rendering/lighting.js?v=1',
   'rendering/shadows.js?v=2',
@@ -134,7 +134,7 @@ const assets = new Set([
    'debug/performance.js?v=7',
    'debug.js?v=3',
    'ui/placement/cursor-hint.js?v=1',
-  'ui/pov/walking-view.js?v=3',
+  'ui/pov/walking-view.js?v=4',
   'ui/placement/tool-registry.js?v=1',
   'app.js?v=130',
   'park-install.js?v=1',

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.187
+# GPT Theme Park — v0.5.188
+
+POV-03 follows the selected guest through boarding, the ride and unloading. It uses the shared passenger pose and seat-local eye offset, follows ongoing seat yaw directly, eases heading at transitions and keeps the horizon level.
 
 POV turning now eases along the shortest arc with a capped angular speed, independently of the cosmetic motion setting. Only an active POV turn can keep the frame scheduler awake.
 

@@ -661,6 +661,8 @@ The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person
 
 ### POV-03 — Attraction passenger integration
 
+**Implemented in v0.5.188.** Guest POV follows the shared passenger pose with a level horizon and direct seat rotation between eased boarding and unloading turns.
+
 - Consume existing passenger position, heading and rideBasis for boarding, seated motion and unloading; transform eye offsets using the seat basis and handle discontinuous transitions safely.
 - Validate merry-go-round, Ferris wheel, Skyloop, custom Splash Ride and radial-wave ride families. Future rides inherit support via the shared passenger pose contract; document it in the building creation standard. No ride-ID camera rules or duplicate simulation.
 

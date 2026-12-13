@@ -73,11 +73,16 @@ assert(hud.hidden&&!pov.active&&focusFallback.focused);
 assert.equal(message,'That person has left the park.');
 guest.stage='resting';
 sources.guest.button.click();
-guest.stage='riding';
+guest.stage='riding';guest.y=3;
 assert(pov.step(1/60));
+assert(pov.active&&activeCamera);
+assert.equal(excludedId,guest.id);
+guest.stage='wandering';guest.y=0;guest.x+=4;
+assert(pov.step(1/60));
+assert(pov.active&&activeCamera);
+exitButton.click();
 assert.equal(activeCamera,null);
-assert.match(message,/boarded a ride/);
-console.log('POV visitor and employee selection, seated pose, indoor resume, removal and ride exit verified.');
+console.log('POV visitor and employee selection, indoor resume, removal, boarding and unloading verified.');
 
 
 const turnCamera=Camera.create({},land);
@@ -99,3 +104,30 @@ assert(cameraHeading()-firstStep<7*Math.PI/180,'delayed frame cannot snap the ca
 for(let i=0;i<240;i++)turnCamera.follow(rightTurn,eye,1/60);
 assert(Math.abs(cameraHeading()-Math.PI/2)<.001&&!turnCamera.turning);
 console.log('POV right-angle easing, delayed-frame limit and idle settling verified.');
+
+
+const Model=require('../games/gpt-theme-park/model.js');
+const Rides=require('../games/gpt-theme-park/rides.js');
+const splashTrack={length:10,points:[{x:40,y:0,z:40,s:0,grade:.4},{x:40,y:4,z:50,s:10,grade:.4}]};
+for(const id of ['carousel','ferris_wheel','coaster','splash','kraken']){
+ const def=Model.items[id].ride;
+ const ride={build:{id,x:20,z:20,rot:0},def,angle:.18,phase:'running',time:1,duration:def.duration||10,
+  track:id==='splash'?splashTrack:null};
+ const pose={...person,...Rides.seat(ride,0),stage:'riding'};
+ const height=eyeHeight(pose);
+ turnCamera.follow(pose,height);
+ const up=pose.rideBasis?.up||[0,1,0];
+ const pos=[pose.x,pose.y,pose.z].map((value,i)=>value+up[i]*height);
+ assert(Math.abs(Math.atan2(Math.sin(cameraHeading()-pose.heading),Math.cos(cameraHeading()-pose.heading)))<1e-6,id+' faces seat forward');
+ const calls={};
+ turnCamera.applyProjection({uniform2f(){},uniform4f(){},uniform3f:(key,...args)=>{calls[key]=args}},{uCenter:'eye',uUp:'up'},1280,720);
+ assert.deepEqual(calls.eye,pos,id+' uses seat-local eye offset');
+ assert.deepEqual(calls.up,[0,1,0],id+' keeps horizon level');
+}
+const passenger={...person,heading:0,stage:'riding'};
+turnCamera.follow(passenger,eyeHeight(passenger));
+turnCamera.follow({...passenger,heading:.1},eyeHeight(passenger),1/60);
+assert(Math.abs(cameraHeading()-.1)<1e-9&&!turnCamera.turning,'continuous seat yaw has no lag');
+turnCamera.follow({...passenger,heading:Math.PI/2},eyeHeight(passenger),1/60);
+assert(cameraHeading()<.14&&turnCamera.turning,'a discontinuous seat heading eases');
+console.log('Carousel, Ferris wheel, Skyloop, Splash Ride and Kraken seat poses and ride yaw verified.');

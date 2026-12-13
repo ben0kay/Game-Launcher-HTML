@@ -5,6 +5,7 @@ const ParkPerspectiveCamera=(()=>{
  const maxTurnRate=100*Math.PI/180;
  const turnResponse=6;
  const turnEpsilon=.001;
+ const seatHeadingJump=12*Math.PI/180;
 
  function create(canvas,land){
   const far=Math.hypot(land.maxX-land.minX,land.maxZ-land.minZ)+200;
@@ -13,25 +14,42 @@ const ParkPerspectiveCamera=(()=>{
   const halfHeight=Math.tan(verticalFov/2);
   let x=0,y=0,z=0,heading=0,sin=0,cos=1,turning=false;
 
+  let wasRiding=false,lastSeatHeading=0;
+  const shortestTurn=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
+
   function follow(person,eyeHeight,dt=null){
-   const eyeY=(person.y||0)+eyeHeight;
-   const moved=x!==person.x||y!==eyeY||z!==person.z;
-   const target=person.heading;
-   const turn=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));
+   const riding=person.stage==='riding';
+   const basis=riding?person.rideBasis:null;
+   const up=basis?.up,forward=basis?.forward;
+   const eyeX=person.x+(up?eyeHeight*up[0]:0);
+   const eyeY=(person.y||0)+eyeHeight*(up?up[1]:1);
+   const eyeZ=person.z+(up?eyeHeight*up[2]:0);
+   const moved=x!==eyeX||y!==eyeY||z!==eyeZ;
+   const target=forward&&Math.hypot(forward[0],forward[2])>turnEpsilon?
+    Math.atan2(forward[0],forward[2]):person.heading;
    const previous=heading;
+   // Carry continuous seat rotation through directly. Only ease the heading
+   // difference inherited from boarding or a discontinuous seat pose.
+   if(riding&&wasRiding&&dt!==null){
+    const seatTurn=shortestTurn(target-lastSeatHeading);
+    if(Math.abs(seatTurn)<=seatHeadingJump)heading+=seatTurn;
+   }
+   const turn=shortestTurn(target-heading);
    if(dt===null||Math.abs(turn)<=turnEpsilon){
     heading=target;
     turning=false;
    }else{
-    // Cap frame time as well as angular speed so a delayed frame cannot snap.
     const seconds=Math.min(Math.max(0,dt),1/15);
     const eased=Math.abs(turn)*-Math.expm1(-turnResponse*seconds);
     heading+=Math.sign(turn)*Math.min(eased,maxTurnRate*seconds);
     turning=true;
    }
+   wasRiding=riding;lastSeatHeading=target;
    sin=Math.sin(heading);cos=Math.cos(heading);
-   x=person.x;y=eyeY;z=person.z;
-   return moved||heading!==previous;
+   // Ride position changes at boarding and unloading are authoritative.
+   // Interpolating them would move the viewer through intervening geometry.
+   x=eyeX;y=eyeY;z=eyeZ;
+   return moved||Math.abs(shortestTurn(heading-previous))>1e-9;
   }
 
   function applyProjection(gl,loc,width,height){

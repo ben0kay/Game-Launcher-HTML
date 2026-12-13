@@ -3,9 +3,8 @@ const ParkWalkingPOV=(()=>{
  // Set false to disable both inspector entry points.
  const enabled=true;
 
- function riding(person){return person.stage==='riding'||!!person.rideBasis}
  function publicPose(person){
-  return !!person&&person.stage!=='gone'&&!riding(person)&&ParkCrowdRenderer.visibleGuest(person)&&
+  return !!person&&person.stage!=='gone'&&ParkCrowdRenderer.visibleGuest(person)&&
    Number.isFinite(person.x)&&Number.isFinite(person.z)&&Number.isFinite(person.heading)&&Number.isFinite(person.scale);
  }
 
@@ -54,10 +53,9 @@ const ParkWalkingPOV=(()=>{
   function step(dt){
    if(!target)return false;
    const person=target.source.find(target.id);
-   if(!person||person.stage==='gone'||riding(person)){
-    const message=person&&riding(person)?'POV ended as they boarded a ride.':'That person has left the park.';
+   if(!person||person.stage==='gone'){
     stop();
-    notify(message);
+    notify('That person has left the park.');
     return true;
    }
    if(!publicPose(person)){
