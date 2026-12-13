@@ -9,6 +9,8 @@ const groups={
  studio:{className:'studio-tabs',label:'Creation Studio tools',links:links('studio')},
  news:{className:'news-subnav',label:'News Station sections',links:links('news')},
  space:{className:'news-subnav space-subnav',label:'Space and Technology sections',links:links('space')},
+ entertainment:{className:'portal-subnav',label:'Entertainment sections',links:links('entertainment')},
+ entertainmentDevelopment:{className:'portal-subnav',label:'Entertainment development',links:links('entertainmentDevelopment')},
  newsDevelopment:{className:'portal-subnav',label:'News development',links:links('newsDevelopment')}
 };
 // Each route lists active links in display order; null means no highlighted link.
@@ -18,7 +20,7 @@ function add(file,main,sections=[],mainCurrent='page'){
  if(routes[file])throw Error('Duplicate route: '+file);
  routes[file]=[{group:'main',active:main,current:mainCurrent},...sections.map(([group,active,current='page'])=>({group,active,current}))];
 }
-for(const [file] of groups.main.links)if(!['arcade.html','news.html','recipes.html'].includes(file))add(file,file);
+for(const [file] of groups.main.links)if(!['arcade.html','news.html','recipes.html','entertainment.html'].includes(file))add(file,file);
 add('nexus-roadmap.html','index.html',[],'true');
 add('dev-options.html','index.html',[],'true');
 add('recipes.html','recipes.html',[['recipes','recipes.html#recipes']]);
@@ -34,5 +36,8 @@ add('news-local.html','news.html',[['news','news-local.html']],'true');
 add('news-space.html','news.html',[['news','news-space.html'],['space','news-space.html']],'true');
 add('science-lab.html','news.html',[['news','news-space.html'],['space','science-lab.html']],'true');
 add('news-roadmap.html','news.html',[['news',null],['newsDevelopment','news-roadmap.html']],'true');
+add('entertainment.html','entertainment.html',[['entertainment','entertainment.html']]);
+add('watchlist.html','entertainment.html',[['entertainment','watchlist.html']],'true');
+add('entertainment-roadmap.html','entertainment.html',[['entertainment',null],['entertainmentDevelopment','entertainment-roadmap.html']],'true');
 const brand={name:"BEN'S NEXUS",home:'index.html',icon:'nexus-icon.svg',width:34,height:34};
 module.exports={groups,routes,brand};

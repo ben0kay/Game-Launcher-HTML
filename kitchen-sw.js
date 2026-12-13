@@ -1,5 +1,5 @@
 /* Only the kitchen page is controlled; other launcher games are untouched. */
-const CACHE="bens-kitchen-offline-v11";
+const CACHE="bens-kitchen-offline-v12";
 const base=new URL("./",self.location.href);
 const shell=["recipes.html","kitchen.webmanifest","images/kitchen/icon-192.png","images/kitchen/icon-512.png","portal-header.css?v=core05","core/design-tokens.css?v=1","core/themes.css?v=1","core/settings.js?v=1","core/appearance.js?v=2","core/performance.js?v=1","nexus-icon.svg","nexus-history.js?v=2","core/applications.js?v=2","kitchen/kitchen.css?v=nav09","kitchen/data.js?v=core06","kitchen/app.js?v=nav09","core/navigation-path.css?v=2","core/navigation-path.js?v=2","images/recipes/sage-beef-egg-burritos.webp"].map(x=>new URL(x,base).href);
 self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(shell.slice(0,18));await Promise.allSettled(shell.slice(18).map(x=>cache.add(x)));await self.skipWaiting();})());});

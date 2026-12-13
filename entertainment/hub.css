@@ -1,0 +1,19 @@
+/* Feature-local layout; shared portal navigation and theme tokens remain authoritative. */
+body{margin:0;min-height:100vh;background:var(--nexus-page-bg,var(--nexus-color-bg));color:var(--nexus-page-text,var(--nexus-color-text));font:15px/1.5 var(--nexus-font-system)}
+.ent-shell{max-width:var(--nexus-width-wide);margin:auto;padding:0 clamp(12px,4vw,46px) 28px;box-sizing:border-box}
+.ent-hero,.ent-card{border:1px solid var(--nexus-color-border);background:var(--nexus-color-panel);border-radius:var(--nexus-radius-14);padding:clamp(14px,3vw,26px)}
+.ent-hero{margin:20px 0 14px}
+.ent-hero h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:5px 0 8px;letter-spacing:-.035em}
+.ent-hero p,.ent-card p,.ent-note,.ent-footer{margin:0;color:var(--nexus-color-muted)}
+.ent-eyebrow{font-size:11px;letter-spacing:.09em;font-weight:700;color:var(--nexus-color-muted)}
+.ent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.ent-card{display:block;min-width:0;text-decoration:none;color:inherit;box-sizing:border-box}
+.ent-card h2{font-size:18px;margin:6px 0}
+.ent-live:hover{border-color:var(--nexus-color-accent)}
+.ent-live .ent-eyebrow,.ent-link{color:var(--nexus-color-accent)}
+.ent-link{display:inline-block;font-weight:700;text-decoration:none}
+.ent-card .ent-link{margin-top:12px}
+.ent-link:hover{text-decoration:underline}
+.ent-card:focus-visible,.ent-link:focus-visible{outline:2px solid var(--nexus-color-accent);outline-offset:3px}
+.ent-note{font-size:13px;margin:16px 0}
+.ent-footer{border-top:1px solid var(--nexus-color-border);padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}

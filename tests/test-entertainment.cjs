@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const {app,menus}=require('../core/application-registry.cjs'),{routes}=require('../core/navigation-registry.cjs');
+assert(menus.main.some(([id])=>id==='entertainment')&&!menus.main.some(([id])=>id==='watchlist'));
+assert.equal(app('watchlist').href,'watchlist.html');assert.equal(app('watchlist').parent,'entertainment');
+assert.equal(app('entertainment').roadmap,'entertainment-roadmap.html');
+assert.equal(routes['watchlist.html'][0].active,'entertainment.html');assert.equal(routes['watchlist.html'][1].active,'watchlist.html');
+assert(read('watchlist.html').includes('src="nexus-data.js?v=1"')&&read('watchlist.html').includes('id="watchlist"'));
+const hub=read('entertainment.html'),road=read('entertainment-roadmap.html');
+assert(hub.includes('href="entertainment-roadmap.html"')&&hub.includes('href="watchlist.html"')&&hub.includes('Live entertainment feeds are not connected yet'));
+for(let i=1;i<=12;i++)assert(road.includes('id="ent-'+String(i).padStart(2,'0')+'"'));
+assert(road.includes('data-road-stat="implemented">1</strong>')&&road.includes('data-road-stat="planned">11</strong>'));
+console.log('Entertainment routes, existing Watchlist compatibility and 12 roadmap phases verified');

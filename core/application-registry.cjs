@@ -197,13 +197,25 @@ const apps=[
     "quickLabel": "Science Lab"
   },
   {
+    "id": "entertainment",
+    "href": "entertainment.html",
+    "name": "Entertainment",
+    "icon": "▣",
+    "category": "Entertainment",
+    "description": "Movie and TV discovery, charts, releases and personal watchlist.",
+    "parent": "home",
+    "roadmap": "entertainment-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 8
+  },
+  {
     "id": "watchlist",
     "href": "watchlist.html",
     "name": "Watchlist",
     "icon": "▣",
-    "category": "Personal",
+    "category": "Entertainment",
     "description": "Track films and series.",
-    "parent": "home",
+    "parent": "entertainment",
     "roadmap": null,
     "recent": true
   },
@@ -354,6 +366,17 @@ const apps=[
     "parent": "fantasy-map",
     "roadmap": null,
     "recent": true
+  },
+  {
+    "id": "entertainment-roadmap",
+    "href": "entertainment-roadmap.html",
+    "name": "Entertainment Roadmap",
+    "icon": "▣",
+    "category": "Entertainment",
+    "description": "Entertainment Hub development phases.",
+    "parent": "entertainment",
+    "roadmap": null,
+    "recent": true
   }
 ];
 const byId=new Map(apps.map(a=>[a.id,a]));
@@ -376,7 +399,7 @@ const menus={
       "News"
     ],
     [
-      "watchlist"
+      "entertainment"
     ],
     [
       "planner"
@@ -385,6 +408,13 @@ const menus={
       "gps",
       "GPS"
     ]
+  ],
+  "entertainment": [
+    ["entertainment","Overview"],
+    ["watchlist","My Watchlist"]
+  ],
+  "entertainmentDevelopment": [
+    ["entertainment-roadmap","Development roadmap"]
   ],
   "recipes": [
     [

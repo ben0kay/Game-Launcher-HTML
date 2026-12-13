@@ -8,6 +8,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **News Station:** https://ben0kay.github.io/Game-Launcher-HTML/news.html
 
+**Entertainment:** https://ben0kay.github.io/Game-Launcher-HTML/entertainment.html · [Development roadmap](entertainment-roadmap.html) (ENT-01–ENT-12; live data collection planned). The existing Watchlist is a subpage and its data remains unchanged.
+
 [GPT Theme Park's development roadmap](games/gpt-theme-park/ROADMAP.md) includes Major Plan 3 for attraction discoveries, ride refits and park progression. The right-side HUD opens Facility Demand and Happiness, and restaurant inspectors show table occupancy and revenue. The game also offers optional time-of-day shadows and fixed park statistics buttons. Ride definitions support optional minimum ages.
 
 GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/ROADMAP.md) also include Major Plan 6 — Graphics, Lighting & Visual Polish (GFX-01–GFX-10), covering optional lighting, materials, ambient occlusion, shadows, surfaces, smoother geometry, visual effects and performance presets. Documentation only; no game or save changes.
@@ -24,6 +26,7 @@ GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/R
 | `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
 | `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, dungeon, texture, planet, asset and unit simulation workshops, future tool pages and dedicated roadmaps. |
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
+| `entertainment.html`, `entertainment/`, `entertainment-roadmap.html` | Entertainment Hub, shared roadmap and planned movie/TV discovery; existing `watchlist.html` remains the personal list. |
 | `news.html` | News Station personal RSS reader. |
 | `news/` | News UI assets, shared source catalogue and Python collector. |
 | `.github/workflows/news-station.yml` | Scheduled collector publishing JSON to the separate `news-data` branch. |

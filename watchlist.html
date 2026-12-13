@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="core/settings.js?v=1"></script><script src="core/appearance.js?v=2"></script><script src="core/performance.js?v=1" defer></script><link rel="stylesheet" href="core/design-tokens.css?v=1"><link rel="stylesheet" href="core/themes.css?v=1">
+<meta charset="utf-8"><script src="core/settings.js?v=1"></script><script src="core/appearance.js?v=2"></script><script src="core/performance.js?v=1" defer></script><script src="core/navigation-path.js?v=2" defer></script><link rel="stylesheet" href="core/design-tokens.css?v=1"><link rel="stylesheet" href="core/themes.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Watchlist | Ben's Nexus</title>
 <link rel="stylesheet" href="watchlist/watchlist.css?v=core06">
 <link rel="stylesheet" href="portal-header.css?v=core05">
-<link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><script src="core/applications.js?v=2" defer></script><script src="nexus-history.js?v=2" defer></script></head>
+<link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="core/navigation-path.css?v=2"><script src="core/applications.js?v=2" defer></script><script src="nexus-history.js?v=2" defer></script></head>
 <body>
-<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="watchlist.html" aria-current="page">Watchlist</a><a href="planner.html">Life Planner</a><a href="gps.html">GPS</a></nav></div></header>
+<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="entertainment.html" aria-current="true">Entertainment</a><a href="planner.html">Life Planner</a><a href="gps.html">GPS</a></nav></div></header>
 
 <div class="shell">
 
-<main>
+<main><nav class="portal-subnav" aria-label="Entertainment sections" data-nexus-path-group="entertainment" data-nexus-path-parent="main"><a href="entertainment.html">Overview</a><a href="watchlist.html" aria-current="page">My Watchlist</a></nav>
 <section class="hero"><div class="eyebrow">Entertainment</div><h1>My Watchlist</h1><p>A reminder of TV shows and movies to download or watch later.</p></section>
 <div class="groups" id="watchlist"></div>
 <noscript><p>TV shows: Blue Lights, MobLand, SAS: Rogue Heroes. Movies: Kraven the Hunter.</p></noscript>
