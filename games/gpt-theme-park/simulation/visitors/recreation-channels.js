@@ -1,0 +1,48 @@
+'use strict';
+
+const ParkRecreationChannels=(()=>{
+ const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./recreation-policy.js');
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
+ const rideEligible=g=>g.cooldown<=0&&!(g.rideDecisionCooldown>0);
+ function create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels=[]}){
+  const handlers={
+   ride:{
+    eligible:rideEligible,
+    offer:rides.recreationOffer,
+    select:(g,offer,settings)=>rides.chooseRecreation(g,offer,random,settings),
+    admit(g,ride){
+     g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;chooseNext(g);return true;
+    },
+    afterDecision(g,offer){
+     if(!offer&&rideEligible(g))g.rideDecisionCooldown=Balance.decisions.rideDecisionRetry;
+    },
+    preview(g,offer,probability,settings,details,label){
+     const total=offer.pool.reduce((sum,ride)=>sum+rides.recreationWeight(g,ride,settings),0);
+     for(const ride of offer.pool)if(total>0)details.push({label:label(ride),probability:probability*rides.recreationWeight(g,ride,settings)/total});
+    }
+   },
+   shopping:{
+    eligible:(g,shopBlocked)=>!shopBlocked&&g.shopCooldown<=0,
+    offer:shops.browseOffer,
+    select(_g,{pool}){return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]},
+    admit(g,shop){
+     if(!shops.reserveBrowse(g,shop))return false;
+     g.browseTrip=true;
+     if(headToShop(g,shop))return true;
+     shops.releaseBrowse(g);g.browseTrip=false;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
+     return false;
+    }
+   },
+   carnival:{
+    eligible:g=>g.cooldown<=0,
+    offer:carnival.recreationOffer,
+    // Carnival already owns selection and reservation as one party action.
+    admit:(g,offer)=>carnival.chooseRecreation(g,offer,guests())
+   },
+   explore:{admit:()=>false} // The activity planner continues normal wandering.
+  };
+  return Policy.create([...Policy.channels.map(channel=>({...channel,...handlers[channel.id]})),...recreationChannels]);
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkRecreationChannels;

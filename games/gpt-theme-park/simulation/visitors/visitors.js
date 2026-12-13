@@ -134,7 +134,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,cap=36,onPayment=()=>{},onGateCrossing=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null}={}){
+ function create({random=Math.random,cap=36,onPayment=()=>{},onGateCrossing=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,recreationChannels}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
   function setTuning(raw){tuning=Balance.normalizeTuning(raw);return tuning}
@@ -206,8 +206,8 @@ const ParkVisitors=(()=>{
    return n;
   }
   const activities=createActivityPlanner();
-  const {setRideOpen,previewDecision}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
-   chooseNext,onPayment,random,Needs,Model:M,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency});
+  const {setRideOpen,previewDecision,recreationPolicy}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
+   chooseNext,onPayment,random,Needs,Model:M,recreationChannels,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency});
   // Queue forecasts are hypothetical and independent of gate connectivity, availability and RNG.
   function queueRideOptions(){return Object.entries(M.items).filter(([id,item])=>item.ride&&item.ports&&item.ride.operational!==false&&!id.endsWith('_legacy')).map(([id,item])=>({id,name:item.name}))}
   function previewQueue(age,rideId,wait,raw=tuning){
@@ -388,7 +388,7 @@ const ParkVisitors=(()=>{
   }
   function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0){randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof,detailed,requestedHz);left-=slice}}
   function stats(){let inside=0,mood=0;for(const g of guests)if(g.inside){inside++;mood+=g.mood}return {inside,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside?Math.round(mood/inside):null}}
-  return {get tuning(){return tuning},setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
+  return {get tuning(){return tuning},recreationPolicy,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

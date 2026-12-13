@@ -3,8 +3,8 @@
 const ParkVisitorActivities=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('./urgency.js');
- const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./recreation-policy.js');
- const {fullQueueWait:FULL_QUEUE_WAIT,queueRetry:QUEUE_RETRY,fullRideCooldown:FULL_RIDE_COOLDOWN,rideDecisionRetry:RIDE_DECISION_RETRY}=Balance.decisions;
+ const Recreation=typeof ParkRecreationChannels!=='undefined'?ParkRecreationChannels:require('./recreation-channels.js');
+ const {fullQueueWait:FULL_QUEUE_WAIT,queueRetry:QUEUE_RETRY,fullRideCooldown:FULL_RIDE_COOLDOWN}=Balance.decisions;
  const nameOf=(record,items,fallback)=>record?items[record.build.id].name:fallback;
  const views={
   rest:{
@@ -90,7 +90,7 @@ const ParkVisitorActivities=(()=>{
   return typeof profile==='function'?profile(guest):profile;
  }
  function legacyRoute(guest,context,maps,items){return byStage.get(guest.stage)?.route(guest,context,maps,items);}
- function install({activities,rides,shops,carnival,rest,guests,chooseNext,onPayment,random,Needs,Model,getDecisions=()=>Balance.decisions,getUrgency=()=>Balance.urgency}){
+ function install({activities,rides,shops,carnival,rest,guests,chooseNext,onPayment,random,Needs,Model,getDecisions=()=>Balance.decisions,getUrgency=()=>Balance.urgency,recreationChannels}){
   // The engines replace their maps on network sync. Read their latest maps on demand.
   const facilities={get rides(){return rides.rides;},get shops(){return shops.shops;},
    get carnivals(){return carnival.games;},get amenities(){return rest.sites;}};
@@ -159,19 +159,13 @@ const ParkVisitorActivities=(()=>{
    }
    return false;
   }
-  function recreationOffers(g,shopBlocked=false){
-   return {
-    ride:g.cooldown<=0&&!(g.rideDecisionCooldown>0)?rides.recreationOffer(g):null,
-    shopping:!shopBlocked&&g.shopCooldown<=0?shops.browseOffer(g):null,
-    carnival:g.cooldown<=0?carnival.recreationOffer(g):null
-   };
-  }
+  const recreationPolicy=Recreation.create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels});
   // The same plan is sampled live and read by the Visitor Lab.
   function decisionPlan(g,settings,curves){
    const services=g.shopCooldown<=0?shops.serviceChoices(g,false,true):[];
    const missing=g.shopCooldown<=0&&!services.length&&shops.wantsService(g);
    const seat=rest.restOffer(g,true)?.best;
-   const offers=recreationOffers(g,missing),odds=Policy.distribution(g,offers,settings);
+   const offers=recreationPolicy.offersFor(g,missing),odds=recreationPolicy.distribution(g,offers,settings);
    return {...Urgency.distribution(g,services,seat,odds,curves),offers,seat,missing};
   }
   function previewDecision(g,settings=getDecisions(),curves=getUrgency()){
@@ -179,8 +173,7 @@ const ParkVisitorActivities=(()=>{
    const label=record=>Model.items[record.build.id]?.name??record.build.id;
    for(const option of plan.options){const target=option.shop??option.seat;if(target)destinations.set(target,(destinations.get(target)??0)+option.probability)}
    for(const [target,probability] of destinations)details.push({label:label(target),probability});
-   const ride=plan.offers.ride;
-   if(ride){const total=ride.pool.reduce((sum,r)=>sum+rides.recreationWeight(g,r,settings),0);for(const r of ride.pool)if(total>0)details.push({label:label(r),probability:plan.probabilities.ride*rides.recreationWeight(g,r,settings)/total})}
+   recreationPolicy.preview(g,plan.offers,plan.probabilities,settings,details,label);
    return {probabilities:plan.probabilities,details,reason:plan.missing?'Essential service unavailable; other available activities remain possible.':'Need urgency and recreation share the next activity decision.'};
   }
   function startRecreation(g){
@@ -191,7 +184,7 @@ const ParkVisitorActivities=(()=>{
    const chosen=Urgency.choose(plan,random);
    shops.audit(g,chosen?.shop);
    if(!plan.seat&&g.stamina<=58)rest.seek(g);
-   if(!offers.ride&&g.cooldown<=0&&!(g.rideDecisionCooldown>0))g.rideDecisionCooldown=RIDE_DECISION_RETRY;
+   recreationPolicy.afterDecision(g,offers);
    g.recreationCooldown=settings.recreationRetry;
    if(!chosen)return false;
    if(chosen.shop){
@@ -201,21 +194,7 @@ const ParkVisitorActivities=(()=>{
     return false;
    }
    if(chosen.seat)return rest.reserve(g,chosen.seat,true);
-   const channel=chosen.channel;
-   if(channel==='ride'){
-    const ride=rides.chooseRecreation(g,offers.ride,random,settings);
-    if(!ride)return false;
-    g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;chooseNext(g);return true;
-   }
-   if(channel==='carnival')return carnival.chooseRecreation(g,offers.carnival,guests());
-   if(channel==='shopping'){
-    const pool=offers.shopping.pool,shop=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
-    if(!shops.reserveBrowse(g,shop))return false;
-    g.browseTrip=true;
-    if(headToShop(g,shop))return true;
-    shops.releaseBrowse(g);g.browseTrip=false;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
-   }
-   return false;
+   return recreationPolicy.start(chosen.channel,g,offers,settings);
   }
 
   const priority={services:10,rest:20,recreation:30,carnival:40,rides:50};
@@ -251,7 +230,7 @@ const ParkVisitorActivities=(()=>{
     route:(g,context)=>view.route(g,context,facilities,Model.items),
     publicRoute:g=>view.route(g,{},facilities,Model.items).next});
   }
-  return {setRideOpen,previewDecision};
+  return {setRideOpen,previewDecision,recreationPolicy};
  }
  return {install,legacyRoute,profileFor};
 })();
