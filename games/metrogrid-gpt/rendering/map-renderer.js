@@ -31,7 +31,13 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
    c.lineCap='round';c.lineJoin='round';
    for(const g of groups){c.strokeStyle=g.type.edge;c.lineWidth=width(g.type)+2*g.type.sidewalkWidth;c.stroke(g.surface);}
    for(const g of groups){c.strokeStyle=g.type.asphalt;c.lineWidth=width(g.type);c.stroke(g.surface);}
-   if(cam.zoom>.4){c.lineCap='butt';c.lineWidth=.45;for(const g of groups){c.strokeStyle=g.type.marking;if(g.custom)c.setLineDash([3,5]);c.stroke(g.markings);if(g.custom)c.setLineDash([]);}}
+   c.lineCap='butt';
+   for(const g of groups)if(g.type.medianWidth){c.strokeStyle=g.type.medianColor;c.lineWidth=g.type.medianWidth;c.stroke(g.median);}
+   if(cam.zoom>.4){
+    c.lineWidth=.35;
+    for(const g of groups)if(g.type.marking){c.strokeStyle=g.type.marking;c.stroke(g.divider);c.strokeStyle=g.type.laneMarking;c.stroke(g.edgeLines);}
+    c.setLineDash([3,3]);for(const g of groups)if(g.type.marking){c.strokeStyle=g.type.laneMarking;c.stroke(g.laneLines);}c.setLineDash([]);
+   }
    c.restore();c.strokeStyle='#a7bc83';c.lineWidth=1.5/cam.zoom;c.strokeRect(0,0,size,size);
    this.drawEntrances(network);
   }
@@ -47,20 +53,22 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
   }
   drawPreview(tool,network){
    const c=this.previewCtx,cam=this.camera;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,this.overlay.width,this.overlay.height);
-   if(!tool.active||!tool.hover)return;
+   if(!tool.active||(!tool.hover&&!tool.selected))return;
    cam.transform(c,this.dpr);c.save();c.beginPath();c.rect(0,0,size,size);c.clip();
    const p=tool.hover,plan=tool.preview;
    function point(q,color,r=2.7){if(!q)return;c.beginPath();c.arc(q.x*s,q.z*s,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
    function path(e){c.moveTo(e.a.x*s,e.a.z*s);if(e.control)c.quadraticCurveTo(e.control.x*s,e.control.z*s,e.b.x*s,e.b.z*s);else c.lineTo(e.b.x*s,e.b.z*s);}
    function stroke(parts,t,color){c.beginPath();for(const e of parts)path(e);c.strokeStyle=color;c.lineWidth=width(t)+2*t.sidewalkWidth;c.lineCap='round';c.lineJoin='round';c.stroke();}
-   if(tool.target){
+   function direction(e,t){if(t.lanesForward===t.lanesBackward)return;const a=MetroRoadShape.at(e,.4),b=MetroRoadShape.at(e,.6),dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(!d)return;const x=b.x*s,z=b.z*s,ux=dx/d,uz=dz/d;c.beginPath();c.moveTo(x-ux*6-uz*3,z-uz*6+ux*3);c.lineTo(x,z);c.lineTo(x-ux*6+uz*3,z-uz*6-ux*3);c.lineWidth=1.5;c.strokeStyle='#fff3a1';c.stroke();}
+   if(tool.target&&tool.mode!=='inspect'){
     const e=tool.target,t=type(e.typeId);stroke([e],t,e.protectedRoad?'rgba(238,178,90,.75)':tool.mode==='demolish'?'rgba(238,106,99,.72)':'rgba(82,223,242,.72)');
     point(e.a,'#b1edff');point(e.b,'#b1edff');
     if(tool.mode==='split')point(MetroRoadShape.at(e,.5),'#f8dc85',3.5);
     if(e.control)point(e.control,'#f8dc85',3.5);
    }
-   if(tool.selected){const e=network.edges.get(tool.selected);if(e){stroke(plan?.parts||[e],type(e.typeId),plan?.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');point(e.a,'#b1edff');point(e.b,'#b1edff');point(p,'#f8dc85',3.5);}}
-   else if(tool.typeId&&tool.anchor&&plan){const t=type(tool.typeId),parts=plan.parts||[{a:tool.anchor,b:plan.end||p}];stroke(parts,t,plan.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');point(tool.anchor,'#d8fbff');point(tool.control,'#f8dc85',3.5);point(plan.end||p,'#70e7f6');}
+   if(tool.mode==='inspect'&&(tool.selected||tool.target)){const e=network.edges.get(tool.selected)||tool.target;if(e){const t=type(e.typeId);stroke([e],t,'rgba(82,223,242,.46)');direction(e,t);point(e.a,'#b1edff');point(e.b,'#b1edff');}}
+   else if(tool.selected){const e=network.edges.get(tool.selected);if(e){stroke(plan?.parts||[e],type(e.typeId),plan?.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');point(e.a,'#b1edff');point(e.b,'#b1edff');point(p,'#f8dc85',3.5);}}
+   else if(tool.typeId&&tool.anchor&&plan){const t=type(tool.typeId),parts=plan.parts||[{a:tool.anchor,b:plan.end||p}];stroke(parts,t,plan.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');for(const e of parts)direction(e,t);point(tool.anchor,'#d8fbff');point(tool.control,'#f8dc85',3.5);point(plan.end||p,'#70e7f6');}
    else if(tool.typeId)point(p,'#70e7f6');
    c.restore();
   }

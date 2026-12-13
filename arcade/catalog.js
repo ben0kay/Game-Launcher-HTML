@@ -10381,9 +10381,9 @@ const GAMES = [
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T18:56:31.220Z",
-    "description": "Build connected two-lane roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
-    "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, select a two-lane road and place straight, bent and curved segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
+    "updatedAt": "2026-12-13T19:20:24.407Z",
+    "description": "Build connected streets, highways and rural roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
+    "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, choose from six road profiles and place straight, bent and curved segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
     "infoStats": [
       {
         "value": "2.048 km",
@@ -10394,8 +10394,8 @@ const GAMES = [
         "label": "Grid cells"
       },
       {
-        "value": "1",
-        "label": "Road type"
+        "value": "6",
+        "label": "Road types"
       }
     ],
     "contents": [
@@ -10405,7 +10405,8 @@ const GAMES = [
           "Two-lane road — One lane in each direction, with sidewalks and center markings.",
           "Road placement — Click a start and end point, preview the segment and continue from its endpoint. Grid crossings connect automatically.",
           "Outside connection — Extend the prebuilt two-lane road from the western boundary; future arrivals and departures will use its stable portal record.",
-          "Road editor — Three placement modes, midpoint splitting, editable curve control points, demolition and 100-edit undo history; starter connection protected."
+          "Road editor — Three placement modes, midpoint splitting, editable curve control points, demolition and 100-edit undo history; starter connection protected.",
+          "Road families — Build two-, three-, four- and six-lane roads, divided highways and dirt roads. Inspect individual sections to change speed or reverse asymmetric direction."
         ]
       },
       {
@@ -10418,7 +10419,7 @@ const GAMES = [
       {
         "title": "Current scope",
         "items": [
-          "Foundation — Six road profiles (one buildable), directional lane descriptors, local graph edits, occupied chunks and cached geometry. No live lane routing, vehicles, zoning, economy or saved cities yet."
+          "Foundation — Six buildable road profiles, directional lane descriptors, local graph edits, occupied chunks and cached geometry. No live lane routing, vehicles, zoning, economy or saved cities yet."
         ]
       }
     ],
@@ -10454,7 +10455,8 @@ const GAMES = [
                 "id": "metro-02c",
                 "title": "METRO-02C — Road family construction",
                 "items": [
-                  "Enable 2+1, 2+2, 3+3, highway and dirt profiles through the same editor and renderer. Add road direction flip, appropriate widths, markings, median, shoulders, surface and placement clearance. Use per-road speed overrides and inspector; preserve defaults."
+                  "Implemented initial road families: six buildable profiles with directional lane markings, median, shoulders, dirt surface, local road-width checks, per-section speed overrides and direction flip, plus undo. Browser verification pending.",
+                  "Detailed junction clearance and transitions are later work; no live traffic yet."
                 ]
               },
               {

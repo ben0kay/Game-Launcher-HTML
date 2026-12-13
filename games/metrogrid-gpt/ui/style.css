@@ -2,3 +2,5 @@
 #preview-canvas{position:absolute;inset:0;pointer-events:none;outline:none}
 
 #road-modes{display:flex;align-items:center;gap:6px;flex-wrap:wrap}button:disabled{opacity:.42;cursor:default}#undo{margin-left:auto}
+
+#road-inspector{display:grid;gap:5px;padding:6px 8px;border:1px solid #496475;border-radius:6px;background:#102331;font-size:12px}#road-speed{width:70px;background:#172e3e;border:1px solid #476273;border-radius:4px;color:inherit;font:inherit;padding:6px}#road-default{color:#abc4d0}

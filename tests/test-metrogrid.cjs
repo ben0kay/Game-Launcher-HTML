@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../games/metrogrid-gpt'),context=vm.createContext({Path2D:class {moveTo(){} lineTo(){}},window:{devicePixelRatio:1}});
-for(const f of ['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js'].includes(f))script.runInContext(context);}
+for(const f of ['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-clearance.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-clearance.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js'].includes(f))script.runInContext(context);}
 const {MetroConfig:C,MetroNetwork:N,MetroCamera:K}=vm.runInContext('({MetroConfig,MetroNetwork,MetroCamera})',context);
 const a=(x,z)=>({x,z}),id=C.roadTypes[0].id,n=new N.Network();
 assert.equal(C.type(id).lanesForward+C.type(id).lanesBackward,2);
@@ -34,9 +34,9 @@ console.log('Incremental edit, occupied chunk, preview isolation and cached geom
 const {MetroRoadProfiles:P,MetroStarterMap:S}=vm.runInContext('({MetroRoadProfiles,MetroStarterMap})',context);
 const three=P.type('local-three-lane');assert.equal(three.lanesForward,2);assert.equal(three.lanesBackward,1);assert.equal(P.laneOffset(three,'forward',0),0);assert.equal(P.laneOffset(three,'forward',1),3.25);assert.equal(P.laneOffset(three,'backward',0),-3.25);assert.equal(P.laneOffset(three,'backward',1),null);
 const sample={id:'1,0:2,0',a:a(1,0),b:a(2,0),typeId:three.id,speedLimitKph:25};const lanes=P.lanes(sample);assert.equal(lanes.length,3);assert.equal(new Set(lanes.map(x=>x.id)).size,3);assert.equal(lanes[2].from,sample.b);assert.equal(lanes[2].to,sample.a);assert(lanes.every(x=>x.speedKph===25));
-assert(P.width(P.type('highway-six-lane'))>P.width(P.type('arterial-six-lane')));assert.equal(P.roadTypes.filter(x=>x.buildable).length,1);
+assert(P.width(P.type('highway-six-lane'))>P.width(P.type('arterial-six-lane')));assert.equal(P.roadTypes.filter(x=>x.buildable).length,6);
 const starter=S.createStarter(),entry=starter.entrances.get('west-connection');assert.equal(starter.edges.size,8);assert.equal(starter.degree(entry.boundary),1);assert.equal(starter.degree(entry.attachment),1);assert(entry.allowsArrival&&entry.allowsDeparture);assert(entry.edgeIds.every(id=>starter.edges.get(id).protectedRoad));
-const startRevision=starter.revision;assert(!starter.build(a(8,64),a(12,64),three.id).ok);assert.equal(starter.revision,startRevision);
+const startRevision=starter.revision;assert(!starter.build(a(8,64),a(12,64),'invalid').ok);assert.equal(starter.revision,startRevision);
 const extension=starter.build(entry.attachment,a(12,64),id);assert(extension.ok);assert.equal(extension.checkedSegments,4);assert.equal(starter.degree(entry.attachment),2);assert.equal(starter.edges.size,12);assert(extension.edges.every(e=>!e.protectedRoad));assert(entry.edgeIds.every(id=>starter.edges.get(id).protectedRoad));
 assert.equal(S.createStarter().edges.size,8);assert.equal(P.lanes(starter.edges.get(entry.edgeIds[0])).length,2);console.log('Road profile, directional lane descriptors and starter entrance regressions passed.');
 
@@ -60,3 +60,16 @@ bt.setMode('edit');assert(bt.place(Q.at(ce,.5)).started);assert(bt.setHover(a(19
 const beforeUndo=large.edges.size;assert(large.undo().ok);assert.equal(large.edges.size,beforeUndo-4);assert.equal(large.nodes.get('1,1'),remoteNode);assert.equal(large.chunks.get('0,0'),remoteChunk);
 const geom=new G.GeometryCache();const c1=geom.getShape(ce);assert.equal(geom.getShape(ce),c1);assert.equal(geom.builds,1);
 console.log('Road editor, exact curve split, local crossing validation, protected entrance and undo regressions passed.');
+
+const family=new N.Network();for(const [i,t] of P.roadTypes.entries())assert(family.build(a(5,i*5+5),a(12,i*5+5),t.id).ok);
+const asymmetric=family.edgeAt(a(5,10),a(6,10));assert.equal(P.markingOffsets(three).divider,-1.625);assert.equal(P.markingOffsets(three).lanes[0],1.625);assert.equal(P.markingOffsets(P.type('highway-six-lane')).median.length,2);
+const familyRev=family.revision,localChunk=family.chunks.get('0,0'),localRev=localChunk.revision;
+const rules=family.setSpeed(asymmetric.id,25);assert(rules.ok);assert(rules.change.rulesOnly);assert.equal(family.revision,familyRev);assert.equal(localChunk.revision,localRev);assert.equal(P.lanes(asymmetric)[0].speedKph,25);assert(!family.setSpeed(asymmetric.id,131).ok);assert(!family.setSpeed(asymmetric.id,25).ok);assert(family.undo().ok);assert.equal(asymmetric.speedLimitKph,null);
+const flipped=family.flip(asymmetric.id);assert(flipped.ok);assert.equal(flipped.change.updatedEdgeIds[0],asymmetric.id);assert.equal(family.edges.get(asymmetric.id).a.x,6);assert.equal(P.lanes(family.edges.get(asymmetric.id))[0].from.x,6);assert(family.undo().ok);assert.equal(family.edges.get(asymmetric.id).a.x,5);
+assert(!starter.setSpeed(entry.edgeIds[0],30).ok);assert(!starter.flip(entry.edgeIds[0]).ok);
+const wide=new N.Network();assert(wide.build(a(10,10),a(20,10),'highway-six-lane').ok);const wr=wide.revision;assert(!wide.build(a(10,11),a(20,11),'arterial-six-lane').ok);assert.equal(wide.revision,wr);assert(wide.build(a(20,10),a(24,10),id).ok);assert(wide.build(a(15,5),a(15,15),id).ok);
+const selected=new T.RoadTool(family);selected.setMode('inspect');assert(selected.place(a(5.5,10)).started);assert.equal(selected.selected,asymmetric.id);
+const curveWide=new N.Network();assert(curveWide.buildShapes([{a:a(20,20),control:a(30,20),b:a(30,30)}],'arterial-six-lane').ok);assert(!curveWide.buildShapes([{a:a(20,20.5),control:a(30,20.5),b:a(30,30.5)}],'arterial-six-lane').ok);
+const offsets=G.offsetPoints({a:a(0,0),b:a(1,0)},1.625);assert.equal(offsets[0].z,1.625);assert.equal(offsets[1].z,1.625);assert.equal(G.offsetPoints({a:a(1,0),b:a(0,0)},1.625)[0].z,-1.625);
+const familyCam=new K.Camera(),familyRender=new R.Renderer(layer(),layer(),familyCam);familyRender.resize();familyRender.draw(family,selected);const fw=familyRender.stats.worldDraws,fb=familyRender.cache.builds;assert(family.setSpeed(asymmetric.id,35).ok);familyRender.draw(family,selected);assert.equal(familyRender.stats.worldDraws,fw);assert.equal(familyRender.cache.builds,fb);
+console.log('Road family construction, clearance, speed rules, direction and rendering regressions passed.');

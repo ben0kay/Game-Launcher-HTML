@@ -1,5 +1,5 @@
 'use strict';
-const MetroNetwork=(function networkFactory(config,shape){
+const MetroNetwork=(function networkFactory(config,shape,clearance){
  const pointKey=p=>p.x+","+p.z;
  const edgeKey=(a,b)=>a.x<b.x||a.x===b.x&&a.z<b.z?pointKey(a)+":"+pointKey(b):pointKey(b)+":"+pointKey(a);
  const n=config.map.cells,span=config.map.chunkCells;
@@ -9,7 +9,7 @@ const MetroNetwork=(function networkFactory(config,shape){
  const chunkOf=e=>chunkKey(Math.floor(Math.min(e.a.x,e.b.x)/span),Math.floor(Math.min(e.a.z,e.b.z)/span));
  const bad=(reason,extra={})=>({ok:false,reason,edges:[],newCount:0,checkedSegments:0,change:null,...extra});
  class Network{
-  constructor(){this.edges=new Map();this.nodes=new Map();this.chunks=new Map();this.shapeChunks=new Map();this.entrances=new Map();this.revision=0;this.nextShape=1;this.lengthCells=0;this.history=[];}
+  constructor(){this.edges=new Map();this.nodes=new Map();this.chunks=new Map();this.shapeChunks=new Map();this.entrances=new Map();this.revision=0;this.nextShape=1;this.lengthCells=0;this.history=[];this.wideCount=0;this.rulesRevision=0;}
   scan(a,b,typeId,collect){
    if(!shape.valid(a)||!shape.valid(b)||!config.type(typeId)?.buildable)return bad("Outside map or unknown road");
    if(!valid(a)||!valid(b))return this.planShapes([{a,b}],typeId);
@@ -24,6 +24,11 @@ const MetroNetwork=(function networkFactory(config,shape){
      newCount++;if(collect)edges.push(e);
     }
    }
+   if(newCount&&(this.wideCount||this.shapeChunks.size||clearance.wide({typeId}))){
+    const corridor={a,b,typeId};
+    const result=clearance.validate(this,corridor,new Set(),true);
+    if(!result.ok)return bad(result.reason,{end:b,checkedSegments:length});
+   }
    return {ok:newCount>0,reason:!length?"Choose another grid point":!newCount?"Road already exists":"",edges,newCount,end:b,checkedSegments:length};
   }
   plan(a,b,typeId){return this.scan(a,b,typeId,true);}
@@ -33,12 +38,9 @@ const MetroNetwork=(function networkFactory(config,shape){
    const edges=[];let checkedSegments=0;
    for(const part of parts){
     if(!shape.admissible(part))return bad("Choose distinct points and a non-folding curve",{end:part.b,parts});
-    const e=shape.prepare({...part,typeId,custom:true});const b=e.bounds;
-    for(const f of this.visible(b.minX-.02,b.minZ-.02,b.maxX+.02,b.maxZ+.02)){
-     if(ignore.has(f.id))continue;checkedSegments++;
-     if(shape.conflicts(e,f))return bad("Road crosses or overlaps another road; split at a junction first",{end:part.b,parts,checkedSegments});
-    }
-    for(const f of edges)if(shape.conflicts(e,f))return bad("Road overlaps itself",{end:part.b,parts,checkedSegments});
+    const e=shape.prepare({...part,typeId,custom:true});const result=clearance.validate(this,e,ignore);checkedSegments+=result.checked;
+    if(!result.ok)return bad(result.reason,{end:part.b,parts,checkedSegments});
+    for(const f of edges)if(clearance.conflicts(e,f))return bad("Road overlaps itself",{end:part.b,parts,checkedSegments});
     edges.push(e);
    }
    return {ok:edges.length>0,reason:"",edges,parts,end:parts.at(-1)?.b,newCount:edges.length,checkedSegments};
@@ -54,7 +56,7 @@ const MetroNetwork=(function networkFactory(config,shape){
    return this.commit(plan,added,[],true);
   }
   insert(e,nodeIds,chunkIds){
-   this.edges.set(e.id,e);this.lengthCells+=e.lengthCells??1;
+   this.edges.set(e.id,e);if(clearance.wide(e))this.wideCount++;this.lengthCells+=e.lengthCells??1;
    for(const p of [e.a,e.b]){
     const key=pointKey(p);let node=this.nodes.get(key);
     if(!node){node={id:key,x:p.x,z:p.z,edges:new Set()};this.nodes.set(key,node);}
@@ -65,7 +67,7 @@ const MetroNetwork=(function networkFactory(config,shape){
    for(const key of keys){let chunk=index.get(key);if(!chunk){chunk={id:key,revision:0,edges:new Map()};index.set(key,chunk);}chunk.edges.set(e.id,e);chunkIds.add(key);}
   }
   remove(e,nodeIds,chunkIds){
-   this.edges.delete(e.id);this.lengthCells-=e.lengthCells??1;
+   this.edges.delete(e.id);if(clearance.wide(e))this.wideCount--;this.lengthCells-=e.lengthCells??1;
    for(const p of [e.a,e.b]){const key=pointKey(p),node=this.nodes.get(key);node.edges.delete(e.id);nodeIds.add(key);}
    const index=e.custom?this.shapeChunks:this.chunks;
    for(const key of e.custom?shape.chunkKeys(e.bounds):[chunkOf(e)]){const chunk=index.get(key);chunk.edges.delete(e.id);chunkIds.add(key);}
@@ -78,9 +80,26 @@ const MetroNetwork=(function networkFactory(config,shape){
    for(const key of nodeIds)if(!this.nodes.get(key).edges.size)this.nodes.delete(key);
    for(const key of chunkIds)for(const index of [this.chunks,this.shapeChunks]){const chunk=index.get(key);if(chunk){chunk.revision++;if(!chunk.edges.size)index.delete(key);}}
    this.revision++;
-   if(record){this.history.push({added,removed});if(this.history.length>100)this.history.shift();}
+   if(record)this.record({added,removed});
    const a=new Set(added.map(e=>e.id)),r=new Set(removed.map(e=>e.id));
    return {...plan,ok:true,edges:added,change:{revision:this.revision,addedEdgeIds:[...a].filter(id=>!r.has(id)),removedEdgeIds:[...r].filter(id=>!a.has(id)),updatedEdgeIds:[...a].filter(id=>r.has(id)),affectedNodeIds:[...nodeIds],affectedChunkIds:[...chunkIds]}};
+  }
+  record(entry){this.history.push(entry);if(this.history.length>100)this.history.shift();}
+  setSpeed(id,value,record=true){
+   const e=this.edges.get(id);if(!e||e.protectedRoad)return bad(e?"Starter connection is protected":"Select a road");
+   if(value!==null&&(!Number.isInteger(value)||value<10||value>130))return bad("Speed must be a whole number from 10 to 130 km/h");
+   const previous=e.speedLimitKph??null;if(previous===value)return bad("Speed unchanged");
+   // Operational data changes in place; geometry identity and chunk revisions
+   // are intentionally unchanged. Future traffic consumes rulesRevision.
+   e.speedLimitKph=value;this.rulesRevision++;
+   if(record)this.record({speed:true,id,previous});
+   return {ok:true,edges:[e],change:{revision:this.revision,rulesRevision:this.rulesRevision,addedEdgeIds:[],removedEdgeIds:[],updatedEdgeIds:[id],affectedNodeIds:[],affectedChunkIds:[],rulesOnly:true}};
+  }
+  flip(id){
+   const e=this.edges.get(id);if(!e||e.protectedRoad)return bad(e?"Starter connection is protected":"Select a road");
+   const t=config.type(e.typeId);if(t.lanesForward===t.lanesBackward)return bad("Road has equal lanes in both directions");
+   const reverse={...e,a:e.b,b:e.a};
+   return this.commit({},[e.custom?shape.prepare(reverse):reverse],[e],true);
   }
   demolish(id){
    const e=this.edges.get(id);if(!e||e.protectedRoad)return bad(e?"Starter connection is protected":"Select a road");
@@ -101,6 +120,7 @@ const MetroNetwork=(function networkFactory(config,shape){
   }
   undo(){
    const t=this.history.pop();if(!t)return bad("Nothing to undo");
+   if(t.speed)return this.setSpeed(t.id,t.previous,false);
    return this.commit({},t.removed,t.added,false);
   }
   degree(p){return this.nodes.get(pointKey(p))?.edges.size||0;}
@@ -127,9 +147,9 @@ const MetroNetwork=(function networkFactory(config,shape){
    }
    yield* this.visibleShapes(minX,minZ,maxX,maxZ);
   }
-  nearest(p,radius=.65){
+  nearest(p,radius=clearance.maxRadius+.2){
    if(!shape.valid(p))return null;let best=null,d=radius;
-   for(const e of this.visible(p.x-radius,p.z-radius,p.x+radius,p.z+radius)){const q=shape.distanceTo(e,p);if(q<d){d=q;best=e;}}
+   for(const e of this.visible(p.x-radius,p.z-radius,p.x+radius,p.z+radius)){const q=shape.distanceTo(e,p);if(q<d&&q<=clearance.radius(e)+.2){d=q;best=e;}}
    return best;
   }
   snapPoint(p){
@@ -140,4 +160,4 @@ const MetroNetwork=(function networkFactory(config,shape){
   }
  }
  return {Network,snap,valid,edgeKey};
-})(MetroConfig,MetroRoadShape);
+})(MetroConfig,MetroRoadShape,MetroRoadClearance);
