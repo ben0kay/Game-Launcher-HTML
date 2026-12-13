@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-utility-toolbox-foundation","date":"2026-12-13","area":"Utility Toolbox","summary":"Added Utility Toolbox as a major Nexus tab with planned tool groups and a 12-phase development roadmap.","href":"utility-toolbox.html"},
   {"id":"2026-12-13-city-generator-roadmap","date":"2026-12-13","area":"Creation Studio","summary":"Added City Generator to Studio navigation with a planned workspace and 12-phase roadmap for procedural, game-ready cities.","href":"creation-city.html"},
   {"id":"2026-12-13-entertainment-ent06-charts","date":"2026-12-13","area":"Entertainment","summary":"ENT-06 adds daily and weekly movie/TV charts, rank movement and an independent Netflix Canada Top 10 collector.","href":"entertainment.html"},
   {"id":"2026-12-13-entertainment-ent05-tv-discovery","date":"2026-12-13","area":"Entertainment","summary":"ENT-05 adds dedicated TV discovery, shared movie/TV filtering, returning and on-air series, Canadian episodes and available season metadata.","href":"entertainment.html"},

@@ -1,0 +1,16 @@
+/* Utility Toolbox · shared theme tokens and independent landing page. */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--nexus-page-bg,var(--nexus-color-bg));color:var(--nexus-page-text,var(--nexus-color-text));font:var(--nexus-font-size-compact)/var(--nexus-line-height-normal) var(--nexus-font-system)}
+.utility-shell{max-width:var(--nexus-width-standard);padding:0 var(--nexus-gutter-standard) 30px;margin:auto}
+.utility-intro{padding:20px 0}
+.utility-eyebrow,.utility-card small{color:var(--nexus-page-muted,var(--nexus-color-muted));font-size:12px}
+.utility-intro h1{font-size:clamp(24px,4vw,34px);margin:4px 0}
+.utility-shell h2{font-size:17px;margin:12px 0 4px}
+.utility-shell a{color:var(--nexus-page-accent,var(--nexus-color-accent))}
+.utility-shell a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.utility-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:10px}
+.utility-card{min-width:0;background:var(--nexus-page-panel,var(--nexus-color-panel));border:1px solid var(--nexus-page-border,var(--nexus-color-border));border-radius:var(--nexus-radius-12);padding:12px;overflow-wrap:anywhere}
+.utility-icon{display:block;color:var(--nexus-page-accent,var(--nexus-color-accent));font-size:24px}
+.utility-card h3{font-size:14px;margin:6px 0}
+.utility-card p{margin:0 0 8px;color:var(--nexus-page-muted,var(--nexus-color-muted))}
+.utility-footer{padding:24px 0}

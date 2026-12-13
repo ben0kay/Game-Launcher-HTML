@@ -18,6 +18,8 @@ GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/R
 
 **[City Generator](creation-city.html)** — planned Creation Studio tool for seeded game-ready urban layouts. [CITY-01–CITY-12 roadmap](creation-city-roadmap.html) covers roads, parcels, districts, procedural 3D buildings, architectural themes, terrain, infrastructure, scenery, transport metadata, editing, exports and large-city performance. The workspace is registered and accessible; the generation engine is not implemented yet.
 
+**[Utility Toolbox](utility-toolbox.html)** — major Nexus category for practical browser utilities. [UTILITY-01–UTILITY-12 roadmap](utility-toolbox-roadmap.html) covers the shared workspace, calculators, conversions, time/date, text, colour, images, files, currency, presets and testing. The landing page and roadmap are implemented; individual tools are planned.
+
 ## Repository structure
 
 | File | Purpose |
@@ -31,6 +33,7 @@ GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/R
 | `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, dungeon, texture, planet, asset and unit simulation workshops, future tool pages and dedicated roadmaps. |
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
 | `entertainment.html`, `entertainment/`, `entertainment-roadmap.html` | Entertainment Hub, shared roadmap and planned movie/TV discovery; existing `watchlist.html` remains the personal list. |
+| `utility-toolbox.html`, `utility/`, `utility-toolbox-roadmap.html` | Utility Toolbox landing page and roadmap. |
 | `news.html` | News Station personal RSS reader. |
 | `news/` | News UI assets, shared source catalogue and Python collector. |
 | `.github/workflows/news-station.yml` | Scheduled collector publishing JSON to the separate `news-data` branch. |

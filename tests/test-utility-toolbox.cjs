@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {app,menus}=require('../core/application-registry.cjs'),{routes}=require('../core/navigation-registry.cjs');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+assert(menus.main.some(([id])=>id==='utility-toolbox'));
+assert.equal(app('utility-toolbox').roadmap,'utility-toolbox-roadmap.html');
+assert.equal(routes['utility-toolbox-roadmap.html'][0].active,'utility-toolbox.html');
+const road=read('utility-toolbox-roadmap.html');
+assert.equal([...road.matchAll(/class="road-status implemented"/g)].length,1);
+assert.equal([...road.matchAll(/class="road-status planned"/g)].length,11);
+assert(read('nexus-roadmap.html').includes('href="utility-toolbox-roadmap.html"'));
+assert(read('utility-toolbox.html').includes('Planned tool groups'));
+console.log('Utility Toolbox registration, shell and roadmap verified');

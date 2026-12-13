@@ -400,6 +400,29 @@ const apps=[
   "parent": "city",
   "roadmap": null,
   "recent": true
+},
+{
+  "id": "utility-toolbox",
+  "href": "utility-toolbox.html",
+  "name": "Utility Toolbox",
+  "icon": "⚙",
+  "category": "Utilities",
+  "description": "Everyday calculators, converters, timers and practical browser tools.",
+  "parent": "home",
+  "roadmap": "utility-toolbox-roadmap.html",
+  "recent": true,
+  "roadmapOrder": 10
+},
+{
+  "id": "utility-toolbox-roadmap",
+  "href": "utility-toolbox-roadmap.html",
+  "name": "Utility Toolbox Roadmap",
+  "icon": "⚙",
+  "category": "Utilities",
+  "description": "Utility Toolbox development phases.",
+  "parent": "utility-toolbox",
+  "roadmap": null,
+  "recent": true
 }
 ];
 const byId=new Map(apps.map(a=>[a.id,a]));
@@ -430,7 +453,12 @@ const menus={
     [
       "gps",
       "GPS"
-    ]
+    ],
+    ["utility-toolbox"]
+  ],
+  "utilities": [
+    ["utility-toolbox","Overview"],
+    ["utility-toolbox-roadmap","Development roadmap"]
   ],
   "entertainment": [
     ["entertainment","Overview"],
