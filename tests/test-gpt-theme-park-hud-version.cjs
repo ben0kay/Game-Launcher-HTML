@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const H=require('../games/gpt-theme-park/ui/hud/display.js');
+const html=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/index.html'),'utf8');
+const release=html.match(/class="version">([^<]+)<\/span>/)[1];
+const banner=html.match(/id="park-performance"[^>]*>(.*?)<\/div>/)[1];
+assert(banner.indexOf('id="perf-version"')>banner.indexOf('id="perf-tris"'));
+const node={hidden:true,textContent:''};let reads=0;
+H.create({$:id=>id==='perf-version'?node:null,document:{querySelector:s=>{assert.equal(s,'.title-footer .version');reads++;return {textContent:release}}}});
+assert.equal(node.textContent,release.split(' · ')[0]);assert.equal(node.hidden,false);assert.equal(reads,1);
+H.create({$:()=>node,document:{querySelector:()=>null}});assert.equal(node.hidden,true);
+console.log('HUD version: shared release, counter order, one-time read and missing-label fallback passed.');

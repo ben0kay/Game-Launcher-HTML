@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.251
+# GPT Theme Park — v0.5.252
+
+The performance banner displays the loaded release version after FPS and triangles. `ui/hud/display.js` reads the title-screen version once at initialization; no independent version string is maintained.
 
 Roadmap planning only: LITTER-00 now precedes takeaway consumption and establishes the shared cleanliness service, live score and right-side broom icon/panel. LITTER-05 integrates real waste sources and LITTER-06 extends the existing panel. No gameplay or toolbar implementation yet.
 
