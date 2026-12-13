@@ -912,7 +912,7 @@ CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.
 
 ### CORE-14 — Data-driven maintenance profiles
 
-**Planned** · `core-14`
+**Implemented** · `core-14`
 
 - Extend the existing maintenance capability with validated profiles in asset definitions/registry and a shared maintenance module or the ORG-03 owner. Move current ride, carnival and ordinary maintainable wear rules, breakdown thresholds, cost policies and repair eligibility out of hardcoded family checks where safe.
 - Preserve original wear coefficients, random-call order, condition thresholds, idle/occupied ride rates, durability/resistance and upgrade multipliers, carnival cost and closure behavior, repair accounting and staff repair/retrofit job contracts. Use existing maintenance and job systems, not a second lifecycle.

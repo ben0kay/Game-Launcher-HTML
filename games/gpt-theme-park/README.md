@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.258
+# GPT Theme Park — v0.5.259
+
+CORE-14: `simulation/maintenance/condition.js` resolves validated catalogue profiles and owns wear, condition-driven shutdown and paid repair. ParkModel remains the public entry point. Ride repair jobs retain their existing access and progress rules.
 
 Roadmap planning only: COASTER-01 now audits and verifies every physical asset height and updates the building creation standard. COASTER-01B owns shared footprint/height clearance volumes and station profiles. Pillar editing and reverse placement validation are clarified; no gameplay, asset geometry or height changes yet.
 

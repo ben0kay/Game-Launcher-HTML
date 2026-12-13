@@ -1,5 +1,6 @@
 'use strict';
 const ParkAssetRegistry=(()=>{
+ const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('../simulation/maintenance/condition.js');
  const UpgradeVisuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('./models/upgrade-visuals.js');
  const categories={
   paths:{title:'Paths',icon:'path'},
@@ -169,7 +170,9 @@ const ParkAssetRegistry=(()=>{
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
    const visualMetadata=UpgradeVisuals.normalizeAsset(item),lights=resolveLights(item),attendantPost=resolveAttendantPost(item);
    const registered=Object.keys(visualMetadata).length||lights!==undefined||attendantPost!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights}),...(attendantPost===undefined?{}:{attendantPost})}:resolved;
-   items[id]=construction===undefined?registered:{...registered,construction};
+   const conditionProfile=Maintenance.resolveProfile(item);
+   items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
+    ...(construction===undefined?{}:{construction}),conditionProfile};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
    if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);

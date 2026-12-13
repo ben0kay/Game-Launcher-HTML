@@ -71,17 +71,17 @@ const ParkInspectorRides=(()=>{
     });
    },
    paint({game,state,construction,operational},force){
-    const playing=game.players.length,waiting=game.waiting.length,def=game.def,condition=C.condition(game),limit=C.limit(game);
+    const playing=game.players.length,waiting=game.waiting.length,def=game.def,condition=C.condition(game),limit=C.limit(game),cost=M.repairCost(game.build);
     text('carnival-status',construction?'Under construction · '+constructionETA(construction):
      operational.down?(game.evacuating?'Closing · finishing the session':'Closed'):
      !game.ready?'Connect the front to gate-connected plaza paving':
-     condition<def.maintenance.threshold?'Maintenance needed':playing?'Game in progress':waiting?'Waiting to start':'Ready for players');
+     condition<M.items[game.build.id].conditionProfile.threshold?'Maintenance needed':playing?'Game in progress':waiting?'Waiting to start':'Ready for players');
     text('carnival-counts',playing+' / '+def.capacity+' playing · '+waiting+' / '+limit+' waiting or on their way');
     text('carnival-stats',game.sessions+' games · $'+game.revenue+' revenue · '+Math.round(condition)+'% condition');
     text('carnival-staffing',def.staffRequired?def.staffRequired+' staff required':'Self-service');
     text('carnival-open',game.build.open===false?'Open game':'Close game');
-    text('carnival-service','Service · $'+def.maintenance.cost);
-    $('carnival-service').disabled=!!playing||condition>=100||state.cash<def.maintenance.cost;
+    text('carnival-service','Service · $'+cost);
+    $('carnival-service').disabled=!!playing||condition>=100||state.cash<cost;
     const input=$('carnival-wait');
     if(force||doc.activeElement!==input)input.value=limit;
    }};

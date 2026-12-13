@@ -401,3 +401,7 @@ CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.
 
 ### Optional ride attendant posts (OPS-03A/B)
 Declare `attendantPost:{access:'exit',x,y,z,facing,approach:[{x,y,z}]}` only for an operational ride with an exit port. Coordinates are local world units from the unrotated footprint centre, Y is standing height, facing is radians from +Z; approach points are ordered from the public exit toward the post and retraced on egress. Keep the entire authored service corridor clear of fences, supports, boarding and moving geometry. The registry validates bounds and types; the provider rotates position and facing with the building and caches a route to the existing connected exit. Skyloop is the initial authored pilot; do not infer locations or add asset-ID branches. A future booth can replace its anchor without changing job logic. The post is optional and does not gate ride operation or grant a bonus until OPS-03C/D.
+
+### Maintenance profiles
+
+Maintainable assets default to the ordinary profile. Declare `maintenanceProfile:{profile:'mechanical'}` for mechanical wear and breakdown risk, or `{profile:'ride'}` for activity-based wear and eligibility for the existing ride repair provider. Profiles may override `threshold` (greater than zero through 100), `fixedRepairCost` (nonnegative whole dollars), and `closeBelowThreshold` (boolean, requires a threshold). Closure below the threshold and the chance of breakdown at or below it are separate rules. Staff providers still own job access, safety and progress.

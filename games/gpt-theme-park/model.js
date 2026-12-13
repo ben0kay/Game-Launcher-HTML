@@ -329,11 +329,13 @@ const ParkModel=(function createForMap(definition){
  };
  const durability=b=>maintenanceAttribute(b,'durability');
  const resistance=b=>maintenanceAttribute(b,'resistance');
- const maintenanceFactor=value=>1-(value-50)/100;
  const rideHappinessMultiplier=b=>conditionRating(b).happiness;
- const breakdownThreshold=b=>items[b.id]?.carnival?.maintenance.threshold??40;
- const {isDown,downReasons,hasBreakdown,available:operationalAvailable,buildingState,resolve:operationalState}=Operational.create({constructing,
-  implicitBreakdown:b=>!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b))});
+ const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('./simulation/maintenance/condition.js');
+ const {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding}=Maintenance.create({
+  items,constructing,condition,durability,resistance,ownerKey,isDown:b=>isDown(b),setDownReason,upgradeEffects,
+  recordPaidRepair:Statistics.recordPaidRepair
+ });
+ const {isDown,downReasons,hasBreakdown,available:operationalAvailable,buildingState,resolve:operationalState}=Operational.create({constructing,implicitBreakdown});
  function setDownReason(b,reason,active){
   if(!maintainable(b)||!shutdownReasons.includes(reason))return false;
   if(reason==='manual')b.open=!active;
@@ -347,46 +349,8 @@ const ParkModel=(function createForMap(definition){
   for(const key of ['durabilityBonus','resistanceBonus'])if(Number.isFinite(source[key]))b[key]=Math.max(-100,Math.min(100,source[key]));
   if(Number.isFinite(source.wearMultiplier))b.wearMultiplier=Math.max(.8,Math.min(2.25,source.wearMultiplier));
   for(const reason of ['breakdown','hazard'])if(source[reason]===true)b[reason]=true;
-  if(b.breakdown&&items[b.id]?.ride&&Number.isFinite(source.repairWork))
+  if(b.breakdown&&mechanicRepair(b)&&Number.isFinite(source.repairWork))
    b.repairWork=Math.max(0,Math.min(1,source.repairWork));
- }
- // One pass per elapsed park minute, not per frame or guest.
- function tickWear(builds,minutes,random=Math.random,rideOperations=null){
-  if(!Number.isFinite(minutes)||minutes<=0)return;
-  for(const b of builds){
-   if(!maintainable(b)||constructing(b))continue;
-   const item=items[b.id],ride=!!item.ride,mechanical=ride||!!item.carnival;
-   if(!Number.isFinite(b.wearMultiplier))b.wearMultiplier=ride&&random()<.15?1.5+random()*.75:.8+random()*.4;
-   const base=mechanical?1.2:.6;
-   const operation=ride&&rideOperations?.get(ownerKey(b));
-   // A stationary ride ages slowly; mechanical motion and passenger load cause most wear.
-   // Finish an occupied cycle at its normal wear rate even during safe evacuation.
-   let rate=isDown(b)?.25:1;
-   if(ride){
-    if(operation?.phase==='running'){
-     const count=operation.riders?.length??0;
-     const capacity=Math.max(1,operation.def?.slots?.length??item.ride.slots.length);
-     rate=count>0?.65+.45*Math.min(1,count/capacity):.25;
-    }else if(isDown(b))rate=.05;
-    else if(rideOperations)rate=operation?.riders?.length?.15:.10;
-   }
-   b.condition=Math.max(0,condition(b)-base*b.wearMultiplier*minutes/1440*rate*maintenanceFactor(durability(b))*upgradeEffects.factor(b,'conditionDecayMultiplier'));
-   const threshold=breakdownThreshold(b);
-   if(mechanical&&!b.breakdown&&b.condition<=threshold){
-    const hazardPerHour=(.01+.11*(1-b.condition/threshold))*maintenanceFactor(resistance(b))*upgradeEffects.factor(b,'breakdownRiskMultiplier');
-    if(b.condition<=0||random()<1-Math.exp(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true);
-   }
-  }
- }
- const repairCost=b=>items[b.id]?.carnival?.maintenance.cost??Math.max(10,Math.ceil((items[b.id]?.cost??0)*.12*(100-condition(b))/100));
- function finishRepair(b){
-  if(!maintainable(b)||constructing(b))return false;
-  b.condition=100;setDownReason(b,'breakdown',false);return true;
- }
- function repairBuilding(b,state){
-  if(!maintainable(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
-  const cost=repairCost(b);
-  state.cash-=cost;Statistics.recordPaidRepair(state,cost);return finishRepair(b);
  }
  function newBuild(s,id,x,z,rot){
   const build=stamp({id,x,z,rot}),duration=constructionTime(id);
@@ -624,6 +588,6 @@ const ParkModel=(function createForMap(definition){
  const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});
  const {graphicsPreset,prefs}=
   (typeof ParkSettings!=='undefined'?ParkSettings:require('./persistence/settings.js')).create();
- return {MAP,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {MAP,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,mechanicRepair,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

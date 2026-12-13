@@ -220,7 +220,7 @@ const ParkCarnival=(()=>{
    return false;
   }
   function service(game,state){
-   const cost=game.def.maintenance.cost;
+   const cost=M.repairCost(game.build);
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
    return M.repairBuilding(game.build,state);
   }

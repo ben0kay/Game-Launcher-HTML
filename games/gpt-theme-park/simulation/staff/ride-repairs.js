@@ -17,7 +17,7 @@ const ParkRideRepairs=(()=>{
    sites:(_builds,rides)=>rides?.values()??[],
    target(ride){
     const build=ride.build;
-    if(M.constructing(build)||!M.hasBreakdown(build))return null;
+    if(!M.mechanicRepair(build)||M.constructing(build)||!M.hasBreakdown(build))return null;
     return {build,entry:ride.entryKey,route:ride.route,waypoints:ride.lane?.pts??[],
      safe:()=>M.hasBreakdown(build)&&!ride.evacuating&&!ride.queue.length&&!ride.riders.length,
      advance(worker,parkMinutes){
