@@ -10,7 +10,7 @@ const ParkStructureInspector=(()=>{
   construction:'Under construction',setup:'Awaiting access'};
  function create({document:doc,model:M,carnival:C,getBuilding,getRuntime,preview,constructionETA,actions}){
   const $=id=>doc.getElementById(id),panel=$('structure-panel'),sections=new Map(),activeSections=new Set();
-  let previous=null;
+  let previous=null,previousVisuals='';
   function context(){
    const b=getBuilding();
    if(!b)return null;
@@ -46,8 +46,9 @@ const ParkStructureInspector=(()=>{
    if(!ctx){previous=null;return;}
    const {b,i,stateName}=ctx;
    const focused=doc.activeElement,ownedFocus=!!focused&&panel.contains(focused);
-   force=force||previous!==b;
-   previous=b;
+   const visualKey=M.upgradeEffects?.resolve(b)?.visuals?.join(',')??'';
+   force=force||previous!==b||previousVisuals!==visualKey;
+   previous=b;previousVisuals=visualKey;
    if(force){
     preview?.(b,$('structure-preview'));
     const description=i.description??'';

@@ -367,7 +367,7 @@ v0.5.148 delivers Ferris wheel acquisition, reusable purchase requirements, perm
 Implementation subpasses (parent remains Planned until all are complete):
 - **RES-07A — Implemented:** validated upgrade registry, compatibility, prerequisites, additive levels, exclusive groups and stat/capability/visual descriptors; no active content.
 - **RES-07B — Implemented:** effective-stat and functional capability handlers with deterministic stacking, handler-key/asset validation, and shared wear, breakdown, loading and service consumers.
-- **RES-07C — Planned:** registered visual attachments, material/lighting/motion variants and revision-driven cache invalidation.
+- **RES-07C — Implemented:** registered optional visual attachments, footprint lighting, material finishes, shared moving attachments, previews and revision-driven cache invalidation.
 - **RES-07D — Planned:** building inspector, per-building installed IDs and active installation persistence; preserve discovery secrecy.
 
 - Apply the same two-stage research lifecycle to upgrades: scientists discover a design in Engineering or another declared field, the player acquires its blueprint once per park, then pays to install it on each eligible building. No targeted upgrade research or duplicate research engine. Define stable upgrade IDs, compatible assets/capabilities, acquisition reference, milestone requirements, installation cost, duration, effects and mutually exclusive groups in assets/progression/upgrades.js. Reserve explicit park-wide scope for later.

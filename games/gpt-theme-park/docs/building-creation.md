@@ -243,7 +243,7 @@ reinforced_machinery: {
 - `requirements` optionally uses the existing research/blueprint/milestone ALL/ANY contract. `requiresInstalled` is a list of upgrade IDs that must already be installed on this same building. Unknown IDs, cycles and incompatible prerequisite chains are rejected.
 - Optional `family` and positive integer `level` are additive tiers with unique family/level pairs; level 2+ must directly require the previous level. Optional `exclusiveGroup` prevents installing alternatives together. Levels do not replace earlier upgrades; RES-07B must define stacking for the selected effects.
 - `installation.cost` is a nonnegative safe integer; `installation.duration` is positive finite game minutes. Installation scheduling and mechanic work come later.
-- `effects.stats` maps named effect keys to finite numbers; `effects.capabilities` and `effects.visuals` are arrays of unique registered-style IDs. RES-07B validates stat/capability handler existence, numeric ranges and all compatible assets. Visual IDs remain metadata until RES-07C validates and implements them. New track pieces, actual gameplay handlers and visual attachments need their respective feature implementations.
+- `effects.stats` maps named effect keys to finite numbers; `effects.capabilities` and `effects.visuals` are arrays of unique registered-style IDs. RES-07B validates stat/capability handler existence, numeric ranges and all compatible assets. RES-07C validates visual IDs and resolves supported visual extras separately from gameplay compatibility. New track pieces, actual gameplay handlers and visual attachments need their respective feature implementations.
 - `all`, `get(id)` and `forAsset(assetId)` expose immutable definition metadata for engine use. `status(assetId,id,progress,installedIds)` checks compatible asset, discovery, acquisition, park requirements, installed prerequisites and exclusivity. It is not a purchase or installation transaction and does not check cash or active work. The UI must conceal undiscovered designs; no raw registry data should be exposed directly to the player. Save schema is unchanged in RES-07A.
 
 
@@ -258,6 +258,28 @@ reinforced_machinery: {
 | `ride.dispatch_when_queue_empty` | Queued non-wheel, non-walk-up rides | Allows early dispatch after boarding if nobody remains in the queue; existing closure/safety logic remains authoritative. |
 
 Factors multiply in sorted upgrade-ID order and are clamped once: 0.1–4 for wear/risk, 0.25–4 for loading/service. Capabilities are unique grants. Unknown keys or mismatched assets fail validation. New custom-track options need a real registered capability and track implementation. `ParkModel.upgradeEffects.resolve(build)` reads only completed `build.installedUpgrades`; unknown/duplicate IDs cannot multiply effects twice, conflicting alternatives are suppressed and missing dependencies disable dependants. `factor`, `hasCapability` and non-mutating `preview` share the resolver. Save normalization and installation arrive in RES-07D/08; live catalogue remains empty.
+
+
+**RES-07C visual contract** — visual upgrades are optional; ordinary assets need no upgrade-specific code. Author new reusable geometry/finish/motion handlers in [assets/models/upgrade-visuals.js](../assets/models/upgrade-visuals.js). The existing model stays authoritative. Optional asset metadata:
+
+```js
+visualAttachments: {
+  machinery: {x: -0.8, y: 0.2, z: 0.6, yaw: 0},
+  roof: {x: 0, y: 3.2, z: 0}
+},
+upgradeMaterialGroups: {trim: ['paintedMetal']}
+```
+
+Coordinates are local world units relative to the unrotated footprint centre; yaw is radians. Provide safe positions/clearance for the actual model, not guessed roof height. Anchors rotate with the building. Material groups opt in to changing all matching static material classes (paintedMetal, polishedMetal, plastic, wood); they are not per-face labels. Keep occupied space inside the original footprint. No footprint, seat, path, access or physics changes are permitted via cosmetic effects.
+
+| Registered visual ID | Support / behavior |
+| --- | --- |
+| `perimeter_lighting` | Condition-maintained structures, no metadata; four small inset emissive markers. |
+| `reinforced_supports` | Optional machinery attachment; adds equipment and braces. |
+| `premium_metal_finish` | Optional trim material group; gold finish on matching static vertices only. |
+| `roof_beacon` | Optional roof attachment; static housing and rotating emissive attachment, reduced motion rests. |
+
+Unknown visual IDs fail definition validation. Mixed gameplay/visual upgrades retain gameplay eligibility even if an optional visual is unsupported; a visual-only purchase must have at least one applicable effect on each eligible asset. Visual IDs are deduplicated and sourced only from completed installed upgrades. Static additions and finishes run before normal model transforms, in world/selected meshes and inspector previews, never in custom construction stages. Motion geometry is uploaded once per effect and released when unused; the renderer uses the existing pose uniform and scene revision. Future installation/removal must advance that revision through app rebuild/invalidate; the inspector refreshes when visual IDs change. Custom geometry or genuine structural/track changes still need their own appropriate handlers. No automatic inference of attachment points or arbitrary model recoloring, and no live upgrade content in this phase.
 
 ## 2. Model and art
 

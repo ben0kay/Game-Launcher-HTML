@@ -1,5 +1,6 @@
 'use strict';
 const ParkAssetRegistry=(()=>{
+ const UpgradeVisuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('./models/upgrade-visuals.js');
  const categories={
   paths:{title:'Paths',icon:'path'},
   rides:{title:'Rides',icon:'wheel',defaultGroup:'gentle',groups:[
@@ -121,7 +122,9 @@ const ParkAssetRegistry=(()=>{
    const placementEffect=resolvePlacementEffect(item);
    const construction=resolveConstruction(item);
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
-   items[id]=construction===undefined?resolved:{...resolved,construction};
+   const visualMetadata=UpgradeVisuals.normalizeAsset(item);
+   const registered=Object.keys(visualMetadata).length?{...resolved,...visualMetadata}:resolved;
+   items[id]=construction===undefined?registered:{...registered,construction};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
    if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);

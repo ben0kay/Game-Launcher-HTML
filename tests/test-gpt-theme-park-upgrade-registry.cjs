@@ -19,7 +19,7 @@ function verify(Registry,AssetRegistry,assets,research,milestones,live){
  const park={completedResearch:['upgrade_test'],acquiredBlueprints:['upgrade_test'],achievedMilestones:['peak_visitors_10']};
  const defs={first:{...base(),family:'wear',level:1},second:{...base(),family:'wear',level:2,requiresInstalled:['first']},
   option_a:{...base(),exclusiveGroup:'drive'},option_b:{...base(),exclusiveGroup:'drive'},
-  track:{...base(),compatibility:{traits:{track:true}},effects:{visuals:['track_waterfall']}},
+  track:{...base(),compatibility:{traits:{track:true}},effects:{visuals:['perimeter_lighting']}},
   milestone:{...base(),requirements:'milestone:peak_visitors_10'},
   specific:{...base(),compatibility:{assets:['coaster']}}};
  const reg=make(defs);

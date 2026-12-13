@@ -3,6 +3,7 @@
 const ParkUpgradeRegistry=(()=>{
  const R=typeof ParkRequirements!=='undefined'?ParkRequirements:require('./requirements.js');
  const Effects=typeof ParkUpgradeEffects!=='undefined'?ParkUpgradeEffects:require('./upgrade-effects.js');
+ const Visuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('../../assets/models/upgrade-visuals.js');
  const stable=/^[a-z][a-z0-9_]*$/, key=/^[a-z][a-zA-Z0-9_]*(?:\.[a-z][a-zA-Z0-9_]*)*$/;
  const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
  const fail=(id,message)=>{throw Error('Upgrade '+id+': '+message);};
@@ -84,6 +85,7 @@ const ParkUpgradeRegistry=(()=>{
     installation:Object.freeze({...d.installation}),
     effects:Object.freeze({stats:Object.freeze({...stats}),capabilities,visuals})});
    Effects.validate(entry,items);
+   Visuals.validate(entry,items);
    entries.set(id,entry);
    for(const a of compatible){if(!byAsset.has(a))byAsset.set(a,[]);byAsset.get(a).push(entry);}
   }

@@ -67,6 +67,7 @@ const ParkScene=(()=>{
   Object.fromEntries(Object.entries(sceneryVariants).map(([id,build])=>[id,{build:({x,z})=>build(id,x,z)}]))
  );
  const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);
+ const upgradeVisuals=ParkUpgradeVisualRenderer.create(geo,ParkModel,{upload,release:releaseMesh});
  const {accessArrow,selectOutline,makeGhost}=ParkOverlays.create(geo,ParkModel,visuals,{object,trackGhost,plotOutline});
  function captureVertices(make){
   const saved=verts;
@@ -164,7 +165,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
+ if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
  updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -187,6 +188,7 @@ const ParkScene=(()=>{
   rideKey=revision;
  }
  construction.prune(builds);
+ upgradeVisuals.sync(builds,revision);
  const park={builds};
  let growthOccupancy;
  growthMeshes.sync(growth,b=>object(b,null,ParkModel.sceneryPaving(park,b,growthOccupancy??=ParkModel.occupancy(park))));
@@ -296,6 +298,7 @@ const ParkScene=(()=>{
    motion.draw(mesh,b,rides.get(key),b===selection?.20:0,motion.build?rideMeshes.get(key):null);
   }
  }
+ upgradeVisuals.draw(mesh,minutes,animate,selection);
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);

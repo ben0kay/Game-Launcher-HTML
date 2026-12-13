@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.166
+# GPT Theme Park — v0.5.167
+
+RES-07C: `assets/models/upgrade-visuals.js` owns reusable visual definitions and validates optional `visualAttachments` and `upgradeMaterialGroups`. The effect resolver returns unique installed visual IDs; `rendering/upgrade-visuals.js` appends static art and material changes in the existing placed-model/preview pipeline and shares one moving mesh per effect. Footprint lights need no asset changes; machinery, roof beacon and trim require optional authored metadata. Unsupported visual extras are skipped for mixed gameplay upgrades; visual-only purchases require at least one applicable effect on each eligible asset. Future installation/removal must call the existing app rebuild/invalidate path to advance the scene revision. No live upgrades or saved fields added.
 
 PATH-HINT-01: `ui/placement/cursor-hint.js` is a shared, pointer-only hint controller. Desktop public and queue paths show LMB Set start/Place and RMB Cancel beside the mouse; the label clamps inside the viewport and hides during gestures, modal dialogs, cancellation and touch input. No placement, simulation or save changes.
 

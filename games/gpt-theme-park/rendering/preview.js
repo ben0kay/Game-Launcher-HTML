@@ -11,7 +11,7 @@ const ParkModelPreview=(()=>{
     data=captureVertices(()=>{
      geo.setModelProfile(detail.profile());
      const obj={...b,x:0,z:0,rot:0};
-     object(obj);
+     object(obj,null,null,null,true);
      visuals[b.id]?.preview?.(obj);
     });
    }finally{

@@ -17,7 +17,7 @@ const ParkUpgradeEffects=(()=>{
   'ride.dispatch_when_queue_empty':a=>ride(a)&&!a.ride.wheel&&!a.ride.walkUp
  });
  const defaults=Object.freeze(Object.fromEntries(Object.keys(stats).map(k=>[k,1])));
- const none=Object.freeze({stats:defaults,capabilities:Object.freeze([]),installed:Object.freeze([])});
+ const none=Object.freeze({stats:defaults,capabilities:Object.freeze([]),visuals:Object.freeze([]),installed:Object.freeze([])});
  function validate(entry,items){
   for(const [key,value] of Object.entries(entry.effects.stats)){
    if(!Object.hasOwn(stats,key))throw Error('Upgrade '+entry.id+': Unknown stat effect '+key);
@@ -54,7 +54,7 @@ const ParkUpgradeEffects=(()=>{
     for(const [id,e] of active)if(e.requiresInstalled.some(p=>!active.has(p))){active.delete(id);changed=true;}
    }while(changed);
    if(!active.size)return none;
-   const installed=[...active.keys()].sort(),values={...defaults},grants=new Set();
+   const installed=[...active.keys()].sort(),values={...defaults},grants=new Set(),visuals=new Set();
    // Stable ID order; log-space multiplication prevents overflow before clamping.
    const logs=Object.fromEntries(Object.keys(stats).map(k=>[k,0]));
    const counts=Object.fromEntries(Object.keys(stats).map(k=>[k,0]));
@@ -65,10 +65,11 @@ const ParkUpgradeEffects=(()=>{
      if(counts[key]===1)values[key]=value;
     }
     for(const key of e.effects.capabilities)grants.add(key);
+    for(const key of e.effects.visuals)visuals.add(key);
    }
    for(const [key,def] of Object.entries(stats))if(counts[key]>1)
     values[key]=Math.max(def.min,Math.min(def.max,Math.exp(logs[key])));
-   return Object.freeze({stats:Object.freeze(values),capabilities:Object.freeze([...grants].sort()),installed:Object.freeze(installed)});
+   return Object.freeze({stats:Object.freeze(values),capabilities:Object.freeze([...grants].sort()),visuals:Object.freeze([...visuals].sort()),installed:Object.freeze(installed)});
   }
   function resolve(build){
    // Unmodified buildings and the empty live catalogue allocate nothing here.
