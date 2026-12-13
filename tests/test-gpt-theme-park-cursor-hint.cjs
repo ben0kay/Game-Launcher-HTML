@@ -18,3 +18,13 @@ over={};canvas.handlers.pointermove(e);assert(label.hidden);over=canvas;
 canvas.handlers.pointermove(e);canvas.handlers.pointerleave();assert(label.hidden);
 canvas.handlers.pointermove(e);window.handlers.blur();assert(label.hidden);
 console.log('Desktop path hint: position, clamping, phase labels, gestures, touch, cancel and blur verified.');
+
+const counter={hidden:true,textContent:'',classList:{toggle(key,value){this[key]=value}}};
+let usage=null;
+const counted=H.connect({canvas,window,document,label,action,counter,counterValue:()=>usage,allowed:()=>allowed,actionText:()=>anchor?'Place':'Set start'});
+canvas.handlers.pointermove(e);assert(counter.hidden);
+usage={proposed:64,maximum:64,over:false};counted.refresh();assert(!counter.hidden);assert.equal(counter.textContent,'64 / 64');assert(!counter.classList['over-limit']);
+usage={proposed:71,maximum:64,over:true};counted.refresh();assert.equal(counter.textContent,'71 / 64');assert(counter.classList['over-limit']);
+usage={proposed:58,maximum:64,over:false};counted.refresh();assert(!counter.classList['over-limit']);assert.equal(counter.textContent,'58 / 64');
+usage=null;counted.refresh();assert(counter.hidden);
+console.log('Optional queue cursor counter passed.');

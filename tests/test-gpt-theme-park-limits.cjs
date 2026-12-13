@@ -11,11 +11,11 @@ const owner=M.ownerKey(ride);assert.equal(M.queueChain(s,owner).length,52);
 assert(M.placePaths(s,'plaza',p(15,5),p(15,5)).ok);
 const before=JSON.stringify(s),over=M.queuePlan(s,p(2,5),p(2,19)); // backtracking is invalid independently of cap
 assert(!over.ok);assert.equal(JSON.stringify(s),before);
-assert(M.queuePlan(s,p(2,5),p(15,5)).ok,'existing public endpoint does not count');
+const valid=M.queuePlan(s,p(2,5),p(15,5));assert(valid.ok,'existing public endpoint does not count');assert.equal(valid.limit.proposed,64);assert.equal(valid.limit.maximum,cap);assert.equal(valid.limit.over,false);
 assert(M.placeQueue(s,p(2,5),p(15,5)).ok);
 assert.equal(M.queueChain(s,owner).length,cap);assert(M.queueInfo(s,owner).complete);
 const full=JSON.stringify(s),preview=M.queuePlan(s,p(14,5),p(14,4)),commit=M.placeQueue(s,p(14,5),p(14,4));
-assert(!preview.ok&&!commit.ok);assert.match(commit.reason,/Maximum 64 tiles per ride queue/);assert.equal(JSON.stringify(s),full,'rejection is atomic');
+assert(!preview.ok&&!commit.ok);assert.equal(preview.limit.proposed,65);assert.equal(preview.limit.over,true);const longer=M.queuePlan(s,p(14,5),p(14,0));assert(!longer.ok);assert.equal(longer.limit.proposed,69);assert.equal(longer.limit.maximum,cap);assert.equal(longer.limit.over,true);assert.match(commit.reason,/Maximum 64 tiles per ride queue/);assert.equal(JSON.stringify(s),full,'rejection is atomic');
 const second=M.place(s,'carousel',24,24).build;assert(second);assert(M.placeQueue(s,p(24,28),p(24,29)).ok);assert.equal(M.queueChain(s,M.ownerKey(second)).length,2);
 assert(M.remove(s,14,5));assert.equal(M.queueChain(s,owner).length,63);assert(M.placeQueue(s,p(13,5),p(14,5)).ok);
 s.builds.push({id:'queue',x:14,z:4,rot:0,owner,order:64});

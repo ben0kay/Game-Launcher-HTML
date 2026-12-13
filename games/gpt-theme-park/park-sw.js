@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.215';
+const CACHE = PREFIX + 'v0.5.216';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -13,7 +13,7 @@ const assets = new Set([
   'ui/codex/codex.css?v=3',
   'ui/progression/research.css?v=7',
    'ui/inspectors/asset-hover.css?v=1',
-  'ui/placement/cursor-hint.css?v=1',
+  'ui/placement/cursor-hint.css?v=2',
   'track.js?v=14',
   'assets/definitions.js?v=19',
   'assets/models/upgrade-visuals.js?v=1',
@@ -42,7 +42,7 @@ const assets = new Set([
   'maps/configuration.js?v=1',
   'simulation/progression/upgrade-state.js?v=2',
   'simulation/limits.js?v=1',
-  'model.js?v=96',
+  'model.js?v=97',
   'simulation/placement/scenery-line.js?v=1',
   'simulation/placement/change-scope.js?v=1',
   'path-fx.js?v=12',
@@ -145,11 +145,11 @@ const assets = new Set([
    'debug/performance.js?v=13',
    'debug/visitor-lab.js?v=2',
    'debug.js?v=5',
-   'ui/placement/cursor-hint.js?v=1',
+   'ui/placement/cursor-hint.js?v=2',
   'ui/pov/walking-view.js?v=5',
   'ui/placement/tool-registry.js?v=1',
   'ui/visitors/thought-bubbles.js?v=1',
-  'app.js?v=139',
+  'app.js?v=140',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

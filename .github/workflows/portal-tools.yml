@@ -28,6 +28,7 @@ jobs:
           node tests/test-gpt-theme-park-activity-providers.cjs
           node tests/test-gpt-theme-park-debug.cjs
           node tests/test-gpt-theme-park-limits.cjs
+          node tests/test-gpt-theme-park-cursor-hint.cjs
       - if: always()
         run: node core/check.cjs
   browser-smoke:

@@ -1044,3 +1044,5 @@ Guide accuracy pass (v0.5.208): verified live mechanics against gameplay sources
 VISITOR-03 review (v0.5.214): focused real-engine and browser regressions, debug scroll reset on switching tabs, preserve normal HUD and mobile visibility. No new gameplay or balance changes. CI verification pending at commit time.
 
 Shared gameplay limits (v0.5.215): centralized opt-in registry, total 64-tile per-ride queue cap and unchanged public-path selection dimensions. Keep older over-limit saves valid, block extensions, derive messages and guide text from the rule. Add future limits only where a feature explicitly opts in.
+
+Shared limit UI (v0.5.216): optional queue total / maximum on the existing cursor hint and touch placement status, red overflow and authoritative commit rejection.

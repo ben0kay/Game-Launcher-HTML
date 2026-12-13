@@ -5,13 +5,14 @@ const ParkPlacementCursorHint=(()=>{
   const gap=16,edge=6;
   return {x:Math.max(edge,Math.min(viewportWidth-width-edge,x+gap+width<=viewportWidth-edge?x+gap:x-gap-width)),y:Math.max(edge,Math.min(viewportHeight-height-edge,y+gap+height<=viewportHeight-edge?y+gap:y-gap-height))};
  }
- function connect({canvas,label,action,allowed,actionText,window,document}){
+ function connect({canvas,label,action,allowed,actionText,counter=null,counterValue=()=>null,window,document}){
   let point=null;
   function hide(){label.hidden=true;}
   function clear(){point=null;hide();}
   function refresh(){
    if(!point||!allowed()){hide();return;}
    const text=actionText();if(action.textContent!==text)action.textContent=text;
+   if(counter){const value=counterValue();counter.hidden=!value;if(value){const count=value.proposed+' / '+value.maximum;if(counter.textContent!==count)counter.textContent=count;counter.classList.toggle('over-limit',!!value.over)}}
    label.hidden=false;
    const p=position(point.x,point.y,label.offsetWidth,label.offsetHeight,window.innerWidth,window.innerHeight);
    label.style.transform='translate('+p.x+'px,'+p.y+'px)';

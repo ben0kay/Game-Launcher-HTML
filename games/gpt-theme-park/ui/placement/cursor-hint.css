@@ -3,3 +3,7 @@
 #placement-cursor-hint[hidden]{display:none!important}
 #placement-cursor-hint>span{display:flex;align-items:center;gap:4px}
 #placement-cursor-hint kbd{font:inherit;font-size:10px;padding:2px 4px;border:1px solid #7d9aa9;border-radius:3px;color:#c9e8ec;background:#233a4d}
+
+#placement-cursor-hint>[data-place-count]{font-variant-numeric:tabular-nums;font-weight:750;padding-left:8px;border-left:1px solid #668596;color:#c9e8ec}
+#placement-cursor-hint>[data-place-count][hidden]{display:none!important}
+#placement-cursor-hint>[data-place-count].over-limit{color:#ff8585}

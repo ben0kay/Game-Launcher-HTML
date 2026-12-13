@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.215
+# GPT Theme Park — v0.5.216
 
 Major Plan 8 retirement: VIS-01–08 renderer modularisation is implemented; the completed VIS-08 plan is no longer an active Arcade Ideas path. Retain the historical summary and outstanding live browser/device verification in ROADMAP.md. Do not repeat the extraction; continue GFX and PERF in their existing plans and retain all renderer tests.
 
@@ -817,3 +817,6 @@ Visitor Lab review: reset debug scroll on tab changes; no layout, save or defaul
 
 
 Shared gameplay limits: `simulation/limits.js` declares opt-in, immutable named caps with units and `maximum`, `remaining`, `check` helpers. `ParkModel.limits` exposes them to UI/docs. Each ride's owned queue chain is capped at 64 actual queue tiles including the entrance tile, regardless of the number of segments. Public paving clicked as the endpoint is not counted. The existing public path selection remains 64 × 64 tiles, not a global path cap. Preview, commit and endpoint move share queue planning. Older over-limit saves remain loadable and operable; no new extension is allowed until below the cap. No new UI panel or save migration.
+
+
+Queue preview counter: authoritative queue planning supplies current/proposed/maximum/over metadata, including rejected proposals. Existing cursor hint shows the total in red over the cap; placement status also shows the count for touch. No save or public path changes.
