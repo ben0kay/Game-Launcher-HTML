@@ -4,7 +4,8 @@ const ParkInspectorRides=(()=>{
  const closedLabels={closed:'Closed',broken:'Broken down',hazard:'Hazard closure',retrofit:'Retrofit shutdown'};
  function create({$,text,M,C,doc,paint,actions,constructionETA}){
   function rideStatus({b,i,r,construction,stateName}){
-   if(stateName==='closing')return r.phase==='running'?'Finishing current ride':'Clearing the queue';
+   const show=r.def.motion==='stationary';
+   if(stateName==='closing')return r.phase==='running'?(show?'Finishing current show':'Finishing current ride'):'Clearing the queue';
    if(closedLabels[stateName])return closedLabels[stateName];
    if(construction){
     const stage=construction.shell<1?'Building structure':i.construction?.style==='assembly'?'Installing ride components':'Installing track';
@@ -12,6 +13,7 @@ const ParkInspectorRides=(()=>{
    }
    if(b.route&&!b.route.complete)return 'Track incomplete';
    if(!r.ready)return r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access';
+   if(r.def.motion==='stationary')return r.phase==='running'?'Show in progress · '+Math.max(0,Math.ceil(r.duration-r.time))+'s left':r.riders.length?'Seating audience · '+Math.max(0,Math.ceil((r.def.dispatchDelay??10)/M.upgradeEffects.factor(b,'boardingSpeedMultiplier')-r.sinceBoarding))+'s to start':'Waiting for audience';
    if(r.def.wheel)return r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola';
    return r.phase==='running'?'Running':r.def.walkUp?'Walk-up boarding':'Boarding / waiting';
   }
@@ -25,7 +27,10 @@ const ParkInspectorRides=(()=>{
     });
    },
    paint(ctx){
-    const {b,r,stateName}=ctx;
+    const {b,r,stateName}=ctx,show=r.def.motion==='stationary';
+    for(const [id,label] of [['ride-capacity',show?'Audience':'Seats'],['ride-cycles',show?'Shows':'Cycles']]){
+     const node=$(id).previousElementSibling;if(node&&node.textContent!==label)node.textContent=label;
+    }
     $('track-resume').hidden=!b.route||b.route.complete;
     text('ride-status',rideStatus(ctx));
     text('ride-capacity',r.riders.length+' / '+r.def.slots.length);
@@ -37,6 +42,7 @@ const ParkInspectorRides=(()=>{
     const supportsPost=!!ctx.i.attendantPost,staffing=r.attendantState?.read();
     $('ride-attendant-fields').hidden=!supportsPost;
     $('ride-automatic').hidden=supportsPost;
+    text('ride-automatic',show?'Performers: automatic · no staff required':'Staff: automatic operation');
     if(supportsPost){
      const labels={'unstaffed':'Unstaffed','unavailable':'Post unavailable','en-route':'En route','on-post':'On post',assigned:'Assigned · awaiting post','on-break':'On break','leaving':'Leaving post','payroll-paused':'Payroll paused'};
      text('ride-attendant-name',staffing?.worker?.name??staffing?.assignedWorker?.name??'None');
@@ -63,7 +69,7 @@ const ParkInspectorRides=(()=>{
     }
     text('ride-cycles',r.cycles);
     text('ride-revenue','$'+r.revenue.toLocaleString('en-US'));
-    text('ride-open',b.open===false?'Open ride':'Close ride');
+    text('ride-open',b.open===false?(show?'Open show':'Open ride'):(show?'Close show':'Close ride'));
     $('ride-open').setAttribute('aria-pressed',String(b.open!==false));
    }};
   const age={id:'ride-age',matches:({i})=>!!i.ride,

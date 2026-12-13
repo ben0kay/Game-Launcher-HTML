@@ -13,8 +13,20 @@ const ParkAssetDefinitions=(()=>{
   ...[-11.9,11.9].flatMap(x=>[-7.14,-2.38,2.38,7.14,11.9].map(z=>[x,z])),
   ...[-5.82,-1.164,3.492,5.82].map(x=>[x,11.9])
  ].map(([x,z])=>({x,z,height:1.22,radius:2.4,strength:.24,color:'#8beaff'}));
+ // Eight rows of ten audience positions, shared by geometry and stationary admission.
+ // The two rear aisle positions are level wheelchair spaces rather than chairs.
+ const stageSeats=Object.freeze(Array.from({length:80},(_,i)=>{
+  const row=Math.floor(i/10),col=i%10,accessible=row===7&&(col===4||col===5);
+  return Object.freeze({x:col<5?-8.4+col*1.6:2+(col-5)*1.6,z:-2.5+row*1.45,
+   y:accessible?.12:.57,heading:Math.PI,accessible});
+ }));
  const carnivalMaintenance={wear:.8,threshold:25,cost:35};
  return [
+  {id:'open_air_stage',name:'Open-air Stage',description:'A covered outdoor performance stage with 80 audience positions, a central aisle and three automatic dancing performers.',cat:'attractions',catalogueGroup:'shows',catalogueOrder:0,w:12,h:10,cost:6500,height:5.8,
+   capabilities:{catalogueArt:'art-open_air_stage'},construction:{profile:'assembly',shell:8,finish:6,lift:2.4},
+   lights:[{x:-7,z:-4.4,height:3.4,radius:5,strength:.23,color:'#e7c3ff'},{x:7,z:-4.4,height:3.4,radius:5,strength:.23,color:'#b6e9ff'},{x:0,z:6.5,height:1.2,radius:5,strength:.16,color:'#ffdfaa'}],
+   ride:{motion:'stationary',appeal:['family','gentle'],price:4,duration:60,dispatchDelay:30,slots:stageSeats},
+   ports:[{role:'entrance',x:2,z:10,dx:0,dz:1,apron:2},{role:'exit',x:9,z:10,dx:0,dz:1,apron:2}]},
   {id:'carnival_water_blaster',maintenanceProfile:{profile:'mechanical',threshold:carnivalMaintenance.threshold,fixedRepairCost:carnivalMaintenance.cost,closeBelowThreshold:true},description:"A competitive water-target game where visitors try their luck and can win a ribbon.",catalogueOrder:0,catalogueCategory:'attractions',catalogueGroup:'carnival',capabilities:{access:'plazaFrontage',maintenance:'condition'},name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{geometry:'custom',shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
   carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
    staminaCost:2,enjoyment:8,winBonus:7,prize:{id:'ribbon',quantity:1},staffRequired:0,

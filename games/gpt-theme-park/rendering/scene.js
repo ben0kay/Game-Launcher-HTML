@@ -61,6 +61,7 @@ const ParkScene=(()=>{
   },
   ParkSpinnerModels.create(geo,ParkModel,ParkRides),
   ParkDropTowerModels.create(geo,ParkModel,ParkRides),
+  ParkStageModels.create(geo,ParkModel,ParkRides),
   ferrisModels.models,
   ParkCoasterModels.create(geo,ParkModel,ParkCoaster,ParkRides),
   ParkSplashModels.create(geo,ParkRides),
@@ -338,6 +339,7 @@ const ParkScene=(()=>{
  mesh(carnivalMesh);
  if(hoverOutline)overlay(hoverOutline);
  if(selection)overlay(selectionOutline);
+ let cosmeticVisibility;
  for(const b of builds){
   if(ParkModel.constructing(b)){
    construction.drawBuilding(mesh,b,park,selection,minutes,placementMotion);
@@ -346,7 +348,8 @@ const ParkScene=(()=>{
   const motion=visuals[b.id]?.motion;
   if(diag?.rides!==false&&motion&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
-   motion.draw(mesh,b,rides.get(key),b===selection?.20:0,motion.build?rideMeshes.get(key):null);
+   const visible=motion.cosmetic&&diag?.offscreenCulling!==false?(cosmeticVisibility??=(perspective||view).sphereVisibility(size.w,size.h)):null;
+   motion.draw(mesh,b,rides.get(key),b===selection?.20:0,motion.build?rideMeshes.get(key):null,animate,visible);
   }
  }
  upgradeVisuals.draw(mesh,minutes,animate,selection);

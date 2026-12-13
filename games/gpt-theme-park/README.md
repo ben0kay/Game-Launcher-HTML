@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.279
+# GPT Theme Park — v0.5.280
+
+**SHOW-02/03:** Open-air Stage (`open_air_stage`) is a 12×10, $6,500 public Attractions > Shows asset, 80 audience positions (78 chairs and two accessible spaces), $4 ticket, 30-second inactivity dispatch and 60-second performance. `assets/models/rides/stage.js` uses shared model/character geometry and one cached 32-frame dance + 12-frame bow bank across stages (plus idle pose); no staff or guest entities. Actors appear automatically when the attraction is ready and dance only while running; respects decorative motion, visibility and simulation clock. The shared inspector labels audience, shows and automatic performers. No new settings or save schema. SHOW-04/05/06 remain planned. Source geometry/lifecycle regression added; full CI and visual/device verification pending.
 
 **SHOW-01 — implemented foundation:** stationary ride profile (`ride.motion:'stationary'`) uses validated frozen local seats, placement-keyed cached world poses and indexed ordinary/accessibility seat allocation in the shared ride motion and lifecycle. Full or inactivity timeout dispatch, completion, closure and refunds reuse existing ride behavior. No public show, actor, UI or save changes; SHOW-02 supplies the first asset. Focused regression added; full CI/device verification pending.
 

@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'../games/gpt-theme-park');
+const defs=require(path.join(root,'assets/definitions.js'));
+const stage=defs.find(d=>d.id==='open_air_stage');
+assert(stage);assert.equal(stage.cat,'attractions');assert.equal(stage.catalogueGroup,'shows');
+assert.equal(stage.ride.motion,'stationary');assert.equal(stage.ride.slots.length,80);assert.equal(stage.ride.slots.filter(s=>s.accessible).length,2);
+assert.equal(new Set(stage.ride.slots.map(s=>s.x+':'+s.z)).size,80);
+assert.equal(new Set(stage.ride.slots.map(s=>s.z)).size,8);
+assert(stage.ride.slots.every(s=>Math.abs(s.x)>=2&&Math.abs(s.x)<stage.w&&Math.abs(s.z)<stage.h));
+assert.equal(stage.ride.dispatchDelay,30);assert.equal(stage.ride.duration,60);
+assert.equal(stage.ports.length,2);assert(stage.ports.every(p=>p.z===stage.h&&p.dz===1));
+const Geometry=require(path.join(root,'assets/models/geometry.js'));
+const Stage=require(path.join(root,'assets/models/rides/stage.js'));
+let verts=[];const geo=Geometry.create(()=>verts,10);
+const model={items:{[stage.id]:stage}},rides={partPose:()=>({x:0,z:0,yaw:0})};
+const visual=Stage.create(geo,model,rides)[stage.id];
+visual.build({item:stage,x:0,z:0});
+assert(verts.length>0&&verts.every(Number.isFinite));
+let maxY=-Infinity;
+for(let i=0;i<verts.length;i+=10){
+ assert(Math.abs(verts[i])<=stage.w+1e-6);assert(Math.abs(verts[i+2])<=stage.h+1e-6);
+ maxY=Math.max(maxY,verts[i+1]);
+}
+assert(Math.abs(maxY-stage.height)<1e-6,'authored height must match static geometry');
+let uploads=0,draws=0;
+visual.motion.prepare(make=>{verts=[];make();assert(verts.length>0&&verts.every(Number.isFinite));uploads++;return {count:verts.length/10};});
+const b={id:stage.id},r={ready:true,phase:'loading',time:0,duration:60};
+const draw=()=>{draws++;};
+visual.motion.draw(draw,b,r,0,null,true,()=>false);assert.equal(uploads,0);assert.equal(draws,0);
+visual.motion.draw(draw,b,r,0,null,true,()=>true);assert.equal(uploads,1);assert.equal(draws,1);
+r.phase='running';r.time=1;
+visual.motion.draw(draw,b,r,0,null,false);assert.equal(uploads,1);
+visual.motion.draw(draw,b,r,0,null,true);assert.equal(uploads,1+Stage.LOOP_FRAMES+Stage.BOW_FRAMES);
+const warmed=uploads;
+for(let i=0;i<100;i++){r.time=i*.59;visual.motion.draw(draw,b,r,0,null,true);}
+assert.equal(uploads,warmed,'repeated performances reuse cached mesh bank');
+assert.equal(Stage.frameFor({...r,time:0}),Stage.frameFor({...r,time:4}));
+assert(Stage.frameFor({...r,time:59})>=Stage.LOOP_FRAMES);
+assert.equal(Stage.frameFor(r,false),-1);
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8');
+assert(html.includes('art-open_air_stage'));
+assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=1'));
+assert(html.indexOf('assets/models/rides/stage.js?v=1')<html.indexOf('rendering/scene.js?v=111'));assert(html.includes('assets/models/rides/stage.js?v=1')&&sw.includes('assets/models/rides/stage.js?v=1'));
+console.log('Open-air Stage: 80 positions, bounds/height, automatic cached performers, reduced motion and visibility.');
