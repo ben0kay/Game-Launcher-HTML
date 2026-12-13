@@ -20,3 +20,13 @@ Load `core/performance.js?v=1` with defer on registered portal pages, before fea
 
 - Kitchen cache currently v10; inspect current `kitchen-sw.js` rather than relying on this historical version. Update required asset URLs, cache generation and required/optional boundaries together. Test installed offline shell with a disposable profile.
 - Use a local static HTTP server for browser tests; do not wipe a real user's storage. No backend, production build step, paid dependency or telemetry is required. Browser-testing dependencies are development-only.
+
+## MIG-02 — Centralized repository URL foundation
+
+`core/site-config.json` owns the public site name, GitHub owner, active repository, default branch and named data branches. No credentials. Until MIG-05 the active repository remains Game-Launcher-HTML. Edit the JSON, run `node core/sync-config.cjs`, commit generated `core/site-config.js` and run `node core/check.cjs`; --check rejects drift.
+
+Browser consumers load core/site-config.js?v=1 then core/urls.js?v=1 as ordered deferred classic scripts before their own scripts (MIG-03). Use `NexusURLs.data('news','latest.json')`, `NexusURLs.data('entertainment','latest.json')` or `NexusURLs.data('news')` for a branch base with trailing slash. Helpers: repository(), repositoryFile(path,ref), repositoryTree(path,ref), commits(ref), raw(ref,path), pages(path). Default ref is config.defaultBranch where applicable. Node callers use `require('./urls.js').create(require('./site-config.json'))` from core or equivalent relative imports. Keep ordinary internal navigation relative and registry-managed; never embed active repository names in new feature URLs.
+
+`runtimeBase()` and `runtime(path)` derive the local deployment prefix from the actual loaded core/urls.js script URL captured at evaluation. This supports nested pages, old/new project paths, arbitrary local HTTP prefixes and file URLs without guessing from location.pathname. Node/tests pass the absolute resolver script URL explicitly. Runtime and canonical Pages bases are separate. Missing/invalid anchors fail explicitly.
+
+Paths are decoded relative filenames encoded per segment. Empty bases and trailing slashes are allowed where appropriate. Absolute paths, traversal, backslashes, control characters and URL schemes are rejected. Single-component Git refs are validated; slash-containing refs are not supported to avoid ambiguous raw URLs. Add query strings/fragments after resolution via URL/URLSearchParams. Preserve third-party URLs, relative static links, storage keys and service-worker scopes. Do not alter global bootstrap or offline caches until a consuming page adopts the scripts.

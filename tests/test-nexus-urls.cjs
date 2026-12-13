@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {create,validateConfig}=require('../core/urls.js'),config=require('../core/site-config.json'),generated=require('../core/site-config.js'),{browserSource}=require('../core/sync-config.cjs');
+const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+assert.deepEqual(generated,validateConfig(config));assert.equal(read('core/site-config.js'),browserSource(config));
+assert(Object.isFrozen(generated)&&Object.isFrozen(generated.dataBranches));
+const urls=create(config),repo='https://github.com/'+config.owner+'/'+config.repository,raw='https://raw.githubusercontent.com/'+config.owner+'/'+config.repository+'/';
+assert.equal(urls.repository(),repo);
+assert.equal(urls.repositoryFile('games/a b#1.js'),repo+'/blob/'+config.defaultBranch+'/games/a%20b%231.js');
+assert.equal(urls.repositoryTree('games/'),repo+'/tree/'+config.defaultBranch+'/games/');
+assert.equal(urls.commits(),repo+'/commits/'+config.defaultBranch+'/');
+assert.equal(urls.data('news','latest.json'),raw+config.dataBranches.news+'/latest.json');
+assert.equal(urls.data('news'),raw+config.dataBranches.news+'/');
+assert.equal(urls.data('entertainment','latest.json'),raw+config.dataBranches.entertainment+'/latest.json');
+assert.equal(urls.raw('main','é/a?b.json'),raw+'main/%C3%A9/a%3Fb.json');
+assert.equal(urls.pages('games/index.html'),'https://'+config.owner+'.github.io/'+config.repository+'/games/index.html');
+for(const base of ['https://ben0kay.github.io/Game-Launcher-HTML/','https://ben0kay.github.io/Nexus/','http://localhost:8080/','http://localhost:8080/nested/site/','file:///tmp/site/']){
+ const source=base+'core/urls.js?v=1';
+ assert.equal(urls.runtimeBase(source),base);assert.equal(urls.runtime('games/game.html',source),base+'games/game.html');
+ const context={URL,document:{currentScript:{src:source},location:{href:base+'games/nested/index.html'}}};
+ vm.runInNewContext(read('core/site-config.js'),context);vm.runInNewContext(read('core/urls.js'),context);
+ assert.equal(context.NexusURLs.runtimeBase(),base);assert.equal(context.NexusURLs.data('news','latest.json'),urls.data('news','latest.json'));
+ context.document.currentScript=null;assert.equal(context.NexusURLs.runtime('index.html'),base+'index.html');
+}
+const renamed=create({...config,repository:'Nexus'});
+assert.equal(renamed.repository(),'https://github.com/'+config.owner+'/Nexus');assert.equal(renamed.data('news','latest.json'),'https://raw.githubusercontent.com/'+config.owner+'/Nexus/'+config.dataBranches.news+'/latest.json');
+assert.equal(renamed.runtimeBase('https://ben0kay.github.io/Game-Launcher-HTML/core/urls.js'),'https://ben0kay.github.io/Game-Launcher-HTML/');
+for(const invalid of ['../x','./x','a/../b','a//b','/absolute','//evil.example/x','https://evil.example/x','a\\b','a\u0000b'])assert.throws(()=>urls.pages(invalid),TypeError);
+assert.equal(urls.pages('%2e%2e/a'),'https://'+config.owner+'.github.io/'+config.repository+'/%252e%252e/a');
+for(const invalid of ['a/b','..','foo..bar','-x','x.lock','a b',''])assert.throws(()=>urls.raw(invalid,'latest.json'),TypeError);
+for(const invalid of ['__proto__','constructor','unknown'])assert.throws(()=>urls.data(invalid,'latest.json'),TypeError);
+for(const invalid of [undefined,'/core/urls.js','https://x.test/other.js','javascript:alert(1)','https://user@x.test/core/urls.js'])assert.throws(()=>urls.runtimeBase(invalid),TypeError);
+for(const bad of [{...config,repository:'../Nexus'},{...config,owner:'x/y'},{...config,defaultBranch:'news-data'},{...config,extra:'secret'},{...config,dataBranches:{news:'a/b',entertainment:'tv'}}])assert.throws(()=>validateConfig(bad),TypeError);
+assert(Object.isFrozen(urls.config)&&Object.isFrozen(urls.config.dataBranches));
+console.log('Nexus URL config generation, browser and Node helpers, dual prefixes, local/file hosting, encoding and invalid input checks passed');

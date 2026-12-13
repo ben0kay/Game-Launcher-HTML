@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..'),dirs=['core','creation','planner','science'
 function run(args){const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit'});if(r.error)throw r.error;if(r.status!==0)throw Error(args.join(' ')+' failed: '+r.status)}
 function files(dir){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(path.join(dir,e.name)):[path.join(dir,e.name)])}
 try{
- const generators=['navigation','ui','responsive','themes'];for(const g of generators)run(['core/sync-'+g+'.cjs','--check']);
+ const generators=['navigation','ui','responsive','themes','config'];for(const g of generators)run(['core/sync-'+g+'.cjs','--check']);
  run(['arcade/sync-catalog.cjs','--check']);
  const scripts=[...dirs.flatMap(files),...fs.readdirSync(root).filter(f=>f.endsWith('.js'))].filter(f=>/\.(?:js|cjs)$/.test(f)&&!f.endsWith('core/check.cjs'));
  for(const f of scripts.sort())run(['--check',f]);
