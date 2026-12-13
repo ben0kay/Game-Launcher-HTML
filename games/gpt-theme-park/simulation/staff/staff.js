@@ -9,6 +9,7 @@ const ParkStaff=(()=>{
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
  const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('../progression/retrofit.js');
  const RideRepairs=typeof ParkRideRepairs!=='undefined'?ParkRideRepairs:require('./ride-repairs.js');
+ const Payroll=typeof ParkPayroll!=='undefined'?ParkPayroll:require('./payroll.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
 
  const TIRED=35,EARLY_RETURN_COOLDOWN=12;
@@ -17,6 +18,7 @@ const ParkStaff=(()=>{
  const defaultRepairs=RideRepairs.create(M);
  // Shared descriptions for inspectors and the park-wide staff roster.
  function activity(w){
+  if(w.payrollPaused)return w.job?.phase==='exit'?'Leaving job safely · payroll paused':'Payroll paused · insufficient funds';
   if(w.hidden)return 'Waiting for a location';
   if(w.job){
    const name=M.items[w.job.target.build.id].name;
@@ -29,7 +31,7 @@ const ParkStaff=(()=>{
  function roster(workers,scope=null,role='all',restOnly=false){
   const pool=scope?workers.filter(w=>w.rest?.build===scope&&w.rest.phase==='resting'):workers;
   const resting=pool.filter(w=>w.rest?.phase==='resting').length;
-  const idle=pool.filter(w=>w.hidden||!w.rest&&(w.target===null&&w.node===null)).length;
+  const idle=pool.filter(w=>w.rest?.phase!=='resting'&&(w.payrollPaused||w.hidden||!w.rest&&(w.target===null&&w.node===null))).length;
   return {total:pool.length,resting,idle,working:pool.length-resting-idle,
    roles:[...new Set(pool.map(w=>w.role))].sort(),
    rows:pool.filter(w=>(role==='all'||w.role===role)&&(!restOnly||w.rest?.phase==='resting'))};
@@ -56,17 +58,19 @@ const ParkStaff=(()=>{
   const providers=JobRegistry.create(M.staffRoles,[repairs.provider,research.provider,retrofit.provider,...jobProviders]);
   const jobs=new Set();
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
-  const workers=[];
+  const workers=[],payroll=Payroll.create(state);
+  const refreshPayroll=()=>payroll.setDaily(workers.reduce((sum,w)=>sum+M.staffDailyWage(w.record.id,w.stars),0));
   function make(record){
    const candidate=M.staffCandidates[record.id];
    const role=M.staffRoleFor(record.id);
    return {...candidate,id:'staff:'+record.id,record,roleId:role.id,role:role.name,uniform:role.uniform,scale:1,shirt:role.uniform.shirt,
     skin:candidate.skin,hair:role.uniform.hair??candidate.portrait.hair,mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
-    stage:'staffIdle',node:null,target:null,previous:null,routes:null,goal:0,
+    stage:'staffIdle',node:null,target:null,previous:null,routes:null,goal:0,payrollPaused:!!state.payroll?.suspended,
     hunger:record.hunger??candidate.hunger,thirst:record.thirst??20,toilet:record.toilet??12,
     stamina:record.stamina??100,mood:record.mood??80,boredom:0};
   }
   for(const record of state.staff||[])workers.push(make(record));
+  refreshPayroll();
 
   function frontagePath(front){
    const path=[front.middle,front.left,front.right].filter(Boolean).find(p=>M.inside(p.x,p.z)&&net.paths.has(M.tileKey(p)));
@@ -140,7 +144,7 @@ const ParkStaff=(()=>{
    const worker=make(record);
    placeAtEntrance(worker,centre);
    state.cash-=candidate.cost;
-   (state.staff??=[]).push(record);workers.push(worker);
+   (state.staff??=[]).push(record);workers.push(worker);refreshPayroll();
    return {ok:true,worker};
   }
 
@@ -394,6 +398,21 @@ const ParkStaff=(()=>{
   const researchTeam=[0,0,0,0,0];
   function tick(dt){
    researchTeam.fill(0);
+   if(!(dt>0))return;
+   const funded=payroll.advance(dt*PARK_MINUTES_PER_SECOND);
+   for(const worker of workers)worker.payrollPaused=!funded;
+   if(!funded){
+    // Preserve partial progress. Only safe egress is allowed while unfunded.
+    for(const worker of workers){
+     const job=worker.job;
+     if(job){
+      if(insideJob(job)){beginExit(job);stepJob(worker,dt);}
+      else releaseJob(job);
+     }
+     if(!worker.job&&!worker.rest)worker.stage='staffIdle';
+    }
+    dispatchIn=0;return;
+   }
    dispatchIn-=dt;
    if(dispatchIn<=0){dispatch();dispatchIn=.5;}
    for(const worker of workers){
@@ -402,7 +421,7 @@ const ParkStaff=(()=>{
     if(worker.job){
      const job=worker.job,working=job.provider.id===research.provider.id&&job.phase==='work';
      stepJob(worker,dt);
-     if(working&&job.phase==='work')researchTeam[worker.stars-1]++;
+     if(working&&job.phase==='work'&&job.target.safe())researchTeam[worker.stars-1]++;
     }
     else {
      if(worker.target===null&&(!worker.rest||worker.rest.phase==='approach'))choose(worker);
@@ -415,14 +434,14 @@ const ParkStaff=(()=>{
   }
 
   function researchWorkers(){
-   return [...jobs.values()].filter(job=>job.provider.id===research.provider.id&&job.phase==='work'&&job.target.safe()).map(job=>job.worker);
+   return [...jobs.values()].filter(job=>job.provider.id===research.provider.id&&job.phase==='work'&&!job.worker.payrollPaused&&job.target.safe()).map(job=>job.worker);
   }
 
   function dismiss(worker){
    const index=workers.indexOf(worker),recordIndex=state.staff?.indexOf(worker?.record)??-1;
    if(index<0||recordIndex<0)return false;
    if(worker.job)releaseJob(worker.job);
-   workers.splice(index,1);state.staff.splice(recordIndex,1);dispatchIn=0;
+   workers.splice(index,1);state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;
    return true;
   }
   function requestRetrofit(build,id){
@@ -431,7 +450,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,setPatrol,tick,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo,eject,protects,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,setPatrol,tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo,eject,protects,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  return {create,walkingPace,activity,roster,location,repairMinutes:defaultRepairs.minutes};
 })();

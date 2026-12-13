@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.226
+# GPT Theme Park — v0.5.227
+
+OPS-01: simulation/staff/payroll.js owns one park-time wage ledger. Role metadata supplies five qualification rates; ParkModel.staffDailyWage is the shared quote. Whole-dollar wage credit is purchased before each funded work interval; fractional unused credit and cumulative paid wages persist. If funds cannot cover the next interval, all staff suspend new work and leave active assignments safely; partial repair/retrofit progress remains and already completed work can finish egress. Resume automatically when funded. No offline accrual, negative cash or backdated bills for old saves. Rates cover all hired staff time until shift support in OPS-03. OPS-08 should consume this ledger rather than duplicate it.
 
 ORG-02: the scene and path effects now live in `rendering/`, the sound-effects mixer in `audio/`, the desktop debug panel in `debug/`, the Park Guide in `ui/guide/`, and base styles in `ui/styles/`. The HTML and offline cache load the relocated files in their existing order.
 

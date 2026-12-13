@@ -216,7 +216,7 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 ## Major Plan 3 — Research, Staff & Park Operations
 
-**0 of 9 remaining phases implemented** · `gpt-park-research`
+**1 of 9 remaining phases implemented** · `gpt-park-research`
 
 Remaining research, staffing, facilities, finances and park-management work in one ordered plan. Reuse the implemented discovery, blueprint, retrofit and staff-job systems; do not rebuild them.
 
@@ -226,10 +226,12 @@ Reuse Major Plan 2 needs, facilities and visitor demand, and the existing `simul
 
 ### Phase 1 — Shared staff wages & recruitment completion (OPS-01)
 
-**Planned** · `gpt-park-staff-03`
+**Implemented** · `gpt-park-staff-03`
 
 - Extend the existing Recruitment Centre, role registry, roster and qualification system with recurring qualification-linked wages for every hired role. Use one park-time payroll ledger, separate from one-time hiring fees and research funding. Save accrued payroll, prevent repeat charges after reload and define clear insufficient-funds behavior without negative cash or unpaid work exploits.
 - Complete the remaining recruitment UI information (wages, duties and qualification requirements); keep unimplemented roles as previews until they have genuine jobs. Preserve existing mechanics, janitors, scientists, portraits, candidate IDs, recruitment costs, saved hires and the shared staff inspector. Test hiring, dismissal, paused/accelerated time, wages and old saves.
+
+OPS-01: simulation/staff/payroll.js owns one park-time wage ledger. Role metadata supplies five qualification rates; ParkModel.staffDailyWage is the shared quote. Whole-dollar wage credit is purchased before each funded work interval; fractional unused credit and cumulative paid wages persist. If funds cannot cover the next interval, all staff suspend new work and leave active assignments safely; partial repair/retrofit progress remains and already completed work can finish egress. Resume automatically when funded. No offline accrual, negative cash or backdated bills for old saves. Rates cover all hired staff time until shift support in OPS-03. OPS-08 should consume this ledger rather than duplicate it.
 
 ### Phase 2 — Staff welfare & facilities (OPS-02)
 

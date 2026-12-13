@@ -263,7 +263,8 @@
   $('staff-scope-label').textContent=staffScope?'Resting in this Staff Lounge':'All park employees';
   $('staff-all').hidden=!staffScope;
   $('staff-total').textContent=data.total;$('staff-working').textContent=data.working;$('staff-resting').textContent=data.resting;
-  $('staff-idle').textContent=data.idle?data.idle+' waiting for access':'';
+  const wages=crew.payrollInfo();$('staff-idle').textContent=wages.suspended?'Payroll paused · insufficient funds':data.idle?data.idle+' waiting for access':'';
+  $('staff-payroll').textContent='$'+wages.daily.toLocaleString('en-US')+'/park day · $'+wages.paid.toLocaleString('en-US')+' paid total';
   $('staff-empty').hidden=!!data.rows.length;$('staff-empty').textContent=data.total?'No employees match this filter.':staffScope?'No staff resting here.':'No employees hired yet. Visit a Recruitment Centre.';
   const present=new Set(data.rows),list=$('staff-roster');
   for(const [worker,row] of staffRows)if(!present.has(worker)){row.item.remove();staffRows.delete(worker)}
@@ -278,7 +279,7 @@
     item.append(name,info,meter,energy,gps);list.append(item);row={item,info,meter,energy,gps};staffRows.set(worker,row);
    }
    const stamina=Math.max(0,Math.min(100,Math.round(worker.stamina)));
-   row.info.textContent=worker.role+' · '+ParkStaff.activity(worker);
+   row.info.textContent=worker.role+' · $'+M.staffDailyWage(worker.record.id,worker.stars)+'/day'+' · '+ParkStaff.activity(worker);
    row.meter.value=stamina;row.energy.textContent=stamina+'% stamina';row.gps.disabled=!ParkStaff.location(worker);
   }
  }
@@ -719,6 +720,7 @@
   walkingPOV?.paint('staff',worker);
   $('staff-name').textContent=worker.name+' · '+worker.age;
   $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
+  $('staff-wage').textContent='$'+M.staffDailyWage(worker.record.id,worker.stars)+'/park day'+(worker.payrollPaused?' · Payroll paused':'');
   $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.stamina)+'%';
   $('staff-task').textContent=patrolDraft?(patrolDraft.first===null?'Tap the first patrol point on a path':'Tap the second patrol point on a connected path'):
    ParkStaff.activity(worker);
@@ -807,7 +809,7 @@
   const candidates=M.staffApplicants(role.id);
   const available=candidates.filter(([id])=>!crew.workers.some(worker=>worker.record.id===id)).length;
   $('recruitment-role-title').textContent=role.name+' applicants';
-  $('recruitment-role-description').textContent=role.description;
+  $('recruitment-role-description').textContent=role.description+(role.qualification?' '+role.qualification:'');
   $('recruitment-available').textContent=role.recruitable?available+' available':'Coming soon';
   $('recruitment-budget').textContent='$'+Math.floor(state.cash).toLocaleString('en-US');
   list.classList.toggle('recruitment-unavailable',!role.recruitable);
@@ -824,7 +826,7 @@
    const stars=recruitmentElement('span','recruitment-stars','★'.repeat(candidate.stars)+'☆'.repeat(5-candidate.stars));stars.setAttribute('aria-hidden','true');
    rating.append(stars,recruitmentElement('span','',candidate.stars+'/5 skill'));
    const stats=recruitmentElement('dl','recruitment-stats');
-   for(const [label,value] of [['Walking pace',candidate.pace+' units/s'],['Hunger',candidate.hunger+'%'],['Condition','Rested']]){
+   for(const [label,value] of [['Daily wage','$'+M.staffDailyWage(id)+'/park day'],['Walking pace',candidate.pace+' units/s'],['Hunger',candidate.hunger+'%'],['Condition','Rested']]){
     stats.append(recruitmentElement('dt','',label),recruitmentElement('dd','',value));
    }
    const hired=crew.workers.some(worker=>worker.record.id===id);
@@ -833,7 +835,7 @@
    button.setAttribute('aria-label',hired?candidate.name+' already hired':state.cash<candidate.cost?'Not enough cash to hire '+candidate.name:'Hire '+candidate.name+' for $'+candidate.cost);
    button.addEventListener('click',()=>{
     const result=crew.hire(selectedStructure,id);
-    $('recruitment-status').textContent=result.ok?candidate.name+' hired. Start the clock to see them walk.':result.reason;
+    $('recruitment-status').textContent=result.ok?candidate.name+' hired. Daily wage $'+M.staffDailyWage(id)+'. Start the clock to see them walk.':result.reason;
     if(result.ok){paintClock();paintRecruitment();paintStaffRoster();invalidate();$('recruitment-close').focus();}
    });
    if(hired)card.classList.add('recruitment-hired');
