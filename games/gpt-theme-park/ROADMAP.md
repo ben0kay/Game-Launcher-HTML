@@ -239,9 +239,9 @@ OPS-01: simulation/staff/payroll.js owns one park-time wage ledger. Role metadat
 
 ### Phase 2 — Staff welfare & facilities (OPS-02)
 
-**Planned** · `gpt-park-staff-04`
+**Implemented in v0.5.237** · `gpt-park-staff-04`
 
-OPS-02 asset foundation: Staff Canteen (`staff_canteen`, 4×3, $950) and Staff Restroom (`staff_restroom`, 2×2, $450) are buildable staff-only shells in Facilities → Staff, using shared frontage, generic construction, model previews and saves. Both have descriptive need tags but no visitor `service`, `amenity`, staff rest or welfare activity definitions. Existing public toilets remain guest services. OPS-02 still owns functional staff-only occupancy, relief, routing and safe breaks. Do not use menu category Facility as an audience filter: the existing `staff-only` tag identifies employee-only assets; future shared eligibility must enforce it before destination selection and admission.
+OPS-02: Staff Canteens serve up to 12 employees for hunger and thirst, and Staff Restrooms serve up to four employees for toilet relief. Connected lounges retain stamina recovery. All three use the `staff-only` audience, free reserved visits and the shared needs engine. `simulation/staff/welfare.js` owns temporary claims and break routing; the staff dispatcher resumes work after safe exit. Staff needs persist through existing save fields. Inspectors report need levels, destinations, access and capacity.
 
 - Introduce staff-only toilet/handwashing and appropriate food/drink relief using the existing needs and facility-service contracts; reuse the working Staff Lounge for rest. Give staff a separate occupancy/reservation policy and reachable access, without mixing guest and staff queues or duplicating needs logic.
 - Workers seek relief between safe jobs, preserve interrupted assignments and return through the shared dispatcher. Handle full/disconnected facilities and display practical warnings. Test welfare, safe breaks, access loss, dismissal, saved needs and mobile inspection.

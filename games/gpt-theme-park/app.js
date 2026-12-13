@@ -240,12 +240,12 @@
   }
   if(staffRole!=='all'&&!data.roles.includes(staffRole)){staffRole='all';return paintStaffRoster()}
   $('staff-role').value=staffRole;
-  $('staff-scope-label').textContent=staffScope?'Resting in this Staff Lounge':'All park employees';
+  $('staff-scope-label').textContent=staffScope?M.items[staffScope.id].name+' · Staff activity':'All park employees';
   $('staff-all').hidden=!staffScope;
   $('staff-total').textContent=data.total;$('staff-working').textContent=data.working;$('staff-resting').textContent=data.resting;
   const wages=crew.payrollInfo();$('staff-idle').textContent=wages.suspended?'Payroll paused · insufficient funds':data.idle?data.idle+' waiting for access':'';
   $('staff-payroll').textContent='$'+wages.daily.toLocaleString('en-US')+'/park day · $'+wages.paid.toLocaleString('en-US')+' paid total';
-  $('staff-empty').hidden=!!data.rows.length;$('staff-empty').textContent=data.total?'No employees match this filter.':staffScope?'No staff resting here.':'No employees hired yet. Visit a Recruitment Centre.';
+  $('staff-empty').hidden=!!data.rows.length;$('staff-empty').textContent=data.total?'No employees match this filter.':staffScope?'No staff using this facility.':'No employees hired yet. Visit a Recruitment Centre.';
   const present=new Set(data.rows),list=$('staff-roster');
   for(const [worker,row] of staffRows)if(!present.has(worker)){row.item.remove();staffRows.delete(worker)}
   for(const worker of data.rows){
@@ -615,7 +615,7 @@
  }
  function inspectAt(p){
   let nearest=null,best=24;
-  for(const g of worldPeople()){if((g.stage==='shopInside'&&g.shopSeat==null)||g.stage==='staffResting'||g.hidden)continue;const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
+  for(const g of worldPeople()){if((g.stage==='shopInside'&&g.shopSeat==null)||g.stage==='staffResting'||g.staffInterior||g.hidden)continue;const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
   if(nearest?.role){selectStaff(nearest);return}
   closeStaff();
   if(!nearest||nearest.stage==='riding'){closeGuest();inspectStructure(p);return}
@@ -657,7 +657,7 @@
   $('staff-name').textContent=worker.name+' · '+worker.age;
   $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
   $('staff-wage').textContent='$'+M.staffDailyWage(worker.record.id,worker.stars)+'/park day'+(worker.payrollPaused?' · Payroll paused':'');
-  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.stamina)+'%';
+  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Thirst '+Math.round(worker.thirst)+'% · Toilet '+Math.round(worker.toilet)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.stamina)+'%';
   $('staff-task').textContent=patrolDraft?(patrolDraft.first===null?'Tap the first patrol point on a path':'Tap the second patrol point on a connected path'):
    ParkStaff.activity(worker);
   $('staff-patrol').textContent=patrolDraft?'Cancel patrol setup':'Set patrol';

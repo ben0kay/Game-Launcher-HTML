@@ -6,10 +6,12 @@ const ParkFacilities=(()=>{
  const Amenities=typeof ParkAmenities!=='undefined'?ParkAmenities:require('./amenities.js');
  const Demand=typeof ParkFacilityDemand!=='undefined'?ParkFacilityDemand:require('./demand.js');
  const Registry=typeof ParkFacilityRegistry!=='undefined'?ParkFacilityRegistry:require('./registry.js');
+ const Audience=typeof ParkFacilityAudience!=='undefined'?ParkFacilityAudience:require('./audience.js');
  function create(rides,shops,carnival,demand=Demand.create()){
   const amenities=Amenities.create(demand.miss);
   function describe(build,fields){return {id:M.ownerKey(build),assetId:build.id,build,...fields};}
-  const registry=Registry.create();
+  const publicFacility=facility=>!facility.assetId&&!facility.build||Audience.allows(M.items[facility.assetId??facility.build?.id],'visitor');
+  const registry=Registry.create({eligible:publicFacility});
   const providers=[
    {id:'ride',records:()=>rides.rides.values(),find:id=>rides.rides.get(id),sync:rides.sync,admit:rides.join,cancel:rides.cancelApproach,
     protects:(build,net,context)=>context?.builds&&build?rides.protects(context.builds,build):false,
@@ -30,7 +32,7 @@ const ParkFacilities=(()=>{
     available:amenities.open(a),busy:a.claims.size>=a.def.slots.length,eligible:Amenities.admits})}
   ];
   for(const provider of providers)registry.register(provider);
-  return {...registry,amenities,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
+  return {...registry,sync:(builds,net)=>registry.sync(builds.filter(build=>Audience.allows(M.items[build.id],'visitor')),net),amenities,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
  }
  return {create,seatPose:Amenities.seatPose,createDemand:Demand.create};
 })();

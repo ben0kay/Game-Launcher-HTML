@@ -3,9 +3,9 @@
 const ParkInspectorStaff=(()=>{
  function create({$,text,M,doc,paint,actions,focusClose,constructionETA}){
   const rows=new Map();
-  const roster={id:'staff-roster',root:'staff-building-open',matches:({i})=>!!(i.recruitment||i.staffRest),
-   bind:on=>on('staff-building-open','click',({b,i})=>actions.openStaffRoster(i.staffRest?b:null)),
-   paint:({i})=>text('staff-building-open',i.staffRest?'View resting staff':'Manage staff')};
+  const roster={id:'staff-roster',root:'staff-building-open',matches:({i})=>!!(i.recruitment||i.staffWelfare),
+   bind:on=>on('staff-building-open','click',({b,i})=>actions.openStaffRoster(i.staffWelfare?b:null)),
+   paint:({i})=>text('staff-building-open',i.staffRest?'View resting staff':i.staffWelfare?'View staff visits':'Manage staff')};
   const recruitment={id:'recruitment',root:'recruitment-open',matches:({b,i})=>!!i.recruitment&&!M.constructing(b),
    bind:on=>on('recruitment-open','click',()=>actions.openRecruitment()),paint(){}};
   const recruitmentConstruction={id:'recruitment-construction',matches:({i,construction})=>!!i.recruitment&&!!construction,
@@ -43,7 +43,13 @@ const ParkInspectorStaff=(()=>{
     for(const row of rows.values())row.item.remove();
     rows.clear();
    }};
-  return [roster,recruitment,recruitmentConstruction,lounge];
+  const welfare={id:'welfare',matches:({welfare})=>!!welfare,paint(){},
+   summary:({welfare,construction})=>{
+    const state=construction?'Under construction':!welfare.connected?'Connect the entrance to a public path':
+     !welfare.available?'Closed':'Accessible · Free for employees';
+    return welfare.occupants.length+' / '+welfare.capacity+' inside · '+welfare.reserved+' reserved · '+state;
+   }};
+  return [roster,recruitment,recruitmentConstruction,lounge,welfare];
  }
  return {create};
 })();

@@ -2,7 +2,7 @@
 
 const ParkFacilityRegistry=(()=>{
  const required=['find','records','describe','sync','admit','cancel','protects'];
- function create(){
+ function create({eligible=()=>true}={}){
   const providers=new Map();
   function register(provider){
    const id=provider?.id;
@@ -28,7 +28,9 @@ const ParkFacilityRegistry=(()=>{
   }
   function descriptor(provider,record){
    const facility=provider.describe(record);
-   return {...facility,providerId:provider.id,state:!facility.available?'unavailable':facility.busy?'busy':'available'};
+   const allowed=eligible(facility);
+   return {...facility,available:allowed&&facility.available,...(!allowed?{eligible:()=>false}:{}),
+    providerId:provider.id,state:!allowed||!facility.available?'unavailable':facility.busy?'busy':'available'};
   }
   function get(id,providerId){
    const match=lookup(id,providerId);
@@ -41,7 +43,7 @@ const ParkFacilityRegistry=(()=>{
   }
   function admit(id,guest,context,providerId){
    const match=lookup(id,providerId);
-   return !!match&&match.provider.admit(guest,match.record,context);
+   return !!match&&eligible(match.record.build?match.record:match.provider.describe(match.record))&&match.provider.admit(guest,match.record,context);
   }
   function cancel(id,guest,providerId){
    const match=lookup(id,providerId);

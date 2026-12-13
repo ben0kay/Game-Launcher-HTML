@@ -1,0 +1,151 @@
+'use strict';
+const ParkStaffWelfare=(()=>{
+ const Audience=typeof ParkFacilityAudience!=='undefined'?ParkFacilityAudience:require('../facilities/audience.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
+ const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../visitors/urgency.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
+ const checkSeconds=2,earlyReturnCooldown=12;
+ const available=site=>!!site?.route&&site.open();
+ function create(M,{frontagePath,walkTo,placeAtEntrance}){
+  let sites=new Map(),paths;
+  const definitions=new Map(Object.entries(M.items).filter(([,item])=>Audience.allows(item,'staff')&&item.staffWelfare)
+   .map(([id,item])=>[id,{capacity:item.staffRest?.capacity,...item.staffWelfare}]));
+  const thresholds=new Map();
+  for(const def of definitions.values())for(const [need,effect] of Object.entries(def.effects)){
+   const current=thresholds.get(need);
+   thresholds.set(need,{normal:Math.min(current?.normal??Infinity,effect.threshold),critical:Math.min(current?.critical??Infinity,effect.critical)});
+  }
+  function release(worker){
+   const visit=worker.rest;
+   if(!visit)return;
+   visit.site.claims.delete(worker);
+   worker.rest=null;
+   if(visit.phase!=='approach')worker.staffInterior=false;
+  }
+  function sync(builds,net,workers){
+   const next=new Map();
+   paths=net.paths;
+   for(const build of builds){
+    const def=definitions.get(build.id);
+    if(!def)continue;
+    const front=M.shopFront(build),entry=frontagePath(front);
+    const previous=sites.get(build);
+    const site=previous?.entry===entry?previous:{build,entry,def,claims:new Set(),
+     door:{x:front.x+front.dx*(front.edge-.55),z:front.z+front.dz*(front.edge-.55)},
+     open:()=>!M.isDown(build)&&!M.constructing(build)};
+    site.route=entry===null?null:RouteChoice.routeMap(net,entry);
+    next.set(build,site);
+   }
+   sites=next;
+   for(const worker of workers){
+    worker.welfareCheck=0;
+    const visit=worker.rest;
+    if(!visit||sites.get(visit.build)===visit.site&&visit.site.route)continue;
+    release(worker);
+    if(visit.phase==='approach')continue;
+    if(paths.has(visit.entry)){Object.assign(worker,Movement.center(visit.entry));worker.node=visit.entry;worker.target=null;}
+    else placeAtEntrance(worker);
+    worker.stage='staffIdle';
+   }
+  }
+  function canReserve(site,node){
+   return node!==null&&node!==undefined&&available(site)&&site.claims.size<site.def.capacity&&
+    (node===site.entry||site.route[node]>=0);
+  }
+  function evaluate(worker,node,criticalOnly=false){
+   let best=null,bestSeverity=-1,bestDistance=Infinity,warning=null,warningSeverity=-1;
+   for(const site of sites.values()){
+    const reachable=canReserve(site,node);
+    for(const [need,effect] of Object.entries(site.def.effects)){
+     if(need==='stamina'&&worker.restCooldown>0)continue;
+     const severity=Urgency.severity(worker,need);
+     if(severity<(criticalOnly?effect.critical:effect.threshold))continue;
+     if(!reachable){
+      if(severity>warningSeverity){warning=need;warningSeverity=severity;}
+      continue;
+     }
+     const distance=Math.hypot(worker.x-site.door.x,worker.z-site.door.z);
+     if(severity>bestSeverity||severity===bestSeverity&&distance<bestDistance){
+      best=site;bestSeverity=severity;bestDistance=distance;
+     }
+    }
+   }
+   // Also warn when the park has never built a suitable service.
+   for(const [need,threshold] of thresholds){
+    if(need==='stamina'&&worker.restCooldown>0)continue;
+    const severity=Urgency.severity(worker,need);
+    if(severity>=(criticalOnly?threshold.critical:threshold.normal)&&severity>warningSeverity){warning=need;warningSeverity=severity;}
+   }
+   if(!canReserve(best,node)){
+    worker.welfareWarning=warning?'No available staff facility for '+Needs.serviceNeed(warning).label.toLowerCase():'';
+    return false;
+   }
+   best.claims.add(worker);
+   worker.rest={site:best,build:best.build,entry:best.entry,phase:'approach',elapsed:0};
+   worker.welfareWarning='';
+   return true;
+  }
+  function cancel(worker){
+   const visit=worker.rest;
+   if(!visit)return;
+   if(visit.phase==='approach')release(worker);
+   else {visit.phase='exit';worker.stage='staffWalking';}
+  }
+  function approach(worker){
+   const visit=worker.rest;
+   if(visit?.phase!=='approach')return false;
+   if(!available(visit.site)){release(worker);return false;}
+   if(worker.node===visit.entry){visit.phase='enter';return true;}
+   const next=visit.site.route[worker.node];
+   if(next>=0){worker.target=next;return true;}
+   release(worker);return false;
+  }
+  function step(worker,dt,funded=true){
+   const visit=worker.rest;
+   if(!visit)return false;
+   if(!funded||!available(visit.site))cancel(worker);
+   if(!worker.rest||visit.phase==='approach')return false;
+   const resting=visit.site.def.restUntil;
+   if(visit.phase==='enter'){
+    worker.stage='staffWalking';
+    if(walkTo(worker,visit.site.door,dt)){
+     visit.phase=resting?'resting':'serving';
+     worker.stage=resting?'staffResting':'staffIdle';
+     worker.staffInterior=!resting;
+    }
+   }else if(visit.phase==='resting'){
+    worker.stage='staffResting';
+    if(worker.stamina>=resting)cancel(worker);
+   }else if(visit.phase==='serving'){
+    if((visit.elapsed+=dt)>=visit.site.def.seconds){
+     for(const [need,effect] of Object.entries(visit.site.def.effects))Needs.relieve(worker,need,effect.relief);
+     cancel(worker);
+    }
+   }else{
+    worker.stage='staffWalking';
+    worker.staffInterior=false;
+    if(walkTo(worker,Movement.center(visit.entry),dt)){
+     worker.node=visit.entry;worker.previous=null;worker.target=null;release(worker);
+    }
+   }
+   return true;
+  }
+  function eject(worker){
+   if(worker.rest?.phase!=='resting')return false;
+   Needs.applyEvent(worker,{moodBonus:-(100-worker.stamina)*.08});
+   worker.restCooldown=earlyReturnCooldown;
+   cancel(worker);
+   return true;
+  }
+  function info(build){
+   const site=sites.get(build);
+   if(!site)return null;
+   const occupants=[...site.claims].filter(w=>['resting','serving'].includes(w.rest.phase));
+   return {capacity:site.def.capacity,connected:site.entry!==null,available:available(site),occupants,reserved:site.claims.size-occupants.length};
+  }
+  return {sync,evaluate,approach,step,release,eject,info};
+ }
+ return {create,checkSeconds};
+})();
+if(typeof module!=='undefined')module.exports=ParkStaffWelfare;

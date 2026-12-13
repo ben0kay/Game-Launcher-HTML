@@ -46,6 +46,6 @@ const ParkVisitorUrgency=(()=>{
   return {probabilities,options};
  }
  function choose(plan,random){let roll=random(),last=null;for(const o of plan.options){if(o.probability<=0)continue;last=o;if((roll-=o.probability)<0)return o}return last}
- return {chance,earlyEligible,distribution,choose};
+ return {severity,chance,earlyEligible,distribution,choose};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorUrgency;

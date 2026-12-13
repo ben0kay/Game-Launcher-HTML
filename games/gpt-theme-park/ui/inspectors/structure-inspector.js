@@ -20,9 +20,10 @@ const ParkStructureInspector=(()=>{
    const facility=i.service||i.amenity?visitors.facilities.get(key):null;
    const construction=M.constructionStatus(b,state.minutes);
    const research=i.researchPosts?crew.researchInfo(b):null;
-   const stateName=M.buildingState(b,r||game||(research?{ready:research.status==='Operational'}:i.service&&facility?{ready:facility.available}:null));
+   const welfare=i.staffWelfare&&!i.staffRest?crew.welfareInfo(b):null;
+   const stateName=M.buildingState(b,r||game||(research?{ready:research.status==='Operational'}:i.service&&facility?{ready:facility.available}:welfare?{ready:welfare.connected}:null));
    const lounge=i.staffRest?crew.loungeInfo(b):null;
-   return {b,i,r,game,shop,facility,lounge,research,construction,stateName,state,visitors,crew};
+   return {b,i,r,game,shop,facility,lounge,welfare,research,construction,stateName,state,visitors,crew};
   }
   function text(id,value){
    const node=$(id),label=String(value);
