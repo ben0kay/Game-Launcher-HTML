@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.271
+# GPT Theme Park — v0.5.272
 
 RATING-00/00B — v0.5.270: ordinary transport arrivals have no total population limit; app.js no longer resets 36/20. The existing finite-cap mode remains only for explicit test/legacy callers; debug injection keeps its own ceiling. `simulation/transport/arrival-demand.js` owns one park-wide simulation-time scheduler (10s checks, 20% car / 3% coach, approximately 6.36 requested passengers per simulation minute before transport constraints), one pending starter coach, bounded request drops and requested/dispatched/unloaded/admitted counters. Starter intent is persisted only for explicitly new parks until the introductory coach unloads; old saves do not get a bonus coach. Visitors remain transient on reload, including those already unloaded. Existing vehicle limits (8 desktop / 5 portrait at park launch), serialized moving cars and one active coach are interim transport bottlenecks, not population caps. VISIT-01 unchanged. Focused isolated scheduler/transport verification and new integration regressions; full CI and actual device balancing outstanding.
 
@@ -974,3 +974,6 @@ OPS-03G/H — v0.5.267: `ui/staff/assignment-selection.js` owns the temporary pa
 
 
 OPS-03H.1 / walking balance — v0.5.271: `ui/staff/assignment-selection.js` owns a native hire confirmation (Yes selects the existing green-footprint mode; No/Escape retains recruitment and automatic intent; existing assignments are preserved on cancel). Already hired attendants have an Assign/Reassign action on their recruitment cards. No eligible posts disables Yes with an explanation. Opening the prompt precedes applicant repaint and the clock remains paused. Shared `behaviour-settings.js` walking stamina rates are now -0.13 visitor and -0.24 staff points per simulation second (about 75% lower); shopExit inherits walking, all other needs and stamina profiles unchanged. Existing save values, personality scaling, staggered needs scheduling, ride benefits and shift plans unchanged. Live device verification pending.
+
+
+Walking balance — v0.5.272: visitor walking, shop exit and staff walking now derive their base stamina consumption from one `walkingStaminaRate` constant in `simulation/visitors/behaviour-settings.js` (-0.13 points per simulation second). Staff and visitor hunger/thirst/toilet rates, personality multipliers, pace rules, rest, queue and work profiles remain independent. No new settings, save fields or runtime processing.

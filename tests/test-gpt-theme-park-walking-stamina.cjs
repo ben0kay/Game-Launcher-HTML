@@ -5,7 +5,11 @@ const make=stage=>({id:1,stage,stamina:100,mood:80,hunger:0,thirst:0,toilet:0,el
 const near=(a,b)=>assert(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 const visitor=make('wandering'),worker=make('staffWalking');
 N.tick(visitor,60,'walking');N.tick(worker,60);
-near(visitor.stamina,92.2);near(worker.stamina,85.6);
+near(visitor.stamina,92.2);near(worker.stamina,visitor.stamina);
+assert.equal(B.needProfiles.walking.staminaRate,B.needProfiles.staffWalking.staminaRate);
+assert.equal(B.needProfiles.walking.staminaRate,B.needProfiles.shopExit.staminaRate);
+assert.equal(B.needProfiles.walking.needRate,1);assert.equal(B.needProfiles.staffWalking.needRate,.32);
+const individual=make('wandering');individual.personality.staminaUse=1.5;N.tick(individual,60,'walking');near(individual.stamina,88.3);
 const shop=make('wandering');N.tick(shop,60,'shopExit');near(shop.stamina,92.2);
 const idle=make('staffIdle');N.tick(idle,60);near(idle.stamina,100);
 const queue=make('wandering');N.tick(queue,60,'waiting');near(queue.stamina,88);

@@ -13,14 +13,15 @@ const ParkVisitorBalance=(()=>{
   unhappyMood:40,urgentMood:15,plannedExtension:60,maxVisit:360,needPace:.65
  };
  // Ordinary travel should not dominate fatigue during a full park outing.
- const walking={needRate:1,staminaRate:-.13,exploring:true};
+ const walkingStaminaRate=-.13;
+ const walking={needRate:1,staminaRate:walkingStaminaRate,exploring:true};
  const waiting={needRate:.8,staminaRate:-.20,waiting:true};
  const riding={needRate:.65,staminaRate:-.12};
  const resting={needRate:.55,staminaRate:1.2};
  const dining={needRate:.45,staminaRate:.65};
  const profiles={
   walking,waiting,riding,resting,dining,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
-  staffWalking:{needRate:.32,staminaRate:-.24},staffIdle:{needRate:.20,staminaRate:0},
+  staffWalking:{needRate:.32,staminaRate:walkingStaminaRate},staffIdle:{needRate:.20,staminaRate:0},
   staffLab:{needRate:.20,staminaRate:-.35},
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
  };

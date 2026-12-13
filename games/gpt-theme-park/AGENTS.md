@@ -213,3 +213,6 @@ RATING-00/00B: normal attendance is uncapped and `simulation/transport/arrival-d
 
 
 OPS-03H.1 / walking balance — v0.5.271: `ui/staff/assignment-selection.js` owns a native hire confirmation (Yes selects the existing green-footprint mode; No/Escape retains recruitment and automatic intent; existing assignments are preserved on cancel). Already hired attendants have an Assign/Reassign action on their recruitment cards. No eligible posts disables Yes with an explanation. Opening the prompt precedes applicant repaint and the clock remains paused. Shared `behaviour-settings.js` walking stamina rates are now -0.13 visitor and -0.24 staff points per simulation second (about 75% lower); shopExit inherits walking, all other needs and stamina profiles unchanged. Existing save values, personality scaling, staggered needs scheduling, ride benefits and shift plans unchanged. Live device verification pending.
+
+
+Walking balance — v0.5.272: visitor walking, shop exit and staff walking now derive their base stamina consumption from one `walkingStaminaRate` constant in `simulation/visitors/behaviour-settings.js` (-0.13 points per simulation second). Staff and visitor hunger/thirst/toilet rates, personality multipliers, pace rules, rest, queue and work profiles remain independent. No new settings, save fields or runtime processing.
