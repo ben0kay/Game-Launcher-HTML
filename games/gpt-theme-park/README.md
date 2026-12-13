@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.210
+# GPT Theme Park — v0.5.211
+
+Major Plan 8 retirement: VIS-01–08 renderer modularisation is implemented; the completed VIS-08 plan is no longer an active Arcade Ideas path. Retain the historical summary and outstanding live browser/device verification in ROADMAP.md. Do not repeat the extraction; continue GFX and PERF in their existing plans and retain all renderer tests.
 
 CONSTRUCT-05: the shared construction renderer creates a cached, low grey-beige foundation from the authoritative rotated footprint for generic and custom assembly and preset-track profiles. Draw it immediately, before wall rise, and throughout finishing. Preserve authored site/station/track stages, reuse the pad slot for legacy assembly-only sites, release on completion/removal, and retain finished terrain and placement validation colours. Custom tracks receive the fixed station footprint only, not a bounding box over their route. No construction timing, occupancy or save changes. Browser appearance verification outstanding.
 
