@@ -9708,7 +9708,7 @@ const GAMES = [
           },
           {
             "id": "perf-06",
-            "title": "PERF-06 — Distance-based character LOD",
+            "title": "PERF-06 — Distance-based character LOD (implemented v0.5.187)",
             "items": [
               "Introduce high/medium/low character model detail profiles based on projected screen size with hysteresis. Preserve current close-up models, visible selected guests, ride passengers and accessibility cues; simplify distant silhouettes and animation only where indistinguishable at normal viewing distance.",
               "Reuse shared character geometry and model cache; avoid changing simulation, appearance identity or global graphics quality. Verify smooth transitions, camera zoom, mobile, selection and performance, with separate per-LOD counts and triangle totals. Make thresholds configurable and benchmark against full detail."

@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.186';
+const CACHE = PREFIX + 'v0.5.187';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -97,21 +97,21 @@ const assets = new Set([
   'assets/models/characters/equipment.js?v=2',
   'assets/models/characters/staff.js?v=1',
   'assets/models/characters/body.js?v=3',
-  'assets/models/characters/templates.js?v=2',
+  'assets/models/characters/templates.js?v=3',
   'rendering/camera.js?v=6',
-  'rendering/pov/perspective-camera.js?v=2',
+  'rendering/pov/perspective-camera.js?v=3',
   'rendering/shaders.js?v=2',
   'rendering/lighting.js?v=1',
   'rendering/shadows.js?v=2',
   'rendering/mesh-buffers.js?v=3',
-  'rendering/crowd.js?v=6',
+  'rendering/crowd.js?v=7',
   'rendering/gpu-crowd.js?v=2',
   'rendering/upgrade-visuals.js?v=1',
   'rendering/placed-models.js?v=3',
   'rendering/overlays.js?v=3',
   'rendering/preview.js?v=2',
   'rendering/construction.js?v=4',
-  'scene.js?v=91',
+  'scene.js?v=92',
   'audio.js?v=11',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
@@ -131,12 +131,12 @@ const assets = new Set([
   'ui/progression/milestones.js?v=2',
   'ui/progression/research-panel.js?v=8',
   'ui/inspectors/asset-hover.js?v=1',
-   'debug/performance.js?v=6',
+   'debug/performance.js?v=7',
    'debug.js?v=3',
    'ui/placement/cursor-hint.js?v=1',
   'ui/pov/walking-view.js?v=3',
   'ui/placement/tool-registry.js?v=1',
-  'app.js?v=129',
+  'app.js?v=130',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

@@ -6,6 +6,24 @@ const ParkCrowdRenderer=(()=>{
  // Extend the envelope and regression tests for future larger character art.
  const characterRadius=g=>Number.isFinite(g.scale)&&g.scale>0?2.5*Math.max(1,g.scale):Infinity;
  const inView=(g,test)=>!test||test(g.x,g.y??0,g.z,characterRadius(g));
+ // Estimated CSS-pixel body height, independent of device pixel ratio.
+ const lodThresholds=Object.freeze({high:32,medium:12,hysteresis:.15});
+ function chooseLOD(pixels,previous,thresholds=lodThresholds){
+  if(!Number.isFinite(pixels)||pixels<0)return 'high';
+  const {high,medium,hysteresis:h}=thresholds;
+  if(previous==='high'&&pixels>=high*(1-h))return 'high';
+  if(previous==='low'&&pixels<medium*(1+h))return 'low';
+  if(previous==='medium'){
+   if(pixels>=high*(1+h))return 'high';
+   if(pixels<medium*(1-h))return 'low';
+   return 'medium';
+  }
+  if(previous==='low'&&pixels<high*(1+h))return 'medium';
+  return pixels>=high?'high':pixels>=medium?'medium':'low';
+ }
+ function protectedDetail(g,selected){
+  return !!(selected?.includes(g.id)||g.stage==='riding'||g.rideBasis||g.accessibleSeat||g.mobility==='wheelchair'||g.mobility==='cane');
+ }
  function create(buffers,usage,Geometry,Templates,{vertexStride,gpuStride,writeNormal}){
  const {createBuffer,bufferUpload}=buffers;
  let mesh;
@@ -15,7 +33,7 @@ const ParkCrowdRenderer=(()=>{
  let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
  // Keep the same float layout, triangle order, colors and seated basis as the
  // reference path. Cache walking weights against the actual immutable CPU template.
- const weightCache=new WeakMap(),people=[],templates=[],active=new Set();
+ const weightCache=new WeakMap(),lodHistory=new WeakMap(),people=[],templates=[],active=new Set();
  function weights(t,scale){
   let cached=weightCache.get(t);if(cached?.scale===scale)return cached.data;
   const data=new Float64Array(t.length/vertexStride),limit=.48*scale;
@@ -98,7 +116,7 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null){
+ function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null){
   const mark=prof?.mark();
   people.length=0;templates.length=0;active.clear();let count=0,eligible=0,culled=0;
   for(const g of guests){
@@ -108,7 +126,20 @@ const ParkCrowdRenderer=(()=>{
   }
   // Retain off-screen and temporarily hidden guests; prune only departures.
   characterTemplates.prune(active);
-  for(const g of people){const t=guestTemplate(g);templates.push(t);count+=t.length/vertexStride*gpuStride}
+  const lodCounts=[0,0,0],lodTriangles=[0,0,0];
+  for(const g of people){
+   let detail='high';
+   if(lod?.projectedHeight&&!protectedDetail(g,lod.selected)){
+    detail=chooseLOD(lod.projectedHeight(g),lodHistory.get(g),lod.thresholds);
+    lodHistory.set(g,detail);
+   }
+   const t=guestTemplate(g,detail),triangles=t.length/vertexStride/3;
+   const i=detail==='high'?0:detail==='medium'?1:2;
+   lodCounts[i]++;lodTriangles[i]+=triangles;templates.push(t);count+=t.length/vertexStride*gpuStride;
+  }
+  if(prof)for(const [i,detail] of ['High','Medium','Low'].entries()){
+   prof.count('lod'+detail+'People',lodCounts[i]);prof.count('lod'+detail+'Triangles',lodTriangles[i]);
+  }
   prof?.count('eligiblePeople',eligible);prof?.count('culledPeople',culled);
   prof?.count('visiblePeople',people.length);prof?.count('characterTriangles',count/gpuStride/3);
   if(gpu){
@@ -130,6 +161,6 @@ const ParkCrowdRenderer=(()=>{
  }
  return {upload,clear:characterTemplates.clear};
  }
- return {create,visibleGuest,characterRadius,inView};
+ return {create,visibleGuest,characterRadius,inView,chooseLOD,protectedDetail,lodThresholds};
 })();
 if(typeof module!=='undefined')module.exports=ParkCrowdRenderer;

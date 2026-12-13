@@ -65,7 +65,12 @@ const ParkPerspectiveCamera=(()=>{
    };
   }
 
-  return {follow,applyProjection,project,sphereVisibility,get turning(){return turning}};
+  function projectedHeight(person,height){
+   const depth=(person.x-x)*sin+(person.z-z)*cos;
+   const conservativeDepth=depth-2.5*Math.max(1,person.scale);
+   return conservativeDepth>near&&height>0&&person.scale>0?height*1.8*person.scale/(2*conservativeDepth*halfHeight):Infinity;
+  }
+  return {follow,applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
  }
  return {create};
 })();

@@ -1018,9 +1018,9 @@ Next action: reload v0.5.166 or later, spawn 500 guests, maintain a comparable p
 - Extend GPU backend to reproduce standing, walking bob/leg phase, seated and ride-basis transforms, directional normals, reduced motion, character body/scale, clothing, hair, colors, staff uniforms and accessibility equipment. Use compatible template groups and per-instance parameters where valid; preserve all existing variants or fall back to CPU for unsupported cases.
 - Keep shader/instance packing and cache lifecycle modular. Benchmark identical original/optimized CPU/GPU scenes with stable populations, verify no passenger drift, flicker or lighting regressions, and compare upload bandwidth. Enable by default only after measured parity and performance; retain fallback.
 
-### PERF-06 — Distance-based character LOD
+### PERF-06 — Distance-based character LOD (implemented v0.5.187)
 
-**Planned** · `perf-06`
+**Implemented; device validation pending** · `perf-06`
 
 - Introduce high/medium/low character model detail profiles based on projected screen size with hysteresis. Preserve current close-up models, visible selected guests, ride passengers and accessibility cues; simplify distant silhouettes and animation only where indistinguishable at normal viewing distance.
 - Reuse shared character geometry and model cache; avoid changing simulation, appearance identity or global graphics quality. Verify smooth transitions, camera zoom, mobile, selection and performance, with separate per-LOD counts and triangle totals. Make thresholds configurable and benchmark against full detail.
@@ -1136,3 +1136,6 @@ PERF-04 (v0.5.176): optional WebGL1 instanced crowd atlas, exact per-template po
 PERF-05 (v0.5.178): full pose basis instances, seated/ride support, POV projection, shared lighting shader, adaptive bounded atlas pages and cold-page eviction; CPU fallback preserved, opt-in pending device testing. PERF-04 user captures: CPU 1,000 visitors 41.02 FPS / 22.47 ms / 1062.25 MiB/s; GPU 1,179 visitors at end, 1,101 of 1,149 submitted on GPU, 59.98 FPS / 6.16 ms / 95.89 MiB/s, atlas 60.18 MiB. Different visitor/building counts, not controlled A/B; GPU execution time unavailable. PERF-06 remains planned.
 
 Follow-up (v0.5.181): GPU crowds default on, per owner request, with capability/pose/cache fallback and comparison switch. PERF-05 Enhanced benchmark: 2,000 visitors, 1,958 of 1,988 visible on GPU, 59.68 FPS / 11.07 ms CPU / 95.97 MiB atlas; Performance preset: 2,000 visible, 1,997 GPU, 59.98 FPS / 8.14 ms CPU / 67 MiB atlas. GPU time unmeasured; mobile and visual parity still need verification. Separate movement change: cached equally short public path choices with Debug toggle. PERF-06 remains planned.
+
+
+PERF-06 (v0.5.187): shared high/medium/low character templates, projected-height hysteresis, protected selected/riding/accessibility characters, shared CPU/GPU inputs, full-detail diagnostic switch and per-tier counters. Device validation and controlled captures remain open for PERF-07.

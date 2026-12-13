@@ -1,14 +1,26 @@
 'use strict';
 const ParkCharacterTemplates=(()=>{
+ // Character-specific detail; never modify the shared world geometry settings.
+ function detailGeometry(geo,segments,rings,rodSides){
+  return {...geo,
+   sphere:(x,y,z,rx,ry,rz,c,n=20,m=12)=>geo.sphere(x,y,z,rx,ry,rz,c,Math.min(n,segments),Math.min(m,rings)),
+   cylinder:(x,y,z,r1,r2,h,c,n=16)=>geo.cylinder(x,y,z,r1,r2,h,c,Math.min(n,segments)),
+   rod:(a,b,r,c,n=8)=>geo.rod(a,b,r,c,Math.min(n,rodSides))};
+ }
  function create(geometry,vertexStride=10){
   // CPU-only scratch mesh, independent of the scene's active world buffer.
   let verts=[];
   const geo=geometry.create(()=>verts,vertexStride);
-  const equipment=ParkCharacterEquipment.create(geo);
-  const {visitorBody,legacyBody}=ParkCharacterBody.create(geo,ParkCharacterClothing.create(geo),ParkCharacterHair.create(geo),equipment,ParkCharacterStaff.create(geo,equipment));
+  const profiles={high:geo,medium:detailGeometry(geo,6,3,4),low:detailGeometry(geo,4,2,3)};
+  const bodies=Object.fromEntries(Object.entries(profiles).map(([key,geometry])=>{
+   const equipment=ParkCharacterEquipment.create(geometry);
+   return [key,ParkCharacterBody.create(geometry,ParkCharacterClothing.create(geometry),ParkCharacterHair.create(geometry),equipment,ParkCharacterStaff.create(geometry,equipment))];
+  }));
   const guestTemplates=new Map();
- function guestTemplate(g){
-  const seated=ParkCharacterBody.seatedPose(g),cacheKey=seated?'seated':'normal';
+ function guestTemplate(g,detail='high'){
+  if(!Object.hasOwn(bodies,detail))detail='high';
+  const seated=ParkCharacterBody.seatedPose(g),pose=seated?'seated':'normal',cacheKey=detail==='high'?pose:pose+':'+detail;
+  const {visitorBody,legacyBody}=bodies[detail];
   let cached=guestTemplates.get(g.id);if(cached?.guest===g&&cached[cacheKey])return cached[cacheKey];
   if(cached?.guest!==g){cached={guest:g};guestTemplates.set(g.id,cached)}
   verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=ParkCharacterBody.torsoHeight(s,seated,chair);

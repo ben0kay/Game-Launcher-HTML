@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.186
+# GPT Theme Park — v0.5.187
 
 POV turning now eases along the shortest arc with a capped angular speed, independently of the cosmetic motion setting. Only an active POV turn can keep the frame scheduler awake.
 
@@ -737,3 +737,8 @@ The opt-in GPU crowd backend accepts valid seated and ride-basis poses, mobility
 ### Varied shortest public routes and GPU default
 
 `simulation/visitors/route-choice.js` extends the shared breadth-first gate/facility routing maps with sparse equally-short alternate hops while preserving the canonical arrays. A stable visitor-ID/node hash chooses among cached hops at waypoint decisions. No extra searches, detours, collisions or crowd awareness; service-owned motion remains unchanged. Built-in heading activities declare `publicRoute`, and other activity providers can opt in. Route previews use the same hash. Desktop Debug > Profiler > Randomized shortest routes defaults on; off restores canonical hops on subsequent decisions, preserving current segments. GPU crowd rendering now defaults on for supported devices including outside Debug, with existing fallback and an off switch in the desktop profiler. GPU performance validated on the owner's desktop, mobile and full visual parity still outstanding.
+
+
+### PERF-06 · Character mesh LOD
+
+Character templates cache high/medium/low tessellation variants per guest and pose. High detail is unchanged; medium caps curved primitives at 6 segments/3 rings and low at 4/2, retaining colours, clothing, tools and proportions. The crowd renderer selects by estimated CSS-pixel body height (32/12 pixels, 15% hysteresis), with conservative perspective sizing. Selected people, ride passengers and mobility aids stay at full detail. CPU and GPU share the same templates and walking transforms. Debug Profiler > Character LOD defaults on; disable to compare full detail. Captures include per-tier people and triangle totals. No simulation, save or global quality changes. Browser, mobile and controlled performance validation outstanding.

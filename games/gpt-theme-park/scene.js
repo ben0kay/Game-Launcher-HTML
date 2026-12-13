@@ -133,7 +133,7 @@ const ParkScene=(()=>{
  });
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
@@ -315,12 +315,16 @@ const ParkScene=(()=>{
  if(guests.length&&diag?.crowd!==false){
   const renderedPeople=perspective?guests.filter(person=>person.id!==hiddenPersonId):guests;
   const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
-  mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu));
+  const height=canvas.clientHeight,pixelsPerUnit=height/(2*view.span);
+  const lod=diag?.characterLOD===false?null:{selected:selectedPeople,projectedHeight:perspective?
+   g=>perspective.projectedHeight(g,height):
+   g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
+  mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod));
   if(gpu){
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
    const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection});triangles+=stats.triangles;drawCalls+=stats.drawCalls;
-   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum));}
+   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod));}
   }
   if(diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();

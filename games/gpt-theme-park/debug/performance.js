@@ -3,7 +3,7 @@
 const ParkPerformance=(()=>{
  const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','thoughts','overlays'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
- const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',randomRoutes:'Randomized shortest routes'};
+ const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',characterLOD:'Character LOD (uncheck = full detail)',randomRoutes:'Randomized shortest routes'};
  const freshFlags=()=>Object.fromEntries(Object.keys(flagLabels).map(k=>[k,true]));
  const empty=()=>Object.fromEntries(keys.map(k=>[k,0]));
  function summarize(samples,elapsed){
@@ -26,6 +26,8 @@ const ParkPerformance=(()=>{
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
+   lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,
+   lodHighTriangles:latest?.lodHighTriangles??0,lodMediumTriangles:latest?.lodMediumTriangles??0,lodLowTriangles:latest?.lodLowTriangles??0,
    gpuInstances:latest?.gpuInstances??0,cpuInstances:latest?.cpuInstances??0,gpuBatches:latest?.gpuBatches??0,gpuAtlasMiB:round((latest?.gpuAtlasBytes??0)/1048576),gpuAtlasBudgetMiB:round((latest?.gpuAtlasBudgetBytes??0)/1048576),gpuEnhanced:!!latest?.gpuEnhanced,gpuUnavailable:!!latest?.gpuUnavailable,
    gpuInstanceUploadMiBPerSecond:round(sum(samples,s=>s.gpuInstanceUploadBytes??0)/1048576/sec),gpuTemplateUploadMiBPerSecond:round(sum(samples,s=>s.gpuTemplateUploadBytes??0)/1048576/sec),
    triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),
@@ -72,7 +74,7 @@ const ParkPerformance=(()=>{
   const profiler=create({onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
    for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
-   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
+   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
    if(r)notice.textContent='10-second capture ready. Copy report.';
   }});
@@ -81,7 +83,7 @@ const ParkPerformance=(()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
    if(!data){notice.textContent='No samples yet';return}
-   const text='GPT Theme Park PERF-05\n'+JSON.stringify(data,null,2);
+   const text='GPT Theme Park PERF-06\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
     const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
    }
