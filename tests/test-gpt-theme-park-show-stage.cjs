@@ -6,8 +6,19 @@ const stage=defs.find(d=>d.id==='open_air_stage');
 assert(stage);assert.equal(stage.cat,'attractions');assert.equal(stage.catalogueGroup,'shows');
 assert.equal(stage.ride.motion,'stationary');assert.equal(stage.capabilities.maintenance,'condition');assert.equal(stage.maintenanceProfile.profile,'ordinary');assert.equal(stage.ride.slots.length,80);assert.equal(stage.ride.slots.filter(s=>s.accessible).length,2);
 assert.equal(new Set(stage.ride.slots.map(s=>s.x+':'+s.z)).size,80);
-assert.equal(new Set(stage.ride.slots.map(s=>s.z)).size,8);
-assert(stage.ride.slots.every(s=>Math.abs(s.x)>=2&&Math.abs(s.x)<stage.w&&Math.abs(s.z)<stage.h));
+const rows=new Map();
+for(const s of stage.ride.slots){
+ const r=Math.hypot(s.x,s.z+6.65),key=Math.round(r*100);rows.set(key,(rows.get(key)||0)+1);
+ assert(Math.abs(s.x)>1.9&&Math.abs(s.x)<stage.w-.75&&Math.abs(s.z)<stage.h-.65);
+ assert(Math.abs(Math.sin(s.heading)+s.x/r)<1e-8&&Math.abs(Math.cos(s.heading)+(s.z+6.65)/r)<1e-8,'visitor faces stage');
+ for(const X of [-.64,0,.64])for(const Z of [-.44,0,.44]){
+  const t=Math.PI-s.heading,x=s.x+X*Math.cos(t)-Z*Math.sin(t),z=s.z+X*Math.sin(t)+Z*Math.cos(t);
+  if(Math.abs(x)<=6.8)assert(z>-7.4+4.1*Math.sqrt(Math.max(0,1-(x/6.8)**2))+.02,'stage clearance');
+ }
+}
+assert.deepEqual([...rows.values()],[8,10,10,12,12,14,14]);
+for(const [i,a] of stage.ride.slots.entries())for(const c of stage.ride.slots.slice(i+1))
+ assert(Math.hypot(a.x-c.x,a.z-c.z)>1.43,'minimum chair spacing');
 assert.equal(stage.ride.dispatchDelay,30);assert.equal(stage.ride.duration,60);
 assert.equal(stage.ports.length,2);assert(stage.ports.every(p=>p.z===stage.h&&p.dz===1));
 const Geometry=require(path.join(root,'assets/models/geometry.js'));
@@ -24,10 +35,11 @@ for(let i=0;i<verts.length;i+=10){
 }
 assert(Math.abs(maxY-stage.height)<1e-6,'authored height must match static geometry');
 const at=(x,y,z)=>{for(let i=0;i<verts.length;i+=10)if(Math.abs(verts[i]-x)<1e-6&&Math.abs(verts[i+1]-y)<1e-6&&Math.abs(verts[i+2]-z)<1e-6&&verts[i+7]>.99)return true;return false;};
-assert(at(0,.85,-3.43),'curved apron center');
-assert(at(10.05,.85,-4.22)&&at(-10.05,.85,-4.22),'curved apron ends');
+assert(at(0,.85,-3.3),'curved apron center');
+assert(at(6.8,.85,-7.4)&&at(-6.8,.85,-7.4),'curved apron ends');
 for(const seat of stage.ride.slots.filter(s=>!s.accessible)){
- assert(at(seat.x-.54,seat.y,seat.z-.36),'cushion surface aligned to guest anchor');
+ const a=Math.PI-seat.heading,c=Math.cos(a),s=Math.sin(a);
+ assert(at(seat.x-.54*c+.36*s,seat.y,seat.z-.54*s-.36*c),'rotated cushion surface aligned to guest anchor');
 }
 const Detail=require(path.join(root,'assets/models/model-detail.js'));
 for(const level of [0,1,2]){
@@ -56,8 +68,8 @@ assert(Stage.frameFor({...r,time:59})>=Stage.LOOP_FRAMES);
 assert.equal(Stage.frameFor(r,false),-1);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8');
 assert(html.includes('art-open_air_stage'));
-assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=3'));
-assert(html.indexOf('assets/models/rides/stage.js?v=3')<html.indexOf('rendering/scene.js?v=111'));assert(html.includes('assets/models/rides/stage.js?v=3')&&sw.includes('assets/models/rides/stage.js?v=3'));
+assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=4'));
+assert(html.indexOf('assets/models/rides/stage.js?v=4')<html.indexOf('rendering/scene.js?v=111'));assert(html.includes('assets/models/rides/stage.js?v=4')&&sw.includes('assets/models/rides/stage.js?v=4'));
 console.log('Open-air Stage: 80 positions, bounds/height, automatic cached performers, reduced motion and visibility.');
 
 // Real-model integration: verify the asset is placeable and actually participates in shutdown.
