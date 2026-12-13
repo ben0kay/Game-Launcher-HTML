@@ -13,8 +13,8 @@ const ParkRides=(()=>{
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../tracks/track.js');
  const Motion=typeof ParkRideMotion!=='undefined'?ParkRideMotion:require('./motion.js');
  const {seat,partPose,trackPose,wheelPose,radialWavePose}=Motion;
- const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=M.tileKey;
- function routeMap(net,root){return RouteChoice.build(net.distance.length,net.neighbors,[root]).next}
+ const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
+ const {tileCenter:center}=Movement,{routeMap}=RouteChoice,key=M.tileKey;
  function lane(q){
   const pts=[];let length=0;
   const push=(x,z)=>{const p=pts.at(-1);if(p)length+=Math.hypot(x-p.x,z-p.z);pts.push({x,z,s:length})};

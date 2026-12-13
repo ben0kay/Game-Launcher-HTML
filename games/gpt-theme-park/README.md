@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.224
+# GPT Theme Park — v0.5.225
+
+CORE-11: `simulation/visitors/route-choice.js` owns the single-root route adapter and its seeded alternate hops. `simulation/movement.js` provides tile centres and horizontal walking for visitors, facilities and staff. Facility and job code retain arrival state, and the public-path waypoint module still owns visitor offsets.
 
 MEM-01–03: `simulation/visitors/memories.js` keeps an immutable five-entry newest-first visitor history, updated only at activity outcomes. `Needs.applyEvent` optionally records the actual clamped immediate happiness delta; `Needs.remember` records outcomes without an additional mood change. Completed rides, shops/toilets, carnival games, completed rests, full/abandoned queues and existing deduplicated facility-demand misses are connected. `ui/visitors/experience-list.js` renders only changed histories in the existing inspector; no additional world bubbles, per-tick memory scans, RNG, save changes or departure/mood changes. MEM-04 lingering influence remains deferred; free walking past scenery is not a discrete memory event.
 

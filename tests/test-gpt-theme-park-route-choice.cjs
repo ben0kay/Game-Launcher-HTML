@@ -7,6 +7,12 @@ function original(roots){const next=new Int32Array(length).fill(-1),distance=new
 for(const roots of [[0],[0,7],[63]]){
  const net={...C.build(length,neighbors,roots),paths,roots,neighbors},old=original(roots);
  assert.deepEqual(net.next,old.next);assert.deepEqual(net.distance,old.distance);
+ const route=C.routeMap(net,roots[0]),legacy=original([roots[0]]);
+ assert.deepEqual(route,legacy.next);
+ const seeded=C.build(length,neighbors,[roots[0]]).next;
+ for(const node of paths)for(const guest of [1,42,12345]){
+  assert.equal(C.choose(route,node,guest),C.choose(seeded,node,guest));
+ }
  const used=new Set();
  for(let id=1;id<=300;id++)for(const k of paths){
   assert.equal(C.choose(net.next,k,id,false),old.next[k]);

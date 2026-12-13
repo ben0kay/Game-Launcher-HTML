@@ -1,7 +1,8 @@
 'use strict';
 
 const ParkResearchPosts=(()=>{
- function create(M,R){
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ function create(M){
   let centres=new Map();
   function status(site){
    if(M.constructing(site.build))return 'Under construction';
@@ -19,7 +20,7 @@ const ParkResearchPosts=(()=>{
     const candidates=M.frontageTiles(front).sort((a,b)=>offset(a,front)-offset(b,front));
     const access=candidates.find(p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0);
     const entry=access?M.tileKey(access):null;
-    const route=entry===null?null:R.routeMap(net,entry);
+    const route=entry===null?null:RouteChoice.routeMap(net,entry);
     const point=(offset,forward)=>({x:front.x+front.dx*forward-front.dz*offset,z:front.z+front.dz*forward+front.dx*offset});
     const door=point(0,front.edge-2.2);
     const site={build,capacity,entry,route};

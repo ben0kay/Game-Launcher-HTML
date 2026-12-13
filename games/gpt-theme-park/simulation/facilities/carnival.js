@@ -5,19 +5,15 @@
 const ParkCarnival=(()=>{
  const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('../visitors/recreation-policy.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
- const center=k=>{const p=M.tilePosition(k);return {x:p.x*2+1,z:p.z*2+1}};
+ const {center}=Movement;
  const local=(f,x,z)=>({x:f.x+f.dz*x+f.dx*z,z:f.z-f.dx*x+f.dz*z});
  const price=g=>M.guestPrice(g.build)??g.def.price;
  const limit=g=>g.build.waitLimit??g.def.waitLimit;
  const condition=g=>g.build.condition??100;
- function walk(person,p,dt){
-  const x=p.x-person.x,z=p.z-person.z,d=Math.hypot(x,z),step=Needs.walkingPace(person)*dt;
-  if(d>0){person.heading=Math.atan2(x,z);person.walk+=Math.min(d,step)*5;}
-  if(d<=step){Object.assign(person,p);return true;}
-  person.x+=x/d*step;person.z+=z/d*step;return false;
- }
+ const {walk}=Movement;
  function create(random=Math.random,staffCount=()=>0){
   let games=new Map(),net;
   const requests=new Map();
@@ -49,7 +45,7 @@ const ParkCarnival=(()=>{
     // Keep the existing outlet for anyone physically at the booth.
     if(old?.build===build&&old.entry!==null&&plazas.has(old.entry)&&net.distance[old.entry]>=0)entry=old.entry;
     const game=old?.build===build?old:{id,waiting:[],players:[],exiting:[],time:0,load:0,flash:0,winner:-1,sessions:build.carnivalSessions??0,revenue:build.carnivalRevenue??0};
-    Object.assign(game,{build,def,front,width,entry,ready:entry!==null&&!M.constructing(build),route:entry===null?null:R.routeMap(net,entry)});
+    Object.assign(game,{build,def,front,width,entry,ready:entry!==null&&!M.constructing(build),route:entry===null?null:RouteChoice.routeMap(net,entry)});
     next.set(id,game);
    }
    for(const [id,game] of games){

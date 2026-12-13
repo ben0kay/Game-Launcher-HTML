@@ -27,6 +27,9 @@ const ParkRouteChoice=(()=>{
   const list=alternatives.get(route)?.get(node);
   return list?list[hash(Math.imul(id,0x9e3779b1)^Math.imul(node+1,0x85ebca6b))%list.length]:original;
  }
- return {build,choose};
+ function routeMap(net,root){
+  return build(net.distance.length,net.neighbors,[root]).next;
+ }
+ return {build,choose,routeMap};
 })();
 if(typeof module!=='undefined')module.exports=ParkRouteChoice;

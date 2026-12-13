@@ -3,7 +3,8 @@
 const ParkStaff=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const V=typeof ParkVisitors!=='undefined'?ParkVisitors:require('../visitors/visitors.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./research-posts.js');
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
  const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('../progression/retrofit.js');
@@ -40,17 +41,16 @@ const ParkStaff=(()=>{
   }
   return !w.hidden&&Number.isFinite(w.x)&&Number.isFinite(w.z)?{x:w.x,z:w.z}:null;
  }
- function walkTo(worker,p,dt){
-  const dx=p.x-worker.x,dz=p.z-worker.z,distance=Math.hypot(dx,dz),step=walkingPace(worker)*dt;
-  if(distance>0){worker.heading=Math.atan2(dx,dz);worker.walk+=Math.min(distance,step)*5;}
-  if(distance<=step){Object.assign(worker,p);return true}
-  worker.x+=dx/distance*step;worker.z+=dz/distance*step;
-  return false;
+ function walkTo(worker,point,dt){
+  if(!Movement.walk(worker,point,dt,0,'staff'))return false;
+  // Service waypoints can also carry lane or provider metadata.
+  Object.assign(worker,point);
+  return true;
  }
 
  function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[]}={}){
   let net=V.graph([]),builds=[],lounges=new Map(),rideOperations,dispatchIn=0;
-  const research=ResearchPosts.create(M,R);
+  const research=ResearchPosts.create(M);
   const repairs=repairPolicy?RideRepairs.create(M,repairPolicy):defaultRepairs;
   const retrofit=Retrofit.create(M,state,onRetrofitComplete,[Retrofit.rideSite,...retrofitSites]);
   const providers=JobRegistry.create(M.staffRoles,[repairs.provider,research.provider,retrofit.provider,...jobProviders]);
@@ -85,7 +85,7 @@ const ParkStaff=(()=>{
     worker.target=frontagePath(front);
    }else{
     const fallback=net.roots[0]??net.paths.values().next().value;
-    if(fallback!==undefined){Object.assign(worker,V.center(fallback));worker.node=fallback;}
+    if(fallback!==undefined){Object.assign(worker,Movement.center(fallback));worker.node=fallback;}
    }
    worker.hidden=!front&&worker.node===null;
   }
@@ -94,9 +94,9 @@ const ParkStaff=(()=>{
    const points=worker.record.patrol;
    const start=worker.target??worker.node;
    if(!points||start===null||!points.every(k=>net.paths.has(k)))return null;
-   const first=R.routeMap(net,points[0]);
+   const first=RouteChoice.routeMap(net,points[0]);
    if((start!==points[0]&&first[start]<0)||first[points[1]]<0)return null;
-   return [first,R.routeMap(net,points[1])];
+   return [first,RouteChoice.routeMap(net,points[1])];
   }
 
   function sync(nextBuilds,nextNet,rides=rideOperations){
@@ -106,14 +106,14 @@ const ParkStaff=(()=>{
     const def=M.items[b.id].staffRest;
     if(!def)continue;
     const front=M.shopFront(b),entry=frontagePath(front);
-    lounges.set(b,{capacity:def.capacity,entry,route:entry===null?null:R.routeMap(net,entry),
+    lounges.set(b,{capacity:def.capacity,entry,route:entry===null?null:RouteChoice.routeMap(net,entry),
      door:{x:front.x+front.dx*(front.edge-.55),z:front.z+front.dz*(front.edge-.55)}});
    }
    for(const worker of workers){
     if(worker.rest&&!lounges.get(worker.rest.build)?.route){
      const entry=worker.rest.entry;
      worker.rest=null;
-     if(net.paths.has(entry)){Object.assign(worker,V.center(entry));worker.node=entry;worker.target=null;}
+     if(net.paths.has(entry)){Object.assign(worker,Movement.center(entry));worker.node=entry;worker.target=null;}
      else placeAtEntrance(worker);
      worker.stage='staffIdle';
     }
@@ -121,7 +121,7 @@ const ParkStaff=(()=>{
      if(worker.target===null||!net.paths.has(worker.target))placeAtEntrance(worker);
     }else if(!net.paths.has(worker.node))placeAtEntrance(worker);
     else if(worker.target!==null&&!net.paths.has(worker.target)){
-     Object.assign(worker,V.center(worker.node));worker.target=null;
+     Object.assign(worker,Movement.center(worker.node));worker.target=null;
     }
     worker.routes=patrolRoutes(worker);
    }
@@ -212,7 +212,7 @@ const ParkStaff=(()=>{
     if(walkTo(worker,lounge.door,dt)){visit.phase='resting';worker.stage='staffResting';}
    }else{
     worker.stage='staffWalking';
-    if(walkTo(worker,V.center(visit.entry),dt)){
+    if(walkTo(worker,Movement.center(visit.entry),dt)){
      worker.node=visit.entry;worker.previous=null;worker.rest=null;
     }
    }
@@ -295,7 +295,7 @@ const ParkStaff=(()=>{
     node=target.route[node];
     if(!(node>=0)||++steps>net.paths.size)return Infinity;
    }
-   const p=V.center(start);
+   const p=Movement.center(start);
    return (steps*M.TILE+Math.hypot(p.x-worker.x,p.z-worker.z))/walkingPace(worker);
   }
   function dispatch(){
@@ -319,7 +319,7 @@ const ParkStaff=(()=>{
   }
   function walkPublic(worker,dt){
    worker.stage=worker.target===null?'staffIdle':'staffWalking';
-   if(worker.target!==null&&walkTo(worker,V.center(worker.target),dt)){
+   if(worker.target!==null&&walkTo(worker,Movement.center(worker.target),dt)){
     worker.previous=worker.node;worker.node=worker.target;worker.target=null;
    }
   }
@@ -327,7 +327,7 @@ const ParkStaff=(()=>{
    const {target}=job;
    const end=direction===1?target.waypoints.length:-2;
    while(job.index!==end){
-    const point=job.index>=0?target.waypoints[job.index]:V.center(target.entry);
+    const point=job.index>=0?target.waypoints[job.index]:Movement.center(target.entry);
     const seconds=Math.hypot(point.x-worker.x,point.z-worker.z)/walkingPace(worker);
     if(!walkTo(worker,point,dt))return false;
     dt=Math.max(0,dt-seconds);

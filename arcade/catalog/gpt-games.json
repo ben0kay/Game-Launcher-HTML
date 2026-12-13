@@ -1007,6 +1007,7 @@
             "id": "core-11",
             "title": "CORE-11 — Shared navigation & movement",
             "items": [
+              "Implemented. Single-root maps and horizontal walking now use shared helpers, with existing route choices, access rules and movement profiles preserved.",
               "Move the generic single-root route-map adapter out of ParkRides into the existing route-choice/navigation foundation; migrate rides, shops, carnival, amenities, staff and other actual callers while keeping compatibility exports where necessary. Preserve route topology, tie-breaking, cache lifetimes and seeded route choices.",
               "Consolidate duplicated local walking and tile-centre helpers into a focused shared movement module using ParkNeeds.walkingPace. Preserve each caller's epsilon, heading, animation increment, arrival snapping and staff/visitor pace semantics; keep public-path walking variation and specialist seat/track motion separate.",
               "Test exact route arrays and seeded movement traces, including zero-distance, arrival, staff access and cancellation; do not add per-tick allocations or route searches. Coordinate file ownership with ORG rather than repeat relocation."

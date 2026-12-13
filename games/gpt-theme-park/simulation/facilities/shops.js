@@ -4,7 +4,8 @@ const ParkShops=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const defaultServices=Object.values(M.items).flatMap(item=>item.service?.seekWithoutShop?[item.service]:[]);
  const needThresholds=new Map();
  for(const item of Object.values(M.items)){
@@ -18,7 +19,7 @@ const ParkShops=(()=>{
   }
   return false;
  }
- function center(k){const {x,z}=M.tilePosition(k);return {x:x*M.TILE+1,z:z*M.TILE+1}}
+ const {center}=Movement;
  function access(build,net) {
   const f=M.shopFront(build);
   const key=p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
@@ -31,12 +32,7 @@ const ParkShops=(()=>{
   const {x,z,dx,dz,edge}=shop.front;
   return {x:x+dx*(edge-.33)+dz*side,z:z+dz*(edge-.33)-dx*side};
  }
- function walk(g,p,dt) {
-  const dx=p.x-g.x,dz=p.z-g.z,d=Math.hypot(dx,dz),step=Needs.walkingPace(g)*dt;
-  if(d>1e-5){g.heading=Math.atan2(dx,dz);g.walk+=Math.min(d,step)*5}
-  if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;return false}
-  g.x=p.x;g.z=p.z;return true;
- }
+ const walk=(guest,point,dt)=>Movement.walk(guest,point,dt,1e-5);
  const needDriven=def=>Object.keys(def.effects||{}).length>0;
  const queueCapacity=shop=>shop.def.indoor?Math.max(0,shop.def.queueCapacity||0):0;
  const eligible=(g,def)=>!def.gender||g.gender===def.gender;
@@ -120,7 +116,7 @@ const ParkShops=(()=>{
     const id=M.ownerKey(build),point=access(build,net);
     const previous=shops.get(id);
     const shop=previous?.build===build?previous:{id,line:[],indoorGuests:[],departing:[],served:0,revenue:0,browseClaims:new Set()};
-    Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?R.routeMap(net,point.entry):null});
+    Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?RouteChoice.routeMap(net,point.entry):null});
     if(def.indoor){
      const {x,z,dx,dz,edge}=shop.front;
      const inset=def.doorInset??.55;

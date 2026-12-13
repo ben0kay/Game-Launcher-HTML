@@ -712,7 +712,7 @@ The existing building, scenery, public path, queue, custom track, relocation, la
 
 ### CORE-11 — Shared navigation & movement
 
-**Planned** · `core-11`
+**Implemented** · `core-11`
 
 - Move the generic single-root route-map adapter out of ParkRides into the existing route-choice/navigation foundation; migrate rides, shops, carnival, amenities, staff and other actual callers while keeping compatibility exports where necessary. Preserve route topology, tie-breaking, cache lifetimes and seeded route choices.
 - Consolidate duplicated local walking and tile-centre helpers into a focused shared movement module using ParkNeeds.walkingPace. Preserve each caller's epsilon, heading, animation increment, arrival snapping and staff/visitor pace semantics; keep public-path walking variation and specialist seat/track motion separate.

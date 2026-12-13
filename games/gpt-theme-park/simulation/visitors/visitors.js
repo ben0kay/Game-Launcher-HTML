@@ -10,7 +10,8 @@ const ParkVisitors=(()=>{
  const QueuePatience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./queue-patience.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
- function center(k){const p=M.tilePosition(k);return {x:(p.x+.5)*M.TILE,z:(p.z+.5)*M.TILE}}
+ const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
+ const {center}=Movement;
  const OUTSIDE=M.FRONTAGE.roadZ-2.5;
  const isPath=b=>M.publicPath(b.id);
  const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('../rides/rides.js'):null);
@@ -269,10 +270,7 @@ const ParkVisitors=(()=>{
    else if(g.stage==='outside')destination={x:g.x,z:OUTSIDE};
    else if(g.target!==null&&g.target>=0)destination=walking.destination(g,net,spreadWalking(g));
    else return;
-   const dx=destination.x-g.x,dz=destination.z-g.z,d=Math.hypot(dx,dz),step=Needs.walkingPace(g)*dt;
-   if(d>.0001){g.heading=Math.atan2(dx,dz);g.walk+=Math.min(d,step)*5}
-   if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;return}
-   g.x=destination.x;g.z=destination.z;
+   if(!Movement.walk(g,destination,dt,.0001))return;
    if(g.external&&g.externalIndex<g.external.length){g.externalIndex++;if(g.externalIndex<g.external.length)return;g.external=null;if(g.stage==='outside'){recordDeparture(g);return}return}
    if(g.stage==='outside'){recordDeparture(g);return}
    if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++;onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}

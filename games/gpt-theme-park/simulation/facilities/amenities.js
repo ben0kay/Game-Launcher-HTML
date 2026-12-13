@@ -2,9 +2,9 @@
 
 const ParkAmenities=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
- const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
- const center=key=>{const p=M.tilePosition(key);return {x:p.x*2+1,z:p.z*2+1}};
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
+ const {center}=Movement;
  const admits=g=>g.mobility!=='wheelchair';
  const rotation=[[0,1],[-1,0],[0,-1],[1,0]];
  function seatPose(build,slot){
@@ -38,7 +38,7 @@ const ParkAmenities=(()=>{
     if(variation)for(const [x,z] of rotation)if(x!==dx||z!==dz)points.push({x:build.x+x,z:build.z+z});
     const access=points.filter(p=>M.inside(p.x,p.z)).map(M.tileKey).find(key=>net.distance[key]>=0);
     const ready=access!==undefined,site=old?.build===build&&old.entry===access?old:{id,build,def,claims:new Map()};
-    if(ready&&!routes.has(access))routes.set(access,R.routeMap(net,access));
+    if(ready&&!routes.has(access))routes.set(access,RouteChoice.routeMap(net,access));
     Object.assign(site,{entry:access,ready,route:routes.get(access)});
     next.set(id,site);
    }
@@ -93,14 +93,10 @@ const ParkAmenities=(()=>{
      release(guest);continue;
     }
     if(guest.stage!=='restApproach')continue;
-    const pose=seatPose(site.build,site.def.slots[slot]),dx=pose.x-guest.x,dz=pose.z-guest.z;
-    const distance=Math.hypot(dx,dz),step=Needs.walkingPace(guest)*dt;
-    if(distance<=step){
+    const pose=seatPose(site.build,site.def.slots[slot]);
+    if(Movement.walk(guest,pose,dt,0,'visitor',false)){
      Object.assign(guest,pose,{stage:'resting',walk:0,thought:'resting'});
      claim.until=guest.visitTime+site.def.seconds/Math.max(.65,guest.personality?.recovery??1);
-    }else{
-     guest.x+=dx/distance*step;guest.z+=dz/distance*step;
-     guest.heading=Math.atan2(dx,dz);guest.walk+=step*5;
     }
    }
   }
