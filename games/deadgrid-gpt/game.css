@@ -57,3 +57,6 @@ body.menu-open > header, body.menu-open > main, body.menu-open > footer { visibi
 .release-history time { font-size:.68rem; color:#9ab0ab; }
 .release-history p { margin:.35rem 0 0; color:#b9cbc6; font-size:.77rem; line-height:1.45; }
 @media (max-width:760px),(max-height:580px) { #title-screen { justify-content:flex-start; padding:1.4rem; gap:.5rem; } .title-shell { padding:1rem 0; } .release-panel { position:relative; right:auto; bottom:auto; width:min(100%,430px); } }
+
+#loadout{position:absolute;z-index:3;bottom:.65rem;left:50%;transform:translateX(-50%);display:flex;gap:.3rem;padding:.3rem;background:#101d24df;border:1px solid #48635b;border-radius:6px;max-width:95%;touch-action:manipulation;}
+#loadout[hidden]{display:none;}#loadout button{font-size:.77rem;white-space:nowrap;cursor:pointer;}#loadout button[aria-pressed="true"]{background:#335c52;border-color:#91e2c7;color:#d9fff1;}

@@ -25,6 +25,8 @@ soundButton.addEventListener("click", () => {
   canvas.focus({preventScroll:true});
 });
 const combatHud = DeadgridCombatHud.create(document.querySelector("#combat-hud"));
+const loadoutHud=DeadgridLoadoutHud.create(document.querySelector("#loadout"),DeadgridWeapons,id=>{if(playing&&encounter){encounter.selectWeapon(id);loadoutHud.update(encounter.state.weaponId);canvas.focus({preventScroll:true});}});
+function cycleWeapon(delta){if(playing&&encounter){encounter.cycleWeapon(delta);loadoutHud.update(encounter.state.weaponId);}}
 const mode3D = DeadgridMode3D.create(canvas, document.querySelector("#view-mode"), (active, error) => {
   document.querySelector("#view-status").textContent = error ? "· 2D (3D unavailable)" : active ? "· 3D experimental" : "· 2D";
   combatAudio.setEnabled(active && playing);
@@ -75,12 +77,14 @@ function position(event) {
 
 window.addEventListener("keydown", event => {
   if(playing&&event.code==="Escape"){event.preventDefault();showMenu();return;}
+  if(playing&&encounter&&/^Digit[123]$/.test(event.code)){event.preventDefault();encounter.selectWeapon(DeadgridWeapons.list[Number(event.code.slice(-1))-1].id);loadoutHud.update(encounter.state.weaponId);return;}
   if (!playing || !moveKeys.has(event.code) || event.target.closest?.("a, button")) return;
   event.preventDefault();
   keys.add(event.code);
   if (mode3D.active && event.code === "Space" && !event.repeat) combatAudio.unlock();
 });
 window.addEventListener("keyup", event => keys.delete(event.code));
+canvas.addEventListener("wheel",event=>{if(!playing||!encounter||!event.deltaY)return;event.preventDefault();cycleWeapon(event.deltaY>0?1:-1);},{passive:false});
 window.addEventListener("blur", clearInput);
 canvas.addEventListener("pointerdown", event => {
   if (!playing || event.button !== 0) return;
@@ -126,10 +130,13 @@ canvas.addEventListener("pointerleave", event => {
 });
 
 function resetScene(combat, round = 1) {
+  const retained=round>1?encounter?.state.weaponId:null;
   combatAudio.stopAll();
   world = Deadgrid.createWorld();
   camera = Deadgrid.createCamera(world.player);
-  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play) : null;
+  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play, Math.random, DeadgridWeapons) : null;
+  if(retained&&encounter)encounter.selectWeapon(retained);
+  loadoutHud.update(encounter?.state.weaponId);
   combatHud.update(encounter?.state);
   clearInput();
   resize();
@@ -146,7 +153,7 @@ function sampleInput() {
   }
   return {
     x, y,
-    aim: cursor && camera.toWorld(cursor.x, cursor.y, Deadgrid.weapon.height),
+    aim: cursor && camera.toWorld(cursor.x, cursor.y, (encounter?.weapon||Deadgrid.weapon).height),
     fire: mouseDown || keys.has("Space"),
   };
 }
@@ -168,7 +175,7 @@ function frame(time) {
     accumulator -= tick;
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  if (mode3D.active && mode3D.draw(world, camera, Deadgrid.weapon)) {
+  if (mode3D.active && mode3D.draw(world, camera, encounter?.weapon||Deadgrid.weapon)) {
     ctx.clearRect(0, 0, camera.width, camera.height);
     drawDeadgridControls(ctx, Object.values(sticks), cursor);
     combatHud.update(encounter?.state);

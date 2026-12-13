@@ -21,6 +21,38 @@ const DeadgridCombatModels3D = (() => {
     const head=local(4,0,32);m.sphere(...head,5,5,5*k,skin);
     for(const side of [-1,1]){const eye=local(8,side*2.3,33);m.sphere(...eye,1.2,1.2,1.2,type.eyes,1,true);}
   }
+  function stalker(m,e,type){
+    const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25),ph=e.walk*1.4;
+    const p=(f,l,z)=>[e.x+c*f-s*l,e.y+s*f+c*l,z*k],skin=e.hit>0?"#e7f0ab":type.skin;
+    for(const side of [-1,1])for(let i=0;i<3;i++){
+      const f=8-i*9,step=Math.sin(ph+side*1.4+i*2.1)*5;
+      const hip=p(f,side*4,13),joint=p(f+step*.5,side*10,11),foot=p(f+step,side*15,2+Math.max(0,step)*.4);
+      m.tube(hip,joint,2,skin,5);m.tube(joint,foot,1.5,type.armor,5);
+    }
+    m.sphere(...p(-3,0,14),9,5.8,6*k,type.armor);
+    m.sphere(...p(8,0,13),5.5,5,5*k,skin);
+    for(const side of [-1,1])m.sphere(...p(12,side*2.2,14),1.5,1.5,1.5,type.eyes,1,true);
+    for(let i=0;i<3;i++)m.tri(p(-10+i*6,-1,17),p(-6+i*6,1,17),p(-11+i*6,0,25),skin);
+  }
+  function bulwark(m,e,type){
+    const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25),ph=e.walk*.65;
+    const p=(f,l,z)=>[e.x+c*f-s*l,e.y+s*f+c*l,z*k],skin=e.hit>0?"#c8badf":type.skin;
+    for(const side of [-1,1]){
+      const step=Math.sin(ph)*side*5;
+      m.tube(p(0,side*8,22),p(step,side*10,4),5.3,type.armor,6);
+      m.box(...p(step+2,side*10,0),10,9,5*k,type.armor,e.angle);
+      const shoulder=p(0,side*14,36),hand=p(8+step*.6,side*18,13);
+      m.tube(shoulder,p(5,side*19,25),side===1?8:5.8,skin,6);
+      m.tube(p(5,side*19,25),hand,side===1?7:5,type.armor,6);
+      m.sphere(...shoulder,8,8,7*k,type.armor);
+      m.tube(p(-1,side*12,41),p(-6,side*15,51),2.2,type.armor,5);
+    }
+    m.sphere(...p(0,0,30),11,15,17*k,skin);
+    m.box(...p(-5,0,25),12,25,19*k,type.armor,e.angle);
+    m.sphere(...p(6,0,43),7,7,7*k,skin);
+    for(const side of [-1,1])m.sphere(...p(12,side*3,44),1.8,1.8,1.8,type.eyes,1,true);
+  }
+  const enemyModels={shambler:husk,stalker,bulwark};
   function ring(m,x,y,z,r,w,color,alpha){
     const n=24;if(r<=0)return;w=Math.min(r,w);
     for(let i=0;i<n;i++){
@@ -68,7 +100,7 @@ const DeadgridCombatModels3D = (() => {
   function draw(solid,glow,world,camera){
     const state=world.combat;if(!state)return;
     const visible=(x,y)=>{const p=camera.toScreen(x,y);return p.x>-90&&p.x<camera.width+90&&p.y>-90&&p.y<camera.height+90;};
-    for(const e of state.enemies)if(visible(e.x,e.y))husk(solid,e,DeadgridEncounterData.enemies[e.type]);
+    for(const e of state.enemies)if(visible(e.x,e.y)){const type=DeadgridEncounterData.enemies[e.type]||DeadgridEncounterData.enemies.husk;(enemyModels[type.shape]||husk)(solid,e,type);}
     for(const p of state.portals)if(visible(p.x,p.y))rift(solid,glow,p,state.elapsed);
     const e=state.exit;if(visible(e.x,e.y)){if(e.active)rift(solid,glow,e,state.elapsed,true);else ring(solid,e.x,e.y,.4,e.radius,2,"#68564e",1);}
   }

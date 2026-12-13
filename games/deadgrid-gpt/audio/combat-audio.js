@@ -52,6 +52,10 @@ const DeadgridAudio = (() => {
         if(kind==="shot"){
           hiss(t,.06,2800,520,.34*v,pan,.002,"bandpass",.65);
           tone(t,.065,152,48,.24*v,pan,"triangle");tone(t+.009,.034,820,280,.09*v,pan,"square");
+        }else if(kind==="scatterShot"){
+          hiss(t,.17,1800,180,.48*v,pan,.002,"bandpass",.55);tone(t,.16,95,32,.42*v,pan,"triangle");hiss(t+.10,.07,950,420,.12*v,pan);
+        }else if(kind==="railShot"){
+          tone(t,.18,1200,110,.26*v,pan,"triangle");tone(t,.25,220,38,.32*v,pan,"sine");hiss(t,.11,4100,700,.25*v,pan);
         }else if(kind==="riftCharge"){
           tone(t,.72,48,128,.22*v,pan,"triangle",.29);tone(t+.025,.68,190,510,.12*v,pan,"sine",.22);
           hiss(t,.77,260,1600,.25*v,pan,.42,"bandpass",1.1);

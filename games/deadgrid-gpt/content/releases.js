@@ -2,6 +2,7 @@
 // Single source for the menu version and release history. Prepend a new
 // version for every intentional Deadgrid GPT update; never edit older entries.
 const DeadgridReleases = Object.freeze([
+  Object.freeze({version:"0.1.1",title:"Alien variants & weapon loadout",date:"2026-12-12",notes:"Skitter and Bulwark join the Husk. Scroll or press 1–3 to switch between the minigun, five-pellet 12G Scatter and piercing Railspike; touch buttons select the same loadout. Distinct models, bolts and sounds. 2D training unchanged."}),
   Object.freeze({
     version:"0.1.0",
     title:"Main menu & blood effects",

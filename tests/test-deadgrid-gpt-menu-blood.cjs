@@ -38,7 +38,7 @@ function runMenuChecks(files){
   const menu=load("ui/main-menu.js","DeadgridMainMenu",{document});
   const audio={muted:false,setMuted(v){this.muted=v;},setEnabled(v){audioOn=v;},stopAll(){},unlock(){},setVisible(){},play(){}};
   const mode={active:false,setActive(v){if(this.active===v)return;this.active=v;this.cb(v);},draw(){draw3D++;return true;}};
-  const deps={document,window,Deadgrid:D,DeadgridCombat:C,DeadgridEncounterData,DeadgridReleases:releases,DeadgridMainMenu:menu,
+  const deps={document,window,Deadgrid:D,DeadgridCombat:C,DeadgridEncounterData,DeadgridReleases:releases,DeadgridMainMenu:menu,DeadgridWeapons:load("content/weapons.js","DeadgridWeapons"),DeadgridLoadoutHud:{create(){return {update(){}};}},
     DeadgridMode3D:{create(c,b,cb){mode.cb=cb;return mode;}},
     DeadgridAudio:{create(){return audio;}},DeadgridCombatHud:{create(){return {update(){},overlay(){}};}},
     ResizeObserver:class{observe(){}},requestAnimationFrame(fn){frames++;queued.set(++rafId,fn);return rafId;},cancelAnimationFrame(id){queued.delete(id);},
@@ -58,5 +58,5 @@ function runMenuChecks(files){
   return {release:releases[0].version,decals:1,groundVertices:first.length/7,menuFrames:frames,modeTransitions:true};
 }
 const root=path.join(__dirname,'..','games','deadgrid-gpt');
-const files=Object.fromEntries(["engine.js","app.js","index.html","render.js","content/encounters.js","simulation/combat/pursuit.js","simulation/combat/encounter.js","rendering/3d/combat-models.js","rendering/3d/renderer.js","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/mode.js","ui/combat-hud.js","audio/combat-audio.js","rendering/3d/blood.js","content/releases.js","ui/main-menu.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
+const files=Object.fromEntries(["engine.js","app.js","index.html","render.js","content/encounters.js","simulation/combat/pursuit.js","simulation/combat/encounter.js","rendering/3d/combat-models.js","rendering/3d/renderer.js","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/mode.js","ui/combat-hud.js","audio/combat-audio.js","rendering/3d/blood.js","content/releases.js","ui/main-menu.js","content/weapons.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
 console.log('Deadgrid GPT menu and decals:',runMenuChecks(files));

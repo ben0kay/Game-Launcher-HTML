@@ -18,7 +18,7 @@ function runChecks(files){
   session.trace(e.x-60,e.y,100,0,Infinity);assert(e.hp===hp-20,"Bullet hit failed");
   let frames=0;
   while(s.phase==="combat"&&frames++<120*90){
-    for(const target of [...s.enemies])for(let j=0;j<3;j++)session.trace(target.x,target.y,1,0,Infinity);
+    for(const target of [...s.enemies])for(let j=0;j<Math.ceil(target.maxHp/20);j++)session.trace(target.x,target.y,1,0,Infinity);
     session.tick(dt);
     if(s.kills<s.total)assert(!s.exit.active,"Premature exit");
   }

@@ -109,23 +109,20 @@ const Deadgrid = (() => {
     world.cooldown = Math.max(0, world.cooldown - dt);
     world.flash = Math.max(0, world.flash - dt);
     if (input.fire && world.cooldown === 0) {
-      const angle = encounter ? encounter.shotAngle(player.angle, world.spin, player.gait) : player.angle;
-      const vx = Math.cos(angle) * weapon.speed;
-      const vy = Math.sin(angle) * weapon.speed;
-      const mx = Math.cos(player.angle) * weapon.muzzle;
-      const my = Math.sin(player.angle) * weapon.muzzle;
-      // Check the entire muzzle offset so the longer weapon cannot fire through nearby cover.
-      const wallHit = Math.min(...map.blocks.map(b => contact(player.x, player.y, mx, my, b)));
-      const hit = encounter ? Math.min(wallHit, encounter.trace(player.x, player.y, mx, my, wallHit)) : wallHit;
-      if (hit <= 1) {
-        world.impacts.push({ x: player.x + mx * hit, y: player.y + my * hit, life: .14 });
-      } else {
-        const x = player.x + mx, y = player.y + my;
-        if (x > 0 && y > 0 && x < map.width && y < map.height)
-          world.bullets.push({ x, y, vx, vy, life: weapon.lifetime, travelled: 0 });
+      const equipped=encounter?.weapon||weapon;
+      const mx=Math.cos(player.angle)*equipped.muzzle,my=Math.sin(player.angle)*equipped.muzzle;
+      const wallHit=Math.min(...map.blocks.map(b=>contact(player.x,player.y,mx,my,b)));
+      const count=equipped.pellets||1;
+      for(let i=0;i<count;i++){
+        const angle=encounter?encounter.shotAngle(player.angle,world.spin,player.gait,equipped,i===0):player.angle;
+        const shot={x:player.x+mx,y:player.y+my,vx:Math.cos(angle)*equipped.speed,vy:Math.sin(angle)*equipped.speed,life:equipped.lifetime,travelled:0};
+        if(encounter){shot.damage=equipped.damage;shot.pierce=equipped.pierce||0;shot.hitIds=[];shot.style=equipped.id;}
+        const hit=encounter?Math.min(wallHit,encounter.trace(player.x,player.y,mx,my,wallHit,shot)):wallHit;
+        if(hit<=1)world.impacts.push({x:player.x+mx*hit,y:player.y+my*hit,life:.14});
+        else if(shot.x>0&&shot.y>0&&shot.x<map.width&&shot.y<map.height)world.bullets.push(shot);
       }
-      world.cooldown = weapon.interval;
-      world.flash = .045;
+      world.cooldown=equipped.interval;
+      world.flash=.045;
     }
 
     world.impacts = world.impacts.filter(spark => (spark.life -= dt) > 0);
@@ -134,7 +131,7 @@ const Deadgrid = (() => {
       const dx = bullet.vx * travel;
       const dy = bullet.vy * travel;
       const wallHit = Math.min(...map.blocks.map(b => contact(bullet.x, bullet.y, dx, dy, b)));
-      const hit = encounter ? Math.min(wallHit, encounter.trace(bullet.x, bullet.y, dx, dy, wallHit)) : wallHit;
+      const hit = encounter ? Math.min(wallHit, encounter.trace(bullet.x, bullet.y, dx, dy, wallHit, bullet)) : wallHit;
       const nextX = bullet.x + dx;
       const nextY = bullet.y + dy;
       if (hit <= 1) {

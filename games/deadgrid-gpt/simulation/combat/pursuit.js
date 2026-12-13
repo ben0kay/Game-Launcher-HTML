@@ -36,7 +36,17 @@ const DeadgridPursuit = (() => {
       return best;
     }
     function rebuild(x,y){
-      dist.fill(-1);const start=nearest(x,y);if(start<0)return;
+      dist.fill(-1);let start=nearest(x,y);
+      // A large enemy may not fit where the smaller player stands.
+      // Seed the closest clear cell on the player's side of cover instead.
+      if(start<0&&collision.blocked(map,x,y,radius)){
+        let best=Infinity;
+        for(let i=0;i<n;i++)if(free[i]){
+          const p=point(i),d=(p.x-x)**2+(p.y-y)**2;
+          if(d<best&&!map.blocks.some(b=>collision.contact(x,y,p.x-x,p.y-y,b)<=1)){start=i;best=d;}
+        }
+      }
+      if(start<0)return;
       let read=0,write=0;queue[write++]=start;dist[start]=0;
       while(read<write){const i=queue[read++];for(let d=0;d<4;d++)if(edges[i]&(1<<d)){const j=neighbor(i,d);if(dist[j]<0){dist[j]=dist[i]+1;queue[write++]=j;}}}
     }

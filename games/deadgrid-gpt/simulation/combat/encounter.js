@@ -9,15 +9,22 @@ const DeadgridCombat = (() => {
     const b=ox*dx+oy*dy,disc=b*b-a*c;if(disc<0)return Infinity;
     const t=(-b-Math.sqrt(disc))/a;return t>=0&&t<=1?t:Infinity;
   }
-  function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard,feedback=null,random=Math.random){
-    const type=DeadgridEncounterData.enemies[def.enemyId],nav=DeadgridPursuit.create(world.map,collision,type.radius);
+  function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard,feedback=null,random=Math.random,loadout=null){
+    const base=DeadgridEncounterData.enemies[def.enemyId],fields=new Map();
+    function field(radius){if(!fields.has(radius)){const f=DeadgridPursuit.create(world.map,collision,radius);f.rebuild(world.player.x,world.player.y);fields.set(radius,f);}return fields.get(radius);}
+    const nav=field(base.radius);
+    const pool=(def.spawnPools||[]).filter(p=>p.round<=round).at(-1)?.ids||[def.enemyId];
+    let selected=loadout?.list[0]||null;
+    function selectWeapon(id){if(!loadout)return;const next=loadout.get(id);if(next!==selected){selected=next;world.cooldown=Math.max(world.cooldown,.16);world.flash=0;world.spin=0;state.weaponId=next.id;}}
+    function cycleWeapon(delta){if(loadout)selectWeapon(loadout.cycle(selected.id,delta).id);}
     const state={round,phase:"combat",total:Math.min(def.maxWave,def.firstWave+(round-1)*def.waveIncrement),spawned:0,kills:0,health:def.playerHp,maxHealth:def.playerHp,
       elapsed:0,hurt:0,enemies:[],portals:[],blood:[],bloodRevision:0,exit:{...def.exit,radius:def.exitRadius,active:false}};
     world.combat=state;
+    if(selected)state.weaponId=selected.id;
     function emit(kind,pos){if(feedback)try{feedback(kind,pos,world.player);}catch{}}
-    function shotAngle(angle,spin,gait){
-      const spread=def.weaponSpread;
-      emit("shot",world.player);
+    function shotAngle(angle,spin,gait,weapon=selected,notify=true){
+      const spread=weapon?.spread||def.weaponSpread;
+      if(notify)emit(weapon?.sound||"shot",world.player);
       if(!spread)return angle;
       const half=(spread.baseDegrees+spread.sustainedDegrees*Math.max(0,Math.min(1,spin))+spread.movingDegrees*Math.max(0,Math.min(1,gait)))*Math.PI/180;
       return angle+(random()-random())*half;
@@ -29,8 +36,8 @@ const DeadgridCombat = (() => {
       if(!spot)throw Error("Encounter arena has no reachable exit");
       Object.assign(state.exit,spot);
     }
-    function chooseSpawn(){
-      const p=world.player;
+    function chooseSpawn(type){
+      const nav=field(type.radius),p=world.player;
       const available=spot=>!state.portals.some(q=>Math.hypot(q.x-spot.x,q.y-spot.y)<45)&&!state.enemies.some(e=>Math.hypot(e.x-spot.x,e.y-spot.y)<30);
       for(let i=0;i<def.spawnPoints.length;i++){
         const spot=def.spawnPoints[spawnIndex++%def.spawnPoints.length];
@@ -38,20 +45,30 @@ const DeadgridCombat = (() => {
       }
       return nav.fallback(p.x,p.y,def.minSpawnDistance,available);
     }
-    function trace(x,y,dx,dy,wallHit){
+    // Segment hits are sorted before damage; a projectile can never hit the
+    // same enemy twice, even while it remains inside the collision circle.
+    function trace(x,y,dx,dy,wallHit,projectile=null){
       if(state.phase!=="combat")return Infinity;
-      let victim=null,first=Math.min(wallHit,1+Number.EPSILON);
-      for(const e of state.enemies){const t=circleHit(x,y,dx,dy,e);if(t<first){first=t;victim=e;}}
-      if(!victim)return Infinity;
-      victim.hp-=def.bulletDamage;victim.hit=.13;
-      if(victim.hp<=0){
-        state.enemies.splice(state.enemies.indexOf(victim),1);state.kills++;
-        const angle=dx||dy?Math.atan2(dy,dx):victim.angle||0;
-        state.blood.push({x:victim.x,y:victim.y,angle,seed:((victim.id||0)*2654435761+round)>>>0,time:state.elapsed});
-        if(state.blood.length>(def.maxBloodSplats||64))state.blood.shift();
-        state.bloodRevision++;
+      const hits=[];
+      for(const e of state.enemies){
+        if(projectile?.hitIds?.includes(e.id))continue;
+        const t=circleHit(x,y,dx,dy,e);
+        if(t<wallHit&&t<=1)hits.push({e,t});
       }
-      return first;
+      hits.sort((a,b)=>a.t-b.t);
+      for(const {e:victim,t} of hits){
+        victim.hp-=projectile?.damage??def.bulletDamage;victim.hit=.13;
+        if(victim.hp<=0){
+          state.enemies.splice(state.enemies.indexOf(victim),1);state.kills++;
+          const angle=dx||dy?Math.atan2(dy,dx):victim.angle||0;
+          state.blood.push({x:victim.x,y:victim.y,angle,seed:((victim.id||0)*2654435761+round)>>>0,time:state.elapsed});
+          if(state.blood.length>(def.maxBloodSplats||64))state.blood.shift();
+          state.bloodRevision++;
+        }
+        if(!projectile||!projectile.pierce)return t;
+        projectile.hitIds.push(victim.id);projectile.pierce--;
+      }
+      return Infinity;
     }
     function tick(dt){
       if(state.phase==="dead"||state.phase==="complete")return;
@@ -64,25 +81,28 @@ const DeadgridCombat = (() => {
         if(Math.hypot(p.x-state.exit.x,p.y-state.exit.y)<=state.exit.radius)state.phase="complete";
         return;
       }
-      navTimer-=dt;if(navTimer<=0){nav.rebuild(p.x,p.y);navTimer=.25;}
+      navTimer-=dt;if(navTimer<=0){for(const f of fields.values())f.rebuild(p.x,p.y);navTimer=.25;}
       delay-=dt;
       const pending=state.portals.filter(q=>!q.emerged).length;
       if(delay<=0&&state.spawned+pending<state.total&&state.enemies.length+pending<def.maxAlive){
-        const spot=chooseSpawn();
-        if(spot){state.portals.push({...spot,id:nextId++,age:0,warmup:def.warmup,collapse:def.collapse,emerged:false});delay=def.spawnInterval;emit("riftCharge",spot);}else delay=.25;
+        const type=DeadgridEncounterData.enemies[pool[(state.spawned+pending)%pool.length]]||base;
+        const spot=chooseSpawn(type);
+        if(spot){state.portals.push({...spot,type:type.id,id:nextId++,age:0,warmup:def.warmup,collapse:def.collapse,emerged:false});delay=def.spawnInterval;emit("riftCharge",spot);}else delay=.25;
       }
       for(const q of state.portals){
         q.age+=dt;
         if(!q.emerged&&q.age>=q.warmup){
           q.emerged=true;state.spawned++;emit("riftEmerge",q);
+          const type=DeadgridEncounterData.enemies[q.type]||base;
           state.enemies.push({id:q.id,type:type.id,x:q.x,y:q.y,hp:type.hp,maxHp:type.hp,radius:type.radius,speed:type.speed,angle:0,walk:0,hit:0,attack:0,emerge:.25});
         }
       }
       state.portals=state.portals.filter(q=>{if(q.age<q.warmup+q.collapse)return true;emit("riftCollapse",q);return false;});
       for(const e of state.enemies){
+        const type=DeadgridEncounterData.enemies[e.type]||base,nav=field(type.radius);
         e.hit=Math.max(0,e.hit-dt);e.attack=Math.max(0,e.attack-dt);e.emerge=Math.max(0,e.emerge-dt);
         const d=Math.hypot(p.x-e.x,p.y-e.y),reach=p.radius+e.radius+3;
-        if(d<=reach&&nav.clear(e.x,e.y,p.x,p.y)){
+        if(d<=reach&&!world.map.blocks.some(b=>collision.contact(e.x,e.y,p.x-e.x,p.y-e.y,b)<=1)){
           e.angle=Math.atan2(p.y-e.y,p.x-e.x);
           if(e.attack<=0&&e.emerge<=0){e.attack=type.attackInterval;state.health=Math.max(0,state.health-type.damage);state.hurt=.2;if(!state.health){state.phase="dead";break;}}
           continue;
@@ -90,6 +110,7 @@ const DeadgridCombat = (() => {
         const goal=nav.target(e.x,e.y,p.x,p.y);
         let dx=goal.x-e.x,dy=goal.y-e.y,mag=Math.hypot(dx,dy);if(mag<.001)continue;
         dx/=mag;dy/=mag;
+        if(type.weave&&nav.clear(e.x,e.y,p.x,p.y)){const w=type.weave*Math.sin(e.walk*.62+e.id);const ox=dx;dx-=dy*w;dy+=ox*w;}
         for(const other of state.enemies)if(other!==e){
           const ax=e.x-other.x,ay=e.y-other.y,ad=Math.hypot(ax,ay);
           if(ad>0&&ad<e.radius+other.radius){const k=(1-ad/(e.radius+other.radius))*.25;dx+=ax/ad*k;dy+=ay/ad*k;}
@@ -105,7 +126,7 @@ const DeadgridCombat = (() => {
         state.exit.active=true;state.phase="exit";emit("exitOpen",state.exit);
       }
     }
-    return {state,trace,tick,shotAngle};
+    return {state,trace,tick,shotAngle,selectWeapon,cycleWeapon,get weapon(){return selected;}};
   }
   return {create,circleHit};
 })();

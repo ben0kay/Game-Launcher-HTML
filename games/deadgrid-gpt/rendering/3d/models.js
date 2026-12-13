@@ -64,6 +64,16 @@ const DeadgridModels3D = (() => {
       m.sphere(...hand,2.5,2.5,2.5,"#23383d");
     }
     const z=weapon.height;
+    if(weapon.model==="scatter"){
+      box(9,0,z-3,16,6,6,"#3f5058");box(0,0,z-3,9,5,5,"#806446");
+      m.tube(local(13,0,z+1),local(weapon.muzzle,0,z+1),2.4,"#9ba7ab",8);
+      m.tube(local(15,0,z-2),local(31,0,z-2),2.3,"#293941",6);box(22,0,z-4,9,7,5,"#796346");return;
+    }
+    if(weapon.model==="rail"){
+      box(10,0,z-4,18,9,8,"#2c414d");box(0,0,z-4,9,6,7,"#425b65");
+      for(const side of [-1,1]){box(29,side*3,z-2,27,3,4,"#758c9a");m.tube(local(17,side*3,z+2),local(weapon.muzzle,side*3,z+2),.95,"#69efff",5,1,true);}
+      for(let i=0;i<3;i++)box(17+i*7,0,z-4,3,10,8,"#425662");return;
+    }
     m.tube(local(4,0,z),local(18,0,z),5,"#435861",8);
     box(11,0,z-5,8,7,4,"#293b44");
     const roll=p.walk*.07+world.spin*Math.PI/2+(world.flash/.045)*2;
@@ -75,9 +85,9 @@ const DeadgridModels3D = (() => {
     m.tube(local(32,0,z),local(34,0,z),4.1,"#263940",8);
   }
   // Short glowing droplets: a pointed tail, wide bright front and rounded nose.
-  function bolt(solid,glow,b,z){
+  function bolt(solid,glow,b,z,style){
     const speed=Math.hypot(b.vx,b.vy);if(!speed)return;
-    const dx=b.vx/speed,dy=b.vy/speed,len=Math.max(2,Math.min(15,b.travelled+1));
+    const dx=b.vx/speed,dy=b.vy/speed,len=Math.max(2,Math.min(style?.boltLength||15,b.travelled+1));
     const sections=[[0,0],[-.14,.78],[-.36,1],[-.65,.60],[-1,0]];
     function shell(m,radius,colors,alpha){
       const rings=sections.map(([f,r])=>Array.from({length:8},(_,i)=>{
@@ -88,17 +98,16 @@ const DeadgridModels3D = (() => {
         const k=(i+1)%8;m.quad(rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i],colors[j],alpha[j],true);
       }
     }
-    shell(solid,1.55,["#ffffff","#fffbe0","#ffd679","#f7a54d"],[1,1,1,1]);
-    shell(glow,2.65,["#fff0b0","#ffd38d","#ffac50","#ff8a35"],[.37,.35,.22,.08]);
-    shell(glow,4.2,["#ffbc64","#ffb04e","#ff8f37","#ff7528"],[.10,.10,.06,.025]);
+    const r=style?.boltRadius||1.55,colors=style?.colors||["#ffffff","#fffbe0","#ffd679","#f7a54d"],halo=style?.halo||"#ff9b39";
+    shell(solid,r,colors,[1,1,1,1]);shell(glow,r*1.7,[colors[1],halo,halo,halo],[.37,.35,.22,.08]);shell(glow,r*2.7,[halo,halo,halo,halo],[.10,.10,.06,.025]);
   }
   function effects(solid,glow,world,weapon){
     const z=weapon.height;
-    for(const b of world.bullets)bolt(solid,glow,b,z);
+    for(const b of world.bullets){const style=typeof DeadgridWeapons!=="undefined"&&b.style?DeadgridWeapons.get(b.style):null;bolt(solid,glow,b,style?.height||z,style);}
     if(world.flash>0){
       const p=world.player,c=Math.cos(p.angle),s=Math.sin(p.angle),x=p.x+c*weapon.muzzle,y=p.y+s*weapon.muzzle,k=Math.min(1,world.flash/.025);
       solid.tube([x,y,z],[x+c*10,y+s*10,z],2.7,"#fff4c2",6,1,true);
-      glow.sphere(x,y,z,9,9,8,"#ffab43",.22*k,true);
+      glow.sphere(x,y,z,9,9,8,weapon.flash||"#ffab43",.22*k,true);
     }
     for(const p of world.impacts){
       const k=Math.max(0,p.life/.14);
