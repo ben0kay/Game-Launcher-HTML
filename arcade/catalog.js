@@ -10576,6 +10576,101 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "railfront-gpt",
+    "title": "Railfront GPT",
+    "platform": "gpt",
+    "category": "Simulation",
+    "description": "A first-person locomotive cab overlooking a vast green railway landscape with streamed WebGL terrain.",
+    "file": "games/railfront-gpt/index.html",
+    "sourcePath": "games/railfront-gpt",
+    "roadmapPath": "games/railfront-gpt/ROADMAP.md",
+    "guidePath": "games/railfront-gpt/AGENTS.md",
+    "theme": "railfront-gpt",
+    "updatedAt": "2026-12-13T19:27:00Z",
+    "summary": "Look around a stationary 3D locomotive cab on a raised gravel railway. A deterministic 16.384 km square countryside streams nearby chunks with three scenery detail levels. Desktop-only initial foundation; driving and interactive controls are future work.",
+    "infoStats": [
+      {
+        "value": "16.384 km",
+        "label": "Route length"
+      },
+      {
+        "value": "128 m",
+        "label": "Chunk width"
+      },
+      {
+        "value": "3",
+        "label": "Scenery LODs"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Cab and controls",
+        "items": [
+          "First-person view — Actual 3D windshield, side windows, console, levers and instruments.",
+          "Mouse — Inverted Y by default, pointer lock or drag, R resets view, Escape releases."
+        ]
+      },
+      {
+        "title": "Landscape",
+        "items": [
+          "Countryside — Gently rolling green terrain, sparse deterministic trees, raised gravel, sleepers and steel rails.",
+          "Streaming — Bounded chunk window, worker generation, distance detail, culling and GPU memory limit."
+        ]
+      },
+      {
+        "title": "Current scope",
+        "items": [
+          "Stationary prototype — No train movement, interactive driving controls or other camera modes yet."
+        ]
+      }
+    ],
+    "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/railfront-gpt/AGENTS.md before making changes.",
+    "ideas": [
+      {
+        "id": "main-expansion",
+        "title": "Main Expansion Plan",
+        "description": "Build a vast performant desktop train simulator incrementally.",
+        "phases": [
+          {
+            "id": "rail-02",
+            "title": "RAIL-02 — Railway geometry",
+            "items": [
+              "Introduce route segments, curves, grades, data-defined track profiles and terrain grading."
+            ]
+          },
+          {
+            "id": "rail-03",
+            "title": "RAIL-03 — Train motion",
+            "items": [
+              "Introduce fixed-step traction and braking, route-distance motion, interactive controls and live instruments."
+            ]
+          },
+          {
+            "id": "rail-04",
+            "title": "RAIL-04 — Camera modes",
+            "items": [
+              "Extend the camera mode registry for orbit, chase and trackside views."
+            ]
+          },
+          {
+            "id": "rail-05",
+            "title": "RAIL-05 — World content",
+            "items": [
+              "Add reusable stations, signals, crossings and countryside scenery."
+            ]
+          },
+          {
+            "id": "rail-06",
+            "title": "RAIL-06 — Performance",
+            "items": [
+              "Measure hardware FPS, moving-train streaming, LOD hysteresis and long-distance terrain."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.

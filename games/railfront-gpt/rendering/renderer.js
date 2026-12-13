@@ -1,0 +1,36 @@
+'use strict';
+(function(R){
+ function create(canvas,wake){
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});if(!gl)throw Error('Hardware-accelerated WebGL is unavailable.');
+  const owned=[];let stream=null;
+  const dispose=()=>{stream?.dispose();for(const [fn,obj] of owned)gl[fn](obj);owned.length=0;};
+  try{
+   const src=R.shaders.sources(gl),program=s=>{const p=R.webgl.program(gl,...s);owned.push(['deleteProgram',p]);return p;},scene=program(src.scene),sky=program(src.sky);
+   function buffer(vertices){const b=gl.createBuffer();if(!b)throw Error('GPU buffer allocation failed');gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);if(gl.getError()!==gl.NO_ERROR){gl.deleteBuffer(b);throw Error('GPU upload failed');}return b;}
+   function record(vertices){return {buffer:buffer(vertices),count:vertices.length/R.mesh.stride,bytes:vertices.byteLength};}
+   const cab=record(R.cab.build()),quad=buffer(new Float32Array([-1,-1,1,-1,-1,1,1,1]));owned.push(['deleteBuffer',cab.buffer],['deleteBuffer',quad]);
+   stream=R.stream.create(m=>({...record(m.vertices),x:m.x,z:m.z,lod:m.lod}),m=>gl.deleteBuffer(m.buffer),wake);
+   const common=['uRight','uUp','uForward','uAspect'],u=R.webgl.uniforms(gl,scene,[...common,'uEye','uOffset']),s=R.webgl.uniforms(gl,sky,common);
+   const attrs=['aPosition','aNormal','aColor','aKind'].map((n,i)=>({loc:gl.getAttribLocation(scene,n),size:i===3?1:3,offset:i*12})),skyLoc=gl.getAttribLocation(sky,'aPosition');
+   const stats={triangles:0,drawCalls:0,loaded:0,target:0,bytes:0,lods:[0,0,0]};
+   function draw(camera,train,quality){
+    const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),scale=Math.min(quality*Math.min(devicePixelRatio||1,1.25),Math.sqrt(R.config.maxPixels/(w*h)));
+    const rw=Math.max(1,Math.floor(w*scale)),rh=Math.max(1,Math.floor(h*scale));
+    if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh;}gl.viewport(0,0,rw,rh);
+    R.camera.update(camera,train,rw/rh);stream.tick(camera);stats.triangles=stats.drawCalls=0;stats.lods.fill(0);
+    const view=a=>{gl.uniform3fv(a.uRight,camera.right);gl.uniform3fv(a.uUp,camera.up);gl.uniform3fv(a.uForward,camera.forward);gl.uniform1f(a.uAspect,camera.aspect);};
+    gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(scene);view(u);gl.uniform3f(u.uEye,camera.x,camera.y,camera.z);gl.uniform3f(u.uOffset,0,0,0);
+    for(const a of attrs)gl.enableVertexAttribArray(a.loc);
+    function mesh(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);for(const a of attrs)gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,40,a.offset);gl.drawArrays(gl.TRIANGLES,0,m.count);stats.drawCalls++;stats.triangles+=m.count/3;}
+    for(const m of stream.resident.values()){stats.lods[m.lod]++;if(R.camera.visible(camera,m.x,m.z))mesh(m);}
+    const p=R.train.pose(train);gl.uniform3f(u.uOffset,p.x,p.y-R.route.definition.railTop,p.z);mesh(cab);
+    for(const a of attrs)gl.disableVertexAttribArray(a.loc);
+    gl.depthMask(false);gl.depthFunc(gl.LEQUAL);gl.useProgram(sky);view(s);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(skyLoc);gl.vertexAttribPointer(skyLoc,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(skyLoc);gl.depthMask(true);stats.drawCalls++;
+    stats.loaded=stream.resident.size;stats.target=stream.target;stats.bytes=stream.bytes;return stats;
+   }
+   return {draw,stream,dispose};
+  }catch(e){dispose();throw e;}
+ }
+ R.renderer={create};
+})(globalThis.Rail);

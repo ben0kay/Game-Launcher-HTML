@@ -71,3 +71,7 @@ For changes under `games/frostwild-gpt/`, read its [local AGENTS.md](games/frost
 ### Metrogrid GPT
 
 For changes under `games/metrogrid-gpt/`, read its [local AGENTS.md](games/metrogrid-gpt/AGENTS.md). Preserve data-driven road definitions, authoritative topology, independent rendering/input, and the road-first performance contract.
+
+### Railfront GPT
+
+For changes under `games/railfront-gpt/`, read its [local AGENTS.md](games/railfront-gpt/AGENTS.md). Preserve metric route data, independent train state, bounded streamed WebGL geometry and camera modes; measure actual hardware FPS before claiming performance.

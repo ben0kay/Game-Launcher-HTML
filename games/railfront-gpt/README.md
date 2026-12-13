@@ -1,0 +1,6 @@
+# Railfront GPT v0.1.0
+Desktop-only stationary first-person train simulator foundation. 16,384 m square deterministic gently rolling landscape; single straight 16.384 km route, raised gravel bed, steel rails and sleepers, sparse conifers. Cab is actual 3D geometry with a split windshield, side windows, desk and non-interactive control props.
+Click for mouse lock, drag fallback, R resets view, Escape releases. Inverted Y by default; quality and invert are local preferences. Train stays stopped; no physics, driving or track editor.
+## Architecture
+The initial route is a sampled metre-based data record. Terrain and tree anchors are deterministic independently of chunk residence. 128 m chunks use fixed 16 m terrain geometry; three tree/track visual detail levels, a bounded 15×15 window (distance clipped), worker generation with synchronous fallback, one upload per rendered frame, frustum culling, 32 MiB GPU chunk budget, capped resolution. Static meshes use WebGL buffers; stationary rendering sleeps when not dirty. Future motion must retain the route model, camera mode interface and independent chunk lifecycle.
+Adapted Frostwild's camera/streaming approach and WebGL helper without importing its runtime. No claimed hardware FPS. See ROADMAP.md for pending browser validation and features.
