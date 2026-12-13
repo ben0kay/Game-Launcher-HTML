@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.240
+# GPT Theme Park — v0.5.241
+
+GUIDE-UI-01: the top-right park toolbar question-mark button opens the existing Park Guide dialog directly; the duplicate paused-menu shortcut is removed. Title-screen access, modal pause behavior and saved settings are unchanged.
 
 CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.js` owns shared shutdown flags and status precedence. `ParkModel.operationalState(build, inputs)` resolves construction, down reasons, cached connectivity, readiness, closing, boolean specialist checks and admission blockers. Unknown connectivity, ongoing work and exit permissions remain null; closure never implies unsafe exit. Facility providers may opt into `operational(record, descriptor)`; the registry adds a fresh `operational` observation for the four existing provider families without changing legacy `available`, busy, eligible, state, admit, cancel or protection behavior. CORE-12 is not yet delivered at this baseline: consume its cached access facts later, never add another path search. CORE-13C remains migration of live consumers and specialist admission/evacuation checks, including staff welfare/research/repair/retrofit; CORE-13D remains inspector consolidation and full decision/closure/refund/device parity. Do not replace provider-owned admissions or exits with one boolean, change saved fields, or mark CORE-13 complete on A/B alone.
 

@@ -1051,7 +1051,7 @@
  $('return-menu').addEventListener('click',openPauseMenu);
  $('stay').addEventListener('click',()=>menuDialog.close());
  $('pause-settings').onclick=openSettings;
- $('pause-guide').onclick=openGuide;
+ $('park-guide-button').onclick=openGuide;
  $('title-guide').onclick=openGuide;
  $('guide-done').onclick=()=>guideDialog.close();
  $('pause-save').onclick=()=>openSave(false);

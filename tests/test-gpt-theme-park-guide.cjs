@@ -47,7 +47,8 @@ G.tabs(root);assert.equal(buttons[0].attrs['aria-selected'],'true');assert(panel
 buttons[1].events.click();assert(!panels[1].hidden&&panels[0].hidden);
 bar.events.keydown({target:buttons[1],key:'ArrowRight',preventDefault(){}});assert(!panels[2].hidden&&buttons[2].focused);
 bar.events.keydown({target:buttons[2],key:'Home',preventDefault(){}});assert(!panels[0].hidden&&buttons[0].focused);
-assert(app.includes(" $('pause-settings').onclick=openSettings"));assert(app.includes(" $('pause-guide').onclick=openGuide"));assert(/const paused=[^;]*guideDialog\.open[^;]*leaveDialog\.open/.test(app));assert(read('persistence/map-dialogs.js').includes("if(saveAndLeave){menuDialog.close();showTitle()}"));
+assert(app.includes(" $('pause-settings').onclick=openSettings"));assert(app.includes(" $('park-guide-button').onclick=openGuide"));
+const toolbar=html.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1];assert(toolbar&&/id="park-guide-button"[^>]*aria-label="Park guide"[^>]*aria-controls="guide-dialog"/.test(toolbar));assert(toolbar.includes('href="#i-help"'));assert(html.includes('id="i-help"'));assert(!html.includes('id="pause-guide"'));assert(!app.includes("$('pause-guide')"));assert(/const paused=[^;]*guideDialog\.open[^;]*leaveDialog\.open/.test(app));assert(read('persistence/map-dialogs.js').includes("if(saveAndLeave){menuDialog.close();showTitle()}"));
 const guideScript=html.match(/src="(ui\/guide\/park-guide\.js\?v=\d+)"/)?.[1];assert(guideScript&&sw.includes("'"+guideScript+"'"));
 console.log('Guide registry, tabs, keyboard and pause/save wiring passed.');
 
