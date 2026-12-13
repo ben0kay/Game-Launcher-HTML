@@ -20,7 +20,7 @@ const ParkOverlays=(()=>{
   quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
   tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
  }
- function selectOutline(b,hover=false){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=hover?'#a6c9d2':'#76e9ff';
+ function selectOutline(b,hover=false){const f=b.mapEntrance?b.f:ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=hover?'#a6c9d2':'#76e9ff';
   const thickness=hover?.11:.19,extension=hover?.14:.24,corner=hover?.19:.30;
   for(const side of [-1,1]){box(x,.22,z+side*(d/2+.05),w+extension,.065,thickness,col);box(x+side*(w/2+.05),.22,z,thickness,.065,d+extension,col)}
   for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2]){box(X,.20,Z,corner,hover?.23:.45,corner,col)}

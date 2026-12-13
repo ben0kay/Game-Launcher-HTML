@@ -136,7 +136,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,recreationChannels}={}){
+ function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
   function setTuning(raw){tuning=Balance.normalizeTuning(raw);return tuning}
@@ -163,6 +163,7 @@ const ParkVisitors=(()=>{
    guest.appearance=appearanceFor(guest);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.
    if(onThoughtChange){let value=guest.thought;Object.defineProperty(guest,'thought',{enumerable:true,configurable:true,get(){return value},set(next){if(value!==next){value=next;onThoughtChange(guest)}}});onThoughtChange(guest)}
+   gateAdmission?.quote(guest);
    return guest;
   }
    // Group arrivals become ordinary visitors at the gate; exterior waypoints never enter the park path graph.
@@ -291,14 +292,18 @@ const ParkVisitors=(()=>{
    if(!Movement.walk(g,destination,dt,.0001))return;
    if(g.external&&g.externalIndex<g.external.length){g.externalIndex++;if(g.externalIndex<g.external.length)return;g.external=null;if(g.stage==='outside'){recordDeparture(g);return}return}
    if(g.stage==='outside'){recordDeparture(g);return}
-   if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++;if(g.arrivalGroup){transport?.recordAdmission(g.arrivalGroup);delete g.arrivalGroup}onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
+   if(g.stage==='arriving'){
+    if(gateAdmission&&!gateAdmission.admit(g,parkOpen())){g.stage='outside';g.target=null;g.thought='leaving';g.external=g.returnWalk??null;g.externalIndex=0;return}
+    g.stage='wandering';g.inside=true;arrivals++;if(g.arrivalGroup){transport?.recordAdmission(g.arrivalGroup);delete g.arrivalGroup}onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
    if(g.departureReason&&g.stage==='wandering')g.stage='leaving';
    walking.arrived(g);g.previous=g.node;g.node=g.target;g.target=null;
    chooseNext(g);
   }
   function recordDeparture(g){
    if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
-   g.stage='gone';departures++;departureMood+=g.mood;
+   g.stage='gone';
+   if(g.entranceDecision==='unaffordable'||g.entranceDecision==='closed')return;
+   departures++;departureMood+=g.mood;
    const reason=g.departureReason??'visitComplete';
    departureReasons[reason]=(departureReasons[reason]||0)+1;
    lastDeparture={id:g.id,reason,mood:Math.round(g.mood),visitSeconds:Math.round(g.visitTime)};

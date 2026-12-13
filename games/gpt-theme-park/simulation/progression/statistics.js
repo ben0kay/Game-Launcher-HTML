@@ -18,6 +18,8 @@ const ParkStatistics=(()=>{
  function normalize(raw){
   const totals=Object.fromEntries(counters.map(id=>[id,safe(raw?.[id])]));
   totals.lifetimeAdmissions=Math.floor(totals.lifetimeAdmissions);
+  const ticketRevenue=Math.min(totals.grossSales,safe(raw?.ticketRevenue)),ticketTurnaways=Math.floor(safe(raw?.ticketTurnaways));
+  if(ticketRevenue)totals.ticketRevenue=ticketRevenue;if(ticketTurnaways)totals.ticketTurnaways=ticketTurnaways;
   totals.best=Object.fromEntries(peaks.map(id=>[id,Math.floor(safe(raw?.best?.[id]))]));
   totals.best.visitorsInside=Math.min(totals.best.visitorsInside,totals.lifetimeAdmissions);
   return totals;
@@ -43,13 +45,14 @@ const ParkStatistics=(()=>{
    setCurrent('visitorsInside',Math.max(0,current.visitorsInside+(entered?1:-1)));
   }
 
-  function guestPayment(amount){
+  function guestPayment(amount,category){
    if(!Number.isFinite(amount)||amount===0)return;
-   if(amount>0)totals.grossSales=safe(totals.grossSales+amount);
+   if(amount>0){totals.grossSales=safe(totals.grossSales+amount);if(category==='ticket')totals.ticketRevenue=safe((totals.ticketRevenue??0)+amount)}
    else totals.refunds=safe(totals.refunds-amount);
   }
 
-  function refreshFacilities(facilities){
+   function ticketTurnaway(){totals.ticketTurnaways=safe((totals.ticketTurnaways??0)+1)}
+ function refreshFacilities(facilities){
    let operating=0,gentle=0,thrill=0;
    for(const facility of facilities){
     if(!facility.available)continue;
@@ -67,10 +70,10 @@ const ParkStatistics=(()=>{
 
   function snapshot(){
    return {...current,peakVisitors:totals.best.visitorsInside,lifetimeAdmissions:totals.lifetimeAdmissions,grossSales:totals.grossSales,
-    operatingProfit:totals.grossSales-totals.refunds-totals.paidRepairs,best:{...totals.best}};
+    ticketRevenue:totals.ticketRevenue??0,ticketTurnaways:totals.ticketTurnaways??0,refunds:totals.refunds,paidRepairs:totals.paidRepairs,operatingProfit:totals.grossSales-totals.refunds-totals.paidRepairs,best:{...totals.best}};
   }
 
-  return {gateCrossed,guestPayment,refreshFacilities,snapshot};
+  return {gateCrossed,guestPayment,ticketTurnaway,refreshFacilities,snapshot};
  }
  return {metrics,normalize,recordPaidRepair,create};
 })();

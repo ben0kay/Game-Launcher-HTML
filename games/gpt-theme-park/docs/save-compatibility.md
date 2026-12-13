@@ -31,3 +31,6 @@ RATING-00B: optional `introCoachPending:true` is written only when the player st
 
 
 RATING-01: optional `ratingFeedback` is an array of up to 32 recent completed-visit mood scores (finite 0–100). Normalize to integer values, ignore malformed entries and omit empty history; older saves remain unrated until enough new feedback. Rating, components, stars and live guest samples are derived and are not saved. No schema version bump.
+
+
+GATE-02: optional `entrancePrice` is a whole dollar 1–1000, missing/invalid or zero is free. Optional `statistics.ticketRevenue` and `ticketTurnaways` normalize to nonnegative bounded values; ticket income is a subset of gross sales, not additional income. Quotes and decisions are transient with visitors. No payload version bump.

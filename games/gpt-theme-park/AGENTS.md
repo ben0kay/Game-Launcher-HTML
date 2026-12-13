@@ -219,3 +219,6 @@ Walking balance — v0.5.272: visitor walking, shop exit and staff walking now d
 
 
 RATING-01: `simulation/progression/park-rating.js` owns quality rating, stable named star tiers, bounded completed-visit feedback and weighted component registration (`register({id,label,weight,read})`; return finite 0–100 or null when unavailable). Register new cleanliness/reliability components there via park setup, not HUD conditionals. `update` uses cached 20-park-minute sampling and existing visitor stats; no per-frame visitor scan, no rating-driven demand until RATING-02. New parks require actual completed-visit evidence. Persist bounded feedback only; recompute derived score and tiers. Keep ten stars next to Cash/Guests and portrait layout compact.
+
+
+GATE-01/02: use permanent map entrance selection and shared bottom inspector adapter in `simulation/transport/gate.js` and `ui/inspectors/gate-inspector.js`. Never insert the entrance in builds, demolition, occupancy or path graph. Admission quotes captured once per transient guest; payment uses existing guestPayment with ticket category; turnaways are not admissions or completed reviews. Keep GATE-03 and rating demand separate.

@@ -206,8 +206,8 @@ const ParkScene=(()=>{
  let growthOccupancy;
  growthMeshes.sync(growth,b=>object(b,null,ParkModel.sceneryPaving(park,b,growthOccupancy??=ParkModel.occupancy(park))));
  const growthKey=growth?growth.id:'static',growing=new Set(growth?.entries.map(e=>e.build)||[]);
- const selectedKey=selection?selection.id+':'+ParkModel.ownerKey(selection):'';
- const keyBuild=revision+':'+(fx?fx.id:'static')+':'+growthKey+':'+selectedKey;
+ const selectedKey=selection?(selection.mapEntrance?selection.id:selection.id+':'+ParkModel.ownerKey(selection)):'';
+ const keyBuild=revision+':'+(fx?fx.id:'static')+':'+growthKey+':'+(selection?.mapEntrance?'':selectedKey);
  if(queueKey!==queueRevision){
   const mark=prof?.mark();prepareQueues(builds,rides);queueKey=queueRevision;rebuildEnd('queue',mark);
  }
@@ -293,7 +293,7 @@ const ParkScene=(()=>{
  const sk=revision+':'+growthKey+':'+selectedKey;
  if(selectionKey!==sk){
   selectedMesh=replace(selectedMesh,()=>{
-   if(selection&&!growing.has(selection)&&!ParkModel.constructing(selection)){
+   if(selection&&!selection.mapEntrance&&!growing.has(selection)&&!ParkModel.constructing(selection)){
     const map=ParkModel.occupancy(park);
     object(selection,ParkModel.shopPaving(park,selection,map),ParkModel.sceneryPaving(park,selection,map));
    }

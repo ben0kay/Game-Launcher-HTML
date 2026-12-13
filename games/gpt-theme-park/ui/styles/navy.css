@@ -460,3 +460,22 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .stats .park-rating-stat b{font-size:13px;letter-spacing:1px;line-height:1.05;white-space:nowrap;color:#ffd17a}
 #park-rating-empty{color:#8097ad}
 @media(max-width:760px){.stats .park-rating-stat{flex:0 0 auto;padding-inline:5px}.stats .park-rating-stat small{font-size:8px}.stats .park-rating-stat b{font-size:10px;letter-spacing:0}}
+
+/* Main entrance uses the existing bottom inspector and navy controls. */
+.stats button.park-rating-stat{font:inherit;text-align:left;background:transparent;color:inherit;border-radius:0;cursor:pointer}
+.stats .park-rating-stat>.gate-rating-label{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.stats button.park-rating-stat:hover,.stats button.park-rating-stat:focus-visible{background:var(--hover)}
+.gate-panel{max-height:42dvh;overflow:auto}
+.gate-tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:6px}
+.gate-tabs button,#gate-ticket-form button{border:1px solid var(--line);background:var(--control);color:var(--ink);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;font-weight:700}
+.gate-tabs button[aria-pressed=true]{background:var(--active);color:var(--accent);border-color:#4f91af}
+.gate-content{display:grid;gap:5px;font-size:12px}
+.gate-content[hidden]{display:none}
+.gate-content small{color:var(--muted);font-size:10px}
+.gate-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gate-metrics>div{background:var(--control);border:1px solid var(--line);border-radius:5px;padding:5px 7px;min-width:0}
+.gate-metrics small,.gate-metrics b{display:block;overflow-wrap:anywhere}
+#gate-rating-stars{color:#ffd17a;letter-spacing:2px;font-size:16px}
+#gate-ticket-form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#gate-price{width:80px;background:var(--control);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px}
+@media(max-width:760px){.gate-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gate-tabs button{padding:7px 6px;font-size:10px}.gate-panel{max-height:40dvh}.gate-content{font-size:11px}}

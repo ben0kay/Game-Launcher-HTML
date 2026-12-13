@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.275
+# GPT Theme Park — v0.5.276
+
+GATE-01/02 — v0.5.276: `simulation/transport/gate.js` owns the map-derived permanent entrance selection envelope and saved whole-dollar admission quote (0–1000, default free). `ui/inspectors/gate-inspector.js` integrates with existing bottom inspector selection, camera hit testing and outline, with Overview/Tickets/Rating/Reviews/Finances and rating HUD shortcut. Fees are quoted at guest creation, charged once at entry through existing payment callback and categorized in ParkStatistics; unaffordable guests return outside without admission or completed-visit feedback. Existing ticket-free saves, physical gate, land, transport and attraction prices remain. Reviews, full finances, reputation and GATE-03 are not implemented. Focused isolated checks; full CI and browser/device validation pending.
 
 **RIDE-VIS-02 / POV-MOTION-01:** `rendering/construction.js` owns a bounded independent celebration map, with one cached mesh per site and twelve varied central arcs lasting up to 6.1 park minutes versus 3.2 for walls. Placement motion, closure, removal and menu cleanup are honored. `rendering/pov/perspective-camera.js` derives subtle eye-height bob from actual walking distance; `povHeadBob` is device-local in Motion & visitors, enabled by default except reduced motion. No simulation or save changes. Browser/device verification pending.
 

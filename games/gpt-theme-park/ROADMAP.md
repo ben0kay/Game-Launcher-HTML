@@ -602,17 +602,19 @@ Idea 04 (improved ride cameras) should reuse this foundation.
 
 #### GATE-01 — Selectable main gate & shared management inspector
 
-**Planned** · `gate-01`
+**Implemented foundation** · `gate-01`
 
 - Audit existing map entrance descriptors, renderer hit-testing, doors and navigation roots; expose a stable non-placeable map-owned structure selection through existing selection contracts. Preserve geometry, movement, access protection and land. Support mouse/touch selection and visible outline, close/Escape, optional camera focus, construction/POV conflict handling, save/load and deselection. No demolition, relocation, building price, duplicate occupancy or extra navigation rebuild.
 - Register compact responsive Overview, Tickets, Rating, Reviews and Finances tabs. Show real park name, operating status when available, gate connection, live guests, arrival/exit counters and existing ten-star rating; mark unavailable features as not yet implemented. Reuse registered inspector/provider patterns and existing UI cadence; avoid per-frame DOM rebuilds. Provide rating-HUD shortcut to Rating and optional management links. Define extension points for GATE-02/03, RATING-03/05 and OPS-08. No ticket payments, gate state machine, new rating formula or review generation in this phase.
 
 #### GATE-02 — Entrance ticket pricing & admission transactions
 
-**Planned** · `gate-02`
+**Implemented foundation** · `gate-02`
 
 - Deliver the park entrance fee part of OPS-08 here through Tickets. Use one validated saved park-level price (free by default for new/legacy saves), quote and admission transaction, display before entry, test actual guest budget and collect once on successful entry. Route unaffordable guests back safely using existing exterior/return-to-car behavior; do not count them as admitted, charge staff, exiting guests or returning visitors twice. Coordinate pending transport groups, starter coach and closing; no duplicate charge or unlimited retries.
 - Track ticket revenue separately through existing ParkStatistics and shared finance event/ledger path; show current fee, admissions, turnaways and actual ticket income. Preserve existing attraction/shop prices and save compatibility. Price changes affect new quotes, not already-paid visits. No fixed guest cap. Future price/value effects on demand are separate RATING-08 work.
+
+GATE-01/02 — v0.5.276: `simulation/transport/gate.js` owns the map-derived permanent entrance selection envelope and saved whole-dollar admission quote (0–1000, default free). `ui/inspectors/gate-inspector.js` integrates with existing bottom inspector selection, camera hit testing and outline, with Overview/Tickets/Rating/Reviews/Finances and rating HUD shortcut. Fees are quoted at guest creation, charged once at entry through existing payment callback and categorized in ParkStatistics; unaffordable guests return outside without admission or completed-visit feedback. Existing ticket-free saves, physical gate, land, transport and attraction prices remain. Reviews, full finances, reputation and GATE-03 are not implemented. Focused isolated checks; full CI and browser/device validation pending.
 
 #### GATE-03 — Opening, closing & safe visitor departure
 
