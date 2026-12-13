@@ -1207,3 +1207,6 @@ PERF-07A.2 optional world LOD (v0.5.196): owner zoom capture with 904 objects an
 
 
 PERF-07 scale follow-up (v0.5.202): optimize thought bubble presentation independently of gameplay. Use optional visitor change/removal notifications, active registry, 100ms candidate discovery, pooled elements and shared camera projection. Preserve existing timing, selected guest, desktop/portrait caps and hidden/always/change modes. Report candidate and projection workload; compare 4× ~2000-visitor capture against prior 2.26ms thoughts baseline. Device verification pending.
+
+
+Guide maintenance (v0.5.207): refreshed existing Park Guide Mechanics cards against live gameplay through RES-08, including queue patience, mechanic dispatch, scientist lab work, secret discoveries, one-time blueprints, per-building Skyloop retrofits, milestones, calendar/lighting, POV and thought display. Documentation only; no new mechanics or performance phase completion implied.

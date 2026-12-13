@@ -47,7 +47,7 @@ buttons[1].events.click();assert(!panels[1].hidden&&panels[0].hidden);
 bar.events.keydown({target:buttons[1],key:'ArrowRight',preventDefault(){}});assert(!panels[2].hidden&&buttons[2].focused);
 bar.events.keydown({target:buttons[2],key:'Home',preventDefault(){}});assert(!panels[0].hidden&&buttons[0].focused);
 assert(app.includes(" $('pause-settings').onclick=openSettings"));assert(app.includes(" $('pause-guide').onclick=openGuide"));assert(/const paused=[^;]*guideDialog\.open[^;]*leaveDialog\.open/.test(app));assert(app.includes("if(saveAndLeave){menuDialog.close();showTitle()}"));
-assert(sw.includes("'park-guide.js?v=9'"));
+const guideScript=html.match(/src="(park-guide\.js\?v=\d+)"/)?.[1];assert(guideScript&&sw.includes("'"+guideScript+"'"));
 console.log('Guide registry, tabs, keyboard and pause/save wiring passed.');
 
 assert(tags.get('attraction').examples.includes(M.items.carnival_water_blaster.name));
@@ -63,3 +63,16 @@ assert(tags.get('fences').examples.length===0&&tags.get('theming').examples.leng
 assert(app.includes(" $('title-guide').onclick=openGuide"));
 assert(html.includes('id="title-guide"'));
 assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs)"));
+
+const mechanics=new Map(data.mechanics.map(card=>[card.title,card.description]));
+assert.equal(mechanics.size,data.mechanics.length,'unique mechanics headings');
+for(const title of ['Queues & patience','Ride loading & dispatch','Walking & scenery','Breakdowns & repairs','Staff recruitment & rest','Park research','Discoveries & blueprints','Ride upgrades & retrofits','Milestones & unlocks','Calendar & lighting','Visitor & staff POV','Thought bubbles']){
+ assert(mechanics.has(title),title);assert(mechanics.get(title).length>50,title);
+}
+assert.match(mechanics.get('Queues & patience'),/simulation seconds/);
+assert.match(mechanics.get('Breakdowns & repairs'),/mechanic.*automatically/);
+assert.match(mechanics.get('Discoveries & blueprints'),/once per park/);
+assert.match(mechanics.get('Ride upgrades & retrofits'),/Skyloop.*20%/);
+assert.match(mechanics.get('Calendar & lighting'),/Sunny is currently the only weather/);
+assert.match(mechanics.get('Thought bubbles'),/three real-time seconds/);
+console.log('Current mechanics coverage, unique guide cards and offline script alignment passed.');
