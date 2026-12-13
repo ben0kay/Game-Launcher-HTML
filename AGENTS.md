@@ -63,3 +63,7 @@ For the standalone planetary-conquest prototype under `games/gpt-starfall/`, rea
 ### Frostwild GPT
 
 For changes under `games/frostwild-gpt/`, read its [local AGENTS.md](games/frostwild-gpt/AGENTS.md). Keep first-person simulation, deterministic world data, chunked WebGL rendering and input/UI separate; preserve controls and measure actual performance before asserting FPS.
+
+### Metrogrid GPT
+
+For changes under `games/metrogrid-gpt/`, read its [local AGENTS.md](games/metrogrid-gpt/AGENTS.md). Preserve data-driven road definitions, authoritative topology, independent rendering/input, and the road-first performance contract.

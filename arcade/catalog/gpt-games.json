@@ -1367,5 +1367,107 @@
         ]
       }
     ]
+  },
+  {
+    "id": "metrogrid-gpt",
+    "title": "Metrogrid GPT",
+    "platform": "gpt",
+    "category": "Simulation",
+    "file": "games/metrogrid-gpt/index.html",
+    "theme": "metrogrid-gpt",
+    "sourcePath": "games/metrogrid-gpt",
+    "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
+    "guidePath": "games/metrogrid-gpt/AGENTS.md",
+    "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
+    "updatedAt": "2026-12-13T17:35:00Z",
+    "description": "Build connected two-lane roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
+    "summary": "Start or resume a flat 2.048 km square landscape, pan and zoom, select a two-lane road and place straight snapped segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
+    "infoStats": [
+      {
+        "value": "2.048 km",
+        "label": "Map width"
+      },
+      {
+        "value": "128 × 128",
+        "label": "Grid cells"
+      },
+      {
+        "value": "1",
+        "label": "Road type"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Construction",
+        "items": [
+          "Two-lane road — One lane in each direction, with sidewalks and center markings.",
+          "Road placement — Click a start and end point, preview the segment and continue from its endpoint. Grid crossings connect automatically."
+        ]
+      },
+      {
+        "title": "Camera and interface",
+        "items": [
+          "Isometric view — Arrow-key panning, drag navigation, mouse-wheel zoom and zoom buttons.",
+          "Compact UI — Start/resume menu, bottom road category and tool, road length indicator."
+        ]
+      },
+      {
+        "title": "Current scope",
+        "items": [
+          "Foundation — Data-driven road catalogue and independent topology with viewport-bound Canvas rendering. No vehicles, zoning, economy or saved cities yet."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "main-expansion",
+        "title": "Main Expansion Plan",
+        "description": "Road-first city building and scalable traffic management.",
+        "phases": [
+          {
+            "id": "metro-02",
+            "title": "METRO-02 — Road editing",
+            "items": [
+              "Extend the current road graph with demolition, undo, explicit junctions, curved roads and additional catalogue-defined road types. Preserve stable IDs and validation."
+            ]
+          },
+          {
+            "id": "metro-03",
+            "title": "METRO-03 — Directed lane graph",
+            "items": [
+              "Derive directional lanes, junction connectors and turn restrictions from road topology. Add reusable pathfinding and connectivity checks without live vehicles."
+            ]
+          },
+          {
+            "id": "metro-04",
+            "title": "METRO-04 — Traffic sandbox",
+            "items": [
+              "Introduce optional vehicles, fixed-step updates, car following, queues, congestion and bounded route queries. Keep simulation independent of rendering."
+            ]
+          },
+          {
+            "id": "metro-05",
+            "title": "METRO-05 — Traffic management",
+            "items": [
+              "Add data-driven stop/yield rules, signals, priorities, lane policies and traffic diagnostics."
+            ]
+          },
+          {
+            "id": "metro-06",
+            "title": "METRO-06 — City foundations",
+            "items": [
+              "Add zoning, buildings, destinations, trip demand and versioned save/load."
+            ]
+          },
+          {
+            "id": "metro-07",
+            "title": "METRO-07 — Scale and optimization",
+            "items": [
+              "Profile large networks, introduce spatial partitions, pooling and independent visual LOD, and add reproducible stress tests."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
