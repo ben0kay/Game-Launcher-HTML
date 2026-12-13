@@ -18,7 +18,7 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
   draw(network,tool){
    const cam=this.camera,key=[cam.x,cam.z,cam.zoom,cam.width,cam.height,this.dpr,network.revision].join('|');
    if(key!==this.worldKey){this.drawWorld(network);this.worldKey=key;this.stats.worldDraws++;}
-   this.drawPreview(tool);this.stats.overlayDraws++;
+   this.drawPreview(tool,network);this.stats.overlayDraws++;
   }
   drawWorld(network){
    const c=this.ctx,cam=this.camera,b=cam.bounds();c.setTransform(1,0,0,1,0,0);c.fillStyle='#263c36';c.fillRect(0,0,this.canvas.width,this.canvas.height);cam.transform(c,this.dpr);
@@ -27,10 +27,11 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
    for(let x=Math.ceil(b.minX/step)*step;x<=b.maxX;x+=step){c.moveTo(x*s,b.minZ*s);c.lineTo(x*s,b.maxZ*s);}
    for(let z=Math.ceil(b.minZ/step)*step;z<=b.maxZ;z+=step){c.moveTo(b.minX*s,z*s);c.lineTo(b.maxX*s,z*s);}c.stroke();
    const groups=[];for(const chunk of network.visibleChunks(b.minX,b.minZ,b.maxX,b.maxZ))for(const g of this.cache.get(chunk))groups.push(g);
+   for(const e of network.visibleShapes(b.minX,b.minZ,b.maxX,b.maxZ))groups.push(this.cache.getShape(e));
    c.lineCap='round';c.lineJoin='round';
    for(const g of groups){c.strokeStyle=g.type.edge;c.lineWidth=width(g.type)+2*g.type.sidewalkWidth;c.stroke(g.surface);}
    for(const g of groups){c.strokeStyle=g.type.asphalt;c.lineWidth=width(g.type);c.stroke(g.surface);}
-   if(cam.zoom>.4){c.lineCap='butt';c.lineWidth=.45;for(const g of groups){c.strokeStyle=g.type.marking;c.stroke(g.markings);}}
+   if(cam.zoom>.4){c.lineCap='butt';c.lineWidth=.45;for(const g of groups){c.strokeStyle=g.type.marking;if(g.custom)c.setLineDash([3,5]);c.stroke(g.markings);if(g.custom)c.setLineDash([]);}}
    c.restore();c.strokeStyle='#a7bc83';c.lineWidth=1.5/cam.zoom;c.strokeRect(0,0,size,size);
    this.drawEntrances(network);
   }
@@ -44,13 +45,24 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
     c.font='600 12px system-ui, sans-serif';c.textAlign='center';c.textBaseline='bottom';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#183d3a';c.strokeText(entry.label,p.x,p.y-11);c.fillStyle='#e1fff9';c.fillText(entry.label,p.x,p.y-11);
    }
   }
-  drawPreview(tool){
+  drawPreview(tool,network){
    const c=this.previewCtx,cam=this.camera;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,this.overlay.width,this.overlay.height);
-   if(!tool.typeId||!tool.hover)return;
+   if(!tool.active||!tool.hover)return;
    cam.transform(c,this.dpr);c.save();c.beginPath();c.rect(0,0,size,size);c.clip();
-   const t=type(tool.typeId),p=tool.hover,plan=tool.preview;
-   if(tool.anchor&&plan){const end=plan.end||p;c.beginPath();c.moveTo(tool.anchor.x*s,tool.anchor.z*s);c.lineTo(end.x*s,end.z*s);c.strokeStyle=plan.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)';c.lineWidth=width(t)+2*t.sidewalkWidth;c.lineCap='round';c.stroke();c.fillStyle='#d8fbff';c.beginPath();c.arc(tool.anchor.x*s,tool.anchor.z*s,2,0,Math.PI*2);c.fill();}
-   const marker=plan?.end||p;c.fillStyle='rgba(112,231,246,.7)';c.beginPath();c.arc(marker.x*s,marker.z*s,2.7,0,Math.PI*2);c.fill();c.restore();
+   const p=tool.hover,plan=tool.preview;
+   function point(q,color,r=2.7){if(!q)return;c.beginPath();c.arc(q.x*s,q.z*s,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
+   function path(e){c.moveTo(e.a.x*s,e.a.z*s);if(e.control)c.quadraticCurveTo(e.control.x*s,e.control.z*s,e.b.x*s,e.b.z*s);else c.lineTo(e.b.x*s,e.b.z*s);}
+   function stroke(parts,t,color){c.beginPath();for(const e of parts)path(e);c.strokeStyle=color;c.lineWidth=width(t)+2*t.sidewalkWidth;c.lineCap='round';c.lineJoin='round';c.stroke();}
+   if(tool.target){
+    const e=tool.target,t=type(e.typeId);stroke([e],t,e.protectedRoad?'rgba(238,178,90,.75)':tool.mode==='demolish'?'rgba(238,106,99,.72)':'rgba(82,223,242,.72)');
+    point(e.a,'#b1edff');point(e.b,'#b1edff');
+    if(tool.mode==='split')point(MetroRoadShape.at(e,.5),'#f8dc85',3.5);
+    if(e.control)point(e.control,'#f8dc85',3.5);
+   }
+   if(tool.selected){const e=network.edges.get(tool.selected);if(e){stroke(plan?.parts||[e],type(e.typeId),plan?.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');point(e.a,'#b1edff');point(e.b,'#b1edff');point(p,'#f8dc85',3.5);}}
+   else if(tool.typeId&&tool.anchor&&plan){const t=type(tool.typeId),parts=plan.parts||[{a:tool.anchor,b:plan.end||p}];stroke(parts,t,plan.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');point(tool.anchor,'#d8fbff');point(tool.control,'#f8dc85',3.5);point(plan.end||p,'#70e7f6');}
+   else if(tool.typeId)point(p,'#70e7f6');
+   c.restore();
   }
  }
  return {Renderer};

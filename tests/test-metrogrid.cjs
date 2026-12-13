@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../games/metrogrid-gpt'),context=vm.createContext({Path2D:class {moveTo(){} lineTo(){}},window:{devicePixelRatio:1}});
-for(const f of ['core/road-profiles.js','core/config.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/road-profiles.js','core/config.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js'].includes(f))script.runInContext(context);}
+for(const f of ['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js'].includes(f))script.runInContext(context);}
 const {MetroConfig:C,MetroNetwork:N,MetroCamera:K}=vm.runInContext('({MetroConfig,MetroNetwork,MetroCamera})',context);
 const a=(x,z)=>({x,z}),id=C.roadTypes[0].id,n=new N.Network();
 assert.equal(C.type(id).lanesForward+C.type(id).lanesBackward,2);
@@ -39,3 +39,24 @@ const starter=S.createStarter(),entry=starter.entrances.get('west-connection');a
 const startRevision=starter.revision;assert(!starter.build(a(8,64),a(12,64),three.id).ok);assert.equal(starter.revision,startRevision);
 const extension=starter.build(entry.attachment,a(12,64),id);assert(extension.ok);assert.equal(extension.checkedSegments,4);assert.equal(starter.degree(entry.attachment),2);assert.equal(starter.edges.size,12);assert(extension.edges.every(e=>!e.protectedRoad));assert(entry.edgeIds.every(id=>starter.edges.get(id).protectedRoad));
 assert.equal(S.createStarter().edges.size,8);assert.equal(P.lanes(starter.edges.get(entry.edgeIds[0])).length,2);console.log('Road profile, directional lane descriptors and starter entrance regressions passed.');
+
+const {MetroRoadShape:Q}=vm.runInContext('({MetroRoadShape})',context);
+const editor=S.createStarter(),portal=editor.entrances.get('west-connection');
+assert.equal(editor.history.length,0);assert.equal(editor.lengthCells,8);assert(!editor.undo().ok);
+const curve=editor.buildShapes([{a:portal.attachment,control:a(16,64),b:a(16,72)}],id);
+assert(curve.ok);const ce=curve.edges[0];assert.equal(editor.degree(portal.attachment),2);assert.equal(editor.nodes.size,10);assert(ce.samples.length>2);assert(!editor.nodes.has('16,64'));assert(editor.lengthCells>8+Math.hypot(8,8));
+assert.equal([...editor.visibleShapes(8,64,16,72)].length,1);
+const originalLength=editor.lengthCells,originalRev=editor.revision;
+assert(!editor.build(a(12,63),a(12,73),id).ok);assert.equal(editor.revision,originalRev);
+assert(!editor.moveControl(ce.id,a(12,68)).ok);assert.equal(editor.revision,originalRev);
+const reshaped=editor.moveControl(ce.id,a(19,64));assert(reshaped.ok);assert.equal(reshaped.change.updatedEdgeIds[0],ce.id);assert.equal(reshaped.change.addedEdgeIds.length,0);assert(editor.undo().ok);assert.equal(editor.edges.get(ce.id),ce);
+const mid=Q.at(ce,.5),split=editor.split(ce.id);assert(split.ok);assert(Q.equal(split.end,mid));assert.equal(split.change.removedEdgeIds[0],ce.id);assert.equal(editor.degree(mid),2);assert.equal(editor.nodeKind(mid),'continuation');assert(Math.abs(editor.lengthCells-originalLength)<.1);
+for(let i=0;i<=10;i++){const t=i/10,part=t<=.5?split.edges[0]:split.edges[1];assert(Q.equal(Q.at(ce,t),Q.at(part,t<=.5?t*2:(t-.5)*2)));}
+const branch=editor.build(mid,a(10,72),id);assert(branch.ok);assert.equal(editor.degree(mid),3);assert.equal(editor.nodeKind(mid),'junction');assert(editor.undo().ok);assert(editor.undo().ok);assert.equal(editor.edges.get(ce.id),ce);
+assert(!editor.demolish(portal.edgeIds[0]).ok);assert(!editor.split(portal.edgeIds[0]).ok);
+assert(editor.demolish(ce.id).ok);assert(!editor.edges.has(ce.id));assert(editor.undo().ok);assert.equal(editor.edges.get(ce.id),ce);
+const bt=new T.RoadTool(editor);bt.select(id);bt.setMode('bend');assert(bt.place(a(30,30)).started);assert(bt.place(a(34,30)).started);assert(bt.setHover(a(34,34)));assert(bt.preview.ok);assert.equal(bt.preview.parts.length,2);const bend=bt.place(a(34,34));assert(bend.ok);assert.equal(bend.edges.length,2);assert.equal(editor.degree(a(34,30)),2);
+bt.setMode('edit');assert(bt.place(Q.at(ce,.5)).started);assert(bt.setHover(a(19,64)));assert(bt.preview.ok);assert(bt.place(a(19,64)).ok);assert.equal(editor.edges.get(ce.id).control.x,19);
+const beforeUndo=large.edges.size;assert(large.undo().ok);assert.equal(large.edges.size,beforeUndo-4);assert.equal(large.nodes.get('1,1'),remoteNode);assert.equal(large.chunks.get('0,0'),remoteChunk);
+const geom=new G.GeometryCache();const c1=geom.getShape(ce);assert.equal(geom.getShape(ce),c1);assert.equal(geom.builds,1);
+console.log('Road editor, exact curve split, local crossing validation, protected entrance and undo regressions passed.');

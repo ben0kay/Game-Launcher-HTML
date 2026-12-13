@@ -5,7 +5,7 @@ const MetroInput=(()=>{
   const keys=new Set();let pointer=null;
   const local=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
   function clear(){keys.clear();const id=pointer?.id;pointer=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);actions.clearHover();}
-  window.addEventListener('keydown',e=>{if(!actions.active()||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){e.preventDefault();if(!e.repeat)actions.cancel();return;}if(arrows.has(e.key)){e.preventDefault();if(!keys.has(e.key)){keys.add(e.key);actions.invalidate();}}});
+  window.addEventListener('keydown',e=>{if(!actions.active()||e.altKey)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(!e.repeat)actions.undo?.();return;}if(e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){e.preventDefault();if(!e.repeat)actions.cancel();return;}if(arrows.has(e.key)){e.preventDefault();if(!keys.has(e.key)){keys.add(e.key);actions.invalidate();}}});
   window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
   canvas.addEventListener('contextmenu',e=>{e.preventDefault();});
   canvas.addEventListener('pointerdown',e=>{if(!actions.active()||pointer||!e.isPrimary||e.button>2)return;e.preventDefault();canvas.focus({preventScroll:true});const p=local(e);pointer={id:e.pointerId,start:p,last:p,pan:e.button!==0||!actions.building(),button:e.button,moved:false};canvas.setPointerCapture(e.pointerId);});

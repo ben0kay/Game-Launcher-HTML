@@ -1558,9 +1558,9 @@
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T18:19:12.410Z",
+    "updatedAt": "2026-12-13T18:56:31.220Z",
     "description": "Build connected two-lane roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
-    "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, select a two-lane road and place straight snapped segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
+    "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, select a two-lane road and place straight, bent and curved segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
     "infoStats": [
       {
         "value": "2.048 km",
@@ -1581,7 +1581,8 @@
         "items": [
           "Two-lane road — One lane in each direction, with sidewalks and center markings.",
           "Road placement — Click a start and end point, preview the segment and continue from its endpoint. Grid crossings connect automatically.",
-          "Outside connection — Extend the prebuilt two-lane road from the western boundary; future arrivals and departures will use its stable portal record."
+          "Outside connection — Extend the prebuilt two-lane road from the western boundary; future arrivals and departures will use its stable portal record.",
+          "Road editor — Three placement modes, midpoint splitting, editable curve control points, demolition and 100-edit undo history; starter connection protected."
         ]
       },
       {
@@ -1622,7 +1623,8 @@
                 "id": "metro-02b",
                 "title": "METRO-02B — Editable road nodes and curves",
                 "items": [
-                  "Separate geometry control points, semantic junction nodes and lane-change opportunities. Add straight, bent and curved placement, local splitting, demolition and undo; protect the starter connection. Preserve topology IDs independently of curve sampling."
+                  "Implemented initial editor: straight, bend and quadratic curves, explicit midpoint splits, editable curve control points, demolition and bounded undo; protected starter connection and local transactions. Browser verification pending.",
+                  "Follow-up: arbitrary-position splits and moving existing junction endpoints. Full width clearance is METRO-02C; lane-change opportunities are METRO-03C."
                 ]
               },
               {
