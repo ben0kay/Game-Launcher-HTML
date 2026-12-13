@@ -268,7 +268,7 @@ OPS-02: Staff Canteens serve up to 12 employees for hunger and thirst, and Staff
 
 - Enable waste generation and disposal through the shared Waste disposal tag, usable bins and facility occupancy. Add litter, bin capacity/overflow and toilet cleanliness as bounded, persistent or derived state; use existing visitor comfort and happiness effects when areas become dirty.
 - Give already-recruitable janitors shared job providers for litter collection, bin emptying and toilet cleaning. Reserve jobs once, use reachable routes and safe reassignment after breaks or access changes; add optional work zones only after the basic loop is reliable. Show neglected areas without introducing per-frame park scans. Test waste, full bins, multiple janitors, removed targets and save/load.
-- Deliver waste and bin mechanics through Major Plan 5 Idea 01 LITTER-01–06, including takeaway consumption, bounded reachable disposal, tile-aggregated litter, existing janitor jobs and normalized cleanliness. Retain toilet cleaning as an additional OPS-05 job on the same foundation; expose cleanliness to Idea 24 without duplicating rating or arrivals.
+- Deliver waste and bin mechanics through Major Plan 5 Idea 01 LITTER-00–06, including takeaway consumption, bounded reachable disposal, tile-aggregated litter, existing janitor jobs and normalized cleanliness. Retain toilet cleaning as an additional OPS-05 job on the same foundation; expose cleanliness to Idea 24 without duplicating rating or arrivals.
 
 ### Phase 6 — Staff happiness, training & retention (OPS-06)
 
@@ -467,7 +467,17 @@ The full ideas list remains in the Arcade catalogue. Idea 01 details OPS-05 wast
 **Planned** · `gpt-park-extra-01`
 
 - After consuming food or drinks, visitors look for a nearby reachable bin with free capacity; if none is available, they may drop litter. Give bins fill levels and visible trash, and connect litter/bin-emptying jobs to the existing janitor system and local guest cleanliness/happiness. Avoid litter spam and keep pathing inexpensive.
-- Implement the ordered LITTER-01–06 subphases as the detailed delivery of Major Plan 3 OPS-05; use one waste system. Park rating and attendance are owned by Idea 24.
+- Implement the ordered LITTER-00–06 subphases as the detailed delivery of Major Plan 3 OPS-05; use one waste system. Park rating and attendance are owned by Idea 24.
+
+#### LITTER-00 — Shared cleanliness foundation & management icon
+
+**Planned** · `litter-00`
+
+- Before takeaway consumption, introduce a modular park-owned cleanliness service with one read-only 0–100 global score, local area/path-tile queries, a registry of source types and stable source keys, and an incremental update/remove contract. Support future ground litter, full/overflowing bins and dirty toilets through declared source contributions; keep source-specific state with its owning system. Provide neutral 100% for a clean/new park, handle no paths and old saves safely, normalize against usable park area without rewarding unused land, and expose the score to future RATING phases without implementing reputation or changing arrivals.
+- Maintain cached bounded counters and local aggregates only on source/coverage changes; recompute the normalized score on a slow park-time cadence or when needed after invalidation, not per frame or per visitor. Keep the cleanliness service independent of rendering, janitor dispatch and visitor mood. Define source registration, removal, reset and save/rebuild semantics; no duplicate persisted derived score and no fabricated dirty sources or penalties before later phases.
+- Add a dedicated broom/cleanliness icon to the existing right-side in-game management toolbar, with matching SVG/icon styling, accessible name and tooltip Park cleanliness. Use existing responsive HUD/panel behavior so the button remains usable on desktop and portrait mobile and does not overlap construction controls; clicking opens/closes a compact cleanliness management panel. Implement the actual icon and functional panel in this phase, not a placeholder for LITTER-06.
+- Display the live global cleanliness percentage and score bar from the shared service, with compact source counts (ground deposits, bins/full bins, dirty toilets) and janitor/active cleaning-job counts only where backed by real data. Show not yet active for unavailable mechanics rather than invented statistics; use existing staff data for available counts. Reserve optional map overlay and actionable source/job details for LITTER-06; no nonfunctional controls. Use existing panel update cadence and refresh on relevant state changes, not per-frame DOM rebuilds.
+- Test source registration, updates/removal, local aggregation, score bounds, empty/clean park, reset, legacy saves, read-only score queries, panel open/close and desktop/mobile layout. Preserve saves, navigation, visitor behavior, staff jobs, ratings and existing UI; later phases register real sources through this service rather than introduce another cleanliness calculation.
 
 #### LITTER-01 — Takeaway consumption
 
@@ -501,14 +511,14 @@ The full ideas list remains in the Arcade catalogue. Idea 01 details OPS-05 wast
 
 **Planned** · `litter-05`
 
-- Calculate a 0–100 cleanliness metric from ground litter and full bins, normalized to usable public path area/traffic and bounded against dilution; expose local hotspots and counts. Keep toilet cleanliness extensible for the OPS-05 follow-up.
+- Connect actual ground litter and full-bin sources to the existing LITTER-00 cleanliness service, calibrate their normalized penalties and expose local hotspots and counts. Keep toilet cleanliness extensible for the OPS-05 follow-up; do not recreate the score, source registry or management panel.
 - Apply modest localized happiness effects through existing visitor outcome/comfort hooks with cooldowns; avoid per-frame global scans and duplicate penalties. Maintain incremental counters and slow park-time score updates. Expose cleanliness to Idea 24 without embedding rating or arrival rules here.
 
 #### LITTER-06 — Inspection, balancing & scale tests
 
 **Planned** · `litter-06`
 
-- Add compact bin and cleanliness readouts, janitor job status, optional dirty-area overlay and actionable warnings via existing inspectors/dashboard. Make distances, timings, capacity, litter quantities and mood effects data-driven.
+- Extend the LITTER-00 cleanliness panel with active bin and litter readouts, janitor job status, optional dirty-area overlay and actionable warnings via existing inspectors/dashboard. Make distances, timings, capacity, litter quantities and mood effects data-driven.
 - Test no bins, full bins, dense kiosks, seated dining, simultaneous purchases, unreachable targets, closing, multiple janitors, save/load and 1,000–5,000 visitor stress cases. Keep one-shot decisions, bounded tile records, revision-based visuals and no recurring per-guest bin scans.
 
 ### POV-01 — Perspective camera foundation
