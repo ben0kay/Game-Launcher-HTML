@@ -41,10 +41,18 @@ assert(get('gpt-park-extras-v1','gpt-park-extra-25').subphases.find(p=>p.id==='c
 console.log('Shared configuration and fleet roadmap parity, ordering and dependencies verified.');
 
 const rating=get('gpt-park-extras-v1','gpt-park-extra-24');
-assert(rating);assert.deepEqual(Array.from(rating.subphases,p=>p.id),['rating-00','rating-00b','rating-01','rating-02','rating-03']);
+assert(rating);assert.deepEqual(Array.from(rating.subphases,p=>p.id),['rating-00','rating-00b','rating-01','rating-02','rating-03','rating-04','rating-05','rating-06','rating-07','rating-08','rating-09']);
 const ratingSource=JSON.parse(read('arcade/catalog/gpt-games.json')).find(g=>g.id==='gpt-theme-park').ideas.find(p=>p.id==='gpt-park-extras-v1').phases.find(p=>p.id===rating.id);
 assert.equal(JSON.stringify(rating),JSON.stringify(ratingSource));
 for(const p of [rating,...rating.subphases]){assert(roadmap.includes(p.title));assert(roadmap.includes((['rating-00','rating-00b','rating-01'].includes(p.id)?'**Implemented foundation**':'**Planned**')+' · `'+p.id+'`'));for(const item of p.items)assert(roadmap.includes('- '+item),p.id+' prompt parity');}
 for(const k of ['36 desktop / 20 portrait','one introductory coach','10–14','probabilities','VISIT-01','no predetermined population targets','debug injection','transport-limited demand'])assert(JSON.stringify(rating).includes(k),k);
 assert(get('gpt-park-extras-v1','gpt-park-extra-22').items.some(x=>x.includes('RATING-00 removes fixed normal guest caps')));
 console.log('Organic attendance and rating roadmap parity, order and transport dependencies verified.');
+
+const gate=get('gpt-park-extras-v1','gpt-park-extra-18');
+assert.deepEqual(Array.from(gate.subphases,p=>p.id),['gate-01','gate-02','gate-03']);
+assert.equal(JSON.stringify(gate),JSON.stringify(source.ideas.find(p=>p.id==='gpt-park-extras-v1').phases.find(p=>p.id===gate.id)));
+for(const p of [gate,...gate.subphases]){assert(roadmap.includes(p.title));assert(roadmap.includes('**Planned** · `'+p.id+'`'));for(const item of p.items)assert(roadmap.includes('- '+item));}
+for(const k of ['Overview, Tickets, Rating, Reviews and Finances','GATE-02','OPS-08','rating-HUD','no demolition'])assert(JSON.stringify(gate).toLowerCase().includes(k.toLowerCase()),k);
+for(const k of ['MEM-01–03','independent seeded review RNG','CORE-16A–C','GATE-01','RATING-06','no external AI','fixed population limit'])assert(JSON.stringify(rating).toLowerCase().includes(k.toLowerCase()),k);
+console.log('Gate management and review, quality, budget and rating roadmap parity verified.');

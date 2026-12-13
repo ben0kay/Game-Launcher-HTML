@@ -9072,9 +9072,10 @@ const GAMES = [
             "title": "Phase 8 — Staff, operations & finances dashboard (OPS-08)",
             "items": [
               "Extend the existing staff roster and inspector rather than replacing them. Add compact coverage, wage totals, welfare occupancy, morale, training, construction/repair/retrofit/cleaning queues and overdue work views. Reuse registered job metadata and existing research/finance data; provide actionable alerts and location shortcuts.",
-              "Add a configurable park entrance fee, defaulting to free for existing and new parks. Use each guest's actual budget and the authoritative gate-entry transaction: display the fee before admission, collect it exactly once on entry, turn away unaffordable guests safely, and do not charge staff or returning/exiting guests. Coordinate with Plan 5 Idea 18 gate opening/closing; keep individual attraction prices separate.",
+              "Add a configurable park entrance fee, defaulting to free for existing and new parks. Use each guest's actual budget and the authoritative gate-entry transaction: display the fee before admission, collect it exactly once on entry, turn away unaffordable guests safely, and do not charge staff or returning/exiting guests. Coordinate with Plan 5 Idea 18 gate opening/closing; keep individual attraction prices separate. Deliver the actual gate price/admission implementation in GATE-02 (Idea 18) and expose it through the gate Tickets tab; OPS-08 consumes the same authoritative ledger, not a second ticket system.",
               "Extend the existing park statistics and OPS-01 payroll ledger into a compact finances view: separate entrance, ride, shop and other income from wages, funding, construction, land, hiring, blueprint, retrofit, repair and other operating expenditure. Show cash flow and operating profit with clearly defined categories and period totals; preserve saved counters and avoid double-counting. Use one authoritative payment/event path and bounded aggregation rather than a parallel economy or per-frame scans. Test old saves, free entry, affordability, refunds, duplicate admission/payment and pause/speed behavior.",
-              "Use bounded aggregate updates, not per-frame UI rebuilds or full world scans. Keep desktop and portrait mobile layouts usable. Test disconnected facilities, job reassignment, saved state, pause/speed changes and keyboard/focus behavior. Add scheduled coverage and shift handover views later in OPS-09."
+              "Use bounded aggregate updates, not per-frame UI rebuilds or full world scans. Keep desktop and portrait mobile layouts usable. Test disconnected facilities, job reassignment, saved state, pause/speed changes and keyboard/focus behavior. Add scheduled coverage and shift handover views later in OPS-09.",
+              "Expose the park-wide finances view through the GATE-01 Finances tab, with separate ticket revenue and RATING-07 actual operating-budget expenses when available. Keep staff-specific management in the existing roster/dashboard and use shared metrics and links instead of duplicating views or ledgers."
             ]
           },
           {
@@ -9151,7 +9152,8 @@ const GAMES = [
                 "title": "LITTER-04 — Janitor cleaning jobs",
                 "items": [
                   "Register litter collection and bin emptying with the existing staff job dispatcher and already recruitable janitors. Use one exclusive claim per target, reachable access, bounded priority by severity/distance and qualification-based work durations.",
-                  "Clean ground deposits and empty bins through authoritative state changes; preserve welfare breaks, payroll, job cancellation, dismissal and interrupted work. No second staff controller. Add toilet cleaning through the same job contract as a separate follow-up within OPS-05."
+                  "Clean ground deposits and empty bins through authoritative state changes; preserve welfare breaks, payroll, job cancellation, dismissal and interrupted work. No second staff controller. Add toilet cleaning through the same job contract as a separate follow-up within OPS-05.",
+                  "Coordinate RATING-06 qualification performance and RATING-04 review evidence: toilet cleaning quality may differ from work speed; ordinary litter/bin completion remains authoritative. Record real cleaned state and witnessed comfort outcomes, not hypothetical praise for staff stars."
                 ]
               },
               {
@@ -9328,9 +9330,36 @@ const GAMES = [
           },
           {
             "id": "gpt-park-extra-18",
-            "title": "Idea 18 — Main gate & park closing procedure",
+            "title": "Idea 18 — Main entrance gate & park management",
             "items": [
-              "Make the main entrance gate selectable, with an inspector showing park status, remaining visitors and Open Park / Close Park controls. Closing immediately stops new admissions, then directs all visitors to leave in small staggered batches using the existing departure and pathfinding systems; allow guests already on rides to disembark safely, clear queues and prevent new boarding. Keep the exit open until the last visitor has left, then slowly animate the gate doors shut and mark the park Closed. Reopening animates the doors open before admitting new guests. Show closing progress and blocked departures, preserve staff operations and save the gate state; never despawn guests merely to finish closing."
+              "Make the existing main entrance a selectable permanent map-owned building and the central park management entry point. Preserve its authored doors, walls, world geometry, access roots, parking/frontage and saved map coordinates. Do not create a paid duplicate, ordinary removable placeable, alternate gate graph or second park management engine. Reuse existing selection/hit-testing, inspector registration and responsive UI; allow future map entrance IDs without hardcoded Sunshine Meadows coordinates.",
+              "One compact tabbed gate inspector owns Overview, Tickets, Rating, Reviews and Finances; extend through registered providers as systems become available. Keep current Cash/Guests/ten-star HUD; clicking the rating opens this same inspector directly on Rating without forcing camera movement. Existing specialist management panels and staff/ride/shop inspectors remain authoritative and link to relevant views. Ticket price, admission, opening/closing and financial changes use one validated model transaction per action, not economic or rating logic in the UI. GATE-01 can proceed now, independent of unfinished rating, litter, catering or security work."
+            ],
+            "subphases": [
+              {
+                "id": "gate-01",
+                "title": "GATE-01 — Selectable main gate & shared management inspector",
+                "items": [
+                  "Audit existing map entrance descriptors, renderer hit-testing, doors and navigation roots; expose a stable non-placeable map-owned structure selection through existing selection contracts. Preserve geometry, movement, access protection and land. Support mouse/touch selection and visible outline, close/Escape, optional camera focus, construction/POV conflict handling, save/load and deselection. No demolition, relocation, building price, duplicate occupancy or extra navigation rebuild.",
+                  "Register compact responsive Overview, Tickets, Rating, Reviews and Finances tabs. Show real park name, operating status when available, gate connection, live guests, arrival/exit counters and existing ten-star rating; mark unavailable features as not yet implemented. Reuse registered inspector/provider patterns and existing UI cadence; avoid per-frame DOM rebuilds. Provide rating-HUD shortcut to Rating and optional management links. Define extension points for GATE-02/03, RATING-03/05 and OPS-08. No ticket payments, gate state machine, new rating formula or review generation in this phase."
+                ]
+              },
+              {
+                "id": "gate-02",
+                "title": "GATE-02 — Entrance ticket pricing & admission transactions",
+                "items": [
+                  "Deliver the park entrance fee part of OPS-08 here through Tickets. Use one validated saved park-level price (free by default for new/legacy saves), quote and admission transaction, display before entry, test actual guest budget and collect once on successful entry. Route unaffordable guests back safely using existing exterior/return-to-car behavior; do not count them as admitted, charge staff, exiting guests or returning visitors twice. Coordinate pending transport groups, starter coach and closing; no duplicate charge or unlimited retries.",
+                  "Track ticket revenue separately through existing ParkStatistics and shared finance event/ledger path; show current fee, admissions, turnaways and actual ticket income. Preserve existing attraction/shop prices and save compatibility. Price changes affect new quotes, not already-paid visits. No fixed guest cap. Future price/value effects on demand are separate RATING-08 work."
+                ]
+              },
+              {
+                "id": "gate-03",
+                "title": "GATE-03 — Opening, closing & safe visitor departure",
+                "items": [
+                  "Extend existing gate and visitor parkOpen contract with validated persistent Open/Closing/Closed/Opening state and door animation. Closing immediately stops new admissions and transport dispatch, then directs guests to leave in staggered batches using existing departure/provider/pathfinding rules; finish admitted ride/service visits safely, clear queues and prevent new boarding. Keep exit accessible until the last visitor leaves, then animate doors shut. Reopen fully before admissions resume. Preserve staff operations, manual/repair/hazard/retrofit closures, paid work, pending starter coach and map access.",
+                  "Expose Open Park / Close Park, current state, remaining visitors and blocked departures in Overview. Save durable intent, derive transient guest/vehicle/animation state consistently on reload, never despawn guests to finish closing, and do not dump pending normal demand on reopening. Integrate RATING-00B, CORE-13, Idea 22 and GATE-02; test paid arrivals, closing mid-journey, disconnected access, pause/speed, safe egress, saves and desktop/portrait mobile."
+                ]
+              }
             ]
           },
           {
@@ -9375,7 +9404,8 @@ const GAMES = [
             "title": "Idea 24 — Park rating, reputation & visitor demand",
             "items": [
               "Build organic attendance from visitor arrival demand and individual departures, not a fixed concurrent population target. First remove the hardcoded normal 36 desktop / 20 portrait mobile visitor caps (and any equivalent hidden population ceiling), while preserving independent debug injection safeguards and physical transport capacity. Do not replace them with another fixed or device-specific normal visitor cap.",
-              "Guarantee one introductory coach (10–14 visitors) per new park after connected entrance access, then use modest probabilistic arrivals and gradual reputation-driven growth. Preserve VISIT-01 individual stay baselines, needs, early departures and safe exits. Reuse existing ParkTransport, visitor creation, gate, parking, stats and save systems; no parallel spawning or rating model. RATING-00/00B can be implemented before LITTER-05; RATING-01–03 use available metrics with neutral/missing-sample handling and integrate cleanliness when ready. Coordinate Idea 22 transport and Idea 18 gate closing, CORE-13 and Major Plan 9 performance; retain physical capacity and bounded work, not a population cap."
+              "Guarantee one introductory coach (10–14 visitors) per new park after connected entrance access, then use modest probabilistic arrivals and gradual reputation-driven growth. Preserve VISIT-01 individual stay baselines, needs, early departures and safe exits. Reuse existing ParkTransport, visitor creation, gate, parking, stats and save systems; no parallel spawning or rating model. RATING-00/00B can be implemented before LITTER-05; RATING-01–03 use available metrics with neutral/missing-sample handling and integrate cleanliness when ready. Coordinate Idea 22 transport and Idea 18 gate closing, CORE-13 and Major Plan 9 performance; retain physical capacity and bounded work, not a population cap.",
+              "Extend the existing rating plan through RATING-04–09 for evidence-based visitor reviews, staff performance, building operating budgets, perceived value and integrated balancing. The selectable main gate (GATE-01) is the management home: Rating and Reviews consume the same underlying data; Tickets and Overview use GATE-02/03 and Finances uses OPS-08. Preserve existing ten-star HUD and implemented phases. Do not make cleanliness, security or catering prerequisites for collecting genuine feedback."
             ],
             "subphases": [
               {
@@ -9414,8 +9444,58 @@ const GAMES = [
                 "id": "rating-03",
                 "title": "RATING-03 — Management feedback & balancing",
                 "items": [
-                  "Show current rating, component breakdown, evidence/provisional status, reputation trend, current request rates, actual arrivals/departures, current visitors and transport-limited demand in the shared management dashboard. Use incremental metrics and existing UI cadence; make it clear why visitor demand is growing or declining and where management is struggling.",
-                  "Run reproducible multi-day or accelerated simulations and actual desktop/portrait mobile sessions with empty, small, developing, high-rating and declining parks. Measure distributions of individual stays, requested/actual arrivals, departures, peak/concurrent population, cash, queue/service/maintenance pressure, throughput, frame/tick cost and memory. Tune baseline and reputation curves from observed arrivals minus departures; no predetermined population targets or hard guest limit. Verify initial coach once, no uncontrolled backlog or oscillation, closure, saves, transport saturation, degradation/recovery and debug stress compatibility. Document measured results and outstanding device tests; adjust demand and optimize actual bottlenecks rather than silently capping visitors."
+                  "Show current rating, component breakdown, evidence/provisional status, reputation trend, current request rates, actual arrivals/departures, current visitors and transport-limited demand in the Rating tab of the shared gate management inspector (GATE-01). Use incremental metrics and existing UI cadence; make it clear why visitor demand is growing or declining and where management is struggling.",
+                  "Run reproducible multi-day or accelerated simulations and actual desktop/portrait mobile sessions with empty, small, developing, high-rating and declining parks. Measure distributions of individual stays, requested/actual arrivals, departures, peak/concurrent population, cash, queue/service/maintenance pressure, throughput, frame/tick cost and memory. Tune baseline and reputation curves from observed arrivals minus departures; no predetermined population targets or hard guest limit. Verify initial coach once, no uncontrolled backlog or oscillation, closure, saves, transport saturation, degradation/recovery and debug stress compatibility. Document measured results and outstanding device tests; adjust demand and optimize actual bottlenecks rather than silently capping visitors.",
+                  "Reuse cached park-rating snapshots and arrival/transport counters in the gate Rating tab; show current stars/tier, score, evidence, component breakdown and reputation trend without duplicating the HUD or calculation. If GATE-01 is not implemented yet, build the data provider independently and attach it there when ready."
+                ]
+              },
+              {
+                "id": "rating-04",
+                "title": "RATING-04 — Evidence-based visitor reviews",
+                "items": [
+                  "Extend existing MEM-01–03 experiences and actual departure hook; generate reviews once per completed real visit, with independent seeded review RNG (no changes to activity, mood or arrival RNG order). Use configurable mood-dependent sampling: illustrative 0–15% happiness 80% chance, 16–39% 35%, 40–69% 5%, 70–89% 20%, 90–100% 65%; tune later. Preserve general ratingFeedback sampling for all visitors, independent of written reviews so extreme reviewers do not bias or double-count park rating.",
+                  "Use registered structured evidence codes and bounded significant positive/negative experiences; choose one or two genuine outcomes and varied local text templates. Preserve actual facility identity/name, need, reason, completed job or witnessed incident and time where known. Distinguish no reachable toilet, unavailable/full toilet and verified breakdown; cite security, disruptive visitors, cleanliness, friendliness or food quality only when actual evidence exists. Do not invent causal stories, infer poor staff from stars alone or treat children as inherently disruptive. Use neutral overall feedback without specific evidence. No external AI, per-frame generation or new happiness effects.",
+                  "Store bounded compact review snapshots per park (proposed latest 100), stable ID, reviewer name/age, date, mood, review stars, evidence tags and safe local text/template metadata; no live guest references. Use existing save normalization/migrations, prevent duplicate reviews after departure/reload and keep malformed/legacy saves safe. Test probability, evidence, deduplication, persistence and gameplay parity. Independent of GATE-01 and unfinished security/cleaning/catering work."
+                ]
+              },
+              {
+                "id": "rating-05",
+                "title": "RATING-05 — Gate review dashboard & actionable feedback",
+                "items": [
+                  "Attach Reviews tab provider to GATE-01, not a competing dashboard. Read RATING-04 snapshots newest first; show reviewer, date, stars, mood, short text and evidence tags. Provide All/Positive/Negative filters, optional category filter, bounded pagination and common praise/complaint counts. Link to surviving facilities or specialist management only when identity resolves; retain historical text for demolished assets. Honest empty and unavailable states.",
+                  "Explain review sample bias, distinguish reviews from all-visitor satisfaction and rating, and make systemic problems actionable (unmet needs, queues, breakdowns, later litter/security/quality). Reuse existing cadence, native controls, focus and portrait mobile layout; update only on review revision or filter change. Test filters, pagination, saves, removed facilities and no external dependencies."
+                ]
+              },
+              {
+                "id": "rating-06",
+                "title": "RATING-06 — Shared staff performance & service quality",
+                "items": [
+                  "Audit qualification-linked wages, mechanic repairs, scientist research, OPS-03 attendant tolerance, welfare, payroll and dispatcher. Define reusable validated per-role performance profiles with bounded qualification, morale/welfare, training and actual on-duty/job occupancy factors. Preserve existing coefficients and behavior unless explicitly retuned; no parallel staff engine or global bonus just for hiring high-star staff. Record real completed work quality and visitor interactions as structured evidence. Distinguish work speed from quality; lower-skilled staff remain viable.",
+                  "Coordinate OPS-05 and LITTER-04/05: janitor qualification can affect time and resulting toilet cleanliness (illustrative three-star 85%, five-star 100%; tune later), without infinite retry or punishing ordinary litter removal. Coordinate Idea 02 real security response and future catering, entertainer and medic providers; effects only for implemented roles/jobs. Use cached job state and event hooks; no per-guest roster scans or blanket happiness bonus. Feed observed service outcomes to MEM and RATING-04; optional measured staff/service ParkRating component requires evidence and avoids double-counting happiness/cleanliness. Coordinate OPS-06 training and future shifts independently."
+                ]
+              },
+              {
+                "id": "rating-07",
+                "title": "RATING-07 — Per-building operating budgets & catering quality",
+                "items": [
+                  "Require CORE-16A–C and existing shared economy/OPS-08 ledger contracts. Add opt-in reusable per-instance budget profiles, validated levels (illustrative Economy/Standard/Premium/Luxury), costs, quality modifiers, affordability and safe changes. Pilot restaurant and applicable catering definitions; default legacy gameplay until explicitly activated, respect capacity and staff availability. Budget controls live in selected building inspector; aggregate costs and links in gate Finances. No hardcoded restaurant-only mechanics or duplicate pricing/payroll.",
+                  "Charge actual funded service/consumption through one authoritative ledger transaction (separate guest price, wages, supplies and quality). Snapshot budget/quality at defined admission/service point; prevent negative cash, duplicate payments, free premium benefits and retroactive changes; define fallback/refusal when unfunded. Combine with actual qualified staffing and service availability via RATING-06 where implemented. Save settings and ledger through existing contracts; no offline charges. Measure revenue, expense, completion, quality and mood across budget levels. Future maintenance/cleaning/entertainment budgets opt into same contract, not first pilot scope."
+                ]
+              },
+              {
+                "id": "rating-08",
+                "title": "RATING-08 — Visitor value judgments & quality experiences",
+                "items": [
+                  "Extend service and memory outcomes with bounded perceived value from actual ticket/attraction/shop price paid, service quality, budget/personality and observed outcome; distinguish expensive-but-excellent from expensive-and-poor. Apply small happiness modifier once at actual completion/event, never per frame or from reviews. Preserve needs relief, queues, refunds and visit duration; no payment/effect from unavailable service. Use RATING-06/07 and optional cleanliness/security evidence only when implemented.",
+                  "Register optional weighted value/service/reliability/cleanliness rating components via ParkRating, minimum evidence and neutral missing data. Account for correlation with happiness; reviews are explanatory, not extra rating votes. Coordinate GATE-02 admission quotes and RATING-02 reputation demand: optional price sensitivity affects future arrival intent gradually via shared scheduler, not fixed population limit or duplicate attendance system. Test affordability, fair value, poor service, refunds, repeats and missing providers."
+                ]
+              },
+              {
+                "id": "rating-09",
+                "title": "RATING-09 — Integrated management, economy & progression balancing",
+                "items": [
+                  "Integrate GATE-01–03, RATING-02–08, OPS-08 finances and available LITTER/OPS/security providers without fictional feedback. Gate Overview, Tickets, Rating, Reviews and Finances use authoritative metrics; local inspectors own operating settings. Verify source links, ticket transactions, real reviews, evidence, payroll/operating costs, reputation recovery and closure consistency. Optional modules missing-safe; existing saves compatible.",
+                  "Measure new/empty, small, growing, premium and neglected parks over reproducible long runs with desktop/mobile crowds: attendance, dwell/departures, revenue/expenses/profit, qualification value, budget trade-offs, cleanliness/service, review distribution, reputation, simulation/render timings and memory. Tune review probabilities, quality effects, costs and weights; no fabricated reviews, runaway feedback, double-counted mood, uncontrolled arrival backlog or replacement guest cap. Record actual checks and device gaps. Preserve IDs and debug stress behavior."
                 ]
               }
             ]
