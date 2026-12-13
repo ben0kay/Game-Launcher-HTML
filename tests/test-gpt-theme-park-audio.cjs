@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),A=require('../games/gpt-theme-park/audio.js');
+const assert=require('node:assert/strict'),A=require('../games/gpt-theme-park/audio/audio.js');
 const rect={left:0,top:0,width:1000,height:800};
 const center=A.spatial({x:500,y:400,span:20},rect);
 assert.equal(center.gain,1);assert.equal(center.pan,0);

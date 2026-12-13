@@ -37,7 +37,7 @@ assert.deepEqual(M.savedMaps(store).map(entry=>entry.name),['Quick park','Second
 assert.deepEqual(M.savedMaps(store)[0].park,{...updated,weather:{day:M.clock(updated.minutes).day,id:'sunny'}});
 assert.equal(M.savedMaps(store)[2].park.cash,1234);
 assert(!M.saveMap({getItem:store.getItem,setItem(){throw Error('blocked')}},'Third park',s).ok);
-const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8');for(const name of ['model.js','scene.js','app.js']){assert(html.includes(name));new vm.Script(fs.readFileSync(path.join(dir,name),'utf8'))}
+const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8');for(const name of ['model.js','rendering/scene.js','app.js']){assert(html.includes(name));new vm.Script(fs.readFileSync(path.join(dir,name),'utf8'))}
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);for(const [,id] of app.matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),'Missing element '+id);
 assert(fs.readFileSync(path.join(root,file),'utf8').includes('gpt-theme-park/index.html'));
 const games=vm.runInNewContext(fs.readFileSync(path.join(root,'arcade/catalog.js'),'utf8')+'\nGAMES;');const g=games.find(g=>g.id==='gpt-theme-park');assert(g&&!g.planned&&g.file===file);const org=g.ideas.find(p=>p.id==='gpt-park-code-organization');assert(org);assert.equal(org.phases.map(p=>p.id).join(','),'gpt-park-org-01,gpt-park-org-02,gpt-park-org-03,gpt-park-org-04,gpt-park-org-05');assert(fs.existsSync(path.join(dir,'ROADMAP.md')));assert(html.includes('id="pan-mode"'));assert(fs.readFileSync(path.join(root,'arcade.html'),'utf8').includes('href="'+file+'"'));

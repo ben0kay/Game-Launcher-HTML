@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const dir=path.join(__dirname,'../games/gpt-theme-park'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),css=fs.readFileSync(path.join(dir,'navy.css'),'utf8');
+const dir=path.join(__dirname,'../games/gpt-theme-park'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),css=fs.readFileSync(path.join(dir,'ui/styles/navy.css'),'utf8');
 const panel=html.match(/<section id="category-panel"[^>]*>[\s\S]*?<\/section>/)?.[0];assert(panel);
 assert(panel.indexOf('id="catalogue"')>=0);
 assert(panel.indexOf('id="catalogue"')<panel.indexOf('id="scenery-tabs"'));

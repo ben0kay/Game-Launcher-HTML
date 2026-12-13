@@ -48,7 +48,7 @@ Environment geometry belongs in `assets/models/environment/` (terrain, waterfron
 
 Character geometry and pose templates live in `assets/models/characters/`: use shared primitives, body assembly, hair, clothing, uniforms and equipment rather than role-specific meshes in the scene. `templates.js` owns normal/seated CPU mesh caching; `rendering/crowd.js` owns visibility, transforms, animation and GPU crowd batching. Preserve the existing appearance and simulation metadata, cache invalidation and vertex order in refactors.
 
-Camera mathematics, focus, hit-testing and projection live in `rendering/camera.js`; retain the ParkScene facade and CSS-pixel input coordinates. Keep app.js gestures separate from camera math and scene.js viewport sizing. Major Plan 8 in ROADMAP.md defines the ordered VIS-08 renderer passes; avoid duplicate registries and new graphics features during architecture-only work.
+Camera mathematics, focus, hit-testing and projection live in `rendering/camera.js`; retain the ParkScene facade and CSS-pixel input coordinates. Keep app.js gestures separate from camera math and rendering/scene.js viewport sizing. Major Plan 8 in ROADMAP.md defines the ordered VIS-08 renderer passes; avoid duplicate registries and new graphics features during architecture-only work.
 
 ## Asset Codex
 
@@ -129,7 +129,7 @@ Thought bubbles: UI lifecycle lives in ui/visitors/thought-bubbles.js. Visitor n
 
 RES-08: `simulation/progression/retrofit.js` owns payment, a per-park pending-work index and the shared exclusive mechanic job. The `retrofit` shutdown reason derives from paid `upgradeWork`. Preserve manual, hazard and breakdown reasons, and only grant effects after work and mechanic exit. Active paid work blocks demolition and relocation, has no cancellation/refund action and must retain access for reassignment. Update scene revision only for installed visual effects. Register site adapters for new operating families; never branch on a specific building in the transaction.
 
-Mechanics guide: keep the read-only player explanations in park-guide.js aligned with implemented gameplay when adding or changing mechanics. Distinguish simulation timers from real-time presentation, discovery from blueprint acquisition/installation, and live systems from roadmap plans. Preserve existing card layout and model-driven condition legend.
+Mechanics guide: keep the read-only player explanations in ui/guide/park-guide.js aligned with implemented gameplay when adding or changing mechanics. Distinguish simulation timers from real-time presentation, discovery from blueprint acquisition/installation, and live systems from roadmap plans. Preserve existing card layout and model-driven condition legend.
 
 Roadmap consolidation: Major Plan 3 now owns remaining research, upgrades, staffing and operations; former Major Plan 4 is retired. RES-01–08 and delivered staff foundations are historical baseline, not active tasks. Nine ordered remaining phases share the existing job dispatcher, research and retrofit systems. Keep Major Plans 5+ and all game/save IDs unchanged. The Arcade Ideas mirror keeps surviving phase IDs; the removed Plan 4's local checkbox keys are no longer displayed. Use the merged ROADMAP.md as authoritative for remaining work; do not reimplement completed RES or staff foundations. Preserve surviving phase IDs and mirror the plan in arcade/catalog/gpt-games.json, then regenerate arcade/catalog.js with node arcade/sync-catalog.cjs.
 

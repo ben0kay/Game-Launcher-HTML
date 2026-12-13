@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.225
+# GPT Theme Park — v0.5.226
+
+ORG-02: the scene and path effects now live in `rendering/`, the sound-effects mixer in `audio/`, the desktop debug panel in `debug/`, the Park Guide in `ui/guide/`, and base styles in `ui/styles/`. The HTML and offline cache load the relocated files in their existing order.
 
 Nexus MIG-04 infrastructure: offline cache names are isolated by service-worker registration scope using a namespace outside legacy cleanup prefixes. The current asset list, game code, saves, manifest and install path remain unchanged. Legacy caches are retained; dual-prefix offline verification is tracked on the Nexus roadmap.
 
@@ -28,7 +30,7 @@ LAND-VIS-03: fix the Ground Detail shader's hardcoded green replacement masking 
 
 MENU-FIX-01: menu motion uses a separate local `menuMotion` preference (default enabled unless reduced motion). Existing in-park motion preference is preserved. Walkers are 35% larger and cover visible plaza and entrance loops faster; the title clock, draw flag and scheduling share the same menu preference. No live simulation or new per-frame uploads.
 
-MENU-01–04: `assets/models/environment/title-diorama.js` expands the original title scene with a cached coaster track and three-car train, carousel motion, six decorative walking guests (four on portrait mobile), fountain jets, two gently swaying trees and staggered car/coach passes on a small arrival road. `scene.js` draws the cached models using existing pose/rotation uniforms; `rendering/camera.js` adds small title-only camera drift. `app.js` advances the phase only on the animated menu, pauses for dialogs and hidden tabs, stops for reduced motion, and limits portrait-mobile menu redraws to roughly 30 Hz. No park simulation, save changes, new UI or per-frame geometry uploads.
+MENU-01–04: `assets/models/environment/title-diorama.js` expands the original title scene with a cached coaster track and three-car train, carousel motion, six decorative walking guests (four on portrait mobile), fountain jets, two gently swaying trees and staggered car/coach passes on a small arrival road. `rendering/scene.js` draws the cached models using existing pose/rotation uniforms; `rendering/camera.js` adds small title-only camera drift. `app.js` advances the phase only on the animated menu, pauses for dialogs and hidden tabs, stops for reduced motion, and limits portrait-mobile menu redraws to roughly 30 Hz. No park simulation, save changes, new UI or per-frame geometry uploads.
 
 Ride animation and guest seating share the [ride-motion contract](docs/ride-motion.md). Each ride definition selects a motion ID.
 
@@ -168,7 +170,7 @@ Major Plan 6 — Graphics, Lighting & Visual Polish is documented in [ROADMAP.md
 
 A ride can declare an optional minimum age. The inspector shows the age requirement, and the same rule applies when guests choose a ride or try to enter its queue. Existing rides remain open to all ages.
 
-Panels can opt into the shared entrance in `navy.css` with `data-panel-enter="left"`, `"right"`, or `"bottom"`. The panel keeps its existing visibility and focus handling. Entrances respect the system reduced-motion preference.
+Panels can opt into the shared entrance in `ui/styles/navy.css` with `data-panel-enter="left"`, `"right"`, or `"bottom"`. The panel keeps its existing visibility and focus handling. Entrances respect the system reduced-motion preference.
 
 Settings includes optional time-of-day shadows. With a stencil-capable WebGL context, buildings, scenery, and the park boundary cast ground shadows that rotate with the park clock and fade out at night.
 
@@ -179,8 +181,8 @@ The two right-side icons open Facility Demand and Guest Happiness. Demand shows 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
 - `index.html` — menu and HUD.
-- `style.css` — responsive interface.
-- `navy.css` — compact dark game skin.
+- `ui/styles/style.css` — responsive interface.
+- `ui/styles/navy.css` — compact dark game skin.
 - `simulation/tracks/track.js` — existing Splash Ride planning, curved routing and vehicle transforms.
 - `simulation/tracks/track-core.js` — independent 3D cubic sampling, pillar curves, closed-circuit arc length, speed profile, frames and vehicle/seat transforms.
 - `assets/tracks/coaster.js` — authored Skyloop track and perimeter definition; delegates motion to Track Core.
@@ -208,7 +210,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `assets/models/{trees,flowers,shrubs,furniture,decor,shops,facilities}.js` — static model families and saved variants.
 - `assets/models/rides/spinners.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors.
 - `assets/models/carnival.js` — Water Blaster booth, water jets and winner flash.
-- `scene.js` — WebGL startup, model wiring, revision scheduling and draw order.
+- `rendering/scene.js` — WebGL startup, model wiring, revision scheduling and draw order.
 - `rendering/{mesh-buffers,crowd,construction,overlays,placed-models,preview}.js` — mesh packing, crowd batches, construction caches, placement guides, model transforms and thumbnails.
 - `app.js` — input, build tools, HUD, save/continue and clock.
 - `ui/inspectors/structure-inspector.js` — section registry, selection and focus, shared header and preview.
@@ -235,7 +237,7 @@ Select the merry-go-round in Rides; R or the Rotate button rotates the footprint
 
 In Pan mode click a structure to replace the bottom construction toolbar with its inspector. Ride pricing and open/close are interactive; capacity, queue, condition, cycles, revenue and automatic staffing status are displayed. The top-right render readout measures rendered frames per second and submitted triangles, not GPU-visible triangle counts. Phone rendering remains capped more conservatively.
 
-`path-fx.js` is shared by all successful path placements, including queues. Each tile drops, bounces and flashes over 0.72 seconds, with an optional stagger up to 0.65 seconds; successive placements can overlap. The independent Path placement animation setting defaults on unless the OS requests reduced motion. The effect does not change simulation timing or queue topology. Run `node tests/test-gpt-theme-park-operating-rides.cjs` for deterministic lifecycle and animation checks. Real browser/device verification is still required.
+`rendering/path-fx.js` is shared by all successful path placements, including queues. Each tile drops, bounces and flashes over 0.72 seconds, with an optional stagger up to 0.65 seconds; successive placements can overlap. The independent Path placement animation setting defaults on unless the OS requests reduced motion. The effect does not change simulation timing or queue topology. Run `node tests/test-gpt-theme-park-operating-rides.cjs` for deterministic lifecycle and animation checks. Real browser/device verification is still required.
 
 ## Phase 4.1 — Expanded grounds and compact navy UI
 
@@ -466,7 +468,7 @@ In normal play, hold RMB and drag horizontally to orbit the current camera centr
 
 ## v0.5.43 — AUDIO-01 positional audio foundation
 
-`audio.js` owns a lazy Web Audio context, master gain and compressor, category buses (construction, rides, ambience, effects, UI), stable sound definitions, prioritized voice selection and cached procedural buffers. Construction uses an original eight-second layered hammer/metal/tool/machinery sound. Active construction projects use camera projection for stereo position, viewport edge fade and zoom attenuation (silent at span 85). Four voices total including fading voices, two selected construction voices, incumbent priority bonus and shared headroom. Only active construction plays; completed closed/unconnected rides remain silent. Audio stops on pause, modals, title, hidden tab and completion; no additional polling timer. Master mute/volume persist separately from graphics settings and park saves. First click/key unlocks audio subject to browser policies. Only construction is implemented; future sound families require new definitions and integration. Browser listening remains required.
+`audio/audio.js` owns a lazy Web Audio context, master gain and compressor, category buses (construction, rides, ambience, effects, UI), stable sound definitions, prioritized voice selection and cached procedural buffers. Construction uses an original eight-second layered hammer/metal/tool/machinery sound. Active construction projects use camera projection for stereo position, viewport edge fade and zoom attenuation (silent at span 85). Four voices total including fading voices, two selected construction voices, incumbent priority bonus and shared headroom. Only active construction plays; completed closed/unconnected rides remain silent. Audio stops on pause, modals, title, hidden tab and completion; no additional polling timer. Master mute/volume persist separately from graphics settings and park saves. First click/key unlocks audio subject to browser policies. Only construction is implemented; future sound families require new definitions and integration. Browser listening remains required.
 
 ## v0.5.44 — AUDIO-02 track placement cues
 
@@ -616,14 +618,14 @@ Public tags derive from catalogue category and group independently of engine cat
 
 ## v0.5.102 — VIS-01–04 modular static models
 
-`assets/models/geometry.js` owns shared primitives, material IDs and palette. `scenery-tools.js` supplies small shared scenery helpers. `trees.js`, `flowers.js`, `shrubs.js`, `furniture.js`, `decor.js`, `shops.js` and `facilities.js` own the extracted model builders. Factories receive the same renderer-owned vertex sink via geometry and optional model metadata. VIS-01–04 left dispatch and ride rendering in `scene.js`. CORE-06 subsequently moved them to registered model families. Models reuse the original coordinates, colors and construction delay contracts. No asset IDs, saves or gameplay changed. Baseline mesh parity covers 248 cases across 35 static assets. Browser verification outstanding.
+`assets/models/geometry.js` owns shared primitives, material IDs and palette. `scenery-tools.js` supplies small shared scenery helpers. `trees.js`, `flowers.js`, `shrubs.js`, `furniture.js`, `decor.js`, `shops.js` and `facilities.js` own the extracted model builders. Factories receive the same renderer-owned vertex sink via geometry and optional model metadata. VIS-01–04 left dispatch and ride rendering in `rendering/scene.js`. CORE-06 subsequently moved them to registered model families. Models reuse the original coordinates, colors and construction delay contracts. No asset IDs, saves or gameplay changed. Baseline mesh parity covers 248 cases across 35 static assets. Browser verification outstanding.
 
 
 ## v0.5.104 — CORE-06 model and animation registration
 
 The [building creation guide](docs/building-creation.md#2-model-and-art) describes model and motion hooks. The registry covers catalogue and save-only models, reports missing keys or duplicate registrations, and resolves each asset once at renderer startup. The ride modules reuse simulation poses. Scene orchestration retains the same revision-based mesh caches and staged construction, water-flow, placement and selection paths. Shader source now reads the shared material table before interpolation, fixing the initialization error on the WebGL path introduced by the static model extraction.
 
-The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reuploads and previews to v0.5.103 with the same shader initialization fix applied for the baseline. The mixed park draws 36 calls and 107,025 triangles with motion enabled, and 35 calls and 106,953 triangles on the portrait reduced-motion fixture, with identical counts before and after. An unchanged frame issues zero buffer uploads. Median warmed CPU submission with mock GL was 0.107 ms before and 0.097 ms after. This timing excludes GPU and display work. `scene.js` still owns terrain and frontage, crowd rendering, camera, shared shaders and batching. `app.js` and `model.js` remain larger orchestration modules. GFX-07/08 retain responsibility for smoothing, bevels and visual polish.
+The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reuploads and previews to v0.5.103 with the same shader initialization fix applied for the baseline. The mixed park draws 36 calls and 107,025 triangles with motion enabled, and 35 calls and 106,953 triangles on the portrait reduced-motion fixture, with identical counts before and after. An unchanged frame issues zero buffer uploads. Median warmed CPU submission with mock GL was 0.107 ms before and 0.097 ms after. This timing excludes GPU and display work. `rendering/scene.js` still owns terrain and frontage, crowd rendering, camera, shared shaders and batching. `app.js` and `model.js` remain larger orchestration modules. GFX-07/08 retain responsibility for smoothing, bevels and visual polish.
 
 ## v0.5.106 — VIS-06 environment model extraction
 
@@ -635,7 +637,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 
 ## v0.5.111 — VIS-08A camera and projection
 
-`rendering/camera.js` owns orthographic camera state, focus, navigation, picking, projection and the title/park projection uniforms. `scene.js` retains viewport resizing, WebGL resources and pass orchestration; app.js retains desktop/mobile gestures including the latest middle-drag placement rotation. The ParkScene facade and settings are unchanged. Major Plan 8 in Arcade Ideas and ROADMAP.md contains six independently copyable VIS-08 phases; manual Ideas completion remains device-local.
+`rendering/camera.js` owns orthographic camera state, focus, navigation, picking, projection and the title/park projection uniforms. `rendering/scene.js` retains viewport resizing, WebGL resources and pass orchestration; app.js retains desktop/mobile gestures including the latest middle-drag placement rotation. The ParkScene facade and settings are unchanged. Major Plan 8 in Arcade Ideas and ROADMAP.md contains six independently copyable VIS-08 phases; manual Ideas completion remains device-local.
 
 ## v0.5.113 — VIS-08B shader, lighting and shadow extraction
 
@@ -643,7 +645,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 
 ## v0.5.122 — VIS-08C1 GPU buffer lifecycle
 
-`rendering/mesh-buffers.js` owns one per-context allocation/upload/release/replace lifecycle and uploaded-byte accounting. `scene.js` still owns vertex packing, octahedral normals, auxiliary attributes, draw scheduling and revision caches; VIS-08C2 moves packing separately. Crowd and shadow uploads use the same lifecycle as static meshes. No new GPU pooling, optimizations, graphics options or save changes. Exact old/new mock lifecycle trace matched 41 GL operations and 14 accounting checkpoints; packing and normal source preserved. Real GPU/browser checks remain outstanding.
+`rendering/mesh-buffers.js` owns one per-context allocation/upload/release/replace lifecycle and uploaded-byte accounting. `rendering/scene.js` still owns vertex packing, octahedral normals, auxiliary attributes, draw scheduling and revision caches; VIS-08C2 moves packing separately. Crowd and shadow uploads use the same lifecycle as static meshes. No new GPU pooling, optimizations, graphics options or save changes. Exact old/new mock lifecycle trace matched 41 GL operations and 14 accounting checkpoints; packing and normal source preserved. Real GPU/browser checks remain outstanding.
 
 
 ### RES-01 · Park progression foundation
@@ -752,11 +754,11 @@ A 10×10 octopus ride with eight lifting arms, two upright seats per arm, indepe
 
 ### Temporary desktop debug panel
 
-`debug.js` owns the left-side temporary panel and all test commands. Desktop (fine pointer/hover, width >760px) only, in an active park. Add $100,000 to current cash; queue 500 direct ordinary gate arrivals at five per 250 ms while simulation runs, waiting for connected gate access and room under 536 total guests; ordinary traffic cap is unchanged. No mass vehicle creation or special guest behavior. Unlock all grants currently locked public asset IDs using existing saved grants without changing research completions, milestone awards or blueprint purchases. Cash and grants persist if the test park is saved; guest queue is transient and clears on park changes. Disable/remove by removing debug.js script from HTML and matching offline precache entry (bump cache); app hooks are optional. Browser verification outstanding.
+`debug/debug.js` owns the left-side temporary panel and all test commands. Desktop (fine pointer/hover, width >760px) only, in an active park. Add $100,000 to current cash; queue 500 direct ordinary gate arrivals at five per 250 ms while simulation runs, waiting for connected gate access and room under 536 total guests; ordinary traffic cap is unchanged. No mass vehicle creation or special guest behavior. Unlock all grants currently locked public asset IDs using existing saved grants without changing research completions, milestone awards or blueprint purchases. Cash and grants persist if the test park is saved; guest queue is transient and clears on park changes. Disable/remove by removing debug/debug.js script from HTML and matching offline precache entry (bump cache); app hooks are optional. Browser verification outstanding.
 
 ### PERF-01 · Desktop profiler
 
-The optional `debug/performance.js` module owns live statistics, a 10-second capture and copy report. `debug.js` hosts Cheats/Profiler tabs. CPU timings separate visitor/activities, staff, research, HUD, world submission, crowd CPU geometry, crowd upload, shadows and thought/overlay UI; nested timing values are subtracted in display. Average CPU timings are per callback, FPS is rendered frames per elapsed second, frame percentiles use rendered intervals. Visible people means actually submitted characters, not camera-frustum visibility. Reports include triangle counts, draw calls, buffer MiB, upload MiB/s and settings. GPU execution time is not measured; no synchronous GPU stalls are introduced. Diagnostic switches bypass visitor+ride simulation, people meshes, walking motion, people contact shadows, thought bubbles and moving ride meshes; switches reset on park changes and do not persist. No performance improvement claimed. Browser/device verification outstanding.
+The optional `debug/performance.js` module owns live statistics, a 10-second capture and copy report. `debug/debug.js` hosts Cheats/Profiler tabs. CPU timings separate visitor/activities, staff, research, HUD, world submission, crowd CPU geometry, crowd upload, shadows and thought/overlay UI; nested timing values are subtracted in display. Average CPU timings are per callback, FPS is rendered frames per elapsed second, frame percentiles use rendered intervals. Visible people means actually submitted characters, not camera-frustum visibility. Reports include triangle counts, draw calls, buffer MiB, upload MiB/s and settings. GPU execution time is not measured; no synchronous GPU stalls are introduced. Diagnostic switches bypass visitor+ride simulation, people meshes, walking motion, people contact shadows, thought bubbles and moving ride meshes; switches reset on park changes and do not persist. No performance improvement claimed. Browser/device verification outstanding.
 
 ### PERF-01A / PERF-02 · Frame scheduling and CPU crowd optimization
 
@@ -817,7 +819,7 @@ PERF-07A.2 optional world LOD: automatic static detail switching defaults off, i
 Thought bubble optimization: `ui/visitors/thought-bubbles.js` owns active change events, three-second real-time expiry (2.4s hold, .6s fade), 100ms candidate scans, 24 desktop/12 portrait ordinary cap plus selected visitor, and a bounded DOM pool. Visitor observation is opt-in and catches provider writes to the existing enumerable thought field without changing decisions. Hidden/disabled/reset clears state. Camera snapshot shares canvas rect and trig per paint; visible bubbles still move each presentation frame. Profiler reports candidate/projection counts and active/visible gauges. Owner baseline at 4×, ~2000 visitors: thoughts 2.26ms/frame; device comparison pending.
 
 
-Mechanics guide refresh: park-guide.js documents current guest needs, queue patience, walking/scenery, ride and carnival operation, automatic repairs, staff jobs, research/discovery/blueprint acquisition, Skyloop retrofit installation, milestones, calendar/lighting, POV and thought display. No gameplay or saved-state changes; existing guide layout and condition legend retained. Guide regression checks current topics and HTML/offline script alignment.
+Mechanics guide refresh: ui/guide/park-guide.js documents current guest needs, queue patience, walking/scenery, ride and carnival operation, automatic repairs, staff jobs, research/discovery/blueprint acquisition, Skyloop retrofit installation, milestones, calendar/lighting, POV and thought display. No gameplay or saved-state changes; existing guide layout and condition legend retained. Guide regression checks current topics and HTML/offline script alignment.
 
 
 Mechanics accuracy review: cross-checked guide prose against needs, ride operation, repair/job, research, retrofit and service implementations; distinguish boredom from its mood penalty, plaza from generic frontage, simulation seconds from park minutes and real-time UI, and closure refunds from completed rides. Added indoor capacity/duration and closure/clock cards. Corrected stale scientist role description. Guide regression checks live definition prices, duration, multiplier and lab/carnival metadata. Documentation only; no rules changed.

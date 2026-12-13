@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const G=require('../games/gpt-theme-park/park-guide.js');
+const G=require('../games/gpt-theme-park/ui/guide/park-guide.js');
 const dir=path.join(__dirname,'../games/gpt-theme-park'),read=n=>fs.readFileSync(path.join(dir,n),'utf8');
 const html=read('index.html'),app=read('app.js'),sw=read('park-sw.js');
 const M=require('../games/gpt-theme-park/model.js');

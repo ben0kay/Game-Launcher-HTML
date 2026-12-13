@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js'),F=require('../games/gpt-theme-park/path-fx.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js'),F=require('../games/gpt-theme-park/rendering/path-fx.js');
 const s=M.defaults(),p=(x,z)=>({x,z});
 assert(M.place(s,'carousel',14,24).ok);
 assert(M.placeQueue(s,p(14,28),p(14,32)).ok);assert(M.placeQueue(s,p(14,32),p(18,32)).ok);

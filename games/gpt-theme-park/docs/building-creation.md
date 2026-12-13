@@ -286,7 +286,7 @@ Unknown visual IDs fail definition validation. Mixed gameplay/visual upgrades re
 
 ## 2. Model and art
 
-Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. If a family needs a new script, load it before `scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.
+Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. If a family needs a new script, load it before `rendering/scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.
 
 | Descriptor | Contract |
 | --- | --- |

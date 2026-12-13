@@ -18,7 +18,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),dir=
 let uploads=0,delays=[],progress=[];
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:(_p,k)=>k,createBuffer:()=>({}),bufferData:(_t,a)=>{uploads++;assert(a.every(Number.isFinite));if(a.some(v=>Math.abs(v-1.38)<1e-6)&&a.some(v=>Math.abs(v-.08)<1e-6))delays.push(a)},uniform1f:(k,v)=>{if(k==='uBuildProgress')progress.push(v)},isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
 const cv={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
-const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,console});
+const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'rendering/scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,console});
 assert(S.available);const draw=(minutes,rev=1)=>S.draw(false,0,1,s.builds,null,false,rev,null,[],true,new Map(),b,minutes);
 progress=[];assert(draw(s.minutes+2)>0);assert(progress.every(v=>v<0),'roof waits until shell completes');
 const count=uploads;progress=[];draw(s.minutes+6);assert(progress.some(v=>v>0),'finishing mesh animates');assert(delays.length>0);assert.equal(uploads,count,'construction reuses mesh buffers');

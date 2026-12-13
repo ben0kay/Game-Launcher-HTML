@@ -9,11 +9,11 @@ const s=M.defaults();assert(!M.place(s,'tree',-1,5).ok);assert(!M.place(s,'tree'
 assert(M.placePaths(s,'plaza',{x:19,z:37},{x:19,z:39}).ok);assert(M.place(s,'carousel',10,20).ok);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);assert.equal(V.graph(s.builds).roots.length,1);
 const dir=path.join(__dirname,'../games/gpt-theme-park'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
-assert(html.includes('id="cam-overview"'));assert(html.includes('navy.css'));assert(fs.existsSync(path.join(dir,'navy.css')));
+assert(html.includes('id="cam-overview"'));assert(html.includes('ui/styles/navy.css'));assert(fs.existsSync(path.join(dir,'ui/styles/navy.css')));
 let uploads=0,tris=0,draws=0;
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>0,createBuffer:()=>({}),bufferData:(_t,arr)=>{uploads++;assert(arr.every(Number.isFinite))},drawArrays:(_a,_b,n)=>{draws++;tris+=n/3},isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
 const canvas={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
-const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:id=>id==='world'?canvas:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,console});
+const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'rendering/scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:id=>id==='world'?canvas:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,console});
 assert(S.available);S.fit();assert.equal(S.pick(640,360).z,43);S.overview();assert.equal(S.pick(640,360).z,(M.LAND.minZ+M.LAND.maxZ)/2);assert.equal(S.draw(false,0,1,[],null,false,1),tris);assert.equal(draws,1);const before=uploads;for(let i=0;i<60;i++)S.draw(false,0,1,[],null,false,1);assert.equal(uploads,before);
 assert(M.buyLand(s,{x:-1,z:5}).ok);
 const drawExpanded=()=>S.draw(false,0,1,[],null,true,2,null,[],true,new Map(),null,720,[],s.parcels,true);

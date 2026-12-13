@@ -42,7 +42,7 @@ Build upon the existing game rather than recreating it. This is strictly a behav
 
 ### ORG-02 — Rendering, audio, debug & UI file relocation
 
-**Planned** · `gpt-park-org-02`
+**Implemented relocation in v0.5.226** · `gpt-park-org-02`
 
 - After ORG-01, move path-fx.js and scene.js into rendering/; audio.js into audio/; debug.js into debug/; park-guide.js into ui/guide/; style.css and navy.css into ui/styles/. Preserve their existing code and interfaces except path adjustments. Keep app.js and model.js as stable root facades for now, and retain index.html, park-sw.js, park-install.js, manifest and required public resources at their stable paths.
 - Audit HTML, CSS url() and @import references, CommonJS/test paths, asset and sound loading, docs and service-worker precache. Preserve stylesheet order/specificity, script order, globals, audio URLs, WebGL resource ownership, shaders, render passes, caches, UI layout, input behavior and debug switches. Do not reformat CSS or revise appearance.

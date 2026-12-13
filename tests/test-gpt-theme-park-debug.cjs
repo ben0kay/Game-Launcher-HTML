@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),D=require('../games/gpt-theme-park/debug.js'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const assert=require('node:assert/strict'),D=require('../games/gpt-theme-park/debug/debug.js'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const p=M.defaults(),cash=p.cash,progress=JSON.stringify(p.progression.completedResearch);
 assert(!M.assetAvailability(p,'kraken').available);
 assert(D.grantAll(p,M)>0);

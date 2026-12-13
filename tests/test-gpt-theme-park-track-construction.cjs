@@ -5,7 +5,7 @@ const C=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 const Presets=require('../games/gpt-theme-park/assets/tracks/presets.js');
 const Registry=require('../games/gpt-theme-park/assets/registry.js');
 const definitions=require('../games/gpt-theme-park/assets/definitions.js');
-const Audio=require('../games/gpt-theme-park/audio.js');
+const Audio=require('../games/gpt-theme-park/audio/audio.js');
 const Renderer=require('../games/gpt-theme-park/rendering/construction.js');
 const items=Registry.create(definitions).items;
 Presets.validate(items);
