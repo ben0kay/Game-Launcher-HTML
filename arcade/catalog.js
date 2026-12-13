@@ -8548,11 +8548,12 @@ const GAMES = [
     "id": "deadgrid-gpt",
     "title": "Deadgrid GPT",
     "category": "Action",
+    "ideasInstructionPrefix": "Read and follow the repository-root AGENTS.md and games/deadgrid-gpt/AGENTS.md before modifying this game.",
     "file": "games/deadgrid-gpt/index.html",
     "theme": "deadgrid-gpt",
     "cover": "assets/covers/deadgrid-gpt.webp",
     "updatedAt": "2026-12-12T14:23:00Z",
-    "description": "Move, aim and fire in an isometric sci-fi cargo yard.",
+    "description": "Move, aim and fire in a sci-fi cargo yard with switchable 2D and experimental 3D views.",
     "summary": "A standalone DeadGrid2D-inspired prototype with a smooth follow camera and an expanded industrial arena for testing movement and weapon handling.",
     "infoStats": [
       {
@@ -8570,6 +8571,7 @@ const GAMES = [
         "items": [
           "Arena — Navigate a 1536 × 1280 steel-deck yard with solid containers, crates and marked boundaries.",
           "Camera — A smooth follow camera tracks your character in a 2:1 isometric view.",
+          "3D experiment — Switch between the original Canvas 2D renderer and real WebGL meshes without restarting the shared simulation.",
           "Character — Articulated walking legs, tactical armor and subtle movement dust."
         ]
       },

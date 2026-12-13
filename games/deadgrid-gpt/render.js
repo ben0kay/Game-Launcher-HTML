@@ -215,6 +215,18 @@ function drawDeadgrid(ctx, world, camera, sticks, cursor) {
     ctx.globalAlpha = 1;
   }
 
+  drawDeadgridControls(ctx, sticks, cursor);
+}
+
+// Shared screen-space controls: identical for both renderers.
+function drawDeadgridControls(ctx, sticks, cursor) {
+  ctx.lineWidth = 1;
+  function oval(x,y,rx,ry,color) {
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  }
+  function line(a,b,color) {
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.stroke();
+  }
   for (const stick of sticks) {
     if (!stick) continue;
     oval(stick.x, stick.y, 44, 44, "#9be3cc26");

@@ -1,0 +1,96 @@
+"use strict";
+// Only visual geometry: all placements and actor state come from Deadgrid.engine.
+const DeadgridModels3D = (() => {
+  const deck=["#323e43","#354248","#303c41","#344147","#313d42"];
+  const palettes={
+    crate:{body:"#66533b",top:"#97815a",rib:"#41372c",trim:"#b09b77"},
+    container:{body:"#405b5b",top:"#617d79",rib:"#2b3f40",trim:"#819894"}
+  };
+  function block(m,b){
+    const {x,y,w,h,z}=b, c=palettes[b.kind]||palettes.container, cx=x+w/2,cy=y+h/2;
+    m.floor(x+5,y+7,w+4,h+4,.12,"#172329");
+    m.box(cx,cy,0,w,h,z,c.body,0,c.top);
+    m.box(cx,cy,z,w-7,h-7,1.5,c.body,0,c.top);
+    for(const xx of [x+3,x+w-3])for(const yy of [y+3,y+h-3])m.box(xx,yy,0,5,5,z+1,c.trim);
+    for(let xx=x+11;xx<x+w-5;xx+=b.kind==="crate"?18:14)for(const yy of [y+1,y+h-1])m.box(xx,yy,4,3,2,z-8,c.rib);
+    for(let yy=y+11;yy<y+h-5;yy+=14)for(const xx of [x+1,x+w-1])m.box(xx,yy,4,2,3,z-8,c.rib);
+    if(b.kind==="crate"){
+      m.box(cx,cy,z+1.6,w*.75,4,1.4,c.trim,.55);
+      m.box(cx,cy,z+1.6,w*.75,4,1.4,c.trim,-.55);
+    }else{
+      for(const yy of [y+8,y+h-8])m.box(cx,yy,z+1.6,w-15,2,1.1,c.trim);
+      m.box(x+18,y+9,z+1.6,18,4,1,"#b7a36e");
+      m.box(x+w-19,y+h-9,z+1.6,16,4,1,"#b7a36e");
+    }
+  }
+  function arena(m,map){
+    m.clear();
+    m.floor(0,0,map.width,map.height,-.3,"#253238");
+    for(let x=0;x<map.width;x+=map.tile)for(let y=0;y<map.height;y+=map.tile){
+      const w=Math.min(map.tile,map.width-x),d=Math.min(map.tile,map.height-y),n=((x*17+y*31)>>>6)%5;
+      m.floor(x+.65,y+.65,w-1.3,d-1.3,0,deck[n]);
+      m.floor(x+2,y+2,w-4,.65,.03,"#526169");
+      if(n===0||n===2){m.floor(x+8,y+8,2,2,.04,"#84908b");m.floor(x+18,y+43,16,1,.04,"#253137");}
+    }
+    for(const lane of [324,680,960])if(lane<map.height)for(let x=24;x<map.width-25;x+=36)m.floor(x,lane,18,3,.08,"#b5a16c");
+    m.floor(8,8,map.width-16,3,.09,"#8d9a85");m.floor(8,map.height-11,map.width-16,3,.09,"#8d9a85");
+    m.floor(8,8,3,map.height-16,.09,"#8d9a85");m.floor(map.width-11,8,3,map.height-16,.09,"#8d9a85");
+    for(const b of map.blocks)block(m,b);
+  }
+  function player(m,world,weapon){
+    const p=world.player,c=Math.cos(p.angle),s=Math.sin(p.angle),bob=Math.cos(p.walk*2)*p.gait*.9;
+    const local=(f,l,z)=>[p.x+c*f-s*l,p.y+s*f+c*l,z];
+    const box=(f,l,z,w,d,h,color,top=color)=>{const a=local(f,l,z);m.box(...a,w,d,h,color,p.angle,top);};
+    const limb=(a,b,r,color,n=6)=>m.tube(a,b,r,color,n);
+    m.floor(p.x-9,p.y-9,18,18,.16,"#17252b",1);
+    for(const side of [-1,1]){
+      const stride=Math.sin(p.walk)*side*p.gait*9;
+      const foot=local(0,side*4,2+Math.max(0,Math.cos(p.walk)*side)*p.gait*4);
+      foot[0]+=Math.cos(p.moveAngle)*stride;foot[1]+=Math.sin(p.moveAngle)*stride;
+      const hip=local(0,side*4,16+bob),knee=[(hip[0]+foot[0])/2+c*2,(hip[1]+foot[1])/2+s*2,(hip[2]+foot[2])/2+1];
+      limb(hip,knee,2.8,"#607475");limb(knee,foot,2.5,"#3b5057");
+      m.box(foot[0]+c*2,foot[1]+s*2,Math.max(0,foot[2]-2),8,5.4,3.6,"#202c33",p.angle);
+    }
+    box(0,0,15+bob,7,11,4,"#25373d");
+    box(0,0,19+bob,8,14,10,"#526d6b","#8a9d91");
+    box(3.8,0,21+bob,2,11,6,"#708d83");
+    box(-5,0,18+bob,5,9,10,"#31474c");
+    const neck=local(1,0,29+bob);m.tube(neck,local(1,0,33+bob),3,"#37494c",8);
+    const head=local(1,0,35+bob);m.sphere(...head,5.4,5.4,6,"#82988f");
+    box(5,0,33+bob,2.4,7,2.5,"#aee9db");
+    for(const side of [-1,1]){
+      const shoulder=local(0,side*7,27+bob),elbow=local(6,side*8,weapon.height-3),hand=local(side<0?10:18,side*2.7,weapon.height);
+      limb(shoulder,elbow,2.9,"#728981");limb(elbow,hand,2.3,"#40575c");
+      m.sphere(...hand,2.5,2.5,2.5,"#23383d");
+    }
+    const z=weapon.height;
+    m.tube(local(4,0,z),local(18,0,z),5,"#435861",8);
+    box(11,0,z-5,8,7,4,"#293b44");
+    const roll=p.walk*.07+world.spin*Math.PI/2+(world.flash/.045)*2;
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5+roll,l=Math.cos(a)*2.7,dz=Math.sin(a)*2.7;
+      m.tube(local(17,l,z+dz),local(weapon.muzzle,l,z+dz),1.25,"#82949a",6);
+    }
+    m.tube(local(18,0,z),local(20,0,z),4.1,"#263940",8);
+    m.tube(local(32,0,z),local(34,0,z),4.1,"#263940",8);
+  }
+  function effects(solid,glow,world,weapon){
+    const z=weapon.height;
+    for(const b of world.bullets){
+      const t=Math.min(30,b.travelled)/(Math.hypot(b.vx,b.vy)||1),a=[b.x-b.vx*t,b.y-b.vy*t,z],end=[b.x,b.y,z];
+      solid.tube(a,end,1.4,"#fff1b5",6,1,true);solid.sphere(...end,2,2,2,"#fff9dd",1,true);
+      glow.tube(a,end,4,"#ff9b39",6,.23,true);
+    }
+    if(world.flash>0){
+      const p=world.player,c=Math.cos(p.angle),s=Math.sin(p.angle),x=p.x+c*weapon.muzzle,y=p.y+s*weapon.muzzle,k=Math.min(1,world.flash/.025);
+      solid.tube([x,y,z],[x+c*10,y+s*10,z],2.7,"#fff4c2",6,1,true);
+      glow.sphere(x,y,z,9,9,8,"#ffab43",.22*k,true);
+    }
+    for(const p of world.impacts){
+      const k=Math.max(0,p.life/.14);
+      for(let i=0;i<5;i++){const a=i*2.4,d=3+(1-k)*12;glow.tube([p.x,p.y,z],[p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,z+d*.35],.8,"#ffca75",5,k,true);}
+    }
+    for(const d of world.dust){const k=Math.max(0,d.life/.48),r=4+(1-k)*7;glow.sphere(d.x,d.y,2+(1-k)*5,r,r,r*.5,"#adb6ad",.12*k,true);}
+  }
+  return {arena,player,effects};
+})();

@@ -1,6 +1,6 @@
 "use strict";
 
-const canvas = document.querySelector("canvas");
+const canvas = document.querySelector("#game-canvas");
 const ctx = canvas.getContext("2d");
 const keys = new Set();
 const moveKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space"]);
@@ -14,6 +14,11 @@ let frameId = 0;
 let lastTime = null;
 let accumulator = 0;
 const tick = 1 / 120;
+const mode3D = DeadgridMode3D.create(canvas, document.querySelector("#view-mode"), (active, error) => {
+  document.querySelector("#view-status").textContent = error ? "· 2D (3D unavailable)" : active ? "· 3D experimental" : "· 2D";
+  clearInput();
+  canvas.focus({ preventScroll: true });
+});
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -118,7 +123,12 @@ function frame(time) {
     accumulator -= tick;
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  drawDeadgrid(ctx, world, camera, Object.values(sticks), cursor);
+  if (mode3D.active && mode3D.draw(world, camera, Deadgrid.weapon)) {
+    ctx.clearRect(0, 0, camera.width, camera.height);
+    drawDeadgridControls(ctx, Object.values(sticks), cursor);
+  } else {
+    drawDeadgrid(ctx, world, camera, Object.values(sticks), cursor);
+  }
   frameId = requestAnimationFrame(frame);
 }
 

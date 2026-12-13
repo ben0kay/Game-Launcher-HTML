@@ -14,3 +14,11 @@ canvas:focus-visible { outline: 2px solid #91e2c7; outline-offset: -2px; }
 footer { text-align: center; font-size: .82rem; color: #c0d1cd; border-top: 1px solid #354744; }
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .desktop { display: none; } }
+
+.header-actions { display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+#view-mode { min-width: 3rem; color: #a8e9d6; cursor: pointer; }
+#view-mode[aria-pressed="true"] { background: #335c52; border-color: #91e2c7; }
+#game-canvas { position: relative; z-index: 1; }
+.webgl-surface { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.arena-name { z-index: 2; }
+@media (max-width: 360px) { header { gap: .3rem; padding-inline: .4rem; } h1 { letter-spacing: .04em; } button { padding-inline: .4rem; } #view-mode { min-width: 2.3rem; } }

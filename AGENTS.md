@@ -48,3 +48,7 @@ For changes under `games/gpt-theme-park/`, read its [local AGENTS.md](games/gpt-
 ### DeadGrid2D
 
 For the original DeadGrid2D export under `games/deadgrid-v42/` or its launcher `games/deadgrid-offline.html`, read the [local AGENTS.md](games/deadgrid-v42/AGENTS.md). Keep gameplay foundations modular and source organized by responsibility; preserve the packaged export and soundtrack integrity.
+
+### Deadgrid GPT
+
+For the standalone prototype under `games/deadgrid-gpt/`, read its [local AGENTS.md](games/deadgrid-gpt/AGENTS.md). Preserve its shared simulation and isolated renderer architecture.

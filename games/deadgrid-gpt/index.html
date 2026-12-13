@@ -4,20 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadgrid GPT</title>
-<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="game.css?v=3">
 <script src="engine.js?v=2" defer></script>
-<script src="render.js?v=2" defer></script>
-<script src="app.js" defer></script>
+<script src="render.js?v=3" defer></script>
+<script src="rendering/3d/mesh.js?v=1" defer></script>
+<script src="rendering/3d/models.js?v=1" defer></script>
+<script src="rendering/3d/renderer.js?v=1" defer></script>
+<script src="rendering/3d/mode.js?v=1" defer></script>
+<script src="app.js?v=3" defer></script>
 </head>
 <body>
 <header>
   <a href="../../arcade.html" target="_top">‹ Arcade</a>
   <h1>Deadgrid <span>GPT</span></h1>
-  <button id="reset" type="button">Reset</button>
+  <div class="header-actions">
+    <button id="reset" type="button">Reset</button>
+    <button id="view-mode" type="button" aria-pressed="false" aria-label="Switch to 3D" title="Switch to 3D">3D</button>
+  </div>
 </header>
 <main aria-label="Cargo yard training arena">
-  <canvas tabindex="0" aria-label="Isometric cargo yard" aria-describedby="controls"></canvas>
-  <div class="arena-name">Cargo yard · Minigun</div>
+  <canvas id="game-canvas" tabindex="0" aria-label="Isometric cargo yard" aria-describedby="controls"></canvas>
+  <div class="arena-name">Cargo yard · Minigun <span id="view-status" aria-live="polite">· 2D</span></div>
 </main>
 <footer id="controls">
   <span class="desktop">WASD / arrows to move · Mouse to aim · Hold click or Space to fire</span>
