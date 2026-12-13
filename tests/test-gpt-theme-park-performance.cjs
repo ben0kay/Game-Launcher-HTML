@@ -61,3 +61,6 @@ const substage=P.summarize([{now:0,drawn:true,times:{crowd:5,gpuPrepare:2,crowdV
 assert.equal(substage.timingsMs.crowd,3);assert.equal(substage.timingsMs.other,0);assert.equal(substage.crowdBreakdownMs.crowdTemplates,1.5);assert.equal(substage.crowdBreakdownMs.gpuAssign,1.5);assert.equal(substage.gpuPrunePasses,1);
 
 assert.equal(P.freshFlags().shadows,false,'visitor contact shadows default off');
+
+const visitorReport=P.summarize([{now:0,drawn:true,cpu:8,times:{visitors:7,activities:1,visitorArrivals:.2,visitorLoop:5.6,visitorCleanup:.2,visitorNeeds:.1},visitorSteps:2,visitorUpdates:10000,visitorSampledPeople:312}],1000);
+assert.equal(visitorReport.timingsMs.visitors,6);assert.equal(visitorReport.visitorCpuMsPerStep,3);assert.equal(visitorReport.visitorBreakdownMs.visitorLoop,5.6);assert.equal(visitorReport.visitorSampledMs.visitorNeeds,.1);assert.equal(visitorReport.visitorUpdates,10000);assert.equal(visitorReport.visitorSampledPeople,312);assert.equal(visitorReport.timingsMs.other,1);

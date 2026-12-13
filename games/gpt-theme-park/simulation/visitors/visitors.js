@@ -98,8 +98,10 @@ const ParkVisitors=(()=>{
  }
  const visitBalance=Balance.visit;
  function criticalNeed(g,threshold){
-  return ['hunger','thirst','toilet'].reduce((worst,need)=>
-   g[need]>=threshold&&(!worst||g[need]>g[worst])?need:worst,null);
+  let worst=g.hunger>=threshold?'hunger':null;
+  if(g.thirst>=threshold&&(!worst||g.thirst>g[worst]))worst='thirst';
+  if(g.toilet>=threshold&&(!worst||g.toilet>g[worst]))worst='toilet';
+  return worst;
  }
  function departureInterval(g,parkOpen,balance=visitBalance){
   if(!parkOpen||g.money<=0||g.criticalNeed||g.visitTime>=balance.maxVisit)return balance.checkSeconds;
@@ -143,7 +145,7 @@ const ParkVisitors=(()=>{
   const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
   const walking=Walking.create(center,M.TILE);
-  let randomRoutes=true;
+  let randomRoutes=true,profileCursor=0;
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge){
    const gender=random()<.5?'male':'female',age=assignedAge??Math.floor(rnd(...Balance.arrival.age));
@@ -257,8 +259,18 @@ const ParkVisitors=(()=>{
    const activityThought=activities.thought(g);
    if(activityThought)return activityThought;
    if(g.stage==='leaving'||g.stage==='outside')return g.hunger>84?'hungry':g.thirst>84?'thirsty':g.toilet>84?'toilet':'leaving';
-   const needs=[['hungry',g.hunger],['thirsty',g.thirst],['toilet',g.toilet],['tired',100-g.stamina]];
-   needs.sort((a,b)=>b[1]-a[1]);if(needs[0][1]>72)return needs[0][0];
+   // Strict comparisons preserve the original stable-sort tie priority.
+   const tired=100-g.stamina;
+   if(Number.isNaN(g.hunger)||Number.isNaN(g.thirst)||Number.isNaN(g.toilet)||Number.isNaN(tired)){
+    const needs=[['hungry',g.hunger],['thirsty',g.thirst],['toilet',g.toilet],['tired',tired]];
+    needs.sort((a,b)=>b[1]-a[1]);if(needs[0][1]>72)return needs[0][0];
+   }else{
+    let need='hungry',severity=g.hunger;
+    if(g.thirst>severity){need='thirsty';severity=g.thirst}
+    if(g.toilet>severity){need='toilet';severity=g.toilet}
+    if(tired>severity){need='tired';severity=tired}
+    if(severity>72)return need;
+   }
    if(g.boredom>55)return 'bored';if(g.mood<35)return 'unhappy';return g.elapsed<6?'excited':'curious';
   }
   // External activity providers retain exact centers unless they opt into public-path spread.
@@ -297,21 +309,37 @@ const ParkVisitors=(()=>{
   }
   function step(dt,prof){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
+   const arrivalMark=prof?.mark();
    demand.advance(dt);
    const open=parkOpen();
-   if(transport)transport.tick(dt,{room:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,unload,groupPresent:id=>guests.some(g=>g.groupId===id&&g.stage!=='gone')});
+   if(transport){
+    // A tick-local membership snapshot is built only if cars ask for it.
+    // Unloading may change membership, so invalidate immediately afterward.
+    let groups=null;
+    transport.tick(dt,{room:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,
+     unload:v=>{const n=unload(v);groups=null;return n},
+     groupPresent:id=>{if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
+   }
    else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);}
+   prof?.end('visitorArrivals',arrivalMark);
    const activityMark=prof?.mark();activities.tick(dt);prof?.end('activities',activityMark);
+   const loopMark=prof?.mark(),sampleOffset=prof?profileCursor++&31:-1;
+   let processed=0,sampled=0;
    for(const g of guests){
-    g.cooldown=Math.max(0,g.cooldown-dt);
+    // Rotating 1-in-32 sample; never uses simulation RNG or changes order.
+    const detail=prof&&((processed++&31)===sampleOffset)?prof:null;
+    let detailMark=detail?.mark();if(detail)sampled++;
+    if(g.cooldown!==0)g.cooldown=Math.max(0,g.cooldown-dt);
      if(g.rideDecisionCooldown>0)g.rideDecisionCooldown=Math.max(0,g.rideDecisionCooldown-dt);
     if(g.recreationCooldown>0)g.recreationCooldown=Math.max(0,g.recreationCooldown-dt);
-    g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
-    g.shopCooldown=Math.max(0,g.shopCooldown-dt);
+    if(g.fullRideCooldown!==0)g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
+    if(g.shopCooldown!==0)g.shopCooldown=Math.max(0,g.shopCooldown-dt);
     if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);
     let activity=activities.forStage(g.stage);
     const needsProfile=activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
-    Needs.tick(g,dt,needsProfile,needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0);
+    detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
+    if(needsProfile!==null)Needs.tick(g,dt,needsProfile,needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0);
+    detail?.end('visitorNeeds',detailMark);detailMark=detail?.mark();
     if(g.inside)checkDeparture(g,dt,open,activity);
     if(g.departureReason){
      activity?.onDeparture?.(g);
@@ -322,16 +350,26 @@ const ParkVisitors=(()=>{
       activity=activities.forStage(g.stage);
      }
     }
+    detail?.end('visitorDeparture',detailMark);
     if(activity&&activity.headingStage!==g.stage)continue;
+    detailMark=detail?.mark();
     if((g.stage==='wandering'||activity?.retryAtNode)&&g.target===null){
      g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g);
     }
-    move(g,dt);g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
+    move(g,dt);detail?.end('visitorMove',detailMark);detailMark=detail?.mark();
+    g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
+    detail?.end('visitorThought',detailMark);
    }
-   guests=guests.filter(g=>{if(g.stage!=='gone')return true;onVisitorRemoved?.(g);return false});
+   prof?.end('visitorLoop',loopMark);
+   const cleanupMark=prof?.mark();
+   // Providers can mark guests gone, including ones visited earlier in the loop.
+   // Check the final population rather than relying solely on movement events.
+   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;onVisitorRemoved?.(g);return false});
+   prof?.end('visitorCleanup',cleanupMark);
+   prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);
   }
   function tick(dt,prof,varyRoutes=true){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
-  function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
+  function stats(){let inside=0,mood=0;for(const g of guests)if(g.inside){inside++;mood+=g.mood}return {inside,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside?Math.round(mood/inside):null}}
   return {get tuning(){return tuning},setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};

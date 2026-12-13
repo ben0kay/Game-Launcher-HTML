@@ -9588,6 +9588,43 @@ const GAMES = [
               "Inspect simulation/visitors/visitors.js, shared needs, activity/provider, routing and movement foundations. Measure real 5,000-guest work, including substeps, activity lookups, cooldown updates, departure checks, repeated array filtering/allocation and transport group checks; avoid optimizing speculative hotspots.",
               "Simplify redundant operations in existing loops, reuse resolved activity data when valid and avoid unnecessary allocations/whole-population scans. Preserve tick semantics, RNG call order, decision timing, provider ownership, needs, pathing, queues, spending, departures and staff interactions. Do not add multithreading, new AI scheduling or caches without evidence.",
               "Use seeded behavior and lifecycle regressions plus identical-population simulation-only and full-render captures at matching speed and conditions. Compare CPU per simulation step as well as per frame; distinguish simulation substep workload from rendering FPS. No balance or gameplay changes."
+            ],
+            "subphases": [
+              {
+                "id": "found-04a",
+                "title": "FOUND-04A — Visitor simulation profiling",
+                "items": [
+                  "Measure arrival/transport, activity ticks, visitor loop and cleanup separately; report simulation substeps and visitor updates per capture. Sample individual visitor cooldown, needs, departure, movement/decision and thought costs using the existing profiler, without changing update order or RNG. Distinguish sampled CPU timings from full-frame timings and keep profiling inactive outside diagnostics."
+                ]
+              },
+              {
+                "id": "found-04b",
+                "title": "FOUND-04B — Remove redundant visitor processing",
+                "items": [
+                  "Skip zero cooldown writes, avoid allocating a replacement population array when nobody leaves, reduce repeated transport membership scans, and replace temporary need lists with direct comparisons. Preserve existing activity order, tie-breaking, RNG, provider ownership, path movement and departure semantics."
+                ]
+              },
+              {
+                "id": "found-04c",
+                "title": "FOUND-04C — Simplify shared needs calculations",
+                "items": [
+                  "Reuse immutable balance constants and the current personality/profile values; avoid calculations whose result is already known, without caching mutable visitor tuning or changing arithmetic, rates, elapsed time, service events or shared staff needs. Verify exact seeded needs and visitor lifecycle parity."
+                ]
+              },
+              {
+                "id": "found-04d",
+                "title": "FOUND-04D — Experimental staggered brain updates",
+                "items": [
+                  "Only after A–C measurements, prototype optional simulation-time staggered routine needs (10–20 Hz) and routine destination reconsideration (4–6 Hz maximum) in existing debug diagnostics. Keep movement, critical transitions, queue/admission/boarding/service events immediate; account for elapsed time, activity transitions and service effects. Preserve existing thought/departure timers. Default unchanged until controlled behavior and performance tests justify adoption."
+                ]
+              },
+              {
+                "id": "found-04e",
+                "title": "FOUND-04E — Controlled behavior and performance validation",
+                "items": [
+                  "Compare seeded behavior, queue waits, service choice, satisfaction, spending, departures, staff interactions and closure safety across speeds and desktop/mobile. Measure 2,000 and 5,000 visitors with matching park/camera/settings, simulation-only and full rendering; report CPU per step and per frame. Keep or reject experimental staggering based on actual results."
+                ]
+              }
             ]
           },
           {
