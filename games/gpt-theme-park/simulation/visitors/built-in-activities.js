@@ -163,10 +163,10 @@ const ParkVisitorActivities=(()=>{
    }
    return false;
   }
-  function recreationOffers(g){
+  function recreationOffers(g,shopBlocked=false){
    return {
     ride:g.cooldown<=0&&!(g.rideDecisionCooldown>0)?rides.recreationOffer(g):null,
-    shopping:g.shopCooldown<=0?shops.browseOffer(g):null,
+    shopping:!shopBlocked&&g.shopCooldown<=0?shops.browseOffer(g):null,
     carnival:g.cooldown<=0?carnival.recreationOffer(g):null
    };
   }
@@ -174,7 +174,7 @@ const ParkVisitorActivities=(()=>{
   function previewDecision(g,settings=getDecisions()){
    const result={food:0,drink:0,toilet:0,service:0,rest:0,ride:0,shopping:0,carnival:0,explore:0},details=[];
    const label=record=>Model.items[record.build.id]?.name??record.build.id;
-   const services=g.shopCooldown<=0&&shops.wantsService(g)?shops.serviceChoices(g):[];
+   const serviceAttempt=g.shopCooldown<=0&&shops.wantsService(g),services=serviceAttempt?shops.serviceChoices(g):[];
    if(services.length){
     const total=services.reduce((sum,c)=>sum+c.weight,0);
     for(const {shop,weight} of services){
@@ -186,10 +186,11 @@ const ParkVisitorActivities=(()=>{
    }
    const seat=rest.restOffer(g)?.best;
    if(seat){result.rest=1;details.push({label:label(seat),probability:1});return {probabilities:result,details,reason:'Rest takes priority.'}}
-   const offers=recreationOffers(g),odds=Policy.distribution(g,offers,settings);
+   // A failed essential-service attempt sets shopCooldown in seekShop.
+   const offers=recreationOffers(g,serviceAttempt),odds=Policy.distribution(g,offers,settings);
    Object.assign(result,odds);
    if(offers.ride){const total=offers.ride.pool.reduce((sum,r)=>sum+rides.recreationWeight(g,r,settings),0);for(const ride of offers.ride.pool)if(total>0)details.push({label:label(ride),probability:odds.ride*rides.recreationWeight(g,ride,settings)/total})}
-   return {probabilities:result,details,reason:'Weighted recreation, using currently eligible offers at the gate.'};
+   return {probabilities:result,details,reason:serviceAttempt?'Essential service unavailable; browsing is temporarily blocked.':'Weighted recreation, using currently eligible offers at the gate.'};
   }
   function startRecreation(g){
    if(g.recreationCooldown>0)return false;
