@@ -17,7 +17,7 @@ function canHit(a,b,reach,arc,yaw,pitch,collision,ay,by){
  return lineClear(a,b,collision,ay,by);
 }
 function create(collision){
- const actors=F.enemies.encounters.map(r=>{const def=F.enemies.records[r.type],z=r.trailZ,x=F.terrain.trail(z);return {id:r.id,def,x,z,y:F.terrain.ground(x,z),homeX:x,homeZ:z,yaw:0,hp:def.maxHp,maxHp:def.maxHp,state:'idle',elapsed:0,cooldown:0,walk:0,flash:0};});
+ const actors=F.enemies.encounters.map(r=>{const def=F.enemies.records[r.type],z=r.trailZ,x=F.terrain.trail(z);return {id:r.id,def,x,z,y:F.terrain.ground(x,z),homeX:x,homeZ:z,yaw:0,hp:def.maxHp,maxHp:def.maxHp,state:'idle',elapsed:0,cooldown:0,walk:0,gait:0,phase:r.trailZ*.17,flash:0};});
  function strike(player,id){
   const profile=F.items.attacks[id];if(!profile||player.hp<=0)return null;
   let target=null,nearest=Infinity;
@@ -31,12 +31,15 @@ function create(collision){
  function walkToward(e,x,z,dt,stop=0){
   const dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz);if(d<=stop||d<.001||dt<=0)return false;
   const step=Math.min(d-stop,e.def.speed*dt),oldX=e.x,oldZ=e.z,heading=Math.atan2(dx,dz);
-  e.yaw=heading;collision.move(e,Math.sin(heading)*step,Math.cos(heading)*step);
-  if(Math.hypot(e.x-oldX,e.z-oldZ)<step*.2){for(const angle of [.85,-.85]){collision.move(e,Math.sin(heading+angle)*step,Math.cos(heading+angle)*step);if(Math.hypot(e.x-oldX,e.z-oldZ)>step*.2)break;}}
-  const moved=Math.hypot(e.x-oldX,e.z-oldZ);e.walk+=moved*5;e.y=F.terrain.ground(e.x,e.z);return moved>.001;
+  e.yaw=heading;
+  function attempt(angle){const x0=e.x,z0=e.z;collision.move(e,Math.sin(angle)*step,Math.cos(angle)*step);for(const other of actors){if(other===e||other.hp<=0)continue;const r=e.def.bodyRadius+other.def.bodyRadius+.12;const d2=(e.x-other.x)**2+(e.z-other.z)**2;if(d2<r*r&&d2<(x0-other.x)**2+(z0-other.z)**2){e.x=x0;e.z=z0;break;}}}
+  attempt(heading);
+  if(Math.hypot(e.x-oldX,e.z-oldZ)<step*.2){for(const angle of [.85,-.85]){attempt(heading+angle);if(Math.hypot(e.x-oldX,e.z-oldZ)>step*.2)break;}}
+  const moved=Math.hypot(e.x-oldX,e.z-oldZ);e.walk=(e.walk+moved*5)%(Math.PI*2);e.y=F.terrain.ground(e.x,e.z);return moved>.001;
  }
  function tick(player,dt){
   let playerHit=false;for(const e of actors){
+   e.gait+=(Number(e.state==='walk')-e.gait)*(1-Math.exp(-dt*12));
    e.flash=Math.max(0,e.flash-dt);e.cooldown=Math.max(0,e.cooldown-dt);
    if(e.hp<=0){e.elapsed=Math.min(1,e.elapsed+dt);continue;}
    if(player.hp<=0)continue;
@@ -58,7 +61,7 @@ function create(collision){
  function separate(player,previousX,previousZ){
   for(const e of actors){if(e.hp<=0)continue;const r=e.def.bodyRadius+.30,d=Math.hypot(player.x-e.x,player.z-e.z);if(d<r&&d<Math.hypot(previousX-e.x,previousZ-e.z)){player.x=previousX;player.z=previousZ;player.y=F.terrain.ground(player.x,player.z)+C.eye;}}
  }
- function nearby(player){let target=null,best=14;for(const e of actors){const d=Math.hypot(player.x-e.x,player.z-e.z);if(d<best){best=d;target=e;}}return target;}
+ function nearby(player){let target=null,best=14,dead=null,deadDist=14;for(const e of actors){const d=Math.hypot(player.x-e.x,player.z-e.z);if(e.hp>0&&d<best){best=d;target=e;}else if(e.hp<=0&&d<deadDist){deadDist=d;dead=e;}}return target||dead;}
  return {actors,strike,tick,separate,nearby};
 }
 F.combat={create,damage,canHit};

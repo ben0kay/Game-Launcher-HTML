@@ -51,4 +51,21 @@ assert.equal(foe.hp,0);assert.equal(foe.state,'dead');const remaining=fightPlaye
 assert(!F.combat.canHit({x:0,z:0},{x:0,z:-1},2,1,0,0,{clear:()=>false},100,100));
 const rig=F.skeletonRig.create(),bones=F.skeletonMesh.build(),jointIds=new Set();assert(bones.every(Number.isFinite));assert(bones.length/33<5000);for(let i=0;i<bones.length;i+=11)jointIds.add(bones[i+9]);assert.equal(jointIds.size,F.skeletonRig.count);assert(F.skeletonRig.pose(rig,foe,0).every(Number.isFinite));
 const shake=F.cameraShake.create();F.cameraShake.trigger(shake,.02,.2);F.cameraShake.update(shake,.04);assert(shake.yaw!==0&&shake.pitch!==0);const yaw=fightPlayer.yaw,pitch=fightPlayer.pitch;F.camera.update(F.camera.create(),fightPlayer,16/9,shake);assert.equal(fightPlayer.yaw,yaw);assert.equal(fightPlayer.pitch,pitch);F.cameraShake.update(shake,.3);assert.equal(shake.yaw,0);assert.equal(shake.pitch,0);
+// Multiple encounters retain stable IDs and independent damage/position state.
+const patrol=F.combat.create(F.collision.create());assert.equal(patrol.actors.length,6);assert.equal(new Set(patrol.actors.map(e=>e.id)).size,6);assert(patrol.actors.every(e=>F.collision.create().clear(e.x,e.z)));
+assert(patrol.actors.every(e=>e.hp===e.maxHp));
+const speedCheck=(shift)=>{const p=F.player.create();F.player.update(p,empty,new Set(['KeyW',shift]),.1);return (C.spawn.z-p.z)/.1;};
+assert(Math.abs(speedCheck('')-C.walk)<1e-8);assert(Math.abs(speedCheck('ShiftLeft')-C.run)<1e-8);assert(Math.abs(speedCheck('ShiftRight')-C.sprint)<1e-8);assert(C.sprint>C.run);
+const walker=F.player.create();for(let i=0;i<20;i++)F.player.update(walker,empty,new Set(['KeyW']),.016);
+const bobbed=F.camera.update(F.camera.create(),walker,16/9,null,true),steady=F.camera.update(F.camera.create(),walker,16/9,null,false);
+assert(bobbed.y>steady.y&&bobbed.y-steady.y<.05);assert.equal(steady.y,walker.y);
+for(let i=0;i<100;i++)F.player.update(walker,empty,new Set(),.016);assert(walker.gait<.001);
+const dual=F.cameraShake.create();F.cameraShake.trigger(dual,.016,.22);F.cameraShake.trigger(dual,.038,.3,'hit');F.cameraShake.update(dual,.016);assert(dual.swing.remaining>0&&dual.hit.remaining>0&&dual.roll!==0);
+const originalYaw=walker.yaw,originalPitch=walker.pitch,shaken=F.camera.update(F.camera.create(),walker,16/9,dual,false);assert(Math.abs(shaken.forward[0]-Math.sin(walker.yaw)*Math.cos(walker.pitch))>.001);assert.equal(walker.yaw,originalYaw);assert.equal(walker.pitch,originalPitch);
+F.cameraShake.update(dual,.5);assert.equal(dual.yaw,0);assert.equal(dual.pitch,0);assert.equal(dual.roll,0);
+F.cameraShake.trigger(dual,.03,.3,'hit');F.cameraShake.update(dual,.016,false);assert.equal(dual.hit.remaining,0);assert.equal(dual.pitch,0);
+const anim=F.skeletonRig.create(),model={...patrol.actors[0],x:0,y:0,z:0,yaw:0,state:'attack',gait:0};
+function enemySword(t){model.elapsed=t;const m=F.skeletonRig.pose(anim,model,0),i=11*16;return {direction:[-m[i+4],-m[i+5],-m[i+6]],tip:[m[i+12]-.81*m[i+4],m[i+13]-.81*m[i+5],m[i+14]-.81*m[i+6]]};}
+const raised=enemySword(model.def.windup),contact=enemySword(model.def.impact),follow=enemySword(.75);
+assert(contact.direction[2]>.8);assert(raised.tip[1]>contact.tip[1]&&follow.tip[1]<contact.tip[1]);
 console.log('Frostwild world/LOD/seams/collision/stream checks passed: '+ids.size+' local objects; LOD triangles '+meshes.map(m=>m.count/3).join('/')+'; spawn resident MiB '+(firstBytes/1048576).toFixed(1));

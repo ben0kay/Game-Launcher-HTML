@@ -10395,14 +10395,14 @@ const GAMES = [
     "title": "Frostwild GPT",
     "platform": "gpt",
     "category": "Adventure",
-    "description": "Desktop first-person wilderness adventure with alpine terrain, sword combat, a skeleton encounter, hotbar and world map.",
+    "description": "Desktop first-person wilderness adventure with alpine terrain, sword combat, six skeleton encounters, hotbar and world map.",
     "file": "games/frostwild-gpt/index.html",
     "sourcePath": "games/frostwild-gpt",
     "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
     "guidePath": "games/frostwild-gpt/AGENTS.md",
     "theme": "frostwild-gpt",
-    "updatedAt": "2026-12-13T20:35:00Z",
-    "summary": "Explore a deterministic 2.048 × 2.048 kilometre wilderness with rolling hills, rare mountains and trails. Fight a sword-wielding skeleton using two timed sword attacks and an eight-slot hotbar. Nearby chunks stream with three scenery LODs. Desktop only.",
+    "updatedAt": "2026-12-13T21:00:00Z",
+    "summary": "Explore a deterministic 2.048 × 2.048 kilometre wilderness with rolling hills, rare mountains and trails. Fight six sword-wielding skeletons using two timed sword attacks, sprint and an eight-slot hotbar. Nearby chunks stream with three scenery LODs. Desktop only.",
     "infoStats": [
       {
         "value": "4.19 km²",
@@ -10435,9 +10435,10 @@ const GAMES = [
       {
         "title": "Combat",
         "items": [
-          "Skeleton — One rigged enemy on the starting trail approaches, winds up and strikes with its sword.",
+          "Skeletons — Six rigged enemies along the trail, with independent health, separation, pursuit and animated sword attacks.",
           "Melee — Range, facing and obstruction checks, timed damage, player/enemy health, death and retry.",
-          "Feedback — Subtle optional camera shake and damage feedback."
+          "Feedback — Independent optional swing and hit camera shake, plus optional movement head bob.",
+          "Movement — Left Shift runs at 6.5 m/s; Right Shift sprints at 8.6 m/s."
         ]
       },
       {

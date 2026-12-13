@@ -9,4 +9,5 @@
 - FROST-03 — Exploration landmarks: trails, ruins and reusable scenery placement/collision.
 - FROST-04 — Interaction foundation: inspect/pick up objects and a small inventory.
 - FROST-05A — First combat foundation: timed player melee, health, one sword-wielding skeleton, pursuit, wind-up/strike/recovery, death, retry and optional camera shake. Implemented; browser/device acceptance pending.
+- FROST-05A.1 — Multiple skeleton encounters, separation, improved rig gait and timed attack keyframes, independent camera shake, walking head bob and RShift sprint. Implemented; browser/device acceptance pending.
 - FROST-05 — RPG expansion: define next steps for additional enemies, advanced navigation, loot, blocking, quests and progression.

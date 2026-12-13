@@ -23,18 +23,18 @@ function create(canvas,notify){
    const {vertices,...record}=mesh;return {...record,buffer:b};
   },record=>gl.deleteBuffer(record.buffer),{notify});
   let lastW=0,lastH=0,lastQ=0,lastD=0;
-  function draw(p,time,quality,equipment,actors,shake){
+  function draw(p,time,quality,equipment,actors,shake,bobEnabled){
    stream.tick(p);
    const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=window.devicePixelRatio||1;
    if(cw!==lastW||ch!==lastH||quality!==lastQ||dpr!==lastD){
     const [w,h]=F.camera.resolution(cw,ch,dpr,quality);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     gl.viewport(0,0,w,h);lastW=cw;lastH=ch;lastQ=quality;lastD=dpr;stats.width=w;stats.height=h;
    }
-   F.camera.update(camera,p,canvas.width/canvas.height,shake);
+   F.camera.update(camera,p,canvas.width/canvas.height,shake,bobEnabled);
    function view(u){gl.uniform3fv(u.uRight,camera.right);gl.uniform3fv(u.uUp,camera.up);gl.uniform3fv(u.uForward,camera.forward);gl.uniform1f(u.uAspect,camera.aspect);}
    stats.triangles=0;stats.drawCalls=0;stats.totalTriangles=0;stats.lods.fill(0);stats.loaded=stream.loaded;stats.target=stream.target;stats.bytes=stream.bytes;
    gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);
-   gl.useProgram(scene);view(su);gl.uniform3f(su.uEye,p.x,p.y,p.z);gl.uniform1f(su.uTime,time%1000);
+   gl.useProgram(scene);view(su);gl.uniform3f(su.uEye,camera.x,camera.y,camera.z);gl.uniform1f(su.uTime,time%1000);
    for(const a of attrs)gl.enableVertexAttribArray(a.loc);
    for(const c of stream.resident.values()){
     stats.totalTriangles+=c.count/3;stats.lods[c.lod]++;

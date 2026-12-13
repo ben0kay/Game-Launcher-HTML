@@ -2,7 +2,7 @@
 (function(F){
 // Column-major rigid hierarchy. All arrays are allocated once per renderer.
 const count=12;
-function create(){return {matrices:new Float32Array(count*16),local:new Float32Array(16)};}
+function create(){return {matrices:new Float32Array(count*16),local:new Float32Array(16),attack:new Float32Array(11)};}
 function transform(out,x,y,z,rx,ry,rz){
  const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),e=Math.cos(rz),f=Math.sin(rz);
  out[0]=c*e+d*b*f;out[1]=a*f;out[2]=-d*e+c*b*f;out[3]=0;
@@ -16,23 +16,36 @@ function joint(r,id,parent,x,y,z,rx=0,ry=0,rz=0){
  for(let j=0;j<4;j++)for(let i=0;i<4;i++)m[o+j*4+i]=m[p+i]*l[j*4]+m[p+4+i]*l[j*4+1]+m[p+8+i]*l[j*4+2]+m[p+12+i]*l[j*4+3];
 }
 function smooth(t){t=F.clamp(t,0,1);return t*t*(3-2*t);}
+// Authored attack keyframes: torso pitch/twist, sword shoulder pitch/yaw/roll,
+// elbow flex, wrist pitch/roll, free arm pitch, weight shift and knee flex.
+const frames=[
+ [0,0,0,-.48,0,-.16,-.40,-.15,0,-.18,0,.08],
+ [.32,-.09,-.38,-2.38,-.20,-.28,-.52,-.22,.18,.28,-.035,.22],
+ [.48,-.12,-.48,-2.48,-.14,-.22,-.54,-.22,.14,.34,-.04,.26],
+ [.60,.13,.03,-1.38,0,-.07,-.12,-.12,Math.PI/2,-.48,.075,.21],
+ [.75,.22,.35,-.38,.15,-.22,-.18,-.24,1.30,-.32,.025,.28],
+ [1.07,0,0,-.48,0,-.16,-.40,-.15,0,-.18,0,.08]
+];
+function attackPose(r,e){
+ const t=e.elapsed/e.def.duration*frames.at(-1)[0];let i=1;while(i<frames.length-1&&t>frames[i][0])i++;
+ const a=frames[i-1],b=frames[i],k=smooth((t-a[0])/(b[0]-a[0]));
+ for(let j=0;j<11;j++)r.attack[j]=a[j+1]+(b[j+1]-a[j+1])*k;
+ return r.attack;
+}
 function pose(r,e,time){
- const dead=e.hp<=0,walking=e.state==='walk',attacking=e.state==='attack',step=walking?Math.sin(e.walk)*.60:0,fall=dead?smooth(e.elapsed/.65):0;
- let arm=-.22,wrist=-.45,torso=0,twist=0;
- if(attacking){const t=e.elapsed,d=e.def;
-  if(t<d.windup){const k=smooth(t/d.windup);arm=-.22-2.12*k;wrist=-.45+.24*k;twist=.45*k;}
-  else if(t<d.impact+.14){const k=smooth((t-d.windup)/(d.impact+.14-d.windup));arm=-2.34+1.98*k;wrist=-.21-.55*k;twist=.45-.78*k;torso=.18*k;}
-  else{const k=smooth((t-d.impact-.14)/(d.duration-d.impact-.14));arm=-.36+.14*k;wrist=-.76+.31*k;twist=-.33*(1-k);torso=.18*(1-k);}
- }
- const idle=dead?0:Math.sin(time*2.1)*.012,bob=walking?Math.abs(Math.sin(e.walk))*.035:idle;
- joint(r,0,-1,e.x,e.y+.84*(1-fall)+.18*fall+bob,e.z,-fall*Math.PI/2,e.yaw,0);
- joint(r,1,0,0,.025,0,torso,twist,0);
- joint(r,2,1,0,.52,0,-torso*.45,0,0);
- joint(r,3,1,.23,.44,0,-step*.60,0,.10);joint(r,4,3,0,-.28,0,-.28,0,0);
- joint(r,5,1,-.23,.44,0,attacking?arm:arm+step*.55,0,-.12);joint(r,6,5,0,-.28,0,attacking?-.28:-.38,0,0);
- joint(r,7,0,.115,-.025,0,step,0,.035);joint(r,8,7,0,-.385,0,walking?Math.max(0,-step)*.8:0,0,0);
- joint(r,9,0,-.115,-.025,0,-step,0,-.035);joint(r,10,9,0,-.385,0,walking?Math.max(0,step)*.8:0,0,0);
- joint(r,11,6,0,-.265,.015,wrist,0,0);
+ const dead=e.hp<=0,attacking=e.state==='attack',gait=dead?0:(e.gait??Number(e.state==='walk')),phase=e.walk;
+ const step=Math.sin(phase)*.60*gait,fall=dead?smooth(e.elapsed/.78):0,idle=dead?0:Math.sin(time*2.1+(e.phase||0))*.009;
+ let torso=.045*gait,twist=-step*.15,arm=-.48+step*.48,armYaw=0,armRoll=-.16,elbow=-.40,wrist=-.15,wristRoll=0,free=-.18-step*.65,shift=0,knee=.08;
+ if(attacking){const q=attackPose(r,e);[torso,twist,arm,armYaw,armRoll,elbow,wrist,wristRoll,free,shift,knee]=q;}
+ const bob=idle+Math.abs(Math.sin(phase))*.026*gait,sy=Math.sin(e.yaw),cy=Math.cos(e.yaw);
+ joint(r,0,-1,e.x+sy*shift,e.y+.84*(1-fall)+.18*fall+bob-Math.max(0,knee-.08)*.12,e.z+cy*shift,-fall*Math.PI/2,e.yaw,-fall*.10);
+ joint(r,1,0,0,.025,0,torso,twist,step*.07);
+ joint(r,2,1,0,.52,0,-torso*.65,-twist*.35,0);
+ joint(r,3,1,.23,.44,0,free,0,.16);joint(r,4,3,0,-.28,0,-.40-Math.abs(step)*.20,0,0);
+ joint(r,5,1,-.23,.44,0,arm,armYaw,armRoll);joint(r,6,5,0,-.28,0,elbow,0,0);
+ joint(r,7,0,.115,-.025,0,step-knee*.4,0,.045);joint(r,8,7,0,-.385,0,knee+Math.max(0,-step)*.85,0,0);
+ joint(r,9,0,-.115,-.025,0,-step-knee*.4,0,-.045);joint(r,10,9,0,-.385,0,knee+Math.max(0,step)*.85,0,0);
+ joint(r,11,6,0,-.265,.015,wrist,wristRoll,0);
  return r.matrices;
 }
 F.skeletonRig={create,pose,count};
