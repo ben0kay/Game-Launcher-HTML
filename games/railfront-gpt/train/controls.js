@@ -2,10 +2,10 @@
 (function(R){
  const L=R.cabLayout;
  const definitions=Object.freeze([
-  Object.freeze({id:'engine',label:'Engine start / stop',type:'button',center:[.05,L.switches.y,L.switches.z],radius:.083}),
+  Object.freeze({id:'engine',label:'Steam supply enable / disable',plate:'STEAM',type:'button',center:[.05,L.switches.y,L.switches.z],radius:.083}),
   Object.freeze({id:'wiper',label:'Front window wipers',type:'button',center:[.32,L.switches.y,L.switches.z],radius:.060,plate:'WIPER'}),
   Object.freeze({id:'cab-light',label:'Cab light',type:'button',center:[.59,L.switches.y,L.switches.z],radius:.060,plate:'CAB LIGHT'}),
-  Object.freeze({id:'throttle',label:'Throttle',type:'lever',x:-.78,y:L.lever.pivotY,z:L.lever.z,radius:.108,min:0,max:8}),
+  Object.freeze({id:'throttle',label:'Steam regulator',plate:'REGULATOR',type:'lever',x:-.78,y:L.lever.pivotY,z:L.lever.z,radius:.108,min:0,max:8}),
   Object.freeze({id:'brake',label:'Service brake',type:'lever',x:1.00,y:L.lever.pivotY,z:L.lever.z,radius:.108,min:0,max:1})
  ]);
  const byId=Object.fromEntries(definitions.map(d=>[d.id,d]));
@@ -18,7 +18,7 @@
  function value(d,t){
   if(d.id==='wiper')return t.wipers?'On':t.wiperPhase>0?'Parking':'Off';
   if(d.id==='cab-light')return t.cabLight?'On':'Off';
-  if(d.id==='engine')return t.engine==='starting'?'Starting…':t.engine==='running'?'Running':'Off';
+  if(d.id==='engine')return t.engine==='starting'?'Opening steam…':t.engine==='running'?'Steam ready':'Closed';
   return d.id==='throttle'?(t.throttle===0?'Idle':'Notch '+t.throttle+'/8'):Math.round(t.brake*100)+'%';
  }
  function activate(t,id){if(id==='engine')R.physics.toggleEngine(t);else R.accessories.toggle(t,id);}

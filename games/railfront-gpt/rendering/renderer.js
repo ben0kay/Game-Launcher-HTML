@@ -9,6 +9,7 @@
    function buffer(vertices){const b=gl.createBuffer();if(!b)throw Error('GPU buffer allocation failed');gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);if(gl.getError()!==gl.NO_ERROR){gl.deleteBuffer(b);throw Error('GPU upload failed');}return b;}
    function record(vertices){return {buffer:buffer(vertices),count:vertices.length/R.mesh.stride,bytes:vertices.byteLength};}
    const cab=record(R.cab.build());owned.push(['deleteBuffer',cab.buffer]);
+   const gear={};for(const [id,vertices] of Object.entries({driver:R.steam.wheel(R.steam.spec.driverRadius,12),pilot:R.steam.wheel(R.steam.spec.pilotRadius,8),trail:R.steam.wheel(R.steam.spec.trailRadius,8),rod:R.steam.rods()})){gear[id]=record(vertices);owned.push(['deleteBuffer',gear[id].buffer]);}
    const wiper=record(R.wipers.build());owned.push(['deleteBuffer',wiper.buffer]);
    const glass=record(R.cabInterior.glass());owned.push(['deleteBuffer',glass.buffer]);
    const moving=gl.createBuffer();if(!moving)throw Error('Cab control buffer allocation failed');owned.push(['deleteBuffer',moving]);
@@ -51,6 +52,7 @@
     // Wiper meshes remain static on the GPU; only the two model transforms change.
     gl.uniform1f(u.uCabLight,0);
     for(const f of R.wipers.frames(frame,train)){model(f);mesh(wiper);}
+    if(camera.mode!=='cab'&&Math.hypot(camera.x-frame.origin[0],camera.y-frame.origin[1],camera.z-frame.origin[2])<R.config.far+15){for(const g of R.steam.frames(frame,train)){model(g.frame);mesh(gear[g.type]);}}
     gl.uniform3f(u.uOffset,0,0,0);gl.uniformMatrix3fv(u.uModel,false,identity);
     for(const m of stream.resident.values()){stats.lods[m.lod]++;if(R.camera.visible(camera,m.x,m.z))mesh(m);}
     for(const a of attrs)gl.disableVertexAttribArray(a.loc);

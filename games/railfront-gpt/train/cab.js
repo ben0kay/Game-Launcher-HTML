@@ -21,9 +21,7 @@
   R.cabControls.staticMeshes(m);
   R.cabInterior.append(m);
   R.wipers.mounts(m);
-  // Rounded exterior nose, low enough to retain the track sightline.
-  bevel(0,1.16,-3.16,2.47,.94,3.1,.20,[.25,.34,.31]);
-  bevel(0,1.64,-3.16,2.40,.10,3.02,.024,[.39,.44,.38]);
+  R.steam.body(m);
   return m.finish();
  }
  R.cab={build};

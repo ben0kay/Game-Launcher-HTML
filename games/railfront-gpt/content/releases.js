@@ -1,6 +1,13 @@
 'use strict';
 (function(R){
  R.releases=Object.freeze([
+  {version:'0.6.0',date:'2026-12-13',title:'Steam tank locomotive & three camera modes',notes:[
+   'Interior, orbit and free-roam camera buttons in the bottom-right; mouse orbit and zoom, independent WASD/QE flight and terrain clearance.',
+   'Steam tank locomotive exterior with boiler, chimney, dome, smokebox, integral water tanks and coal bunker, buffers and brass lining; no separate tender.',
+   'Spoked driving, leading and trailing wheels plus coupled rods animate from actual distance travelled, using reusable static GPU meshes.',
+   '105 tonne illustrative steam traction profile, regulator and steam supply switch, firebox and decorative brass pipework; retained working brake, instruments, wipers and cab light.',
+   'Simplified hot-boiler driving, not full firing/pressure/water management. Existing cab layout retained as a provisional modernized cab. No smoke/steam particles yet.'
+  ]},
   {version:'0.5.1',date:'2026-12-13',title:'Flat dashboard, clear instruments & detailed cab',notes:[
    'Removed the broad sloping console that obscured lower instrument faces and intersected control housings.',
    'Flat desk, raised vertical instrument pod, independent bolted throttle/brake housings, and readable top-mounted labels share one metric layout.',

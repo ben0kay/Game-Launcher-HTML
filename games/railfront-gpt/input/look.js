@@ -2,7 +2,7 @@
 (function(R){
  function attach(canvas,camera,train,settings,wake,status,active=()=>true){
   let mode=null,hover=null,drag=null,pointer=null;
-  const baseHint='Click cab buttons · drag levers upward/downward · right drag to look · R resets';
+  const baseHint=()=>R.camera.modes[camera.mode].hint;
   function hit(e){
    if(!active()||camera.mode!=='cab')return null;
    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;
@@ -15,7 +15,7 @@
    hover=d;
    canvas.style.cursor=mode==='lever'||mode==='look'?'grabbing':d?.type==='lever'?'grab':d?'pointer':'default';
    canvas.dataset.control=d?.id||'';
-   status(d?d.label+' · '+R.controls.value(d,train)+(d.type==='lever'?' · Drag up/down':' · Click'):baseHint);
+   status(d?d.label+' · '+R.controls.value(d,train)+(d.type==='lever'?' · Drag up/down':' · Click'):baseHint());
   }
   function end(){mode=null;drag=null;pointer=null;show(null);}
   function lock(){
@@ -26,7 +26,7 @@
   canvas.addEventListener('pointerdown',e=>{
    if(!active()||mode)return;
    if(e.button===1){e.preventDefault();lock();return;}
-   if(e.button===2){e.preventDefault();mode='look';pointer=e.pointerId;canvas.setPointerCapture?.(pointer);show(null);return;}
+   if(e.button===2||(e.button===0&&camera.mode==='orbit')){e.preventDefault();mode='look';pointer=e.pointerId;canvas.setPointerCapture?.(pointer);show(null);return;}
    if(e.button!==0)return;
    const d=hit(e);
    if(!d){show(null);return;}
@@ -51,15 +51,18 @@
   document.addEventListener('mouseup',e=>{if(document.pointerLockElement===canvas&&mode){end();show(hit(e));}});
   canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
   canvas.addEventListener('pointerleave',()=>{if(!mode)show(null);});
-  window.addEventListener('blur',end);
+  window.addEventListener('blur',()=>{camera.keys.clear();end();});
+  canvas.addEventListener('wheel',e=>{if(active()&&R.camera.zoom(camera,e.deltaY)){e.preventDefault();wake();}},{passive:false});
   document.addEventListener('pointerlockchange',()=>{end();canvas.classList.toggle('locked',document.pointerLockElement===canvas);});
   document.addEventListener('pointerlockerror',()=>status('Mouse lock unavailable — right drag to look.'));
   document.addEventListener('keydown',e=>{
    if(!active()||e.target?.matches?.('input,select,textarea,button'))return;
-   if(e.code==='KeyR'){camera.yaw=0;camera.pitch=-.045;end();wake();}
+   if(R.camera.key(camera,e.code,true)){e.preventDefault();wake();return;}
+   if(e.code==='KeyR'){R.camera.setMode(camera,camera.mode,train);end();wake();}
    if(e.code==='KeyL')lock();
   });
-  return {release(){end();if(document.pointerLockElement===canvas)document.exitPointerLock?.();},refresh(){if(hover)show(hover);}};
+  document.addEventListener('keyup',e=>R.camera.key(camera,e.code,false));
+  return {release(){camera.keys.clear();end();if(document.pointerLockElement===canvas)document.exitPointerLock?.();},refresh(){if(hover)show(hover);}};
  }
  R.input={attach};
 })(globalThis.Rail);

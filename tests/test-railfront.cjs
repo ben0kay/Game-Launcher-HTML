@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),base='../games/railfront-gpt/';
-for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/accessories','train/state','train/physics','train/cab-layout','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-interior','train/wipers','train/cab-controls','train/cab','rendering/camera'])require(base+p+'.js');
+for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/accessories','train/state','train/physics','train/cab-layout','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-interior','train/wipers','train/cab-controls','train/steam','train/cab','rendering/camera'])require(base+p+'.js');
 const R=globalThis.Rail,C=R.config;
 assert(R.route.definition.end-R.route.definition.start>16384&&R.route.definition.end-R.route.definition.start<16600);
 assert.equal(R.terrain.height(0,0),0);
@@ -56,7 +56,7 @@ console.log('Railfront organic vegetation, textures, beveled primitives and revi
 
 const sim=(t,seconds)=>{for(let i=0;i<Math.round(seconds*60);i++)R.physics.step(t);};
 const drive=R.train.create();
-assert.equal(drive.consist.mass,120000);
+assert.equal(drive.consist.mass,105000);
 assert.equal(drive.engine,'off');assert.equal(drive.brake,1);
 R.physics.setThrottle(drive,8);sim(drive,2);assert.equal(drive.speed,0);
 R.physics.toggleEngine(drive);sim(drive,1);assert.equal(drive.engine,'starting');assert.equal(drive.speed,0);
@@ -69,9 +69,9 @@ R.physics.toggleEngine(drive);sim(drive,.1);assert(drive.speed>0);assert.equal(d
 sim(drive,5);assert(drive.speed>0);
 R.physics.setBrake(drive,1);sim(drive,.1);assert(drive.speed>0);
 sim(drive,45);assert.equal(drive.speed,0);assert.equal(drive.brakeApplied,1);
-const solo=R.train.create(),heavy=R.train.create(['diesel-01','coach-01','coach-01']);
+const solo=R.train.create(),heavy=R.train.create(['steam-01','coach-01','coach-01']);
 for(const t of [solo,heavy]){R.physics.toggleEngine(t);sim(t,3);R.physics.setBrake(t,0);sim(t,2);R.physics.setThrottle(t,8);sim(t,10);}
-assert.equal(heavy.consist.mass,204000);assert(heavy.speed<solo.speed);
+assert.equal(heavy.consist.mass,189000);assert(heavy.speed<solo.speed);
 const boundary=R.train.create();Object.assign(boundary,{distance:R.route.definition.end-800,speed:25,engine:'running',throttle:8,brake:0,brakeApplied:0});sim(boundary,120);
 assert(boundary.endProtection);assert.equal(boundary.speed,0);assert(boundary.distance<R.route.definition.end);
 const ctrlTrain=R.train.create(),ctrlCamera=R.camera.create();R.camera.update(ctrlCamera,ctrlTrain,16/9);
@@ -181,5 +181,22 @@ for(const d of R.controls.definitions){
   assert(firstCabHit(R.controls.center(d,layoutTrain))>=.995,d.id+' handle obscured at '+value);
  }
 }
-assert(staticCab.length/30<18000);
+assert(staticCab.length/30<30000);
 console.log('Railfront flat desk, gauge and display visibility, labels and lever travel sightlines pass.');
+
+const st=R.train.create(),view=R.camera.create(),S=R.steam;
+assert.equal(st.consist.vehicles[0],'steam-01');assert.equal(st.consist.frontOverhang,-S.spec.front);
+assert.equal(R.camera.setMode(view,'orbit',st),true);R.camera.update(view,st,16/9);
+const orbitStart=[view.x,view.y,view.z],radius=view.radius;assert(R.camera.zoom(view,-100));assert(view.radius<radius);
+st.distance=600;R.camera.update(view,st,16/9);assert(Math.hypot(view.x-orbitStart[0],view.z-orbitStart[2])>500);
+R.camera.setMode(view,'free',st);R.camera.update(view,st,16/9);
+const freeStart=[view.x,view.y,view.z];st.distance=1200;R.camera.update(view,st,16/9);assert.deepEqual([view.x,view.y,view.z],freeStart);
+R.camera.key(view,'KeyW',true);assert(R.camera.active(view));R.camera.step(view,.1);assert(Math.hypot(...view.position.map((n,i)=>n-freeStart[i]))>1);
+assert.equal(st.distance,1200);R.camera.key(view,'KeyW',false);assert(!R.camera.active(view));
+R.camera.key(view,'KeyQ',true);for(let i=0;i<100;i++)R.camera.step(view,.1);assert(view.position[1]>=R.terrain.height(view.position[0],view.position[2])+1.49);
+R.camera.setMode(view,'cab',st);assert.equal(view.keys.size,0);R.camera.update(view,st,16/9);assert.equal(view.mode,'cab');
+for(const d of R.controls.definitions){const p=R.controls.project(view,st,d);assert.equal(R.controls.pick(view,st,p.x,p.y)?.id,d.id);}
+const cabFrame=R.route.frame(R.train.pose(st)),aGear=S.frames(cabFrame,st);assert.equal(aGear.length,12);
+st.distance+=S.spec.driverRadius*Math.PI;const bGear=S.frames(cabFrame,st);assert(Math.abs(aGear[0].frame.basis[4]+bGear[0].frame.basis[4])<1e-8);
+for(const mesh of [S.wheel(S.spec.driverRadius,12),S.wheel(S.spec.pilotRadius,8),S.rods(),R.cab.build()]){assert(mesh.length%30===0);assert(mesh.every(Number.isFinite));}
+console.log('Railfront steam default, running gear, orbit tracking, independent free flight, terrain clearance and cab return pass.');

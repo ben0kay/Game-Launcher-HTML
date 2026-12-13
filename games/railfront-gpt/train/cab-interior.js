@@ -23,6 +23,19 @@
    panel(x,base+.012,-1.397,.27,.024,.09,.005,dark,8);
    for(let i=0;i<9;i++)box(x-.105+i*.026,base+.026,-1.397,.010,.004,.056,steel,12);
   }
+  // Steam-era backhead fittings: brass pipes, insulated firebox door and valve wheels.
+  panel(0,1.60,-.89,.48,.44,.16,.045,[.13,.14,.13],8);
+  panel(0,1.60,-.795,.36,.32,.055,.018,[.25,.23,.19],12);
+  m.tube([-.11,1.60,-.756],[.11,1.60,-.756],.018,.018,12,steel,12);
+  for(const s of [-1,1]){
+   const x=s*.42;
+   m.tube([x,1.40,-.92],[x,1.88,-.92],.031,.031,16,[.56,.40,.20],12);
+   m.tube([x,1.88,-.92],[x+s*.20,1.88,-.92],.031,.031,16,[.56,.40,.20],12);
+   m.tube([x,1.78,-.92],[x,1.78,-.81],.022,.022,12,steel,12);
+   const center=[x,1.78,-.79],rad=.072;
+   for(let i=0;i<12;i++){const a=i*Math.PI/6,b=(i+1)*Math.PI/6,p=t=>[x+rad*Math.cos(t),1.78+rad*Math.sin(t),-.79];m.tube(p(a),p(b),.009,.009,8,[.46,.19,.12],6);}
+   for(const a of [0,Math.PI/2])m.tube([x-rad*Math.cos(a),1.78-rad*Math.sin(a),-.79],[x+rad*Math.cos(a),1.78+rad*Math.sin(a),-.79],.009,.009,8,[.46,.19,.12],6);
+  }
   // Lower access panels beneath the flat console.
   for(const x of [-.91,.92]){
    panel(x,1.63,-.872,.54,.40,.035,.012,paint,6);

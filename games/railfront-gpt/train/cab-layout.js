@@ -7,7 +7,7 @@
  const lever=Object.freeze({w:.30,d:.40,baseHeight:.072,pivotY:desk.top+.085,z:-.86});
  const switches=Object.freeze({y:desk.top+.079,z:-.84});
  const labelZ=-.555;
- function label(d){return {x:d.type==='button'?d.center[0]:d.x,y:desk.top+.009,z:labelZ,h:d.id==='cab-light'?.024:.027};}
+ function label(d){return {x:d.type==='button'?d.center[0]:d.x,y:desk.top+.009,z:labelZ,h:d.id==='cab-light'||d.id==='throttle'?.022:.027};}
  function append(m){
   const paint=[.28,.33,.33],edge=[.16,.20,.21],body=[.39,.43,.41],dark=[.085,.105,.109];
   const bevel=(x,y,z,w,h,d,r,c,k=6)=>m.bevelBox(x,y,z,w,h,d,r,c,k);

@@ -2,10 +2,12 @@
 - RAIL-01 — Stationary cab and world foundation: initial implementation (hardware/browser validation pending). Deterministic terrain, track, chunk streaming, three LODs and mouse look. v0.1.1 adds a start/loading/menu lifecycle, version history, worker-driven rendering, LOD hysteresis and track depth/terrain fixes. v0.2.0 adds a naturalistic material, vegetation, cabin and lighting pass; hardware and visual checks remain separate.
 - RAIL-02A — Organic route and terrain coupling: v0.4.0 initial implementation of gentle curve/grade profile, arc-length sampling, route-relative grading, curved rail mesh, scenery clearance and cab orientation. RAIL-02B remains: arbitrary authored segments, configurable track profiles, junctions, cant and broader route validation. Preserve stable route IDs and metric distance sampling.
 - RAIL-03 — Train motion: initial v0.3.0 implementation (forward-only line, one diesel locomotive, fixed-step traction/resistance/braking, mouse-operated controls, live instruments, consist mass foundation). Future: arbitrary route segments and cant after RAIL-02B, reverse/reverser, coupled carriage geometry and braking propagation, richer engine/audio and validation.
-- RAIL-04 — Camera modes: cab, external orbit, chase and trackside, shared camera registry and input routing.
+- RAIL-04 — Camera modes: v0.6.0 interior, exterior orbit and independent free roam implemented; chase/trackside remain optional. Shared mode registry, input routing, terrain-bounded camera streaming and view switcher.
 - RAIL-05 — World content: countryside scenery, stations, signals, crossings and terrain materials using deterministic data-driven placement.
 - RAIL-06 — Scale and performance: measure hardware frame times, streaming while moving, LOD hysteresis, geometry/index batching and long-distance terrain visibility. Tune against reproducible runs before asserting 60 FPS.
 
 - RAIL-CAB-01 — v0.5.0 cab presentation and accessories: detailed interior, transparent glazing, reusable local materials, working wipers with parking and cab lighting. Future optional: weather-driven glass effects, horn/audio, headlights, instrument backlight and additional locomotive variants.
 
 - RAIL-CAB-02 — v0.5.1 console fit and finish: flat desk, raised instrument pod, dedicated lever housings, aligned control positions and top labels; expanded front, overhead and side fittings. Static geometry sightline tests added; browser visual confirmation pending.
+
+- RAIL-STEAM-01 — v0.6.0 single steam tank locomotive with exterior, spoked wheels and coupled rods, simplified hot-boiler traction profile and provisional adapted cab. Future: authentic steam backhead/controls, boiler pressure, fuel/water, cutoff/reverser, steam exhaust and sound.

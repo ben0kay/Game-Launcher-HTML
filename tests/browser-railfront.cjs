@@ -10,11 +10,11 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
  await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;window.webglRequests=0;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl')window.webglRequests++;return get.call(this,type,...args);};});
  await page.goto('http://127.0.0.1:'+server.address().port+'/games/railfront-gpt/index.html');
  await page.locator('#start').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>window.webglRequests),0);
- await page.locator('#show-notes').click();assert.match(await page.locator('#release-notes').innerText(),/v0\.5\.1/);assert.match(await page.locator('#release-notes').innerText(),/v0\.1\.0/);
+ await page.locator('#show-notes').click();assert.match(await page.locator('#release-notes').innerText(),/v0\.6\.0/);assert.match(await page.locator('#release-notes').innerText(),/v0\.1\.0/);
  await page.screenshot({path:'railfront-menu.png'});
  await page.locator('#start').click();await page.locator('#loading').waitFor({state:'visible'});
  await page.locator('#return-menu').waitFor({state:'visible',timeout:90000});
- assert.match(await page.locator('#stats').innerText(),/chunks.*tris.*v0\.5\.1/);
+ assert.match(await page.locator('#stats').innerText(),/chunks.*tris.*v0\.6\.0/);
  assert.equal(await page.evaluate(()=>window.webglRequests),1);
  await page.screenshot({path:'railfront-cab.png'});
  const controls=await page.evaluate(()=>{
@@ -35,11 +35,17 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
  await page.mouse.click(controls['cab-light'].x,controls['cab-light'].y);
  await hover('engine');assert.equal(await page.locator('#view').evaluate(e=>e.style.cursor),'pointer');
  await page.mouse.click(controls.engine.x,controls.engine.y);
- await page.waitForFunction(()=>document.querySelector('#train-mode').textContent.includes('ENGINE RUNNING'),null,{timeout:15000});
+ await page.waitForFunction(()=>document.querySelector('#train-mode').textContent.includes('STEAM READY'),null,{timeout:15000});
  await drag('brake',140);await page.waitForFunction(()=>document.querySelector('#train-controls').textContent.includes('Brake 0%'));
  await drag('throttle',-140);await page.waitForFunction(()=>Number(document.querySelector('#speed-value').textContent)>2,null,{timeout:15000});
  await page.screenshot({path:'railfront-driving.png'});
- const running=await page.locator('#train-controls').innerText();assert.match(running,/Throttle 8\/8/);assert.match(running,/Grade 0\.7[0-9]%/);
+ await page.locator('[data-camera=orbit]').click();assert.equal(await page.locator('[data-camera=orbit]').getAttribute('aria-pressed'),'true');
+ await page.screenshot({path:'railfront-steam-orbit.png'});
+ await page.locator('[data-camera=free]').click();assert.equal(await page.locator('[data-camera=free]').getAttribute('aria-pressed'),'true');
+ await page.keyboard.down('KeyW');await page.waitForTimeout(350);await page.keyboard.up('KeyW');
+ await page.screenshot({path:'railfront-steam-free.png'});
+ await page.locator('[data-camera=cab]').click();assert.equal(await page.locator('[data-camera=cab]').getAttribute('aria-pressed'),'true');
+ const running=await page.locator('#train-controls').innerText();assert.match(running,/Regulator 8\/8/);assert.match(running,/Grade 0\.7[0-9]%/);
 
  await page.mouse.move(640,360);await page.mouse.down({button:'right'});await page.mouse.move(700,395,{steps:5});await page.mouse.up({button:'right'});
  await page.screenshot({path:'railfront-cab-look.png'});

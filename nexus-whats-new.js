@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-railfront-steam-cameras","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.6.0 converts the train to a steam tank locomotive with animated wheels and rods, and adds interior, orbital exterior and free-roam camera modes.","href":"arcade.html"},
   {"id":"2026-12-13-railfront-console-fit","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.5.1 replaces the intersecting sloped console with a flat desk, raised instrument pod, dedicated lever mounts and readable labels, and expands roof and sidewall details.","href":"arcade.html"},
   {"id":"2026-12-13-frostwild-first-skeleton","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.4.0 adds a sword-wielding skeleton, melee damage and health, enemy death, retry and optional combat camera shake.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-13-railfront-cab-detail","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.5.0 upgrades the locomotive interior with detailed fittings and local materials, transparent glazing, animated front wipers with automatic parking, and switchable cab lighting.","href":"arcade.html"},

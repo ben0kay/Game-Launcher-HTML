@@ -8,7 +8,7 @@
  function setThrottle(t,n){if(Number.isFinite(n))t.throttle=R.clamp(Math.round(n),0,8);}
  function setBrake(t,n){if(Number.isFinite(n))t.brake=R.clamp(Math.round(n*20)/20,0,1);}
  function targets(t){
-  const c=t.consist,v=t.speed,remaining=R.route.definition.end-c.length*.5-2-t.distance;
+  const c=t.consist,v=t.speed,remaining=R.route.definition.end-c.frontOverhang-2-t.distance;
   // Use conservative service-brake distance with time for brake buildup.
   const safeDecel=Math.max(.15,c.brakeEffort/c.mass*.75-9.81*.008);
   t.endProtection=t.endProtection||remaining<=Math.max(8,v*v/(2*safeDecel)+v*2.5+8);
@@ -31,7 +31,7 @@
   const force=t.traction-resistance-braking-c.mass*9.81*grade/Math.hypot(1,grade);
   t.speed=R.clamp(old+force/c.mass*dt,0,c.maxSpeed);
   t.distance+=(old+t.speed)*.5*dt;
-  const limit=R.route.definition.end-c.length*.5-2;
+  const limit=R.route.definition.end-c.frontOverhang-2;
   if(t.distance>=limit){t.distance=limit;t.speed=0;t.traction=0;t.endProtection=true;}
   t.acceleration=(t.speed-old)/dt;
  }

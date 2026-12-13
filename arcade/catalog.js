@@ -10712,50 +10712,48 @@ const GAMES = [
     "title": "Railfront GPT",
     "platform": "gpt",
     "category": "Simulation",
-    "description": "Operate a diesel locomotive with real mouse-controlled instruments, wipers and cab light along a gently curved railway through rolling GPU-rendered countryside.",
+    "description": "Drive a steam tank locomotive through rolling countryside, with interactive cab controls, an orbital exterior camera and independent free flight.",
     "file": "games/railfront-gpt/index.html",
     "sourcePath": "games/railfront-gpt",
     "roadmapPath": "games/railfront-gpt/ROADMAP.md",
     "guidePath": "games/railfront-gpt/AGENTS.md",
     "theme": "railfront-gpt",
-    "updatedAt": "2026-12-13T21:07:32.330Z",
-    "summary": "Start a diesel-electric locomotive, release its brake and drive a roughly 16.5 km curving, gently graded railway through streamed rolling countryside. The track follows a broad hillside and graded shoulders rather than a raised artificial ramp. Detailed locomotive interior, working front wipers, cab lighting, actual 3D controls and live gauges use fixed-step traction, power limits, gravity, resistance and braking. Single locomotive, forward only; no physical carriages yet. Desktop only, with a start menu and release history.",
+    "updatedAt": "2026-12-13T21:15:52.288Z",
+    "summary": "Operate a single 105-tonne steam tank locomotive on a roughly 16.5 km gently curved and graded railway through streamed rolling countryside. A simplified hot-boiler traction model, mouse-operated regulator/brake, live gauges, wipers and cab light accompany a detailed boiler, chimney, integral tanks, coal bunker, spoked wheels and animated rods. Switch between interior, orbit and free-roam views. No full boiler management, exhaust particles, reversing or carriages yet.",
     "infoStats": [
       {
         "value": "16.5 km",
         "label": "Route length"
       },
       {
-        "value": "120 t",
+        "value": "105 t",
         "label": "Locomotive mass"
       },
       {
-        "value": "0.71%",
-        "label": "Max grade"
+        "value": "3",
+        "label": "Camera modes"
       },
       {
-        "value": "3",
-        "label": "Scenery LODs"
+        "value": "90 km/h",
+        "label": "Speed limit"
       }
     ],
     "contents": [
       {
-        "title": "Driving and cab",
+        "title": "Steam locomotive and controls",
         "items": [
-          "Engine — Mouse hover and left click to start/stop; startup takes 2.5 seconds.",
-          "Throttle and service brake — Drag physical handles up/down; eight throttle notches and gradual brake application.",
-          "Instruments — Live analogue speed/brake gauges and digital speedometer; modeled control labels.",
-          "Camera — Right drag to look, R resets, L or middle click optionally locks mouse, Escape releases.",
-          "Physics — 120 t locomotive, force and power limits, rolling/air resistance, gradual acceleration and braking, fixed 60 Hz simulation and end-of-line protection."
+          "Steam tank locomotive — Single 105 t vehicle with boiler, smokebox, chimney, integral water tanks, coal bunker, buffers and brass lining.",
+          "Running gear — Spoked wheels and coupled rods animated by distance travelled.",
+          "Steam supply and regulator — Simplified hot-boiler switch, eight regulator steps and existing service brake; no boiler pressure or firing management yet.",
+          "Cameras — Interior, orbit (drag and scroll), free roam (WASD/QE/Shift); independent view controls.",
+          "Interior — Flat console, raised gauges, pipework, decorative firebox, functional wipers and overhead cab light. Provisional modernized cab retained.",
+          "Physics — Fixed 60 Hz force model with grade gravity, rolling resistance, traction limits and gradual braking."
         ]
       },
       {
-        "title": "Cab and controls",
+        "title": "Driving and cab",
         "items": [
-          "Main menu — Start Game loads the map; return releases world resources; What's New displays version history.",
-          "Cab interior — Inset window seals, glass, instrument cowl, radio face, panel fasteners, floor textures, seats, rear door, vents and small personal/work items.",
-          "Accessories — Mouse-operated front wipers with continuous sweep and automatic parking; overhead cab light switch. No simulated rain or dirt clearing yet.",
-          "Console fit and finish — Flat desk, raised unobstructed gauge pod, individual lever housings, top-mounted control labels, detailed front vents, roof panels, overhead grilles, side grab rails and safety fittings."
+          "Instruments — Live analogue speed/brake gauges and digital speedometer; modeled control labels."
         ]
       },
       {
