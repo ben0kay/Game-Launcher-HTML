@@ -834,6 +834,56 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 - Integrate all carriers with shared CORE-13 closure/admission/drain, maintenance, breakdown, hazard, retrofit, staff work, demolition, access protection and park closing. Stop admissions; finish dispatched trips or safely evacuate under existing policy; refund undeparted fares once, release conflict/station reservations, and permit repair only when all guests and workers are safe. Define deterministic empty-carrier parking/draining and restart with no stranded or overlapping boats.
 - Persist only validated configuration and durable existing ride state; follow current visitor save policy and rebuild derived fleet/route/pose/conflict caches on load. Test legacy one-boat saves, multiple independent rides, invalid settings, route edits, reset, short/long routes, intersection contention, full stations, 1–4 boats with 1–4 passengers, payment/closure and existing ride parity. Measure simulation/render CPU, frame/tick times, pose calls, geometry uploads, draw calls and navigation rebuild counts with fixed desktop and portrait mobile scenes and representative crowds. Expect one compiled route and one cached mesh per boat type, bounded local scheduling and zero unchanged geometry uploads; report measured results, not assumed performance.
 
+
+### Idea 27 — Seated shows & performance stages
+
+**Planned** · `gpt-park-extra-27`
+
+- Introduce a reusable stationary seated show profile under Attractions > Shows, piloted by an open-air stage with 80 audience seats, three cosmetic performers, separate front entrance and exit, and shared queue, pricing, accessibility, happiness, construction and closure. Proposed footprint 12×10 tiles, build cost $6,500, ticket $4, 30-second loading timeout and 60-second show duration (balance after testing).
+- Reuse the existing ParkRides dispatch lifecycle and CORE-15 recreation channels; keep catalogue classification separate from simulation capability. Begin SHOW-01–03 without waiting for CORE-16; require CORE-16A–C before adjustable saved operating settings. No second ride engine or per-frame audience pose recomputation.
+
+#### SHOW-01 — Shared stationary seating & show lifecycle
+
+**Planned** · `show-01`
+
+- Add an opt-in stationary motion/seat profile to the existing ride lifecycle; generate immutable seats and cached world transforms per placement, with bounded free-seat allocation and accessible positions. Preserve queue admission, fare quotes, needs, closure, refunds, egress and recreation selection. Support Attractions catalogue entries backed by shared ride records.
+- Start with at least one seated guest, dispatch when all usable seats are occupied or no new successful boarding occurs for the configured timeout (reset after each admission). No boarding during a show; finish after configured duration, apply the existing completion outcome once, unload and repeat. Preserve existing rides and default 10-second timeout; use fixed show-specific definitions until SHOW-04. Avoid per-tick stationary seat pose updates, per-person route searches and extra schedulers. Test full/partial/empty audience and shutdown.
+
+#### SHOW-02 — Open-air stage & 80-seat audience
+
+**Planned** · `show-02`
+
+- Register one public stage under Attractions > Shows with a stable ID, measured height, description, thumbnail, shared construction, separate front queue entrance and public exit, seating and accessibility. Pilot 80 seats in eight rows of ten split by a central aisle; provide believable chairs, raised stage, canopy, lighting and clear aisles. Suggested footprint 12×10 tiles, price and cost as above. Use geometry and seat metadata from a single layout.
+- Reuse the existing bottom structure inspector, price, condition (only if appropriate), occupancy, cycle status and queue/access sections through capabilities; label audience/show status accurately. Verify all rotations, construction, boarding, seating transforms, closure, safe exit, save/load, desktop/mobile and codex. No show-specific window.
+
+#### SHOW-03 — Cosmetic performers & looping dance
+
+**Planned** · `show-03`
+
+- Add three cosmetic stage performers using shared cached character geometry and one show clock. Repeat simple 4–8 second dances, arm waves, turns and claps with subtle phase offsets; bow at completion. Idle or hide outside performances as appropriate. Respect pause, simulation speed, reduced motion and visibility.
+- Reuse existing crowd/render batches and pose templates; no real staff entities, jobs, pathing, needs, payroll or per-frame mesh creation. Keep performance presentation independent from admission and show duration; test multiple stages and device performance.
+
+#### SHOW-04 — Adjustable show timing & inspector
+
+**Planned** · `show-04`
+
+- Require CORE-16A–C. Register reusable per-instance dispatch timeout and show duration configuration descriptors; proposed timeout options 10/20/30/60 seconds (stage default 30), duration 15–180 seconds (default 60). Retain existing default 10 seconds for ordinary rides. Display native controls in the existing bottom inspector with current/effective values and reset.
+- Use validated shared setting transactions and persistence; changes apply to the next loading/show cycle, never interrupt a running performance or discard paid visitors. Test save/load, reset, invalid values, pause/speed, closure and unchanged legacy rides.
+
+#### SHOW-05 — Audience reactions, aisles & scale verification
+
+**Planned** · `show-05`
+
+- Improve visible boarding and staggered safe unloading using shared route/seat layout and bounded local movement; avoid teleporting a full audience simultaneously where practical. Add subtle seated applause or reactions using existing pose batching, and genuine completion happiness/memory outcomes without duplicate rewards.
+- Test accessibility, queued and seated closure/refunds, 80-seat full/partial cycles, repeated performances and multiple stages in populated desktop/mobile parks. Compare fixed warmed captures for tick/render cost, allocations, pose calls and draw batches; report measured results and remaining visual gaps.
+
+#### SHOW-06 — Entertainer staffing & show quality
+
+**Planned** · `show-06`
+
+- Later, integrate actual hired entertainers via the existing staff catalogue, job dispatcher, welfare, payroll and optional future shift policy. Use authored performer posts and qualification-based bounded show outcomes only when real staff perform; preserve cosmetic baseline until the opt-in staffing policy is ready.
+- Coordinate with staff operations and rating/review evidence; reuse shared closure, assignments, needs and quality hooks. No independent employee simulator or fictional staff performance claims. Test breaks, absence, reassignment, closure, saves and multiple stages.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`

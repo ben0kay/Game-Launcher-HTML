@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.278
 
+**Roadmap planning only — Idea 27 (SHOW-01–06):** Major Plan 5 adds the reusable stationary seated show profile, 80-seat open-air stage, cosmetic performers, CORE-16 timing controls, audience movement and later entertainer integration. No runtime or save changes.
+
 **COASTER-01A.2:** `tools/audit-asset-heights.cjs` provides a read-only Node authoring audit using the existing CPU mesh initialization, all detail profiles, cardinal rotations, queue topology and paved scenery variants. See [height inventory](docs/coaster-height-inventory.md). No browser load, precache entry, definition writes or simulation work. Full source-mesh regression and moving envelopes pending.
 
 **OPS-03H.2:** Manual attendant selection uses the cached placement overlay batch to draw an open, bright green three-dimensional box around each eligible ride, sized by rotated footprint and declared height. Unknown heights retain the original footprint outline. No staff eligibility, dispatch, save or simulation changes. Focused geometry checks passed; browser/device validation pending.
