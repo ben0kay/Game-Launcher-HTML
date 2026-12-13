@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-nexus-migration-roadmap","date":"2026-12-13","area":"Nexus","summary":"Homepage footer now links clearly to the Development Roadmap, including six planned phases for the Nexus repository rename and centralized URL foundation.","href":"nexus-roadmap.html#mig-01"},
   {"id":"2026-12-13-arcade-platforms","date":"2026-12-13","area":"Arcade","summary":"Arcade now has All, GPT and Perchance collections, platform-specific developer tools and a split, validated catalogue source layout.","href":"arcade.html"},
   {"id":"2026-12-13-theme-park-org-reference-tests","date":"2026-12-13","area":"Maintenance","summary":"Corrected the ORG-01 test reference to the unchanged shop visual model and aligned roadmap assertions with the new Major Plan 1.","href":"games/gpt-theme-park.html"},
   {"id":"2026-12-13-theme-park-regression-isolation","date":"2026-12-13","area":"Maintenance","summary":"Theme Park regression checks now run independently of unrelated portal test failures, including the new simulation file relocation test.","href":"games/gpt-theme-park.html"},

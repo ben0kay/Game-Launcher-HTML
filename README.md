@@ -4,6 +4,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **Homepage:** https://ben0kay.github.io/Game-Launcher-HTML/
 
+**[Nexus Development Roadmap](nexus-roadmap.html):** existing CORE framework phases and planned [MIG-01–MIG-06 repository migration](nexus-roadmap.html#mig-01) to `ben0kay/Nexus`, including centralized URL configuration. The repository and live address remain unchanged until the planned cutover.
+
 **Games:** https://ben0kay.github.io/Game-Launcher-HTML/arcade.html
 
 **News Station:** https://ben0kay.github.io/Game-Launcher-HTML/news.html
