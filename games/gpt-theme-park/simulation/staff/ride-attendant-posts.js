@@ -50,12 +50,15 @@ const ParkRideAttendantPosts=(()=>{
     const port=M.buildingPorts(build).find(p=>p.role===post.access);
     const entry=port&&M.inside(port.x,port.z)?M.tileKey(port):null;
     const ride=rides?.get(M.ownerKey(build));
+    const prior=sites.get(build),revision=M.ownerKey(build)+':'+(build.rot??0);
     let route=null;
+    // Facility-only updates wrap the network but retain its immutable distance
+    // array. Keep the existing exit route until the public graph changes.
     if(entry!==null&&net.paths.has(entry)&&net.distance[entry]>=0){
-     if(!routes.has(entry))routes.set(entry,RouteChoice.routeMap(net,entry));
+     if(!routes.has(entry))routes.set(entry,prior?.entry===entry&&prior.graph===net.distance&&prior.route?
+      prior.route:RouteChoice.routeMap(net,entry));
      route=routes.get(entry);
     }
-    const prior=sites.get(build),revision=M.ownerKey(build)+':'+(build.rot??0);
     let site;
     if(prior&&prior.revision===revision&&prior.entry===entry){site=prior;}
     else{
@@ -68,14 +71,15 @@ const ParkRideAttendantPosts=(()=>{
       safe:()=>available(site),assignmentChanged:job=>{site.job=job;site.coverage.read();}};
     }
     if(site.ride&&site.ride!==ride&&site.ride.attendantState===site.coverage)delete site.ride.attendantState;
-    site.ride=ride;site.route=route;site.target.route=route;next.set(build,site);
+    site.ride=ride;site.graph=net.distance;site.route=route;site.target.route=route;next.set(build,site);
    }
    for(const [build,prior] of sites)if(next.get(build)!==prior&&prior.ride?.attendantState===prior.coverage)delete prior.ride.attendantState;
    sites=next;
    for(const site of sites.values()){if(site.ride)site.ride.attendantState=site.coverage;site.coverage.read();}
   }
   const provider={id:'ride-attendant-post',roleIds:['ride_attendant'],label:'Attending',stationary:true,
-   workStage:'staffIdle',safeDismissal:true,sync,
+   workStage:'staffIdle',safeDismissal:true,usesQueue:false,sync,
+   eligible:worker=>qualification(worker)>0,
    *sites(){for(const site of sites.values())if(available(site))yield site.target;},
    target:post=>post};
   return {provider,worldPoint};

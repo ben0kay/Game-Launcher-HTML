@@ -55,8 +55,15 @@ const pose={x:at.x,y:at.y,z:at.z,heading:at.heading,walk:at.walk};
 for(let i=0;i<20;i++)crew.tick(.1);
 assert.deepEqual({x:at.x,y:at.y,z:at.z,heading:at.heading,walk:at.walk},pose);
 near(at.y,.81);near(at.heading,0);
-assert(crew.protects(sky));assert(crew.protectsAccess(park.builds.filter(b=>!(b.id==='plaza'&&b.x===15&&b.z===24))));
+assert(crew.protects(sky));assert(!crew.protectsQueue(sky),'exit-side post does not use the queue');
+const queueTile=park.builds.find(b=>b.id==='queue'&&b.owner===M.ownerKey(sky));
+assert(queueTile&&!crew.protects(queueTile),'empty queue tile is editable');
+assert(crew.protectsAccess(park.builds.filter(b=>!(b.id==='plaza'&&b.x===15&&b.z===24))));
 sync();assert.equal(at.job.phase,'work');assert.equal(at.x,pose.x);
+const unchangedNet=V.graph(park.builds);rides.sync(park.builds,unchangedNet);crew.sync(park.builds,unchangedNet,rides.rides);
+const route=at.job.target.route;
+crew.sync(park.builds,{...unchangedNet},rides.rides);
+assert.equal(at.job.target.route,route,'facility-only sync reuses exit route');
 M.setDownReason(sky,'manual',true);
 near(state().queueToleranceMultiplier,1);
 until(()=>!at.job);assert.equal(state().worker,null);assert.equal(at.y,0);assert(!crew.protects(sky));
@@ -79,3 +86,26 @@ console.log('OPS-03A/B: hire, qualification, registry validation, rotation, excl
 
 assert.equal(Posts.modifierFor(0).queueToleranceMultiplier,1);assert.equal(Posts.modifierFor(6).queueToleranceMultiplier,1);
 console.log('OPS-03C/D: cached occupancy, qualification, queue snapshot, shutdown, welfare, dismissal and payroll modifiers passed.');
+
+// Real stationary welfare break, then close mid-entry and verify safe cancellation.
+const lounge=M.place(park,'staff_lounge',26,34).build;assert(lounge);
+path(24,37,29,37);park.minutes+=40;M.finishConstruction(park.builds,park.minutes);sync();
+remaining.stamina=20;remaining.welfareCheck=0;
+until(()=>remaining.rest?.phase==='resting');assert(!state().occupied);near(state().queueToleranceMultiplier,1);
+assert(crew.loungeInfo(lounge).occupants.includes(remaining));
+until(()=>remaining.job?.phase==='work');
+M.setDownReason(sky,'manual',true);until(()=>!remaining.job);
+M.setDownReason(sky,'manual',false);until(()=>remaining.job?.phase==='enter');
+M.setDownReason(sky,'manual',true);crew.tick(.01);
+assert(!remaining.job||remaining.job.phase==='exit','closure cancels entry immediately');
+until(()=>!remaining.job);near(remaining.y,0);
+M.setDownReason(sky,'manual',false);until(()=>remaining.job?.phase==='work');
+// Network access loss is normally blocked by the edit guard. Force it here to
+// exercise the provider's fallback and verify no stale qualification bonus.
+const removed=park.builds.find(b=>b.id==='plaza'&&b.x===15&&b.z===24);assert(removed);
+park.builds=park.builds.filter(b=>b!==removed);sync();near(state().queueToleranceMultiplier,1);
+until(()=>!remaining.job);near(remaining.y,0);
+park.builds.push(removed);sync();until(()=>remaining.job?.phase==='work');
+park.builds=park.builds.filter(b=>b!==sky);sync();assert.equal(ride.attendantState,undefined);
+until(()=>!remaining.job);assert(!crew.protects(sky));
+console.log('OPS-03 review: queue edit isolation, route reuse, real welfare, interrupted entry, access loss and removed target passed.');

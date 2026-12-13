@@ -156,10 +156,14 @@ const ParkStaff=(()=>{
    return workers.some(w=>w.rest&&w.rest.phase!=='approach'&&
     (w.rest.build===b||M.publicPath(b.id)&&M.tileKey(b)===w.rest.entry))||
     [...jobs.values()].some(job=>job.worker&&(!job.provider.stationary||insideJob(job))&&(b===job.target.build||
-     b.id==='queue'&&b.owner===M.ownerKey(job.target.build)||
+     b.id==='queue'&&job.provider.usesQueue!==false&&b.owner===M.ownerKey(job.target.build)||
      M.publicPath(b.id)&&M.tileKey(b)===job.target.entry));
   }
   const insideJob=job=>['enter','work','exit'].includes(job.phase);
+  // A worker using the exit-side post protects the building and public exit,
+  // not the independent guest queue. Legacy providers keep their protection.
+  const protectsQueue=build=>[...jobs].some(job=>job.worker&&job.target.build===build&&
+   job.provider.usesQueue!==false&&(!job.provider.stationary||insideJob(job)));
   function protectsAccess(remaining){
    const active=[...jobs].filter(job=>job.worker&&insideJob(job));
    const visits=workers.filter(w=>w.rest&&w.rest.phase!=='approach');
@@ -272,7 +276,12 @@ const ParkStaff=(()=>{
    while(job.index!==end){
     const point=job.index>=0?target.waypoints[job.index]:(target.exitPoint??Movement.center(target.entry));
     const seconds=Math.hypot(point.x-worker.x,point.z-worker.z)/walkingPace(worker);
-    if(!walkTo(worker,point,dt))return false;
+    if(!walkTo(worker,point,dt)){
+     // Elevated, explicitly authored service waypoints ease between heights;
+     // ordinary flat paths and legacy hidden posts are unchanged.
+     if(Number.isFinite(point.y)&&seconds>0)worker.y+=(point.y-(worker.y??0))*Math.min(1,dt/seconds);
+     return false;
+    }
     dt=Math.max(0,dt-seconds);
     if(job.provider.stationary&&job.index===target.interiorWaypoint)worker.staffInterior=direction===1;
     job.index+=direction;
@@ -287,6 +296,13 @@ const ParkStaff=(()=>{
   }
   function stepJob(worker,dt){
    const job=worker.job,{target}=job;
+   // Stationary posts must not admit staff into a newly closed site between
+   // dispatch refreshes. Finite repair/retrofit jobs retain their wait rules.
+   if(job.provider.stationary&&job.phase!=='exit'&&
+     (!target.safe()||(job.provider.eligible&&!job.provider.eligible(worker,target)))){
+    if(insideJob(job))beginExit(job);
+    else {releaseJob(job);dispatchIn=0;return;}
+   }
    if(job.phase==='approach'){
     if(worker.target===null&&worker.node===target.entry)setJobPhase(job,'waiting');
     else {
@@ -414,7 +430,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,setPatrol,tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,setPatrol,tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  return {create,walkingPace,activity,roster,location,repairMinutes:defaultRepairs.minutes};
 })();
