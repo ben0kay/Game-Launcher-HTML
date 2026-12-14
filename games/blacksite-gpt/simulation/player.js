@@ -4,7 +4,7 @@ const C=B.config;
 function create(){return {...B.room.spawn,y:C.eye,pitch:0,ammo:C.magazine,cooldown:0,reload:0,flash:0,recoil:0,bob:0,gait:0};}
 function look(p,dx,dy,invert){p.yaw=(p.yaw+dx*C.sensitivity)%(Math.PI*2);p.pitch=Math.max(-1.48,Math.min(1.48,p.pitch+dy*C.sensitivity*(invert?1:-1)));}
 function clear(x,z){const r=C.radius,b=B.room.bounds;if(x-r<b.minX||x+r>b.maxX||z-r<b.minZ||z+r>b.maxZ)return false;for(const o of B.room.colliders){if(Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)return false;}return true;}
-function shoot(p){if(p.cooldown>0||p.reload>0||p.ammo===0)return false;p.ammo--;p.cooldown=C.fireDelay;p.flash=.055;p.recoil=1;return true;}
+function shoot(p){if(p.cooldown>0||p.reload>0||p.ammo===0)return false;p.ammo--;p.cooldown=C.fireDelay;p.flash=C.flashTime;p.recoil=1;return true;}
 function reload(p){if(p.ammo<C.magazine&&p.reload===0)p.reload=C.reloadTime;}
 function step(p,keys,dt){
  const f=Number(keys.has('ArrowUp')||keys.has('KeyW'))-Number(keys.has('ArrowDown')||keys.has('KeyS')),s=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));

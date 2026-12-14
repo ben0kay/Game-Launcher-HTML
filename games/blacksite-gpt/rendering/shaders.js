@@ -7,7 +7,7 @@ void main(){vec3 q=aPosition+uOffset-uEye;float z=dot(q,uForward);float aspect=m
 gl_Position=vec4(dot(q,uRight)*f/aspect,dot(q,uUp)*f,1.002002*z-.08008008,z);
 vPos=aPosition;vNormal=aNormal;vUV=aUV;vTintMaterial=aTintMaterial;vEmissive=aEmissive;vDepth=z;}`;
 const fragment=`precision mediump float;
-uniform sampler2D uDetail,uContact;uniform mediump vec3 uEye;uniform vec3 uLamps[3];uniform vec4 uBounds;uniform mediump float uWeapon;
+uniform sampler2D uDetail,uContact;uniform mediump vec3 uEye;uniform vec3 uLamps[3];uniform vec4 uBounds;uniform vec3 uLampPower;uniform vec4 uFlash;uniform float uWeaponAmbient;uniform mediump float uWeapon;
 varying mediump vec3 vPos,vNormal;varying mediump vec2 vUV;varying mediump vec4 vTintMaterial;varying mediump float vEmissive,vDepth;
 void main(){
  vec3 n=normalize(vNormal);float mat=vTintMaterial.a;
@@ -18,14 +18,17 @@ void main(){
  else if(mat<4.5){grime*=.82+.32*d.b;gloss=.09;}
  else if(mat>6.5){grime*=.85+.22*fine.r;gloss=.13;}
  vec3 tint=vTintMaterial.rgb*grime;
- vec3 light=vec3(.38,.40,.38);float spec=0.;
+ vec3 light=vec3(.105,.115,.122);float spec=0.;float emission=1.;
  if(uWeapon<.5){
   vec3 V=normalize(uEye-vPos);
-  for(int i=0;i<3;i++){vec3 delta=uLamps[i]-vPos;float dist2=dot(delta,delta);vec3 L=delta*inversesqrt(max(.01,dist2));float falloff=1./(1.+dist2*.19);float ndl=max(0.,dot(n,L));light+=vec3(1.,.91,.72)*falloff*(.22+ndl*.95);vec3 H=L+V;H*=inversesqrt(max(.001,dot(H,H)));float nh=max(0.,dot(n,H));float h2=nh*nh;float h4=h2*h2;spec+=falloff*h4*h4*h4*ndl;}
+  for(int i=0;i<3;i++){vec3 delta=uLamps[i]-vPos;float dist2=dot(delta,delta);vec3 L=delta*inversesqrt(max(.01,dist2));float falloff=uLampPower[i]/(1.+dist2*.19);float ndl=max(0.,dot(n,L));light+=vec3(1.,.83,.60)*falloff*(.12+ndl*1.30);vec3 H=L+V;H*=inversesqrt(max(.001,dot(H,H)));float nh=max(0.,dot(n,H));float h2=nh*nh;float h4=h2*h2;spec+=falloff*h4*h4*h4*ndl;}
+  if(vEmissive>.5&&vPos.y>3.35){for(int i=0;i<3;i++){if(abs(vPos.z-uLamps[i].z)<.35)emission=uLampPower[i];}}
   float ao=texture2D(uContact,(vPos.xz-uBounds.xy)/uBounds.zw).r;light*=mix(ao,1.,smoothstep(.05,1.25,vPos.y));
- }else{vec3 L=normalize(vec3(-.45,.9,.6));float ndl=max(0.,dot(n,L));light=vec3(.48,.50,.48)+vec3(.90,.87,.78)*ndl*.72;vec3 H=normalize(L+normalize(-vPos));float h=max(0.,dot(n,H));float h2=h*h;float h4=h2*h2;spec=h4*h4*h4;}
+  if(uFlash.w>0.){vec3 delta=uFlash.xyz-vPos;float d2=dot(delta,delta);float edge=max(0.,1.-d2/12.25);float f=uFlash.w*edge*edge/(1.+d2*.65);vec3 L=delta*inversesqrt(max(.015,d2));light+=vec3(1.,.60,.24)*f*(.16+1.2*max(0.,dot(n,L)));}
+ }else{vec3 L=normalize(vec3(-.45,.9,.6));float ndl=max(0.,dot(n,L));light=vec3(.77,.81,.83)*uWeaponAmbient+vec3(1.,.86,.69)*ndl*uWeaponAmbient*.85;
+ if(uFlash.w>0.)light+=vec3(1.,.61,.25)*uFlash.w*.55;vec3 H=normalize(L+normalize(-vPos));float h=max(0.,dot(n,H));float h2=h*h;float h4=h2*h2;spec=h4*h4*h4*uWeaponAmbient;}
  vec3 color=tint*light+vec3(.81,.86,.82)*spec*gloss*.31;
- color=mix(color,vTintMaterial.rgb*1.27,clamp(vEmissive,0.,1.));color=mix(color,vec3(.09,.10,.085),clamp(vDepth*.008,0.,.20)*(1.-uWeapon));
+ color=mix(color,vTintMaterial.rgb*(.15+1.12*emission),clamp(vEmissive,0.,1.));color=mix(color,vec3(.026,.029,.031),clamp(vDepth*.008,0.,.20)*(1.-uWeapon));
  gl_FragColor=vec4(clamp(color,0.,1.),1.);
 }`;
 B.shaders={vertex,fragment};
