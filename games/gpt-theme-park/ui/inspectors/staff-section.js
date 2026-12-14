@@ -46,11 +46,70 @@ const ParkInspectorStaff=(()=>{
     rows.clear();
    }};
   const welfare={id:'welfare',matches:({welfare})=>!!welfare,paint(){},
-   summary:({welfare,construction})=>{
+   summary:({i,welfare,construction})=>{
     const state=construction?'Under construction':!welfare.connected?'Connect the entrance to a public path':
-     !welfare.available?'Closed':'Accessible · Free for employees';
+     !welfare.available?'Closed':(i.staffWelfare?.courses?.length?'Accessible · Paid training':'Accessible · Free for employees');
     return welfare.occupants.length+' / '+welfare.capacity+' inside · '+welfare.reserved+' reserved · '+state;
    }};
+  // Training uses the same inspector registration, native inputs and refresh cadence.
+  let trainingContext=null,employeeKey='',courseKey='';
+  const money=n=>'$'+n.toLocaleString('en-US');
+  function options(field,entries,key){
+   const signature=JSON.stringify(entries);
+   if(signature===key)return key;
+   const previous=field.value;
+   field.replaceChildren(...entries.map(([id,label])=>{const o=doc.createElement('option');o.value=id;o.textContent=label;return o;}));
+   if(entries.some(([id])=>id===previous))field.value=previous;
+   return signature;
+  }
+  function trainingSelection(ctx){
+   const worker=ctx.crew.workers.find(w=>w.id===$('training-employee').value&&!w.pendingDismissal);
+   const course=[...ctx.crew.trainingCourses()].find(c=>c.id===$('training-course').value&&ctx.i.staffWelfare.courses.includes(c.id));
+   return {worker,course};
+  }
+  const training={id:'staff-training',root:'training-inspector',matches:({i})=>!!i.staffWelfare?.courses?.length,
+   bind(on){
+    for(const id of ['training-employee','training-course'])on(id,'change',()=>paint());
+    on('training-enrol','click',ctx=>{
+     const {worker,course}=trainingSelection(ctx);
+     if(worker&&course&&ctx.crew.enrolTraining(worker,course.id)){actions.paintClock();actions.paintStaff();actions.invalidate();}
+     paint();
+    });
+    on('training-cancel','click',ctx=>{
+     const {worker}=trainingSelection(ctx);
+     if(worker&&ctx.crew.cancelTraining(worker)){actions.paintStaff();actions.invalidate();}
+     paint();
+    });
+   },
+   paint(ctx){
+    const {b,i,crew,welfare,construction}=ctx;
+    if(trainingContext!==b){trainingContext=b;employeeKey=courseKey='';}
+    text('training-capacity',welfare?welfare.occupants.length+' / '+welfare.capacity+' in training · '+welfare.reserved+' reserved':'Preparing training centre');
+    text('training-access',construction?'Under construction':!welfare?.connected?'Connect the entrance to a public path':!welfare.available?'Closed':'Open · employees use any reachable centre offering their course');
+    const all=crew.workers.filter(w=>!w.pendingDismissal);
+    const employee=$('training-employee');
+    employeeKey=options(employee,all.map(w=>[w.id,w.name+' · '+w.role+' · '+w.stars+'★']),employeeKey);
+    const worker=all.find(w=>w.id===employee.value);
+    const info=worker&&crew.trainingInfo(worker);
+    const courses=[...crew.trainingCourses()].filter(c=>i.staffWelfare.courses.includes(c.id)&&(!worker||!c.roles.length||c.roles.includes(worker.roleId)));
+    const field=$('training-course');
+    courseKey=options(field,courses.map(c=>[c.id,c.name]),courseKey);
+    if(info&&courses.some(c=>c.id===info.id))field.value=info.id;
+    const course=courses.find(c=>c.id===field.value);
+    employee.disabled=!all.length;field.disabled=!courses.length||!!info;
+    const issue=!worker?'Hire an employee first':info?'Already enrolled':!course?'No course for this role':construction?'Finish construction first':!welfare?.available?'Training centre unavailable':crew.trainingIssue(worker,course.id);
+    const enrol=$('training-enrol');
+    enrol.disabled=!!issue;
+    text('training-enrol',course?'Enrol · '+money(course.cost):'Enrol');
+    text('training-course-detail',worker&&course&&worker.stars<5?course.minutes+' park min · '+worker.stars+'★ → '+(worker.stars+1)+'★ · wages '+money(M.staffDailyWage(worker.record.id,worker.stars))+' → '+money(M.staffDailyWage(worker.record.id,worker.stars+1))+'/day':worker?.stars>=5?'Maximum qualification reached':'Select an employee and course');
+    text('training-status',info?info.name+' · '+info.status+' · '+info.percent+'% · '+Math.ceil(info.remaining)+' park min left':issue||'Ready to enrol · fee charged once');
+    $('training-progress').hidden=!info;
+    $('training-progress').value=info?.percent??0;
+    $('training-cancel').hidden=!info;
+    text('training-enrolled-count',all.filter(w=>w.record.training).length+' enrolled park-wide');
+   },
+   deactivate(){trainingContext=null;employeeKey=courseKey='';}
+  };
   const views=['overview','mechanics','jobs','history'];
   const priorityLabels=['','Routine','Paid retrofit','Urgent','Emergency'];
   const eventLabels={breakdowns:'Breakdown',repairs:'Repair completed',services:'Service completed',maintenanceClosures:'Closed for service'};
@@ -125,7 +184,7 @@ const ParkInspectorStaff=(()=>{
    },
    deactivate(){lastDepot=null;infoMinute=null;}
   };
-  return [roster,recruitment,recruitmentConstruction,lounge,welfare,depot];
+  return [roster,recruitment,recruitmentConstruction,lounge,training,welfare,depot];
  }
  return {create};
 })();

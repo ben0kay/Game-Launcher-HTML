@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.362
+# GPT Theme Park — v0.5.363
+
+OPS-06F — v0.5.363: staff Training Centre (5 × 4, $2,200, six seats, 16 park-minute assembly) with role-specific paid courses: mechanic $250/120 min, janitor $150/90 min, scientist $350/150 min and attendant $175/90 min. The existing inspector selects an employee, previews cost and wage changes, enrols once and displays saved progress, remaining time and nonrefundable cancellation. Existing roster and person card show course status. Uses shared welfare, dispatcher, qualifications, payroll and placement; no extra simulation loop. Isolated life transaction and primitive bounds checks passed; full runtime/mesh/browser verification pending.
 
 UI-CONFIG-01 — v0.5.362: shared building inspector layout correction. Generated operating settings span the full inspector grid, use compact responsive rows and the existing navy action styling, and can be collapsed. The common bottom inspector has a bounded width and viewport-relative height with internal scrolling and a sticky close/header; its preview no longer stretches with the content. Applies to all registered settings, not only rides. No simulation, setting contract or save changes.
 

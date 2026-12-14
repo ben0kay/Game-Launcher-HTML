@@ -78,6 +78,7 @@ const ParkStaff=(()=>{
   const localClaimed=(provider,key)=>providerJobs.get(provider.id).has(key);
   const refreshPayroll=()=>payroll.setDaily(workers.reduce((sum,w)=>sum+(w.pendingDismissal?0:M.staffDailyWage(w.record.id,w.stars)),0));
   const life=Life.create(state,{onQualification:refreshPayroll,settings:lifeSettings});
+  for(const course of Life.builtinCourses)life.registerCourse(course);
   const lifeContext={policy:life.policy,activity:'idle',leisure:null};
   function make(record){
    const candidate=M.staffCandidates[record.id];
@@ -675,9 +676,29 @@ const ParkStaff=(()=>{
    return true;
   }
   const dismiss=worker=>requestExit(worker);
+  function trainingIssue(worker,id){
+   const course=life.course(id);
+   if(!workers.includes(worker)||worker.pendingDismissal)return 'Select an employed worker';
+   if(worker.record.training)return 'Already enrolled';
+   if(worker.stars>=5)return 'Maximum qualification reached';
+   if(!life.eligible(worker,course))return 'Course does not match this role';
+   if(worker.payrollPaused||payroll.info().suspended)return 'Payroll paused';
+   if(!Number.isFinite(state.cash)||state.cash<course.cost)return 'Insufficient funds';
+   if(!welfare.trainingAvailable(worker,id))return 'No reachable open training seat';
+   return '';
+  }
+  function trainingInfo(worker){
+   const record=worker?.record.training,course=record&&life.course(record.id);
+   if(!record||!course)return null;
+   const minutes=Math.min(course.minutes,record.minutes);
+   const visit=worker.rest;
+   const status=worker.payrollPaused?'Payroll paused':visit?.kind==='training'&&visit.phase==='serving'?'In training':
+    visit?.kind==='training'&&['approach','enter'].includes(visit.phase)?'Heading to training':
+    visit&&visit.kind!=='training'?'Taking a welfare break':'Waiting to resume';
+   return {id:course.id,name:course.name,minutes,total:course.minutes,remaining:Math.max(0,course.minutes-minutes),percent:Math.floor(minutes/course.minutes*100),status};
+  }
   function enrolTraining(worker,id){
-   if(!workers.includes(worker)||worker.pendingDismissal||worker.payrollPaused||!welfare.trainingAvailable(worker,id))return false;
-   if(!life.enrol(worker,id))return false;
+   if(trainingIssue(worker,id)||!life.enrol(worker,id))return false;
    worker.optionalWelfareIn=0;worker.welfareCheck=0;
    return true;
   }
@@ -692,7 +713,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  function moodFactors(worker,minutes){
   if(worker.rest?.site.def.leisure&&(worker.rest.phase==='resting'||worker.rest.kind==='leisure'&&onBreak(worker)))return 'Recreation is relieving boredom';

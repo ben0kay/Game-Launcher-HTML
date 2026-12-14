@@ -1,6 +1,7 @@
 'use strict';
 // Durable staff-life state and park-owned course transactions.
 const ParkStaffLife=(()=>{
+ const builtinCourses=Object.freeze([{"id":"mechanic_training","name":"Engineering skills","roles":["mechanic"],"minutes":120,"cost":250},{"id":"janitor_training","name":"Cleaning and hygiene","roles":["janitor"],"minutes":90,"cost":150},{"id":"scientist_training","name":"Research methods","roles":["scientist"],"minutes":150,"cost":350},{"id":"attendant_training","name":"Ride operations","roles":["ride_attendant"],"minutes":90,"cost":175}].map(c=>Object.freeze({...c,roles:Object.freeze(c.roles)})));
  const defaults=Object.freeze({
   boredomRates:Object.freeze({idle:.1,walking:.06,working:.08,training:-.1}),
   boredomThreshold:65,boredomMoodRate:.006,workMoodBonus:.25,
@@ -43,11 +44,11 @@ const ParkStaffLife=(()=>{
   const policy={...defaults,...settings,boredomRates:{...defaults.boredomRates,...settings.boredomRates},
    retention:{...defaults.retention,...settings.retention}};
   const courses=new Map();
-  function registerCourse({id,roles=[],minutes,cost}){
-   if(!courseId(id)||courses.has(id)||!Array.isArray(roles)||roles.some(role=>!courseId(role))||
+  function registerCourse({id,name=id,roles=[],minutes,cost}){
+   if(!courseId(id)||courses.has(id)||typeof name!=='string'||!name.trim()||!Array.isArray(roles)||roles.some(role=>!courseId(role))||
       !Number.isFinite(minutes)||minutes<=0||minutes>100000||!Number.isSafeInteger(cost)||cost<0)
     throw new TypeError('Invalid staff course');
-   courses.set(id,Object.freeze({id,roles:Object.freeze(roles.slice()),minutes,cost}));
+   courses.set(id,Object.freeze({id,name,roles:Object.freeze(roles.slice()),minutes,cost}));
   }
   const eligible=(worker,course)=>!!course&&worker.stars<5&&(!course.roles.length||course.roles.includes(worker.roleId));
   function courseFor(worker){
@@ -77,7 +78,7 @@ const ParkStaffLife=(()=>{
    delete worker.record.training;
    return true;
   }
-  return {policy,registerCourse,enrol,cancel,advance,courseFor,courses:()=>courses.values(),
+  return {policy,registerCourse,enrol,cancel,advance,courseFor,courses:()=>courses.values(),course:id=>courses.get(id),eligible,
    observe:(worker,minutes)=>observeRetention(worker,minutes,policy.retention),
    retentionInfo(worker){
     const state=worker.record.retention;
@@ -85,6 +86,6 @@ const ParkStaffLife=(()=>{
     return {warning,lowMinutes:state?.lowMinutes??0};
    }};
  }
- return {restore,preferences,create,optionalDelay:id=>(hashId(id)%64)/32};
+ return {restore,preferences,create,builtinCourses,optionalDelay:id=>(hashId(id)%64)/32};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaffLife;

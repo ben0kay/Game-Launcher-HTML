@@ -334,6 +334,7 @@ const ParkFacilityModels=(()=>{
   S:['111','100','111','001','111'],T:['111','010','010','010','010'],
   W:['101','101','111','111','101'],
   M:['101','111','111','101','101'],I:['111','010','010','010','111'],D:['110','101','101','101','110'],P:['110','101','110','100','100'],
+  R:['110','101','110','101','101'],Y:['101','101','010','010','010'],
   L:['100','100','100','100','111'],U:['101','101','101','101','111'],G:['111','100','101','101','111']
  };
  function welfareSign(x,y,z,label,pixel){
@@ -379,6 +380,28 @@ const ParkFacilityModels=(()=>{
   box(x,2.45,z+front+.40,2.08,.06,.91,accent);
   box(x,2.53,z+front+.09,w-.80,.42,.12,dark);
   welfareSign(x,2.60,z+front+.16,label,label.length>8?.065:.070);
+ }
+ function staffTrainingCentre(x,z){
+  // Shared staff frontage with a blue-and-gold classroom wing and roof monitor.
+  staffWelfareShell(x,z,{w:10,d:8,wallHeight:3.35,accent:'#577d9d',label:'STAFF ACADEMY',windows:true});
+  const B=(X,Y,Z,w,h,d,c)=>box(x+X,Y,z+Z,w,h,d,c);
+  const frame='#354d55',glass=surface('#91becb','glass'),gold='#c8ac73';
+  for(const side of [-1,1]){
+   for(const Z of [-2.5,-.9,.7]){
+    B(side*4.75,1.02,Z,.10,1.56,1.13,frame);
+    B(side*4.81,1.10,Z,.035,1.38,.95,glass);
+    B(side*4.84,1.72,Z,.025,.055,1.0,gold);
+   }
+   B(side*3.75,1.02,3.07,1.02,1.60,.10,frame);
+   B(side*3.75,1.10,3.13,.84,1.42,.035,glass);
+   B(side*3.75,.145,3.52,1.32,.27,.54,'#73867e');
+   B(side*3.75,.415,3.52,1.14,.19,.42,'#78965c');
+  }
+  B(0,3.775,-.65,3.6,.18,1.9,frame);
+  B(0,3.955,-.65,3.38,.10,1.72,glass);
+  B(0,2.97,3.16,1.25,.38,.12,'#577d9d');
+  for(const side of [-1,1])B(side*.24,3.04,3.23,.43,.18,.035,'#f5ead4');
+  B(0,3.025,3.255,.045,.22,.025,gold);
  }
  function staffCanteen(x,z){
   staffWelfareShell(x,z,{w:8,d:6,wallHeight:2.85,accent:'#648d76',label:'STAFF CANTEEN',windows:true});
@@ -647,6 +670,7 @@ const ParkFacilityModels=(()=>{
   return {restroomSign,restroom,models:{
    recycling_centre:{build:({x,z})=>recyclingCentre(x,z)},
    maintenance_depot:{build:({x,z})=>maintenanceDepot(x,z)},
+   staff_training_centre:{build:({x,z})=>staffTrainingCentre(x,z)},
    staff_canteen:{build:({x,z})=>staffCanteen(x,z)},
    staff_restroom:{build:({x,z})=>staffRestroom(x,z)},
    staff_lounge:{build:({x,z,part})=>staffLounge(x,z,part)},

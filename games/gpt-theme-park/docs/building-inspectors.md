@@ -39,3 +39,5 @@ FLEET-03 uses the shared configuration controls for vehicle count, train cars, p
 
 
 UI-CONFIG-01: generated setting rows use `.operating-setting` and shared `.inspector-action` (primary variant for Apply). The configuration details group spans both grid columns and remains collapsible; no asset-specific layout. Preserve `#structure-panel`'s width/height cap, internal scrolling and sticky close header. Do not reuse shop occupancy row styles for generated settings. Verify 1280×900 desktop and portrait phone layouts, including a ride with four settings and a facility with existing live-safe controls.
+
+OPS-06F: the staff inspector factory registers a capability-driven section for assets with `staffWelfare.courses`. It uses the existing native controls, `.operating-setting`, `.inspector-action`, meter, section lifecycle and refresh cadence; selection options update only when their signature changes. Enrolment and cancellation call crew transactions, not local balance or qualification edits. Training progress also appears on the shared staff roster and selected-person card.

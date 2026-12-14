@@ -289,6 +289,8 @@
    const stamina=Math.max(0,Math.min(100,Math.round(worker.stamina)));
    row.info.textContent=worker.role+' · $'+M.staffDailyWage(worker.record.id,worker.stars)+'/day'+' · '+ParkStaff.activity(worker);
    row.meter.value=stamina;row.energy.textContent=stamina+'% stamina · '+Math.round(worker.mood)+'% happiness · '+Math.round(worker.boredom)+'% boredom';row.gps.disabled=!ParkStaff.location(worker);
+   const training=crew.trainingInfo(worker);
+   if(training)row.info.textContent+=' · '+training.name+' · '+training.percent+'% · '+training.status;
    const factor=ParkStaff.moodFactors(worker,state.minutes);
    if(factor)row.info.textContent+=' · '+factor;
   }
@@ -784,6 +786,9 @@
   $('staff-mood-factors').hidden=!$('staff-mood-factors').textContent;
   $('staff-task').textContent=patrolDraft?(patrolDraft.first===null?'Tap the first patrol point on a path':'Tap the second patrol point on a connected path'):
    ParkStaff.activity(worker);
+  const training=crew.trainingInfo(worker);
+  $('staff-training-status').hidden=!training;
+  $('staff-training-status').textContent=training?training.name+' · '+training.percent+'% · '+training.status+' · '+Math.ceil(training.remaining)+' park min left':'';
   const attendant=worker.roleId==='ride_attendant';
   $('staff-assignment-actions').hidden=!attendant;
   $('staff-assign-ride').textContent=worker.record.assignment?'Reassign ride':'Assign ride';
