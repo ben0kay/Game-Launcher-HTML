@@ -15,6 +15,6 @@ function muzzle(out,p,s,c,sp,cp,eyeY,ox,oy,oz){const b=B.room.bounds,x=.29+ox,y=
  out[1]=clamp(eyeY+cp*y+sp*z,.06,b.height-.06);
  out[2]=clamp(p.z+s*x+c*sp*y-c*cp*z,b.minZ+.06,b.maxZ-.06);
  out[3]=flashStrength(p);return out;}
-function weaponAmbient(p,power){let value=.16;for(let i=0;i<B.room.lamps.length;i++){const l=B.room.lamps[i],dx=p.x-l.x,dy=p.y-l.y,dz=p.z-l.z;value+=power[i]*.8/(1+.19*(dx*dx+dy*dy+dz*dz));}return Math.min(.8,value);}
+function weaponAmbient(p,power){let value=.16;for(let i=0;i<B.room.lamps.length;i++){const l=B.room.lamps[i],dx=p.x-l.x,dy=p.y-l.y,dz=p.z-l.z;value+=(l.z===B.room.lampLayout.flickerZ?power[1]:.62)*.8/(1+.19*(dx*dx+dy*dy+dz*dz));}return Math.min(.8,value);}
 B.lighting={normal,create,reset,next,toggle,flashStrength,muzzle,weaponAmbient};
 })(Blacksite);

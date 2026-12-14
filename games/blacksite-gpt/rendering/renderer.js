@@ -11,7 +11,7 @@ function create(canvas){
  function shader(type,source){const s=gl.createShader(type);shaders.push(s);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  const vs=shader(gl.VERTEX_SHADER,B.shaders.vertex),fs=shader(gl.FRAGMENT_SHADER,B.shaders.fragment);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));for(const s of shaders)gl.deleteShader(s);shaders.length=0;gl.useProgram(program);
  const attrib=[['aPosition',3,0],['aNormal',3,12],['aUV',2,24],['aTintMaterial',4,32],['aEmissive',1,48]].map(([name,size,offset])=>({loc:gl.getAttribLocation(program,name),size,offset}));
- const names=['Eye','Right','Up','Forward','Offset','Aspect','Weapon','Detail','Contact','Bounds','Lamps[0]','LampPower','Flash','WeaponAmbient','EnemyFlash','Model','ModelOrigin'],u={};for(const name of names)u[name]=gl.getUniformLocation(program,'u'+name);
+ const names=['Eye','Right','Up','Forward','Offset','Aspect','Weapon','Detail','Contact','Bounds','LampLayout','FlickerZ','LampPower','Flash','WeaponAmbient','EnemyFlash','Model','ModelOrigin'],u={};for(const name of names)u[name]=gl.getUniformLocation(program,'u'+name);
  const stride=B.geometry.stride*4;
  function bind(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);for(const a of attrib){gl.enableVertexAttribArray(a.loc);gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,stride,a.offset);}}
  function upload(data){const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const m={buffer,count:data.length/B.geometry.stride,vao:null};if(vao){m.vao=vao.createVertexArrayOES();arrays.push(m.vao);vao.bindVertexArrayOES(m.vao);bind(m);vao.bindVertexArrayOES(null);}return m;}
@@ -19,7 +19,7 @@ function create(canvas){
  const room=upload(B.geometry.room()),weapon=upload(B.geometry.weapon()),flash=upload(B.geometry.flash());
  const soldier=B.soldierView?B.soldierView.meshes():null,body=soldier?upload(soldier.body):null,arms=soldier?upload(soldier.arms):null,enemyFlash=soldier?upload(soldier.flash):null;
  texture(0,B.materials.detail(),true);texture(1,B.materials.contact(),false);
- gl.uniform1i(u.Detail,0);gl.uniform1i(u.Contact,1);const b=B.room.bounds;gl.uniform4f(u.Bounds,b.minX,b.minZ,b.maxX-b.minX,b.maxZ-b.minZ);gl.uniform3fv(u['Lamps[0]'],new Float32Array(B.room.lamps.flatMap(o=>[o.x,o.y,o.z])));
+ gl.uniform1i(u.Detail,0);gl.uniform1i(u.Contact,1);const b=B.room.bounds;gl.uniform4f(u.Bounds,b.minX,b.minZ,b.maxX-b.minX,b.maxZ-b.minZ);const l=B.room.lampLayout;gl.uniform4f(u.LampLayout,l.first,l.spacing,l.count,l.y);gl.uniform1f(u.FlickerZ,l.flickerZ);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(gl.CCW);gl.clearColor(.08,.09,.075,1);
  let width=0,height=0;const flashLight=new Float32Array(4);const steady=new Float32Array(B.lighting.normal);let lastFlash=false,lastEnemyFlash=false;const enemyLight=new Float32Array(4),model=new Float32Array(9),identity=new Float32Array([1,0,0,0,1,0,0,0,1]);
  function neutral(){gl.uniformMatrix3fv(u.Model,false,identity);gl.uniform3f(u.ModelOrigin,0,0,0);}
