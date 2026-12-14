@@ -45,6 +45,10 @@ assert.deepEqual(F.roadSegments.map(({axis,from,to,center,width})=>[axis,from,to
 assert(F.eastRoadX-F.roadWidth/2>M.MAP.bounds.maxX*M.TILE);
 assert(F.eastReserve.minX>F.roadEastEnd);
 assert.equal(F.bayNear-F.gateZ,26);
+assert.equal(F.debugWalkInZ,87.5);
+const shifted=structuredClone(sunshine);shifted.frontage.debugWalkInOffset=9;
+assert.equal(Maps.create(shifted).frontage.debugWalkInZ,89);
+shifted.frontage.debugWalkInOffset=-1;assert.throws(()=>Maps.create(shifted),/debug walk-in anchor/);
 const roadBoxes=[],roadGeo={palette:{},tri(){},quad(){},box(...args){roadBoxes.push(args)}};
 Roads.create(roadGeo,M,()=>{}).gate();
 assert(roadBoxes.some(([x,y,z,w,h,d,c])=>x===374&&z===-114&&w===8&&d===448&&c==='#596778'));

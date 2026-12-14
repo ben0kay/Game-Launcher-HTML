@@ -33,7 +33,7 @@ const ParkCamera=(()=>{
  function overview(){cancelFocus();const L=ParkModel.LAND;camera.x=(L.minX+L.maxX)/2;camera.z=(L.minZ+L.maxZ)/2;const radius=Math.hypot(L.maxX-L.minX,L.maxZ-L.minZ)/2;camera.span=Math.max(radius,radius/aspect())}
  function entrance(){cancelFocus();camera.x=F.gateX;camera.z=F.gateZ-10;camera.span=Math.max(23,17/aspect())}
  function rotate(a){cancelFocus();camera.yaw=(camera.yaw+a)%(Math.PI*2)}
- function zoom(f){cancelFocus();const L=ParkModel.LAND,radius=Math.max(420,Math.hypot(L.maxX-L.minX,L.maxZ-L.minZ)/2);camera.span=Math.max(7,Math.min(Math.max(radius,radius/aspect()),camera.span*f))}
+ function zoom(f){cancelFocus();const L=ParkModel.LAND,radius=L?Math.max(420,Math.hypot(L.maxX-L.minX,L.maxZ-L.minZ)/2):420;camera.span=Math.max(7,Math.min(Math.max(radius,radius/aspect()),camera.span*f))}
  function pan(dx,dy){cancelFocus();const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}
  // Normal asset picking is a ground-plane footprint query, not a ray
  // against the conservative physical/operating box. The latter deliberately

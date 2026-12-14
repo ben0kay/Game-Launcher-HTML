@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.340';
+const CACHE = PREFIX + 'v0.5.341';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -55,8 +55,8 @@ const assets = new Set([
   'persistence/migrations.js?v=2',
   'persistence/map-slots.js?v=1',
   'simulation/progression/research-view.js?v=4',
-  'maps/sunshine-meadows.js?v=2',
-  'maps/configuration.js?v=3',
+  'maps/sunshine-meadows.js?v=3',
+  'maps/configuration.js?v=4',
   'simulation/progression/upgrade-state.js?v=2',
   'simulation/limits.js?v=1',
   'simulation/staff/payroll.js?v=1',
@@ -108,7 +108,7 @@ const assets = new Set([
   'simulation/visitors/thought-definitions.js?v=2',
   'simulation/visitors/guest-insights.js?v=1',
   'simulation/waste/disposal.js?v=2',
-  'simulation/visitors/visitors.js?v=82',
+  'simulation/visitors/visitors.js?v=83',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=5',
   'simulation/staff/job-registry.js?v=2',
@@ -154,7 +154,7 @@ const assets = new Set([
   'assets/models/characters/staff.js?v=1',
   'assets/models/characters/body.js?v=4',
   'assets/models/characters/templates.js?v=7',
-  'rendering/camera.js?v=11',
+  'rendering/camera.js?v=12',
   'rendering/pov/perspective-camera.js?v=6',
   'rendering/shaders.js?v=6',
   'rendering/lighting.js?v=2',

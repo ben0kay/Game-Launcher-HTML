@@ -9,7 +9,7 @@ const ParkSunshineMeadows={
  land:{minX:-266,maxX:446,minZ:-338,maxZ:304},
  entrances:[{id:'main',firstTile:18,width:4,clearance:1,crossingWidth:9}],
  frontage:{
-  roadZ:114,roadWidth:8,eastRoadX:374,plazaWidth:108,bayX:40,bayZ:108,bayWidth:44,bayDepth:4,
+  roadZ:114,roadWidth:8,debugWalkInOffset:7.5,eastRoadX:374,plazaWidth:108,bayX:40,bayZ:108,bayWidth:44,bayDepth:4,
   parkingX:40,parkingZ:148,parkingWidth:92,parkingDepth:44,
   driveways:[4,76],coachStops:[27,53],activeCoachStop:1,
   parkingRows:[{z:129,aisle:0},{z:142,aisle:0},{z:154,aisle:1},{z:167,aisle:1}],

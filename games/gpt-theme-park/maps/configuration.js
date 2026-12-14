@@ -113,6 +113,10 @@ const ParkMapConfiguration=(()=>{
    const drive=f.driveways.reduce((best,d)=>Math.abs(d-x)<Math.abs(best-x)?d:best);
    return Object.freeze({x,z,row,aisle:f.parkingAisles[aisle],drive,accessible:Math.abs(x-f.parkingX)<10});
   })));
+  // Synthetic walk-in anchors remain independent of the moving road frontage.
+  const debugWalkInOffset=f.debugWalkInOffset??f.roadZ-2.5-gate.z;
+  requireMap(finite(debugWalkInOffset)&&debugWalkInOffset>0&&gate.z+debugWalkInOffset<=land.maxZ,'debug walk-in anchor');
+  const debugWalkInZ=gate.z+debugWalkInOffset;
   const half=f.roadWidth/2,east=f.eastRoadX;
   if(east!==undefined)requireMap(finite(east)&&east-half>buildEast&&east+half+5<land.maxX&&
    east-half>lotRight&&east-half>taperRight&&land.minZ<roadNear,'east road');
@@ -128,7 +132,7 @@ const ParkMapConfiguration=(()=>{
    requireMap(east!==undefined&&encloses(land,eastReserve)&&eastReserve.minX>=east+half+5&&eastReserve.maxZ<=roadNear,'east transport reserve');
   }
   const {stalls:_,eastReserve:_reserve,...layout}=f;
-  const frontage=Object.freeze({...layout,eastReserve,roadSegments:Object.freeze(roadSegments),roadEastEnd:eastEnd,roadNorthZ:land.minZ,gateX:gate.x,gateZ:gate.z,crossingWidth:gate.crossingWidth,
+  const frontage=Object.freeze({...layout,debugWalkInOffset,debugWalkInZ,eastReserve,roadSegments:Object.freeze(roadSegments),roadEastEnd:eastEnd,roadNorthZ:land.minZ,gateX:gate.x,gateZ:gate.z,crossingWidth:gate.crossingWidth,
    roadNear,roadFar,bayNear,bayFar,bayLeft,bayRight,taperLeft,taperRight,parkingNear,
    driveways:Object.freeze([...f.driveways]),coachStops:Object.freeze([...f.coachStops]),
    parkingAisles:Object.freeze([...f.parkingAisles]),parkingRows:Object.freeze(f.parkingRows.map(r=>r.z))});

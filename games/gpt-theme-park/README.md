@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.340
+# GPT Theme Park — v0.5.341
+
+GATE-05 compatibility refinement — v0.5.341: explicit debug spawns and non-vehicle synthetic walk-ins use a map-authored 7.5-unit offset from the main gate, restoring the original 87.5 world-Z anchor for arrivals, departures and route previews. Real vehicle arrivals/returns use the current road layout. The zoom helper supports minimal camera models without world bounds. No layout, transport balance or save changes.
 
 GATE-05 — v0.5.340: first exterior layout pass. Southern road, coach bay, parking and coast move 24 world units south; 108-unit-wide entrance plaza, eastern road with a 90-degree bend and visible future transport reserve. Existing main gate, starter land, build bounds, tile keys, saves and parking count remain. Car exit and coach arrival follow the bend using compiled waypoints; no traffic simulation, security or new facilities yet. Static geometry stays in the terrain batch. Live visual/device verification pending.
 

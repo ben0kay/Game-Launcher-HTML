@@ -17,6 +17,8 @@ const ParkVisitors=(()=>{
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const {center}=Movement;
  const OUTSIDE=M.FRONTAGE.roadZ-2.5;
+ const WALK_IN_Z=M.FRONTAGE.debugWalkInZ;
+ const outsideZ=g=>g?.walkInOutsideZ??OUTSIDE;
  const isPath=b=>M.publicPath(b.id);
  const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('../rides/rides.js'):null);
  const Facilities=typeof ParkFacilities!=='undefined'?ParkFacilities:require('../facilities/facilities.js');
@@ -136,7 +138,7 @@ const ParkVisitors=(()=>{
  const departureLabels={parkClosed:'Park closed',visitLimit:'End of visit',urgentNeed:'Unmet needs',unhappy:'Unhappy',budget:'Budget spent',visitComplete:'Visit complete'};
  const createActivityPlanner=Planner.create;
  function routePreview(g,net,activityRoute,waypoint,chooseHop){
-  return Route.read(g,net,{center,outside:OUTSIDE,departureLabels,activityRoute,waypoint,chooseHop});
+  return Route.read(g,net,{center,outside:outsideZ(g),departureLabels,activityRoute,waypoint,chooseHop});
  }
  // Compatibility for callers that supply the facility maps directly.
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
@@ -163,15 +165,16 @@ const ParkVisitors=(()=>{
   let randomRoutes=true,profileCursor=0,routineHz=0;
   const routineMetrics={calls:0,flushes:0,deferred:0};
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
-  function make(root,assignedAge){
+  function make(root,assignedAge,syntheticWalkIn=false){
    const gender=random()<.5?'male':'female',age=assignedAge??Math.floor(rnd(...Balance.arrival.age));
    const access=Balance.accessibilityFor(random()),accessibility=access.label,mobility=access.mobility;
    const p=center(root),entrance=exitEntrances.get(root),sideArrival=entrance&&entrance.side!=='south';
-   const outside=sideArrival?{x:p.x+entrance.dx*7,z:p.z+entrance.dz*7}:{x:p.x,z:OUTSIDE};
+   const outside=sideArrival?{x:p.x+entrance.dx*7,z:p.z+entrance.dz*7}:{x:p.x,z:syntheticWalkIn?WALK_IN_Z:OUTSIDE};
    const guest={id:++serial,name:pick(names[gender]),gender,age,accessibility,mobility,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
     x:outside.x,z:outside.z,entranceId:entrance?.id,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(...Balance.arrival.pace),walk:0,
     money:Math.floor(rnd(...Balance.arrival.money)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,rideDecisionCooldown:0,recreationCooldown:0,y:0,hunger:rnd(...Balance.arrival.hunger),thirst:rnd(...Balance.arrival.thirst),toilet:rnd(...Balance.arrival.toilet),stamina:rnd(...Balance.arrival.stamina),mood:rnd(...Balance.arrival.mood),boredom:0,patience:rnd(...Balance.arrival.patience),elapsed:0,thought:'excited',thinkIn:rnd(...Balance.arrival.think),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
    if(sideArrival)guest.sideReturn=[outside];
+   else if(syntheticWalkIn)guest.walkInOutsideZ=WALK_IN_Z;
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
@@ -237,7 +240,7 @@ const ParkVisitors=(()=>{
    const n=Math.max(0,Math.min(count,ceiling-guests.length));
    const direct=gateAdmission?.main&&!parkOpen();
    for(let i=0;i<n;i++){
-    const root=pick(net.roots),g=make(root);
+    const root=pick(net.roots),g=make(root,undefined,true);
     if(direct){
      Object.assign(g,center(root),{stage:'wandering',inside:true,node:root,target:null,thinkIn:0});
      arrivals++;onGateCrossing(true);
@@ -331,7 +334,7 @@ const ParkVisitors=(()=>{
    let destination;
    if(g.externalDelay>0){g.externalDelay-=dt;return}
    if(g.external&&g.externalIndex<g.external.length)destination=g.external[g.externalIndex];
-   else if(g.stage==='outside')destination={x:g.x,z:OUTSIDE};
+   else if(g.stage==='outside')destination={x:g.x,z:outsideZ(g)};
    else if(g.target!==null&&g.target>=0)destination=walking.destination(g,net,spreadWalking(g));
    else return;
    if(!Movement.walk(g,destination,dt,.0001))return;
@@ -384,7 +387,7 @@ const ParkVisitors=(()=>{
      unload:v=>{const n=unload(v);groups=null;queried=false;return n},
      groupPresent:id=>{if(!queried){queried=true;return guests.some(g=>g.groupId===id&&g.stage!=='gone')}if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
    }
-   else {const roots=arrivalRoots();spawnClock=open?spawnClock+dt:0;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(roots)))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
+   else {const roots=arrivalRoots();spawnClock=open?spawnClock+dt:0;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(roots),undefined,true))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
    prof?.end('visitorArrivals',arrivalMark);
    const activityMark=prof?.mark();activities.tick(dt,open);
    if(pendingConfiguration.size)for(const build of pendingConfiguration){

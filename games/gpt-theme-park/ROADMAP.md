@@ -909,6 +909,8 @@ Southern road, coach bay, parking and coastline shifted 24 world units; 108-unit
 
 - Introduce reusable oriented road segments, junction/turn waypoints and access connectors using existing transport foundations; do not build a general traffic simulator here. Protect existing internal park coordinates, both tile-key grids/strides, land ownership, building positions and saved path/patrol keys. If extending build bounds requires a key migration, explicitly version and test it first; do not silently relocate old saves. Verify map geometry, crossing access, camera reach, route continuity and legacy save compatibility.
 
+GATE-05 compatibility refinement — v0.5.341: explicit debug spawns and non-vehicle synthetic walk-ins use a map-authored 7.5-unit offset from the main gate, restoring the original 87.5 world-Z anchor for arrivals, departures and route previews. Real vehicle arrivals/returns use the current road layout. The zoom helper supports minimal camera models without world bounds. No layout, transport balance or save changes.
+
 #### GATE-06 — Transport land ownership & construction zones
 
 **Planned** · `gate-06`
