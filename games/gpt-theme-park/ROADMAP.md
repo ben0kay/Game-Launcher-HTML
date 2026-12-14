@@ -227,7 +227,7 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 ## Major Plan 3 — Research, Staff & Park Operations
 
-**3 of 10 remaining phases implemented** · `gpt-park-research`
+**3 of 11 remaining phases implemented** · `gpt-park-research`
 
 Build reliable staff job roles, research and park-management foundations first. Add independent staff shifts and working hours last. Reuse the implemented discovery, blueprint, retrofit, payroll, welfare and staff-job systems; do not rebuild them.
 
@@ -395,11 +395,74 @@ Focused lifecycle, offline, and deterministic wear checks passed locally. Live d
 - Balance one unified economy: staffing wages, research funding, hiring, blueprint acquisition, construction, retrofit/maintenance, park entrance fees, visitor income and land. Compare small and large teams, low/high funding and a starter versus mature park; avoid runaway costs and impossible prerequisites.
 - Run integrated seeded regression and desktop/mobile/offline checks for existing research/blueprint/retrofit systems plus new payroll, welfare, staffing, construction, cleaning, training and dashboard features. Cover interruption, access loss, duplicate charges, independent parks, saves, old saves, pause/speed, visitor safety and performance. Document actual verification and authoring recipes; keep outstanding features planned. Verify shifts separately in final OPS-09 without requiring changes to job providers.
 
+### Phase 11 — Entertainers & dynamic staff influence (OPS-10)
+
+**Planned — implement before final OPS-09 shifts** · `ops-10`
+
+- Build upon the existing game rather than recreating it. Implement OPS-10A–H before the final OPS-09 shift layer; the phase number is stable, not the execution order. Keep entertainment optional and free to guests; parks without entertainers retain their existing behaviour.
+- Reuse the entertainer role, shared recruitment, payroll, welfare, patrols, job eligibility, visitor needs/happiness, memories, overlays, crowd batching and park clock. Static scenery and moving staff influence remain separate effect channels; share only appropriate spatial utilities. No parallel staff, rating, navigation or needs engine. SHOW-06 consumes the same employees later.
+
+#### OPS-10A — Recruitment, qualifications & wages
+
+**Planned** · `ops-10a`
+
+- Activate the existing entertainer role ID through assets/staff/catalogue.js. Author five qualification levels, applicants, shared uniforms and daily wages; illustrative 1–5-star wage rates $25/$35/$45/$60/$80. Reuse roster, recruitment, hiring, payroll, needs and welfare. Use existing automatic roaming and reachable two-point patrols, no new staff building or required entertainer staffing.
+- Define one eligibility boundary for active, funded entertainers inside the park, excluding travel to welfare, breaks, dismissal, egress, other assigned jobs and future off-duty states. Preserve existing role IDs, saved employees and all other jobs; no shift implementation here.
+
+#### OPS-10B — Shared dynamic spatial influence
+
+**Planned** · `ops-10b`
+
+- Add a park-local dynamic influence provider/index alongside static scenery-influence.js. Reuse tile keys and suitable falloff utilities, but do not rebuild the static field on staff movement. Cache bounded local coverage, source attribution and reusable buffers; initially refresh at about 2 Hz in simulation time or on tile/eligibility changes. Invalidate immediately when a source becomes ineligible, moves out, is dismissed or park closes; no offline or paused accrual.
+- Resolve local effective coverage by strongest eligible source (stable ID tie-break), not an additive stack. Support radius/falloff configuration, accurate source attribution and future role-specific channels without implementing security effects. No guest × staff scans, global per-frame rebuilds, extra route searches or renderer dependencies. Keep static scenery unchanged.
+
+#### OPS-10C — Happiness, boredom & age appreciation
+
+**Planned** · `ops-10c`
+
+- Use bounded encounters with one guest-wide entertainment cooldown (initial proposal 45 park minutes via Calendar.toSimulationSeconds, tune with H), no per-entertainer cooldown exploit. Apply via shared needs/event path; settle deferred needs first so FOUND-04 modes cannot duplicate or lose effects. Walking visitors receive distance-scaled happiness and boredom relief; do not satisfy hunger, thirst, toilet, fatigue or reset visit length. Preserve departure and activity policies.
+- Illustrative 1–5-star radius in tiles: 3/4/5/6/7; happiness points: +2/+3/+4/+5/+6; boredom relief points: 5/8/12/16/20. Age appreciation: Child 1.5×, Teen 0.8×, Adult 1×, Older adult 1.1×. Clamp actual mood and boredom to 0–100; reduce underlying exploring elapsed consistently with current boredom formula, not just the displayed value. No full boredom reset, free money, park-wide mood bonus or artificial rating. Values provisional, centralized and measurable.
+
+#### OPS-10D — Patrol assignment & coverage overlay
+
+**Planned** · `ops-10d`
+
+- Reuse existing two-point staff patrol route and selection APIs. Allow automatic roaming or selected reachable patrol endpoints, including inside gate plaza, queue approaches, family zones and long paths. Reuse desktop/mobile placement and overlay interactions; cancel safely, preserve previous assignment, validate path edits and resume patrol after welfare. No automatic new zoning engine.
+- Selected entertainer shows current influence radius and optional planned patrol coverage using shared batched overlays. Distinguish active coverage from planned route, disconnected and absent states. Do not display permanent circles for every employee or add per-frame mesh rebuilds.
+
+#### OPS-10E — Staff statistics & guest experience
+
+**Planned** · `ops-10e`
+
+- Record actual successful encounters, happiness/boredom points restored, distinct visitors served per park day (bounded per-guest/source accounting, no unbounded history), and current patrol status. Separate encounters from unique people and planned coverage from actual results. Reuse staff inspector/roster, park-day clock and existing aggregation; reset daily metrics correctly and avoid fake samples.
+- Register bounded positive entertainment/welcome memories and thoughts via existing visitor experience registry. Record only actual meaningful outcomes, not every tick; attribution must match the source applied. Feed future ratings/reviews only through real observed evidence; no direct rating or arrival bonus. Support OPS-08 coverage without a second dashboard or economy.
+
+#### OPS-10F — Entrance welcomes & queue entertainment
+
+**Planned** · `ops-10f`
+
+- Reward gate patrols through one actual welcome encounter per admitted guest, only inside the park and in active influence shortly after entry; no benefit to rejected guests, no extra fee, no duplicate rewards with the ordinary encounter. Preserve ticket transaction and gate routing. Use the same cooldown, source attribution and age effects; welcome memory is optional evidence.
+- For physically present queued visitors within reach, offer a bounded temporary reduction in queue-related mood penalty rather than altering queue tolerance, capacity, boarding or dispatch. Preserve attendant tolerance snapshots and existing abandonment checks. No wall/indoor entertainment through inaccessible geometry where existing cheap access checks can exclude it; no per-guest LOS raycasts. Exclude riding, indoor, outside and departing guests from new encounters. Reuse shared visitor state and needs paths.
+
+#### OPS-10G — Costumes, gestures & visual polish
+
+**Planned** · `ops-10g`
+
+- Author a distinctive entertainer uniform and optional cosmetic mascot/jester/magician variants through existing character templates, role metadata and crowd batching; select appearance once, use cached equipment/poses and subtle waves or juggling gestures while working. Keep all motion and visual effects cosmetic, respect reduced-motion and device settings.
+- Costume-specific preferences and show staffing are optional later extensions; no new gameplay dependencies or individual draw calls. SHOW-06 later uses real staff at registered performer posts and disables roaming influence while assigned there.
+
+#### OPS-10H — Balance, performance & integrated verification
+
+**Planned** · `ops-10h`
+
+- Test no-entertainer parity, all qualification/age combinations, distance falloff, overlapping sources, shared cooldown, boredom elapsed consistency, queue vs attendant independence, gate admissions, patrol routing, breaks, payroll suspension, dismissal, closure, saves/old saves, pause and 1×/2×/4×. Test all routine-needs modes and independent parks; do not introduce offline rewards or save compatibility regressions.
+- Compare actual visitor happiness, unhappy departures, park-time stay, encounters per wage, overlap and queue outcomes for gate/plaza/queue/quiet-area patrols. Tune provisional values without making unmet needs irrelevant. Measure warmed 1,000+ guest desktop/mobile simulation and crowd cost; no claimed FPS without evidence. Run focused tests and core/check.cjs; document results and outstanding checks. Keep OPS-09 shifts and SHOW-06 venue staffing separate.
+
 ### Phase 10 — Staff shifts, working hours & attendance (OPS-09)
 
 **Planned** · `gpt-park-staff-shifts`
 
-- OPS-09A — Implement one role-independent staff availability/schedule layer after OPS-03–06, RES-09/10 and OPS-08. Use the existing park clock and shared dispatcher. Preserve the current always-available policy for existing parks; offer simple opt-in schedules/presets (e.g. 08:00–18:00), with persisted schedule and attendance state. Trigger changes at clock boundaries, handle pause, accelerated time, midnight and missed boundaries deterministically, without polling each job or introducing per-role clock branches.
+- OPS-09A — Implement one role-independent staff availability/schedule layer after OPS-03–06, RES-09/10, OPS-08 and OPS-10. Use the existing park clock and shared dispatcher. Preserve the current always-available policy for existing parks; offer simple opt-in schedules/presets (e.g. 08:00–18:00), with persisted schedule and attendance state. Trigger changes at clock boundaries, handle pause, accelerated time, midnight and missed boundaries deterministically, without polling each job or introducing per-role clock branches.
 - OPS-09B — At shift end stop new assignments, preserve the worker's patrol zone, preferred post or job intent, and request safe interruption/egress via the shared dispatcher. Release live reservations once; preserve unfinished repair/construction/cleaning/research progress with the owning system and never lock a job overnight. Route employees through checkout and the gate; off-duty employees cannot work. At the next shift start, route them back through the gate and resume their previous patrol/post/job intent when still valid and free, otherwise use the normal dispatcher. Revalidate targets, access and staffing; never teleport workers into unsafe locations or duplicate claims.
 - OPS-09C — Add staggered break coverage and handovers using existing welfare and stationary post jobs. Keep payroll authoritative: define paid attendance intervals, safe overtime/egress and no offline accrual or duplicate charges; existing always-available staff retain current rules. Update staff/ride inspectors and OPS-08 dashboard with next shift, on-duty coverage and absence reasons; reuse OPS-06 morale rules. Required staffing, if introduced, must consume actual occupancy rather than schedules and preserve independent closure reasons.
 - OPS-09D — Test all existing roles unchanged with schedules disabled; then test scheduled patrol return, stationary ride/research posts, finite job handoff, no cover, inaccessible exits, reassignment while off duty, midnight, time acceleration, payroll interruption, old saves and save/load mid-transition. Confirm staff job providers never read or own shift hours, clock events do not rebuild routes unnecessarily, and no added per-frame whole-park/roster scans. Run integrated regressions and desktop/mobile/offline checks; measure performance and document actual results.
@@ -976,8 +1039,9 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 **Planned** · `show-06`
 
-- Later, integrate actual hired entertainers via the existing staff catalogue, job dispatcher, welfare, payroll and optional future shift policy. Use authored performer posts and qualification-based bounded show outcomes only when real staff perform; preserve cosmetic baseline until the opt-in staffing policy is ready.
+- After OPS-10, integrate the same hired entertainers via the existing staff catalogue, job dispatcher, welfare, payroll and optional future shift policy. Use authored performer posts and qualification-based bounded show outcomes only when real staff perform; preserve cosmetic baseline until the opt-in staffing policy is ready.
 - Coordinate with staff operations and rating/review evidence; reuse shared closure, assignments, needs and quality hooks. No independent employee simulator or fictional staff performance claims. Test breaks, absence, reassignment, closure, saves and multiple stages.
+- Suspend roaming influence while assigned to a show post; do not duplicate entertainer recruitment, payroll or encounter rewards.
 
 
 ### Idea 28 — TIME-01: Unified park time & simulation balance

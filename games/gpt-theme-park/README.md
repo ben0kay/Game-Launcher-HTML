@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.296
 
+OPS-10 roadmap planning: Major Plan 3 now includes eight planned entertainer subphases (recruitment, dynamic influence, bounded guest encounters, patrols, measured outcomes, entrance/queue entertainment, visual polish and verification). Reuse the current staff role, patrol/payroll/welfare, visitor needs and crowd foundations; SHOW-06 uses the same staff later, and OPS-09 remains the final shift layer. Arcade Ideas mirrors the roadmap and the earlier TIME-01 reconciliation. Planning only; no gameplay changes.
+
 **COASTER-01B.6:** The $6,500 Custom Roller Coaster station is available under Rides → Thrill. `simulation/tracks/coaster-construction.js` owns socket transforms, versioned draft routes, authoritative plan/edit/undo and strict reservations. Stations can be placed, saved, moved while empty and demolished. Track edits are development APIs for COASTER-02. Train dispatch stays disabled pending production geometry and COASTER-05.
 
 COASTER-01B.5: validated draft custom_steel_coaster profile (shared station/socket data, 3 cars/12 seats, 3–18 wu spans, 1–36 wu height, ±60° pitch, ±65° bank, 128 pillars, provisional $110/wu and $65/support). Conservative 2.7 wu envelope is a provisional carrier/passenger allowance, not certified production clearance. Profile remains outside live builtins until B.6; Splash and Skyloop unchanged.
