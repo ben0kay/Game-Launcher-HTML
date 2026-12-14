@@ -148,7 +148,7 @@ const ParkTrackProfiles=(()=>{
  // Keep the original envelope on section for compatible-join handling.
  function precisionEnvelope(profile,geometry,start,end,Core){
   if(!profile.constructionClearance||!profile.trainClearance)return null;
-  const body=profile.train,margin=profile.constructionClearance.margin,staticRadius=profile.constructionClearance.staticRadius;
+  const body=profile.trainClearance,margin=profile.constructionClearance.margin,staticRadius=profile.constructionClearance.staticRadius;
   const samples=geometry.samples,tangent=p=>[Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),Math.cos(p.yaw)*Math.cos(p.pitch)];
   const frames=samples.map((p,i)=>Core.sampleFrame({...p,...(i===0?{tangentHint:tangent(start)}:i===samples.length-1?{tangentHint:tangent(end)}:{})},samples[Math.max(0,i-1)],samples[Math.min(samples.length-1,i+1)]));
   const flat=frames.every(f=>Math.abs(f.y-start.y)<1e-8&&Math.abs(f.tangent[1])<1e-8&&Math.abs(f.side[1])<1e-8&&f.up[1]>1-1e-8);
@@ -158,7 +158,7 @@ const ParkTrackProfiles=(()=>{
   if(flat&&frames.every(f=>Math.hypot(...f.tangent.map((v,i)=>v-first[i]))<1e-8&&Math.abs((f.x-start.x)*first[2]-(f.z-start.z)*first[0])<1e-8)){
    const radius=Math.max(staticRadius,body.halfWidth)+margin+1e-6,axial=body.halfLength;
    if(radius+axial<=profile.envelope.radius+margin)
-    return freeze({radius,axial,below:Math.min(profile.envelope.below,Math.max(staticRadius,body.below))+margin+1e-6,above:Math.min(profile.envelope.above,Math.max(staticRadius,body.above))+margin+1e-6});
+    return freeze({radius,axial,deviation:1e-6,below:Math.min(profile.envelope.below,Math.max(staticRadius,body.below))+margin+1e-6,above:Math.min(profile.envelope.above,Math.max(staticRadius,body.above))+margin+1e-6});
   }
   const extents=frames.map(f=>{
    let radius=staticRadius,below=staticRadius,above=staticRadius;
