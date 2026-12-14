@@ -44,7 +44,9 @@ function audit(options={}){
   if(assetId!==null&&item.id!==assetId)continue;
   const declared=item.height??null,base={id:item.id,name:item.name,declared};
   if(item.capabilities?.placement==='landPurchase'){rows.push({...base,status:'exempt',reason:'Nonphysical land purchase'});continue}
-  if(item.ride&&item.ride.operational!==false){rows.push({...base,status:'deferred-motion',reason:'Full operating envelope requires separate motion audit'});continue}
+  // Custom coaster stations keep a fixed static footprint even when their
+  // independently certified routes are operational.
+  if(item.ride&&item.ride.operational!==false&&!item.coasterProfile){rows.push({...base,status:'deferred-motion',reason:'Full operating envelope requires separate motion audit'});continue}
   let highest=-Infinity,lowest=Infinity,placedHighest=-Infinity,archHighest=-Infinity,railHighest=-Infinity,cases=0;
   const bounds=[];
   function sample(b,level,smooth,options={}){

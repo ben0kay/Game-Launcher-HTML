@@ -42,7 +42,7 @@ assert(!at.staffInterior);assert.equal(at.job.target.entry,ride.exitKey);
 const Q=require('../games/gpt-theme-park/simulation/visitors/queue-patience.js');
 const state=()=>ride.attendantState.read();
 const guest=()=>({pace:2,walk:0,money:100,mood:80,stamina:100,patience:60,age:25,personality:{thrill:.5},node:ride.entryKey});
-const base=Q.tolerance(guest(),ride.def);
+const base=Q.tolerance(guest(),ride.def,Q.balance,M.assetTier(sky.id).queuePatienceMultiplier);
 const cached=state();assert.equal(cached.worker,at);assert.equal(cached.status,'on-post');assert(cached.occupied);
 const originalStars=at.stars;
 for(let n=1;n<=5;n++){at.stars=n;assert.equal(state(),cached);near(state().queueToleranceMultiplier,1+(n-1)*.05);}

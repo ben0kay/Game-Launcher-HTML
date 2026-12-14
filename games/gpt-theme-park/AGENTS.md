@@ -319,3 +319,6 @@ For LITTER-04B/C, reuse `localAt`, `localKey`, `hasLocalWork` and the shared dis
 
 
 COASTER-06A/B: cache station sockets by building identity plus position/rotation/profile; route and circuit caches must match the current socket identity. Preserve immutable paid-section reuse and local index records. Precision crossing regressions must test actual registered interval overlap rather than historical spherical bounds. The 32-circuit synthetic fixture is not a device FPS benchmark; COASTER-06C retains live integration/scale checks.
+
+
+COASTER-06C: static station authoring audits must include operational pillar coasters but never claim their variable routes fit the station box. Dynamic route certification remains independent. Shared ride tests must include registered Prestige and attendant modifiers. Test a second named profile without adding a public asset; simulated mesh submissions are not GPU measurements.

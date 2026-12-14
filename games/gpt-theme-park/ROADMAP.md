@@ -1249,7 +1249,9 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 #### COASTER-06 — Saves, editing, optimization & regression verification
 
-**06A/B delivered in v0.5.334 · focused regression and synthetic scale verification; 06C pending** · `coaster-06`
+**06A/B delivered; 06C verification in progress (focused coaster CI passed; new integration fixture and device checks pending)** · `coaster-06`
+
+- COASTER-06C — verification pass: v0.5.334 CI passed every focused coaster, precision, scale, startup and Track Core fixture. Browser smoke passed Theme Park title/New Park, saved park and portrait UI; it subsequently failed a homepage shortcut-count assertion. Corrected the authoring-only static station audit to include operational custom coaster stations, and the attendant regression to include the existing Prestige queue multiplier. Added a two-named-profile operational integration fixture (different fares, speeds, car counts, repairs, shared mesh submission and save restoration). Both distinct layouts passed actual isolated construction and circuit certification; full fixture execution and wider CI pending. No new gameplay or rendering mechanics. Real GPU/device and 1,000+ crowd FPS profiling remain outstanding.
 
 - COASTER-06A/B — v0.5.334: reconcile precision crossing regression with measured separated/overlapping intervals; verify 32 certified circuits, 256 sections and 57,600 car-pose samples with unchanged circuit/geometry identities, local index ownership, failed edit atomicity, undo and route reconstruction. Socket, route and motion caches now also invalidate on station transform changes, preventing stale coordinates. No new simulation work, physics, clearance policy or ride mechanics. Synthetic CPU checks only; integrated browser/GPU/crowd/device profiling and full regression review remain COASTER-06C.
 - 06C: integrated desktop/mobile and crowd/GPU profiling, full suite, shared lifecycle and second named operational profile verification. Do not claim measured FPS from synthetic CPU tests.

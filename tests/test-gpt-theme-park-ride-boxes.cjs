@@ -13,7 +13,9 @@ for(const r of rows){
  assert(!['unsupported-motion','unverified-stationary'].includes(r.status),r.id+' lacks an audit profile');
  if(r.mode==='custom-track'){assert(r.routeProfile.routeRadius>0);assert(!r.continuousEnvelope)}
  else if(r.mode==='station'){
-  assert.equal(M.items[r.id].ride.operational,false,r.id+' must remain construction-only');
+  const item=M.items[r.id];
+  assert(item.coasterProfile,r.id+' station must own a registered pillar profile');
+  if(item.ride.operational!==false)assert(item.coasterTrackProfile.trainClearance&&item.coasterStation.runningLane,r.id+' requires a separate operational envelope');
   assert.equal(r.status,'station-only',JSON.stringify(r));assert.deepEqual(r.meshExceeds,[]);
   assert(!r.continuousEnvelope,r.id+' must not claim train certification');
  }

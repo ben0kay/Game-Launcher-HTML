@@ -177,6 +177,7 @@ function audit(options={}){
   if(!item.ride||(assetId&&item.id!==assetId))continue;
   if(item.coasterProfile){
    const row=require('./audit-asset-heights.cjs').audit({model,assetId:item.id})[0];
+   if(!row?.bounds?.length)throw Error('Missing static station audit for '+item.id);
    const box=declaredBox(item),staticBound=bounds();
    for(const bound of row.bounds){
     const odd=bound.rotation%2;
