@@ -42,6 +42,7 @@ const ParkShops=(()=>{
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
  const serviceSpeed=shop=>M.upgradeEffects.factor(shop.build,'serviceSpeedMultiplier');
  const duration=shop=>(shop.build.visitSeconds??shop.def.seconds)/serviceSpeed(shop);
+ const Sanitation=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('../waste/facility-state.js');
  const available=shop=>!!shop&&M.operationalAvailable(shop.build,!!shop.access);
  function canEnter(g,shop,early=g.earlyService===true){
   if(!available(shop)||g.money<price(shop)||!eligible(g,shop.def))return false;
@@ -108,6 +109,7 @@ const ParkShops=(()=>{
   Object.assign(g,{shopSeat:i,x:x+dz*slot.x+dx*slot.z,z:z-dx*slot.x+dz*slot.z,y:g.mobility==='wheelchair'?.15:slot.y,heading:slot.heading+Math.atan2(dx,dz),walk:0});
  }
  function create(random=Math.random,demand=null,waste=null) {
+  const toiletRequests=new Set();
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
@@ -136,6 +138,8 @@ const ParkShops=(()=>{
     next.set(id,shop);
    }
    for(const [g,claim] of browseClaims)if(next.get(claim.shop.id)!==claim.shop||!claim.shop.access)releaseBrowse(g);
+   toiletRequests.clear();
+   for(const shop of next.values())if(shop.build.sanitationClosed&&M.items[shop.build.id].sanitation)toiletRequests.add(shop);
    shops=next;
    activeServices=[...offered];
    indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
@@ -229,7 +233,14 @@ const ParkShops=(()=>{
      }
      g.serviceTime-=dt;
      if(g.serviceTime>1e-6)continue;
-     if(completeService(shop,g,pay,waste)&&!needDriven(shop.def))g.lastIndoorShop=shop.id;
+     if(completeService(shop,g,pay,waste)){
+      if(!needDriven(shop.def))g.lastIndoorShop=shop.id;
+      const sanitation=M.items[shop.build.id].sanitation;
+      if(sanitation){
+       Sanitation.recordUse(shop.build,sanitation);
+       if(shop.build.sanitationClosed)toiletRequests.add(shop);
+      }
+     }
      shop.indoorGuests.splice(i--,1);
      delete g.shopSeat;delete g.shopActivity;delete g.shopApproach;
      Object.assign(g,shop.door,{y:0});
@@ -264,7 +275,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {toiletRequests,sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

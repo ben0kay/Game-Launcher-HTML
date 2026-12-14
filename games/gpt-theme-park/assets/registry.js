@@ -251,6 +251,8 @@ const ParkAssetRegistry=(()=>{
    if(takeaway!==undefined&&(!takeaway||item.service.indoor||!Number.isFinite(takeaway.minutes)||takeaway.minutes<=0||
     !Number.isSafeInteger(takeaway.units)||takeaway.units<1))
     throw new Error('Invalid takeaway definition for '+id);
+   const WasteFacilityState=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('../simulation/waste/facility-state.js');
+   WasteFacilityState.validate(item);
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};

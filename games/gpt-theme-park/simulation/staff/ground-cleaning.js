@@ -9,6 +9,7 @@ const ParkGroundCleaning=(()=>{
    welfarePolicy:'finish-work',
    localAt(tile){return getMess()?.at(tile);},
    localKey:row=>row.id,
+   valid:row=>getMess()?.at(row.tile)===row,
    hasLocalWork:()=>!!getMess()?.count(),
    target(row){
     const mess=getMess(),type=mess.type(row.type);

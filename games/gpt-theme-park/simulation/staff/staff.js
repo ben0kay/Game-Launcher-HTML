@@ -10,6 +10,7 @@ const ParkStaff=(()=>{
  const Assignments=typeof ParkStaffAssignments!=='undefined'?ParkStaffAssignments:require('./assignments.js');
  const AttendantPosts=typeof ParkRideAttendantPosts!=='undefined'?ParkRideAttendantPosts:require('./ride-attendant-posts.js');
  const LocalJobs=typeof ParkStaffLocalJobs!=='undefined'?ParkStaffLocalJobs:require('./local-jobs.js');
+ const WasteService=typeof ParkStaffWasteService!=='undefined'?ParkStaffWasteService:require('./waste-service.js');
  const GroundCleaning=typeof ParkGroundCleaning!=='undefined'?ParkGroundCleaning:require('./ground-cleaning.js');
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
  const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('../progression/retrofit.js');
@@ -32,6 +33,7 @@ const ParkStaff=(()=>{
     work:w.job.provider.label+' ',exit:'Leaving '})[w.job.phase]+name+(w.welfareWarning?' · '+w.welfareWarning:'');
   }
   if(w.rest){const name=M.items[w.rest.build.id].name;return ({approach:'Heading to '+name,enter:'Entering '+name,resting:'Resting in '+name,serving:'On a break at '+name,exit:'Leaving '+name})[w.rest.phase];}
+  if(w.wasteWarning)return w.wasteWarning;
   if(w.welfareWarning)return w.welfareWarning;
   return w.routes?'Patrolling':w.record.patrol?'Patrol disconnected':w.target===null&&w.node===null?'Waiting for paving':'Walking the paths';
  }
@@ -58,14 +60,16 @@ const ParkStaff=(()=>{
   return true;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,localJobPolicy}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
   const retrofit=Retrofit.create(M,state,onRetrofitComplete,[Retrofit.rideSite,...retrofitSites]);
   const workers=[],payroll=Payroll.create(state),assignments=Assignments.create(M.items,workers);
   const attendants=AttendantPosts.create(M,assignments);
-  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,repairs.service,repairs.depot,research.provider,retrofit.provider,attendants.provider,...(groundMess?[GroundCleaning.create(groundMess)]:[]),...jobProviders]);
+  const waste=wasteFacilities?WasteService.create(M,state,wasteFacilities):null;
+  const wasteProviders=waste?[waste.bin,waste.requested,waste.hauling,waste.recovery]:[];
+  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,repairs.service,repairs.depot,research.provider,retrofit.provider,attendants.provider,...(groundMess?[GroundCleaning.create(groundMess)]:[]),...wasteProviders,...jobProviders]);
   const localJobs=LocalJobs.create(providers,localJobPolicy);
   const jobs=new Set();
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
@@ -119,17 +123,23 @@ const ParkStaff=(()=>{
    const topologyChanged=net.paths!==nextNet.paths;
    builds=nextBuilds;net=nextNet;rideOperations=rides;dispatchIn=0;
    engineeringAssets=builds.filter(M.mechanicRepair);
+   waste?.sync(builds,net);
    assignments.sync(builds);
    welfare.sync(builds,net,workers);
    for(const worker of workers){
     if(topologyChanged&&worker.job?.local&&!localRouteValid(worker.job))releaseJob(worker.job);
     // Visible posts retain their service path until egress, even if access changes.
-    if(worker.job?.provider.safeDismissal&&insideJob(worker.job)){worker.routes=patrolRoutes(worker);continue;}
+    if(worker.job?.provider.safeDismissal&&!worker.job.local&&insideJob(worker.job)){worker.routes=patrolRoutes(worker);continue;}
     if(worker.node===null){
      if(worker.target===null||!net.paths.has(worker.target))placeAtEntrance(worker);
     }else if(!net.paths.has(worker.node))placeAtEntrance(worker);
     else if(worker.target!==null&&!net.paths.has(worker.target)){
      Object.assign(worker,Movement.center(worker.node));worker.target=null;
+    }
+    const load=waste?.known(worker);
+    if(load&&!worker.wasteRestored&&net.paths.has(load.tile)&&net.distance[load.tile]>=0){
+     Object.assign(worker,Movement.center(load.tile),{node:load.tile,target:null,hidden:false});
+     worker.wasteRestored=true;
     }
     worker.routes=patrolRoutes(worker);
    }
@@ -288,7 +298,8 @@ const ParkStaff=(()=>{
      M.maintenance.measure(job.target.build,'waitingMinutes',elapsed,state);
    }
    refreshJobs();
-   const available=workers.filter(canTakeWork);
+   if(waste)dispatchWaste();
+   const available=workers.filter(w=>canTakeWork(w)&&!waste?.known(w));
    const exclusive=new Set([...jobs].filter(job=>job.worker&&job.provider.exclusiveBuilding).map(job=>job.target.build));
    let engineeringDispatched=false;
    for(const provider of providers){
@@ -391,12 +402,63 @@ const ParkStaff=(()=>{
    }
    return node===target.entry;
   }
+  function pathDistance(route,start,end){
+   if(start===null||!route)return Infinity;
+   let steps=0;
+   while(start!==end){
+    start=route[start];
+    if(!(start>=0)||++steps>net.paths.size)return Infinity;
+   }
+   return steps;
+  }
+  function nearestJanitor(candidates,route,entry,eligible){
+   let winner=null,best=Infinity;
+   for(const worker of candidates){
+    if(!eligible(worker))continue;
+    const distance=pathDistance(route,worker.target??worker.node,entry);
+    if(distance<best){winner=worker;best=distance;}
+   }
+   return winner;
+  }
+  function dispatchWaste(){
+   const janitors=workers.filter(w=>w.roleId==='janitor'&&!w.hidden&&!w.pendingDismissal&&!w.rest&&!w.payrollPaused);
+   if(!janitors.length)return;
+   for(const worker of janitors){
+    if(worker.job||!waste.known(worker))continue;
+    const match=waste.delivery(worker);
+    worker.wasteWaiting=!match;
+    worker.wasteWarning=match?'':'Collected waste awaiting reachable delivery';
+    if(match)claimLocal(worker,waste.hauling,match);
+   }
+   for(let attempt=0;attempt<2;attempt++){
+    const site=waste.nextRequest();
+    if(!site||localClaimed(waste.requested,site.build)||!site.access)continue;
+    const worker=nearestJanitor(janitors,site.route,site.access.entry,w=>!waste.known(w)&&
+     (!w.job||w.job.provider.id==='ground-cleaning'||w.job.provider.id===waste.bin.id));
+    if(!worker)continue;
+    const match=waste.toiletRequest(site,worker.target??worker.node);
+    if(!match)continue;
+    if(worker.job)releaseJob(worker.job);
+    claimLocal(worker,waste.requested,match);
+   }
+   if(!janitors.some(w=>!w.job&&!waste.known(w)))return;
+   const load=waste.nextRecovery();
+   if(!load||localClaimed(waste.recovery,load.id))return;
+   const field=waste.recoverField(load.tile);
+   const worker=nearestJanitor(janitors,field,load.tile,w=>!w.job&&!waste.known(w));
+   if(!worker)return;
+   const match=waste.recover(load,worker.target??worker.node,field);
+   if(match)claimLocal(worker,waste.recovery,match);
+  }
   function discoverLocal(worker){
-   if(!canTakeWork(worker))return;
+   if(!canTakeWork(worker)||waste?.known(worker))return;
    const match=localJobs.discover(worker,net,localClaimed);
    if(!match)return;
-   const {provider,target,route}=match,key=target.key;
-   if(key===undefined||!net.paths.has(target.entry)||typeof target.safe!=='function'||
+   claimLocal(worker,match.provider,match);
+  }
+  function claimLocal(worker,provider,{target,route}){
+   const key=target.key;
+   if(key===undefined||localClaimed(provider,key)||!net.paths.has(target.entry)||typeof target.safe!=='function'||
       typeof target.advance!=='function'||!target.safe())return;
    const job={local:true,provider,target,route,index:0,key,worker,phase:'approach'};
    providerJobs.get(provider.id).set(key,job);jobs.add(job);worker.job=job;
@@ -404,7 +466,7 @@ const ParkStaff=(()=>{
   }
   function stepLocalJob(worker,dt){
    const job=worker.job,{target,route}=job;
-   if(!target.safe()){releaseJob(job);return;}
+   if(!target.safe()){releaseJob(job);worker.welfareCheck=0;return;}
    if(worker.target!==null||worker.node!==target.entry){
     if(worker.target===null){
      const next=route[job.index++];
@@ -412,14 +474,17 @@ const ParkStaff=(()=>{
      worker.target=next;
     }
     walkPublic(worker,dt);
+    if(worker.target===null)target.arrivedNode?.(worker.node);
     return;
    }
+   if(target.ready&&!target.ready()){setJobPhase(job,'waiting');worker.stage='staffIdle';return;}
    if(job.phase!=='work')setJobPhase(job,'work');
    worker.stage=job.provider.workStage??'staffIdle';
    if(!target.advance(worker,Calendar.toParkMinutes(dt)))return;
    releaseJob(job,true);
    worker.welfareCheck=0;
    localJobs.rescan(worker);
+   if(waste?.known(worker))dispatchIn=0;
   }
   function stepJob(worker,dt){
    if(worker.job.local){stepLocalJob(worker,dt);return;}
@@ -532,14 +597,15 @@ const ParkStaff=(()=>{
     if(worker.restCooldown>0)worker.restCooldown=Math.max(0,worker.restCooldown-dt);
     worker.welfareCheck=(worker.welfareCheck??0)-dt;
     const job=worker.job;
-    if(worker.rest||worker.welfareCheck>0||job?.phase==='exit'||
+    if(worker.rest||worker.welfareCheck>0||job?.phase==='exit'||waste?.known(worker)&&!worker.wasteWaiting||
+       job&&job.provider===waste?.hauling||
        job?.phase==='work'&&job.provider.welfarePolicy==='finish-work')continue;
     worker.welfareCheck=Welfare.checkSeconds;
     if(job&&insideJob(job)&&!job.target.safe())continue;
     const atPost=job?.provider.stationary&&job.phase==='work';
     const node=job&&insideJob(job)?job.target.entry:worker.target??worker.node;
     if(!welfare.evaluate(worker,node,!!job&&job.provider.welfarePolicy!=='finish-work'&&!atPost)||!job)continue;
-    if(insideJob(job))beginExit(job);
+    if(!job.local&&insideJob(job))beginExit(job);
     else releaseJob(job);
    }
    dispatchIn-=dt;
@@ -572,7 +638,8 @@ const ParkStaff=(()=>{
    const index=workers.indexOf(worker),recordIndex=state.staff?.indexOf(worker?.record)??-1;
    if(index<0||recordIndex<0)return false;
    assignments.clear(worker);
-   if(worker.job?.provider.safeDismissal&&insideJob(worker.job)){
+   waste?.releaseOwner(worker);
+   if(worker.job?.provider.safeDismissal&&!worker.job.local&&insideJob(worker.job)){
     // Remove the hire from persistent payroll now, but keep the visual worker until safe exit.
     welfare.release(worker);worker.pendingDismissal=true;pendingDismissals++;beginExit(worker.job);
     state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;return true;
@@ -588,7 +655,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  return {create,walkingPace,activity,roster,location,repairMinutes:defaultRepairs.minutes};
 })();

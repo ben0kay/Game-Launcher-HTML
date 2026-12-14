@@ -46,3 +46,6 @@ LITTER-02A: optional per-building `wasteFill` is an integer waste-unit count on 
 
 
 Ground mess saves in optional `groundMess` records with `tile`, `type` and `id`. Normalize known types and valid public path tiles. Retain existing mess on temporarily disconnected paths; graph sync removes records only when the public tile is demolished. New placement still requires a reachable public tile. Bin `wasteFill` remains independent. Live visitor waste, retries and routes are transient.
+
+
+LITTER-04B/C: Saved waste loads contain an ID, janitor owner if employed, amount and safe tile. Dismissal clears ownership so another janitor can recover the load. Toilet cleanliness and receiver totals are optional building state; cleaning requests, routes and local observations are derived.

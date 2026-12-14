@@ -1,7 +1,7 @@
 'use strict';
 
 const ParkInspectorShared=(()=>{
- const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard',retrofit:'Retrofit shutdown',maintenance:'Preventative maintenance'};
+ const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard',retrofit:'Retrofit shutdown',maintenance:'Preventative maintenance',sanitation:'Awaiting toilet cleaning'};
  function create({$,text,M,paint,actions}){
   function priceSection(capability,id){
    const root=id+'-control';
@@ -82,7 +82,22 @@ const ParkInspectorShared=(()=>{
     repair.disabled=automatic||M.maintenance?.claimed(b)||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
      condition>=100&&!b.breakdown||state.cash<cost;
    }};
-  return [maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
+  const sanitation={id:'toilet-cleanliness',matches:({i})=>!!i.sanitation,paint(){},
+   summary:({b,crew})=>{
+    const phase=crew.toiletCleaningPhase?.(b);
+    const status=phase?({approach:'Janitor on the way',waiting:'Waiting for visitors to clear',work:'Cleaning'})[phase]:
+     b.sanitationClosed?'Closed · awaiting janitor':'Cleanliness';
+    return status+' · '+Math.round(b.toiletCleanliness??100)+'%';
+   }};
+  const receiver={id:'waste-receiver',matches:({i})=>!!i.wasteReceiver,paint(){},
+   summary:({b,crew,construction})=>{
+    const info=crew.wasteReceiverInfo?.(b);
+    const status=construction?'Under construction':!info?.connected?'Connect a public path':
+     info.available?'Accepting deliveries':'Deliveries unavailable';
+    return status+' · '+(info?.received??0).toLocaleString()+' waste received'+
+     (info?.pending?' · '+info.pending+' loads awaiting recovery'+(info.blocked?' ('+info.blocked+' disconnected)':''):'');
+   }};
+  return [sanitation,receiver,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
  return {create};
 })();

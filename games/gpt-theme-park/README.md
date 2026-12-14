@@ -1159,3 +1159,6 @@ OPS-04B–G (v0.5.297): Engineering uses the shared staff dispatcher and conditi
 
 
 LITTER-01 and LITTER-02B–E: Takeaway purchases create transient waste after their authored walking-consumption timer. Visitors use bounded path-step searches and atomic bin deposits. Discarded waste is saved as sparse typed ground-mess records. Visible litter and janitor cleanup are planned.
+
+
+LITTER-04B/C (v0.5.336): Janitors remember local waste, deliver bin contents to a reachable Recycling Centre and respond to dirty toilet requests. Toilet cleanliness, cumulative deliveries and in-transit loads survive saving.

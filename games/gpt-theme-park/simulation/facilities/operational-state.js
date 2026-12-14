@@ -4,13 +4,13 @@
 // reservations, cancellation, work completion and safe exit.
 const ParkOperationalState=(()=>{
  const shutdownReasons=Object.freeze(['manual','breakdown','hazard']);
- const reasonNames=Object.freeze([...shutdownReasons,'retrofit','configuration','maintenance']);
- const MANUAL=1,BREAKDOWN=2,HAZARD=4,RETROFIT=8,CONFIGURATION=16,MAINTENANCE=32;
+ const reasonNames=Object.freeze([...shutdownReasons,'retrofit','configuration','maintenance','sanitation']);
+ const MANUAL=1,BREAKDOWN=2,HAZARD=4,RETROFIT=8,CONFIGURATION=16,MAINTENANCE=32,SANITATION=64;
  function create({constructing,implicitBreakdown}){
   function mask(b){
    if(!b)return 0;
    return (b.open===false?MANUAL:0)|(b.breakdown===true||implicitBreakdown(b)?BREAKDOWN:0)|
-    (b.hazard===true?HAZARD:0)|(b.upgradeWork?RETROFIT:0)|(b.pendingConfiguration?CONFIGURATION:0)|(b.maintenance===true?MAINTENANCE:0);
+    (b.hazard===true?HAZARD:0)|(b.upgradeWork?RETROFIT:0)|(b.pendingConfiguration?CONFIGURATION:0)|(b.maintenance===true?MAINTENANCE:0)|(b.sanitationClosed===true?SANITATION:0);
   }
   function reasonsFor(bits){
    const result=[];
@@ -32,7 +32,7 @@ const ParkOperationalState=(()=>{
    if(operation?.broken||(bits&BREAKDOWN))return 'broken';
    if(bits&HAZARD)return 'hazard';
    if(bits&RETROFIT)return 'retrofit';
-   if(bits&(MANUAL|CONFIGURATION|MAINTENANCE))return 'closed';
+   if(bits&(MANUAL|CONFIGURATION|MAINTENANCE|SANITATION))return 'closed';
    if(underConstruction)return 'construction';
    if(operation&&!operation.ready)return 'setup';
    return 'active';

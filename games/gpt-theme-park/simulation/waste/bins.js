@@ -103,7 +103,18 @@ const ParkWasteBins=(()=>{
    }
    return 'accepted';
   }
-  return Object.freeze({sync,siteFor,at,available,inspect,tryDeposit,visualChunks,get revision(){return revision}});
+  function take(site,tile,accept){
+   if(!available(site)||!site.access.includes(tile))return false;
+   const amount=fill(site.build,site.def);
+   if(amount<Math.ceil(site.def.capacity*site.def.emptyingThreshold)||!accept(amount))return false;
+   delete site.build.wasteFill;
+   if(amount===site.def.capacity){
+    const key=chunkKey(site.build),rows=fullChunks.get(key)?.rows??empty;
+    setChunk(key,rows.filter(row=>row.build!==site.build));
+   }
+   return true;
+  }
+  return Object.freeze({sync,siteFor,at,available,inspect,tryDeposit,take,visualChunks,get size(){return sites.size},get revision(){return revision}});
  }
  return Object.freeze({resolveDefinition,copyFill,create});
 })();

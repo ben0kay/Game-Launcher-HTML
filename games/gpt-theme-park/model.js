@@ -385,7 +385,9 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   else {delete b[reason];if(reason==='breakdown')delete b.repairWork;}
   return true;
  }
+ const WasteFacilityState=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('./simulation/waste/facility-state.js');
  function copyLifecycle(b,source){
+  WasteFacilityState.copyBuild(b,source,items[b.id]);
   if(!maintainable(b))return;
   if(Number.isFinite(source.condition))b.condition=condition(source);
   for(const key of ['durabilityBonus','resistanceBonus'])if(Number.isFinite(source[key]))b[key]=Math.max(-100,Math.min(100,source[key]));
@@ -643,6 +645,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  }
  const GroundMess=typeof ParkGroundMess!=='undefined'?ParkGroundMess:require('./simulation/waste/ground-mess.js');
  GroundMess.restore(out,s,{publicPath,tileKey});
+ WasteFacilityState.restore(out,s,validKey,staffRoleFor);
  return out}
  const {read,write}=MapSlots;
  const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});
