@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.315
+# GPT Theme Park — v0.5.317
+
+GUIDE-01C layout correction — v0.5.317: the Park Guide uses one viewport-relative fixed-size flex shell, with the existing Done button in a non-scrolling header, fixed main tabs and a single flexible vertical content scroller. Reserve the scrollbar gutter regardless of content length; sticky topic tabs and horizontal chart tables remain supported. Keep other dialogs and guide content unchanged.
 
 LITTER-02A — v0.5.315 (implemented foundation): `simulation/waste/bins.js` resolves the existing waste-disposal tag to default 100-unit capacity and a 100% emptying threshold, with optional validated asset overrides. `visitors.bins` indexes all connected cardinal footprint access tiles on graph/facility edits and exposes immutable access lists, live inspection and atomic all-or-nothing deposits against one shared building fill. Optional `wasteFill` survives normalization and relocation; absent/invalid fill defaults to zero, integer values clamp to capacity. No visitor routing, disposal obligations, ground mess, cleanliness penalties, bin visuals or janitor behaviour yet. Remaining LITTER-02 work stays planned.
 
