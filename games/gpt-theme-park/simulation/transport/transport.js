@@ -38,7 +38,7 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
    const occupied=new Set(vehicles.filter(v=>v.slot).map(v=>v.slot));const choices=M.PARKING_SLOTS.filter(s=>!occupied.has(s)&&!s.accessible).sort((a,b)=>Math.abs(a.x-parkingX)+a.z*.18-Math.abs(b.x-parkingX)-b.z*.18);if(!choices.length)return false;
    const slot=pick(choices.slice(0,Math.min(choices.length,12))),count=Math.min(free,2+Math.floor(random()*4)),v={id:++serial,type:'car',color:Math.floor(random()*colors.length),count,slot,unloaded:false,wait:0,walk:walkCar(slot)};start(v,carIn(slot),'inbound');vehicles.push(v);carCount++;return true;
   }
-  function tick(dt,{room=demand?Infinity:0,gate=false,unload=()=>0,groupPresent=()=>false}={}){
+  function tick(dt,{room=demand?Infinity:0,admissionRoom=Infinity,gate=false,unload=()=>0,groupPresent=()=>false}={}){
    clock+=dt;const reserved=()=>vehicles.reduce((n,v)=>n+(v.unloaded?0:v.count),0);
    // Keep moving cars serialized; coaches use the opposite carriageway and a separate stop.
    for(const v of vehicles){
@@ -50,7 +50,8 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
     if(v.state==='stopped'){
      v.wait+=dt;if(v.wait<1.1)continue;
      if(!gate){if(v.wait>12){v.unloaded=true;v.state='parked';if(demand){v.wait=0;demand.cancelled(v.starter)}}continue}
-     const n=unload(v);if(n!==v.count)continue;v.unloaded=true;room-=n;passengers+=n;v.state='parked';v.wait=0;demand?.unloaded(v.starter);
+     if(admissionRoom<v.count)continue;
+     const n=unload(v);if(n!==v.count)continue;v.unloaded=true;room-=n;admissionRoom-=n;passengers+=n;v.state='parked';v.wait=0;demand?.unloaded(v.starter);
     }
     if(v.state==='parked'){
      v.wait+=dt;
@@ -60,13 +61,14 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
    }
    vehicles=vehicles.filter(v=>v.state!=='gone');
    // Explicit finite-room mode remains for legacy/test callers only.
+   const free=Math.min(room,admissionRoom)-reserved();
    if(demand){
     const request=demand.advance(dt,gate);
-    if(request&Demand.STARTER){if(dispatchCoach(Infinity,true))demand.dispatched(Demand.STARTER);else demand.rejected(Demand.STARTER);return}
-    if(request&Demand.COACH){if(dispatchCoach(Infinity))demand.dispatched(Demand.COACH);else demand.rejected(Demand.COACH)}
-    if(request&Demand.CAR){if(dispatchCar(Infinity))demand.dispatched(Demand.CAR);else demand.rejected(Demand.CAR)}
+    if(request&Demand.STARTER){if(dispatchCoach(free,true))demand.dispatched(Demand.STARTER);else demand.rejected(Demand.STARTER);return}
+    if(request&Demand.COACH){if(dispatchCoach(free))demand.dispatched(Demand.COACH);else demand.rejected(Demand.COACH)}
+    if(request&Demand.CAR){if(dispatchCar(Math.min(room,admissionRoom)-reserved()))demand.dispatched(Demand.CAR);else demand.rejected(Demand.CAR)}
    }else{
-    const free=room-reserved();if(!gate||vehicles.length>=limit||free<2)return;
+    if(!gate||vehicles.length>=limit||free<2)return;
     if(clock-lastCoach>=coachEvery&&dispatchCoach(free))return;
     dispatchCar(free);
    }

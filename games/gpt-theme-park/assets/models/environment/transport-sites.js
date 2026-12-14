@@ -45,7 +45,7 @@ const ParkTransportSiteModels=(()=>{
    if(!model.MAP.transportSitePreview&&!model.MAP.securityPlazas?.length)return;
    shadowsOnly=true;try{drawPreview()}finally{shadowsOnly=false}
   }
-  return {drawSite,drawReserved,drawPreview,drawPreviewShadows};
+  return {drawSite,drawReserved,drawPreview,drawPreviewShadows,securitySignal:security.signal};
  }
  return {create};
 })();

@@ -950,7 +950,9 @@ GATE-06A refinement — v0.5.344: continuous 24-unit light-grey tiled interior p
 
 #### GATE-08 — Controlled admission & exterior queues
 
-**GATE-08A implemented with GATE-07; GATE-08B planned** · `gate-08`
+**GATE-08A implemented with GATE-07; GATE-08B integrated, verification pending** · `gate-08`
+
+GATE-08B — v0.5.353: live normal passenger screening uses the compiled plaza, random standing reservations and a single FIFO. Installed lanes independently call, scan and release guests. Transport reserves finite plaza capacity before dispatch/unload; existing gate tickets remain charged only on admission. Exterior needs and waiting policy continue before admission; debug injection and transient saves remain unchanged. Lane indicators use cached meshes. Focused lifecycle regressions added; full CI, live browser, burst arrival and visual verification pending.
 
 - GATE-08A: reserve a random unoccupied standing position before moving there, join one shared virtual FIFO when the guest reaches it, and call the oldest ready guest to whichever scanner is free. Keep the standing spot reserved until the called guest starts moving, retain an exclusive scanner claim until completion or cancellation. Bounded capacity; no per-tick sorting, random searches or stationary crowd separation. Reusable for other free-standing activity crowds.
 - GATE-08B (single integration pass; recommended Codex): route real normal arriving passengers into the compiled waiting area, call them from the shared FIFO, walk to and screen at the assigned scanner, animate lane state and proceed to the existing main gate. Ticket collection remains exactly once on actual park entry. Preserve direct debug injection (including 5,000-guest tests) and optionally expose exterior admission stress testing. Use capacity backpressure on normal transport unloading/dispatch; protect the outbound bypass and release claims on closure, access loss, cancellation or departure. Keep starter checkpoints independent of transport-site purchases. Reuse existing visit and transport lifecycle; no duplicate engine.

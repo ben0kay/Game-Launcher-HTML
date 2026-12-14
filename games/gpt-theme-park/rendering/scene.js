@@ -48,6 +48,7 @@ const ParkScene=(()=>{
  }
  let titleMeshes,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
+ const securitySignals=new Map();
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null,detailsKey=null,fxKey=null,detailsRevision=null,detailsPending=false;
  const {makeProgram,vertex:worldVertex,fragment:worldFragment}=ParkShaders.create(gl,ParkGeometry.materials);
  const lightingPass=ParkLighting.create(gl,loc,graphicsSupport);
@@ -132,6 +133,7 @@ const ParkScene=(()=>{
   ParkVisualRegistry.prepare(visuals,ParkModel.items,upload);
   carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));
   coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));
+  for(const plaza of ParkModel.MAP?.securityPlazas??[])for(const slot of plaza.slots)if(slot.installed){const states={};for(const phase of ['idle','called','screening','closed'])states[phase]=upload(()=>transportSiteModels.securitySignal(slot,phase));securitySignals.set(slot.id,states)}
   titleMeshes=titleDiorama.prepare(upload,roadVehicle);
   landMesh=upload(land);
   gridMesh=upload(grid);
@@ -406,6 +408,7 @@ const ParkScene=(()=>{
 
  mesh(landMesh);
  drawLeaves(mesh,gateDoor);
+ for(const lane of waste?.security?.lanes??[]){const states=securitySignals.get(lane.slot.id);if(states)mesh(states[gateDoor<1?'closed':lane.phase==='exiting'?'idle':lane.phase])}
  if(landTool)mesh(plotMesh);
  for(const v of vehicles){
   const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);

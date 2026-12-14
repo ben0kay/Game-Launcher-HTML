@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Maps=require('../games/gpt-theme-park/maps/configuration.js');
+const map=Maps.create(require('../games/gpt-theme-park/maps/sunshine-meadows.js'));
+const Security=require('../games/gpt-theme-park/simulation/transport/security-admission.js');
+const p=map.securityPlazas[0],e=map.entrances[0],q=Security.create(p,e,{random:()=>.3});
+const make=id=>({id,externalIndex:0,x:e.x,z:e.z+30});
+const vehicle={type:'car',walk:[{x:e.x,z:e.z+45},{x:e.x,z:e.z+26},{x:e.x,z:e.z+1}]};
+const a=make(1),b=make(2),c=make(3);
+for(const g of [a,b,c])assert(q.reserve(g,vehicle,e.z+31));
+assert.equal(q.freeCount,p.capacity-3);
+q.arrive(b);q.arrive(a);q.arrive(c);q.tick(.1,true);
+assert.equal(q.lanes[0].guest,b);assert.equal(q.lanes[1].guest,a);assert.equal(q.waitingCount,1);
+q.started(b);q.arrive(b);assert.equal(b.screening.phase,'screening');
+q.tick(p.slots[0].screenSeconds-.1,true);assert.equal(b.screening.phase,'screening');
+q.tick(.2,true);assert.equal(b.screening.phase,'exiting');
+q.arrive(b);assert.equal(b.screening.phase,'cleared');q.release(b);
+q.tick(.1,true);assert.equal(q.lanes[0].guest,c);
+for(const g of [a,c]){assert(q.cancel(g).length);assert(!g.screening)}
+assert.equal(q.freeCount,p.capacity);assert.equal(q.claimedCount,0);
+const crowd=Array.from({length:p.capacity},(_,i)=>make(i+100));
+for(const g of crowd){assert(q.reserve(g,vehicle,e.z+31));q.arrive(g)}
+assert(!q.reserve(make(9999),vehicle,e.z+31));
+q.tick(.1,false);assert(q.lanes.every(l=>!l.guest));
+for(const g of crowd)q.cancel(g);
+assert.equal(q.freeCount,p.capacity);assert.equal(q.claimedCount,0);
+console.log('Security admission FIFO, screening time, cancellation, full capacity and closed-lane checks passed.');

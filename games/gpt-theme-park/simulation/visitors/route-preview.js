@@ -14,7 +14,11 @@ const ParkVisitorRoute=(()=>{
    if(!g.external)append({x:g.x,z:outside});
    return {label:g.returnWalk?'Returning to car':'Leaving park',points};
   }
-  if(g.stage==='arriving')label='Park entrance';
+  if(g.stage==='arriving'){
+   const phase=g.screening?.phase;
+   if(phase&&phase!=='cleared')return {label:({approaching:'Security waiting area',waiting:'Waiting for security',called:'Walking to security scanner',screening:'Security screening',exiting:'Leaving security scanner'})[phase],points};
+   label='Park entrance';
+  }
   if(g.stage==='leaving')label='Park exit'+(g.departureReason?' · '+departureLabels[g.departureReason]:'');
   let k=valid(g.target)?g.target:g.node;
   if(valid(g.target))append(waypoint(g.target));

@@ -42,7 +42,12 @@ const ParkExteriorSecurityMesh=(()=>{
    }
    for(const lane of s.slots)checkpoint(lane);
   }
-  return {checkpoint,plaza};
+  function signal(s,phase){
+   const g=basis(s),d=s.dimensions;
+   const color=phase==='screening'?'#e96759':phase==='called'?'#f0ba51':phase==='closed'?'#687580':'#62c98b';
+   g.box(d.width/2-.22,d.height-.20,d.depth/2+.015,.17,.16,.07,color);
+  }
+  return {checkpoint,plaza,signal};
  }
  return {create};
 })();

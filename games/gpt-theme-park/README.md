@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.352
+# GPT Theme Park — v0.5.353
+
+GATE-08B — v0.5.353: live normal passenger screening uses the compiled plaza, random standing reservations and a single FIFO. Installed lanes independently call, scan and release guests. Transport reserves finite plaza capacity before dispatch/unload; existing gate tickets remain charged only on admission. Exterior needs and waiting policy continue before admission; debug injection and transient saves remain unchanged. Lane indicators use cached meshes. Focused lifecycle regressions added; full CI, live browser, burst arrival and visual verification pending.
 
 Agent instructions — documentation and testing: [agents/README.md](agents/README.md) indexes reusable provider-neutral roles for scoped documentation audits and regression verification. Both defer to the existing contributor standards and default to reporting without production edits. No gameplay, save or runtime version changes.
 
