@@ -35,7 +35,7 @@ const ParkInspectorStaff=(()=>{
       item.append(name,info,button);list.append(item);
       row={item,info};rows.set(worker,row);
      }
-     const status='Stamina '+Math.round(worker.stamina)+'% · Happiness '+Math.round(worker.mood)+'%';
+     const status='Stamina '+Math.round(worker.stamina)+'% · Happiness '+Math.round(worker.mood)+'% · Boredom '+Math.round(worker.boredom)+'%';
      if(row.info.textContent!==status)row.info.textContent=status;
     }
    },

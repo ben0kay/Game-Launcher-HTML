@@ -288,7 +288,9 @@
    }
    const stamina=Math.max(0,Math.min(100,Math.round(worker.stamina)));
    row.info.textContent=worker.role+' · $'+M.staffDailyWage(worker.record.id,worker.stars)+'/day'+' · '+ParkStaff.activity(worker);
-   row.meter.value=stamina;row.energy.textContent=stamina+'% stamina';row.gps.disabled=!ParkStaff.location(worker);
+   row.meter.value=stamina;row.energy.textContent=stamina+'% stamina · '+Math.round(worker.mood)+'% happiness · '+Math.round(worker.boredom)+'% boredom';row.gps.disabled=!ParkStaff.location(worker);
+   const factor=ParkStaff.moodFactors(worker,state.minutes);
+   if(factor)row.info.textContent+=' · '+factor;
   }
  }
  const maintenancePolicyField=$('staff-maintenance-policy');
@@ -768,7 +770,9 @@
   $('staff-name').textContent=worker.name+' · '+worker.age;
   $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
   $('staff-wage').textContent='$'+M.staffDailyWage(worker.record.id,worker.stars)+'/park day'+(worker.payrollPaused?' · Payroll paused':'');
-  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Thirst '+Math.round(worker.thirst)+'% · Toilet '+Math.round(worker.toilet)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.stamina)+'%';
+  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Thirst '+Math.round(worker.thirst)+'% · Toilet '+Math.round(worker.toilet)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.stamina)+'% · Boredom '+Math.round(worker.boredom)+'%';
+  $('staff-mood-factors').textContent=ParkStaff.moodFactors(worker,state.minutes);
+  $('staff-mood-factors').hidden=!$('staff-mood-factors').textContent;
   $('staff-task').textContent=patrolDraft?(patrolDraft.first===null?'Tap the first patrol point on a path':'Tap the second patrol point on a connected path'):
    ParkStaff.activity(worker);
   const attendant=worker.roleId==='ride_attendant';

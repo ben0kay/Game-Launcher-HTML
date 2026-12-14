@@ -27,6 +27,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const UpgradeState=typeof ParkUpgradeState!=='undefined'?ParkUpgradeState:require('./simulation/progression/upgrade-state.js');
  const upgradeState=UpgradeState.create(upgrades,upgradeEffects,progression.blueprintAvailability,b=>constructing(b));
  const Assignments=typeof ParkStaffAssignments!=='undefined'?ParkStaffAssignments:require('./simulation/staff/assignments.js');
+ const StaffLife=typeof ParkStaffLife!=='undefined'?ParkStaffLife:require('./simulation/staff/life.js');
  const Payroll=typeof ParkPayroll!=='undefined'?ParkPayroll:require('./simulation/staff/payroll.js');
  const Statistics=typeof ParkStatistics!=='undefined'?ParkStatistics:require('./simulation/progression/statistics.js');
  const Rating=typeof ParkRating!=='undefined'?ParkRating:require('./simulation/progression/park-rating.js');
@@ -637,6 +638,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
    for(const key of ['hunger','thirst','toilet','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
    const stamina=raw.stamina??raw.energy;
    if(Number.isFinite(stamina))record.stamina=Math.max(0,Math.min(100,stamina));
+   StaffLife.restore(record,raw,staffCandidates[raw.id].stars);
    const assignment=Assignments.normalize(raw.assignment,role.id,out.builds,items,claimed);
    if(assignment)record.assignment=assignment;
    seen.add(raw.id);staff.push(record);

@@ -6,11 +6,25 @@ const ParkStaffWelfare=(()=>{
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const checkSeconds=2,earlyReturnCooldown=12;
- function create(M,{frontagePath,walkTo,placeAtEntrance}){
+ function create(M,{frontagePath,walkTo,placeAtEntrance,life=null}){
   const available=site=>!!site&&M.operationalAvailable(site.build,!!site.route);
   let sites=new Map(),paths;
   const definitions=new Map(Object.entries(M.items).filter(([,item])=>Audience.allows(item,'staff')&&item.staffWelfare)
-   .map(([id,item])=>[id,{capacity:item.staffRest?.capacity,...item.staffWelfare}]));
+   .map(([id,item])=>[id,{capacity:item.staffRest?.capacity,effects:{},...item.staffWelfare}]));
+  let leisureThreshold=Infinity;
+  for(const def of definitions.values()){
+   const leisure=def.leisure;
+   if(leisure){
+    const {threshold,seconds,cooldown,boredomRelief,moodRecovery,staminaRecovery=0,roles=[]}=leisure;
+    if(!Number.isInteger(def.capacity)||def.capacity<1||
+       ![threshold,seconds,cooldown,boredomRelief,moodRecovery,staminaRecovery].every(Number.isFinite)||
+       threshold<0||threshold>100||seconds<=0||cooldown<0||boredomRelief<0||moodRecovery<0||
+       staminaRecovery<0||!Array.isArray(roles))throw new TypeError('Invalid staff leisure definition');
+    leisureThreshold=Math.min(leisureThreshold,threshold);
+   }
+   if(def.courses&&(!Array.isArray(def.courses)||!Number.isInteger(def.capacity)||def.capacity<1))
+    throw new TypeError('Invalid staff training site');
+  }
   const thresholds=new Map();
   for(const def of definitions.values())for(const [need,effect] of Object.entries(def.effects)){
    const current=thresholds.get(need);
@@ -52,7 +66,7 @@ const ParkStaffWelfare=(()=>{
    return node!==null&&node!==undefined&&available(site)&&site.claims.size<site.def.capacity&&
     (node===site.entry||site.route[node]>=0);
   }
-  function evaluate(worker,node,criticalOnly=false){
+  function evaluate(worker,node,criticalOnly=false,optional=true){
    let best=null,bestSeverity=-1,bestDistance=Infinity,warning=null,warningSeverity=-1;
    for(const site of sites.values()){
     const reachable=canReserve(site,node);
@@ -76,12 +90,28 @@ const ParkStaffWelfare=(()=>{
     const severity=Urgency.severity(worker,need);
     if(severity>=(criticalOnly?threshold.critical:threshold.normal)&&severity>warningSeverity){warning=need;warningSeverity=severity;}
    }
+   let kind='essential';
+   const course=optional&&worker.record?.training?life?.courseFor(worker):null;
+   if(!best&&warning===null&&!criticalOnly&&optional&&(course||worker.boredom>=leisureThreshold)){
+    let score=-Infinity;
+    for(const site of sites.values()){
+     const leisure=site.def.leisure;
+     const teaches=course&&site.def.courses?.includes(course.id);
+     if(!teaches&&(!leisure||worker.leisureCooldown>0||!(worker.boredom>=leisure.threshold)||leisure.roles?.length&&!leisure.roles.includes(worker.roleId)))continue;
+     if(!canReserve(site,node))continue;
+     const distance=Math.hypot(worker.x-site.door.x,worker.z-site.door.z);
+     const weight=(leisure?.kind===worker.lifePreferences?.preferredLeisure?1.3:1)/(1+distance);
+     const candidate=teaches?1+1/(1+distance):weight/2;
+     if(candidate<=score)continue;
+     score=candidate;best=site;kind=teaches?'training':'leisure';
+    }
+   }
    if(!canReserve(best,node)){
     worker.welfareWarning=warning?'No available staff facility for '+Needs.serviceNeed(warning).label.toLowerCase():'';
     return false;
    }
    best.claims.add(worker);
-   worker.rest={site:best,build:best.build,entry:best.entry,phase:'approach',elapsed:0};
+   worker.rest={site:best,build:best.build,entry:best.entry,phase:'approach',elapsed:0,kind,courseId:kind==='training'?course.id:null};
    worker.welfareWarning='';
    return true;
   }
@@ -100,18 +130,33 @@ const ParkStaffWelfare=(()=>{
    if(next>=0){worker.target=next;return true;}
    release(worker);return false;
   }
-  function step(worker,dt,funded=true){
+  function essentialAvailable(worker,node){
+   for(const site of sites.values()){
+    if(!canReserve(site,node))continue;
+    for(const [need,effect] of Object.entries(site.def.effects))
+     if(!(need==='stamina'&&worker.restCooldown>0)&&Urgency.severity(worker,need)>=effect.threshold)return true;
+   }
+   return false;
+  }
+  function step(worker,dt,funded=true,parkMinutes=dt){
    const visit=worker.rest;
    if(!visit)return false;
    if(!funded||!available(visit.site))cancel(worker);
    if(!worker.rest||visit.phase==='approach')return false;
-   const resting=visit.site.def.restUntil;
+   const resting=visit.kind==='essential'&&visit.site.def.restUntil;
    if(visit.phase==='enter'){
     worker.stage='staffWalking';
     if(walkTo(worker,visit.site.door,dt)){
-     visit.phase=resting?'resting':'serving';
-     worker.stage=resting?'staffResting':'staffIdle';
-     worker.staffInterior=!resting;
+     visit.phase=resting||visit.kind==='leisure'&&visit.site.def.restUntil?'resting':'serving';
+     worker.stage=visit.phase==='resting'?'staffResting':'staffIdle';
+     worker.staffInterior=visit.phase==='serving';
+    }
+   }else if(visit.kind==='training'&&visit.phase==='serving'){
+    if(life.advance(worker,visit.courseId,parkMinutes))cancel(worker);
+   }else if(visit.kind==='leisure'&&(visit.phase==='resting'||visit.phase==='serving')){
+    if((visit.elapsed+=dt)>=visit.site.def.leisure.seconds||worker.boredom<=5){
+     worker.leisureCooldown=visit.site.def.leisure.cooldown;
+     cancel(worker);
     }
    }else if(visit.phase==='resting'){
     worker.stage='staffResting';
@@ -134,6 +179,7 @@ const ParkStaffWelfare=(()=>{
    if(worker.rest?.phase!=='resting')return false;
    Needs.applyEvent(worker,{moodBonus:-(100-worker.stamina)*.08});
    worker.restCooldown=earlyReturnCooldown;
+   if(worker.rest.kind==='leisure')worker.leisureCooldown=worker.rest.site.def.leisure.cooldown;
    cancel(worker);
    return true;
   }
@@ -143,7 +189,8 @@ const ParkStaffWelfare=(()=>{
    const occupants=[...site.claims].filter(w=>['resting','serving'].includes(w.rest.phase));
    return {capacity:site.def.capacity,connected:site.entry!==null,available:available(site),occupants,reserved:site.claims.size-occupants.length};
   }
-  return {sync,evaluate,approach,step,release,eject,info};
+  return {sync,evaluate,approach,step,release,cancel,eject,info,essentialAvailable,
+   trainingAvailable:(worker,id)=>[...sites.values()].some(site=>site.def.courses?.includes(id)&&canReserve(site,worker.target??worker.node))};
  }
  return {create,checkSeconds};
 })();

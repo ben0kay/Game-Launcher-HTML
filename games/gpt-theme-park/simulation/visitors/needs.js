@@ -50,7 +50,7 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0){
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null){
   const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const profile=guest.personality,needRate=activity.needRate*(guest.needPace??1);
@@ -67,12 +67,20 @@ const ParkNeeds=(()=>{
   const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina);
   const recovery=discomfort<=balance.comfortable?balance.recovery:0;
   const waitPenalty=activity.waiting?Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate):0;
-  const boredomPenalty=above(guest.boredom,balance.boredomThreshold)*balance.boredomRate;
+  if(staffLife){
+   if(staffLife.leisure?.staminaRecovery)guest.stamina=clamp(guest.stamina+staffLife.leisure.staminaRecovery*dt);
+   const rate=staffLife.leisure?-staffLife.leisure.boredomRelief:
+    staffLife.policy.boredomRates[staffLife.activity]*guest.lifePreferences.boredomRate;
+   guest.boredom=clamp(guest.boredom+rate*dt);
+  }
+  const boredomPenalty=staffLife?above(guest.boredom,staffLife.policy.boredomThreshold)*staffLife.policy.boredomMoodRate:
+   above(guest.boredom,balance.boredomThreshold)*balance.boredomRate;
+  if(staffLife)guest.boredomMoodLoss=boredomPenalty;
   // Scenery can only soften the existing boredom penalty while exploring.
   // It never changes needs, fatigue, boredom accumulation or queue penalties.
   const sceneryRelief=boredomPenalty>0&&activity.exploring&&Number.isFinite(sceneryInfluence)&&Number.isFinite(guest.sceneryAppreciation)
    ?Math.max(0,Math.min(1,sceneryInfluence))*Math.max(0,Math.min(.4,guest.sceneryAppreciation)):0;
-  const moodRate=recovery+(activity.moodRecovery||0)-above(discomfort,balance.uncomfortable)*balance.discomfort
+  const moodRate=recovery+(activity.moodRecovery||0)+(staffLife?.leisure?.moodRecovery??0)-above(discomfort,balance.uncomfortable)*balance.discomfort
    -boredomPenalty*(1-sceneryRelief)-waitPenalty;
   guest.mood=clamp(guest.mood+moodRate*dt-environmentLoss);
  }
@@ -102,6 +110,7 @@ const ParkNeeds=(()=>{
   if(due){const period=1/hz;pending.remaining+=period*Math.max(1,Math.floor(-pending.remaining/period)+1);}
   if(force||due)flushRoutine(guest);else metrics.deferred++;
  }
- return {applyEvent,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
+ const tickStaff=(worker,dt,life)=>tick(worker,dt,sharedProfiles[worker.stage]??'staffIdle',0,0,life);
+ return {tickStaff,applyEvent,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

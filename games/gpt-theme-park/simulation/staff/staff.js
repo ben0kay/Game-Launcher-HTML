@@ -18,13 +18,14 @@ const ParkStaff=(()=>{
  const Payroll=typeof ParkPayroll!=='undefined'?ParkPayroll:require('./payroll.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
 
+ const Life=typeof ParkStaffLife!=='undefined'?ParkStaffLife:require('./life.js');
  const Welfare=typeof ParkStaffWelfare!=='undefined'?ParkStaffWelfare:require('./welfare.js');
  const walkingPace=worker=>Needs.walkingPace(worker,'staff');
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const defaultRepairs=RideRepairs.create(M);
  // Shared descriptions for inspectors and the park-wide staff roster.
  function activity(w){
-  if(w.pendingDismissal)return 'Leaving job safely · dismissed';
+  if(w.pendingDismissal)return 'Leaving job safely · '+w.pendingDismissal;
   if(w.payrollPaused)return w.job?.phase==='exit'?'Leaving job safely · payroll paused':'Payroll paused · insufficient funds';
   if(w.hidden)return 'Waiting for a location';
   if(w.job){
@@ -32,7 +33,7 @@ const ParkStaff=(()=>{
    return ({approach:'Heading to ',waiting:'Waiting for clearance at ',enter:'Walking through access to ',
     work:w.job.provider.label+' ',exit:'Leaving '})[w.job.phase]+name+(w.welfareWarning?' · '+w.welfareWarning:'');
   }
-  if(w.rest){const name=M.items[w.rest.build.id].name;return ({approach:'Heading to '+name,enter:'Entering '+name,resting:'Resting in '+name,serving:'On a break at '+name,exit:'Leaving '+name})[w.rest.phase];}
+  if(w.rest){const name=M.items[w.rest.build.id].name;return ({approach:'Heading to '+name,enter:'Entering '+name,resting:(w.rest.kind==='leisure'?'Taking a leisure break at ':'Resting in ')+name,serving:(w.rest.kind==='training'?'Training at ':'On a break at ')+name,exit:'Leaving '+name})[w.rest.phase];}
   if(w.wasteWarning)return w.wasteWarning;
   if(w.welfareWarning)return w.welfareWarning;
   return w.routes?'Patrolling':w.record.patrol?'Patrol disconnected':w.target===null&&w.node===null?'Waiting for paving':'Walking the paths';
@@ -60,7 +61,7 @@ const ParkStaff=(()=>{
   return true;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
@@ -75,6 +76,8 @@ const ParkStaff=(()=>{
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
   const localClaimed=(provider,key)=>providerJobs.get(provider.id).has(key);
   const refreshPayroll=()=>payroll.setDaily(workers.reduce((sum,w)=>sum+(w.pendingDismissal?0:M.staffDailyWage(w.record.id,w.stars)),0));
+  const life=Life.create(state,{onQualification:refreshPayroll,settings:lifeSettings});
+  const lifeContext={policy:life.policy,activity:'idle',leisure:null};
   function make(record){
    const candidate=M.staffCandidates[record.id];
    const role=M.staffRoleFor(record.id);
@@ -82,7 +85,7 @@ const ParkStaff=(()=>{
     skin:candidate.skin,hair:role.uniform.hair??candidate.portrait.hair,mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
     stage:'staffIdle',node:null,target:null,previous:null,routes:null,goal:0,payrollPaused:!!state.payroll?.suspended,
     hunger:record.hunger??candidate.hunger,thirst:record.thirst??20,toilet:record.toilet??12,
-    stamina:record.stamina??100,mood:record.mood??80,boredom:0};
+    stamina:record.stamina??100,mood:record.mood??80,boredom:record.boredom??0,stars:record.stars??candidate.stars,lifePreferences:Life.preferences(record.id),optionalWelfareIn:Life.optionalDelay(record.id),welfareCheck:0};
   }
   for(const record of state.staff||[])workers.push(make(record));
   refreshPayroll();
@@ -118,7 +121,7 @@ const ParkStaff=(()=>{
    return [first,RouteChoice.routeMap(net,points[1],worker.routes?.[1])];
   }
 
-  const welfare=Welfare.create(M,{frontagePath,walkTo,placeAtEntrance});
+  const welfare=Welfare.create(M,{frontagePath,walkTo,placeAtEntrance,life});
   function sync(nextBuilds,nextNet,rides=rideOperations,facilities){
    const topologyChanged=net.paths!==nextNet.paths;
    builds=nextBuilds;net=nextNet;rideOperations=rides;dispatchIn=0;
@@ -234,7 +237,11 @@ const ParkStaff=(()=>{
   }
   function releaseJob(job,completed=false){
    if(job.worker){
-    if(completed)job.target.complete?.(job.worker);
+    if(completed){
+     job.target.complete?.(job.worker);
+     Needs.applyEvent(job.worker,{moodBonus:life.policy.workMoodBonus});
+     job.worker.lastWorkBoost=state.minutes;
+    }
     else job.target.cancel?.(job.worker);
    }
    unassign(job);
@@ -569,7 +576,7 @@ const ParkStaff=(()=>{
   }
   function finishDismissals(){
    if(!pendingDismissals)return;
-   for(let i=workers.length-1;i>=0;i--){const worker=workers[i];if(worker.pendingDismissal&&!worker.job){workers.splice(i,1);pendingDismissals--;}}
+   for(let i=workers.length-1;i>=0;i--){const worker=workers[i];if(worker.pendingDismissal&&!worker.job&&!worker.rest){workers.splice(i,1);pendingDismissals--;}}
   }
   const researchTeam=[0,0,0,0,0];
   function tick(dt){
@@ -594,24 +601,33 @@ const ParkStaff=(()=>{
    localJobs.tick(parkMinutes);
    for(const worker of workers){
     if(worker.hidden||worker.pendingDismissal)continue;
+    if(worker.optionalWelfareIn>0)worker.optionalWelfareIn-=dt;
+    if(worker.leisureCooldown>0)worker.leisureCooldown=Math.max(0,worker.leisureCooldown-dt);
     if(worker.restCooldown>0)worker.restCooldown=Math.max(0,worker.restCooldown-dt);
     worker.welfareCheck=(worker.welfareCheck??0)-dt;
     const job=worker.job;
+    if(worker.welfareCheck<=0&&worker.rest&&worker.rest.kind!=='essential'&&worker.rest.phase!=='exit'){
+     worker.welfareCheck=Welfare.checkSeconds;
+     const node=worker.rest.phase==='approach'?worker.target??worker.node:worker.rest.entry;
+     if(welfare.essentialAvailable(worker,node))welfare.cancel(worker);
+    }
     if(worker.rest||worker.welfareCheck>0||job?.phase==='exit'||waste?.known(worker)&&!worker.wasteWaiting||
        job&&job.provider===waste?.hauling||
        job?.phase==='work'&&job.provider.welfarePolicy==='finish-work')continue;
-    worker.welfareCheck=Welfare.checkSeconds;
+    worker.welfareCheck=Welfare.checkSeconds+Life.optionalDelay(worker.record.id);
     if(job&&insideJob(job)&&!job.target.safe())continue;
     const atPost=job?.provider.stationary&&job.phase==='work';
     const node=job&&insideJob(job)?job.target.entry:worker.target??worker.node;
-    if(!welfare.evaluate(worker,node,!!job&&job.provider.welfarePolicy!=='finish-work'&&!atPost)||!job)continue;
+    const optional=worker.optionalWelfareIn<=0&&(!job||atPost);
+    if(optional)worker.optionalWelfareIn=Welfare.checkSeconds+Life.optionalDelay(worker.record.id);
+    if(!welfare.evaluate(worker,node,!!job&&job.provider.welfarePolicy!=='finish-work'&&!atPost,optional)||!job)continue;
     if(!job.local&&insideJob(job))beginExit(job);
     else releaseJob(job);
    }
    dispatchIn-=dt;
    if(dispatchIn<=0){dispatch();dispatchIn=.5;}
    for(const worker of workers){
-    if(worker.pendingDismissal){if(worker.job)stepJob(worker,dt);continue;}
+    if(worker.pendingDismissal){if(worker.job)stepJob(worker,dt);else welfare.step(worker,dt,false);continue;}
     if(worker.hidden)continue;
     if(!worker.job)discoverLocal(worker);
     if(worker.job){
@@ -621,11 +637,17 @@ const ParkStaff=(()=>{
     }
     else {
      if(worker.target===null&&(!worker.rest||worker.rest.phase==='approach'))choose(worker);
-     if(!welfare.step(worker,dt))walkPublic(worker,dt);
+     if(!welfare.step(worker,dt,true,parkMinutes))walkPublic(worker,dt);
     }
-    Needs.tick(worker,dt);
-    const {hunger,thirst,toilet,stamina,mood}=worker;
-    Object.assign(worker.record,{hunger,thirst,toilet,stamina,mood});
+    const visit=worker.rest;
+    const occupied=visit?.phase==='resting'||visit?.phase==='serving';
+    lifeContext.leisure=occupied&&(visit.kind==='leisure'||visit.phase==='resting')?visit.site.def.leisure:null;
+    lifeContext.activity=occupied&&visit.kind==='training'?'training':worker.job?.phase==='work'?'working':
+     worker.stage==='staffWalking'?'walking':'idle';
+    Needs.tickStaff(worker,dt,lifeContext);
+    life.observe(worker,parkMinutes);
+    const {hunger,thirst,toilet,stamina,mood,boredom}=worker;
+    Object.assign(worker.record,{hunger,thirst,toilet,stamina,mood,boredom});
    }
    finishDismissals();
   }
@@ -634,19 +656,33 @@ const ParkStaff=(()=>{
    return [...jobs.values()].filter(job=>job.provider.id===research.provider.id&&job.phase==='work'&&!job.worker.payrollPaused&&job.target.safe()).map(job=>job.worker);
   }
 
-  function dismiss(worker){
-   const index=workers.indexOf(worker),recordIndex=state.staff?.indexOf(worker?.record)??-1;
-   if(index<0||recordIndex<0)return false;
+  function requestExit(worker,reason='dismissed'){
+   const recordIndex=state.staff?.indexOf(worker?.record)??-1;
+   if(!workers.includes(worker)||recordIndex<0||worker.pendingDismissal||typeof reason!=='string'||!reason.trim())return false;
    assignments.clear(worker);
    waste?.releaseOwner(worker);
-   if(worker.job?.provider.safeDismissal&&!worker.job.local&&insideJob(worker.job)){
-    // Remove the hire from persistent payroll now, but keep the visual worker until safe exit.
-    welfare.release(worker);worker.pendingDismissal=true;pendingDismissals++;beginExit(worker.job);
-    state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;return true;
+   life.cancel(worker);
+   if(worker.job){
+    if(!worker.job.local&&insideJob(worker.job))beginExit(worker.job);
+    else releaseJob(worker.job);
    }
-   if(worker.job)releaseJob(worker.job);
-   welfare.release(worker);
-   workers.splice(index,1);state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;
+   welfare.cancel(worker);
+   worker.pendingDismissal=reason;
+   pendingDismissals++;
+   state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;
+   finishDismissals();
+   return true;
+  }
+  const dismiss=worker=>requestExit(worker);
+  function enrolTraining(worker,id){
+   if(!workers.includes(worker)||worker.pendingDismissal||worker.payrollPaused||!welfare.trainingAvailable(worker,id))return false;
+   if(!life.enrol(worker,id))return false;
+   worker.optionalWelfareIn=0;worker.welfareCheck=0;
+   return true;
+  }
+  function cancelTraining(worker){
+   if(!workers.includes(worker)||!life.cancel(worker))return false;
+   if(worker.rest?.kind==='training')welfare.cancel(worker);
    return true;
   }
   function requestRetrofit(build,id){
@@ -655,8 +691,14 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,requestExit,registerCourse:life.registerCourse,trainingCourses:life.courses,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
- return {create,walkingPace,activity,roster,location,repairMinutes:defaultRepairs.minutes};
+ function moodFactors(worker,minutes){
+  if(worker.rest?.site.def.leisure&&(worker.rest.phase==='resting'||worker.rest.kind==='leisure'&&onBreak(worker)))return 'Recreation is relieving boredom';
+  if(worker.boredomMoodLoss>0)return 'High boredom is lowering happiness';
+  if(Number.isFinite(worker.lastWorkBoost)&&minutes-worker.lastWorkBoost<15)return 'Recent work completion boosted happiness';
+  return '';
+ }
+ return {create,walkingPace,activity,roster,location,moodFactors,repairMinutes:defaultRepairs.minutes};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaff;
