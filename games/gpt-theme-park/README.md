@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.385
 
+Roadmap planning only — Major Plan 5 Idea 33 (SAVE-01/02) adds complete simulation snapshots, modular capture/restore hooks, visitor/staff/ride/transport continuity and IndexedDB migration, with integrated recovery and scale tests. QOL-07 retains convenience and portable save UX. Ideas mirror regenerated; no runtime, save schema or game version changes.
+
 Roadmap planning only — Major Plan 5 Idea 32 (UTIL-01–06) establishes lightweight electricity/water metering and daily billing under unlimited automatic municipal supply in a single Codex foundation pass, followed by isolated ChatGPT balancing, UI and infrastructure content, with a later shared capacity/connectivity pass if needed. Physical networks, generation and shortages are deferred. Ideas mirror updated; no runtime, save or game version change.
 
 Hygiene assets — v0.5.385: Outhouse (1×1, $180, one visitor, no internal queue; 10 dirt/use, six base park-minute cleaning) and Premium restroom (6×5, $3,200, 24 concurrent visitors plus 12 waiting; 2 dirt/use, 20 base park-minute cleaning, +4 mood on completion). Both are free by default, five-second base visits, shared frontage, sanitation closure at 35%, construction, maintenance and pricing. No change to the original Universal toilet or staff-only restroom. Focused mesh and sanitation tests; full integration/device verification pending.
