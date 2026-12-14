@@ -9279,80 +9279,52 @@ const GAMES = [
             "id": "gpt-park-staff-07",
             "title": "Phase 6 — Staff life, welfare, training & retention (OPS-06)",
             "items": [
-              "Build upon the existing game rather than recreating it. OPS-06 extends shared people needs, mood, boredom, welfare and activity contracts; staff use different data-driven profiles and eligible services, not a duplicate visitor engine. Preserve visitor gameplay, stable IDs, existing staff jobs, payroll and saves.",
-              "Implement OPS-06A–I in order. Reuse OPS-01–05, ParkNeeds, facility audience, welfare, dispatcher and existing role/qualification registries. Coordinate RATING-06 and OPS-08; OPS-09 alone owns shifts and attendance. All subphases remain planned."
+              "Build upon the existing game rather than recreating it. Extend shared ParkNeeds, staff welfare, dispatcher, payroll and facility contracts; preserve visitor gameplay, existing jobs, role IDs, wages and saves. Reuse OPS-01–05, coordinate RATING-06 and OPS-08; OPS-09 alone owns shifts and attendance.",
+              "Foundation-first delivery: Codex implements OPS-06A as one working architecture pass, then ChatGPT handles the smaller D/F/G/I consumers and verification as appropriate. Former B (boredom), C (leisure routing), E (satisfaction) and H (inspector foundation) are consolidated into A; later inspector details accompany their owning feature. Retain the surviving stable IDs A/D/F/G/I; all five are planned. Do not require another broad architecture pass for each asset."
             ],
             "subphases": [
               {
                 "id": "ops-06a",
-                "title": "OPS-06A — Shared people and needs foundation",
+                "title": "OPS-06A — Shared staff life foundation (Codex)",
                 "items": [
-                  "Audit the existing ParkNeeds, behavior profiles, urgency, staff welfare, facility audience, activity/service hooks and staff dispatcher. Extend the shared needs and mood contracts with data-driven person/activity profiles; do not create a separate staff needs engine or migrate unrelated visitor code.",
-                  "Keep hunger, thirst, toilet, stamina, happiness and boredom in their existing bounded meters. Preserve visitor rates, random sequences, ride/visit timers, staff pay and existing welfare. Staff-specific work, patrol, rest, leisure and training profiles use the same elapsed-time integration; separate employee boredom from visitor outing timers. Normalize legacy saves with neutral defaults."
-                ]
-              },
-              {
-                "id": "ops-06b",
-                "title": "OPS-06B — Staff boredom and personality",
-                "items": [
-                  "Use the existing boredom meter and mood contribution; register configurable boredom accumulation and relief by actual activity, monotony and individual preferences. Stationary posts and repetitive/idle work may be less stimulating than varied tasks, but avoid blanket role penalties or a separate happiness formula.",
-                  "Register boredom as a shared relief need where appropriate, with staff-specific thresholds and gradual bounded effects. Relief comes from genuine completed activities, not merely nearby scenery or a building existing. Never reset a visitor's outing or staff job timer when relieving staff boredom. Preserve existing stamina and essential needs."
-                ]
-              },
-              {
-                "id": "ops-06c",
-                "title": "OPS-06C — Intelligent welfare and leisure breaks",
-                "items": [
-                  "Extend existing welfare routing, capacity claims, audience and shared urgency/relief contracts for optional leisure; essential or critical needs take precedence. Leisure must never become an emergency interruption, bypass payroll, or break committed litter deliveries, finite repairs, training or safe egress. Release stationary posts safely and resume valid job/patrol intent after breaks.",
-                  "Use cached eligible facility descriptors and reachable route maps, stagger decisions with bounded candidate budgets, cooldowns and reservation cleanup. Avoid park-wide per-worker scans, additional navigation graphs or per-frame route searches. No forced daily leisure, schedule or shift layer; OPS-09 owns attendance."
+                  "Reuse ParkNeeds, behaviour-settings, urgency, staff welfare, job providers, facility audience and payroll. Extend existing bounded meters with configurable staff activity/personality boredom accumulation and relief, independent of visitor outing timers. Preserve visitor rates, RNG, staff essential needs, pay, job clocks and existing activity behavior; use neutral legacy-save defaults and persist staff boredom/preferences only as needed.",
+                  "Extend staffWelfare metadata and shared relief/urgency hooks for optional leisure, actual occupied time or completed service, configurable capacity, duration, eligibility, mood/stamina/boredom effects and preference weighting. Essential needs take priority; leisure is never a critical interruption, does not bypass payroll or committed waste deliveries/finite work/training, and uses safe post release and job/patrol resumption. Reuse claims, cached routes and staggered bounded decisions; no separate navigation or per-frame scans.",
+                  "Implement a slow bounded job satisfaction measure from mood/boredom and observed work, welfare, successful tasks and payroll interruptions; expose transparent causes, grace/hysteresis and read-only inspector/roster fields. Keep happiness distinct; no double penalties, wage changes or productivity modifiers by default. Provide reusable status/event hooks for future retention and RATING-06/OPS-08.",
+                  "Lay the minimum reusable career and exit contracts: authoritative mutable qualification stars (existing cap, default candidate stars, consistent wage/job consumers), registered course eligibility/capacity/duration/cost, one-charge saved enrollment/progress with safe dispatcher interruption/resume, and a shared reason-aware safe employee exit request with reservation cleanup and no duplicate pay. Prove course and exit hooks using development-only fixtures, not automatic enrollment or resignation. Do not add a new worker controller or shift clock.",
+                  "Use the existing Staff Lounge as the live end-to-end leisure pilot: preserve its capacity and rest behavior, add modest actual-occupancy boredom relief and permit optional boredom-driven visits with finite completion/cooldown. No new public buildings or bespoke meshes in A. Demonstrate a second synthetic registered leisure facility without changing engine code. Keep the current canteen/restroom behavior and visitor services unchanged.",
+                  "Deliver concise module ownership, metadata schema, extension-hook examples and a short handoff recipe in the staff standards. Add focused tests for visitor parity, old saves, essential-versus-leisure priority, capacity/release, safe interrupted work and waste delivery, payroll, training payment/qualification and exit cleanup. Verify startup/cache order; defer expensive device/scale runs to I. Update README, roadmap and release notes. Foundation must work before D/F/G; no speculative framework or unrelated refactor."
                 ]
               },
               {
                 "id": "ops-06d",
-                "title": "OPS-06D — Staff recreation facilities and social relief",
+                "title": "OPS-06D — Recreation facilities & social relief (ChatGPT)",
                 "items": [
-                  "Declare staff-only leisure effects, capacity, duration, access, costs if applicable and preferences in existing asset/facility metadata. Extend Staff Lounge with modest boredom relief and pilot one Staff Recreation Room; maintain its existing rest behavior and capacity. Future staff gardens, break rooms, games rooms or gyms use the same capabilities without per-building simulation branches.",
-                  "Use actual occupied time or completed service for bounded boredom relief, mood and stamina effects. Support different combinations through shared needs, reservations, construction, inspection and operational contracts. Begin with abstract social enjoyment during actual co-occupancy if supported, not a relationship engine, public ride access or per-person pair searches."
-                ]
-              },
-              {
-                "id": "ops-06e",
-                "title": "OPS-06E — Job satisfaction and working conditions",
-                "items": [
-                  "Derive longer-term bounded job satisfaction from existing mood and boredom plus observed workload, missed welfare opportunities, successful tasks and funded/payroll interruptions. Use slow elapsed park-time updates and event hooks, hysteresis and transparent reasons; avoid double-penalizing the same unmet need or adding a second mood engine.",
-                  "Keep short-term happiness distinct from longer-term satisfaction; low workload and good rest may be beneficial but inactivity may still bore staff. If performance modifiers are piloted, use RATING-06 shared role performance contracts, bounded factors and actual occupancy/completion; preserve existing wage and qualification coefficients by default."
+                  "After A, use its proven staff-only leisure contract to author one Staff Recreation Room with an original mesh, metadata, costs, capacity, duration, access and bounded need relief. Staff Lounge pilot is already handled by A; tune it only if evidence warrants. Future gardens, gyms, games rooms and break rooms can be added independently through the same registry, not special-case simulation branches.",
+                  "Reuse existing construction, inspector and welfare claims. Optional abstract social enjoyment may use actual co-occupancy if the shared contract supports it, without pair searches or a relationship engine. Show actual occupancy and supported relief; test availability, disconnected/full buildings and effects. No additional engine work unless a concrete missing hook is found."
                 ]
               },
               {
                 "id": "ops-06f",
-                "title": "OPS-06F — Training Centre and career progression",
+                "title": "OPS-06F — Training Centre & career progression (ChatGPT)",
                 "items": [
-                  "Pilot a staff-only Training Centre and data-driven role-eligible courses using existing staff identity, facility access, reservations, payroll, dispatcher and qualification contracts. Player selects an employee/course; configurable cost, capacity and duration, one authoritative charge and saved progress. Training is not a parallel worker controller.",
-                  "Safely release or resume work and permanent assignment intent, allow essential breaks and cancellation/interruption under explicit rules. Advance one qualification star on verified completion up to the existing cap; reflect current wage and eligible job/research performance through existing role metadata. No skill trees or automatic paid enrollments in this phase."
+                  "After A, register one staff-only Training Centre, mesh and role-eligible course definitions through the proven training contract. Add employee/course selection, cost, capacity, duration, saved progress and cancellation UI using existing inspectors and recruitment/roster controls.",
+                  "Reuse the authoritative enrollment/payment, dispatcher and qualification hooks: one verified completion advances one star up to the cap; wages and eligible job/research performance use the current shared qualification value. Preserve work/assignment intent and essential breaks. No automatic paid enrollments, skill trees or second training controller. If a genuine cross-system transaction gap remains, isolate that repair for Codex rather than rebuilding the foundation. Test charge-once, interruption, reload, completion and max stars."
                 ]
               },
               {
                 "id": "ops-06g",
-                "title": "OPS-06G — Retention and safe resignation",
+                "title": "OPS-06G — Retention, resignation & staff management (ChatGPT)",
                 "items": [
-                  "Use sustained low job satisfaction with a configurable grace period, hysteresis, clear warnings and opportunity to recover. Do not resign instantly due to one poor mood tick, full facility or interruption. Persist bounded retention state in park time; no offline accrual.",
-                  "On confirmed resignation, use shared staff lifecycle to stop new jobs, safely release reservations, preserve owned work progress, egress and remove employee without duplicate pay or orphaned assignments. Preserve worker identity until exit; coordinate future shifts without implementing OPS-09."
-                ]
-              },
-              {
-                "id": "ops-06h",
-                "title": "OPS-06H — Staff inspector and welfare management",
-                "items": [
-                  "Extend existing staff inspector and recruitment/roster UI with live needs, happiness, boredom, job satisfaction, main causes, current activity, training and retention status. Facility inspectors expose actual capacity, occupancy and supported relief. Show actual unmet welfare demand and reachable/available reasons, not invented metrics.",
-                  "Use existing responsive panel cadence and cached read-only aggregates, accessible controls and location shortcuts. Reuse OPS-08 dashboard data contracts; no second dashboard, finance ledger or per-frame DOM rebuild. Keep all new activities and facility authoring data-driven."
+                  "After A, configure sustained low satisfaction thresholds, grace period, hysteresis and warnings with a recovery opportunity. Persist bounded retention state in park time; no offline accrual or instant resignation from a single mood tick, full facility or missed break.",
+                  "Use A's existing safe exit request/lifecycle to stop new work, release claims, preserve paid work and assignment cleanup, and remove a resigning employee once safely exited without duplicate pay. Add concise roster/inspector retention, training and welfare-demand details using real cached observations, existing panel cadence and OPS-08 data contracts. No new dashboard, performance penalties or shifts. Test recovery, safe egress and legacy saves."
                 ]
               },
               {
                 "id": "ops-06i",
-                "title": "OPS-06I — Balancing, persistence and scale verification",
+                "title": "OPS-06I — Balancing, persistence & scale verification (ChatGPT)",
                 "items": [
-                  "Verify visitor parity, all existing staff roles, varied boredom profiles, absent/full/disconnected facilities, critical needs and ordinary leisure priority, safe stationary/finite job interruptions, recycling delivery, simultaneous claims, training payment/progress and qualification changes, resignation recovery and egress, old saves, independent parks, pause/speed and payroll interruption.",
-                  "Measure warmed 1,000+ guest parks with mixed staff on desktop/mobile using existing Major Plan 9 profiling. Track needs/decision cost, scans, claims and route rebuilds; no per-frame roster scans or new job-specific clocks, no claim of FPS without measurement. Run focused regressions and core/check.cjs; update staff standards, Park Guide, README and release notes as each phase is implemented."
+                  "After A/D/F/G as implemented, verify visitor parity, all roles, boredom/personality, absent/full/disconnected facilities, priority and claims, stationary and finite work, recycling deliveries, training transactions, qualification/wages, retention/egress, old saves, independent parks, pause/speed and payroll interruption. Run focused regressions and core/check.cjs; record actual results and unresolved checks.",
+                  "Measure warmed 1,000+ guest parks with mixed staff on desktop/mobile using Major Plan 9 profiling; compare needs/decision cost, scans, claims and route rebuilds. No per-frame roster scans or new job clocks. Tune centralized defaults only with evidence, update Park Guide and authoring standards; keep device/FPS claims conditional on measured results. No new gameplay expansion in this verification pass."
                 ]
               }
             ]

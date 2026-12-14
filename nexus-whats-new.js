@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-foundation-first-planning","date":"2026-12-14","area":"Development","summary":"Contributor guidance now prioritizes a working reusable Codex foundation followed by smaller ChatGPT content and asset phases; GPT Theme Park OPS-06 is consolidated into five planned phases.","href":"games/gpt-theme-park/ROADMAP.md"},
   {"id":"2026-12-14-gpt-starfall-visuals","date":"2026-12-14","area":"Arcade","summary":"GPT Starfall v0.2.2 sharpens the terrain raster, adds fine surface detail and calmer coastal shading, and introduces seeded miniature pine forests.","href":"games/gpt-starfall/index.html"},
   {"id":"2026-12-14-org03d-closeout","date":"2026-12-14","area":"Development","summary":"Refined ORG-03D Kitchen screenshot and historical Arcade citation checks; strict browser and migration verification remains pending.","href":"nexus-roadmap.html#org-03"},
   {"id":"2026-12-14-blacksite-grit-materials","date":"2026-12-14","area":"Arcade","summary":"Blacksite GPT v0.7.0 adds distinct weathered material maps, roughness-aware lighting, detailed crates, beveled industrial fittings and a refined pistol mesh.","href":"games/blacksite-gpt/index.html"},

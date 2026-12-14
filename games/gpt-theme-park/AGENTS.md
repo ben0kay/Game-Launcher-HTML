@@ -22,6 +22,10 @@ Performance matters: cache meshes and routes, rebuild on relevant revisions, avo
 
 Keep stable IDs, save compatibility, construction/closure safety and independent guest prices. Add focused regressions and update the game README, roadmap and in-game release notes. Use the game’s release notes for Theme Park-only updates. Keep script and CSS query versions aligned with the service-worker cache. Read current main before committing; preserve concurrent updates. Run node core/check.cjs and browser/device checks when possible; report actual checks and blockers.
 
+## Foundation-first planning
+
+Follow the root [Codex and ChatGPT planning standard](../../AGENTS.md#foundation-first-development-plans--codex-and-chatgpt). Prefer one working shared engine/registry/hook pass for Codex and subsequent isolated asset/model, content, UI and balance passes for ChatGPT. Include a proven existing-asset pilot, authoring contract and focused tests in the foundation. Keep new assets and decorative meshes out of the architectural pass unless required to prove it. Use additional Codex work only where genuine cross-system complexity remains; preserve existing gameplay and phase IDs.
+
 ## Visitor appearance
 
 Extend `appearancePools`, `outfits` and `appearanceFor` in simulation/visitors/visitors.js for cosmetic variants; author shared hair/garment geometry in `assets/models/characters/`. Use a separate cosmetic random stream, assign once at spawn, preserve scale/seat transforms and accessibility equipment. Cache templates per guest/pose and keep the single crowd batch. Do not add cosmetic decisions to per-tick simulation.
