@@ -60,8 +60,8 @@ const ParkTrackClearance=(()=>{
  }
 
  function raster(section,tile=2){
-  const {id,samples,deviation=0,supports=[]}=section;
-  const {radius,below,above,axial=0}=section.precision??section;
+  const {id,samples,supports=[]}=section;
+  const {radius,below,above,axial=0,deviation=section.deviation??0}=section.precision??section;
   if(typeof id!=='string'||!id||!Array.isArray(samples)||samples.length<2||
    !samples.every(p=>p&&[p.x,p.y,p.z].every(Number.isFinite))||
    ![radius,below,above,axial,deviation].every(v=>Number.isFinite(v)&&v>=0)||!Number.isFinite(tile)||tile<=0)
