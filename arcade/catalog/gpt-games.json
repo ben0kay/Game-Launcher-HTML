@@ -1466,6 +1466,102 @@
                 ]
               }
             ]
+          },
+          {
+            "id": "gpt-park-extra-29",
+            "title": "Idea 29 — Quality of life & management experience",
+            "items": [
+              "Build upon the existing game rather than recreating it. Improve how players construct, inspect, manage and navigate large parks, without adding duplicate gameplay systems. Keep all remaining convenience ideas in Major Plan 5; the existing QOL-01 dock is partial and must be reused.",
+              "Reuse current registries, stable IDs, validated transactions, save migrations and UI controls. Coordinate OPS-08, CORE-16, RATING-03/05, OPS-05, EXPORT-01 and existing POV phases. Preserve desktop/mobile controls, offline play and performance; measure rather than assume no overhead.",
+              "Implement one selected subphase at a time; remaining subphases are planned. Add focused tests, update documentation and release notes, and record actual browser/device verification."
+            ],
+            "subphases": [
+              {
+                "id": "qol-01",
+                "title": "QOL-01 — Construction shortcuts (partial)",
+                "items": [
+                  "Already implemented in v0.5.307: independent four-icon dock, eyedropper, catalogue search, recent ten asset selections and relocated bulldozer. Reuse ui/placement/build-shortcuts.js, existing asset cards and placement registry; do not recreate them. Desktop/mobile verification remains outstanding.",
+                  "Add repeat last selected construction and a live total cost preview for single assets, path rectangles and scenery rows using existing validated placement quotes. Show affordability without charging until commit.",
+                  "Add bounded undo for eligible recent construction/demolition through authoritative model transactions. Preflight occupied rides, protected access, construction costs, staff, guests and research; reject unsafe or irreversible actions with a reason. Never restore a stale whole-park snapshot.",
+                  "Add rectangle scenery placement using the current scenery selection, variation and batch construction APIs; preview spacing, eligible cells and total cost, cap area, preserve access and rebuild only once per successful batch."
+                ]
+              },
+              {
+                "id": "qol-02",
+                "title": "QOL-02 — Building management & quick access",
+                "items": [
+                  "Add optional per-instance building names with stable IDs, validated length and backward-compatible saves; keep asset names as defaults.",
+                  "Provide searchable/sortable building lists (profit, popularity, condition and type), using existing operating statistics and the OPS-08 management dashboard rather than a second data engine. Mark metrics unavailable when not measured.",
+                  "Pin individual buildings to a compact quick-access list; click to focus/select, remove stale references safely on demolition or map change. Preserve device-local favorites for asset types.",
+                  "Add copy/paste of supported building configuration through CORE-16 registered fields and existing setters. Validate eligibility and costs; do not copy identity, guests, staff, research, wear, queues, geometry or unpurchased upgrades."
+                ]
+              },
+              {
+                "id": "qol-03",
+                "title": "QOL-03 — Shared notification centre",
+                "items": [
+                  "Extend the existing research notifications, alerts and management feedback with a reusable provider registry, stable source/instance keys, severity, cooldowns, deduplication and bounded history. Keep existing research concealment.",
+                  "Provide compact filters, searchable history, read/unread state and click-to-focus navigation for maintenance, queue saturation, financial losses, service issues and discoveries. Use actual measured conditions, not invented thresholds or unsupported financial metrics.",
+                  "Coordinate RATING-03/05, OPS-08, OPS-05 and future security/medical providers; reuse existing event sources and HUD cadence, avoid per-frame scans, clear invalid park references on load."
+                ]
+              },
+              {
+                "id": "qol-04",
+                "title": "QOL-04 — Park management overlays",
+                "items": [
+                  "Introduce one registry for optional data-driven overlay modes, shared legend, bounded spatial aggregation and cached rendering; compute only while enabled and refresh at a throttled cadence or relevant revision.",
+                  "Add path congestion, guest happiness, hunger/thirst demand, staff patrol/coverage, building condition and profitability overlays using actual existing data. Use accessible colour ramps and numeric legends; show unmeasured areas as unknown.",
+                  "Add cleanliness/full-bin coverage as OPS-05 LITTER phases supply the data; reuse existing cleanliness registry and path graph. Future CCTV/security coverage uses the same overlay provider contract.",
+                  "Reuse existing world batches and camera, avoid per-guest DOM markers or separate render loop; support compact mobile controls and benchmark enabled/disabled costs."
+                ]
+              },
+              {
+                "id": "qol-05",
+                "title": "QOL-05 — Camera navigation",
+                "items": [
+                  "Add up to ten named camera bookmarks per park, entrance focus, cardinal rotation snap, and bounded history of inspected locations with invalid-target handling.",
+                  "Add a lightweight interactive minimap derived from authoritative map/land/path data; click/tap to reposition the current camera, update only on relevant revisions, avoid a second live 3D scene.",
+                  "Add third-person management-camera follow for selected guests and staff using stable IDs and existing camera focus; complement, not replace, Idea 03 POV. Restore camera and manual controls on exit, departure, hidden interiors or map change."
+                ]
+              },
+              {
+                "id": "qol-06",
+                "title": "QOL-06 — Bulk park management",
+                "items": [
+                  "Add explicit selection/filter scope, preview and confirmation for opening/closing all eligible rides and selected subsets. Reuse existing operational state, safe closure and queue/egress rules; never bypass staffing, construction or breakdown constraints.",
+                  "Add global/category-based price tools with set/offset/percentage previews and per-building validation; reuse existing pricing setters and distinguish guest admission prices from building operating budgets.",
+                  "Add mass installation of compatible purchased upgrades through existing research/retrofit transactions, with total cost, eligibility, order, partial-failure reporting and no duplicate charges. Preserve installed prerequisites and worker jobs.",
+                  "Integrate compact batch summaries with OPS-08 and QOL-02 rather than a separate management engine."
+                ]
+              },
+              {
+                "id": "qol-07",
+                "title": "QOL-07 — Save convenience & portability",
+                "items": [
+                  "Add configurable real-time autosave intervals and bounded rotating backups through current map slots and migrations. Never overwrite the only good save on failure; handle browser quota, disabled storage, pause/load and manual save safely.",
+                  "Add versioned portable save import/export with schema validation, migration, explicit destination and collision handling. Complement EXPORT-01 standalone game HTML; keep game source distribution separate from personal park data.",
+                  "Add optional small save-slot thumbnails captured from the existing renderer on save, and cumulative active park playtime distinct from the park calendar. Avoid recurring screenshot rendering; preserve old slots and storage budgets."
+                ]
+              },
+              {
+                "id": "qol-08",
+                "title": "QOL-08 — Interface customization & accessibility",
+                "items": [
+                  "Add device-local UI scaling, compact/ultra-compact layouts and configurable keyboard bindings through existing settings and gesture controls, with reset defaults and conflict detection.",
+                  "Offer colour-blind-friendly overlay palettes, accessible labels, keyboard focus and contrast; preserve the navy design and mobile touch target usability.",
+                  "Add optional lightweight mobile haptic placement feedback where supported, respecting device settings and reduced-motion preferences. No background polling or simulation effects."
+                ]
+              },
+              {
+                "id": "qol-09",
+                "title": "QOL-09 — Presentation & park comparison",
+                "items": [
+                  "Add screenshot mode that hides interface chrome and captures the existing canvas without a second renderer. Keep an accessible exit and restore the prior UI state.",
+                  "Add optional cinematic park tours using existing camera movement, bookmarks and ride/POV foundation; no extra scene or simulation loop, and manual input cancels the tour.",
+                  "Add side-by-side building statistics comparisons and a configurable management dashboard using QOL-02 and OPS-08 registered metrics, panels and history. Avoid duplicate finance, rating, visitor or staff accounting."
+                ]
+              }
+            ]
           }
         ]
       },
