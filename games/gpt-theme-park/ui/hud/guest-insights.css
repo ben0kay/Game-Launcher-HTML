@@ -1,0 +1,11 @@
+#guest-insight-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 8px}
+#guest-insight-tabs button,#guest-insight-demand,#guest-insight-rating{font:inherit;font-size:11px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:#172c42;color:inherit;cursor:pointer}
+#guest-insight-tabs button[aria-pressed="true"]{background:#35617b;border-color:#9de8ff}
+#happiness-window{width:min(320px,calc(100vw - 78px - env(safe-area-inset-right)))}
+.guest-insight-row{font-size:11px;padding:4px 0;border-bottom:1px solid var(--line)}
+.guest-insight-row b{text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+#guest-insight-activities label,#guest-insight-activities select{font-size:11px}
+#guest-insight-activities select{max-width:100%;margin:4px 0;color:inherit;background:#172c42}
+#guest-insight-activities h3{font-size:12px;margin:8px 0 3px}
+#guest-insight-feedback p{padding:4px 0}
+#guest-insight-demand,#guest-insight-rating{margin-top:6px}
