@@ -76,8 +76,8 @@ const ParkGuide=(()=>{
  ];
  // Stable topic keys are authored with each card; the same entries power the flat
  // content API and grouped view. Existing mounts remain available to callers.
- const mechanicsTopics=[{id:'operations',label:'Rides & services'},{id:'maintenance',label:'Maintenance',mountId:'guide-mechanics'},{id:'staff',label:'Staff & welfare'},{id:'finance',label:'Tickets & finances'},{id:'research',label:'Research & milestones'},{id:'park',label:'Park & time'}];
- const controlTopics=[{id:'camera',label:'Camera & shortcuts',mountId:'guide-controls'},{id:'building',label:'Construction'},{id:'management',label:'Staff & saving'}];
+ const mechanicsTopics=[{id:'operations',label:'Rides & services'},{id:'maintenance',label:'Maintenance',mountId:'guide-mechanics',entriesInMount:true},{id:'staff',label:'Staff & welfare'},{id:'finance',label:'Tickets & finances'},{id:'research',label:'Research & milestones'},{id:'park',label:'Park & time'}];
+ const controlTopics=[{id:'camera',label:'Camera & shortcuts',mountId:'guide-controls',entriesInMount:true},{id:'building',label:'Construction'},{id:'management',label:'Staff & saving'}];
  const cards=rows=>rows.map(([,title,description])=>({title,description}));
  const topics=(rows,definitions)=>definitions.map(def=>({...def,entries:cards(rows.filter(([topic])=>topic===def.id))}));
  const Icons=typeof ParkVisitorIcons!=='undefined'?ParkVisitorIcons:require('../visitors/visitor-icons.js');
@@ -107,8 +107,8 @@ const ParkGuide=(()=>{
    const section=el('section','guide-subpanel');section.id=id;section.setAttribute('role','tabpanel');section.setAttribute('aria-labelledby',btn.id);section.tabIndex=0;
    if(group.intro)section.append(el('p','guide-topic-intro',group.intro));
    if(group.charts?.length){const visuals=el('div','guide-chart-grid');for(const chart of group.charts)visuals.append(Charts.render(doc,chart));section.append(visuals)}
-   if(group.entries?.length){const list=mounts[i]??el('div','guide-grid');renderCards(list,group.entries,group.kind??'cards');section.append(list)}
-   else if(mounts[i])section.append(mounts[i]);
+   if(group.entries?.length){const list=group.entriesInMount&&mounts[i]?mounts[i]:el('div','guide-grid');renderCards(list,group.entries,group.kind??'cards');section.append(list)}
+   if(mounts[i]&&(!group.entries?.length||!group.entriesInMount))section.append(mounts[i]);
    return section;
   });
   panel.replaceChildren(bar,...sections);return tabs(panel);
