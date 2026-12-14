@@ -63,7 +63,7 @@ const ParkStaff=(()=>{
   return true;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings,onRetention=()=>{}}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
@@ -81,6 +81,7 @@ const ParkStaff=(()=>{
   const life=Life.create(state,{onQualification:refreshPayroll,settings:lifeSettings});
   for(const course of Life.builtinCourses)life.registerCourse(course);
   const lifeContext={policy:life.policy,activity:'idle',leisure:null};
+  const resignations=[];
   function make(record){
    const candidate=M.staffCandidates[record.id];
    const role=M.staffRoleFor(record.id);
@@ -666,10 +667,15 @@ const ParkStaff=(()=>{
     lifeContext.activity=occupied&&visit.kind==='training'?'training':worker.job?.phase==='work'?'working':
      worker.stage==='staffWalking'?'walking':'idle';
     Needs.tickStaff(worker,dt,lifeContext);
-    life.observe(worker,parkMinutes);
+    const retentionEvent=life.observe(worker,parkMinutes);
+    if(retentionEvent==='warning')onRetention(worker,'warning');
+    else if(retentionEvent==='resign')resignations.push(worker);
     const {hunger,thirst,toilet,stamina,mood,boredom}=worker;
     Object.assign(worker.record,{hunger,thirst,toilet,stamina,mood,boredom});
    }
+   // Request exits after the worker traversal: requestExit may splice the roster.
+   for(const worker of resignations)if(requestExit(worker,'resigned'))onRetention(worker,'resigned');
+   resignations.length=0;
    finishDismissals();
   }
 
@@ -732,7 +738,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,clearPatrol,previewPatrol,patrolOverview,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,retentionStatus:worker=>life.retentionStatus(worker),setPatrol,clearPatrol,previewPatrol,patrolOverview,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  function moodFactors(worker,minutes){
   if(worker.rest?.site.def.leisure&&(worker.rest.phase==='resting'||worker.rest.kind==='leisure'&&onBreak(worker)))return 'Recreation is relieving boredom';

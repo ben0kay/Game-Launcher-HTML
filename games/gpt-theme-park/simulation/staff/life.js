@@ -5,7 +5,7 @@ const ParkStaffLife=(()=>{
  const defaults=Object.freeze({
   boredomRates:Object.freeze({idle:.1,walking:.06,working:.08,training:-.1}),
   boredomThreshold:65,boredomMoodRate:.006,workMoodBonus:.25,
-  retention:Object.freeze({low:25,recover:40,graceMinutes:120,warningMinutes:180})
+  retention:Object.freeze({low:25,recover:40,graceMinutes:120,warningMinutes:180,responseMinutes:180})
  });
  const cap=value=>Math.max(0,Math.min(100,value));
  const courseId=value=>typeof value==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(value);
@@ -34,11 +34,16 @@ const ParkStaffLife=(()=>{
  function observeRetention(worker,minutes,policy){
   const record=worker.record;
   const state=record.retention??(record.retention={tenure:0,lowMinutes:0});
+  const before=state.lowMinutes;
   const eligibleMinutes=Math.max(0,state.tenure+minutes-policy.graceMinutes)-Math.max(0,state.tenure-policy.graceMinutes);
   state.tenure=Math.min(100000,state.tenure+minutes);
   if(worker.mood<=policy.low)state.lowMinutes=Math.min(100000,state.lowMinutes+eligibleMinutes);
   else if(worker.mood>=policy.recover)state.lowMinutes=0;
   else state.lowMinutes=Math.max(0,state.lowMinutes-minutes);
+  // Crossing the warning threshold always precedes a resignation request.
+  if(before<policy.warningMinutes&&state.lowMinutes>=policy.warningMinutes)return 'warning';
+  if(worker.mood<=policy.low&&state.lowMinutes+1e-8>=policy.warningMinutes+policy.responseMinutes)return 'resign';
+  return null;
  }
  function create(park,{onQualification,settings={}}){
   const policy={...defaults,...settings,boredomRates:{...defaults.boredomRates,...settings.boredomRates},
@@ -82,8 +87,20 @@ const ParkStaffLife=(()=>{
    observe:(worker,minutes)=>observeRetention(worker,minutes,policy.retention),
    retentionInfo(worker){
     const state=worker.record.retention;
-    const warning=worker.mood<policy.retention.recover&&(state?.lowMinutes??0)>=policy.retention.warningMinutes;
-    return {warning,lowMinutes:state?.lowMinutes??0};
+    const p=policy.retention,lowMinutes=state?.lowMinutes??0;
+    const warning=worker.mood<p.recover&&lowMinutes>=p.warningMinutes&&!worker.pendingDismissal;
+    return {warning,lowMinutes,graceRemaining:Math.max(0,p.graceMinutes-(state?.tenure??0)),
+     warningRemaining:Math.max(0,p.warningMinutes-lowMinutes),
+     responseRemaining:Math.max(0,p.warningMinutes+p.responseMinutes-lowMinutes),
+     low:p.low,recover:p.recover,recovering:worker.mood>p.low&&worker.mood<p.recover,
+     paused:!!worker.payrollPaused||!!worker.hidden,leaving:worker.pendingDismissal==='resigned'};
+   },retentionStatus(worker){
+    const r=this.retentionInfo(worker);
+    if(r.leaving)return 'Resigned · leaving safely';
+    if(r.warning)return 'Resignation risk · '+(r.paused?'timer paused':r.recovering?'recovering':Math.ceil(r.responseRemaining)+' park min to resignation')+' · restore happiness to '+r.recover+'%';
+    if(r.lowMinutes>0&&worker.mood<r.recover)return 'Low happiness · '+(r.paused?'timer paused':r.recovering?'recovering':Math.ceil(r.warningRemaining)+' park min to warning');
+    return '';
+
    }};
  }
  return {restore,preferences,create,builtinCourses,optionalDelay:id=>(hashId(id)%64)/32};

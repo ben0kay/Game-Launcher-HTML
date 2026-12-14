@@ -12,6 +12,7 @@ for(const p of [source,...source.subphases]){
  if(p.id==='ops-06a')assert(section.includes('**Implemented in v0.5.350** · `ops-06a`'),p.id+' status');
  else if(p.id==='ops-06d')assert(section.includes('**D.1 implemented in v0.5.357 · D.2 implemented in v0.5.359** · `ops-06d`'),p.id+' status');
  else if(p.id==='ops-06f')assert(section.includes('**Implemented in v0.5.363** · `ops-06f`'),p.id+' status');
+ else if(p.id==='ops-06g')assert(section.includes('**Implemented in v0.5.374** · `ops-06g`'),p.id+' status');
  else assert(section.includes('**Planned** · `'+p.id+'`'),p.id+' status');
  for(const item of p.items)assert(section.includes((item.startsWith('Implemented in ')||item.startsWith('D.1 implemented in '))?'**'+item+'**':'- '+item),p.id+' mirror');
 }

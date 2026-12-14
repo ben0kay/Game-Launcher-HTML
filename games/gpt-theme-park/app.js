@@ -4,7 +4,7 @@
  const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
- let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
+ let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
  const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:patrolColor});
  function patrolColor(worker){return ParkStaffPatrol.color(M.staffRoles[worker.roleId]);}
  const recruitmentDialog=$('recruitment-dialog');
@@ -258,6 +258,9 @@
   if(point)S.focusAt(point.x,point.z,settings.motion&&!reduced);
   invalidate();
  }
+ function notifyRetention(worker,event){
+  toast(event==='resigned'?worker.name+' has resigned':worker.name+' is considering resignation · improve staff happiness');
+ }
  function paintStaffRoster(){
   if(insight==='cleanliness'){cleanlinessPanel.paint();return;}
   if(insight!=='staff')return;
@@ -278,6 +281,7 @@
   const wages=crew.payrollInfo();$('staff-idle').textContent=wages.suspended?'Payroll paused · insufficient funds':data.idle?data.idle+' waiting for access':'';
   $('staff-payroll').textContent='$'+wages.daily.toLocaleString('en-US')+'/park day · $'+wages.paid.toLocaleString('en-US')+' paid total';
   $('staff-empty').hidden=!!data.rows.length;$('staff-empty').textContent=data.total?'No employees match this filter.':staffScope?'No staff using this facility.':'No employees hired yet. Visit a Recruitment Centre.';
+  let atRisk=0;
   const present=new Set(data.rows),list=$('staff-roster');
   for(const [worker,row] of staffRows)if(!present.has(worker)){row.item.remove();staffRows.delete(worker)}
   for(const worker of data.rows){
@@ -300,7 +304,13 @@
    if(training)row.info.textContent+=' · '+training.name+' · '+training.percent+'% · '+training.status;
    const factor=ParkStaff.moodFactors(worker,state.minutes);
    if(factor)row.info.textContent+=' · '+factor;
+   const retention=crew.retentionInfo(worker),status=crew.retentionStatus(worker);
+   if(retention.warning)atRisk++;
+   if(status)row.info.textContent+=' · '+status;
+   row.item.toggleAttribute('data-retention-warning',retention.warning||retention.leaving);
   }
+  $('staff-retention-summary').hidden=!atRisk;
+  $('staff-retention-summary').textContent=atRisk+' shown employee'+(atRisk===1?'':'s')+' at risk of resignation';
  }
  const maintenancePolicyField=$('staff-maintenance-policy');
  for(const [id,policy] of Object.entries(M.maintenance.policies)){
@@ -393,7 +403,7 @@
   const park=M.normalize(s);
   if(!park){toast('This saved park could not be loaded');return}
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
-  state=park;placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
+  state=park;placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
   gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
   parkRating=ParkRating.create(state);
@@ -804,6 +814,10 @@
   const training=crew.trainingInfo(worker);
   $('staff-training-status').hidden=!training;
   $('staff-training-status').textContent=training?training.name+' · '+training.percent+'% · '+training.status+' · '+Math.ceil(training.remaining)+' park min left':'';
+  const retention=crew.retentionInfo(worker),retentionStatus=crew.retentionStatus(worker);
+  $('staff-retention-status').hidden=!retentionStatus;
+  $('staff-retention-status').textContent=retentionStatus;
+  $('staff-retention-status').toggleAttribute('data-retention-warning',retention.warning||retention.leaving);
   const attendant=worker.roleId==='ride_attendant';
   $('staff-assignment-actions').hidden=!attendant;
   $('staff-assign-ride').textContent=worker.record.assignment?'Reassign ride':'Assign ride';

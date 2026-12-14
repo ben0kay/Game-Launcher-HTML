@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.373
+# GPT Theme Park — v0.5.374
+
+OPS-06G implementation (v0.5.374): activate the existing funded park-time retention observer. New hires have 120 park minutes of grace; happiness at or below 25% accrues 180 minutes to a warning and a further 180 minutes to resignation. Happiness above 25% reduces accumulated time and 40% clears it. Warning and resignation notifications use existing toasts; roster and employee card show risk, countdown, recovery and paused status alongside actual needs, welfare and training. Requests are deferred until after the existing staff traversal and reuse the safe exit transaction, including claim, assignment, patrol, training and payroll cleanup. Saved tenure and low-happiness time remain authoritative; no offline progress, new save fields, dashboard, shift or per-frame roster scan. Initial response duration is configurable via lifeSettings.retention.responseMinutes. Isolated policy checks passed; integration regressions added, full CI and live verification pending.
 
 UI-FACILITY-01 — v0.5.373: the existing bin inspector uses a full-width accessible capacity bar with green, amber at 75%, and red at full, alongside exact units and remaining capacity. Nine facility asset definitions declare illustrated catalogue SVGs (seven staff buildings, recycling depot and bin fallback); existing thumbnail and lock policies remain. No simulation, capacity, save or build-price changes. Focused static wiring checks performed; full browser and CI checks pending.
 

@@ -563,3 +563,7 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #bin-fill-meter[data-level="warning"]{background:#edb46a}
 #bin-fill-meter[data-level="full"]{background:#eb7776}
 #bin-remaining{color:#a4bdd6}
+
+/* Retention warnings reuse the existing compact staff card/roster. */
+#staff-retention-summary,#staff-retention-status[data-retention-warning],.staff-roster-row[data-retention-warning] .staff-roster-info{color:#ffd38b}
+.staff-roster-row[data-retention-warning]{border-left:2px solid #e7ad62}
