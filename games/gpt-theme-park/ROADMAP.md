@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+EXP-MAZE-01 visual polish — v0.5.376: match Trimmed hedge and Long hedge foliage, use taller 1.74-world-unit crowns and 1.44-unit straight hedge widths, with connected 1.36-unit straight garden paths and grassy margins. Preserve the 9×9 footprint, authored corridor graph, entrance, movement, pricing and saves. Geometry-only change; live visual verification pending.
+
 EXP-MAZE-01 — v0.5.372: Hedge Maze (Attractions > Experiences), Prestige I, 9×9 tiles, $2,400, 24 guests (max 32), $4 admission, 18–32 simulation-second baseline, 65% walking pace. Reuse ATTR-01 visit admission, capacity, pricing, needs, completion, condition and configuration. Registered local corridor grid compiles connected neighbours and exit pointers once; art and visible guest walking share it. Guests wander until their visit expires or closure/departure, then follow corridor edges back to the central entrance. No public navigation changes or new save fields. Focused tests added; browser/device and CI verification pending.
 
 REG-01 first maintenance batch — v0.5.371: refresh nine existing regression files for documented queue spacing/tag changes, named lounge status, current shell/precache versions, ATTR-01 channels, missing geometry helper dependencies and signed-zero vector equivalence. Preserve lifecycle, geometry, save and other assertions; no test removed, skipped or production gameplay changed. Full CI determines which files now pass; unresolved failures remain active.
