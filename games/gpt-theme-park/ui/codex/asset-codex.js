@@ -70,6 +70,8 @@ const ParkAssetCodex=(()=>{
        img.addEventListener('error',()=>art.replaceChildren(fallback),{once:true});art.replaceChildren(img);
       }});
       body.append(el('strong','',asset.name),el('small','',asset.w+' × '+asset.h+' tiles · $'+asset.cost.toLocaleString('en-US')));
+      const prestige=M.assetPrestige?.(asset.id,true);
+      if(prestige)body.append(el('small','asset-prestige',prestige));
       if(M.items[asset.id].unlockRequirements!==undefined){
        const requirements=el('small','codex-requirements');
        requirements.hidden=true;body.append(requirements);

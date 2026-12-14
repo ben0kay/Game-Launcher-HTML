@@ -505,3 +505,8 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .coaster-actions button,.coaster-fields button{min-height:32px;padding:3px 7px}
 .coaster-editor output{min-height:1.2em}
 .touch-placement .coaster-actions button{min-height:40px}
+
+/* Static asset classification, distinct from condition, tags and park stars. */
+.asset-prestige,#category-panel .item .asset-prestige{color:#e5c890;font-weight:750;font-size:11px;line-height:1.25;letter-spacing:.015em}
+#structure-prestige{margin:0 0 5px}
+@media(max-width:760px){#category-panel .item .asset-prestige,.asset-prestige{font-size:10px}}

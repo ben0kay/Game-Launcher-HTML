@@ -40,6 +40,9 @@ Codex.render(root,M,document);assert.equal(root.children.length,result.categorie
 const flatten=n=>[n,...n.children.flatMap(flatten)];
 const cards=flatten(root).filter(n=>n.dataset.assetId);
 assert.equal(cards.length,result.total);
+const coasterCard=cards.find(n=>n.dataset.assetId==='coaster');
+assert.equal(flatten(coasterCard).find(n=>n.className==='asset-prestige').textContent,'Prestige III — Major');
+assert(!flatten(cards.find(n=>n.dataset.assetId==='tree')).some(n=>n.className==='asset-prestige'));
 assert.equal(cards.find(n=>n.dataset.assetId==='tree').children[1].children[1].textContent,'1 × 1 tiles · $90');
 const treeBody=cards.find(n=>n.dataset.assetId==='tree').children[1];
 assert.equal(treeBody.children.find(n=>n.className==='codex-description').textContent,M.items.tree.description);

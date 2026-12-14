@@ -29,3 +29,6 @@ OPS-04 uses the existing condition section for asset engineering status and the 
 COASTER-02 uses the registered custom coaster profile to show Build Track, Continue Track or Edit Track. The inspector opens the shared world placement mode. The editor holds transient inputs in its own module and calls the same model transaction for pillar edits, circuit closure and undo.
 
 LITTER-03: `service-sections.js` registers the waste-disposal capacity section for any asset with the resolved waste capability. Read authoritative live bin inspection for fill, remaining capacity, full and access state; do not cache or mutate simulation state in the inspector.
+
+
+TIER-01F: display optional asset Prestige I–V through `ParkModel.assetPrestige(assetId,true)` in the shared selection header area, refreshed only on selection/forced refresh. Hide the row for unranked assets. Prestige is static classification, separate from condition, tags, park rating and future per-instance ranks.

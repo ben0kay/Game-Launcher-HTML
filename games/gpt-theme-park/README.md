@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.326
+# GPT Theme Park — v0.5.327
+
+TIER-01F — v0.5.327: player-facing Prestige I–V uses the existing optional tier metadata, with compact Roman numerals in the build catalogue and full classification in the structure inspector and Asset Codex. Unranked assets omit the label; undiscovered assets remain concealed. Prestige is independent of park stars, maintenance condition and future building ranks. No gameplay, research or save changes.
 
 LITTER-03 — v0.5.326: visible static ground litter and full-bin markers use the existing authoritative waste state. Registered ground types resolve stable art and rotation; both waste layers cache occupied 16-tile chunks, upload only changed chunks, cull outside the camera and release on reset/context loss. The bin inspector shows live fill, capacity and remaining units. No new save fields, navigation rebuilds, visitor behaviour, cleaning jobs or cleanliness effects. Focused geometry, chunk, persistence and bin logic checks passed in an isolated JavaScript harness; full CI and live desktop/mobile verification pending.
 

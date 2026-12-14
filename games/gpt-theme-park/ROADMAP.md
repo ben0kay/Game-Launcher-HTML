@@ -1273,7 +1273,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ### Idea 31 — Universal building tiers
 
-**TIER-01A–E implemented; TIER-01F planned** · `gpt-park-extra-31`
+**TIER-01A–F implemented; live verification pending** · `gpt-park-extra-31`
 
 - Build upon the existing game rather than recreating it. Optional top-level tier metadata applies to any asset category; unranked assets stay neutral. Keep tier separate from ride type, condition, research and save state. Roll out ride effects independently; other categories opt in later.
 
@@ -1310,9 +1310,9 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### TIER-01F — Tier presentation
 
-**Planned** · `tier-01f`
+**Implemented** · `tier-01f`
 
-- Planned; expose declared tiers in the existing catalogue, inspectors and codex; respect research concealment.
+- TIER-01F — v0.5.327: player-facing Prestige I–V uses the existing optional tier metadata, with compact Roman numerals in the build catalogue and full classification in the structure inspector and Asset Codex. Unranked assets omit the label; undiscovered assets remain concealed. Prestige is independent of park stars, maintenance condition and future building ranks. No gameplay, research or save changes.
 
 
 ## Major Plan 6 — Graphics, Lighting & Visual Polish

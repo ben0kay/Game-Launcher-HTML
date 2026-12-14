@@ -439,6 +439,8 @@
   const lock=id?M.assetAvailability(state,id):null;
   let art=icon;if(id&&(!lock.available||['scenery','carnival','play'].includes(M.items[id]?.cat))&&S.preview){const src=sceneryThumbs.get(id);if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
   if(id){
+   const prestige=M.assetPrestige(id);
+   if(prestige){const chip=document.createElement('small');chip.className='asset-prestige';chip.textContent=prestige;text.append(chip);subtitle+=' · '+prestige;}
    const labels=M.buildingTags(id).join(' › ');
    const tags=document.createElement('small');
    tags.className='item-tags';tags.textContent=labels;text.append(tags);

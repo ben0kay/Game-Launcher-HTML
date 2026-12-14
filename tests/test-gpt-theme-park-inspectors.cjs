@@ -74,6 +74,7 @@ function select(b){building=b;$('structure-panel').hidden=false;inspector.paint(
 function hidden(id){return !!$(id).closest('[hidden]');}
 const firstShop=visitors.shops.shops.get(M.ownerKey(restroom));
 select(restroom);
+assert.equal(hidden('structure-prestige'),true);
 assert.equal($('structure-description').textContent,M.items.restroom.description);
 assert.equal(hidden('structure-description'),false);
 assert.equal($('shop-price-value').textContent,'Free');
@@ -121,6 +122,8 @@ const restaurantShop=visitors.shops.shops.get(M.ownerKey(restaurant));
 restaurantShop.indoorGuests.push({shopSeat:0});inspector.paint();
 assert.match($('shop-tables').textContent,/Table 1 1\//);
 select(ride);
+assert.equal(hidden('structure-prestige'),false);
+assert.equal($('structure-prestige').textContent,'Prestige I — Basic');
 assert.equal(hidden('ride-attendant-fields'),false);assert.equal(hidden('ride-automatic'),true);
 assert.equal($('structure-description').textContent,M.items.mini_roundabout.description);
 assert.equal(hidden('shop-price'),true);

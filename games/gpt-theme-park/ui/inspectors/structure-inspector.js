@@ -64,6 +64,9 @@ const ParkStructureInspector=(()=>{
    previous=b;previousVisuals=visualKey;
    if(force){
     preview?.(b,$('structure-preview'));
+    const prestige=M.assetPrestige(b.id,true);
+    text('structure-prestige',prestige);
+    $('structure-prestige').hidden=!prestige;
     const description=i.description??'';
     text('structure-description',description);
     $('structure-description').hidden=!description;

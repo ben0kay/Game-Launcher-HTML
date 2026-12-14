@@ -52,3 +52,11 @@ for(let tier=1;tier<=5;tier++){
  Patience.clear(guest);
 }
 
+
+// Player-facing prestige is separate from the numeric tier API.
+assert.equal(M.assetPrestige('carousel'),'Prestige I');
+assert.equal(M.assetPrestige('kraken',true),'Prestige II — Established');
+assert.equal(M.assetPrestige('coaster'),'Prestige III');
+assert.equal(M.assetPrestige('custom_coaster_station',true),'Prestige IV — Signature');
+assert.equal(M.assetPrestige('restaurant'),'');
+assert.equal(M.assetPrestige('missing_asset'),'');
