@@ -310,3 +310,5 @@ LITTER-01 / LITTER-02B–E review — v0.5.320: paid takeaway service retains ex
 
 
 Read the root [lessons learned.md](../../lessons%20learned.md) before changes. COASTER-05B: reuse shared admission, queue, seat, dispatch, exit, experience, maintenance and POV systems. Certify registered train and station envelopes at compilation/synchronization, never each tick; preserve occupied editing guards and paid-route repair. The classic script list must load ParkTrackCore before profiles, coaster construction and ParkModel (LL-001).
+
+LITTER-03 — v0.5.326: visible static ground litter and full-bin markers use the existing authoritative waste state. Registered ground types resolve stable art and rotation; both waste layers cache occupied 16-tile chunks, upload only changed chunks, cull outside the camera and release on reset/context loss. The bin inspector shows live fill, capacity and remaining units. No new save fields, navigation rebuilds, visitor behaviour, cleaning jobs or cleanliness effects. Focused geometry, chunk, persistence and bin logic checks passed in an isolated JavaScript harness; full CI and live desktop/mobile verification pending.

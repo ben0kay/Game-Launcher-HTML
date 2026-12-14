@@ -167,9 +167,10 @@ const ParkScene=(()=>{
   boundary:parcels=>{gate();perimeter(ParkModel.boundary({parcels}))}
  });
  const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh,vertexCount});
+ const wasteRenderer=ParkGroundMessRenderer.create({upload,release:releaseMesh,models:ParkGroundMessModels.create(geo),model:ParkModel});
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
@@ -208,8 +209,9 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
+ if(menu){wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
+ wasteRenderer.sync(waste?.groundMess,waste?.bins);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
   landKey=ownedKey;
@@ -397,6 +399,7 @@ const ParkScene=(()=>{
  const shadowMark=prof?.mark();
  const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,()=>{drawStatic();mesh(coasterDraftMesh);drawCoasterAssembly(mesh)},selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
  shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh);prof?.end('shadows',shadowMark);
+ if(wasteRenderer.size)wasteRenderer.draw(mesh,(perspective||view).sphereVisibility(size.w,size.h));
  if(lighting.night>0)groundLights.draw(builds,revision,lighting.night,(perspective||view).sphereVisibility(size.w,size.h),mesh);
  if(animate&&waterMesh?.count){
   gl.uniform1f(loc.uWaterFlow,1);
@@ -453,6 +456,6 @@ const ParkScene=(()=>{
  return Math.round(triangles);
 
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

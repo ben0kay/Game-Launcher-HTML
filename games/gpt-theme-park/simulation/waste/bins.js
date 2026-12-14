@@ -29,9 +29,28 @@ const ParkWasteBins=(()=>{
  }
  const empty=Object.freeze([]);
  function create(model){
-  let sites=new Map(),byAccess=new Map();
+  let sites=new Map(),byAccess=new Map(),revision=0;
+  const fullChunks=new Map();
+  const chunkKey=b=>Math.floor(b.x/16)+':'+Math.floor(b.z/16);
+  function marker(build){
+   const f=model.footprint(build.id,build.x,build.z,build.rot??0),height=model.items[build.id].height??1;
+   return Object.freeze({build,x:(f.x+f.w/2)*2,z:(f.z+f.h/2)*2,y:height*(model.sceneryAppearance?.(build)?.height??1)+.24});
+  }
+  function setChunk(key,rows){
+   rows.sort((a,b)=>a.z-b.z||a.x-b.x);
+   const old=fullChunks.get(key);
+   if(old&&old.rows.length===rows.length&&rows.every((row,i)=>{const prior=old.rows[i];return row.build===prior.build&&row.x===prior.x&&row.y===prior.y&&row.z===prior.z}))return;
+   if(rows.length)fullChunks.set(key,{revision:++revision,rows:Object.freeze(rows)});
+   else if(old){fullChunks.delete(key);revision++}
+  }
+  // Full markers derive from authoritative fill, never saved separately.
+  function syncFull(groups){
+   for(const key of fullChunks.keys())if(!groups.has(key))setChunk(key,[]);
+   for(const [key,rows] of groups)setChunk(key,rows);
+  }
+  function* visualChunks(){for(const [key,entry] of fullChunks)yield [key,{revision:entry.revision,rows:entry.rows.values()}]}
   function sync(builds,network){
-   const next=new Map(),index=new Map();
+   const next=new Map(),index=new Map(),full=new Map();
    for(const build of builds){
     const def=model.items[build.id]?.wasteDisposal;
     if(!def)continue;
@@ -48,6 +67,7 @@ const ParkWasteBins=(()=>{
     const old=sites.get(build);
     const site=old&&old.access.length===access.length&&old.access.every((k,i)=>k===access[i])?old:Object.freeze({build,def,access:Object.freeze(access)});
     next.set(build,site);
+    if(fill(build,def)===def.capacity){const key=chunkKey(build);let group=full.get(key);if(!group)full.set(key,group=[]);group.push(marker(build));}
     for(const key of site.access){
      let list=index.get(key);if(!list)index.set(key,list=[]);
      list.push(site);
@@ -58,7 +78,7 @@ const ParkWasteBins=(()=>{
     const old=byAccess.get(key);
     index.set(key,old&&old.length===list.length&&old.every((site,i)=>site===list[i])?old:Object.freeze(list));
    }
-   sites=next;byAccess=index;
+   sites=next;byAccess=index;syncFull(full);
   }
   const siteFor=build=>sites.get(build)??null;
   const at=key=>byAccess.get(key)??empty;
@@ -77,9 +97,13 @@ const ParkWasteBins=(()=>{
    const current=fill(site.build,site.def);
    if(amount>site.def.capacity-current)return 'full';
    site.build.wasteFill=current+amount;
+   if(site.build.wasteFill===site.def.capacity){
+    const key=chunkKey(site.build),rows=fullChunks.get(key)?.rows??empty;
+    setChunk(key,[...rows.filter(row=>row.build!==site.build),marker(site.build)]);
+   }
    return 'accepted';
   }
-  return Object.freeze({sync,siteFor,at,available,inspect,tryDeposit});
+  return Object.freeze({sync,siteFor,at,available,inspect,tryDeposit,visualChunks,get revision(){return revision}});
  }
  return Object.freeze({resolveDefinition,copyFill,create});
 })();
