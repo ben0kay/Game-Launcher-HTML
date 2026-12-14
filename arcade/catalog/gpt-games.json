@@ -2984,14 +2984,14 @@
     "title": "Blacksite GPT",
     "platform": "gpt",
     "category": "Action",
-    "description": "A gritty first-person industrial shooter with a 48-metre facility, varied cover, finite magazines, range-dependent enemy accuracy and positional gunfire.",
+    "description": "A gritty first-person industrial shooter with weathered PBR-inspired materials, a detailed pistol, varied cover, finite magazines and positional gunfire.",
     "file": "games/blacksite-gpt/index.html",
     "sourcePath": "games/blacksite-gpt",
     "roadmapPath": "games/blacksite-gpt/ROADMAP.md",
     "guidePath": "games/blacksite-gpt/AGENTS.md",
     "theme": "blacksite-gpt",
-    "updatedAt": "2026-12-14T14:28:00Z",
-    "summary": "Explore a 12 × 48 metre industrial test room and fight one stationary armored facility guard. Hold Right Ctrl to crouch behind cover, return fire with the pistol, manage finite magazines and correct subtle aim recoil, and retry if defeated. Native WebGL with filtered weathered materials, optional fixture flicker, local muzzle lighting, fixed-step simulation and idle-aware rendering, distance-dependent guard accuracy and spatial synthesized gunfire.",
+    "updatedAt": "2026-12-14T17:18:00Z",
+    "summary": "Explore a 12 × 48 metre industrial test room and fight one stationary armored facility guard. Hold Right Ctrl to crouch behind cover, return fire with the pistol, manage finite magazines and correct subtle aim recoil, and retry if defeated. Native WebGL with filtered weathered materials, optional fixture flicker, local muzzle lighting, fixed-step simulation and weathered material maps, detailed industrial meshes and idle-aware rendering, distance-dependent guard accuracy and spatial synthesized gunfire.",
     "infoStats": [
       {
         "value": "1",
@@ -3026,7 +3026,7 @@
       {
         "title": "Rendering and scope",
         "items": [
-          "WebGL — Static batched room and soldier geometry, filtered materials, dark amber ceiling lighting, optional irregular flicker, baked contact shading and bounded quality levels.",
+          "WebGL — Thirteen material profiles with cached albedo, roughness, normal, metalness and cavity maps; layered pistol geometry, detailed cargo crates, beveled fittings, dark amber lighting and bounded quality presets.",
           "Prototype — One 12 × 48 metre chamber, varied crates and stationary enemy; no navigation, campaign or save system. Desktop only."
         ]
       }

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../games/blacksite-gpt'),ctx=vm.createContext({});
-for(const p of ['core/config.js','content/weapons.js','simulation/weapons.js','world/room.js','content/enemies.js','simulation/rays.js','simulation/player.js','simulation/enemy.js','rendering/geometry.js','rendering/soldier.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
+for(const p of ['core/config.js','content/weapons.js','simulation/weapons.js','world/room.js','content/enemies.js','simulation/rays.js','simulation/player.js','simulation/enemy.js','content/materials.js','rendering/detail-geometry.js','rendering/geometry.js','rendering/soldier.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
 const B=ctx.Blacksite,C=B.config,p=B.player.create(),e=B.enemy.create(),none=new Set(),crouch=new Set(['ControlRight']);
 for(let i=0;i<20;i++)B.player.step(p,crouch,C.step,e);assert(Math.abs(p.y-C.crouchEye)<1e-6);assert.equal(B.player.busy(p,crouch),false);
 for(let i=0;i<20;i++)B.player.step(p,none,C.step,e);assert(Math.abs(p.y-C.eye)<1e-6);

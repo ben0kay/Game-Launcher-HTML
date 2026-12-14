@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-blacksite-grit-materials","date":"2026-12-14","area":"Arcade","summary":"Blacksite GPT v0.7.0 adds distinct weathered material maps, roughness-aware lighting, detailed crates, beveled industrial fittings and a refined pistol mesh.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-14-blacksite-range-audio","date":"2026-12-14","area":"Arcade","summary":"Blacksite GPT v0.6.0 triples the chamber length, adds varied crates, distance-dependent guard accuracy and positional gunshot audio.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-14-lessons-learned","date":"2026-12-14","area":"Development","summary":"Added a root lessons learned register and contributor guidance to prevent recurring browser initialization errors; reviewed custom coaster integration."},
   {"id":"2026-12-14-deals-roadmap-refinement","date":"2026-12-14","area":"Deals & Savings","summary":"Refined the Deals roadmap into dashboard, Canadian retailer and flyer, favourites, authorized feeds, price comparison and savings analytics sub-phases. Implementation status unchanged.","href":"deals/roadmap.html"},
