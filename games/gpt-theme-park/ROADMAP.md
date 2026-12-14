@@ -815,7 +815,9 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 #### COASTER-01B — Shared vertical clearance, station & track profiles
 
-**Foundation implemented; station and live enforcement pending** · `coaster-01b`
+**Foundation implemented; station art drafted; playable profile and live enforcement pending** · `coaster-01b`
+
+- COASTER-01B station art draft: reusable 8 × 5 station model with roof, loading platforms, straight rails, separate front access and end sockets. Development-only; profile certification, public catalogue and live construction/save integration remain pending.
 
 - Fixed volume resolution, curve coverage with conservative sample error, immutable section caching, tile and support indexing and validation APIs are available. Splash uses the shared profile contract with existing placement and bridging. Connect the strict index to a playable profile’s station and build/save transactions after its envelopes are certified.
 

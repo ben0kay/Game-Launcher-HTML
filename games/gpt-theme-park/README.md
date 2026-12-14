@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.295
 
+COASTER-01B station art draft: reusable 8 × 5 station model with roof, loading platforms, straight rails, separate front access and end sockets. Development-only; profile certification, public catalogue and live construction/save integration remain pending.
+
 OPS-04A (v0.5.295): shared mechanical ride reliability curve has neutral hourly hazards 0.0005 at 100%, 0.01 at 40%, and 0.12 approaching zero (zero condition forces failure). Cubic interpolation above the existing threshold; linear below. Existing resistance, upgrades, usage-dependent wear, closure reasons, legacy mechanical threshold and manual repair remain. Running exposure is 1; available idle/loading is 0.10, closed idle or missing live record is 0; no live operations map retains ordinary open exposure 1. Optional fifth tickWear argument is a weather callback returning wearMultiplier and breakdownRiskMultiplier, finite positive clamped 0.1–5; absent/invalid is neutral. No new state, per-frame loops or active weather. Seeded condition tests and calibration added; full CI/live verification pending.
 
 OPS-04E visual foundation (v0.5.294): added public `maintenance_depot` (6 × 4, $1,800, measured 4.70 wu), with twin roller shutters, safety markings, workshop props, glazed staff door and rooftop vents. Existing facility model family, generic assembly, public frontage, catalogue and Codex are reused. No mechanic routing, depot occupancy, repair/service behavior or custom UI. OPS-04E remains incomplete until staff integration; 04G owns the dashboard.
