@@ -162,7 +162,9 @@ const ParkRideMotion=(()=>{
   coaster:{
    pose:(b,r,_part,index)=>{
     const item=M.items[b.id],key=item.construction?.trackPreset??'skyloop';
-    const preset=typeof ParkTrackPresets!=='undefined'?ParkTrackPresets.get(key):key==='skyloop'?C:C.miniatureRailway;
+    const registry=typeof ParkTrackPresets!=='undefined'?ParkTrackPresets:typeof require==='function'?require('../../assets/tracks/presets.js'):null;
+    const preset=registry?registry.get(key):key==='skyloop'?C:null;
+    if(!preset)throw new Error('Missing ride preset '+key);
     return preset.pose(b,index,runningProgress(r,r?.def?.duration??item.ride.duration));
    },
    seat(b,r,slot){return seated(this.pose(b,r,'car',slot.car),slot)}

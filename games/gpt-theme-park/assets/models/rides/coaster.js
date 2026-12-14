@@ -130,9 +130,9 @@ const ParkCoasterModels=(()=>{
  // Grounded railway art shares the preset circuit, staged assembly and moving-mesh interface.
  const railway=ParkCoaster.miniatureRailway;
  function railwayStation(x,z,part){
-  const cream='#f3dfad',red='#a94e40',green='#356b50',wood='#966c46',dark='#253f40',platformZ=z+6.05;
+  const cream='#f3dfad',red='#a94e40',green='#356b50',wood='#966c46',dark='#253f40',platformZ=z+6.24;
   if(part==='site'){
-   box(x,.055,platformZ,11.6,.15,3.35,'#b8b0a0');
+   box(x,.055,platformZ,11.6,.15,2.9,'#b8b0a0');
    for(const X of [-5.4,-2.7,0,2.7,5.4])for(const Z of [5.02,7.45]){
     box(x+X,.08,z+Z,.35,.17,.35,'#a9a08c');
     rod([x+X,.25,z+Z],[x+X,3.1,z+Z],.07,wood,5);
@@ -142,15 +142,15 @@ const ParkCoasterModels=(()=>{
   }
   const delays=part==='track'?[]:null;
   if(part!=='track'){
-   box(x,.065,platformZ,11.6,.25,3.35,'#b9a58b');
-   box(x,.315,platformZ,11.45,.09,3.28,cream);
-   box(x,.405,z+4.48,11.35,.055,.12,'#e5ba5e');
+   box(x,.065,platformZ,11.6,.25,2.9,'#b9a58b');
+   box(x,.315,platformZ,11.45,.09,2.82,cream);
+   box(x,.405,z+4.84,11.35,.055,.12,'#e5ba5e');
    for(const X of [-5.4,-2.7,0,2.7,5.4])for(const Z of [5.18,7.48]){
     box(x+X,.405,z+Z,.22,2.50,.22,green);
     box(x+X,.405,z+Z,.34,.18,.34,cream);
     box(x+X,2.81,z+Z,.32,.15,.32,wood);
    }
-   box(x,2.96,platformZ,11.75,.18,3.6,green);
+   box(x,2.96,platformZ,11.75,.18,3.0,green);
    const L=x-5.86,R=x+5.86,A=z+4.36,B=z+7.75,Y=3.14,H=3.94;
    quad([L,Y,A],[L,H,platformZ],[R,H,platformZ],[R,Y,A],red);
    quad([R,Y,B],[R,H,platformZ],[L,H,platformZ],[L,Y,B],'#c4674e');
