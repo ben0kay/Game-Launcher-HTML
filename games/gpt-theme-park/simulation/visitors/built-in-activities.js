@@ -46,6 +46,7 @@ const ParkVisitorActivities=(()=>{
     const shop=maps.shops?.get(g.shopId),name=nameOf(shop,items,'Shop');
     switch(g.stage){
     case 'shopInside':
+     if(g.shopPair)return {label:(shop?.pair?.phase==='playing'?'Playing · ':shop?.pair?.phase==='draining'?'Leaving · ':'Waiting for opponent · ')+name,complete:true};
      if(g.shopWalkthrough){const s=g.shopWalkthrough;append(shop?.walkthrough?.points[s.next]);return {label:(s.leaving?'Finding the exit · ':'Exploring · ')+name,complete:true};}
      return {label:(g.shopSeat!=null?'Dining at ':'Inside ')+name,complete:true,hidden:true};
     case 'shopEntry':append(shop?.door);return {label:'Entering '+name,complete:true};

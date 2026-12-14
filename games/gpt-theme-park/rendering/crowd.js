@@ -1,6 +1,6 @@
 'use strict';
 const ParkCrowdRenderer=(()=>{
- const visibleGuest=g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null||!!g.shopWalkthrough)&&g.stage!=='staffResting'&&!g.staffInterior&&!g.hidden;
+ const visibleGuest=g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null||!!g.shopWalkthrough||!!g.shopPair)&&g.stage!=='staffResting'&&!g.staffInterior&&!g.hidden;
  // Conservative local sphere encloses current standing/seated bodies, walking
  // offsets, wheelchairs and held tools. Orthonormal ride bases preserve it.
  // Extend the envelope and regression tests for future larger character art.

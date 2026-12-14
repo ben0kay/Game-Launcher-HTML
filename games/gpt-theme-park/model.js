@@ -200,6 +200,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const visitLimits={visitCapacity:[1,24],visitSeconds:[1,120]};
  function setVisitSetting(b,key,value){
   if(!items[b.id]?.service?.indoor||!Object.hasOwn(visitLimits,key)||!Number.isFinite(value))return false;
+  if(key==='visitCapacity'&&items[b.id].service.pairedPlay)return false;
   const [min,defaultMax]=visitLimits[key],max=key==='visitCapacity'?(items[b.id].service.maxCapacity??defaultMax):defaultMax;
   const step=key==='visitSeconds'?.5:1;
   b[key]=Math.min(max,Math.max(min,Math.round(value/step)*step));

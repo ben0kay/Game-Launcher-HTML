@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.378
+# GPT Theme Park — v0.5.379
+
+SPORT-01 — v0.5.379: Tennis Court under Attractions > Sports, 7×11 tiles, $3,200, two players only, $5 per completed visit, 25 simulation-second match (adjustable). Shared paired-play session uses ATTR-01 experience preferences and browse claims, one central access tile, validated local approach routes, left/right walking, cached decorative ball, waiting timeout, safe drain and exact-once existing completion payment. No public navigation changes, new durable fields or scoring physics. Full CI and live visual verification pending.
 
 POV-06 — v0.5.378: experimental free walking camera via the eye button beside Save. Click an existing public path or queue tile; arrow keys/WASD walk at 3.2 wu/s using real frame time, mouse pointer lock supplies yaw/pitch (drag fallback), and touch arrows provide movement. Shared perspective camera and exact rendered queue centerline, revision-keyed path surface with small player radius and bounded steps; no off-path/ride entry or guest/save changes. Escape/Exit restores management view. Tile/path boundaries only, not individual scenery or people collision. Focused isolated checks; browser/device verification pending.
 

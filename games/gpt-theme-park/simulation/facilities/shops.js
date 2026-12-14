@@ -8,6 +8,7 @@ const ParkShops=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
+ const Pair=typeof ParkPairedActivity!=='undefined'?ParkPairedActivity:require('./paired-activity.js');
  const defaultServices=Object.values(M.items).flatMap(item=>item.service?.seekWithoutShop?[item.service]:[]);
  const needThresholds=new Map();
  for(const item of Object.values(M.items)){
@@ -26,7 +27,7 @@ const ParkShops=(()=>{
   const f=M.shopFront(build);
   const key=p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
   if(M.items[build.id].service.centerAccess&&f.middle){const middle=key(f.middle);if(middle>=0)return {entry:middle,exit:middle}}
-  if(M.items[build.id].service.walkthrough)return null; // Only the authored doorway is passable.
+  if(M.items[build.id].service.walkthrough||M.items[build.id].service.pairedPlay)return null; // Only the authored doorway is passable.
   const left=key(f.left),right=key(f.right);
   if(left<0&&right<0)return null;
   return {entry:left>=0?left:right,exit:right>=0?right:left};
@@ -41,13 +42,14 @@ const ParkShops=(()=>{
  const queueCapacity=shop=>shop.def.indoor?Math.max(0,shop.def.queueCapacity||0):0;
  const eligible=(g,def)=>!def.gender||g.gender===def.gender;
  const price=shop=>M.guestPrice(shop.build)??shop.def.price;
- const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
+ const capacity=shop=>shop.def.pairedPlay?shop.def.capacity:shop.build.visitCapacity??shop.def.capacity;
  const serviceSpeed=shop=>M.upgradeEffects.factor(shop.build,'serviceSpeedMultiplier');
  const duration=shop=>(shop.build.visitSeconds??shop.def.seconds)/serviceSpeed(shop);
  const Sanitation=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('../waste/facility-state.js');
  const available=shop=>!!shop&&M.operationalAvailable(shop.build,!!shop.access);
  function canEnter(g,shop,early=g.earlyService===true){
   if(!available(shop)||g.money<price(shop)||!eligible(g,shop.def))return false;
+  if(shop.def.pairedPlay&&Pair.busy(shop))return false;
   if(shop.def.merchandise&&(!Number.isFinite(g.money)||!Merchandise.canAcquire(g,shop.def.merchandise)))return false;
   if(shop.def.indoor){
    if(needDriven(shop.def)?!wantsEffect(g,shop.def,early):g.lastIndoorShop===shop.id)return false;
@@ -95,6 +97,7 @@ const ParkShops=(()=>{
   g.serviceTime=baseline*dwellMultiplier(g,shop.def);
   g.thought=shop.def.seekingThought||'browsing';
   g.shopApproach=!!shop.apron;shop.indoorGuests.push(g);
+  if(shop.def.pairedPlay)Pair.admit(shop,g);
  }
  // Indoor services may declare visible local seat slots; the rest stay offscreen.
  function seatGuest(shop,g){
@@ -150,7 +153,7 @@ const ParkShops=(()=>{
   let shops=new Map(),activeServices=defaultServices,indoorShops=[],attractions=new Map();
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
-  function browseRoom(shop){return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
+  function browseRoom(shop){if(shop.def.pairedPlay&&Pair.busy(shop))return 0;return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
   function browseOffer(g){const pool=indoorShops.filter(shop=>browseRoom(shop)>0&&canEnter(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return pool.length?{pool}:null}
   function attractionOffer(g,channel){
    const pool=attractions.get(channel)?.filter(shop=>browseRoom(shop)>0&&canEnter(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
@@ -177,6 +180,7 @@ const ParkShops=(()=>{
      const inset=def.doorInset??.55;
      shop.door={x:x+dx*(edge-inset),z:z+dz*(edge-inset)};
      shop.apron=def.slots?.length?{x:x+dx*(edge-.18),z:z+dz*(edge-.18)}:null;
+     if(def.pairedPlay&&!shop.pairGeometry)shop.pairGeometry=Pair.prepare(shop);
      if(def.walkthrough){
       if(!shop.walkthrough||shop.walkthrough.def!==def.walkthrough||shop.walkthroughKey!==[build.x,build.z,build.rot].join(':')){
        shop.walkthrough=prepareWalkthrough(shop);shop.walkthroughKey=[build.x,build.z,build.rot].join(':');
@@ -250,6 +254,7 @@ const ParkShops=(()=>{
   function join(g,shop) {
    if(shop?.def.takeaway&&waste&&!waste.canCarry(g,shop.def.effects))return false;
    if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnter(g,shop)||g.node!==shop.access.entry)return false;
+   if(shop.def.pairedPlay&&!hasBrowse(g,shop)&&browseRoom(shop)<=0)return false;
    releaseBrowse(g);delete g.earlyService;g.shopQuote=price(shop);
    if(shop.def.indoor){
     g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
@@ -281,6 +286,17 @@ const ParkShops=(()=>{
      if(g.shopStep<g.shopWalk.length)continue;
      g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.browseTrip=false;g.node=g.shopExit;g.target=null;g.previous=-1;g.y=0;g.turnWait=0;
      shop.departing.splice(i,1);
+    }
+    if(shop.def.pairedPlay){
+     if(shop.pair){
+      Pair.tick(shop,dt,parkOpen&&available(shop),walk,(g,completed)=>{
+       if(completed&&completeService(shop,g,pay,waste))g.lastIndoorShop=shop.id;
+       else {delete g.shopQuote;g.shopCooldown=12;}
+       leaveShop(shop,g,[]);
+      },duration);
+      if(!shop.indoorGuests.length&&!shop.departing.length)shop.pair=null;
+     }
+     continue;
     }
     for(let i=0;i<shop.indoorGuests.length;i++){
      const g=shop.indoorGuests[i];
@@ -350,7 +366,7 @@ const ParkShops=(()=>{
    Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
    toiletRequests.delete(shop);onSanitation?.(shop,true);
   }
-  return {toiletRequests,cleanToilet,sync,wantsService,destination,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

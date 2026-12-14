@@ -43,6 +43,22 @@ const ParkAssetRegistry=(()=>{
   if(seen.size!==open.length)fail();
   return Object.freeze({layout:Object.freeze([...layout]),pace,entry,nodes:Object.freeze(nodes.map(n=>n?Object.freeze(n):null))});
  }
+ // Two-player recreation profiles use authored, unobstructed approach routes.
+ function resolvePairedPlay(item){
+  const raw=item.service?.pairedPlay;if(raw===undefined)return undefined;
+  const {routes,waitSeconds,lateral,rallySeconds}=raw,{w,h,id,service}=item;
+  const fail=()=>{throw Error('Invalid paired recreation for '+id)};
+  if(!service.indoor||service.recreation!=='experience'||item.catalogueGroup!=='sports'||!service.centerAccess||
+   w%2!==1||service.capacity!==2||service.maxCapacity!==2||service.queueCapacity||service.walkthrough||service.slots||
+   !Number.isFinite(service.doorInset)||service.doorInset<=0||service.doorInset>=h||
+   item.settings?.includes('visitCapacity')||!Number.isFinite(waitSeconds)||waitSeconds<=0||waitSeconds>120||
+   !Number.isFinite(lateral)||lateral<=0||!Number.isFinite(rallySeconds)||rallySeconds<.25||
+   !Array.isArray(routes)||routes.length!==2||routes.some(route=>!Array.isArray(route)||route.length<1||route.length>16||
+    route.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>=w||Math.abs(p[1])>=h)))fail();
+  const [a,b]=routes.map(route=>route.at(-1));
+  if(a[1]*b[1]>=0||a[0]!==b[0]||Math.abs(a[0])+lateral>=w)fail();
+  return Object.freeze({routes:Object.freeze(routes.map(route=>Object.freeze(route.map(p=>Object.freeze([...p]))))),waitSeconds,lateral,rallySeconds});
+ }
  const categories={
   paths:{title:'Paths',icon:'path'},
   rides:{title:'Rides',icon:'wheel',defaultGroup:'gentle',groups:[
@@ -264,7 +280,7 @@ const ParkAssetRegistry=(()=>{
    }
    const recreation=item.service?.recreation;
    if(recreation!==undefined){
-    const service=item.service,group={exhibition:'exhibitions',experience:'experiences'}[recreation];
+    const service=item.service,group=service.pairedPlay&&recreation==='experience'?'sports':{exhibition:'exhibitions',experience:'experiences'}[recreation];
     if(!group||cat!=='attractions'||catalogueGroup!==group||!service.indoor||Object.keys(service.effects??{}).length||service.merchandise||service.takeaway||
      !Number.isInteger(service.capacity)||service.capacity<1||!Number.isFinite(service.seconds)||service.seconds<=0||
      !Number.isFinite(service.attractiveness)||service.attractiveness<=0||service.attractiveness>1||service.activity!=='indoorAttraction')
@@ -293,6 +309,8 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
+   const pairedPlay=resolvePairedPlay(item);
+   if(pairedPlay)items[id]={...items[id],service:Object.freeze({...items[id].service,pairedPlay})};
    const walkthrough=resolveWalkthrough(item);
    if(walkthrough)items[id]={...items[id],service:Object.freeze({...items[id].service,walkthrough})};
    const wasteDisposal=WasteBins.resolveDefinition(item);

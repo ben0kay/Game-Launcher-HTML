@@ -30,13 +30,15 @@ const ParkInspectorServices=(()=>{
     const {capacity,queueCapacity}=visitors.shops;
     const occupied=shop.indoorGuests.length,waiting=queueCapacity(shop);
     const queue=waiting?' · '+shop.line.length+' / '+waiting+' waiting':shop.def.tables?.length?' · No queue':'';
-    text('shop-occupancy',occupied+' / '+capacity(shop)+' occupied'+queue+' · '+shop.served+(shop.def.recreation?' visits · $':' served · $')+shop.revenue.toLocaleString('en-US')+' revenue');
+    const session=shop.def.pairedPlay?' · '+visitors.shops.pairedStatus(shop):'';
+    text('shop-occupancy',occupied+' / '+capacity(shop)+' occupied'+session+queue+' · '+shop.served+(shop.def.recreation?' visits · $':' served · $')+shop.revenue.toLocaleString('en-US')+' revenue');
     paintTables(shop);
    },
    summary({shop,visitors,construction,operational}){
     if(construction)return 'Under construction · '+constructionETA(construction);
     if(!shop.access)return 'Face the entrance toward a path connected to the park gate';
     if(operational.down)return 'Closed';
+    if(shop.def.pairedPlay)return visitors.shops.pairedStatus(shop)+' · 2 players per session';
     if(shop.indoorGuests.length>=visitors.shops.capacity(shop))
      return shop.line.length<visitors.shops.queueCapacity(shop)?'Full · Waiting area available':'Full · Visitors will choose another activity';
     return shop.def.recreation?'Open for visits':Object.keys(shop.def.effects||{}).length?'Open for service':'Open for browsing';

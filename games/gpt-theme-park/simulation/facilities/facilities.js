@@ -25,7 +25,7 @@ const ParkFacilities=(()=>{
     operational:s=>({connected:!!s.access,ready:!!s.access}),describe:s=>describe(s.build,{kind:'shop',price:shops.price(s),capacity:shops.capacity(s),
     duration:shops.duration(s),entry:s.access?.entry,exit:s.def.indoor?s.access?.entry:s.access?.exit,route:s.route,slots:s.def.slots,effects:s.def.effects,
     occupied:s.def.indoor?s.indoorGuests.length:s.line.length,reserved:s.def.indoor?s.line.length:0,waiting:s.def.indoor?s.line.length:0,available:shops.available(s),
-    busy:s.def.indoor?s.indoorGuests.length>=shops.capacity(s)&&s.line.length>=shops.queueCapacity(s):s.line.length>=shops.capacity(s),eligible:g=>shops.canEnter(g,s)})},
+    busy:s.def.pairedPlay?shops.pairedBusy(s)||s.indoorGuests.length>=shops.capacity(s):s.def.indoor?s.indoorGuests.length>=shops.capacity(s)&&s.line.length>=shops.queueCapacity(s):s.line.length>=shops.capacity(s),eligible:g=>shops.canEnter(g,s)})},
    {id:'carnival',records:()=>carnival.games.values(),find:id=>carnival.games.get(id),sync:carnival.sync,admit:carnival.reserveAt,cancel:carnival.cancelWaiting,protects:carnival.protects,
     operational:c=>({connected:Number.isInteger(c.entry)&&c.entry>=0,ready:!!c.ready,evacuating:c.evacuating}),describe:c=>describe(c.build,{kind:'carnival',price:Carnival.price(c),capacity:c.def.capacity,
     duration:c.def.seconds,entry:c.entry,exit:c.entry,route:c.route,effects:{enjoyment:true},reserved:c.waiting.length,

@@ -457,7 +457,8 @@ const ParkScene=(()=>{
   if(diag?.rides!==false&&motion&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
    const visible=motion.cosmetic&&diag?.offscreenCulling!==false?(cosmeticVisibility??=(perspective||view).sphereVisibility(size.w,size.h)):null;
-   motion.draw(mesh,b,rides.get(key),highlighted(b)?.20:0,motion.build?rideMeshes.get(key)?.mesh:null,animate,visible);
+   const activity=motion.source==='service'?waste?.shops?.shops.get(key):rides.get(key);
+   motion.draw(mesh,b,activity,highlighted(b)?.20:0,motion.build?rideMeshes.get(key)?.mesh:null,animate,visible);
   }
  }
  upgradeVisuals.draw(mesh,minutes,animate,selection,hover);

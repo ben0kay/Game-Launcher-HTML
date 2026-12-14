@@ -504,3 +504,8 @@ Declare `cat:'attractions'`, `catalogueGroup:'exhibitions'` or `'experiences'`, 
 ### Visible walk-through experiences
 
 Register a recreation service with `indoor:true` (managed visit lifecycle, not visual concealment), `centerAccess:true`, `doorInset:1` and `walkthrough:{layout,pace}`. Use odd width, at most 400 cells, one open boundary cell at the centre of the front (last row), `.` for corridors and `#` for obstacles. All corridors must connect. Registry compiles immutable local centres, cardinal neighbours and shortest exit pointers. Mesh builders must use that same layout and leave the entry/corridors clear; the existing placed-model renderer rotates the mesh. Use shared visit settings and services, not bespoke navigation or saves.
+
+
+### Paired sports experiences
+
+Declare `cat:'attractions',catalogueGroup:'sports'`, `service.recreation:'experience'`, `indoor:true`, fixed capacity/maxCapacity 2, `centerAccess:true`, positive `doorInset`, and `pairedPlay:{routes,waitSeconds,lateral,rallySeconds}`. Routes are two bounded lists of local `[x,z]` waypoints from the common front door to opposing baselines; keep both routes physically clear of fences/net. The first player waits for the other, and a match closes to all further reservations until both exit. Use existing visitSeconds/price settings, never adjustable capacity. The paired module handles local motion only. `motion.source:'service'` gives a registered visual the existing service record; reuse a cached ball mesh and cosmetic culling. Sports use existing experience preference pending separate balancing.
