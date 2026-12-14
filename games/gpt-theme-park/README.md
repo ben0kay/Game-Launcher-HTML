@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.312
+# GPT Theme Park — v0.5.313
+
+Ground selection — v0.5.313: shared camera picker uses ordinary assets' rotated ground tile footprint, not their full physical/operating height. Hover, inspection, eyedropper and single-object demolition share the picker; path fallback and the permanent entrance's map selection envelope remain intact. Physical clearance, track reservations, height metadata, placement, saves and simulation are unchanged. Focused camera regression covers empty space behind Skyloop, rotated footprints, four camera headings and desktop/phone viewports; live browser verification pending.
 
 COASTER-03 sequential assembly: paid pillar/return-span edits now drop the support and physical rail assembly groups in quick succession using the shared Track Core timeline and GPU drop shader. Steel Viper uses approximately 2.4 wu groups; future continuous meshes can use one group. Explicit successful edits only; no replay on load/undo, no collision, navigation, save, audio or geometry certification changes. Existing placement-motion and reduced-motion settings are respected. Temporary meshes are released on settle/removal/menu and reused during animation.
 

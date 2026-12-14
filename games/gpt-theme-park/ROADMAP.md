@@ -1938,6 +1938,8 @@ Locked asset catalogue polish (v0.5.147): shared locked-card presentation and ho
 
 ### UI — Delayed asset hover (v0.5.150)
 
+Ground selection — v0.5.313: shared camera picker uses ordinary assets' rotated ground tile footprint, not their full physical/operating height. Hover, inspection, eyedropper and single-object demolition share the picker; path fallback and the permanent entrance's map selection envelope remain intact. Physical clearance, track reservations, height metadata, placement, saves and simulation are unchanged. Focused camera regression covers empty space behind Skyloop, rotated footprints, four camera headings and desktop/phone viewports; live browser verification pending.
+
 Implemented: 500 ms desktop mouse dwell and projected asset name using shared inspection picking. No hover effects during placement, gestures or touch.
 
 Asset hover (v0.5.287): retain the existing cyan mesh tint during an ordinary left-button press and transfer to the selected mesh on release. Cancel the tooltip dwell separately; clear hover for camera drags, other buttons, touch, placement and cancellation. Existing static vertex-range tint, selection outline, geometry and simulation are unchanged. Focused pointer lifecycle regression; browser/device verification pending.

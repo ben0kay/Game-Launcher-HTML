@@ -396,7 +396,7 @@ The codex generates static model thumbnails automatically through the registered
 
 ### Asset hover feedback
 
-Placed assets automatically inherit the shared delayed name bubble and muted selection-style footprint outline from their registry name, footprint, height and existing inspector picker. Do not add asset-specific hover handlers. Touch keeps the normal tap-to-inspect behavior.
+Placed assets automatically inherit the shared delayed name bubble and existing selection highlight from their registry name, footprint and shared inspector picker. Ordinary cursor/touch picking uses the rotated ground footprint only; verified physical height is reserved for clearance, visual bounds and tooltip positioning, not the clickable volume. The permanent map entrance retains its separate authored selection envelope. Do not add asset-specific hover handlers. Touch keeps the normal tap-to-inspect behavior.
 
 **RES-08 installation contract** — compatible rides use the shared passenger operation, queue approach and mechanic exit. A new operating family can register a retrofit site adapter through `ParkStaff.create` using `get`, `access` and `safe`. It resolves the live building, supplies an entry node, route and service waypoints, and reports when the building is drained and safe. The lifecycle must honor `ParkModel.isDown` for admissions. Payment, progress, completion and saved records all use the same retrofit handler. Installation duration is in park minutes.
 

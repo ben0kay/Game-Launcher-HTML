@@ -35,7 +35,30 @@ const ParkCamera=(()=>{
  function rotate(a){cancelFocus();camera.yaw=(camera.yaw+a)%(Math.PI*2)}
  function zoom(f){cancelFocus();camera.span=Math.max(7,Math.min(Math.max(420,420/aspect()),camera.span*f))}
  function pan(dx,dy){cancelFocus();const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}
- function hitStructure(clientX,clientY,builds,mapTarget=null){const p=pick(clientX,clientY);if(!p)return null;const sx=Math.sin(camera.yaw)/Math.tan(elev),sz=Math.cos(camera.yaw)/Math.tan(elev);let best=null,depth=-Infinity;for(const b of mapTarget?[...builds,mapTarget]:builds){const item=ParkModel.items[b.id];if(!b.mapEntrance&&(!item||item.cat==='paths'))continue;const f=b.mapEntrance?b.f:ParkModel.footprint(b.id,b.x,b.z,b.rot),height=b.mapEntrance?b.height:assetHeight(item,b.id)*(ParkModel.sceneryAppearance?.(b)?.height??1);let lo=0,hi=height;for(const [v,d,a,e] of [[p.x,sx,f.x*2,(f.x+f.w)*2],[p.z,sz,f.z*2,(f.z+f.h)*2]]){if(Math.abs(d)<1e-8){if(v<a||v>e){lo=1;hi=0}}else{const t1=(a-v)/d,t2=(e-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}}if(lo<=hi&&hi>depth){depth=hi;best=b}}return best}
+ // Normal asset picking is a ground-plane footprint query, not a ray
+ // against the conservative physical/operating box. The latter deliberately
+ // includes empty air for coaster clearance and must not intercept the cursor.
+ function hitStructure(clientX,clientY,builds,mapTarget=null){
+  const p=pick(clientX,clientY);if(!p)return null;
+  const x=Math.floor(p.x/TILE),z=Math.floor(p.z/TILE);
+  // The permanent entrance has its own authored map selection envelope.
+  // Retain its existing elevated hit behavior, independent of placeable assets.
+  if(mapTarget?.mapEntrance){
+   const f=mapTarget.f,sx=Math.sin(camera.yaw)/Math.tan(elev),sz=Math.cos(camera.yaw)/Math.tan(elev);
+   let lo=0,hi=mapTarget.height;
+   for(const [v,d,a,e] of [[p.x,sx,f.x*TILE,(f.x+f.w)*TILE],[p.z,sz,f.z*TILE,(f.z+f.h)*TILE]]){
+    if(Math.abs(d)<1e-8){if(v<a||v>e){lo=1;hi=0}}
+    else{const t1=(a-v)/d,t2=(e-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}
+   }
+   if(lo<=hi)return mapTarget;
+  }
+  for(const b of builds){
+   const item=ParkModel.items[b.id];if(!item||item.cat==='paths')continue;
+   const f=ParkModel.footprint(b.id,b.x,b.z,b.rot);
+   if(f&&x>=f.x&&x<f.x+f.w&&z>=f.z&&z<f.z+f.h)return b;
+  }
+  return null;
+ }
  function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}
  function projector(r=canvas.getBoundingClientRect()){
   const a=r.width/Math.max(1,r.height),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),se=Math.sin(elev),ce=Math.cos(elev),cx=camera.x,cz=camera.z,span=camera.span;
