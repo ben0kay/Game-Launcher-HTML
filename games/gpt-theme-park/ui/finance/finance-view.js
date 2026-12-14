@@ -26,7 +26,7 @@ const ParkFinanceView=(()=>{
    const first=b.days[0].day,end=b.days.at(-1).day;
    const label=period==='year'?date(first).split(' ')[0]:date(first);
    return {first,end,label,range:first===end?date(first)+' (day '+first+')':date(first)+' – '+date(end)+' (days '+first+'–'+end+')',
-    income:total(b.days,'income'),expenses:total(b.days,'expenses'),net:total(b.days,'net')};
+    income:total(b.days,'income'),expenses:total(b.days,'expenses'),net:total(b.days,'net'),operatingIncome:total(b.days,'operatingIncome'),operatingExpenses:total(b.days,'operatingExpenses'),operatingProfit:total(b.days,'operatingProfit')};
   });
  }
  function categoryRows(snapshot,field){
@@ -44,7 +44,28 @@ const ParkFinanceView=(()=>{
   const data=Finance.snapshot(park,periods[period]);if(!data)return null;
   const capital=data.breakdown.filter(row=>row.group==='capital');
   return {...data,period,history:history(data,period),capitalSpend:total(capital,'expenses')-total(capital,'income'),
-   incomeRows:categoryRows(data,'income'),expenseRows:categoryRows(data,'expenses')};
+   incomeRows:categoryRows(data,'income'),expenseRows:categoryRows(data,'expenses'),comparison:comparison(park,period,data)};
+ }
+ // Compare equal completed-day windows. Today's incomplete trading day is never
+ // compared against a full day; first partial tracking day is also excluded.
+ function comparison(park,period,data){
+  const count=periods[period],needed=count*2+1;
+  if(needed>Finance.HISTORY_DAYS)return {available:false,reason:'Previous year unavailable with 365 days of retained history.'};
+  const today=Math.floor(park.minutes/Calendar.MINUTES_PER_DAY),first=today-2*count;
+  if(first*Calendar.MINUTES_PER_DAY<data.since)return {available:false,reason:'Not enough complete tracked days for a previous-period comparison.'};
+  const recent=Finance.snapshot(park,count,1),previous=Finance.snapshot(park,count,count+1);
+  if(!recent||!previous||recent.daily.length!==count||previous.daily.length!==count)return {available:false,reason:'Not enough complete tracked days.'};
+  const delta=field=>(toCents(recent[field])-toCents(previous[field]))/100;
+  return {available:true,count,recentStart:recent.startDay,recentEnd:recent.endDay,previousStart:previous.startDay,previousEnd:previous.endDay,
+   income:delta('income'),expenses:delta('expenses'),operatingProfit:delta('operatingProfit')};
+ }
+ const forecastDefaults=Object.freeze({hours:12,electricityTariff:.15,waterTariff:2});
+ function forecast(demand,assumptions=forecastDefaults){
+  const {hours,electricityTariff,waterTariff}=assumptions;
+  if(![hours,electricityTariff,waterTariff].every(Number.isFinite)||hours<0||hours>24||electricityTariff<0||waterTariff<0||
+   !Number.isFinite(demand?.electricityKw)||demand.electricityKw<0||!Number.isFinite(demand?.waterLitresPerHour)||demand.waterLitresPerHour<0)return null;
+  const electricity=toCents(demand.electricityKw*hours*electricityTariff)/100,water=toCents(demand.waterLitresPerHour*hours/1000*waterTariff)/100;
+  return {electricity,water,total:(toCents(electricity)+toCents(water))/100};
  }
  // Cumulative pairs are monotonic. This cheap key detects both sides even when
  // cash is unchanged; do not aggregate history until a visible panel needs it.
@@ -66,6 +87,6 @@ const ParkFinanceView=(()=>{
    return {...def,rate:nonnegative(demand?.[def.rateKey]),paid,owed:nonnegative(bill?.outstanding),consumed:nonnegative(bill?.consumed)};
   });
  }
- return {periods,groups,money,signed,date,history,categoryRows,axisMax,report,revisionKey,utilityRows};
+ return {periods,groups,money,signed,date,history,categoryRows,axisMax,report,revisionKey,utilityRows,forecastDefaults,forecast};
 })();
 if(typeof module!=='undefined')module.exports=ParkFinanceView;

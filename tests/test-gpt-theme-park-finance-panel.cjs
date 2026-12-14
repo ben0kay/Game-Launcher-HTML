@@ -43,16 +43,24 @@ const nodes=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Node()]
 const $=id=>{assert(nodes.has(id),'missing DOM node '+id);return nodes.get(id)};
 $('finance-tabs').children=['overview','income','expenses','utilities'].map(x=>Object.assign(new Node(),{dataset:{financeTab:x}}));
 $('finance-periods').children=['day','week','month','year'].map(x=>Object.assign(new Node(),{dataset:{financePeriod:x}}));
+$('finance-chart-mode').children=['all','operating','profit'].map(x=>Object.assign(new Node(),{dataset:{financeMode:x}}));
 let active=p,reads=0,demandReads=0;
 const panel=Panel.create({$,doc:{createElement:()=>new Node()},getPark:()=>{reads++;return active},getDemand:()=>{demandReads++;return {electricityKw:18,waterLitresPerHour:500,activeConsumers:2,consumers:3}}});
 $('finance-window').hidden=true;panel.paint();assert.equal(reads,0);
 $('finance-window').hidden=false;panel.paint();assert.equal($('finance-cash').textContent,'$1,064');assert.equal($('finance-bars').children.length,3);assert.equal(demandReads,0);
 const rebuild=$('finance-bars').rebuilds;panel.paint();assert.equal($('finance-bars').rebuilds,rebuild);
+panel.setScope('operating');assert.equal($('finance-chart-title').textContent,'Operating cash flow');assert.equal($('finance-bars').children[0].children[0].children[1].style.height,'2.5%');
+panel.setScope('profit');assert.equal($('finance-chart-title').textContent,'Operating profit trend');assert.equal($('finance-bars').children[0].children[0].children[0].style.bottom,'50%');assert(!$('finance-legend-profit').hidden);panel.setScope('all');
 panel.select('income');assert.equal($('finance-bars').children[0].children[0].children.length,1);assert($('finance-legend-expenses').hidden);
 panel.setPeriod('day');assert.equal($('finance-bars').children.length,1);
 panel.select('utilities');assert($('finance-main').hidden);assert(!$('finance-utility-section').hidden);assert.equal(demandReads,1);assert($('finance-billing-status').textContent.includes('not active'));
-assert.equal($('finance-utility-rows').children.length,2);assert.equal($('finance-utility-total').textContent,'$0');
+assert.equal($('finance-utility-rows').children.length,2);assert.equal($('finance-utility-total').textContent,'$0');assert.equal($('finance-forecast-total').textContent,'$44.4/day');
+$('finance-forecast-hours').value='24';$('finance-forecast-hours').onchange();assert.equal($('finance-forecast-total').textContent,'$88.8/day');$('finance-forecast-hours').value='-1';$('finance-forecast-hours').onchange();assert.equal($('finance-forecast-hours').value,'24');
 active={minutes:540,cash:20};Finance.enable(active);panel.reset();panel.paint();assert.equal($('finance-cash').textContent,'$20');assert.equal(panel.period,'week');
+const comparePark={cash:10000,minutes:540};Finance.enable(comparePark);
+for(let i=1;i<=15;i++){comparePark.minutes=i*day;Finance.change(comparePark,'rides',i*10);Finance.change(comparePark,'wages',-20);Finance.change(comparePark,'construction',-100)}
+const cmp=View.report(comparePark,'week').comparison;assert(cmp.available);assert.equal(cmp.income,490);assert.equal(cmp.expenses,0);assert.equal(cmp.operatingProfit,490);assert.equal(cmp.recentEnd,15);assert.equal(cmp.previousEnd,8);assert(!View.report(comparePark,'year').comparison.available);assert(!View.report(p,'week').comparison.available);
+const lossPark={minutes:0,cash:100};Finance.enable(lossPark);Finance.change(lossPark,'wages',-10);Finance.change(lossPark,'grants',50);active=lossPark;panel.reset();panel.paint();panel.setScope('profit');assert.equal($('finance-bars').children[0].children[0].children[0].style.top,'50%');assert.equal($('finance-bars').children[0].children[0].children[0].style.height,'50%');assert.equal(View.report(lossPark,'day').operatingProfit,-10);assert.equal(View.forecast(null),null);assert.equal(View.forecast({electricityKw:72.5,waterLitresPerHour:1550}).total,167.7);
 let opened=0;const gate=Gate.create({$,getContext:()=>null,onClose:()=>{},onPrice:()=>false,onOperatingChange:()=>{},onFinance:()=>{opened++;gate.close()}});
 gate.open();$('gate-tab-finances').listeners.click();assert.equal(opened,1);assert(!gate.active);
 gate.open('finances');assert.equal(opened,2);assert(!gate.active);

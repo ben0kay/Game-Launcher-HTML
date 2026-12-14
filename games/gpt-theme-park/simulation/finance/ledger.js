@@ -80,27 +80,28 @@ const ParkFinance=(()=>{
   return 'service';
  }
  function summarize(amounts){
-  let income=0,expenses=0,operatingProfit=0;
+  let income=0,expenses=0,operatingIncome=0,operatingExpenses=0;
   const breakdown=[];
   for(const [id,def] of Object.entries(categories)){
    const [credit,debit]=amounts[id]??[0,0];
    income+=credit;expenses+=debit;
-   if(def.group==='operating')operatingProfit+=credit-debit;
+   if(def.group==='operating'){operatingIncome+=credit;operatingExpenses+=debit;}
    if(credit||debit)breakdown.push({...def,income:credit/100,expenses:debit/100,net:(credit-debit)/100});
   }
-  return {income:income/100,expenses:expenses/100,net:(income-expenses)/100,operatingProfit:operatingProfit/100,breakdown};
+  return {income:income/100,expenses:expenses/100,net:(income-expenses)/100,operatingIncome:operatingIncome/100,operatingExpenses:operatingExpenses/100,operatingProfit:(operatingIncome-operatingExpenses)/100,breakdown};
  }
- function snapshot(park,days=7){
+ function snapshot(park,days=7,offset=0){
   const ledger=park.finance; if(!ledger)return null;
-  if(!Number.isInteger(days)||days<1||days>HISTORY_DAYS)throw new RangeError('Invalid finance history range');
-  const today=dayAt(park.minutes),start=Math.max(dayAt(ledger.since),today-days+1),amounts={},daily=[];
+  if(!Number.isInteger(days)||days<1||!Number.isInteger(offset)||offset<0||days+offset>HISTORY_DAYS)throw new RangeError('Invalid finance history range');
+  const today=dayAt(park.minutes)-offset,start=Math.max(dayAt(ledger.since),today-days+1),amounts={},daily=[];
+  if(start>today)return null;
   let i=0;
   for(let day=start;day<=today;day++){
    while(i<ledger.days.length&&ledger.days[i].day<day)i++;
    const row=ledger.days[i]?.day===day?ledger.days[i++].amounts:{};
    for(const [id,pair] of Object.entries(row)){add(amounts,id,0,pair[0]);add(amounts,id,1,pair[1]);}
-   const {income,expenses,net,operatingProfit}=summarize(row);
-   daily.push({day:day+1,income,expenses,net,operatingProfit});
+   const {income,expenses,net,operatingIncome,operatingExpenses,operatingProfit}=summarize(row);
+   daily.push({day:day+1,income,expenses,net,operatingIncome,operatingExpenses,operatingProfit});
   }
   return {since:ledger.since,openingCash:ledger.openingCash/100,cash:park.cash,startDay:start+1,endDay:today+1,...summarize(amounts),daily,lifetime:summarize(ledger.totals)};
  }

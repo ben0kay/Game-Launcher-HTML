@@ -37,3 +37,17 @@
 #finance-lifetime{border-top:1px solid #405b72;padding-top:6px}
 @media(max-width:760px){#finance-window{max-height:68dvh;padding:7px 8px}.finance-tabs button{min-height:38px;font-size:10px}.finance-metrics b{font-size:13px}.finance-line{font-size:10px}.finance-x-label{font-size:8px}}
 @media(max-height:460px){#finance-window{max-height:75dvh}.finance-tabs button{min-height:28px}}
+
+/* OPS-08C follow-up: sticky navigation and optional signed trend. */
+#finance-window .finance-sticky{position:sticky;top:0;z-index:2;background:#1d3249;padding:3px 0 1px;border-bottom:1px solid #405b72}
+#finance-window .finance-chart-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.finance-profit-pair{position:relative;align-items:center;border-bottom:0;background:linear-gradient(to bottom,transparent calc(50% - .5px),#90a9bd calc(50% - .5px),#90a9bd calc(50% + .5px),transparent calc(50% + .5px))}
+.finance-profit-pair .finance-signed-bar{position:absolute;left:50%;transform:translateX(-50%);width:60%;max-width:24px;border-radius:2px}
+#finance-legend-profit::before{background:linear-gradient(to right,#52c58c 50%,#e17a7a 50%)}
+.finance-comparison{border-top:1px solid #405b72;margin-top:8px;padding-top:3px}
+#finance-comparison-values{display:grid;gap:4px;margin:5px 0}
+#finance-window [data-sign="positive"]{color:#80deb0}#finance-window [data-sign="negative"]{color:#f39896}
+#finance-window .finance-utility-card details summary{font-size:11px;cursor:pointer;color:#b9cfdf;margin:3px 0}
+#finance-window .finance-utility-card details label{margin:5px 0}
+#finance-window .finance-utility-card input{width:68px;min-width:0;background:#14283d;color:#eaf6ff;border:1px solid #59758c;border-radius:4px;padding:4px;font-size:12px;text-align:right}
+@media(max-height:460px){#finance-window .finance-sticky{position:static}}

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.402
+# GPT Theme Park — v0.5.403
+
+OPS-08C finance follow-up — v0.5.403: the existing panel adds All cash flow / Operating only / Profit trend chart modes, signed profit/loss bars, operating category filtering, comparison of equal completed-day windows, sticky header/tabs (except short landscape viewports) and editable hypothetical utility cost assumptions. Retained history remains 365 days, so prior-year comparisons are unavailable. No charges, supply restrictions, tariff changes or save migration. Focused finance checks passed; full CI and live device verification remain outstanding.
 
 Steel Viper slope momentum — v0.5.402: opt-in shared Track Core speed-table compilation uses continuous slope targets (2.3 uphill at 60°, 5.6 flat, 22 downhill at 80° wu/s), forward acceleration 9 and gradual deceleration 3 wu/s², backward station braking 12 wu/s², station cap 1.8 and minimum 0.85. Actual drop speed depends on length, entering speed and station proximity. Fixed car spacing, powered climbs, old speed mode for other profiles, existing clearance policy and saved track data remain. Two bounded compile-time passes and temporary arrays; existing runtime progress lookup unchanged. Focused momentum and clearance fixtures passed in isolated JS; full CI and live device testing pending.
 
