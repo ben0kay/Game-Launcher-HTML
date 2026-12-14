@@ -32,4 +32,16 @@ const modules=['calendar','weather-types','climate-profiles','weather-system'].m
 let prior=-1;for(const url of modules){const index=html.indexOf(url);assert(index>prior);prior=index;assert(sw.includes("'"+url+"'"))}assert(prior<html.indexOf('model.js?v='));
 console.log('Weather foundation: four seasons, 730 deterministic daily selections, daily persistence, legacy saves, invalid weather and HUD/cache wiring passed.');
 
-assert(html.includes('id="weather-overlay"'));assert(sw.includes("'ui/hud/weather.css?v=1'"));assert(hud.includes('weather.screenEffect'));const css=read('ui/hud/weather.css');assert(css.includes('pointer-events:none')&&css.includes('.park-active #weather-overlay[data-effect="rain"]'));assert(read('debug/debug.js').includes('model.weather.setToday(getPark(),weather.id)'));
+assert(html.includes('id="weather-overlay"'));assert(sw.includes("'ui/hud/weather.css?v=2'"));assert(hud.includes('weather.screenEffect'));const css=read('ui/hud/weather.css');assert(css.includes('pointer-events:none')&&css.includes('.park-active #weather-overlay[data-effect="rain"]'));assert(read('debug/debug.js').includes('model.weather.setToday(getPark(),weather.id)'));
+
+const H=require(path.join(dir,'ui/hud/display.js')),overlay={dataset:{}};let writes=0;
+Object.defineProperty(overlay.dataset,'running',{get(){return this.value},set(v){writes++;this.value=v}});
+const display=H.create({$:id=>id==='weather-overlay'?overlay:null,document:{}});
+display.setWeatherRunning(true);assert.equal(overlay.dataset.running,'true');
+display.setWeatherRunning(true);assert.equal(writes,1,'unchanged run state avoids repeated DOM writes');
+display.setWeatherRunning(false);assert.equal(overlay.dataset.running,'false');
+display.setWeatherRunning(true);assert.equal(overlay.dataset.running,'true');assert.equal(writes,3);
+assert(css.includes('animation-play-state:paused')&&css.includes('[data-running="true"]::before{animation-play-state:running}'));
+assert(!css.includes('animation:none'),'rain motion must not be disabled by reduced-motion');
+assert(read('app.js').includes('setWeatherRunning(inPark&&run&&!document.hidden)'));
+assert(read('app.js').includes('if(document.hidden){setWeatherRunning(false)'));

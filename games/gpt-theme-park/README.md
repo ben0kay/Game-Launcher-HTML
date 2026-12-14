@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.395
+# GPT Theme Park — v0.5.396
+
+WEATHER-02A correction — v0.5.396: screen rain uses the existing simulation run flag for CSS animation-play-state; paused parks freeze droplets in place and resume without restarting the effect. Hidden tabs and the title menu stop animation. Reduced-motion mode lowers contrast rather than disabling rainfall. No additional render loop, gameplay or save changes. Browser verification pending.
 
 Coaster support playtest — v0.5.395: Steel Viper now also sets `trainClearance.checkSupports:false`, temporarily ignoring the moving train's swept envelope against its own support pillars. Station and adjacent-car checks remain disabled from v0.5.383. Support placement, track/structure collision, ground, land, tangent and train length checks remain unchanged. Visual clipping is accepted for playtesting, not a physical clearance certification. Restore all three profile flags to true (or remove them) to reinstate strict checking. No new phase, UI or save changes.
 

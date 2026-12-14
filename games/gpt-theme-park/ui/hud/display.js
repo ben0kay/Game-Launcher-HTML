@@ -22,7 +22,16 @@ const ParkHudDisplay=(()=>{
   }
   function paintGuests(){const visitors=getVisitors(),rating=getRating(),minutes=rating?getPark().minutes:0,ready=rating?.due(minutes)===true,stats=visitors.stats(ready,includeInsights());if(ready)rating.update(minutes,stats.ratingSample);paintRating(rating?.snapshot());hudValue('guest-count',stats.inside);paintInsights(stats);const t=visitors.transport?.stats();$('guest-entrance').textContent=visitors.network.roots.length?(t&&t.passengers?'Arrivals · '+t.parked+' parked cars':'Visitors arriving by road'):'Connect a path to the main gate';}
   function paintClock(){const state=getPark(),c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent=c.date+' · '+phase;$('time').textContent=c.time;const weather=M.weather.update(state,c);$('weather-status').textContent=M.weather.season(c.month).name+' · '+weather.name;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',weather.icon?'#'+weather.icon:phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}const overlay=$('weather-overlay');if(overlay&&overlay.dataset.effect!==(weather.screenEffect??''))overlay.dataset.effect=weather.screenEffect??'';hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
-  return {paintGuests,paintClock};
+  // The composition root supplies the same run flag as the simulation.
+  let weatherRunning=null;
+  function setWeatherRunning(run){
+   const running=run===true;
+   if(weatherRunning===running)return;
+   weatherRunning=running;
+   const overlay=$('weather-overlay');
+   if(overlay)overlay.dataset.running=String(running);
+  }
+  return {paintGuests,paintClock,setWeatherRunning};
  }
  return {create};
 })();

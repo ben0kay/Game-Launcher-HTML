@@ -1849,6 +1849,8 @@ Graphics settings include model detail and smooth shading for the trial assets. 
 
 WEATHER-02A — v0.5.393: Sunny and Light rain have equal daily weights in all four seasons. The existing day/id save contract is unchanged; Debug → Cheats lists registered weather types and sets the current day only, then normal daily selection resumes. The HUD shows rain's icon and name. A single pointer-transparent CSS screen-space rain layer animates only in rainy parks (reduced-motion fallback); no world geometry, GPU mesh uploads, new simulation loop, lighting change, guest effects or intraday showers. RAINWEAR-01 still owns weather-triggered merchandise and any needed intraday transition support.
 
+WEATHER-02A correction — v0.5.396: screen rain uses the existing simulation run flag for CSS animation-play-state; paused parks freeze droplets in place and resume without restarting the effect. Hidden tabs and the title menu stop animation. Reduced-motion mode lowers contrast rather than disabling rainfall. No additional render loop, gameplay or save changes. Browser verification pending.
+
 ### GFX-09 — Emissive fixtures & optional atmosphere
 
 **GFX-09A implemented in v0.5.194.** Clock-driven emissive fixtures use the existing world mesh and material IDs. GFX-09B ground light pools shipped in v0.5.199. Optional atmosphere controls remain planned. · `gfx-09`

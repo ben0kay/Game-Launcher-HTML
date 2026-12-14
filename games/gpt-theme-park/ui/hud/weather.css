@@ -6,6 +6,9 @@
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='300' viewBox='0 0 240 300'%3E%3Cg stroke='%23e0f1ff' stroke-linecap='round' stroke-width='1.25' opacity='.48'%3E%3Cpath d='M12 8v12M78 37v17M145 5v10M208 57v14M41 108v14M112 93v11M178 137v18M230 119v10M15 189v13M72 162v16M136 220v12M201 193v16M46 267v13M106 253v18M173 278v11M229 247v14'/%3E%3C/g%3E%3Cg stroke='%23a9cde7' stroke-width='1' opacity='.36'%3E%3Cpath d='M35 40v9M111 15v8M183 83v11M7 91v8M65 132v10M154 104v8M222 19v10M99 202v11M158 175v9M18 243v10M81 290v8M218 283v9'/%3E%3C/g%3E%3C/svg%3E");
  background-repeat:repeat;background-size:240px 300px;
  animation:park-screen-rain .72s linear infinite;
+ animation-play-state:paused;
 }
 @keyframes park-screen-rain{from{transform:translateY(0)}to{transform:translateY(300px)}}
-@media(prefers-reduced-motion:reduce){#weather-overlay[data-effect="rain"]::before{animation:none;opacity:.45}}
+.park-active #weather-overlay[data-effect="rain"][data-running="true"]::before{animation-play-state:running}
+/* Keep game weather moving when playing; reduce contrast, not motion, in this mode. */
+@media(prefers-reduced-motion:reduce){#weather-overlay[data-effect="rain"]::before{opacity:.45}}
