@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="ui/styles/style.css?v=27">
 <link rel="stylesheet" href="debug/visitor-lab.css?v=4">
 <link rel="stylesheet" href="ui/pov/walking-view.css?v=3">
-<link rel="stylesheet" href="ui/styles/navy.css?v=60">
+<link rel="stylesheet" href="ui/styles/navy.css?v=61">
 <link rel="stylesheet" href="ui/codex/codex.css?v=4">
 <link rel="stylesheet" href="ui/progression/research.css?v=7">
  <link rel="stylesheet" href="ui/inspectors/asset-hover.css?v=1">
@@ -156,7 +156,7 @@
 </section><section id="research-inspector" class="lounge-inspector" aria-label="Research Centre staffing" hidden>
  <strong id="research-building-status"></strong><p id="research-building-capacity"></p><ul id="research-building-posts"></ul>
  <button type="button" id="research-building-open">Open research</button>
-</section><section id="upgrade-inspector" class="lounge-inspector" aria-label="Building upgrades" hidden><strong>Upgrades</strong><ul id="building-upgrade-list" class="building-upgrade-list"></ul></section><div id="shop-visit-controls" class="shop-visit-controls" hidden><strong id="shop-occupancy"></strong><small id="shop-tables" hidden></small><label>Capacity <input id="visitCapacity" type="number" step="1" inputmode="numeric"></label><label>Base visit seconds <input id="visitSeconds" type="number" step="any" inputmode="numeric"></label></div><div id="ride-controls" hidden><label id="ride-age-control" class="setting" hidden><span>Maximum guest age <output id="ride-age-value" for="ride-age-max">12</output></span><input id="ride-age-max" type="range" step="1"></label><div class="ride-status-row"><strong id="ride-status">Connect queue &amp; exit</strong><button id="track-resume" hidden>Resume track</button><button id="ride-open" type="button" aria-pressed="true">Close ride</button></div><div class="ride-inspector-grid"><div class="ride-field"><span>Seats</span><b id="ride-capacity">0 / 8</b><div class="stat-track"><i id="seat-meter"></i></div></div><div class="ride-field"><span>Queue</span><b id="ride-queue">0 / 0</b><div class="stat-track"><i id="queue-meter"></i></div></div><div class="ride-field"><span>Cycles</span><b id="ride-cycles">0</b></div><div class="ride-field"><span>Revenue</span><b id="ride-revenue">$0</b></div></div><div class="ride-staff" id="ride-automatic">Staff: automatic operation</div><div id="ride-attendant-fields" class="ride-staff" hidden><div>Attendant: <b id="ride-attendant-name">None</b> · <span id="ride-attendant-stars">—</span></div><div id="ride-attendant-status">Unstaffed</div><div id="ride-attendant-bonus">No active bonus</div><small>Optional staffing · bonus applies to new queue entries</small><div id="ride-attendant-assignment"></div><div class="staff-actions"><select id="ride-attendant-choice" aria-label="Select hired ride attendant"></select><button id="ride-attendant-assign" type="button">Assign</button><button id="ride-attendant-clear" type="button" hidden>Automatic</button></div></div></div></div></div></section><section id="category-panel" data-panel-enter="bottom" class="panel" hidden aria-label="Build catalogue"><div class="panel-head"><h2 id="category-title">Rides</h2><small id="category-note">Choose an item</small><button id="close-panel" aria-label="Close catalogue">×</button></div><div id="catalogue" class="catalogue"></div><div id="scenery-tabs" class="scenery-tabs" hidden aria-label="Scenery categories"></div></section>
+</section><section id="upgrade-inspector" class="lounge-inspector" aria-label="Building upgrades" hidden><strong>Upgrades</strong><ul id="building-upgrade-list" class="building-upgrade-list"></ul></section><div id="shop-visit-controls" class="shop-visit-controls" hidden><strong id="shop-occupancy"></strong><small id="shop-tables" hidden></small></div><div id="ride-controls" hidden><div class="ride-status-row"><strong id="ride-status">Connect queue &amp; exit</strong><button id="track-resume" hidden>Resume track</button><button id="ride-open" type="button" aria-pressed="true">Close ride</button></div><div class="ride-inspector-grid"><div class="ride-field"><span>Seats</span><b id="ride-capacity">0 / 8</b><div class="stat-track"><i id="seat-meter"></i></div></div><div class="ride-field"><span>Queue</span><b id="ride-queue">0 / 0</b><div class="stat-track"><i id="queue-meter"></i></div></div><div class="ride-field"><span>Cycles</span><b id="ride-cycles">0</b></div><div class="ride-field"><span>Revenue</span><b id="ride-revenue">$0</b></div></div><div class="ride-staff" id="ride-automatic">Staff: automatic operation</div><div id="ride-attendant-fields" class="ride-staff" hidden><div>Attendant: <b id="ride-attendant-name">None</b> · <span id="ride-attendant-stars">—</span></div><div id="ride-attendant-status">Unstaffed</div><div id="ride-attendant-bonus">No active bonus</div><small>Optional staffing · bonus applies to new queue entries</small><div id="ride-attendant-assignment"></div><div class="staff-actions"><select id="ride-attendant-choice" aria-label="Select hired ride attendant"></select><button id="ride-attendant-assign" type="button">Assign</button><button id="ride-attendant-clear" type="button" hidden>Automatic</button></div></div></div></div><section id="operating-configuration" class="shop-visit-controls" aria-label="Operating configuration" hidden><strong>Operating configuration</strong><div id="operating-settings"></div></section></div></section><section id="category-panel" data-panel-enter="bottom" class="panel" hidden aria-label="Build catalogue"><div class="panel-head"><h2 id="category-title">Rides</h2><small id="category-note">Choose an item</small><button id="close-panel" aria-label="Close catalogue">×</button></div><div id="catalogue" class="catalogue"></div><div id="scenery-tabs" class="scenery-tabs" hidden aria-label="Scenery categories"></div></section>
 <nav class="bottom-tools" data-panel-enter="bottom" aria-label="Park build categories">
 <button class="tool" data-cat="paths" aria-pressed="false" title="Paths"><svg class="icon"><use href="#build-paths"/></svg>Paths</button>
 <button class="tool" data-cat="rides" aria-pressed="false" title="Rides"><svg class="icon"><use href="#build-rides"/></svg>Rides</button>
@@ -262,10 +262,11 @@
 <dialog id="guide-dialog" class="park-tab-dialog" aria-labelledby="guide-title"><h2 id="guide-title">Park guide</h2><p>Learn how your park and its visitors work.</p><div class="park-dialog-tabs" role="tablist" aria-label="Guide categories"><button type="button" role="tab" id="guide-tab-thoughts" aria-controls="guide-panel-thoughts" aria-selected="true" tabindex="0">Visitors</button><button type="button" role="tab" id="guide-tab-buildings" aria-controls="guide-panel-buildings" aria-selected="false" tabindex="-1">Buildings</button><button type="button" role="tab" id="guide-tab-tags" aria-controls="guide-panel-tags" aria-selected="false" tabindex="-1">Building tags</button><button type="button" role="tab" id="guide-tab-mechanics" aria-controls="guide-panel-mechanics" aria-selected="false" tabindex="-1">Mechanics</button><button type="button" role="tab" id="guide-tab-controls" aria-controls="guide-panel-controls" aria-selected="false" tabindex="-1">Controls</button><button type="button" role="tab" id="guide-tab-assets" aria-controls="guide-panel-assets" aria-selected="false" tabindex="-1">Assets</button><button type="button" role="tab" id="guide-tab-milestones" aria-controls="guide-panel-milestones" aria-selected="false" tabindex="-1">Milestones</button></div><div class="park-dialog-content guide-content"><section role="tabpanel" id="guide-panel-thoughts" aria-labelledby="guide-tab-thoughts"><div id="guide-thoughts" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-buildings" aria-labelledby="guide-tab-buildings" hidden><div id="guide-buildings" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-tags" aria-labelledby="guide-tab-tags" hidden><p>Tags describe a building’s category, purpose, audience and services. They appear on build cards and in building inspectors. Some describe planned content or visual features, not active gameplay effects.</p><div id="guide-tags" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-mechanics" aria-labelledby="guide-tab-mechanics" hidden><div id="guide-mechanics" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-controls" aria-labelledby="guide-tab-controls" hidden><div id="guide-controls" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden><p>Browse the registered build catalogue. Sizes are footprints in park tiles; costs are base purchase prices.</p><div id="guide-assets" class="asset-codex"></div></section><section role="tabpanel" id="guide-panel-milestones" aria-labelledby="guide-tab-milestones" hidden><div id="guide-milestones"></div></section></div><div class="dialog-actions"><button id="guide-done" type="button" class="primary">Done</button></div></dialog>
 <aside id="visitor-inspector" data-panel-enter="left" hidden aria-labelledby="visitor-name"><div class="visitor-card-head"><h2 id="visitor-name">Visitor</h2><button id="visitor-close" type="button" aria-label="Close visitor inspector" title="Close visitor inspector">×</button></div><p id="visitor-profile"></p><button id="visitor-pov" type="button" hidden title="Watch the park from this guest’s eye level">POV</button><div class="visitor-current" id="visitor-thought"></div><div class="visitor-destination"><span aria-hidden="true">➜</span> <span id="visitor-destination"></span></div><div class="visitor-needs"><label class="visitor-need"><span>Hunger</span><meter id="need-hunger" min="0" max="100" value="0"></meter><b id="value-hunger">0%</b></label><label class="visitor-need"><span>Thirst</span><meter id="need-thirst" min="0" max="100" value="0"></meter><b id="value-thirst">0%</b></label><label class="visitor-need"><span>Toilet need</span><meter id="need-toilet" min="0" max="100" value="0"></meter><b id="value-toilet">0%</b></label><label class="visitor-need"><span>Stamina</span><meter id="need-stamina" min="0" max="100" value="0"></meter><b id="value-stamina">0%</b></label><label class="visitor-need"><span>Mood</span><meter id="need-mood" min="0" max="100" value="0"></meter><b id="value-mood">0%</b></label><label class="visitor-need"><span>Boredom</span><meter id="need-boredom" min="0" max="100" value="0"></meter><b id="value-boredom">0%</b></label></div><section class="visitor-experiences" aria-labelledby="visitor-experiences-heading"><h3 id="visitor-experiences-heading">Recent experiences · last 5</h3><ul id="visitor-experience-list"></ul></section><p class="visitor-note">Higher hunger, thirst, toilet need and boredom indicate a greater need. Stamina and mood are better when high.</p></aside>
 <script src="simulation/tracks/track.js?v=14"></script>
-<script src="assets/definitions.js?v=32"></script>
+<script src="assets/definitions.js?v=33"></script>
 <script src="assets/models/upgrade-visuals.js?v=1"></script>
 <script src="simulation/maintenance/condition.js?v=1"></script>
-<script src="assets/registry.js?v=16"></script>
+<script src="assets/configuration.js?v=1"></script>
+<script src="assets/registry.js?v=17"></script>
 <script src="assets/progression/milestones.js?v=1"></script>
 <script src="assets/progression/research.js?v=5"></script>
 <script src="assets/progression/definitions.js?v=3"></script>
@@ -298,11 +299,12 @@
 <script src="simulation/construction/lifecycle.js?v=1"></script>
 <script src="simulation/finance/guest-pricing.js?v=1"></script>
 <script src="persistence/settings.js?v=4"></script>
-<script src="simulation/facilities/operational-state.js?v=2"></script>
+<script src="simulation/facilities/operational-state.js?v=3"></script>
 <script src="simulation/staff/assignments.js?v=1"></script>
 <script src="simulation/staff/dispatch-choice.js?v=1"></script>
 <script src="simulation/transport/gate.js?v=1"></script>
-<script src="model.js?v=106"></script>
+<script src="simulation/configuration/settings.js?v=1"></script>
+<script src="model.js?v=107"></script>
 <script src="simulation/placement/scenery-line.js?v=1"></script>
 <script src="simulation/placement/change-scope.js?v=1"></script>
 <script src="rendering/path-fx.js?v=12"></script>
@@ -336,7 +338,7 @@
 <script src="simulation/facilities/audience.js?v=1"></script>
 <script src="simulation/facilities/facilities.js?v=10"></script>
 <script src="simulation/visitors/thought-definitions.js?v=1"></script>
-<script src="simulation/visitors/visitors.js?v=72"></script>
+<script src="simulation/visitors/visitors.js?v=73"></script>
 <script src="simulation/staff/research-posts.js?v=4"></script>
 <script src="simulation/staff/ride-attendant-posts.js?v=5"></script>
 <script src="simulation/staff/job-registry.js?v=1"></script>
@@ -409,12 +411,13 @@
 <script src="rendering/asset-orbit-renderer.js?v=1"></script>
 <script src="ui/codex/asset-viewer.js?v=1"></script>
 <script src="ui/inspectors/shared-sections.js?v=4"></script>
-<script src="ui/inspectors/service-sections.js?v=2"></script>
-<script src="ui/inspectors/staff-section.js?v=2"></script>
-<script src="ui/inspectors/attraction-sections.js?v=9"></script>
-<script src="ui/inspectors/research-section.js?v=1"></script>
+<script src="ui/inspectors/service-sections.js?v=3"></script>
+<script src="ui/inspectors/staff-section.js?v=3"></script>
+<script src="ui/inspectors/attraction-sections.js?v=10"></script>
+<script src="ui/inspectors/research-section.js?v=2"></script>
 <script src="ui/inspectors/upgrade-section.js?v=3"></script>
-<script src="ui/inspectors/structure-inspector.js?v=8"></script>
+<script src="ui/inspectors/configuration-section.js?v=1"></script>
+<script src="ui/inspectors/structure-inspector.js?v=9"></script>
 <script src="ui/progression/milestones.js?v=2"></script>
 <script src="ui/progression/research-panel.js?v=8"></script>
 <script src="ui/inspectors/asset-hover.js?v=1"></script>

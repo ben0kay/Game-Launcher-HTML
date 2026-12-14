@@ -14,7 +14,7 @@ const html=fs.readFileSync(path.join(__dirname,root,'index.html'),'utf8');
 const start=html.indexOf('<section id="structure-panel"');
 const markup=html.slice(start,html.indexOf('<section id="category-panel"',start));
 const ids=new Map();
-const doc={activeElement:null,getElementById:id=>ids.get(id),createElement:tag=>element(tag)};
+const doc={activeElement:null,getElementById:id=>ids.get(id)??stack[0]?.find(id),createElement:tag=>element(tag)};
 function element(tag,attrs=''){
  const node={tag,children:[],parentElement:null,hidden:/\bhidden\b/.test(attrs),value:'',style:{},dataset:{},textContent:'',events:{},
   setAttribute(key,value){this[key]=String(value);},
@@ -23,6 +23,7 @@ function element(tag,attrs=''){
   appendChild(child){this.append(child);return child;},
   append(...children){for(const child of children){child.parentElement=this;this.children.push(child);}},
   remove(){const list=this.parentElement.children;list.splice(list.indexOf(this),1);this.parentElement=null;},
+  find(id){if(this.id===id)return this;for(const child of this.children){const match=child.find(id);if(match)return match;}},
   contains(other){return other===this||this.children.some(child=>child.contains(other));},
   closest(selector){
    const match=selector==='[hidden]'?this.hidden:this.className?.split(' ').includes(selector.slice(1));
@@ -178,3 +179,30 @@ try{
  row.status='en-route';row.queueToleranceMultiplier=1;inspector.paint();assert.equal($('ride-attendant-status').textContent,'En route');assert.equal($('ride-attendant-bonus').textContent,'No active bonus');
  select(restroom);assert.equal(hidden('ride-attendant-fields'),true);
 }finally{if(oldPost===undefined)delete rideItem.attendantPost;else rideItem.attendantPost=oldPost;delete rideRecord.attendantState;}
+
+// An opted-in descriptor drives a native control without inspector-specific wiring.
+{
+ const {create}=require(root+'assets/configuration.js');
+ const item=M.items.tree;
+ const settings=create([{id:'syntheticLighting',label:'Synthetic lighting',control:'toggle',default:false,
+  applies:asset=>asset.cat==='scenery'}]).resolve({...item,settings:['syntheticLighting']});
+ M.items.tree={...item,settings};
+ const anotherTree=make('tree',17,31);
+ try{
+  select(tree);
+  assert.equal($('syntheticLighting').checked,false);
+  $('syntheticLighting').checked=true;
+  fire('syntheticLighting','change');
+  assert.equal(tree.configuration.syntheticLighting,true);
+  const original=$('syntheticLighting');
+  inspector.paint();
+  assert.equal($('syntheticLighting'),original);
+  select(anotherTree);
+  assert.equal($('syntheticLighting').checked,false);
+  assert.equal(anotherTree.configuration,undefined);
+  select(tree);
+  assert.equal($('syntheticLighting').checked,true);
+  $('operating-settings').children[0].children.at(-1).events.click();
+  assert.equal(tree.configuration,undefined);
+ }finally{M.items.tree=item;}
+}

@@ -2,7 +2,9 @@
 
 const ParkInspectorRides=(()=>{
  const closedLabels={closed:'Closed',broken:'Broken down',hazard:'Hazard closure',retrofit:'Retrofit shutdown'};
- function create({$,text,M,C,doc,paint,actions,constructionETA}){
+ function create({$,text,M,C,doc,paint,actions,constructionETA,registerContext}){
+  registerContext('r',({i,key,visitors})=>i.ride?visitors.rides.rides.get(key):undefined);
+  registerContext('game',({i,key,visitors})=>i.carnival?visitors.carnival.games.get(key):undefined);
   function rideStatus({b,i,r,construction,stateName}){
    const show=r.def.motion==='stationary';
    if(stateName==='closing')return r.phase==='running'?(show?'Finishing current show':'Finishing current ride'):'Clearing the queue';
@@ -73,17 +75,7 @@ const ParkInspectorRides=(()=>{
     $('ride-open').setAttribute('aria-pressed',String(b.open!==false));
    }};
   const age={id:'ride-age',matches:({i})=>!!i.ride,
-   bind(on){
-    on('ride-age-max','input',(_ctx,input)=>text('ride-age-value',input.value));
-    on('ride-age-max','change',({b},input)=>{if(M.setRideMaxAge(b,input.valueAsNumber))paint(true);});
-   },
-   paint({b,i},force){
-    $('ride-age-control').hidden=!i.ride.adjustableMaxAge;
-    if(!force||!i.ride.adjustableMaxAge)return;
-    const slider=$('ride-age-max'),maxAge=M.rideMaxAge(b);
-    slider.min=i.ride.minAge??0;slider.max=i.ride.maxAge;slider.value=maxAge;
-    text('ride-age-value',maxAge);
-   },
+   paint(){},
    tags({b,i},labels){
     const maxAge=M.rideMaxAge(b),minAge=i.ride.minAge;
     if(maxAge!=null)labels.push(minAge!=null?'Ages '+minAge+'–'+maxAge:'Ages '+maxAge+' and under');

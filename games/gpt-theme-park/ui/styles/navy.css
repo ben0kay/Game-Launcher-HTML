@@ -322,7 +322,11 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
  to{opacity:1;translate:0 0}
 }
 
-#ride-age-control{margin:0 0 6px;padding:4px 6px;font-size:11px}
+#operating-configuration{align-items:baseline}
+#operating-settings{flex:1 1 100%;min-width:0}
+#operating-settings input[type=range]{width:clamp(5rem,20vw,9rem);padding:0}
+#operating-settings input[type=checkbox]{width:auto}
+#operating-settings button{min-height:32px}
 #ride-age-value{color:#ffc983;font-weight:800}
 #ride-age-max{width:min(180px,46%)}
 

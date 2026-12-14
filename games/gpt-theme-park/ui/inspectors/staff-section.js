@@ -1,7 +1,9 @@
 'use strict';
 
 const ParkInspectorStaff=(()=>{
- function create({$,text,M,doc,paint,actions,focusClose,constructionETA}){
+ function create({$,text,M,doc,paint,actions,focusClose,constructionETA,registerContext}){
+  registerContext('lounge',({i,b,crew})=>i.staffRest?crew.loungeInfo(b):null);
+  registerContext('welfare',({i,b,crew})=>i.staffWelfare&&!i.staffRest?crew.welfareInfo(b):null);
   const rows=new Map();
   const roster={id:'staff-roster',root:'staff-building-open',matches:({i})=>!!(i.recruitment||i.staffWelfare),
    bind:on=>on('staff-building-open','click',({b,i})=>actions.openStaffRoster(i.staffWelfare?b:null)),

@@ -7,30 +7,35 @@ const ParkStructureInspector=(()=>{
  const Research=typeof ParkInspectorResearch!=='undefined'?ParkInspectorResearch:require('./research-section.js');
  const Upgrades=typeof ParkInspectorUpgrades!=='undefined'?ParkInspectorUpgrades:require('./upgrade-section.js');
  const Rides=typeof ParkInspectorRides!=='undefined'?ParkInspectorRides:require('./attraction-sections.js');
+ const Configuration=typeof ParkInspectorConfiguration!=='undefined'?ParkInspectorConfiguration:require('./configuration-section.js');
  const stateLabels={active:'Active',closed:'Closed',hazard:'Hazard closure',broken:'Broken down',retrofit:'Retrofit',
   construction:'Under construction',setup:'Awaiting access'};
  function create({document:doc,model:M,carnival:C,getBuilding,getRuntime,preview,constructionETA,actions}){
   const $=id=>doc.getElementById(id),panel=$('structure-panel'),sections=new Map(),activeSections=new Set();
   let previous=null,previousVisuals='';
+  const contextPrototype=Object.create(null);
+  function registerContext(id,read){
+   if(id in contextPrototype||typeof read!=='function')throw new Error('Invalid inspector context provider: '+id);
+   Object.defineProperty(contextPrototype,id,{get(){
+    if(!Object.hasOwn(this.values,id))this.values[id]=read(this);
+    return this.values[id];
+   }});
+  }
   function context(){
    const b=getBuilding();
    if(!b)return null;
-   const {state,visitors,crew}=getRuntime(),i=M.items[b.id],key=M.ownerKey(b);
-   const r=visitors.rides.rides.get(key),game=visitors.carnival.games.get(key),shop=visitors.shops.shops.get(key);
-   const facility=i.service||i.amenity?visitors.facilities.get(key):null;
-   const construction=M.constructionStatus(b,state.minutes);
-   const research=i.researchPosts?crew.researchInfo(b):null;
-   const welfare=i.staffWelfare&&!i.staffRest?crew.welfareInfo(b):null;
-   const attraction=r||game;
-   // The badge follows its existing setup rules. Provider availability can
-   // additionally depend on staffing or admissions and is shown separately.
-   const ready=attraction?!!attraction.ready:research?research.status==='Operational':
-    i.service&&facility?facility.available:welfare?welfare.connected:undefined;
-   const operational=research?.operational??M.operationalState(b,{ready,evacuating:attraction?.evacuating,broken:attraction?.broken,
-    queue:attraction?.queue,riders:attraction?.riders});
-   const lounge=i.staffRest?crew.loungeInfo(b):null;
-   return {b,i,r,game,shop,facility,lounge,welfare,research,construction,operational,stateName:operational.state,state,visitors,crew};
+   const {state,visitors,crew}=getRuntime();
+   return Object.assign(Object.create(contextPrototype),{b,i:M.items[b.id],key:M.ownerKey(b),state,visitors,crew,values:Object.create(null)});
   }
+  registerContext('construction',({b,state})=>M.constructionStatus(b,state.minutes));
+  registerContext('operational',ctx=>{
+   const {b,i,r,game,research,welfare}=ctx,attraction=r||game;
+   const ready=attraction?!!attraction.ready:research?research.status==='Operational':
+    i.service&&ctx.facility?ctx.facility.available:welfare?welfare.connected:undefined;
+   return research?.operational??M.operationalState(b,{ready,evacuating:attraction?.evacuating,broken:attraction?.broken,
+    queue:attraction?.queue,riders:attraction?.riders});
+  });
+  registerContext('stateName',ctx=>ctx.operational.state);
   function text(id,value){
    const node=$(id),label=String(value);
    if(node.textContent!==label)node.textContent=label;
@@ -49,7 +54,7 @@ const ParkStructureInspector=(()=>{
     });
    });
   }
-  function paint(force=false){
+  function paint(force=false,refreshTags=false){
    const ctx=context();
    if(!ctx){previous=null;return;}
    const {b,i,stateName,operational}=ctx;
@@ -68,7 +73,7 @@ const ParkStructureInspector=(()=>{
    text('building-state',stateName==='closing'?(operational.down?'Closing':'Reopening'):stateLabels[stateName]);
    text('structure-name',i.name);text('structure-size',i.w+' × '+i.h+' tiles');
    let summary,showSummary=true;
-   const tags=force?M.buildingTags(b.id):null;
+   const tags=force||refreshTags?M.buildingTags(b.id):null;
    for(const section of sections.values()){
     const active=!!section.matches(ctx);
     if(section.root){
@@ -104,11 +109,11 @@ const ParkStructureInspector=(()=>{
    return i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+price:
     'Construction cost: $'+price;
   }
-  const api={$,text,M,C,doc,paint,actions,focusClose,constructionETA};
-  for(const factory of [Shared,Services,Staff,Rides,Research,Upgrades]){
+  const api={$,text,M,C,doc,paint,actions,focusClose,constructionETA,registerContext};
+  for(const factory of [Shared,Services,Staff,Rides,Research,Upgrades,Configuration]){
    for(const section of factory.create(api))register(section);
   }
-  return {paint,register,reset(){
+  return {paint,register,registerContext,reset(){
    previous=null;
    for(const section of activeSections)section.deactivate?.();
    activeSections.clear();

@@ -2,7 +2,8 @@
 
 const ParkInspectorResearch=(()=>{
  const phases={approach:'En route',waiting:'At entrance',enter:'Entering',work:'At post',exit:'Leaving'};
- function create({$,text,doc,actions}){
+ function create({$,text,doc,actions,registerContext}){
+  registerContext('research',({i,b,crew})=>i.researchPosts?crew.researchInfo(b):null);
   const rows=[];
   return [{
    id:'research-centre',root:'research-inspector',matches:({research})=>!!research,

@@ -1,7 +1,9 @@
 'use strict';
 
 const ParkInspectorServices=(()=>{
- function create({$,text,M,paint,constructionETA}){
+ function create({$,text,M,paint,constructionETA,registerContext}){
+  registerContext('shop',({i,key,visitors})=>i.service?visitors.shops.shops.get(key):undefined);
+  registerContext('facility',({i,key,visitors})=>i.service||i.amenity?visitors.facilities.get(key):null);
   let tableDefinition,capacityByTable,occupancyByTable;
   function paintTables(shop){
    const tables=$('shop-tables');
@@ -24,29 +26,12 @@ const ParkInspectorServices=(()=>{
    text('shop-tables',summary);
   }
   const indoor={id:'indoor-service',root:'shop-visit-controls',matches:({i,shop})=>!!i.service?.indoor&&!!shop,
-   bind(on){
-    for(const [key,[min,max]] of Object.entries(M.visitLimits)){
-     const input=$(key);
-     input.min=min;input.max=max;
-     on(key,'change',({b,shop,visitors},control)=>{
-      M.setVisitSetting(b,key,control.valueAsNumber);
-      control.value=key==='visitCapacity'?visitors.shops.capacity(shop):visitors.shops.duration(shop);
-      paint();
-     });
-    }
-   },
-   paint({shop,visitors},force){
-    const {capacity,duration,queueCapacity}=visitors.shops;
+   paint({shop,visitors}){
+    const {capacity,queueCapacity}=visitors.shops;
     const occupied=shop.indoorGuests.length,waiting=queueCapacity(shop);
     const queue=waiting?' · '+shop.line.length+' / '+waiting+' waiting':shop.def.tables?.length?' · No queue':'';
     text('shop-occupancy',occupied+' / '+capacity(shop)+' occupied'+queue+' · '+shop.served+' served · $'+shop.revenue.toLocaleString('en-US')+' revenue');
     paintTables(shop);
-    if(force){
-     $('visitCapacity').max=shop.def.maxCapacity??M.visitLimits.visitCapacity[1];
-     $('visitSeconds').title=shop.def.durationRange?'Default baseline '+shop.def.durationRange.map(v=>v*2).join('–')+' park minutes before guest preferences. Editing sets the baseline.':'Baseline in simulation seconds before guest preferences';
-     $('visitCapacity').value=capacity(shop);
-     $('visitSeconds').value=duration(shop);
-    }
    },
    summary({shop,visitors,construction,operational}){
     if(construction)return 'Under construction · '+constructionETA(construction);

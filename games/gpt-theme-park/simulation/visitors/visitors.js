@@ -179,7 +179,20 @@ const ParkVisitors=(()=>{
     if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
    }return v.count;
   }
+  const pendingConfiguration=new Set();
+  const configuration={
+   watch:build=>pendingConfiguration.add(build),
+   idle(build){
+    const key=M.ownerKey(build);
+    const ride=rides.rides.get(key),shop=shops.shops.get(key);
+    if(ride?.build===build)return ride.phase!=='running'&&!ride.evacuating&&!ride.riders.length&&!ride.queue.length&&!ride.exiting.length;
+    if(shop?.build===build&&shop.def.indoor)return !shop.indoorGuests.length&&!shop.line.length&&!shop.departing.length;
+    return null;
+   }
+  };
   function updateNetwork(builds,scope=null,measure=(_key,fn)=>fn()){
+   pendingConfiguration.clear();
+   for(const build of builds)if(build.pendingConfiguration)configuration.watch(build);
    if(scope?.graph!==false)net=measure('graph',()=>graph(builds));
    else if(scope?.facilities!==false)net={...net}; // refresh walking waypoint cache identity on facility changes
    if(scope?.scenery!==false)measure('scenery',()=>sceneryInfluence.rebuild(builds));
@@ -339,7 +352,11 @@ const ParkVisitors=(()=>{
    }
    else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);}
    prof?.end('visitorArrivals',arrivalMark);
-   const activityMark=prof?.mark();activities.tick(dt);prof?.end('activities',activityMark);
+   const activityMark=prof?.mark();activities.tick(dt);
+   if(pendingConfiguration.size)for(const build of pendingConfiguration){
+    if(M.configuration.advance(build,configuration))pendingConfiguration.delete(build);
+   }
+   prof?.end('activities',activityMark);
    const loopMark=prof?.mark(),detailProf=detailed===true?prof:null,sampleOffset=detailProf?profileCursor++&31:-1;
    let processed=0,sampled=0;
    for(const g of guests){
@@ -404,7 +421,7 @@ const ParkVisitors=(()=>{
    if(includeRating)result.ratingSample={count,sum};
    return result;
   }
-  return {get tuning(){return tuning},recreationPolicy,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
+  return {get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

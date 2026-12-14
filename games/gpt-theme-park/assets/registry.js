@@ -181,7 +181,8 @@ const ParkAssetRegistry=(()=>{
   }));
   return Object.freeze({...ride,slots});
  }
- function create(definitions){
+ const Configuration=typeof ParkAssetConfiguration!=='undefined'?ParkAssetConfiguration:require('./configuration.js');
+ function create(definitions,configuration=Configuration.builtins){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
    const {id,cat,w,h,catalogueOrder,catalogueGroup,catalogueCategory=cat,capabilities={}}=item;
@@ -210,6 +211,7 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
+   if(item.settings!==undefined)items[id]={...items[id],settings:configuration.resolve(item)};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
    if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);
