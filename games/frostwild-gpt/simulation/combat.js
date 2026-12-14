@@ -25,7 +25,7 @@ function create(collision){
    if(canHit(player,e,profile.reach,profile.arc,player.yaw,player.pitch,collision,player.y,e.y+1.05)){target=e;nearest=d;}}
   if(!target)return null;
   damage(target,profile.damage);target.flash=.18;
-  if(!target.hp){target.state='dead';target.elapsed=0;}else if(target.state!=='attack'){target.state='chase';}
+  if(!target.hp){target.deathPose={...target,hp:1};target.state='dead';target.elapsed=0;}else if(target.state!=='attack'){target.state='chase';}
   return target;
  }
  function walkToward(e,x,z,dt,stop=0){
@@ -39,9 +39,9 @@ function create(collision){
  }
  function tick(player,dt){
   let playerHit=false;for(const e of actors){
+   if(e.hp<=0){const duration=e.def.death.duration;if(e.elapsed<duration){e.elapsed=Math.min(duration,e.elapsed+dt);if(e.elapsed>=duration)delete e.deathPose;}continue;}
    e.gait+=(Number(e.state==='walk')-e.gait)*(1-Math.exp(-dt*12));
    e.flash=Math.max(0,e.flash-dt);e.cooldown=Math.max(0,e.cooldown-dt);
-   if(e.hp<=0){e.elapsed=Math.min(1,e.elapsed+dt);continue;}
    if(player.hp<=0)continue;
    const dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz),def=e.def;
    if(e.state==='attack'){
@@ -61,7 +61,7 @@ function create(collision){
  function separate(player,previousX,previousZ){
   for(const e of actors){if(e.hp<=0)continue;const r=e.def.bodyRadius+.30,d=Math.hypot(player.x-e.x,player.z-e.z);if(d<r&&d<Math.hypot(previousX-e.x,previousZ-e.z)){player.x=previousX;player.z=previousZ;player.y=F.terrain.ground(player.x,player.z)+C.eye;}}
  }
- function nearby(player){let target=null,best=14,dead=null,deadDist=14;for(const e of actors){const d=Math.hypot(player.x-e.x,player.z-e.z);if(e.hp>0&&d<best){best=d;target=e;}else if(e.hp<=0&&d<deadDist){deadDist=d;dead=e;}}return target||dead;}
+ function nearby(player){let target=null,best=14,dead=null,deadDist=14;for(const e of actors){const d=Math.hypot(player.x-e.x,player.z-e.z);if(e.hp>0&&d<best){best=d;target=e;}else if(e.hp<=0&&e.elapsed<e.def.death.duration&&d<deadDist){deadDist=d;dead=e;}}return target||dead;}
  return {actors,strike,tick,separate,nearby};
 }
 F.combat={create,damage,canHit};

@@ -68,4 +68,17 @@ const anim=F.skeletonRig.create(),model={...patrol.actors[0],x:0,y:0,z:0,yaw:0,s
 function enemySword(t){model.elapsed=t;const m=F.skeletonRig.pose(anim,model,0),i=11*16;return {direction:[-m[i+4],-m[i+5],-m[i+6]],tip:[m[i+12]-.81*m[i+4],m[i+13]-.81*m[i+5],m[i+14]-.81*m[i+6]]};}
 const raised=enemySword(model.def.windup),contact=enemySword(model.def.impact),follow=enemySword(.75);
 assert(contact.direction[2]>.8);assert(raised.tip[1]>contact.tip[1]&&follow.tip[1]<contact.tip[1]);
+// A lethal strike detaches the current pose, settles the pieces and retires the corpse.
+const scatterFight=F.combat.create(F.collision.create()),corpse=scatterFight.actors[0],attacker=F.player.create();
+attacker.x=corpse.x;attacker.z=corpse.z+1.4;attacker.y=F.terrain.ground(attacker.x,attacker.z)+C.eye;attacker.pitch=Math.atan2(corpse.y+1.05-attacker.y,1.4);
+corpse.state='attack';corpse.elapsed=corpse.def.windup;
+assert(scatterFight.strike(attacker,'overhead'));assert(scatterFight.strike(attacker,'overhead'));assert.equal(corpse.hp,0);assert.equal(corpse.deathPose.state,'attack');
+const scatter=F.skeletonDeath.create(bones),lethal=Array.from(F.skeletonRig.pose(F.skeletonRig.create(),corpse.deathPose,0));
+assert(scatter.pose(corpse).every((v,i)=>Math.abs(v-lethal[i])<1e-5));
+for(const t of [.1,.3,.6,.95,1.2,3.2,4]){
+ corpse.elapsed=t;const m=scatter.pose(corpse);assert(m.every(Number.isFinite));
+ for(let i=0;i<bones.length;i+=C.stride){const o=bones[i+9]*16,a=bones[i],b=bones[i+1],c=bones[i+2],x=m[o]*a+m[o+4]*b+m[o+8]*c+m[o+12],y=m[o+1]*a+m[o+5]*b+m[o+9]*c+m[o+13],z=m[o+2]*a+m[o+6]*b+m[o+10]*c+m[o+14];assert(y>=F.terrain.ground(x,z)-.04);}
+}
+const resting=scatter.pose(corpse);corpse.elapsed=4.2;assert.equal(scatter.pose(corpse),resting);assert(F.skeletonDeath.coverage(corpse)>0&&F.skeletonDeath.coverage(corpse)<1);
+const survivingHp=attacker.hp;scatterFight.tick(attacker,1);assert.equal(corpse.elapsed,corpse.def.death.duration);assert.equal(F.skeletonDeath.coverage(corpse),0);assert.equal(corpse.deathPose,undefined);assert.notEqual(scatterFight.nearby(attacker),corpse);assert.equal(attacker.hp,survivingHp);
 console.log('Frostwild world/LOD/seams/collision/stream checks passed: '+ids.size+' local objects; LOD triangles '+meshes.map(m=>m.count/3).join('/')+'; spawn resident MiB '+(firstBytes/1048576).toFixed(1));
