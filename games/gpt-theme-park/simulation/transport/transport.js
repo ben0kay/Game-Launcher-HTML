@@ -1,5 +1,5 @@
 'use strict';
-// Lightweight frontage logistics. No road pathfinding: shared, authored lanes and parking stalls.
+// Lightweight frontage logistics. Shared compiled road segments, lane waypoints and parking stalls; no road pathfinding.
 const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js')){
  const F=M.FRONTAGE;
  const Demand=typeof ParkArrivalDemand!=='undefined'?ParkArrivalDemand:require('./arrival-demand.js');
@@ -10,8 +10,12 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
  const {roadZ,bayZ,roadFar,bayFar,taperLeft,taperRight,bayLeft,bayRight,gateX,gateZ,parkingX}=F;
  const carLane=roadZ+F.roadWidth/4,coachLane=roadZ-F.roadWidth/4,drivewayEntry=(roadFar+F.parkingNear)/2;
  function carIn(s){return [point(M.LAND.minX-8,carLane),point(s.drive-7,carLane),point(s.drive,drivewayEntry),point(s.drive,s.aisle),point(s.x,s.aisle),point(s.x,s.z)]}
- function carOut(s){return [point(s.x,s.z),point(s.x,s.aisle),point(s.drive,s.aisle),point(s.drive,drivewayEntry),point(s.drive+7,carLane),point(M.LAND.maxX+8,carLane)]}
- function coachIn(x){return [point(M.LAND.maxX+12,coachLane),point(taperRight+4,coachLane),point(bayRight-3,bayZ),point(x,bayZ)]}
+ // Opposite lanes follow the same optional east bend as the static road.
+ const east=F.eastRoadX,laneOffset=F.roadWidth/4;
+ const carExit=east===undefined?[point(M.LAND.maxX+8,carLane)]:[point(east+laneOffset,carLane),point(east+laneOffset,F.roadNorthZ-8)];
+ const coachApproach=east===undefined?[point(M.LAND.maxX+12,coachLane)]:[point(east-laneOffset,F.roadNorthZ-12),point(east-laneOffset,coachLane)];
+ function carOut(s){return [point(s.x,s.z),point(s.x,s.aisle),point(s.drive,s.aisle),point(s.drive,drivewayEntry),point(s.drive+7,carLane),...carExit]}
+ function coachIn(x){return [...coachApproach,point(taperRight+4,coachLane),point(bayRight-3,bayZ),point(x,bayZ)]}
  function coachOut(x){return [point(x,bayZ),point(bayLeft+3,bayZ),point(taperLeft-4,coachLane),point(M.LAND.minX-12,coachLane)]}
  function walkCar(s){return [point(s.x,s.z+(s.aisle>s.z?2.8:-2.8)),point(s.x,s.aisle),point(parkingX,s.aisle),point(gateX,drivewayEntry-1),point(gateX,bayFar),point(gateX,gateZ+1)]}
  function walkCoach(x){return [point(x,F.bayNear),point(x,F.bayNear-.8),point(gateX,F.bayNear-.8)]}

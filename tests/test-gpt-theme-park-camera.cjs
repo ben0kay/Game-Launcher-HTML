@@ -13,8 +13,8 @@ for(const [w,h] of [[1024,768],[390,844],[800,800]]){
  C.focusAt(22,55);assert(C.focusing());C.pan(0,0);assert(!C.focusing());
  C.focusAt(18,30);for(let i=0;i<120;i++)C.stepFocus(1/60);assert(!C.focusing());near(center().x,18);near(center().z,30);
  C.focusAt(9,11,false);assert.deepEqual(center(),{x:9,z:11});assert(!C.focusAt(NaN,0));
- C.zoom(.00001);assert.equal(C.span,7);C.zoom(1e6);near(C.span,Math.max(420,420/(w/h)));
+ C.zoom(.00001);assert.equal(C.span,7);C.zoom(1e6);near(C.span,Math.max(420,Math.hypot(M.LAND.maxX-M.LAND.minX,M.LAND.maxZ-M.LAND.minZ)/2)*Math.max(1,1/(w/h)));
  C.overview();near(center().x,(M.LAND.minX+M.LAND.maxX)/2);near(center().z,(M.LAND.minZ+M.LAND.maxZ)/2);
- C.entrance();near(center().x,40);near(center().z,70);C.fit();near(center().x,40);near(center().z,43);
+ C.entrance();near(center().x,40);near(center().z,70);C.fit();near(center().x,40);near(center().z,M.FRONTAGE.roadNear/2);
 }
 console.log('Camera projection, title framing, focus, rotation, pan, zoom, picking and overview passed.');

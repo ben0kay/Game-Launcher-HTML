@@ -1,12 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const M=require('../games/gpt-theme-park/model.js'),L=M.LAND,A=M.ARRIVAL,F=M.FRONTAGE;
-assert.equal(L.maxZ,280);assert.equal(L.minX,-266);assert.equal(L.maxX,346);assert.equal(L.minZ,-338);
-assert.equal(F.roadZ,90);assert.equal(F.parkingZ,124);assert.equal(F.parkingDepth,44);
+assert.equal(L.maxZ,304);assert.equal(L.minX,-266);assert.equal(L.maxX,446);assert.equal(L.minZ,-338);
+assert.equal(F.roadZ,114);assert.equal(F.parkingZ,148);assert.equal(F.parkingDepth,44);
 assert.equal(M.PARKING_SLOTS.length,72);
 assert.equal(M.arrivalShoreX(A.startZ),L.minX);
-assert.equal(M.arrivalShoreX(192),-106);assert.equal(M.arrivalShoreX(248),-106);
-assert.equal(M.arrivalShoreX(128),-213);
+assert.equal(M.arrivalShoreX(216),-106);assert.equal(M.arrivalShoreX(272),-106);
+assert.equal(M.arrivalShoreX(152),-213);
 assert(A.parkingReserve.minZ>F.parkingZ+F.parkingDepth/2);
 for(const rect of [A.parkingReserve,A.coachReserve,A.dockReserve]){
  assert(rect.minZ>A.startZ&&rect.maxZ<=L.maxZ);

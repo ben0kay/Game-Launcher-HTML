@@ -23,21 +23,38 @@ assert(M.buyLand(existing,{x:-3,z:0}).ok);
 assert(M.place(existing,'recruitment',3,3).ok);
 existing.staff=[{id:'maya',home:'3:3',patrol:[M.tileKey({x:19,z:39}),M.tileKey({x:-1,z:0})]}];
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(existing))),existing);
-assert.equal(M.ARRIVAL.startZ,104);
-assert.equal(M.arrivalShoreX(128),-213);
+assert.equal(M.ARRIVAL.startZ,128);
+assert.equal(M.arrivalShoreX(152),-213);
 assert.equal(M.PARKING_SLOTS.length,72);
 for(const s of M.PARKING_SLOTS){
  const {x,z,drive,aisle}=s;
  assert.equal(drive,x<40?4:76);
- assert.equal(aisle,s.row<2?111.5:136.5);
+ assert.equal(aisle,s.row<2?135.5:160.5);
  const coords=points=>points.map(p=>[p.x,p.z]);
- assert.deepEqual(coords(Transport.carIn(s)),[[-274,92],[drive-7,92],[drive,98],[drive,aisle],[x,aisle],[x,z]]);
- assert.deepEqual(coords(Transport.carOut(s)),[[x,z],[x,aisle],[drive,aisle],[drive,98],[drive+7,92],[354,92]]);
- assert.deepEqual(coords(Transport.walkCar(s)),[[x,z+(aisle>z?2.8:-2.8)],[x,aisle],[40,aisle],[40,97],[40,86],[40,81]]);
+ assert.deepEqual(coords(Transport.carIn(s)),[[-274,116],[drive-7,116],[drive,122],[drive,aisle],[x,aisle],[x,z]]);
+ assert.deepEqual(coords(Transport.carOut(s)),[[x,z],[x,aisle],[drive,aisle],[drive,122],[drive+7,116],[376,116],[376,-346]]);
+ assert.deepEqual(coords(Transport.walkCar(s)),[[x,z+(aisle>z?2.8:-2.8)],[x,aisle],[40,aisle],[40,121],[40,110],[40,81]]);
 }
-assert.deepEqual(Transport.coachIn(53),[{x:358,z:88},{x:70,z:88},{x:59,z:84},{x:53,z:84}]);
-assert.deepEqual(Transport.coachOut(53),[{x:53,z:84},{x:21,z:84},{x:10,z:88},{x:-278,z:88}]);
-assert.deepEqual(Transport.walkCoach(53),[{x:53,z:82},{x:53,z:81.2},{x:40,z:81.2}]);
+assert.deepEqual(Transport.coachIn(53),[{x:372,z:-350},{x:372,z:112},{x:70,z:112},{x:59,z:108},{x:53,z:108}]);
+assert.deepEqual(Transport.coachOut(53),[{x:53,z:108},{x:21,z:108},{x:10,z:112},{x:-278,z:112}]);
+assert.deepEqual(Transport.walkCoach(53),[{x:53,z:106},{x:53,z:105.2},{x:40,z:105.2}]);
+
+// GATE-05: preserve build keys; render and route the same exterior bend.
+const F=M.FRONTAGE;
+assert.deepEqual(F.roadSegments.map(({axis,from,to,center,width})=>[axis,from,to,center,width]),[['x',-266,378,114,8],['z',-338,110,374,8]]);
+assert(F.eastRoadX-F.roadWidth/2>M.MAP.bounds.maxX*M.TILE);
+assert(F.eastReserve.minX>F.roadEastEnd);
+assert.equal(F.bayNear-F.gateZ,26);
+const roadBoxes=[],roadGeo={palette:{},tri(){},quad(){},box(...args){roadBoxes.push(args)}};
+Roads.create(roadGeo,M,()=>{}).gate();
+assert(roadBoxes.some(([x,y,z,w,h,d,c])=>x===374&&z===-114&&w===8&&d===448&&c==='#596778'));
+assert(roadBoxes.some(([x,y,z,w,h,d,c])=>x===56&&z===114&&w===644&&d===8&&c==='#596778'));
+assert(roadBoxes.every(b=>b.slice(0,6).every(Number.isFinite)&&b[3]>0&&b[4]>0&&b[5]>0));
+const inRoad=p=>p.z>=F.roadNear-1e-7&&p.z<=F.roadFar+1e-7&&p.x<=F.roadEastEnd+1e-7||
+ Math.abs(p.x-F.eastRoadX)<=F.roadWidth/2+1e-7&&p.z<=F.roadFar+1e-7;
+for(const p of Transport.route(Transport.coachIn(53)).filter(p=>p.x>100))assert(inRoad(p),'coach bend stays on asphalt');
+for(const p of Transport.route(Transport.carOut(M.PARKING_SLOTS[0])).filter(p=>p.x>100))assert(inRoad(p),'car bend stays on asphalt');
+const invalidRoad=structuredClone(sunshine);invalidRoad.frontage.eastRoadX=300;assert.throws(()=>Maps.create(invalidRoad),/east road/);
 
 const fixture={
  id:'two-entrance-fixture',tile:2,starter:{x:0,z:0,w:64,h:48},

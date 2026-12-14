@@ -71,7 +71,7 @@ const ParkMapConfiguration=(()=>{
   const gateKeys=Object.freeze(entrances.flatMap(g=>g.keys));
   const reserved=(x,z)=>inside(x,z)&&reservedTiles.has(tileKey({x,z}));
   const entranceEdge=(x,z,alongX,side)=>reservedEdges.get(tileKey({x,z}))===(alongX?(side===1?'south':'north'):(side===1?'east':'west'));
-  const {frontage,parkingSlots}=compileFrontage(def.frontage,land,entrances[0]);
+  const {frontage,parkingSlots}=compileFrontage(def.frontage,land,entrances[0],bounds.maxX*tile);
   const arrival=compileArrival(def.arrival,land,frontage);
   function arrivalShoreX(z){
    const points=arrival.shore;
@@ -86,7 +86,7 @@ const ParkMapConfiguration=(()=>{
    keyCount,inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved,entranceEdge,arrivalShoreX});
  }
 
- function compileFrontage(f,land,gate){
+ function compileFrontage(f,land,gate,buildEast){
   requireMap(f&&['roadZ','roadWidth','bayX','bayZ','bayWidth','bayDepth','parkingX','parkingZ','parkingWidth','parkingDepth']
    .every(key=>finite(f[key]))&&[f.roadWidth,f.bayWidth,f.bayDepth,f.parkingWidth,f.parkingDepth].every(n=>n>0),'frontage');
   const roadNear=f.roadZ-f.roadWidth/2,roadFar=f.roadZ+f.roadWidth/2,parkingNear=f.parkingZ-f.parkingDepth/2;
@@ -113,8 +113,22 @@ const ParkMapConfiguration=(()=>{
    const drive=f.driveways.reduce((best,d)=>Math.abs(d-x)<Math.abs(best-x)?d:best);
    return Object.freeze({x,z,row,aisle:f.parkingAisles[aisle],drive,accessible:Math.abs(x-f.parkingX)<10});
   })));
-  const {stalls:_,...layout}=f;
-  const frontage=Object.freeze({...layout,gateX:gate.x,gateZ:gate.z,crossingWidth:gate.crossingWidth,
+  const half=f.roadWidth/2,east=f.eastRoadX;
+  if(east!==undefined)requireMap(finite(east)&&east-half>buildEast&&east+half+5<land.maxX&&
+   east-half>lotRight&&east-half>taperRight&&land.minZ<roadNear,'east road');
+  const eastEnd=east===undefined?land.maxX:east+half;
+  const plazaWidth=f.plazaWidth;
+  if(plazaWidth!==undefined)requireMap(finite(plazaWidth)&&plazaWidth>=gate.crossingWidth&&
+   gate.x-plazaWidth/2>=land.minX&&gate.x+plazaWidth/2<=eastEnd&&bayNear>gate.z+4,'arrival plaza');
+  const roadSegments=[Object.freeze({id:'south',axis:'x',from:land.minX,to:eastEnd,center:f.roadZ,width:f.roadWidth})];
+  if(east!==undefined)roadSegments.push(Object.freeze({id:'east',axis:'z',from:land.minZ,to:roadNear,center:east,width:f.roadWidth}));
+  let eastReserve;
+  if(f.eastReserve!==undefined){
+   eastReserve=rectangle(f.eastReserve,finite,'east transport reserve');
+   requireMap(east!==undefined&&encloses(land,eastReserve)&&eastReserve.minX>=east+half+5&&eastReserve.maxZ<=roadNear,'east transport reserve');
+  }
+  const {stalls:_,eastReserve:_reserve,...layout}=f;
+  const frontage=Object.freeze({...layout,eastReserve,roadSegments:Object.freeze(roadSegments),roadEastEnd:eastEnd,roadNorthZ:land.minZ,gateX:gate.x,gateZ:gate.z,crossingWidth:gate.crossingWidth,
    roadNear,roadFar,bayNear,bayFar,bayLeft,bayRight,taperLeft,taperRight,parkingNear,
    driveways:Object.freeze([...f.driveways]),coachStops:Object.freeze([...f.coachStops]),
    parkingAisles:Object.freeze([...f.parkingAisles]),parkingRows:Object.freeze(f.parkingRows.map(r=>r.z))});

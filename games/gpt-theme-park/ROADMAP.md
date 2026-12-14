@@ -901,7 +901,9 @@ GATE-01/02 — v0.5.276: `simulation/transport/gate.js` owns the map-derived per
 
 #### GATE-05 — World expansion & L-shaped road network
 
-**Planned** · `gate-05`
+**Implemented initial layout in v0.5.340 — live visual refinement pending** · `gate-05`
+
+Southern road, coach bay, parking and coastline shifted 24 world units; 108-unit-wide paved arrival plaza, eastern road outside the existing build grid, wider visible terrain and east transport reserve. Shared compiled road segments drive static geometry and existing lane waypoints. Preserve original park tiles and main gate; no active secondary entrances, new transport purchases or security gameplay. Layout dimensions are provisional for owner review.
 
 - Expand Sunshine Meadows' visible world and exterior arrival district; move the existing southern road further from the unchanged main gate to create a generous pedestrian plaza, screening line, overflow area and separate safe exit. Add a 90-degree turn and a road running north along the eastern frontage, with visible future park expansion land and reserved parking/coach/entrance space; retain western waterfront for a future port. Derive terrain, camera bounds, walls, road paint, crossings and vehicle routes from the same compiled map data.
 

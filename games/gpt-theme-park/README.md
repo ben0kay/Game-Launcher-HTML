@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.339
+# GPT Theme Park — v0.5.340
+
+GATE-05 — v0.5.340: first exterior layout pass. Southern road, coach bay, parking and coast move 24 world units south; 108-unit-wide entrance plaza, eastern road with a 90-degree bend and visible future transport reserve. Existing main gate, starter land, build bounds, tile keys, saves and parking count remain. Car exit and coach arrival follow the bend using compiled waypoints; no traffic simulation, security or new facilities yet. Static geometry stays in the terrain batch. Live visual/device verification pending.
 
 LITTER-04B/C — implemented in v0.5.336: local observations retain up to 512 deduplicated entries per worker for 30 park minutes (transient). Ground mess outranks due bins; toilets request the nearest reachable eligible janitor at the shared dispatcher cadence, not through local pings. Bin emptying takes 4 base park minutes; the Recycling Centre accepts all delivered waste without a processing/storage limit. At most 64 durable carried/pending load records protect recovery; this is not a receiver throughput limit. Public toilets lose 8 cleanliness points per completed use, close at 35% or below, and take 12 base park minutes to clean. Qualification adjusts duration and restores 70/77.5/85/92.5/100% for stars 1–5. Ground cleaning and bin pickup remain complete at any qualification. Claims, routes and requests are derived; waste loads, receipt totals and cleanliness persist.
 
