@@ -21,6 +21,21 @@ const ParkAssetCodex=(()=>{
   });
   return {categories,total:seen.size};
  }
+ const sortOptions=[['categories','Categories (default)'],['name','Name A–Z'],['triangles-desc','Triangles: high to low'],['triangles-asc','Triangles: low to high'],['size-desc','Tile area: large to small'],['size-asc','Tile area: small to large']];
+ const compareName=(a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'})||a.id.localeCompare(b.id,'en');
+ function sortedAssets(assets,mode,count=()=>null){
+  const rows=assets.map(asset=>({asset,n:mode.startsWith('triangles-')?count(asset.id):mode.startsWith('size-')?asset.w*asset.h:null}));
+  const direction=mode.endsWith('-desc')?-1:1;
+  rows.sort((a,b)=>{
+   if(mode!=='name'&&mode!=='categories'){
+    const av=Number.isFinite(a.n),bv=Number.isFinite(b.n);
+    if(av!==bv)return av?-1:1;
+    if(av&&a.n!==b.n)return direction*(a.n-b.n);
+   }
+   return compareName(a.asset,b.asset);
+  });
+  return rows.map(r=>r.asset);
+ }
  function render(root,M,doc=root.ownerDocument,thumbnails=null,visibility=null,openPreview=null){
   const {categories,total}=content(M);
   const el=(tag,cls,value)=>{
@@ -36,9 +51,13 @@ const ParkAssetCodex=(()=>{
    const use=doc.createElementNS('http://www.w3.org/2000/svg','use');
    use.setAttribute('href','#'+symbol);svg.append(use);return svg;
   }
-  const pending=[];
+  const pending=[],records=[],sections=[];
   root.replaceChildren();
-  root.append(el('p','codex-total',total+' registered build items · '+categories.length+' categories'));
+  const toolbar=el('div','codex-toolbar'),label=el('label','codex-sort-label','Organize: '),select=el('select','codex-sort');
+  select.setAttribute('aria-label','Organize assets');
+  for(const [value,text] of sortOptions){const option=el('option','',text);option.value=value;select.append(option);}
+  select.value='categories';label.append(select);
+  toolbar.append(el('p','codex-total',total+' registered build items · '+categories.length+' categories'),label);root.append(toolbar);
   for(const category of categories){
    const section=el('details','codex-category'),summary=el('summary','codex-category-summary');
    summary.append(icon('i-'+category.icon),el('strong','',category.title),el('small','codex-count',category.count+' items'));
@@ -54,7 +73,7 @@ const ParkAssetCodex=(()=>{
       if(visibility?.hidden(asset.id)){
        card.className='guide-card codex-card research-secret';
        const emblem=el('span','asset-secret-emblem');emblem.setAttribute('aria-hidden','true');emblem.append(el('span','asset-lock-padlock'));
-       card.setAttribute('aria-label','Locked · Discover through research');card.append(emblem);cards.append(card);continue;
+       card.setAttribute('aria-label','Locked · Discover through research');card.append(emblem);cards.append(card);records.push({asset,card,parent:cards,secret:true});continue;
       }
       card.dataset.assetId=asset.id;
       const interactive=typeof openPreview==='function'&&M.items[asset.id].capabilities?.placement!=='landPurchase';
@@ -68,7 +87,8 @@ const ParkAssetCodex=(()=>{
       const nonvisual=M.items[asset.id].capabilities?.placement==='landPurchase';
       const triangleLine=el('small','codex-triangles',nonvisual?'Triangles: 0':'Triangles: —');
       triangleLine.title=nonvisual?'No physical model':'Normal-detail rest-pose preview mesh; excludes guests, construction, upgrades, custom track and extra render passes.';
-      if(thumbnails&&!nonvisual)pending.push({id:asset.id,target:art,applyTriangles:n=>{triangleLine.textContent='Triangles: '+(Number.isSafeInteger(n)&&n>=0?n.toLocaleString('en-US'):'Unavailable');},apply:src=>{
+      const applyTriangles=n=>{triangleLine.textContent='Triangles: '+(Number.isSafeInteger(n)&&n>=0?n.toLocaleString('en-US'):'Unavailable');};
+      if(thumbnails&&!nonvisual)pending.push({id:asset.id,target:art,applyTriangles,apply:src=>{
        const img=el('img','codex-thumbnail');img.alt='';img.draggable=false;img.decoding='async';img.src=src;
        img.addEventListener('error',()=>art.replaceChildren(fallback),{once:true});art.replaceChildren(img);
       }});
@@ -93,19 +113,40 @@ const ParkAssetCodex=(()=>{
        for(const label of asset.tags)tags.append(el('li','',label));
        body.append(tags);
       }
-      cards.append(card);
+      cards.append(card);records.push({asset,card,parent:cards,secret:false,nonvisual,applyTriangles});
      }
      block.append(cards);
     }
     section.append(block);
    }
-   root.append(section);
+   root.append(section);sections.push(section);
   }
   // Native expandable categories keep even a large catalogue compact on phones.
   const first=root.querySelector('.codex-category');
   if(first)first.open=true;
+  const flat=el('div','guide-grid codex-flat'),byId=new Map(records.map(r=>[r.asset.id,r]));
+  let mode='categories';
+  function setSort(next){
+   if(!sortOptions.some(([key])=>key===next)||next===mode)return;
+   mode=next;select.value=next;
+   if(next==='categories'){
+    // Restore original groups and their expanded state; move cards rather than rebuild.
+    for(const record of records)record.parent.append(record.card);
+    root.replaceChildren(toolbar,...sections);
+    return;
+   }
+   const disclosed=records.filter(r=>!r.secret);
+   const count=id=>{
+    const record=byId.get(id),n=record.nonvisual?0:thumbnails?.triangleCount?.(id)??null;
+    record.applyTriangles(n);return n;
+   };
+   const ordered=sortedAssets(disclosed.map(r=>r.asset),next,count);
+   flat.replaceChildren(...ordered.map(a=>byId.get(a.id).card),...records.filter(r=>r.secret).map(r=>r.card));
+   root.replaceChildren(toolbar,flat);
+  }
+  select.onchange=()=>setSort(select.value);
   thumbnails?.observe(root,pending);
-  return {total,categories:categories.length};
+  return {total,categories:categories.length,setSort};
  }
  function updateRequirements(root,model,describe,park){
   for(const card of root.querySelectorAll('[data-asset-id]')){
@@ -118,6 +159,6 @@ const ParkAssetCodex=(()=>{
    line.hidden=!line.textContent;
   }
  }
- return {content,render,updateRequirements};
+ return {content,render,updateRequirements,sortedAssets};
 })();
 if(typeof module!=='undefined')module.exports=ParkAssetCodex;

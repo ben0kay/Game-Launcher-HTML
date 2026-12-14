@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.389
+# GPT Theme Park — v0.5.390
+
+CODEX-04 partial — v0.5.390: developer-oriented Assets organization offers default Categories, name A–Z, triangle count and footprint area (width × depth), both numeric directions, alphabetical ties and unavailable counts last. Alternate modes use one flat grid; restoring Categories preserves group expansion. Explicit triangle sorting measures only uncached disclosed geometry without rendering thumbnails, and keeps scalar counts for the session. Hidden research stays anonymous; no gameplay/save changes. Future player-facing unlock codex remains a separate design; search/filter and cost sorting remain planned. Browser/device verification pending.
 
 OPS-08A finance foundation: `simulation/finance/ledger.js` records existing successful cash changes in categorized cent-based totals and up to 365 park days of history. Guest, construction, payroll, research and other payment owners retain their eligibility and lifecycle rules. Optional utility charges are not active. `ParkFinance.snapshot` and lazy operations metric providers are ready for OPS-08B/C; no global Finance UI yet. See [finance contract](docs/finance.md). Focused ledger fixtures passed; complete CI/browser verification pending.
 

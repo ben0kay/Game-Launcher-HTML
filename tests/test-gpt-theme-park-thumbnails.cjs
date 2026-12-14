@@ -33,3 +33,8 @@ shared.observe(root,[]);assert.equal(obs.targets.size,0);
 const cached={isConnected:true,getClientRects:()=>[{}]};shared.observe(root,[{id:'birch',target:cached,apply:()=>{},applyTriangles:n=>counts.push(n)}]);observers.at(-1).send({target:cached,isIntersecting:true});tick();assert.equal(draws,8,'cached count needs no extra preview');assert.deepEqual(counts,[123,123]);
 const fallback=T.create({model:M,document:doc,preview:undefined});assert.equal(fallback.get('tree'),null);
 console.log('Asset thumbnails: shared LRU, invalid/failed fallback, visible-only one-per-frame generation and close/reopen passed.');
+
+let measurements=0;preview.triangleCount=b=>{measurements++;return b.id==='tree'?123:456;};
+const countOnly=T.create({model:M,preview,document:doc,limit:1}),priorDraws=draws;
+assert.equal(countOnly.triangleCount('tree'),123);assert.equal(countOnly.triangleCount('tree'),123);assert.equal(countOnly.triangleCount('land'),0);assert.equal(countOnly.triangleCount('missing'),null);assert.equal(measurements,1);assert.equal(draws,priorDraws);
+countOnly.get('tree');countOnly.get('pine');assert.equal(countOnly.triangleCount('tree'),123);assert.equal(measurements,1,'scalar cache survives thumbnail eviction');

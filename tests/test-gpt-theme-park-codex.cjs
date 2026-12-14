@@ -32,7 +32,7 @@ const newCategory={...expanded.catalogue,synthetic:{title:'Test category',icon:'
 const catalogue={...newCategory,scenery:{...newCategory.scenery,ids:newCategory.scenery.ids.filter(id=>id!==synthetic.id),groups:newCategory.scenery.groups.map(g=>({...g,ids:g.ids.filter(id=>id!==synthetic.id)}))}};
 assert.equal(Codex.content({...expanded,catalogue}).categories.at(-1).groups[0].assets[0].id,synthetic.id);
 function node(tag){
- return {tag,children:[],dataset:{},attrs:{},append(...children){this.children.push(...children)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},querySelector(s){return this.children.find(c=>'.'+c.className===s)}};
+ return {tag,children:[],dataset:{},attrs:{},append(...children){for(const child of children){if(child.parent)child.parent.children=child.parent.children.filter(c=>c!==child);child.parent=this;this.children.push(child);}},replaceChildren(...children){for(const child of this.children)child.parent=null;this.children=[];this.append(...children);},setAttribute(k,v){this.attrs[k]=v},querySelector(s){return this.children.find(c=>'.'+c.className===s)}};
 }
 const document={createElement:node,createElementNS:(_ns,tag)=>node(tag)},root=node('div');
 const state=M.defaults(),before=JSON.stringify(state);
@@ -67,14 +67,14 @@ assert(html.indexOf('id="title-guide"')<html.indexOf('id="park-screen"'));
 assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
 assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
 assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
-assert(html.indexOf('ui/codex/asset-codex.js?v=9')<html.indexOf('<script src="app.js?v='));
+assert(html.indexOf('ui/codex/asset-codex.js?v=10')<html.indexOf('<script src="app.js?v='));
 assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
 assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)},assetViewer.open)"));
-assert(sw.includes("'ui/codex/asset-codex.js?v=9'")&&sw.includes("'ui/codex/codex.css?v=5'"));
+assert(sw.includes("'ui/codex/asset-codex.js?v=10'")&&sw.includes("'ui/codex/codex.css?v=6'"));
 console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');
 
-assert(html.indexOf('ui/asset-thumbnails.js?v=2')<html.indexOf('ui/codex/asset-codex.js?v=9'));
-assert(sw.includes("'ui/asset-thumbnails.js?v=2'"));
+assert(html.indexOf('ui/asset-thumbnails.js?v=3')<html.indexOf('ui/codex/asset-codex.js?v=10'));
+assert(sw.includes("'ui/asset-thumbnails.js?v=3'"));
 
 const View=require('../games/gpt-theme-park/simulation/progression/research-view.js'),Defs=require('../games/gpt-theme-park/assets/progression/definitions.js');
 const view=View.create(Defs,M);
@@ -91,3 +91,12 @@ assert.equal(treeCount.textContent,'Triangles: —');thumbnailEntries.find(e=>e.
 thumbnailEntries.find(e=>e.id==='tree').applyTriangles(null);assert.equal(treeCount.textContent,'Triangles: Unavailable');
 for(const card of redacted.filter(n=>n.className==='guide-card codex-card research-secret'))assert(!flatten(card).some(n=>n.className==='codex-triangles'));
 const landCard=redacted.find(n=>n.dataset.assetId==='land');if(landCard)assert.equal(flatten(landCard).find(n=>n.className==='codex-triangles').textContent,'Triangles: 0');
+
+const fixture=[{id:'z',name:'Zulu',w:1,h:4},{id:'a',name:'Alpha',w:2,h:2},{id:'b',name:'Beta',w:1,h:1},{id:'c',name:'Charlie',w:3,h:3}];
+const ids=(mode,count)=>Codex.sortedAssets(fixture,mode,count).map(a=>a.id);
+assert.deepEqual(ids('name'),['a','b','c','z']);assert.deepEqual(ids('size-desc'),['c','a','z','b']);assert.deepEqual(ids('size-asc'),['b','a','z','c']);
+const count=id=>({a:10,b:5,z:10,c:null})[id];assert.deepEqual(ids('triangles-desc',count),['a','z','b','c']);assert.deepEqual(ids('triangles-asc',count),['b','a','z','c']);
+let measured=[];const sorted=Codex.render(root,M,document,{observe(){},triangleCount(id){measured.push(id);return 42;}},{hidden:id=>view.assetHidden(state,id)});
+const originalCards=flatten(root).filter(n=>n.dataset.assetId),originalSections=root.children.slice(1);originalSections[0].open=false;
+sorted.setSort('triangles-desc');assert.equal(root.children.length,2);assert(measured.length>0);assert(hiddenIds.every(id=>!measured.includes(id)));assert.equal(flatten(root).filter(n=>n.dataset.assetId).length,originalCards.length);
+sorted.setSort('categories');assert.equal(root.children.length,result.categories.length+1);assert.equal(root.children[1],originalSections[0]);assert.equal(root.children[1].open,false);assert(originalCards.every(n=>flatten(root).includes(n)));

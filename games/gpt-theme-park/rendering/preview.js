@@ -52,6 +52,8 @@ const ParkModelPreview=(()=>{
    return true;
   }
   preview.capture=capture;
+  // Geometry-only measurement for explicit developer sorting; no canvas or GPU upload.
+  preview.triangleCount=b=>capture(b).length/(vertexStride*3);
   return preview;
  }
  return {create};

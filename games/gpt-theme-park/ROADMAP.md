@@ -2395,7 +2395,9 @@ CODEX-03 polish — v0.5.388: every disclosed asset card shows a triangle count 
 
 ### CODEX-04 — Browsing and filtering
 
-**Planned** · `codex-04`
+**Partial — organization implemented; search/filter and cost sorting planned** · `codex-04`
+
+CODEX-04 partial — v0.5.390: developer-oriented Assets organization offers default Categories, name A–Z, triangle count and footprint area (width × depth), both numeric directions, alphabetical ties and unavailable counts last. Alternate modes use one flat grid; restoring Categories preserves group expansion. Explicit triangle sorting measures only uncached disclosed geometry without rendering thumbnails, and keeps scalar counts for the session. Hidden research stays anonymous; no gameplay/save changes. Future player-facing unlock codex remains a separate design; search/filter and cost sorting remain planned.
 
 Dynamic category/subcategory filters, search names/descriptions/tags, sort by name/cost/size, display counts and keep desktop/mobile browsing compact. Preserve keyboard access and avoid repeated expensive preview generation.
 
