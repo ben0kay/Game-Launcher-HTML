@@ -189,3 +189,8 @@ The preceding draft/foundation notes are historical. The live construction profi
 ### COASTER-05A — Steel Viper train development art
 
 The car builder uses the existing 3-car, 12-seat profile (2.65 wu car spacing, half width 0.9, half length 1.15, above 2.1 and below 0.3). These are provisional combined carrier/passenger bounds; a static car check alone does not certify rider geometry or swept clearance. Station loading stop centres the complete train in the 16 wu rail lane. The new world-space circuit compiler includes that lane and reuses Track Core lookup tables. Part B must certify actual swept vehicle/passenger geometry, ground/support/station clearances and shared lifecycle before enabling guest operation.
+
+
+### COASTER-05B — Operational envelope
+
+The v0.5.323 profile declares combined car/passenger halfWidth 0.84, halfLength 1.13, below 0.19, above 2.02 and supportGap 0.32 wu. Station runningLane declares halfWidth 1.12, left 3.7, right 6.3, floor 0.31, ceiling 3.38 and roof 5.3 wu. The focused operation fixture checks authored train, representative seated character styles, station triangles and a certified circuit, and rejects a tight legacy circuit without deleting it. This is game-specific certification, not exhaustive testing of every character variant or possible layout. Live device tests remain outstanding.

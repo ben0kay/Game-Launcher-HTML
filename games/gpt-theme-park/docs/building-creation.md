@@ -461,3 +461,8 @@ Takeaway counters may declare `service.takeaway:{minutes,units}`. The existing p
 ### Custom coaster carriers (COASTER-05A)
 
 Declare train dimensions, slots, car spacing and optional validated `trainMotion` on the pillar profile. Train model origin is rail centre, local +Z forward, +X side, +Y up. The compiler consumes paid world-coordinate samples and rotated station sockets, includes the station lane once, and centres all parked cars. Motion uses one precompiled circuit per route revision; share `ParkRideMotion` car poses with rendering, seated guests and POV. A compiler result is not proof of readiness or certified clearance. Do not activate until actual carrier/passenger swept geometry, low ground clearance and station portals are verified in COASTER-05B. Existing shared guest and operational logic must be reused.
+
+
+### Operational pillar coasters (COASTER-05B)
+
+Operational pillar profiles declare validated `trainClearance` and station `runningLane`. Compile and certify the paid circuit before admission; use the shared ride lifecycle and cached carrier poses. Steel Viper's registered combined car/passenger bounds are halfWidth 0.84, halfLength 1.13, below 0.19, above 2.02 and supportGap 0.32 wu. The station lane uses halfWidth 1.12, floor 0.31 and ceiling 3.38 wu. Verify real geometry whenever assets or character envelopes change. Failed certification blocks operation but preserves paid routes. Do not duplicate boarding, exit, dispatch or maintenance. See root lessons learned for classic-script initialization order.

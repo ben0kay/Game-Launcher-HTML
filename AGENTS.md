@@ -2,7 +2,7 @@
 
 Repository: `ben0kay/Nexus` · default branch: `main` · scope: entire repository.
 
-Read this file first, then only the relevant standards below and the current source. README.md is the inventory, not a second workflow. The goal is one consistent, compact portal with independent application engines.
+Read this file first, then [lessons learned.md](lessons%20learned.md) for previously resolved regressions and preventive checks, then only the relevant standards below and the current source. README.md is the inventory, not a second workflow. The goal is one consistent, compact portal with independent application engines.
 
 ## Choose the relevant standard
 

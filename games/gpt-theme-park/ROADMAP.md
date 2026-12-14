@@ -1010,7 +1010,9 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 #### COASTER-05 — Compiled train operation & shared ride lifecycle
 
-**Part A implemented in v0.5.319 · Part B operation and certification pending** · `coaster-05`
+**Implemented in v0.5.323 · startup repair v0.5.324 · focused verification passed; device testing pending** · `coaster-05`
+
+- COASTER-05B — implemented in v0.5.323; startup repaired in v0.5.324. Steel Viper uses the shared pillar-coaster adapter and ordinary ride lifecycle with one 12-seat train, compiled duration, cached car poses, $9 fare, mechanical maintenance and optional attendant. Registered trainClearance and station runningLane contracts gate admission through bounded sweep checks and construction readiness. Occupied/active rides cannot enter track editing; invalid paid circuits remain repairable. No continuous clearance calculations. Focused operation, startup, motion, geometry and existing stress fixtures passed in CI run 49308539631; full repository CI failed and live device/POV playtesting remains outstanding.
 
 - COASTER-05A — compiled custom coaster motion and Steel Viper car art (v0.5.319). The new compiler joins immutable paid curve samples to the straight station lane, centers the entire train for loading, and uses existing Track Core distance/time tables with registered speed parameters and a station speed cap. The pillar-coaster motion adapter shares cached car poses with seats, art and future POV. Steel Viper's three four-seat cars use a separate rail-relative model. No guest admission, simulation, ride lifecycle or save changes yet; operational wiring and production train/passenger/station clearance certification remain COASTER-05B.
 - COASTER-05B: verify production car/passenger geometry and station lane, connect the compiler at committed construction/ride synchronization, use shared boarding/exit/dispatch/experience/maintenance and POV, ensure circuit edits cannot bypass occupancy or admission gates, and activate the asset only after focused operational integration tests. No duplicate guest or staff systems.
