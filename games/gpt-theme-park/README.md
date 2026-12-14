@@ -1,10 +1,14 @@
-# GPT Theme Park — v0.5.344
+# GPT Theme Park — v0.5.346
+
+LITTER-06 review (v0.5.346): LITTER-05A–C focused CI passed in run 49369988742, including radius/cap, live bin/toilet transitions, save reconstruction, all four needs modes, rating evidence and existing waste/staff regressions. Full Theme Park suite reported 64 failing groups, the same count as immediately preceding run 49369602136; wider suite is not green. Corrected public counter waiting exposure and obsolete panel guidance; added a mixed registered-mess, stale claim, demolition/reset and memory regression. Isolated actual cleanliness/ground modules passed a 300,000-sample synthetic exposed-guest lookup check (one tile lookup per sample; 5,000 clean samples performed zero coordinate lookups), not a device benchmark. New CI pending.
+
+LITTER-06 is the final condensed integration review; large-park/device measurements move to FOUND-04E. Existing values retained; optional dirty-area overlay deferred.
 
 GATE-06A refinement — v0.5.344: continuous 24-unit light-grey tiled interior promenade, four expansion coach lay-bys rotated onto the park side, and three pedestrian-only stair overpasses linked to the expansion parking lots. The starter crossing, existing transport routes, capacity and saves are unchanged. Bridges are preview art and compiled landing metadata only; walking routes are deferred.
 
 Mesh review: three overpasses add 4,932 static triangles; the road/promenade mesh is 5,268 triangles without the unchanged grand entrance. All site/bridge meshes are finite, nondegenerate and within their authored footprint tolerance. Full CI and live WebGL verification remain pending.
 
-LITTER-05 roadmap refinement (planned only): 05A connects authoritative waste and sanitation sources to the existing cleanliness cache and broom panel; 05B adds localized existing-mood drain (two-tile circular radius, litter 0.15/full bin 0.10/future vomit 0.40 points per park minute, combined cap 0.60), duration-weighted across existing needs modes and bounded witnessed memories; 05C exposes a modest configurable cleanliness component to existing ParkRating. No separate comfort emotion, global guest penalty, new source scans, runtime mechanics or save changes. Defaults are provisional for LITTER-06.
+Historical LITTER-05 roadmap refinement (implemented in v0.5.345): 05A connects authoritative waste and sanitation sources to the existing cleanliness cache and broom panel; 05B adds localized existing-mood drain (two-tile circular radius, litter 0.15/full bin 0.10/future vomit 0.40 points per park minute, combined cap 0.60), duration-weighted across existing needs modes and bounded witnessed memories; 05C exposes a modest configurable cleanliness component to existing ParkRating. No separate comfort emotion, global guest penalty, new source scans or save fields. Defaults remain provisional for playtesting.
 
 GATE-06A — v0.5.342: three fixed parking expansion lots, four coach lay-bys and one west passenger port are compiled from immutable map descriptors. Full static art is temporarily visible for owner review; the preview adds no live stalls, coach stops, berths, purchases or saved state. GATE-06B replaces the map art-preview flag with shared construction/ownership state; later phases activate transport.
 

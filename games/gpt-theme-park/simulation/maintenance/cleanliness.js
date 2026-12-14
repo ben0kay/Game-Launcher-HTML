@@ -3,7 +3,9 @@
 const ParkCleanliness=(function cleanlinessModule(){
  const unit=n=>Math.max(0,Math.min(1,n));
  const maxRadius=16;
- const unexposedStages=new Set(['riding','shopInside','shopEntry','shopLine','carnivalPlay']);
+ // Counter queues may stand on public paving; the physical tile test excludes
+ // recessed/indoor waiting positions without excluding the whole shopLine stage.
+ const unexposedStages=new Set(['riding','shopInside','shopEntry','carnivalPlay']);
  const defaults=Object.freeze({radius:2,litterRate:.15,binRate:.10,vomitRate:.40,maxDrain:.60,
   groundWeight:.35,binWeight:.25,toiletWeight:.30,ratingWeight:.10});
  const circle=radius=>{

@@ -18,6 +18,8 @@ assert.equal(rate(18,37),0);
 assert.equal(rate(19,38),0);
 const walker={inside:true,stage:'wandering',x:19.5*M.TILE,z:35.5*M.TILE};
 assert.equal(c.visitorDrain(walker,'walking'),.15);
+assert.equal(c.visitorDrain({...walker,stage:'shopLine'},'waiting'),.15,'outdoor counter queue on public paving is exposed');
+assert.equal(c.visitorDrain({...walker,stage:'shopLine',x:20.5*M.TILE,z:37.5*M.TILE},'waiting'),0,'non-public facility tile is not exposed');
 for(const override of [{inside:false},{role:'janitor'},{stage:'riding'},{stage:'shopInside'}])
  assert.equal(c.visitorDrain({...walker,...override},'walking'),0);
 for(const [x,z] of [[18,35],[19,36],[19,34],[17,35]])assert(ground.place('litter',tile(x,z)));
@@ -59,4 +61,47 @@ function mood(hz,exposure){
  return g.mood;
 }
 for(const hz of [0,20,10,5])assert(Math.abs((mood(hz,false)-mood(hz,true))-1.5)<1e-9);
+// LITTER-06: one development-only registered type exercises the same store,
+// source field, save contract, and generic janitor provider. No public vomit.
+const Ground=require(root+'simulation/waste/ground-mess.js');
+const Cleaning=require(root+'simulation/staff/ground-cleaning.js');
+const Calendar=require(root+'simulation/time-climate/calendar.js');
+Ground.register({id:'review-mess',name:'Review mess',model:'litter',cleaningMinutes:5,
+ presentation:'pickup',cleanliness:1,moodDrain:.4});
+const mixedPark=M.defaults();
+mixedPark.builds=park.builds.map(build=>({...build}));
+const mixedField=Clean.create(M),mixedVisitors=V.create({park:mixedPark,cleanliness:mixedField});
+mixedVisitors.updateNetwork(mixedPark.builds);
+const mixed=mixedVisitors.groundMess,origin=tile(19,35);
+const paper=mixed.place('litter',origin),second=mixed.place('review-mess',origin);
+assert(paper&&second);assert.notEqual(second.tile,origin);assert.equal(mixed.count(),2);
+assert.equal(mixed.type(second.type).model,'litter');
+assert(Math.abs(mixedField.drainAt(19.5*M.TILE,35.5*M.TILE)-.55)<1e-12);
+const mixedSave=M.normalize(mixedPark);
+assert.equal(mixedSave.groundMess.length,2);
+const rebuilt=Clean.create(M),restored=V.create({park:mixedSave,cleanliness:rebuilt});
+restored.updateNetwork(mixedSave.builds);
+assert.equal(rebuilt.snapshot().counts['ground-review-mess'].affected,1);
+assert.equal(rebuilt.snapshot().score,mixedField.snapshot().score);
+const provider=Cleaning.create(()=>mixed),job=provider.target(second);
+assert(job.safe());assert(job.advance({stars:3},5));job.complete();
+assert.equal(mixed.count('review-mess'),0);assert.equal(mixedField.snapshot().counts['ground-review-mess'].affected,0);
+assert(Math.abs(mixedField.drainAt(19.5*M.TILE,35.5*M.TILE)-.15)<1e-12);
+assert(!mixedPark.wasteLoads?.length);
+const replacement=mixed.place('litter',second.tile);assert(replacement);job.complete();
+assert.equal(mixed.at(replacement.tile),replacement,'stale cleaning completion cannot delete replacement');
+mixedSave.builds=mixedSave.builds.filter(build=>!(M.publicPath(build.id)&&M.tileKey(build)===second.tile));
+restored.updateNetwork(mixedSave.builds);
+assert.equal(restored.groundMess.count('review-mess'),0);
+assert.equal(rebuilt.snapshot().counts['ground-review-mess'].affected,0);
+rebuilt.reset();assert.equal(rebuilt.snapshot().score,100);assert.equal(rebuilt.hasDrain,false);
+
+const witness={visitTime:0,mood:50};
+assert(Needs.rememberWithCooldown(witness,{kind:'dirtySurroundings',subject:'rubbish nearby'}));
+assert(!Needs.rememberWithCooldown(witness,{kind:'dirtySurroundings',subject:'rubbish nearby'}));
+witness.visitTime=Calendar.toSimulationSeconds(30);
+assert(Needs.rememberWithCooldown(witness,{kind:'dirtySurroundings',subject:'rubbish nearby'}));
+assert.equal(witness.mood,50,'observational memory cannot charge another mood penalty');
+assert(witness.experiences.length<=5);
 console.log('Cleanliness radius, overlapping cap, live bin/toilet changes, save reconstruction, rating evidence and duration-weighted exposure passed.');
+console.log('LITTER-06 mixed registered mess, shared cleaning, stale claim, demolition, reset, outdoor waiting and memory cooldown passed.');
