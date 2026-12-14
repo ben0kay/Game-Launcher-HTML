@@ -1,5 +1,6 @@
 'use strict';
 const ParkGuestInsightsPanel=(()=>{
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../../simulation/time-climate/calendar.js');
  function create({$,onTab,onDemand,onRating}){
   const names=['happiness','demographics','activities','departures'],tabs=$('guest-insight-tabs'),filter=$('guest-activity-age');
   let tab='happiness',latest=null,demand=[],lastKey='';
@@ -54,7 +55,7 @@ const ParkGuestInsightsPanel=(()=>{
     line(rows,'Admissions this session',String(latest.arrivals));
     line(rows,'Recorded departures',String(latest.departures));
     const seconds=latest.meanVisitSeconds;
-    line(rows,'Mean completed visit',seconds===null?'—':Math.round(seconds*2)+' park min');
+    line(rows,'Mean completed visit',seconds===null?'—':Math.round(Calendar.toParkMinutes(seconds))+' park min');
     if(seconds!==null)line(rows,'Duration samples',String(latest.visitDurationSamples));
     for(const [reason,count] of Object.entries(latest.departureReasons))line(rows,latest.departureLabels[reason]??reason,count+' · '+pct(count,latest.departures));
    }

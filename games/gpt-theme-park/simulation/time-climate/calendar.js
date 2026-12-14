@@ -1,8 +1,12 @@
 'use strict';
-// Calendar presentation is derived from absolute simulation minutes.
+// Shared park-time conversion and calendar presentation from absolute park minutes.
 // Never wrap the simulation clock: construction, repairs and visitor timers use it.
 const ParkCalendar=(()=>{
  const MINUTES_PER_DAY=1440;
+ // Simulation seconds follow playback speed; park minutes advance at this rate.
+ const MINUTES_PER_SIMULATION_SECOND=1;
+ const toParkMinutes=seconds=>seconds*MINUTES_PER_SIMULATION_SECOND;
+ const toSimulationSeconds=minutes=>minutes/MINUTES_PER_SIMULATION_SECOND;
  const MONTHS=Object.freeze([
   ['Jan',31],['Feb',28],['Mar',31],['Apr',30],['May',31],['Jun',30],
   ['Jul',31],['Aug',31],['Sep',30],['Oct',31],['Nov',30],['Dec',31]
@@ -19,6 +23,6 @@ const ParkCalendar=(()=>{
   return {day,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),
    month,dayOfMonth,dayOfYear,date:monthName+' '+dayOfMonth};
  }
- return {clock,MONTHS,MINUTES_PER_DAY,DAYS_PER_CYCLE};
+ return Object.freeze({clock,MONTHS,MINUTES_PER_DAY,DAYS_PER_CYCLE,MINUTES_PER_SIMULATION_SECOND,toParkMinutes,toSimulationSeconds});
 })();
 if(typeof module!=='undefined')module.exports=ParkCalendar;

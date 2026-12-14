@@ -6,10 +6,11 @@ const ParkVisitorGuide=(()=>{
  const U=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../../simulation/visitors/urgency.js');
  const Q=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('../../simulation/visitors/queue-patience.js');
  const Memories=typeof ParkVisitorMemories!=='undefined'?ParkVisitorMemories:require('../../simulation/visitors/memories.js');
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../../simulation/time-climate/calendar.js');
  const card=(title,description)=>({title,description});
  const round=n=>Math.round(n*10)/10;
  const pct=n=>round(n*100)+'%';
- const parkDuration=s=>{const minutes=Math.round(s*2),h=Math.floor(minutes/60),m=minutes%60;return (h?h+'h':'')+(m?(h?' ':'')+m+'m':'')||'0m'};
+ const parkDuration=s=>{const minutes=Math.round(Calendar.toParkMinutes(s)),h=Math.floor(minutes/60),m=minutes%60;return (h?h+'h':'')+(m?(h?' ':'')+m+'m':'')||'0m'};
  const ageLabels=B.ageProfiles.map(p=>p.label==='Older adult'?'65+':p.label);
  function graphs(){
   const severity=[0,...B.urgencyKnots],names={hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',stamina:'Fatigue'};
@@ -56,7 +57,7 @@ const ParkVisitorGuide=(()=>{
     card('Reading the history','Distinct green or red artwork indicates the type and outcome of the experience. Where shown, the signed number is the actual immediate happiness change after clamping to 0–100. Some outcomes have no separate immediate mood adjustment and show no number. The oldest memory is discarded when the next one exceeds the limit.'),
     card('Memories and behaviour','The history is informational only. It does not repeatedly award happiness, create lingering mood effects or directly extend the visit. Existing happiness already influences departure decisions. Casual scenery appreciation is not a separate memory event.')
    ]},
-   {id:'visits',label:'Arrivals & departures',intro:'Personal visit plans are shown in park hours. At normal speed, one simulation second advances the park clock by two minutes; the chart and check intervals use simulation seconds.',charts:[G.duration],entries:[
+   {id:'visits',label:'Arrivals & departures',intro:'Personal visit plans are shown in park hours. At normal speed, one simulation second advances the park clock by one minute; the chart and check intervals use simulation seconds. Current outing values will be rebalanced in TIME-01B.',charts:[G.duration],entries:[
     card('Arrivals & departures','Families arrive by car and groups by bus. Visitors have individual budgets, needs, preferences and baseline visit lengths. They may leave after a satisfying visit, when funds run low, when persistent unmet needs or unhappiness make staying unattractive, or when the park closes.'),
     card('Planned outing',B.ageProfiles.map(a=>a.label+': '+parkDuration(a.outing)+' ('+parkDuration(a.outing-spread)+'–'+parkDuration(a.outing+spread)+')').join(' · ')+'. Each visitor receives one personal baseline on arrival, not a guaranteed stay. Happiness above '+visit.unhappyMood+'% adds up to '+parkDuration(visit.plannedExtension)+' at full happiness. The extension uses current mood and is not accumulated per experience or memory.'),
     card('Early departures','After the normal '+visit.arrivalGrace+'-second arrival grace period, mood below '+visit.unhappyMood+'% can trigger a departure; at '+visit.urgentMood+'% or less it is chosen at the next applicable check. A critical need of '+visit.criticalThreshold+'% sustained for '+visit.criticalSeconds+' seconds can also trigger departure, subject to service grace. Running out of money, closure and the '+parkDuration(visit.maxVisit)+' global visit limit are additional reasons. Guests may decide to leave earlier if their needs, budget or mood deteriorate. Good scenery, food, drink, toilets, rest and enjoyable attractions help retain visitors through the existing mood and needs rules. Guests exit safely rather than disappearing mid-ride.'),

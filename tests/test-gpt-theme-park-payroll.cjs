@@ -5,6 +5,7 @@ const M=require('../games/gpt-theme-park/model.js');
 const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const R=require('../games/gpt-theme-park/simulation/visitors/route-choice.js');
+const C=require('../games/gpt-theme-park/simulation/time-climate/calendar.js');
 for(const id of Object.keys(M.staffCandidates))assert(M.staffDailyWage(id)>0);
 for(const r of Object.values(M.staffRoles).filter(r=>r.recruitable)){
  assert.equal(r.wages.length,5);assert(r.wages.every((w,i)=>w>0&&(!i||w>r.wages[i-1])));
@@ -21,9 +22,9 @@ again.setDaily(0);const ledger=structuredClone(restored.payroll);assert(again.ad
 assert.equal(P.normalize(undefined),undefined);assert.equal(P.normalize({paid:0,credit:.5,suspended:false}),null);assert.equal(P.normalize({paid:1,credit:1,suspended:false}),null);
 const old=M.defaults();old.staff=[{id:'sam'}];const legacy=M.normalize(old);assert(legacy);assert.equal(legacy.payroll,undefined);
 const crew=Staff.create(legacy);assert.equal(crew.payrollInfo().daily,50);
-const money=legacy.cash;crew.tick(0);assert.equal(legacy.cash,money);crew.tick(720);assert.equal(legacy.cash,money-50);
+const money=legacy.cash;crew.tick(0);assert.equal(legacy.cash,money);crew.tick(C.toSimulationSeconds(P.minutesPerDay));assert.equal(legacy.cash,money-50);
 assert.equal(M.normalize(structuredClone(legacy)).payroll.paid,50);
-assert(crew.dismiss(crew.workers[0]));crew.tick(720);assert.equal(legacy.cash,money-50);
+assert(crew.dismiss(crew.workers[0]));crew.tick(C.toSimulationSeconds(P.minutesPerDay));assert.equal(legacy.cash,money-50);
 const jobPark=M.defaults();const building=M.place(jobPark,'recruitment',16,34).build;
 jobPark.minutes=building.completesAt;M.finishConstruction(jobPark.builds,jobPark.minutes);
 assert(M.placePaths(jobPark,'plaza',{x:16,z:37},{x:22,z:37}).ok);

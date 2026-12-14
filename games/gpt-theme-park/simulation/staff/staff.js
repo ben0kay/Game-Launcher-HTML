@@ -17,7 +17,7 @@ const ParkStaff=(()=>{
 
  const Welfare=typeof ParkStaffWelfare!=='undefined'?ParkStaffWelfare:require('./welfare.js');
  const walkingPace=worker=>Needs.walkingPace(worker,'staff');
- const PARK_MINUTES_PER_SECOND=2;
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const defaultRepairs=RideRepairs.create(M);
  // Shared descriptions for inspectors and the park-wide staff roster.
  function activity(w){
@@ -365,7 +365,7 @@ const ParkStaff=(()=>{
      return;
     }
     if(!target.safe())return;
-    if(target.advance(worker,dt*PARK_MINUTES_PER_SECOND)){
+    if(target.advance(worker,Calendar.toParkMinutes(dt))){
      job.completed=true;
      beginExit(job);
     }
@@ -391,7 +391,7 @@ const ParkStaff=(()=>{
   function tick(dt){
    researchTeam.fill(0);
    if(!(dt>0))return;
-   const funded=payroll.advance(dt*PARK_MINUTES_PER_SECOND);
+   const funded=payroll.advance(Calendar.toParkMinutes(dt));
    for(const worker of workers)worker.payrollPaused=!funded;
    if(!funded){
     // Preserve partial progress. Only safe egress is allowed while unfunded.

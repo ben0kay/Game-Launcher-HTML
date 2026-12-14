@@ -965,6 +965,42 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 - Later, integrate actual hired entertainers via the existing staff catalogue, job dispatcher, welfare, payroll and optional future shift policy. Use authored performer posts and qualification-based bounded show outcomes only when real staff perform; preserve cosmetic baseline until the opt-in staffing policy is ready.
 - Coordinate with staff operations and rating/review evidence; reuse shared closure, assignments, needs and quality hooks. No independent employee simulator or fictional staff performance claims. Test breaks, absence, reassignment, closure, saves and multiple stages.
 
+
+### Idea 28 — TIME-01: Unified park time & simulation balance
+
+**A implemented in v0.5.293; B–D planned** · `gpt-park-extra-28`
+
+- At 1×, one real second equals one simulation second and one park minute. Preserve the 0×/1×/2×/4× playback controls, physical motion, decision scheduling and existing saved park-minute values.
+- Implement in order; keep the temporary A-only visitor duration change visible until B restores intended park-hour balance.
+
+#### TIME-01A — Shared clock conversion (implemented)
+
+**Implemented foundation; browser/device verification pending** · `time-01a`
+
+- Reuse calendar.js as the sole time conversion authority, 1 park minute per simulation second. Convert the app clock, research and staff payroll/work consistently; use the same API for displayed visit durations.
+- Keep physical simulation seconds, pause/speed, construction deadlines and saved absolute minutes unchanged. Verify 1×/2×/4× and old saves.
+
+#### TIME-01B — Visitor outings, needs & arrivals
+
+**Planned** · `time-01b`
+
+- Restore 6/8/8/6 park-hour age baselines, ±2-hour variation, up to 2-hour happiness extension and 12-hour cap using Calendar.toSimulationSeconds. Expand Visitor Lab bounds and preserve legacy preset semantics explicitly.
+- Review needs accumulation, stamina/recovery, discomfort/boredom and critical grace against longer visits; balance shared rates and arrivals per park hour without slowing walking, ride motion or decision cadence. Preserve FOUND-04 modes and CORE-15. Compare needs, departures, revenue and occupancy; do not blindly halve every physical timer.
+
+#### TIME-01C — Park operations & time-domain audit
+
+**Planned** · `time-01c`
+
+- Audit payroll, repair/retrofit work, construction, research, deterioration, weather/daylight, rating, operating samples, transport and future shifts. A synchronizes the existing clock/research/staff conversion; preserve authored park-minute durations, daily wages, paid progress and saved deadlines. Remove remaining implicit 2:1 conversions only where they truly convert time.
+- Balance arrival and service throughput against park-hour economy with B; distinguish simulation-second motion/ride/service timers, park-minute operations and real-time cosmetic/UI effects. No new scheduler or save migration unless justified.
+
+#### TIME-01D — Guide, Lab, saves & integrated verification
+
+**Planned** · `time-01d`
+
+- Reconcile all displayed durations, guide/Lab ranges, legacy balance presets, forecasts and release notes with final time units. Test pause/speed, calendar rollover, old saves and paid progress, wage/research/repair timing, daily economy, visitor lifecycle and all staggered needs modes.
+- Run focused regressions and node core/check.cjs; distinguish intentional balance changes from defects without rewriting historical parity fixtures. Compare warmed device captures and play balance at 1×/2×/4×.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`

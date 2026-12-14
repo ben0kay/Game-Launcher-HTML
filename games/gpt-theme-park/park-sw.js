@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.292';
+const CACHE = PREFIX + 'v0.5.293';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -37,7 +37,7 @@ const assets = new Set([
   'simulation/progression/research-work.js?v=2',
   'simulation/progression/blueprint-acquisition.js?v=1',
   'simulation/progression/state.js?v=6',
-  'simulation/time-climate/calendar.js?v=1',
+  'simulation/time-climate/calendar.js?v=2',
   'simulation/time-climate/weather-types.js?v=1',
   'simulation/time-climate/climate-profiles.js?v=1',
   'simulation/time-climate/weather-system.js?v=1',
@@ -106,7 +106,7 @@ const assets = new Set([
   'simulation/staff/ride-repairs.js?v=4',
   'simulation/progression/retrofit.js?v=2',
   'simulation/staff/welfare.js?v=2',
-  'simulation/staff/staff.js?v=22',
+  'simulation/staff/staff.js?v=23',
   'assets/models/model-detail.js?v=2',
   'assets/models/detail-primitives.js?v=1',
   'assets/models/geometry.js?v=5',
@@ -163,9 +163,9 @@ const assets = new Set([
   'audio/soundtrack/manager.js?v=1',
   'ui/soundtrack-settings.js?v=1',
   'ui/guide/guide-charts.js?v=1',
-  'ui/guide/visitor-guide.js?v=3',
+  'ui/guide/visitor-guide.js?v=4',
   'ui/visitors/visitor-icons.js?v=1',
-  'ui/guide/park-guide.js?v=22',
+  'ui/guide/park-guide.js?v=23',
   'ui/asset-thumbnails.js?v=1',
   'ui/progression/locked-cards.js?v=2',
   'ui/codex/asset-codex.js?v=6',
@@ -193,14 +193,14 @@ const assets = new Set([
   'ui/visitors/experience-list.js?v=2',
   'ui/input/gestures.js?v=2',
   'ui/settings/dialog.js?v=4',
-  'ui/hud/guest-insights-panel.js?v=1',
+  'ui/hud/guest-insights-panel.js?v=2',
   'ui/hud/display.js?v=4',
   'persistence/map-dialogs.js?v=1',
   'ui/placement/demolition.js?v=1',
   'runtime/frame-loop.js?v=1',
   'ui/staff/assignment-selection.js?v=2',
   'ui/inspectors/gate-inspector.js?v=1',
-  'app.js?v=162',
+  'app.js?v=163',
   'park-install.js?v=2',
   'park.webmanifest',
   'icon-192.png',
