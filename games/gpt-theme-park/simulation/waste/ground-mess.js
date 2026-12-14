@@ -27,6 +27,7 @@ const ParkGroundMess=(()=>{
  const offsets=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
  function create(model,park={}){
   let network,revision=0,serial=0,records=park.groundMess??[];
+  const validKey=model.validKey??model.MAP?.validKey;
   const byTile=new Map(),byId=new Map(),positions=new Map(),counts=new Map(),chunks=new Map(),chunkRows=new Map();
   const chunk=key=>{const {x,z}=model.tilePosition(key);return Math.floor(x/16)+':'+Math.floor(z/16);};
   const changed=key=>chunks.set(chunk(key),++revision);
@@ -78,7 +79,7 @@ const ParkGroundMess=(()=>{
    return row;
   }
   function nearby(key,radius=1){
-   if(!model.validKey(key))return [];
+   if(!validKey(key))return [];
    const limit=Number.isFinite(radius)?Math.max(0,Math.min(12,Math.floor(radius))):0;
    const {x,z}=model.tilePosition(key),found=[];
    for(let dz=-limit;dz<=limit;dz++)for(let dx=-limit;dx<=limit;dx++){
@@ -89,7 +90,7 @@ const ParkGroundMess=(()=>{
   // Only occupied chunks; rows are read when the chunk revision changes.
   function* visualChunks(){for(const [key,rows] of chunkRows)yield [key,{revision:chunks.get(key)??0,rows:rows.values()}]}
   return {sync,place,remove,nearby,visualChunks,type:id=>types.get(id),at:key=>byTile.get(key),count:type=>type===undefined?byTile.size:counts.get(type)??0,
-   get revision(){return revision},localRevision:key=>model.validKey(key)?chunks.get(chunk(key))??0:0,entries:()=>byTile.values()};
+   get revision(){return revision},localRevision:key=>validKey(key)?chunks.get(chunk(key))??0:0,entries:()=>byTile.values()};
  }
  return {register,type:id=>types.get(id),restore,create};
 })();

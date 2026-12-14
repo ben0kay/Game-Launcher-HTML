@@ -9,6 +9,8 @@ const ParkStaff=(()=>{
  const DispatchChoice=typeof ParkStaffDispatchChoice!=='undefined'?ParkStaffDispatchChoice:require('./dispatch-choice.js');
  const Assignments=typeof ParkStaffAssignments!=='undefined'?ParkStaffAssignments:require('./assignments.js');
  const AttendantPosts=typeof ParkRideAttendantPosts!=='undefined'?ParkRideAttendantPosts:require('./ride-attendant-posts.js');
+ const LocalJobs=typeof ParkStaffLocalJobs!=='undefined'?ParkStaffLocalJobs:require('./local-jobs.js');
+ const GroundCleaning=typeof ParkGroundCleaning!=='undefined'?ParkGroundCleaning:require('./ground-cleaning.js');
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
  const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('../progression/retrofit.js');
  const RideRepairs=typeof ParkRideRepairs!=='undefined'?ParkRideRepairs:require('./ride-repairs.js');
@@ -25,7 +27,7 @@ const ParkStaff=(()=>{
   if(w.payrollPaused)return w.job?.phase==='exit'?'Leaving job safely · payroll paused':'Payroll paused · insufficient funds';
   if(w.hidden)return 'Waiting for a location';
   if(w.job){
-   const name=M.items[w.job.target.build.id].name;
+   const name=w.job.target.label??M.items[w.job.target.build?.id]?.name??'work site';
    return ({approach:'Heading to ',waiting:'Waiting for clearance at ',enter:'Walking through access to ',
     work:w.job.provider.label+' ',exit:'Leaving '})[w.job.phase]+name+(w.welfareWarning?' · '+w.welfareWarning:'');
   }
@@ -56,16 +58,18 @@ const ParkStaff=(()=>{
   return true;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[]}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,localJobPolicy}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
   const retrofit=Retrofit.create(M,state,onRetrofitComplete,[Retrofit.rideSite,...retrofitSites]);
   const workers=[],payroll=Payroll.create(state),assignments=Assignments.create(M.items,workers);
   const attendants=AttendantPosts.create(M,assignments);
-  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,repairs.service,repairs.depot,research.provider,retrofit.provider,attendants.provider,...jobProviders]);
+  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,repairs.service,repairs.depot,research.provider,retrofit.provider,attendants.provider,...(groundMess?[GroundCleaning.create(groundMess)]:[]),...jobProviders]);
+  const localJobs=LocalJobs.create(providers,localJobPolicy);
   const jobs=new Set();
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
+  const localClaimed=(provider,key)=>providerJobs.get(provider.id).has(key);
   const refreshPayroll=()=>payroll.setDaily(workers.reduce((sum,w)=>sum+(w.pendingDismissal?0:M.staffDailyWage(w.record.id,w.stars)),0));
   function make(record){
    const candidate=M.staffCandidates[record.id];
@@ -112,11 +116,13 @@ const ParkStaff=(()=>{
 
   const welfare=Welfare.create(M,{frontagePath,walkTo,placeAtEntrance});
   function sync(nextBuilds,nextNet,rides=rideOperations,facilities){
+   const topologyChanged=net.paths!==nextNet.paths;
    builds=nextBuilds;net=nextNet;rideOperations=rides;dispatchIn=0;
    engineeringAssets=builds.filter(M.mechanicRepair);
    assignments.sync(builds);
    welfare.sync(builds,net,workers);
    for(const worker of workers){
+    if(topologyChanged&&worker.job?.local&&!localRouteValid(worker.job))releaseJob(worker.job);
     // Visible posts retain their service path until egress, even if access changes.
     if(worker.job?.provider.safeDismissal&&insideJob(worker.job)){worker.routes=patrolRoutes(worker);continue;}
     if(worker.node===null){
@@ -178,8 +184,8 @@ const ParkStaff=(()=>{
   function protects(b){
    return workers.some(w=>w.rest&&w.rest.phase!=='approach'&&
     (w.rest.build===b||M.publicPath(b.id)&&M.tileKey(b)===w.rest.entry))||
-    [...jobs.values()].some(job=>job.worker&&(!job.provider.stationary||insideJob(job))&&(b===job.target.build||
-     b.id==='queue'&&job.provider.usesQueue!==false&&b.owner===M.ownerKey(job.target.build)||
+    [...jobs.values()].some(job=>job.worker&&!job.local&&(!job.provider.stationary||insideJob(job))&&(b===job.target.build||
+     b.id==='queue'&&job.target.build&&job.provider.usesQueue!==false&&b.owner===M.ownerKey(job.target.build)||
      M.publicPath(b.id)&&M.tileKey(b)===job.target.entry));
   }
   const insideJob=job=>['enter','work','exit'].includes(job.phase);
@@ -188,7 +194,7 @@ const ParkStaff=(()=>{
   const protectsQueue=build=>[...jobs].some(job=>job.worker&&job.target.build===build&&
    job.provider.usesQueue!==false&&(!job.provider.stationary||insideJob(job)));
   function protectsAccess(remaining){
-   const active=[...jobs].filter(job=>job.worker&&insideJob(job));
+   const active=[...jobs].filter(job=>job.worker&&!job.local&&insideJob(job));
    const visits=workers.filter(w=>w.rest&&w.rest.phase!=='approach');
    if(!active.length&&!visits.length)return false;
    const next=V.graph(remaining);
@@ -228,6 +234,7 @@ const ParkStaff=(()=>{
   function refreshJobs(){
    const active=new Set();
    for(const provider of providers){
+    if(provider.localAt)continue;
     const entries=providerJobs.get(provider.id);
     for(const site of provider.sites(builds,rideOperations)){
      const target=provider.target(site);
@@ -252,7 +259,7 @@ const ParkStaff=(()=>{
     }
    }
    for(const job of jobs){
-    if(active.has(job))continue;
+    if(job.local||active.has(job))continue;
     if(job.worker&&insideJob(job)){
      const completedService=job.completed&&job.target.prepare&&!M.hasBreakdown(job.target.build)&&builds.includes(job.target.build);
      if(!completedService)job.completed=false;
@@ -285,6 +292,7 @@ const ParkStaff=(()=>{
    const exclusive=new Set([...jobs].filter(job=>job.worker&&job.provider.exclusiveBuilding).map(job=>job.target.build));
    let engineeringDispatched=false;
    for(const provider of providers){
+    if(provider.localAt)continue;
     const entries=providerJobs.get(provider.id);
     const free=job=>!job.worker&&!!job.target.route&&(!job.provider.exclusiveBuilding||!exclusive.has(job.target.build));
     const eligible=(worker,job)=>free(job)&&!worker.job&&job.provider.roleIds.includes(worker.roleId)&&
@@ -373,7 +381,48 @@ const ParkStaff=(()=>{
    job.index=job.phase==='work'?job.target.waypoints.length-2:job.index-1;
    setJobPhase(job,'exit');
   }
+  function localRouteValid(job){
+   const {worker,target,route,index}=job;
+   let node=worker.target??worker.node;
+   if(!net.paths.has(node)||net.distance[node]<0||!net.paths.has(target.entry)||net.distance[target.entry]<0)return false;
+   for(let i=index;i<route.length;i++){
+    if(!net.neighbors(node).includes(route[i]))return false;
+    node=route[i];
+   }
+   return node===target.entry;
+  }
+  function discoverLocal(worker){
+   if(!canTakeWork(worker))return;
+   const match=localJobs.discover(worker,net,localClaimed);
+   if(!match)return;
+   const {provider,target,route}=match,key=target.key;
+   if(key===undefined||!net.paths.has(target.entry)||typeof target.safe!=='function'||
+      typeof target.advance!=='function'||!target.safe())return;
+   const job={local:true,provider,target,route,index:0,key,worker,phase:'approach'};
+   providerJobs.get(provider.id).set(key,job);jobs.add(job);worker.job=job;
+   target.assignmentChanged?.(job);
+  }
+  function stepLocalJob(worker,dt){
+   const job=worker.job,{target,route}=job;
+   if(!target.safe()){releaseJob(job);return;}
+   if(worker.target!==null||worker.node!==target.entry){
+    if(worker.target===null){
+     const next=route[job.index++];
+     if(next===undefined){releaseJob(job);return;}
+     worker.target=next;
+    }
+    walkPublic(worker,dt);
+    return;
+   }
+   if(job.phase!=='work')setJobPhase(job,'work');
+   worker.stage=job.provider.workStage??'staffIdle';
+   if(!target.advance(worker,Calendar.toParkMinutes(dt)))return;
+   releaseJob(job,true);
+   worker.welfareCheck=0;
+   localJobs.rescan(worker);
+  }
   function stepJob(worker,dt){
+   if(worker.job.local){stepLocalJob(worker,dt);return;}
    const job=worker.job,{target}=job;
    // Stationary posts must not admit staff into a newly closed site between
    // dispatch refreshes. Finite repair/retrofit jobs retain their wait rules.
@@ -461,14 +510,15 @@ const ParkStaff=(()=>{
   function tick(dt){
    researchTeam.fill(0);
    if(!(dt>0))return;
-   const funded=payroll.advance(Calendar.toParkMinutes(dt));
+   const parkMinutes=Calendar.toParkMinutes(dt);
+   const funded=payroll.advance(parkMinutes);
    for(const worker of workers)worker.payrollPaused=!funded;
    if(!funded){
     // Preserve partial progress. Only safe egress is allowed while unfunded.
     for(const worker of workers){
      const job=worker.job;
      if(job){
-      if(insideJob(job)){beginExit(job);stepJob(worker,dt);}
+      if(!job.local&&insideJob(job)){beginExit(job);stepJob(worker,dt);}
       else releaseJob(job);
      }
      welfare.step(worker,dt,false);
@@ -476,17 +526,19 @@ const ParkStaff=(()=>{
     }
     lastEngineeringMinute=state.minutes;finishDismissals();dispatchIn=0;return;
    }
+   localJobs.tick(parkMinutes);
    for(const worker of workers){
     if(worker.hidden||worker.pendingDismissal)continue;
     if(worker.restCooldown>0)worker.restCooldown=Math.max(0,worker.restCooldown-dt);
     worker.welfareCheck=(worker.welfareCheck??0)-dt;
     const job=worker.job;
-    if(worker.rest||worker.welfareCheck>0||job?.phase==='exit')continue;
+    if(worker.rest||worker.welfareCheck>0||job?.phase==='exit'||
+       job?.phase==='work'&&job.provider.welfarePolicy==='finish-work')continue;
     worker.welfareCheck=Welfare.checkSeconds;
     if(job&&insideJob(job)&&!job.target.safe())continue;
     const atPost=job?.provider.stationary&&job.phase==='work';
     const node=job&&insideJob(job)?job.target.entry:worker.target??worker.node;
-    if(!welfare.evaluate(worker,node,!!job&&!atPost)||!job)continue;
+    if(!welfare.evaluate(worker,node,!!job&&job.provider.welfarePolicy!=='finish-work'&&!atPost)||!job)continue;
     if(insideJob(job))beginExit(job);
     else releaseJob(job);
    }
@@ -495,6 +547,7 @@ const ParkStaff=(()=>{
    for(const worker of workers){
     if(worker.pendingDismissal){if(worker.job)stepJob(worker,dt);continue;}
     if(worker.hidden)continue;
+    if(!worker.job)discoverLocal(worker);
     if(worker.job){
      const job=worker.job,working=job.provider.id===research.provider.id&&job.phase==='work';
      stepJob(worker,dt);

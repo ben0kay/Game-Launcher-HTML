@@ -433,7 +433,9 @@ LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and
 
 ##### LITTER-04A — Shared ground-mess cleaning
 
-**Planned** · `litter-04a`
+**Implemented in v0.5.329** · `litter-04a`
+
+- Janitors use staggered three-park-minute searches up to eight cardinal path steps, with two searches per staff update. Ground mess uses exclusive occurrence claims and qualification-adjusted cleaning time.
 
 - Extend the shared staff target contract for stable public-path tile targets with generic labels, access, protection and cancellation; existing building-based staff jobs keep exact behavior. Do not invent fake buildings or a second dispatcher. Register one generic reachable exclusive ground-cleaning job per occupied mess tile, discover it through the shared local scan and prefer the nearest reachable unclaimed mess within its priority tier. Resolve label, duration, cleanliness contribution and optional cleaning presentation from the registered type, not hardcoded litter/vomit branches. Toilets retain priority, followed by due bins and then ground mess; future per-type tuning may extend the ground tier without a new dispatcher.
 - Use qualification-based finite work in park minutes; on success atomically remove the entire mess and update local counters/visual revision, making the tile available for later placement. Ground mess simply ceases to exist when cleaned: no carried load, bin deposit, recycling delivery or received-waste counter increment for litter, vomit or other ground cleaning. Keep the mess present while cleaning so further drops cannot stack or overwrite it; validate the claimed occurrence identity and type so stale completion cannot remove replacement mess. Cancel safely when paths disappear, workers lose pay, are dismissed or reset; normal welfare breaks defer once cleaning begins. After completion reevaluate welfare first, then rescan locally when eligible and resume ordinary patrols if no work is found. No path rebuild on cleaning.

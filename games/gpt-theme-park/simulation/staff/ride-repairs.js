@@ -134,7 +134,7 @@ const ParkRideRepairs=(()=>{
   }
   return {provider,service,depot,depotInfo,serviceProgress,minutes,severity};
  }
- return {create};
+ return {create,qualification};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkRideRepairs;
