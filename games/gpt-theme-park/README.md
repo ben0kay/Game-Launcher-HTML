@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.304
+# GPT Theme Park — v0.5.305
+
+EXPORT-01 — v0.5.305: `ui/standalone-export.js` packages the authored menu shell, ordered classic scripts, CSS, icons and registered soundtrack media on demand. The main-menu Export HTML button downloads readable standalone HTML without the PWA registration, portal link, export control or live save data. No per-frame work, bundler or new dependency. Browser file-origin storage and external editor size limits may vary; browser smoke verification remains pending.
 
 COASTER-01B.7 (partial) — v0.5.304: Steel Viper has a charcoal/lime industrial station with exposed bracing, two-tone roof, lime rails and Viper signage. Its catalogue icon, Guide and incomplete-circuit inspector message are updated. Asset/profile IDs, 8 × 5 footprint, 5.3 wu height, station price, sockets, ports and draft transactions are unchanged. Focused real CPU mesh checks at origin and translated placement: 2,201 triangles, finite vertices, local bounds X ±8, Y 0.04–5.194, Z ±4.9; no footprint/height escape. No live visual/device verification. B.7 still needs the generalized station design contract before COASTER-02; no editor or train operation yet.
 
