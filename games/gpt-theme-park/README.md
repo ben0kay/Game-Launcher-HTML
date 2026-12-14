@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.321
+# GPT Theme Park — v0.5.322
+
+TIER-01B — v0.5.322: owner-selected initial tiers: Merry-go-round and Ferris wheel (including the legacy layout) T1; Abyss Drop and Splash Ride T2; Skyloop T3; Steel Viper T4. All other assets remain unchanged and unranked where no tier is declared. Tier 5 is unassigned. No gameplay modifiers, research locks, prices, operational readiness, UI or save changes. Remaining ride assignments can be made later.
 
 TIER-01A — v0.5.321: the asset registry validates optional integer `tier` (1–5) for any asset category and exposes immutable shared profiles. `ParkModel.assetTier(assetId)` resolves a profile; omitted tiers use Unranked (`tier:null`). All three effect multipliers are neutral at 1. No existing asset assignments, gameplay consumers, UI, research gates or save fields were added. TIER-01B–F are deferred.
 

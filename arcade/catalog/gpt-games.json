@@ -1599,7 +1599,7 @@
                 "id": "tier-01b",
                 "title": "TIER-01B — Existing ride assignments",
                 "items": [
-                  "Planned; agree individual ride tiers first. Preserve existing research availability and legacy IDs."
+                  "TIER-01B — v0.5.322: owner-selected initial tiers: Merry-go-round and Ferris wheel (including the legacy layout) T1; Abyss Drop and Splash Ride T2; Skyloop T3; Steel Viper T4. All other assets remain unchanged and unranked where no tier is declared. Tier 5 is unassigned. No gameplay modifiers, research locks, prices, operational readiness, UI or save changes. Remaining ride assignments can be made later."
                 ]
               },
               {

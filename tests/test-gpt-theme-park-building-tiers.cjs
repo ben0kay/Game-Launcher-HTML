@@ -27,3 +27,11 @@ for(const p of Object.values(Registry.tierProfiles)){
 assert.deepEqual(Registry.tierProfiles.unranked,{tier:null,label:'Unranked',attractionMultiplier:1,queuePatienceMultiplier:1,happinessMultiplier:1});
 for(const [id,asset] of Object.entries(M.items))assert.equal(M.assetTier(id),profile(asset));
 console.log('Optional building tier metadata, shared profiles, validation and model lookup passed.');
+
+// Owner-selected initial assignments and legacy layout parity.
+for(const [id,tier] of Object.entries({"carousel":1,"ferris_wheel":1,"ferris_wheel_legacy":1,"abyss_drop":2,"splash":2,"coaster":3,"custom_coaster_station":4})){
+ assert.equal(M.items[id].tier,tier,id);
+ assert.equal(M.assetTier(id).tier,tier,id);
+}
+for(const id of ['kraken','kraken_legacy','mini_roundabout','open_air_stage','burger','lemonade','restaurant'])assert.equal(M.assetTier(id).tier,null,id);
+for(const p of Object.values(Registry.tierProfiles))for(const key of ['attractionMultiplier','queuePatienceMultiplier','happinessMultiplier'])assert.equal(p[key],1);
