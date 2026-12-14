@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.400
+# GPT Theme Park — v0.5.401
+
+Steel Viper Prestige IV station art — v0.5.401: Steel Viper has a sculpted serpent crest, sweeping armoured roof, gold-lit trim, fang portals and scaled façade panels. Its original footprint, track sockets, ramps, operation and saves are unchanged. Static mesh uses the existing geometry builder and 5.3 wu station envelope; no per-frame effects or new gameplay. Focused geometry generation: 2201 → 4004 triangles, finite vertices and translated bounds verified. Browser and device checks pending.
 
 Steel Viper magnetic-coaster playtest — v0.5.400: existing profile limits relaxed: minimum bend radius 1.5 → 0.5 world units, pitch and continuous curve gradient limit 60° → 80°, maximum 3D pillar span 18 → 26 units. Height cap 36, minimum span 3, bank limits/rate, reversal and degenerate tangent checks, ground, land and structural construction clearance remain unchanged. Existing station/car/support sweep opt-outs remain. Motion speeds unchanged: uphill 2.3, flat 5.6, downhill 7.5, station cap 1.8 wu/s, minimum 0.85; the lead-car tangent selects the speed band and a precompiled time/distance table drives the fixed-spacing train. No gravity/energy solver, new loop, UI, phase or save fields. Focused synthetic hill checks passed; live gameplay and full CI pending.
 

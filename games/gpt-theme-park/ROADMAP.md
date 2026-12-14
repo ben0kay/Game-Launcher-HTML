@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Steel Viper Prestige IV station art — v0.5.401: Steel Viper has a sculpted serpent crest, sweeping armoured roof, gold-lit trim, fang portals and scaled façade panels. Its original footprint, track sockets, ramps, operation and saves are unchanged. Static mesh uses the existing geometry builder and 5.3 wu station envelope; no per-frame effects or new gameplay. Focused geometry generation: 2201 → 4004 triangles, finite vertices and translated bounds verified. Browser and device checks pending.
+
 SPORT-01 visual polish — v0.5.384: Tennis Court uses the shared meadow material and grass palette around its blue playing surface. The registered visual ground mode `authored` suppresses automatic frontage paving beneath the model only, leaving public access, placement, existing buildings and paired activity unchanged.
 
 SPORT-01 — v0.5.379: Tennis Court under Attractions > Sports, 7×11 tiles, $3,200, two players only, $5 per completed visit, 25 simulation-second match (adjustable). Shared paired-play session uses ATTR-01 experience preferences and browse claims, one central access tile, validated local approach routes, left/right walking, cached decorative ball, waiting timeout, safe drain and exact-once existing completion payment. No public navigation changes, new durable fields or scoring physics. Full CI and live visual verification pending.
