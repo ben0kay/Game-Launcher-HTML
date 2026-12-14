@@ -10,16 +10,16 @@ const ParkGuideCharts=(()=>{
   const legend=el('div','guide-chart-legend');for(const [i,s] of spec.series.entries()){const item=el('span'),mark=el('i');mark.style.backgroundColor=palette[i%palette.length];mark.setAttribute('aria-hidden','true');item.append(mark,el('span','',s.label));legend.append(item)}fig.append(legend);
   const width=560,height=246,l=52,r=16,t=12,b=47,w=width-l-r,h=height-t-b;
   const svg=svgEl('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':spec.title+'. Exact values are in the data table below.',class:'guide-chart-svg'});
-  const y=n=>t+h-(n/spec.yMax)*h,bar=spec.type==='bar',xmin=bar?0:spec.x[0],xmax=bar?spec.x.length:spec.x.at(-1),x=n=>l+(n-xmin)/(xmax-xmin)*w;
-  for(let i=0;i<=4;i++){const value=spec.yMax*i/4,py=y(value);svg.append(svgEl('line',{x1:l,y1:py,x2:width-r,y2:py,class:'guide-chart-gridline'}),svgEl('text',{x:l-7,y:py+4,'text-anchor':'end',class:'guide-chart-tick'},String(Math.round(value*10)/10)))}
-  svg.append(svgEl('line',{x1:l,y1:t,x2:l,y2:t+h,class:'guide-chart-axis'}),svgEl('line',{x1:l,y1:t+h,x2:width-r,y2:t+h,class:'guide-chart-axis'}));
+  const ymin=spec.yMin??0,y=n=>t+h-(n-ymin)/(spec.yMax-ymin)*h,bar=spec.type==='bar',xmin=bar?0:spec.x[0],xmax=bar?spec.x.length:spec.x.at(-1),x=n=>l+(n-xmin)/(xmax-xmin)*w;
+  for(let i=0;i<=4;i++){const value=ymin+(spec.yMax-ymin)*i/4,py=y(value);svg.append(svgEl('line',{x1:l,y1:py,x2:width-r,y2:py,class:'guide-chart-gridline'}),svgEl('text',{x:l-7,y:py+4,'text-anchor':'end',class:'guide-chart-tick'},String(Math.round(value*10)/10)))}
+  svg.append(svgEl('line',{x1:l,y1:t,x2:l,y2:t+h,class:'guide-chart-axis'}),svgEl('line',{x1:l,y1:y(0),x2:width-r,y2:y(0),class:'guide-chart-axis'}));
   const ticks=bar?spec.x:(spec.xTicks??spec.x);
   for(const [i,label] of ticks.entries()){const px=bar?x(i+.5):x(label);svg.append(svgEl('text',{x:px,y:t+h+17,'text-anchor':'middle',class:'guide-chart-tick'},String(label)))}
   svg.append(svgEl('text',{x:l+w/2,y:height-4,'text-anchor':'middle',class:'guide-chart-label'},spec.xLabel),svgEl('text',{transform:'translate(13 '+(t+h/2)+') rotate(-90)','text-anchor':'middle',class:'guide-chart-label'},spec.yLabel));
   for(const [i,s] of spec.series.entries()){
    const color=palette[i%palette.length];
    if(bar){const group=w/spec.x.length,bw=group*.78/spec.series.length;
-    for(const [j,n] of s.values.entries()){const rect=svgEl('rect',{x:x(j+.5)-group*.39+i*bw,y:y(n),width:Math.max(1,bw-2),height:Math.max(0,t+h-y(n)),rx:2,fill:color});rect.append(svgEl('title',{},spec.x[j]+': '+s.label+' '+n+spec.unit));svg.append(rect)}
+    for(const [j,n] of s.values.entries()){const rect=svgEl('rect',{x:x(j+.5)-group*.39+i*bw,y:Math.min(y(n),y(0)),width:Math.max(1,bw-2),height:Math.abs(y(n)-y(0)),rx:2,fill:color});rect.append(svgEl('title',{},spec.x[j]+': '+s.label+' '+n+spec.unit));svg.append(rect)}
    }else{
     svg.append(svgEl('polyline',{points:s.values.map((n,j)=>x(spec.x[j])+','+y(n)).join(' '),fill:'none',stroke:color,'stroke-width':2.8,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':['none','8 4','3 3','12 4 2 4','5 2'][i%5]}));
     for(const [j,n] of s.values.entries()){const dot=svgEl('circle',{cx:x(spec.x[j]),cy:y(n),r:2.7,fill:color});dot.append(svgEl('title',{},spec.x[j]+': '+s.label+' '+n+spec.unit));svg.append(dot)}

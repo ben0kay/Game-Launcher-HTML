@@ -55,7 +55,7 @@ const ParkVisitors=(()=>{
  function profileForAge(age,mobility,paceRoll,random,settings=Balance){
   const profile=settings.ageProfiles.find(group=>age<group.before);
   const varied=(value,range)=>value+(random()*2-1)*range;
-  const mobilityPace=mobility==='cane'?.73:mobility==='wheelchair'?.93:1;
+  const mobilityPace=Balance.mobilityPace(mobility);
   const personality={
    activity:varied(profile.activity,variation.activity),
    staminaUse:varied(profile.staminaUse,variation.staminaUse),
@@ -155,8 +155,7 @@ const ParkVisitors=(()=>{
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge){
    const gender=random()<.5?'male':'female',age=assignedAge??Math.floor(rnd(...Balance.arrival.age));
-   const d=random(),accessibility=d<.055?'Wheelchair user':d<.10?'Uses a walking aid':d<.14?'Low vision':d<.18?'Hearing impairment':'No specific access need';
-   const mobility=accessibility==='Wheelchair user'?'wheelchair':accessibility==='Uses a walking aid'?'cane':'walking';
+   const access=Balance.accessibilityFor(random()),accessibility=access.label,mobility=access.mobility;
    const p=center(root);
    const guest={id:++serial,name:pick(names[gender]),gender,age,accessibility,mobility,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
     x:p.x,z:OUTSIDE,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(...Balance.arrival.pace),walk:0,

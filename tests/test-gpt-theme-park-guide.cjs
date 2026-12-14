@@ -54,7 +54,7 @@ console.log('Guide registry, tabs, keyboard and pause/save wiring passed.');
 
 assert(tags.get('attraction').examples.includes(M.items.carnival_water_blaster.name));
 assert(tags.get('carnival-game').examples.includes(M.items.carnival_water_blaster.name));
-for(const id of ['shows','exhibitions','experiences','events','sports']){assert(tags.has(id));assert.equal(tags.get(id).examples.length,0)}
+for(const id of ['shows','exhibitions','experiences','events','sports']){assert(tags.has(id));if(id!=='shows')assert.equal(tags.get(id).examples.length,0);else assert(tags.get(id).examples.includes(M.items.open_air_stage.name))}
 
 for(const id of ['lighting','water','fences','structures','theming'])assert(tags.has(id));
 assert.deepEqual(M.buildingTags('lantern'),['Scenery','Lighting']);
@@ -105,14 +105,14 @@ assert.deepEqual(sections.map(s=>s.id),['behaviour','needs','age','queues','memo
 assert.equal(sections.at(-1).mountId,'guide-thoughts');
 assert(!data.mechanics.some(c=>c.description.includes('prioritize essential services and rest')));
 const graphs=VG.graphs();
-assert.equal(Object.keys(graphs).length,4);
-for(const chart of Object.values(graphs)){assert(chart.title&&chart.description&&chart.x.length>1);for(const series of chart.series){assert.equal(series.values.length,chart.x.length);assert(series.values.every(n=>Number.isFinite(n)&&n>=0&&n<=chart.yMax))}}
+assert.equal(Object.keys(graphs).length,10);
+for(const chart of Object.values(graphs)){assert(chart.title&&chart.description&&chart.x.length>1);for(const series of chart.series){assert.equal(series.values.length,chart.x.length);assert(series.values.every(n=>Number.isFinite(n)&&n>=(chart.yMin??0)&&n<=chart.yMax))}}
 assert.equal(graphs.urgency.series[0].values[graphs.urgency.x.indexOf(60)],U.chance({hunger:60},'hunger')*100);
 assert(Math.abs(graphs.preferences.series[0].values[2]-B.ageProfiles[2].thrill*100)<1e-9);
 assert.equal(graphs.queue.series[0].values.at(-1),Q.probability(3,1)*100);
 assert.equal(graphs.duration.series[2].values.at(-1),B.ageProfiles[2].outing+B.visit.plannedExtension);
 assert(html.includes('>Visitors</button>'));
-for(const name of ['ui/guide/guide-charts.js','ui/guide/visitor-guide.js','ui/guide/guide.css']){assert(html.includes(name+'?v=1'));assert(sw.includes("'"+name+"?v=1'"))}
+for(const [name,version] of [['ui/guide/guide-charts.js',2],['ui/guide/visitor-guide.js',6],['ui/guide/guide.css',1]]){assert(html.includes(name+'?v='+version));assert(sw.includes("'"+name+"?v="+version+"'"))}
 // Minimal DOM supports arbitrary groups and reuses externally owned content mounts.
 class Node{
  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attrs={};this.events={};this.style={};this.id='';this.hidden=false}

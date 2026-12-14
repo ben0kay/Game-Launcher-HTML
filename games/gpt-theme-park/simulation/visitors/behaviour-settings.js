@@ -58,6 +58,10 @@ const ParkVisitorBalance=(()=>{
  }
  const decisions={fullQueueWait:3,queueRetry:.5,fullRideCooldown:20,rideDecisionRetry:15,recreationRetry:6,browseClaimSeconds:45,ride:2.5,shopping:.7,carnival:.9,explore:.45,appealPower:3,shoppingPower:2,carnivalPower:2,repeatRide:.35};
  const personality={preferenceSpread:.65,rareTailZ:3.719016485,variation:{activity:.29,staminaUse:.25,recovery:.25,appetite:.27,patience:.25,outing:toSimulationSeconds(120)}};
+ // Ordered cumulative thresholds preserve the original single-roll access distribution.
+ const accessibility=[{label:'Wheelchair user',short:'Wheelchair',until:.055,mobility:'wheelchair',pace:.93},{label:'Uses a walking aid',short:'Walking aid',until:.10,mobility:'cane',pace:.73},{label:'Low vision',short:'Low vision',until:.14,mobility:'walking',pace:1},{label:'Hearing impairment',short:'Hearing',until:.18,mobility:'walking',pace:1},{label:'No specific access need',short:'None',until:1,mobility:'walking',pace:1}];
+ const accessibilityFor=roll=>accessibility.find(p=>roll<p.until)??accessibility.at(-1);
+ const mobilityPace=mobility=>accessibility.find(p=>p.mobility===mobility)?.pace??1;
  const arrival={age:[7,83],pace:[1.55,2.35],money:[18,65],hunger:[8,55],thirst:[10,58],toilet:[4,45],stamina:[62,100],mood:[68,94],patience:[19,36],think:[.5,2]};
  function deepFreeze(value){if(value&&typeof value==='object'){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value)}return value}
  // Only these fields are exposed to the session-local debug tuning API.
@@ -76,6 +80,6 @@ const ParkVisitorBalance=(()=>{
   const nextQueue={...queue};for(const [key,rule] of Object.entries(queueFields))nextQueue[key]=bounded(raw?.queue,key,rule,queue[key]);
   return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions,queue:nextQueue,urgency:normalizeUrgency(raw?.urgency)});
  }
- return deepFreeze({routineNeedsHzOptions,routineNeedsHz,ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,ageFields,decisionFields,queueFields,normalizeTuning});
+ return deepFreeze({routineNeedsHzOptions,routineNeedsHz,ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,accessibility,accessibilityFor,mobilityPace,ageFields,decisionFields,queueFields,normalizeTuning});
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorBalance;
