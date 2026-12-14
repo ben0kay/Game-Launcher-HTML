@@ -64,9 +64,12 @@ const ParkShops=(()=>{
   if(shop.def.merchandise){
    if(!Number.isFinite(g.money)||g.money<fee||!Merchandise.acquire(g,shop.def.merchandise)){g.shopCooldown=6;return false;}
   }
-  if(shop.def.takeaway&&waste&&!waste.purchase(g,shop.def.takeaway))return false;
+  if(shop.def.takeaway&&waste&&!waste.purchase(g,shop.def.takeaway,effects,servedThought))return false;
   g.money-=fee;
-  for(const [need,effect] of Object.entries(effects))Needs.relieve(g,need,effect.relief);
+  for(const [need,effect] of Object.entries(effects)){
+   const deferred=shop.def.takeaway&&waste&&(need==='hunger'||need==='thirst')&&Number.isFinite(effect.relief)&&effect.relief>0;
+   if(!deferred)Needs.relieve(g,need,effect.relief);
+  }
   Needs.applyEvent(g,shop.def,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
   shop.served++;shop.revenue+=fee;
@@ -152,7 +155,7 @@ const ParkShops=(()=>{
   function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null){
    if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
-   const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g))&&canEnter(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
+   const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canEnter(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
    if(together)return [{shop:together,weight:1}];
    const quickPreference=indoor?0:Math.max(0,(g.personality?.activity??1)-1);
@@ -194,7 +197,7 @@ const ParkShops=(()=>{
    }
   }
   function join(g,shop) {
-   if(shop?.def.takeaway&&waste&&!waste.canCarry(g))return false;
+   if(shop?.def.takeaway&&waste&&!waste.canCarry(g,shop.def.effects))return false;
    if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnter(g,shop)||g.node!==shop.access.entry)return false;
    releaseBrowse(g);delete g.earlyService;g.shopQuote=price(shop);
    if(shop.def.indoor){

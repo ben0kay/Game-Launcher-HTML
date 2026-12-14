@@ -66,7 +66,8 @@ const ParkVisitors=(()=>{
    staminaUse:varied(profile.staminaUse,variation.staminaUse),
    recovery:varied(profile.recovery,variation.recovery),
    thrill:preference(profile.thrill,random,thrillSpreads[profile.label]??preferenceSpread),gentle:preference(profile.gentle,random),family:preference(profile.family,random),
-   appetite:varied(profile.appetite,variation.appetite),patience:varied(profile.patience,variation.patience),binRadius:profile.binRadius,binRetry:profile.binRetry
+   appetite:varied(profile.appetite,variation.appetite),patience:varied(profile.patience,variation.patience),binRadius:profile.binRadius,binRetry:profile.binRetry,
+   diningPreference:Math.min(1,profile.diningPreference+(age>=Balance.takeawayDining.elderAge?Balance.takeawayDining.elderBonus:0))
   };
   // Preserve legacy short Lab presets without generating nonpositive durations.
   const visitLength=varied(profile.outing,Math.min(variation.outing,profile.outing-1));
@@ -303,7 +304,8 @@ const ParkVisitors=(()=>{
     if(g.returnWalk&&exit===M.MAP.entrances[0]){g.external=g.returnWalk;g.externalIndex=0}
     else if(exit&&exit.side!=='south'){const p=center(g.node);g.external=[{x:p.x+exit.dx*7,z:p.z+exit.dz*7}];g.externalIndex=0}
     return}g.target=net.next[g.node];return}
-   if(parkOpen()&&activities.seek(g,active?.skipPrioritiesThrough))return;
+   if(parkOpen()&&g.stage==='wandering'&&waste.beginPending(g,rest))return;
+   if(parkOpen()&&!waste.isEating(g)&&activities.seek(g,active?.skipPrioritiesThrough))return;
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
    g.target=pick(preferred.length?preferred:options)??null;

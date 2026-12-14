@@ -2,6 +2,9 @@
 
 const ParkWasteDisposal=(()=>{
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
+ const dining=Balance.takeawayDining;
  const stage='headingWasteBin',maxRadius=12,maxVisits=3,patienceSeconds=Calendar.toSimulationSeconds(30);
  const patience=g=>patienceSeconds*Math.max(.5,Math.min(1.5,g.personality?.patience??1));
  const scratchSize=1+2*maxRadius*(maxRadius+1);
@@ -34,16 +37,45 @@ const ParkWasteDisposal=(()=>{
  }
  function create({bins,mess,network,revision=()=>network(),random,tryUrgent}){
   const metrics={pings:0,nodes:0,failedDeposits:0,placementAttempts:0},search=searcher(bins);
-  const canCarry=g=>(g.waste?.length??0)<2;
-  function purchase(g,def){
-   if(!canCarry(g)||!Number.isFinite(g.visitTime)||!Number.isFinite(def?.minutes)||def.minutes<=0||!Number.isSafeInteger(def.units)||def.units<1)return false;
-   (g.waste??=[]).push({ready:g.visitTime+Calendar.toSimulationSeconds(def.minutes),amount:def.units});
+  const canCarry=(g,effects)=>(g.waste?.length??0)<2&&(!effects||!g.waste?.some(item=>item.phase&&item.phase!=='finished'&&item.reliefs.some(([need])=>Object.hasOwn(effects,need))));
+  function purchase(g,def,effects,thought){
+   if(!canCarry(g,effects)||!Number.isFinite(g.visitTime)||!Number.isFinite(def?.minutes)||def.minutes<=0||!Number.isSafeInteger(def.units)||def.units<1)return false;
+   const duration=Calendar.toSimulationSeconds(def.minutes),amount=def.units;
+   const reliefs=effects?Object.entries(effects).filter(([need,effect])=>['hunger','thirst'].includes(need)&&Number.isFinite(effect.relief)&&effect.relief>0).map(([need,effect])=>[need,effect.relief]):[];
+   (g.waste??=[]).push(reliefs.length?{phase:'pending',duration,amount,reliefs,thought,applied:0,seatedApplied:0}:{ready:g.visitTime+duration,amount});
    return true;
+  }
+  function startWalking(item,at){item.phase='walking';if(item.started===undefined){item.started=at;item.ready=at+item.duration;}}
+  function beginPending(g,rest){
+   const item=g.waste?.find(w=>w.phase==='pending');
+   if(!item||g.target!==null||!network().paths.has(g.node))return false;
+   if(g.waste.some(w=>w.phase==='walking'||w.phase==='seated'||w.phase==='seeking'))return false;
+   const profile=Balance.ageProfiles.find(p=>g.age<p.before);
+   const preference=g.personality?.diningPreference??profile?.diningPreference??.5;
+   if(!g.departureReason&&g.mobility!=='wheelchair'&&random()<preference&&rest.reserveDining(g,item))return true;
+   startWalking(item,g.visitTime);return false;
+  }
+  const isEating=g=>!!g.waste?.some(item=>item.phase==='walking'||item.phase==='seated');
+  function progress(g,item,at){
+   if(item.phase==='pending'&&g.departureReason)startWalking(item,at);
+   if(item.phase==='walking'&&item.started===undefined)startWalking(item,at);
+   if(item.phase!=='walking'&&item.phase!=='seated')return false;
+   const elapsed=Math.max(0,Math.min(item.duration,at-item.started));
+   if(elapsed<item.duration&&elapsed-item.applied<dining.reliefInterval)return false;
+   const seated=item.seatedStart===undefined?0:Math.max(0,Math.min(at,item.ready,item.seatedEnd??Infinity)-item.seatedStart);
+   const weighted=elapsed-item.applied+(dining.seatedReliefMultiplier-1)*(seated-item.seatedApplied);
+   for(const [need,relief] of item.reliefs)Needs.relieve(g,need,relief*weighted/item.duration);
+   item.applied=elapsed;item.seatedApplied=seated;
+   if(elapsed<item.duration)return false;
+   if(seated>0)Needs.applyEvent(g,{moodBonus:dining.seatedMoodBonus*seated/item.duration});
+   item.phase='finished';return true;
   }
   function update(g,at=g.visitTime){
    if(!g.waste)return;
    for(const item of g.waste){
-    if(item.deadline!==undefined||at<item.ready)continue;
+    if(item.deadline!==undefined)continue;
+    if(item.phase){if(!progress(g,item,at))continue;}
+    else if(at<item.ready)continue;
     item.deadline=item.ready+patience(g);
     item.rejected=[];
    }
@@ -134,7 +166,7 @@ const ParkWasteDisposal=(()=>{
     }
     return {label:'Waste disposal',complete:true};
    }};
-  return {provider,metrics,update,onPath,toilet,purchase,canCarry};
+  return {provider,metrics,update,onPath,toilet,purchase,canCarry,beginPending,isEating};
  }
  return {create,searcher};
 })();

@@ -247,6 +247,9 @@ const ParkAssetRegistry=(()=>{
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
    const visualMetadata=UpgradeVisuals.normalizeAsset(item),lights=resolveLights(item),attendantPost=resolveAttendantPost(item);
    const registered=Object.keys(visualMetadata).length||lights!==undefined||attendantPost!==undefined||stationaryRide!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights}),...(attendantPost===undefined?{}:{attendantPost}),...(stationaryRide===undefined?{}:{ride:stationaryRide})}:resolved;
+   const amenity=item.amenity;
+   if(amenity?.diningPreference!==undefined&&(!Number.isFinite(amenity.diningPreference)||amenity.diningPreference<=0||!Array.isArray(amenity.slots)||!amenity.slots.length))throw new Error('Invalid dining amenity for '+id);
+   if(amenity?.slots?.some(slot=>slot.heading!==undefined&&!Number.isFinite(slot.heading)))throw new Error('Invalid amenity seat heading for '+id);
    const takeaway=item.service?.takeaway;
    if(takeaway!==undefined&&(!takeaway||item.service.indoor||!Number.isFinite(takeaway.minutes)||takeaway.minutes<=0||
     !Number.isSafeInteger(takeaway.units)||takeaway.units<1))

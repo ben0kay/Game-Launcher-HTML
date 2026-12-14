@@ -466,3 +466,8 @@ Declare train dimensions, slots, car spacing and optional validated `trainMotion
 ### Operational pillar coasters (COASTER-05B)
 
 Operational pillar profiles declare validated `trainClearance` and station `runningLane`. Compile and certify the paid circuit before admission; use the shared ride lifecycle and cached carrier poses. Steel Viper's registered combined car/passenger bounds are halfWidth 0.84, halfLength 1.13, below 0.19, above 2.02 and supportGap 0.32 wu. The station lane uses halfWidth 1.12, floor 0.31 and ceiling 3.38 wu. Verify real geometry whenever assets or character envelopes change. Failed certification blocks operation but preserves paid routes. Do not duplicate boarding, exit, dispatch or maintenance. See root lessons learned for classic-script initialization order.
+
+
+### FURN-01: functional dining furniture
+
+An `amenity` with a positive finite `diningPreference` opts into takeaway dining (1 for ordinary benches, 1.5 for picnic tables). Existing `seconds`, `effects` and `slots` remain the rest contract; optional finite per-slot `heading` is relative to the building yaw. `allSides:true` allows the shared access resolver to consider other cardinal sides. Use actual geometry-aligned slots, stable IDs, and the existing seat reservations; do not add furniture-ID decision branches or separate dining seats.

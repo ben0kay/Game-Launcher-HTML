@@ -9,11 +9,12 @@ const ParkVisitorActivities=(()=>{
  const views={
   rest:{
    headingStage:'headingRest',managedStages:['resting','restApproach'],
-   profiles:{headingRest:'walking',restApproach:'walking',resting:'resting'},
+   profiles:{headingRest:'walking',restApproach:'walking',resting:g=>g.diningMeal?'dining':'resting'},
    thoughtPriority:1,thought:()=>g=>g.stage==='headingRest'?'resting':null,
    route(g,_context,maps,items){
     const rest=maps.amenities?.get(g.restId),name=nameOf(rest,items,'Seat');
-    if(g.stage==='resting')return {label:'Resting · '+name,complete:true};
+    if(g.stage==='resting')return {label:(g.diningMeal?'Dining · ':'Resting · ')+name,complete:true};
+    if(g.diningMeal)return {label:'Dining seat · '+name,next:g.stage==='headingRest'?rest?.route:null};
     return {label:name,next:g.stage==='headingRest'?rest?.route:null};
    }
   },

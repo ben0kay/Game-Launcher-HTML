@@ -53,3 +53,6 @@ LITTER-02 review: the waste provider retains a bounded short path, validates it 
 Cleanliness exposure reads the visitor’s physical public tile. In batched modes, accumulate mood loss by duration before flushing through ParkNeeds. MEM observations for local rubbish and used dirty toilets share a per-kind cooldown and never change mood.
 
 LITTER-06 review: counter waiting on actual public paving receives the same cached environmental rate as walking. Recessed facility tiles are excluded by the public-path coverage check, with indoor occupants and riders separately excluded. No additional outcome penalty is applied by MEM. Retain the shared needs batching/flush and calendar contracts; profile real large parks in FOUND-04E.
+
+
+FURN-01: takeaway consumption begins after public shop exit and one optional age-weighted dining-seat search, or immediately on safe public-path fallback. Shared amenity claims own approach, seated dining profile and release; cancellation converts the same meal to walking. The existing waste item owns duration, progressive needs relief, seated bonus and exactly-once waste readiness. Do not run seating searches per frame or duplicate food relief at purchase. No new visitor save state.

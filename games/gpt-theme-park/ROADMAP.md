@@ -164,6 +164,8 @@ Shops, rest, carnival games and rides use an ordered activity interface. Each pr
 
 ### Phase 6 — Functional benches & rest areas
 
+**FURN-01 — Seated takeaway dining (implemented in v0.5.347; live verification pending).** Age-weighted bounded seating search, functional picnic tables, delayed actual consumption, modest seated bonuses and shared waste lifecycle. Existing amenity providers and needs system retained.
+
 **Started — functional park and ornate benches in v0.5.40** · `gpt-park-visitor-06`
 
 Benches, picnic tables and the garden gazebo now expose a shared Seating tag for future seat discovery.

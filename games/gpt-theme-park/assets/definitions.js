@@ -3,8 +3,12 @@ const ParkAssetDefinitions=(()=>{
  const TrackProfiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../simulation/tracks/profiles.js');
  const station=TrackProfiles.stationDesign;
  const steel=TrackProfiles.drafts.get('custom_steel_coaster');
- const benchRest={seconds:14,effects:{stamina:{recovery:true}},slots:[
+ const benchRest={seconds:14,diningPreference:1,effects:{stamina:{recovery:true}},slots:[
   {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
+ ]};
+ const picnicRest={seconds:14,diningPreference:1.5,allSides:true,effects:{stamina:{recovery:true}},slots:[
+  {x:-.37,z:-.65,y:.30,heading:0},{x:.37,z:-.65,y:.30,heading:0},
+  {x:-.37,z:.65,y:.30,heading:Math.PI},{x:.37,z:.65,y:.30,heading:Math.PI}
  ]};
  // Local dining layout shared by geometry and the indoor seat allocator.
  const restaurantTables=Object.freeze([-6.45,-2.25,2.25,6.45].map(x=>Object.freeze({x,z:3.25})));
@@ -114,7 +118,7 @@ const ParkAssetDefinitions=(()=>{
   {id:'topiary',sceneryInfluence:{radius:3,strength:0.25},tags:['nature'],description:"A sculpted ornamental shrub that adds height and shape to landscaped areas.",catalogueOrder:12,catalogueGroup:'shrubs',capabilities:{placement:'scenery'},name:"Topiary",cat:'scenery',w:1,h:1,cost:100,height:1.85},
   {id:'ornamental_grass',sceneryInfluence:{radius:2,strength:0.12},tags:['nature'],description:"A clump of tall decorative grass for natural-looking borders.",catalogueOrder:13,catalogueGroup:'shrubs',capabilities:{placement:'scenery'},name:"Ornamental grass",cat:'scenery',w:1,h:1,cost:40,height:0.8},
   {id:'iron_bench',description:"An ornate park bench offering visitors a place to sit and regain stamina.",catalogueOrder:16,catalogueGroup:'furniture',capabilities:{placement:'scenery',maintenance:'condition'},facing:true,name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating'],amenity:benchRest},
-  {id:'picnic',description:"A decorative picnic table with seating, suitable for garden and dining areas.",catalogueOrder:17,catalogueGroup:'furniture',capabilities:{placement:'scenery'},name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85,tags:['seating']},
+  {id:'picnic',description:"A four-seat picnic table for resting and enjoying takeaway food and drinks.",catalogueOrder:17,catalogueGroup:'furniture',capabilities:{placement:'scenery'},name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85,tags:['seating'],amenity:picnicRest},
   {id:'recycling_centre',wasteReceiver:true,name:'Recycling Centre',description:'A staff-only recycling depot with a sorting hall, fenced service yard, open skips and a parked disposal truck. Janitors deliver collected bin waste here.',cat:'staff',catalogueCategory:'facilities',catalogueGroup:'waste',catalogueOrder:1,w:8,h:14,cost:3200,height:5.4,tags:['staff-only'],capabilities:{access:'publicFrontage'}},
   {id:'bin',description:"A park waste bin with a 100-unit default capacity and access from connected paths on any side.",catalogueOrder:0,catalogueGroup:'waste',catalogueCategory:'facilities',capabilities:{placement:'scenery'},facing:true,name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82,tags:['waste-disposal']},
   {id:'lantern',description:"A compact decorative garden lantern for lining park paths.",catalogueOrder:20,catalogueGroup:'lighting',capabilities:{placement:'scenery'},name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.7625,lights:[{height:2.34,radius:2.9375,strength:.30}]},
