@@ -696,6 +696,8 @@ Path audio timing (v0.5.52): early drop-start cues, tighter 120 ms rolling group
 
 **Bulldozer QoL — v0.5.53**: dedicated bottom toolbar, single safe path removal, confirmed buildings and filled drag rectangles, shared atomic demolition planner with access protections.
 
+Demolition fix — v0.5.311: remove the misplaced relocation-only staff assignment call from the shared demolition commit callback and restore it in commitMove before the existing rebuild. Confirmed single/area demolition and immediate path removal use the existing safety checks and atomic plan; moves retain assignment intent. Focused callback regression covers cancel, confirm, blocked/stale selection, immediate path removal and move remapping. Live browser verification pending.
+
 Natural personalities (v0.5.54): continuous bounded ride preference distributions with rare extreme tails; ride selection weighting and admission suitability remain separate follow-up work.
 
 ### Universal restroom and reusable indoor service queues

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.310
+# GPT Theme Park — v0.5.311
+
+Demolition fix — v0.5.311: remove the misplaced relocation-only staff assignment call from the shared demolition commit callback and restore it in commitMove before the existing rebuild. Confirmed single/area demolition and immediate path removal use the existing safety checks and atomic plan; moves retain assignment intent. Focused callback regression covers cancel, confirm, blocked/stale selection, immediate path removal and move remapping. Live browser verification pending.
 
 GUIDE-01C — implemented v0.5.310: Mechanics and Controls use the existing nested guide tabs with stable topic keys, preserving all cards and mount IDs. Condition legend is in Maintenance; construction shortcut help is current. Guide-only tab changes reset content scroll; mobile tabs scroll horizontally and topic navigation stays visible. Assets and Milestones content, visitor charts, gameplay, saves and other dialogs are unchanged. Focused topic coverage/navigation fixtures added; live device validation pending.
 

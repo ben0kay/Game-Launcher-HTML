@@ -639,8 +639,7 @@
  const demolition=ParkDemolition.connect({$,M,demolitionDialog,getPark:()=>state,getCrew:()=>crew,getVisitors:()=>visitors,
   commit(plan){
    if(selectedStructure&&plan.removed.includes(selectedStructure))closeStructure();
-   M.moveStaffAssignments(state.staff,moving.build,b);
-  state.builds=plan.builds;pathFX.clear();fx=null;growthFX.clear();growthFrame=null;lastPointer=null;rebuild();
+    state.builds=plan.builds;pathFX.clear();fx=null;growthFX.clear();growthFrame=null;lastPointer=null;rebuild();
   },
   clearPointer:()=>{lastPointer=null},updateGhost,invalidate,toast
  });
@@ -1039,6 +1038,7 @@
   if(!canEditStructure(moving.build))return;
   const b=plan.build,i=M.items[b.id];
   if(i.recruitment)for(const record of state.staff||[])if(record.home===M.ownerKey(moving.build))record.home=M.ownerKey(b);
+  M.moveStaffAssignments(state.staff,moving.build,b);
   state.builds=plan.builds;pathFX.clear();fx=null;growthFX.clear();growthFrame=null;clearTool();rebuild();
   if(i.track){beginTrack(b);toast(i.name+' moved · Draw a new circuit and queue');return}
   selectStructure(b);
