@@ -3,13 +3,14 @@
 const ParkPerformance=(()=>{
  const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','thoughts','overlays'];
  const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign'];
- const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup'];
+ const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample'];
  const visitorSampleKeys=['visitorTimers','visitorNeeds','visitorDeparture','visitorMove','visitorThought'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
  const flagLabels={simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../simulation/visitors/behaviour-settings.js');
- const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorNeedsHz:0});
+ const MovementFrequency=typeof ParkWalkingFrequency!=='undefined'?ParkWalkingFrequency:require('../simulation/visitors/walking-frequency.js');
+ const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorNeedsHz:0,visitorMovementHz:0,movementInterpolation:true});
  const empty=()=>Object.fromEntries([...keys,...breakdownKeys,...visitorBreakdownKeys,...visitorSampleKeys].map(k=>[k,0]));
  function summarize(samples,elapsed){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
@@ -35,6 +36,18 @@ const ParkPerformance=(()=>{
    placementEvents:placementEvents.map(e=>({kind:e.kind,ms:round(e.ms),stages:Object.fromEntries(Object.entries(e.stages).map(([k,v])=>[k,round(v)]))})),placementRebuilds:rebuilds,thoughtCandidatesPerFrame:round(avg(samples,s=>s.thoughtCandidates??0)),thoughtProjectionsPerFrame:round(avg(samples,s=>s.thoughtProjections??0)),thoughtVisible:latest?.thoughtVisible??0,thoughtActive:latest?.thoughtActive??0,staticChunks:latest?.staticChunks??0,staticChunksRebuilt:sum(samples,s=>s.staticChunksRebuilt??0),staticChunksRemoved:sum(samples,s=>s.staticChunksRemoved??0),staticChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticChunksRebuilt??0),0),staticProfileChunksRebuilt:sum(samples,s=>s.staticProfileChunksRebuilt??0),staticProfileChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticProfileChunksRebuilt??0),0),staticProfileChunksPending:latest?.staticProfileChunksPending??0,
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    visitorBreakdownMs:Object.fromEntries(visitorBreakdownKeys.map(k=>[k,round(avg(samples,s=>s.times[k]??0))])),visitorSampledMs:sum(samples,s=>s.visitorSampledPeople??0)>0?Object.fromEntries(visitorSampleKeys.map(k=>[k,round(avg(samples,s=>s.times[k]??0))])):null,visitorSteps:sum(samples,s=>s.visitorSteps??0),visitorUpdates:sum(samples,s=>s.visitorUpdates??0),visitorSampledPeople:sum(samples,s=>s.visitorSampledPeople??0),visitorNeedsCalls:sum(samples,s=>s.visitorNeedsCalls??0),visitorNeedsFlushes:sum(samples,s=>s.visitorNeedsFlushes??0),visitorNeedsDeferred:sum(samples,s=>s.visitorNeedsDeferred??0),visitorCpuMsPerStep:round(sum(samples,s=>Math.max(0,(s.times.visitors??0)-(s.times.activities??0)))/Math.max(1,sum(samples,s=>s.visitorSteps??0))),
+   visitorMovement:{
+    selectedHz:latest?.movementSelectedHz??0,interpolation:!!latest?.movementInterpolation,
+    effectiveHz:round(sum(samples,s=>s.movementEffectiveUpdates??0)/Math.max(.001,sum(samples,s=>s.movementEligibleTime??0))),
+    updates:sum(samples,s=>s.movementUpdates??0),deferred:sum(samples,s=>s.movementDeferred??0),
+    transitionFlushes:sum(samples,s=>s.movementFlushes??0),
+    estimatedCpuMsPerFrame:round(sum(samples,s=>s.times.walkingSample??0)/Math.max(1,sum(samples,s=>s.walkingTimingSamples??0))*avg(samples,s=>s.movementAttempts??0)),
+    estimatedInterpolationMsPerFrame:round(sum(samples,s=>s.times.interpolationSample??0)/Math.max(1,sum(samples,s=>s.interpolationTimingSamples??0))*avg(samples,s=>s.interpolationAttempts??0)),
+    cpuSampleMs:round(sum(samples,s=>s.times.walkingSample??0)),
+    cpuSamples:sum(samples,s=>s.walkingTimingSamples??0),
+    interpolationCpuSampleMs:round(sum(samples,s=>s.times.interpolationSample??0)),
+    interpolationCpuSamples:sum(samples,s=>s.interpolationTimingSamples??0)
+   },
    crowdBreakdownMs:Object.fromEntries(breakdownKeys.map(k=>[k,round(avg(samples,s=>s.times[k]??0))])),crowdPopulationChanges:sum(samples,s=>s.crowdPopulationChanges??0),gpuPrunePasses:sum(samples,s=>s.gpuPrunePasses??0),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
    lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,
@@ -97,6 +110,8 @@ const ParkPerformance=(()=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
    for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
    counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads · '+s.gpuInstanceUploadsPerFrame+' uploads/frame · '+s.gpuVisitorsPerBatch+' people/batch · '+s.gpuGeometryGroups+' geometry groups · '+s.gpuAtlasPages+' atlas pages ('+s.gpuAtlasOccupancyPercent+'% filled, '+s.gpuAtlasPartialPages+' partial, '+s.gpuSingletonPages+' singleton visible)'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
+   const m=s.visitorMovement;
+   counters.textContent+=' · Walking '+(m.selectedHz?m.selectedHz+' Hz':'Original')+' / '+m.effectiveHz+' Hz actual · '+m.updates+' updates / '+m.deferred+' deferred / '+m.transitionFlushes+' flushes';
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
    if(r)notice.textContent='10-second capture ready. Copy report.';
   }});
@@ -121,6 +136,20 @@ const ParkPerformance=(()=>{
   needsSelect.value=String(flags.visitorNeedsHz);
   needsSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorNeedsHz=Balance.routineNeedsHz(Number(needsSelect.value));needsSelect.value=String(flags.visitorNeedsHz);invalidate()});
   needsRow.append(el('span','Visitor needs frequency'),needsSelect);toggles.append(needsRow);
+  const movementRow=el('label'),movementSelect=el('select'),interpolationRow=el('label'),interpolationCheck=el('input');
+  movementSelect.setAttribute('aria-label','Visitor movement frequency');
+  for(const hz of MovementFrequency.options){const o=el('option',hz?hz+' Hz':'Original (every step)');o.value=String(hz);movementSelect.append(o)}
+  interpolationCheck.type='checkbox';interpolationCheck.setAttribute('aria-label','Movement interpolation');
+  function displayMovement(){
+   movementSelect.value=String(flags.visitorMovementHz);
+   interpolationCheck.checked=flags.movementInterpolation;interpolationCheck.disabled=flags.visitorMovementHz===0;
+  }
+  displayMovement();
+  movementSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorMovementHz=MovementFrequency.frequency(Number(movementSelect.value));displayMovement();invalidate()});
+  interpolationCheck.addEventListener('change',()=>{if(!enabled())return;flags.movementInterpolation=interpolationCheck.checked;invalidate()});
+  movementRow.append(el('span','Visitor movement frequency'),movementSelect);
+  interpolationRow.append(interpolationCheck,el('span','Movement interpolation'));
+  toggles.append(movementRow,interpolationRow);
   const pageRow=el('label'),pageSelect=el('select');
   pageSelect.setAttribute('aria-label','GPU atlas page capacity');pageSelect.title='Maximum templates per compatible atlas page. Changing capacity rebuilds the cache; warm up before recording. Original batching uses 32.';
   for(const size of gpuBudget.PAGE_OPTIONS){const option=el('option',size+' templates');option.value=String(size);pageSelect.append(option)}
@@ -128,7 +157,7 @@ const ParkPerformance=(()=>{
   pageSelect.addEventListener('change',()=>{if(!enabled())return;flags.gpuAtlasPageSize=gpuBudget.pageSizeOption(Number(pageSelect.value));pageSelect.value=String(flags.gpuAtlasPageSize);invalidate()});
   pageRow.append(el('span','GPU atlas page capacity'),pageSelect);toggles.append(pageRow);
   const restore=el('button','Restore default switches');restore.type='button';
-  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);needsSelect.value=String(flags.visitorNeedsHz)}
+  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);needsSelect.value=String(flags.visitorNeedsHz);displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
   host.append(summary,actions,table,counters,toggles,notice);
   function reset(){restoreFlags();profiler.reset();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Waiting for frames…';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}

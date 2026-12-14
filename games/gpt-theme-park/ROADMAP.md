@@ -2020,7 +2020,7 @@ The experiment batches only unowned wandering needs; managed activities retain o
 
 #### FOUND-04F — Configurable visitor movement frequency & interpolation
 
-**Planned** · `found-04f`
+**Implemented experiment in v0.5.368 · device validation pending** · `found-04f`
 
 - Build upon the existing game rather than recreating it. Add an independent experimental Visitor Movement Frequency selector to the existing Debug panel: Original (current frame-driven simulation steps, default), 30 Hz, 20 Hz and 15 Hz. Add a Movement Interpolation toggle, enabled by default for reduced-rate movement; Original must retain the exact existing movement/render path. Switch live and reset to Original using existing diagnostics conventions. Keep the FOUND-04D.1B needs selector independent; do not throttle thinking, destination reconsideration, need timers, staff, managed queue/service/ride motion, transport or the main simulation/render loop in this experiment.
 
@@ -2031,6 +2031,8 @@ The experiment batches only unowned wandering needs; managed activities retain o
 - Render smooth positions and headings between authoritative movement samples using bounded render-only interpolation; never feed interpolated coordinates into navigation, needs, admission or collision. Reuse the existing shared CPU/GPU crowd preparation, projection, visibility and selection presentation so characters, shadows, attached items and visitor markers agree. Do not interpolate across teleports, boarding/unboarding, route discontinuities or new/removed guests. Reset or flush state on live frequency changes, pause/resume, speed changes, hidden-tab recovery and park load/reset. No saved scheduling fields, extra per-frame geometry rebuilds, new GPU upload passes or forced 30 FPS cap. Keep rendering at its existing frequency.
 
 - Add lightweight profiler counters for actual walking updates, skipped/deferred calls, immediate boundary flushes, accumulated time and interpolation CPU overhead; keep diagnostics inactive outside captures. Use existing warmed A/B protocol from FOUND-04E at 1,000, 2,000 and 5,000 visitors: compare Original versus 30 Hz first, then 20/15 Hz, interpolation on/off, with matched population, speed, needs mode, camera, graphics and viewport. Record CPU/frame, movement cost, p95 frame interval and actual FPS. Test walking speed, route corners, gate arrival/exit, queues, park closure, live toggles, pause, faster speeds, low FPS and desktop/mobile visual continuity. Keep Original as default until evidence justifies a change; report net gains rather than assuming half the movement calls halves total CPU.
+
+Implementation: only visitors wandering between public waypoints participate. Each existing simulation step accumulates distance at the current stamina-dependent pace and flushes immediately at a waypoint. Gate, departure and managed movement stay at the original cadence. Invalidated segments are cleared rather than replayed through removed paths. Presentation may lag by one sampling interval and snaps on discontinuities. See the [walking experiment guide](docs/visitor-walking-frequency.md).
 
 ### FOUND-05 — Evaluate genuinely shared character geometry
 

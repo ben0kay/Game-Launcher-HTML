@@ -36,5 +36,5 @@ assert(perfRoadmap.includes('deferred, not marked complete'));
 console.log('Foundational performance plan, fresh phase IDs, prompt parity and historical PERF scope verified.');
 
 const simPhase=perf.phases.find(x=>x.id==='found-04');
-assert.equal(simPhase.subphases.map(x=>x.id).join(','),'found-04a,found-04b,found-04c,found-04c-1,found-04d,found-04e');
-for(const child of simPhase.subphases){assert(active.includes('#### '+child.title));for(const item of child.items)assert(active.includes('- '+item));assert(api.ideaPrompt(park,child,perf,[simPhase]).includes(simPhase.title));}
+assert.equal(simPhase.subphases.map(x=>x.id).join(','),'found-04a,found-04b,found-04c,found-04c-1,found-04d,found-04e,found-04f');
+for(const child of simPhase.subphases){assert(active.includes('#### '+child.title));for(const item of child.items)assert(active.includes(item.startsWith('Implemented experiment')?'**'+item+'**':'- '+item));assert(api.ideaPrompt(park,child,perf,[simPhase]).includes(simPhase.title));}

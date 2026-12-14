@@ -22,11 +22,12 @@ const ParkShadows=(()=>{
    else if(high)contactPatch(x,z,f.w*M.TILE/2+.24,f.h*M.TILE/2+.24,-.58);
   }
  }
- function guestContact(guests,high,visibleGuest){
+ function guestContact(guests,high,visibleGuest,pose=null){
   for(const g of guests){
    if(!visibleGuest(g)||g.stage==='riding'||g.shopSeat!=null||(g.y??0)>.45)continue;
    const reach=(g.scale??1)*(high?.50:.36);
-   contactPatch(g.x,g.z,reach,reach*.76,-.74);
+   const render=pose?pose(g):g;
+   contactPatch(render.x,render.z,reach,reach*.76,-.74);
   }
  }
  return {contactPatch,staticContact,guestContact};
@@ -48,7 +49,7 @@ const ParkShadows=(()=>{
   gl.disable(gl.BLEND);
   gl.disable(gl.STENCIL_TEST);
  }
- function drawContact(ownedKey,projected,graphics,contact,lighting,revision,builds,parcels,guests,mesh){
+ function drawContact(ownedKey,projected,graphics,contact,lighting,revision,builds,parcels,guests,mesh,pose=null){
   const strength=(graphics?.contactStrength??.75)*(contact===2?.29:.19)*(1-lighting.night*.48);
   if(!contact||!strength){
    if(contactMesh)releaseBuffer(contactMesh.buffer);
@@ -60,7 +61,7 @@ const ParkShadows=(()=>{
   if(contactKey!==key){
    contactKey=key;contactMesh=replace(contactMesh,()=>staticContact(builds,parcels,level));
   }
-  if(guests.length)contactGuests=upload(()=>guestContact(guests,level),contactGuests,gl.DYNAMIC_DRAW);
+  if(guests.length)contactGuests=upload(()=>guestContact(guests,level,pose),contactGuests,gl.DYNAMIC_DRAW);
   else if(contactGuests){releaseBuffer(contactGuests.buffer);contactGuests=null}
   // Keep pixels shaded by the sun pass out of the contact pass.
   beginGroundShade(!projected);

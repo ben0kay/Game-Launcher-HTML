@@ -13,8 +13,11 @@ const ParkMovement=(()=>{
 
  // Move only horizontal coordinates. Callers own arrival state and poses.
  function walk(person,point,dt,epsilon=0,profile='visitor',animateArrival=true){
+  return walkDistance(person,point,Needs.walkingPace(person,profile)*dt,epsilon,animateArrival);
+ }
+ function walkDistance(person,point,step,epsilon=0,animateArrival=true){
   const dx=point.x-person.x,dz=point.z-person.z;
-  const distance=Math.hypot(dx,dz),step=Needs.walkingPace(person,profile)*dt;
+  const distance=Math.hypot(dx,dz);
   const moving=distance>step;
   if(distance>epsilon&&(animateArrival||moving)){
    person.heading=Math.atan2(dx,dz);
@@ -29,6 +32,6 @@ const ParkMovement=(()=>{
   person.z=point.z;
   return true;
  }
- return {center,tileCenter,walk};
+ return {center,tileCenter,walk,walkDistance};
 })();
 if(typeof module!=='undefined')module.exports=ParkMovement;

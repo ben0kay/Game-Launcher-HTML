@@ -27,7 +27,7 @@ const ParkThoughtBubbles=(()=>{
    const node=pool.pop()??document.createElement('div');node.className='guest-thought';
    const item={guest:g,node};host.append(node);visible.set(g.id,item);return item;
   }
-  function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof}){
+  function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof,pose=null}){
    if(display==='hidden'){if(mode!==null)clear();return}
    const changedOnly=display==='change';
    if(mode!==display){clear();mode=display;if(changedOnly)for(const g of guests)if(Icons.overhead(thoughtInfo(g.thought)))active.set(g.id,{guest:g,until:now+LIFETIME})}
@@ -38,7 +38,7 @@ const ParkThoughtBubbles=(()=>{
    let candidates=0,projections=0;
    // Reuse positions within the same paint. Candidate discovery stops at the cap.
    const positions=new Map();
-   function locate(g){if(!positions.has(g.id)){projections++;positions.set(g.id,position(g,project,box,selected))}return positions.get(g.id)}
+   function locate(g){if(!positions.has(g.id)){projections++;positions.set(g.id,position(pose?pose(g):g,project,box,selected))}return positions.get(g.id)}
    if(scan){
     lastScan=now;lastSelected=selected;
     if(changedOnly)for(const [id,a] of active)if(a.until<=now)active.delete(id);

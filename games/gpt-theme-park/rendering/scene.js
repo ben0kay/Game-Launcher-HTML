@@ -170,7 +170,7 @@ const ParkScene=(()=>{
  const shadowPass=ParkShadows.create(gl,loc,shadowSupported,{
   replace,upload,releaseBuffer,
   staticContact:(builds,parcels,high)=>shadowGeometry.staticContact(builds,parcels,high,perimeter),
-  guestContact:(guests,high)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest),
+  guestContact:(guests,high,pose)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest,pose),
   boundary:parcels=>{gate(false);perimeter(ParkModel.boundary({parcels}));transportSiteModels.drawPreviewShadows()}
  });
  const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh,vertexCount});
@@ -186,7 +186,7 @@ const ParkScene=(()=>{
   });
   for(const leaf of doorLeaves)mesh(leaf.mesh,0,-1,-leaf.side*(1-opening)*Math.PI,leaf.pivot);
  }
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
@@ -435,7 +435,7 @@ const ParkScene=(()=>{
  growthMeshes.draw(growth,mesh,selection,hover);
  const shadowMark=prof?.mark();
  const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,()=>{drawStatic();drawLeaves(mesh,gateDoor);mesh(coasterDraftMesh);drawCoasterAssembly(mesh)},selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
- shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh);prof?.end('shadows',shadowMark);
+ shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh,pose);prof?.end('shadows',shadowMark);
  if(wasteRenderer.size)wasteRenderer.draw(mesh,(perspective||view).sphereVisibility(size.w,size.h));
  if(lighting.night>0)groundLights.draw(builds,revision,lighting.night,(perspective||view).sphereVisibility(size.w,size.h),mesh);
  if(animate&&waterMesh?.count){
@@ -480,12 +480,12 @@ const ParkScene=(()=>{
   const lod=diag?.characterLOD===false?null:{selected:selectedPeople,projectedHeight:perspective?
    g=>perspective.projectedHeight(g,height):
    g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
-  mesh(crowd.upload(guests,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId));
+  mesh(crowd.upload(guests,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId,pose));
   if(gpu){
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
-   const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection});triangles+=stats.triangles;drawCalls+=stats.drawCalls;
-   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId));}
+   const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection},pose);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
+   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose));}
   }
   if(diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();

@@ -44,9 +44,9 @@ const ParkCrowdRenderer=(()=>{
   for(let i=0,j=0;i<t.length;i+=vertexStride,j++)data[j]=t[i+1]<limit?1-t[i+1]/limit:0;
   weightCache.set(t,{scale,data});return data;
  }
- function packOriginal(people,templates,animate,directional){
+ function packOriginal(people,templates,animate,directional,pose){
   let o=0;
-  for(let k=0;k<people.length;k++){const g=people[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
+  for(let k=0;k<people.length;k++){const g=pose?pose(people[k]):people[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
    const basis=g.rideBasis;
    for(let i=0;i<t.length;i+=vertexStride){
     const x=t[i],y=t[i+1],nx=t[i+6],ny=t[i+7],nz=t[i+8];
@@ -73,11 +73,11 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function packOptimized(people,templates,animate,directional){
+ function packOptimized(people,templates,animate,directional,pose){
   const dst=crowdData,bytes=crowdBytes,vs=vertexStride,gs=gpuStride;
   let o=0;
   for(let k=0;k<people.length;k++){
-   const g=people[k],t=templates[k],gx=g.x,gy=g.y,gz=g.z,basis=g.rideBasis;
+   const g=pose?pose(people[k]):people[k],t=templates[k],gx=g.x,gy=g.y,gz=g.z,basis=g.rideBasis;
    const walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair';
    const phase=walking?Math.sin(g.walk):0,positive=phase*.11,negative=walking?Math.sin(g.walk+Math.PI)*.11:0;
    const bob=walking?Math.abs(phase)*.055:0,w=walking?weights(t,g.scale):null;
@@ -120,14 +120,14 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null,hiddenId=null){
+ function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null,hiddenId=null,pose=null){
   const mark=prof?.mark(),visibilityMark=prof?.mark();
   people.length=0;templates.length=0;let count=0,eligible=0,culled=0;
   let changed=active.size!==guests.length;
   for(const g of guests){
    if(!changed&&active.get(g.id)!==g)changed=true;
    if(g.id===hiddenId||!visibleGuest(g))continue;
-   eligible++;if(!inView(g,frustum)){culled++;continue}
+   eligible++;if(!inView(pose?pose(g):g,frustum)){culled++;continue}
    people.push(g);
   }
   // Retain off-screen and temporarily hidden guests; prune only departures.
@@ -145,7 +145,7 @@ const ParkCrowdRenderer=(()=>{
    const index=(start+step)%total,g=people[index],previous=lodHistory.get(g);
    let detail='high';
    if(lod?.projectedHeight&&!protectedDetail(g,lod.selected)){
-    const wanted=chooseLOD(lod.projectedHeight(g),previous,lod.thresholds);
+    const wanted=chooseLOD(lod.projectedHeight(pose?pose(g):g),previous,lod.thresholds);
     detail=wanted;
     if(previous&&previous!==wanted){
      if(switched<limit){switched++;nextCursor=(index+1)%total}
@@ -176,7 +176,7 @@ const ParkCrowdRenderer=(()=>{
   if(!count){if(mesh)mesh.count=0;prof?.end('crowd',mark);return mesh??null}
   const packMark=prof?.mark();guests=people;
   if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
-  if(optimized)packOptimized(guests,templates,animate,directional);else packOriginal(guests,templates,animate,directional);
+  if(optimized)packOptimized(guests,templates,animate,directional,pose);else packOriginal(guests,templates,animate,directional,pose);
   if(!mesh)mesh={buffer:createBuffer(),count:0};
   prof?.end('crowdPack',packMark);prof?.end('crowd',mark);
   const uploadMark=prof?.mark();bufferUpload(mesh.buffer,crowdBytes.subarray(0,count*4),usage);prof?.end('crowdUpload',uploadMark);

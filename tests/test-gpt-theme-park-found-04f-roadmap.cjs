@@ -9,7 +9,7 @@ assert(source.subphases.findIndex(p=>p.id===phase.id)>source.subphases.findIndex
 assert.equal(JSON.stringify(source),JSON.stringify(generated));
 const roadmap=read('games/gpt-theme-park/ROADMAP.md');
 const start=roadmap.indexOf('#### '+phase.title),end=roadmap.indexOf('### FOUND-05',start),section=roadmap.slice(start,end);
-assert(start>=0&&end>start);assert(section.includes('**Planned** · `found-04f`'));
-for(const item of phase.items)assert(section.includes('- '+item),item);
+assert(start>=0&&end>start);assert(section.includes('**Implemented experiment in v0.5.368 · device validation pending** · `found-04f`'));
+for(const item of phase.items)assert(section.includes(item.startsWith('Implemented experiment')?'**'+item+'**':'- '+item),item);
 for(const term of ['Original','30 Hz','20 Hz','15 Hz','Movement Interpolation','FOUND-04D.1B','render-only interpolation','1,000, 2,000 and 5,000','no duplicate movement engine'])assert(section.includes(term),term);
-console.log('FOUND-04F planned movement experiment: source, generated catalogue, roadmap and safeguards agree.');
+console.log('FOUND-04F movement experiment: source, generated catalogue, roadmap and safeguards agree.');

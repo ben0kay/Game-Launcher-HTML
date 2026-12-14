@@ -253,7 +253,7 @@ const ParkGpuCrowd=(()=>{
    const data=instances.subarray(0,needed),mark=prof?.mark();
    buffers.bufferUpload(instanceBuffer,data,gl.DYNAMIC_DRAW);prof?.end('gpuInstanceUpload',mark);prof?.count('gpuInstanceUploadBytes',data.byteLength);prof?.count('gpuInstanceUploadCalls',1);
   }
-  function draw(view,width,height,ambient,animate,prof,restoreProgram,options={}){
+  function draw(view,width,height,ambient,animate,prof,restoreProgram,options={},pose=null){
    if(!batches.length||!program)return {triangles:0,drawCalls:0};
    let triangles=0,drawCalls=0,drawFailed=false;const mark=prof?.mark();
    try{
@@ -273,13 +273,13 @@ const ParkGpuCrowd=(()=>{
     if(consolidated){
      let needed=0;for(const {page} of batches)needed+=page.people.length/2*STRIDE;
      ensureInstances(needed);let o=0;
-     for(const {page} of batches)for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,page.people[i],page.people[i+1],animate);
+     for(const {page} of batches)for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,pose?pose(page.people[i]):page.people[i],page.people[i+1],animate);
      uploadInstances(needed,prof);
     }
     let boundGroup=null;
     for(const {group,page} of batches){
      const count=page.people.length/2,needed=count*STRIDE;
-     if(!consolidated){ensureInstances(needed);let o=0;for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,page.people[i],page.people[i+1],animate);uploadInstances(needed,prof)}
+     if(!consolidated){ensureInstances(needed);let o=0;for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,pose?pose(page.people[i]):page.people[i],page.people[i+1],animate);uploadInstances(needed,prof)}
      gl.bindTexture(gl.TEXTURE_2D,page.texture);gl.uniform2f(loc.uAtlasSize,group.n,page.height);
      if(!consolidated||boundGroup!==group){
       gl.bindBuffer(gl.ARRAY_BUFFER,group.index);gl.enableVertexAttribArray(loc.aVertex);gl.vertexAttribPointer(loc.aVertex,1,gl.FLOAT,false,4,0);ext.vertexAttribDivisorANGLE(loc.aVertex,0);boundGroup=group;
