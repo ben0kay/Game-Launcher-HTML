@@ -46,7 +46,16 @@ const ParkAssetConfiguration=(()=>{
   read:b=>b[id],write:(model,b,value)=>value===undefined?delete b[id]:model.setVisitSetting(b,id,value),...options
  });
  const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('../simulation/maintenance/condition.js');
+ const fleet=(id,label,{key,min,max,units})=>({
+  id,label,units,policy:'close-drain-apply',control:'stepper',applies:item=>!!item.ride?.fleet,
+  default:item=>item.ride.fleet[key],limits:item=>({min,max:typeof max==='function'?max(item):max,step:1}),
+  changed:(build,_model,runtime)=>runtime?.refreshFleet?.(build)
+ });
  const builtins=create([
+  fleet('fleetCount','Boats',{key:'count',min:1,max:item=>item.ride.fleet.maxCount}),
+  fleet('fleetPassengers','Passengers per boat',{key:'passengers',min:1,max:item=>item.ride.slots.length}),
+  fleet('fleetDispatch','Dispatch timeout',{key:'dispatch',min:5,max:30,units:'s'}),
+  fleet('fleetSpacing','Minimum spacing',{key:'spacing',min:4,max:10,units:'world units'}),
   {id:'maintenancePolicy',label:'Maintenance policy',control:'dropdown',default:'inherit',
    description:'Inherit the park policy or choose a servicing threshold for this building.',
    applies:item=>item.conditionProfile?.mechanic===true,

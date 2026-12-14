@@ -37,9 +37,9 @@ before('simulation/transport/security-admission.js','simulation/visitors/visitor
 const context=vm.createContext({console});
 for(const name of names){
  vm.runInContext(read(name),context,{filename:name});
- if(name==='model.js')break;
+ if(name==='simulation/rides/rides.js')break;
 }
-assert(vm.runInContext('typeof ParkModel !== "undefined" && !!ParkModel.defaults() && typeof ParkCoasterConstruction.create === "function"',context),'classic browser model must initialize without CommonJS');
+assert(vm.runInContext('typeof ParkModel !== "undefined" && !!ParkModel.defaults() && typeof ParkCoasterConstruction.create === "function" && typeof ParkRides.create === "function"',context),'classic browser model must initialize without CommonJS');
 const shared=read('ui/inspectors/shared-sections.js');
 assert(shared.includes('cost=M.repairCost(b)')&&shared.includes("cost.toLocaleString('en-US')"),'repair price must be intact');
 console.log('Theme park startup: all referenced scripts parse, cache versions match, core functions are not duplicated.');

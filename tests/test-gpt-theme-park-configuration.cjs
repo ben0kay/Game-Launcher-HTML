@@ -16,6 +16,10 @@ assert.equal(legacy.visitCapacity,35);
 assert(M.configuration.request(legacy,'visitCapacity',35).unchanged);
 assert(M.configuration.request(legacy,'visitCapacity',undefined).ok);
 assert(!Object.hasOwn(legacy,'visitCapacity'));
+assert(M.configuration.request(legacy,'visitSeconds',22.5).ok);
+assert.equal(legacy.visitSeconds,22.5);
+assert(M.configuration.request(legacy,'visitSeconds',undefined).ok);
+assert(!Object.hasOwn(legacy,'visitSeconds'));
 
 const item=M.items.carousel;
 const config=Definitions.create([

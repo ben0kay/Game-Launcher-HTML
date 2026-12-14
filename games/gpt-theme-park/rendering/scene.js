@@ -74,7 +74,7 @@ const ParkScene=(()=>{
  const rideMeshes=new Map();
  function clearRideMeshes(){for(const record of rideMeshes.values())releaseBuffer(record.mesh.buffer);rideMeshes.clear();rideKey=null;}
  // Geometry-only fields; changing condition, queues, payments or clocks must not upload meshes.
- const geometrySignature=b=>[b.id,b.x,b.z,b.rot,b.sceneryVariant?.yaw,b.sceneryVariant?.height,b.installedUpgrades,b.configuration,b.route,b.coasterRoute];
+ const geometrySignature=b=>[b.id,b.x,b.z,b.rot,b.sceneryVariant?.yaw,b.sceneryVariant?.height,b.installedUpgrades,b.route,b.coasterRoute];
  const ferrisModels=ParkFerrisModels.create(geo,ParkModel,ParkRides);
  const {wheelRim}=ferrisModels;
  const shadowGeometry=ParkShadows.geometry(()=>verts,ParkModel);

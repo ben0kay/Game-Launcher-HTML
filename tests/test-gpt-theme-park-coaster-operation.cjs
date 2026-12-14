@@ -73,6 +73,18 @@ assert(M.coaster.edit(legacy,tight,{...tight.coasterRoute,closed:true,pillars:pi
 assert.match(Motion.compileCustomCoaster(tight).clearanceIssue,/cars|station/);
 assert(M.normalize(JSON.parse(JSON.stringify(legacy))).builds[0].coasterRoute.closed);
 
+const compose=cars=>Motion.compileCustomCoaster(b,{cars,passengersPerCar:2});
+for(const count of [1,2,4]){
+ const composed=compose(count);
+ assert.equal(composed?.clearanceIssue,'');
+ assert.equal(composed.cars,count);
+ assert.strictEqual(composed,compose(count));
+ assert.equal(composed.slots.length,count*2);
+ assert.equal(composed.physicalSlots.length,count*4);
+ assert.equal(composed.slots.at(-1).car,count-1);
+ assert.equal(composed.pose(count,0),null);
+}
+assert.equal(compose(12),null,'station rejects an overlong train');
 const profile=M.coaster.profile(b),bound=profile.trainClearance,verts=[],geo=Geometry.create(()=>verts);
 const eachVertex=(fn)=>{for(let i=0;i<verts.length;i+=10)fn(...verts.slice(i,i+3));};
 const inCar=(x,y,z)=>assert(Math.abs(x)<=bound.halfWidth+1e-8&&Math.abs(z)<=bound.halfLength+1e-8&&y>=-bound.below-1e-8&&y<=bound.above+1e-8,[x,y,z].join(','));

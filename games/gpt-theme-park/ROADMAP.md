@@ -1300,13 +1300,14 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 **Planned** · `gpt-park-extra-26`
 
 - Build on existing rides: one reusable data-driven configuration and fleet foundation for independent vehicles (boats or trains), connected cars per train, authored physical seat slots and operating passenger limits per car/vehicle. Keep physical seat geometry separate from permitted boarding capacity. Existing rides retain their legacy defaults unless explicitly opted in.
-- Three delivery packages: FLEET-01 (Codex) absorbs former FLEET-02 and the shared transaction/inspector infrastructure of FLEET-04, coordinating completion of CORE-16A–C in the same assignment; FLEET-03 (ChatGPT) absorbs former FLEET-04 ride-specific settings and adds coaster composition; FLEET-05 (verification) retains integrated checks. Former FLEET-02 and FLEET-04 are retired as separate tasks; their references mean the relevant merged scope. CORE-16A–C remain their canonical Major Plan 7 IDs, not duplicate work. All packages remain planned.
+- Three delivery packages: FLEET-01 (Codex) absorbs former FLEET-02 and the shared transaction/inspector infrastructure of FLEET-04, coordinating completion of CORE-16A–C in the same assignment; FLEET-03 (ChatGPT) absorbs former FLEET-04 ride-specific settings and adds coaster composition; FLEET-05 (verification) retains integrated checks. Former FLEET-02 and FLEET-04 are retired as separate tasks; their references mean the relevant merged scope. CORE-16A–C remain their canonical Major Plan 7 IDs, not duplicate work. FLEET-01 and CORE-16A–C shipped in v0.5.355. FLEET-03 and FLEET-05 are planned.
 - Reuse CORE-10 motion, CORE-13 operational state, CORE-16A–C configuration, COASTER-05 certification, existing queues, fares, maintenance, access, save and Track Core/ParkTrack caches. Coordinate FOUND/PERF track and crowd profiling. No parallel engine, per-rider path search, speculative physics or new public rides.
 
 #### FLEET-01 — Shared ride configuration & fleet foundation (Codex)
 
-**Planned** · `fleet-01`
+**Implemented foundation** · `fleet-01`
 
+- Implemented in v0.5.355. Splash can dispatch two boats independently on a certified route, with a shared FIFO and per-boat boarding limit. Cached swept spans reserve safe launch windows and the dock. The existing coaster compiler certifies variable connected-car layouts through an authoring hook. See the ride motion guide for the pilot limits.
 - Prerequisites: audit the existing ParkRides, ParkRideMotion, registered track/car/boat and seat geometry, CORE-13 lifecycle, current CORE-16 status and existing inspector/save adapters. Complete only missing CORE-16A–C work in this package: validated registry descriptors, generated inspector controls, safe apply/reset/cancel, per-instance overrides and migrations. Preserve canonical CORE-16 IDs and verify their existing parity examples; do not create a duplicate settings system.
 - Register stable carrier, connected-car and seat identities; immutable authored seat offsets and physical capacity, configurable boarding limit per car/vehicle, cars per train, independent carrier count, dispatch timeout and spacing with profile-defined defaults and dynamic limits. Separate requested/effective values; respect seat eligibility, accessibility, physical and station/track certification. Derive total capacity from enabled slots, not mesh edits. One queue and existing fare/refund, needs, experience, exit, maintenance, attendant and upgrade logic.
 - Implement reusable independent-carrier lifecycle (boarding, departing, travelling, holding, unloading), deterministic following and one station reservation, cached conflict zones for intersections/overlapping spans/curves, exclusive ordered reservations and bounded neighbor checks. Compile feasible vehicle count, train length and spacing from route, certified geometry, station sockets and safe staging/holding; reject unsafe configurations, deadlocks and unsupported multi-train profiles. Do not recompile per tick, search all pairs, or allow overlap/overtaking. Separate train cars from independently dispatched trains; include hooks for composition-aware motion, station clearance and capacity re-certification.
@@ -1838,22 +1839,25 @@ CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.
 
 #### CORE-16A — Shared asset configuration registry
 
-**Planned** · `core-16a`
+**Implemented foundation** · `core-16a`
 
+- Implemented in v0.5.355. Registered descriptors cover physical limits and settings policies. Ride age, indoor visit settings and maintenance policy use the existing model and persistence fields.
 - Complete or preserve the parent CORE-16 lazy context/provider work. Define reusable setting descriptors with stable IDs, labels, units, control type, default, finite min/max/step or enum choices, applicable capabilities, effective limit and change policy. Validate definitions in the existing asset registry; asset definitions opt into registered settings, never branch on building ID. Keep immutable definitions separate from per-instance overrides and derived effective values.
 - Wrap or migrate existing ride age and indoor visit capacity/duration controls as parity examples; reuse their existing authoritative model setters and save fields through adapters instead of storing duplicate values. Keep guest pricing, installed upgrades, staffing and progression effects owned by their current systems. Provide a shared resolved-settings API with bounded values, dynamic limits and explainable rejection; physical geometry, accessibility, capacity and operational safety always override requested settings. Do not activate new ride behavior yet.
 
 #### CORE-16B — Data-driven inspector controls
 
-**Planned** · `core-16b`
+**Implemented foundation** · `core-16b`
 
+- Implemented in v0.5.355. The existing inspector generates the Splash settings and displays requested and effective counts, reset, pending cancellation and validation feedback.
 - Add a compact Operating configuration section through the existing registered inspector sections and CORE-16 context contributions. Generate labelled native controls (stepper, slider, select or toggle) only for supported settings, with defaults, limits, units, tooltips, effective values, disabled/pending reasons and reset. Preserve existing inspector section layout, discovery secrecy, keyboard focus and portrait mobile ergonomics; do not add a separate inspector or duplicate controls.
 - Build controls only when selected asset/settings schema changes; update values and availability at the existing UI cadence without replacing focused inputs or reconstructing the DOM per frame. Use explicit Apply for changes requiring safe shutdown and confirmation; live-safe changes use the authoritative setter. Verify switching between different assets, multiple instances, invalid values and synthetic new setting registration without editing the central inspector.
 
 #### CORE-16C — Safe application, persistence & compatibility
 
-**Planned** · `core-16c`
+**Implemented foundation** · `core-16c`
 
+- Implemented in v0.5.355. Settings use one close-drain-apply transaction with scoped refresh, saved overrides and pending edits, existing fare refunds, and legacy defaults.
 - Use one model-level validated setting transaction with explicit live-safe, empty/idle-only and close-drain-apply policies. Coordinate CORE-13 operational state: stop new admissions, let dispatched riders finish, refund undeparted riders when applicable, preserve unrelated manual/breakdown/hazard/retrofit closure reasons, and reopen only when safe and consistent with previous operating intent. Reject invalid edits without mutation or payment; avoid ejecting passengers or changing physical seats mid-cycle.
 - Persist compact validated per-instance overrides through existing save, migration and relocation contracts; missing settings use legacy defaults, unknown or malformed values normalize safely, and derived caches are not saved. Define deterministic cancellation/resume for pending edits and preserve any paid work. Invalidate only affected ride/settings caches on committed change; no global navigation or mesh rebuild for ordinary settings edits. Cover old saves, round trips, moves, reset, independent buildings, closure and no-op settings; document the configuration and inspector extension standards. FLEET-04 is the first new ride configuration consumer.
 

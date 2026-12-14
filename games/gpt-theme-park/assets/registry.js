@@ -271,6 +271,19 @@ const ParkAssetRegistry=(()=>{
      throw new Error('Invalid mechanic base for '+id);
     items[id]={...items[id],mechanicBase:Object.freeze({positions:Object.freeze(positions.map(p=>Object.freeze([...p])))})};
    }
+   const fleet=item.ride?.fleet;
+   if(fleet!==undefined){
+    const slots=item.ride.slots;
+    if(!fleet||item.ride.motion!=='custom-track'||!item.track||!Number.isFinite(item.track.speed)||item.track.speed<=0||
+     fleet.count!==1||![1,2].includes(fleet.maxCount)||!Number.isInteger(fleet.passengers)||
+     !Array.isArray(slots)||slots.length>32||fleet.passengers<1||fleet.passengers>slots.length||
+     !Number.isInteger(fleet.dispatch)||fleet.dispatch<5||fleet.dispatch>30||
+     !Number.isInteger(fleet.spacing)||fleet.spacing<4||fleet.spacing>10||
+     !slots.every(slot=>slot&&[slot.forward,slot.lateral,slot.y].every(Number.isFinite)))
+     throw new Error('Invalid ride fleet for '+id);
+    items[id]={...items[id],ride:Object.freeze({...item.ride,fleet:Object.freeze({...fleet}),
+     slots:Object.freeze(slots.map(slot=>Object.freeze({...slot})))})};
+   }
    const settings=configuration===Configuration.builtins&&conditionProfile?.mechanic?
     [...new Set([...(item.settings??[]),'maintenancePolicy'])]:item.settings;
    if(settings!==undefined)items[id]={...items[id],settings:configuration.resolve({...items[id],settings})};

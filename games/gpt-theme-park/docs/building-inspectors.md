@@ -32,3 +32,5 @@ LITTER-03: `service-sections.js` registers the waste-disposal capacity section f
 
 
 TIER-01F: display optional asset Prestige I–V through `ParkModel.assetPrestige(assetId,true)` in the shared selection header area, refreshed only on selection/forced refresh. Hide the row for unranked assets. Prestige is static classification, separate from condition, tags, park rating and future per-instance ranks.
+
+CORE-16 settings belong in `assets/configuration.js`. Opt in by descriptor ID on the asset definition. The existing inspector generates controls and submits validated edits through `ParkModel.configuration`. Keep authoritative fields behind read/write adapters where they already exist. For route-dependent policies, supply validation and effective-value callbacks through the owning runtime. See the [fleet authoring guide](ride-motion.md#fleet-01) for an example.

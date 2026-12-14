@@ -193,7 +193,8 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  function setVisitSetting(b,key,value){
   if(!items[b.id]?.service?.indoor||!Object.hasOwn(visitLimits,key)||!Number.isFinite(value))return false;
   const [min,defaultMax]=visitLimits[key],max=key==='visitCapacity'?(items[b.id].service.maxCapacity??defaultMax):defaultMax;
-  b[key]=Math.min(max,Math.max(min,Math.round(value)));
+  const step=key==='visitSeconds'?.5:1;
+  b[key]=Math.min(max,Math.max(min,Math.round(value/step)*step));
   return true;
  }
  function rideMaxAge(b){return b.maxRideAge??items[b.id]?.ride?.maxAge}

@@ -204,6 +204,9 @@ const ParkVisitors=(()=>{
   const pendingConfiguration=new Set();
   const configuration={
    watch:build=>pendingConfiguration.add(build),
+   configurationIssue:rides.configurationIssue,
+   refreshFleet:rides.refreshFleet,
+   effectiveSetting:rides.effectiveFleetSetting,
    idle(build){
     const key=M.ownerKey(build);
     const ride=rides.rides.get(key),shop=shops.shops.get(key);

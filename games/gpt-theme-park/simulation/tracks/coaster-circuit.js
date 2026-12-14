@@ -92,8 +92,26 @@ const ParkCustomCoasterCircuit=(()=>{
   }
   return '';
  }
- function compile(profile,ends,records,stationLane){
-  const train=profile?.train,motion=profile?.trainMotion;
+ // Connected cars share a single dispatch and a single certified circuit.
+ // Build the requested physical layout before clearance and station checks.
+ function compose(profile,cars,passengersPerCar){
+  const template=profile.slots?.filter(slot=>slot.car===0);
+  if(!template?.length||!Number.isSafeInteger(cars)||cars<1||cars>16||
+   !Number.isSafeInteger(passengersPerCar)||passengersPerCar<1||passengersPerCar>template.length)return null;
+  const physicalSlots=[],slots=[];
+  for(let car=0;car<cars;car++){
+   for(let seatIndex=0;seatIndex<template.length;seatIndex++){
+    const slot=Object.freeze({...template[seatIndex],car,seatIndex});
+    physicalSlots.push(slot);
+    if(seatIndex<passengersPerCar)slots.push(slot);
+   }
+  }
+  return {train:Object.freeze({...profile.train,cars}),physicalSlots:Object.freeze(physicalSlots),slots:Object.freeze(slots)};
+ }
+ function compile(profile,ends,records,stationLane,composition){
+  const configured=composition&&profile?.train?compose(profile,composition.cars,composition.passengersPerCar):null;
+  if(composition&&!configured)return null;
+  const train=configured?.train??profile?.train,motion=profile?.trainMotion;
   if(!train||!motion||!ends?.entry||!ends?.exit||!records?.length)return null;
   const {entry,exit}=ends,lane=gap(entry,exit),tail=(train.cars-1)*train.carSpacing;
   if(!Number.isFinite(lane)||lane<tail+2*train.halfLength||Math.abs(entry.y-exit.y)>1e-7||
@@ -128,7 +146,7 @@ const ParkCustomCoasterCircuit=(()=>{
   try{
    const c=Core.createCircuit({points,station:stop,cars:train.cars,carSpacing:train.carSpacing,speeds,stationZone:zone});
    const clearanceIssue=certify(c,profile,stationLane,ends,records);
-   return Object.freeze({clearanceIssue,length:c.length,duration:c.nominalDuration,cars:c.cars,carSpacing:c.carSpacing,station:stop,stationLength:lane,
+   return Object.freeze({clearanceIssue,slots:configured?.slots??profile.slots,physicalSlots:configured?.physicalSlots??profile.slots,length:c.length,duration:c.nominalDuration,cars:c.cars,carSpacing:c.carSpacing,station:stop,stationLength:lane,
     // localPose is already world-space for this compiler. Do not apply
     // the fixed-preset station rotation/translation a second time.
     pose:(car,phase=0)=>Number.isInteger(car)&&car>=0&&car<c.cars&&Number.isFinite(phase)?c.localPose(car,phase):null,
@@ -137,14 +155,22 @@ const ParkCustomCoasterCircuit=(()=>{
  }
  function create(construction){
   const cache=new WeakMap();
-  function get(build){
+  function get(build,composition){
    const route=build?.coasterRoute;
    if(!route?.closed)return null;
    const profile=construction.profile(build),ends=construction.sockets(build);
-   const prior=cache.get(build);
-   if(prior?.route===route&&prior.profile===profile&&prior.ends===ends)return prior.circuit;
-   const circuit=compile(profile,ends,construction.geometry(build),construction.stationLane(build));
-   cache.set(build,{route,profile,ends,circuit});return circuit;
+   const cars=composition?.cars,passengers=composition?.passengersPerCar;
+   if(composition&&(!Number.isInteger(cars)||cars<1||cars>16||
+    !Number.isInteger(passengers)||passengers<1||passengers>profile.slots.length))return null;
+   let prior=cache.get(build);
+   if(prior?.route!==route||prior.profile!==profile||prior.ends!==ends){
+    prior={route,profile,ends,circuits:new Map()};
+    cache.set(build,prior);
+   }
+   const key=composition?cars+':'+passengers:'default';
+   if(!prior.circuits.has(key))prior.circuits.set(key,
+    compile(profile,ends,construction.geometry(build),construction.stationLane(build),composition));
+   return prior.circuits.get(key);
   }
   return {get};
  }

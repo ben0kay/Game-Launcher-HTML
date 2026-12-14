@@ -18,6 +18,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 [GPT Theme Park's development roadmap](games/gpt-theme-park/ROADMAP.md) includes Major Plan 3 for attraction discoveries, ride refits and park progression. The right-side HUD opens Facility Demand and Happiness, and restaurant inspectors show table occupancy and revenue. The game also offers optional time-of-day shadows and fixed park statistics buttons. Ride definitions support optional minimum ages.
 
+Splash Ride supports two independently dispatched boats on suitable circuits. The [ride motion guide](games/gpt-theme-park/docs/ride-motion.md#fleet-01) covers the shared configuration and fleet contracts.
+
 Steel Viper supports adjustable pillar construction, track previews and resumable paid drafts in GPT Theme Park. See the [game README](games/gpt-theme-park/README.md) for the editor controls.
 
 GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/ROADMAP.md) also include Major Plan 6 — Graphics, Lighting & Visual Polish (GFX-01–GFX-10), covering optional lighting, materials, ambient occlusion, shadows, surfaces, smoother geometry, visual effects and performance presets. Documentation only; no game or save changes.

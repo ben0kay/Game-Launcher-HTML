@@ -11,6 +11,7 @@ const ParkRides=(()=>{
  const QUEUE_SPACING=.775;
  const DEFAULT_DISPATCH_DELAY=10;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../tracks/track.js');
+ const Fleet=typeof ParkRideFleet!=='undefined'?ParkRideFleet:require('./fleet.js');
  const Motion=typeof ParkRideMotion!=='undefined'?ParkRideMotion:require('./motion.js');
  const {seat,partPose,trackPose,wheelPose,radialWavePose}=Motion;
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
@@ -28,6 +29,48 @@ const ParkRides=(()=>{
  function create({random=Math.random,getQueueSettings=()=>Patience.balance}={}){
   let rides=new Map(),net=null,park=null;
   const editing=new WeakSet();
+  const schedules=new WeakMap();
+  function fleetPlan(r,overrideId,overrideValue){
+   const profile=r.def.fleet;
+   const setting=(id,key)=>(id===overrideId?overrideValue:r.build.configuration?.[id])??profile[key];
+   const requested=setting('fleetCount','count'),passengers=setting('fleetPassengers','passengers');
+   const dispatch=setting('fleetDispatch','dispatch'),spacing=setting('fleetSpacing','spacing');
+   let schedule;
+   if(r.track&&requested>1){
+    // Bridge revisions change elevation, while the conservative swept spans
+    // deliberately use the same immutable horizontal channel layout.
+    const route=r.build.route;
+    let variants=schedules.get(route);
+    if(!variants)schedules.set(route,variants=new Map());
+    if(!variants.has(spacing))variants.set(spacing,Fleet.compile(r.track,r.duration,spacing));
+    schedule=variants.get(spacing);
+   }
+   return {requested,count:schedule?.window>dispatch+1e-6?requested:1,passengers,dispatch,spacing,schedule};
+  }
+  function applyFleet(r){
+   if(!r.def.fleet)return;
+   const plan=fleetPlan(r),previous=r.fleetPlan;
+   if(previous&&previous.count===plan.count&&previous.dispatch===plan.dispatch&&
+    previous.passengers===plan.passengers&&previous.schedule===plan.schedule)return;
+   r.fleetPlan=plan;
+   r.slots=Fleet.seats(r.def.slots,plan.passengers);
+   r.fleet=plan.count>1?Fleet.create(plan.count,plan.schedule):null;
+  }
+  function configurationIssue(build,id,value){
+   const r=rides.get(M.ownerKey(build));
+   if(r?.build!==build||!r.def.fleet||!id.startsWith('fleet'))return null;
+   const plan=fleetPlan(r,id,value);
+   if(plan.requested>plan.count)return 'The route needs more clear space for this fleet and dispatch timeout';
+   return null;
+  }
+  function refreshFleet(build){
+   const r=rides.get(M.ownerKey(build));
+   if(r?.build===build)applyFleet(r);
+  }
+  function effectiveFleetSetting(build,id){
+   const r=rides.get(M.ownerKey(build));
+   if(id==='fleetCount'&&r?.build===build)return r.fleetPlan?.count;
+  }
   function sync(builds,network,layout,only=null,scope=null){
    const sameTopology=net?.distance===network.distance&&net?.neighbors===network.neighbors;
    net=network;park={builds};let map;const next=only?rides:new Map();
@@ -61,12 +104,13 @@ const ParkRides=(()=>{
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
     Object.assign(r,{build:b,def,tierProfile:M.assetTier(b.id),motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey,r.route):null,queueCapacity});
+    if(!previous||!hasGuests(r)&&r.phase!=='running')applyFleet(r);
     if(r.motion.stationary){
      const cached=r.stationarySeats;
      r.stationarySeats=Motion.stationarySeats(b,def,cached,r.riders);
-     if(cached!==r.stationarySeats)for(const g of r.riders)Object.assign(g,seat(r,g.seat));
+     if(cached!==r.stationarySeats)for(const g of r.riders)Object.assign(g,seat(r,g.seat,g.rideCarrier));
     }
-    if(r.track)for(const g of r.riders)Object.assign(g,seat(r,g.seat));
+    if(r.track)for(const g of r.riders)Object.assign(g,seat(r,g.seat,g.rideCarrier));
     next.set(id,r);
    }rides=next;
   }
@@ -76,7 +120,7 @@ const ParkRides=(()=>{
    const min=ride.def.minAge,max=M.rideMaxAge(ride.build)??ride.def.maxAge;
    return (min==null&&max==null||Number.isFinite(guest.age)&&guest.age>=(min??0)&&guest.age<=(max??Infinity))&&
    (ride.stationarySeats?(guest.mobility==='wheelchair'?ride.stationarySeats.hasAccessible:ride.stationarySeats.hasOrdinary):
-    guest.mobility!=='wheelchair'||ride.def.slots.some(slot=>slot.accessible));
+    guest.mobility!=='wheelchair'||(ride.slots??ride.def.slots).some(slot=>slot.accessible));
   };
   const hasGuests=r=>!!(r.queue?.length||r.riders?.length||r.exiting?.length);
   const open=r=>!editing.has(r.build)&&M.operationalAvailable(r.build,!r.evacuating,true);
@@ -97,7 +141,7 @@ const ParkRides=(()=>{
     for(const guest of r.queue){guest.stage='queueExit';guest.thought='rideClosed';}
    }
   }
-  const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<r.def.slots.length;
+  const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<(r.slots??r.def.slots).length;
   const canApproach=(g,r)=>available(r)&&canRide(g,r)&&(!r.def.walkUp||hasWalkUpSpace(r));
   const eligible=g=>[...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
   // Prepare only reachable, suitable rides. Channel appeal is independent of catalogue size.
@@ -139,7 +183,7 @@ const ParkRides=(()=>{
    }
    return last;
   }
-  function freeSeat(r,g,car=null){if(r.stationarySeats)return r.stationarySeats.free(g.mobility==='wheelchair');const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
+  function freeSeat(r,g,car=null,carrier=null){if(r.stationarySeats)return r.stationarySeats.free(g.mobility==='wheelchair');const occupied=new Set((carrier?.riders??r.riders).map(v=>v.seat));const free=(r.slots??r.def.slots).map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r,onPayment=()=>{}){
    if(!canApproach(g,r)||r.queue.includes(g)||r.riders.includes(g))return false;
    if(r.def.walkUp){
@@ -154,10 +198,10 @@ const ParkRides=(()=>{
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
-   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
+   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
   }
   function leaveWithoutRide(g,node,thought='rideClosed'){
-   Patience.clear(g);
+   Patience.clear(g);delete g.rideCarrier;delete g.rideFare;
    Object.assign(g,center(M.tilePosition(node)),{y:0,node,target:null,previous:-1,stage:'wandering',
     rideId:null,thought,cooldown:5,seat:-1,accessibleSeat:false,rideBasis:null});
   }
@@ -233,21 +277,22 @@ const ParkRides=(()=>{
    }
    r.queue.length=write;
   }
-  function boardGuest(r,g,slot,fee,onPayment){
+  function boardGuest(r,g,slot,fee,onPayment,carrier=null){
    Patience.clear(g);g.queueAbandoned=false;
    g.money-=fee;g.rideFare=fee;onPayment(fee);r.revenue+=fee;
-   Object.assign(g,{stage:'riding',rideId:r.id,node:null,target:null,seat:slot,accessibleSeat:!!r.def.slots[slot].accessible,thought:'riding'});
+   Object.assign(g,{stage:'riding',rideId:r.id,node:null,target:null,seat:slot,accessibleSeat:!!(r.slots??r.def.slots)[slot].accessible,thought:'riding'});
    if(r.def.wheel)g.wheelExitStep=r.wheelSteps+r.def.wheel.cars;
-   Object.assign(g,seat(r,g.seat));r.stationarySeats?.occupy(slot);r.riders.push(g);
+   if(carrier){g.rideCarrier=carrier.id;carrier.riders.push(g)}
+   Object.assign(g,seat(r,g.seat,g.rideCarrier));r.stationarySeats?.occupy(slot);r.riders.push(g);
   }
-  function board(r,onPayment,car=null){
-   const before=r.riders.length;
-   while(r.queue.length&&r.riders.length<r.def.slots.length&&r.queue[0].queueS>=r.lane.length-.03){
-    const g=r.queue[0],fee=g.quotedPrice??price(r),slot=freeSeat(r,g,car);if(slot<0)break;r.queue.shift();
-    if(g.money<fee){if(r.def.wheel||r.stationarySeats)leaveWithoutRide(g,r.exitKey);else discharge(g,r);continue}
-    boardGuest(r,g,slot,fee,onPayment);
+  function board(r,onPayment,car=null,carrier=null){
+   const manifest=carrier?.riders??r.riders,before=manifest.length;
+   while(r.queue.length&&manifest.length<(r.slots??r.def.slots).length&&r.queue[0].queueS>=r.lane.length-.03){
+    const g=r.queue[0],fee=g.quotedPrice??price(r),slot=freeSeat(r,g,car,carrier);if(slot<0)break;r.queue.shift();
+    if(g.money<fee){if(carrier||r.def.wheel||r.stationarySeats)leaveWithoutRide(g,r.exitKey);else discharge(g,r);continue}
+    boardGuest(r,g,slot,fee,onPayment,carrier);
    }
-   return r.riders.length-before;
+   return manifest.length-before;
   }
   function tickWheel(r,dt,onPayment){
    const w=r.def.wheel,step=2*Math.PI/w.cars;
@@ -257,7 +302,7 @@ const ParkRides=(()=>{
     r.time=Math.min(w.moveSeconds,r.time+dt);
     const t=r.time/w.moveSeconds,ease=t*t*(3-2*t);
     r.angle=(r.wheelSteps%w.cars+ease)*step;
-    for(const g of r.riders)Object.assign(g,seat(r,g.seat));
+    for(const g of r.riders)Object.assign(g,seat(r,g.seat,g.rideCarrier));
     if(t<1)return;
     r.wheelSteps++;r.angle=(r.wheelSteps%w.cars)*step;r.phase='loading';r.time=0;r.wheelDwell=0;
     // Only the returning gondola unloads; all other passengers stay aboard.
@@ -278,15 +323,67 @@ const ParkRides=(()=>{
    const wait=r.evacuating||(!r.queue.length&&!occupied)?.65:w.dwellSeconds/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
    if(occupied===2||r.wheelDwell>=wait){r.phase='running';r.time=0;r.wheelDwell=0}
   }
+  function unloadCarrier(r,carrier,onPayment,refund){
+   for(const g of carrier.riders){
+    if(refund){
+     const fare=g.rideFare??0;
+     g.money+=fare;r.revenue-=fare;
+     if(fare)onPayment(-fare);
+     leaveWithoutRide(g,r.exitKey);
+    }else discharge(g,r);
+    r.riders.splice(r.riders.indexOf(g),1);
+   }
+   carrier.riders.length=0;
+   Fleet.release(r.fleet,carrier);
+  }
+  function tickFleet(r,dt,onPayment,parkOpen){
+   if(!Number.isFinite(dt)||dt<=0)return;
+   const fleet=r.fleet,end=fleet.clock+dt;
+   const accepting=parkOpen&&open(r);
+   let station=fleet.station;
+   if(!accepting&&station)unloadCarrier(r,station,onPayment,true);
+   else if(station&&station.deadline<=end){
+    // A late tick still launches at the reserved deadline. Neither this
+    // carrier nor an earlier departure can jump through an occupied span.
+    fleet.clock=station.deadline;
+    Fleet.dispatch(fleet,station);
+   }
+   fleet.clock=end;
+   for(const carrier of fleet.carriers){
+    if(carrier.state!=='travelling')continue;
+    carrier.time=end-carrier.launched;
+    if(carrier.time>=r.duration){
+     unloadCarrier(r,carrier,onPayment,false);
+     r.cycles++;
+    }else for(const g of carrier.riders)Object.assign(g,seat(r,g.seat,carrier));
+   }
+   if(r.evacuating)clearQueue(r,dt);
+   if(accepting){
+    advanceQueue(r,dt);
+    if(r.queue[0]?.queueS>=r.lane.length-.03){
+     const delay=r.fleetPlan.dispatch/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
+     station=Fleet.reserve(fleet,delay);
+     if(station){
+      board(r,onPayment,null,station);
+      if(!station.riders.length)Fleet.release(fleet,station);
+      else if(station.riders.length===r.slots.length||
+       !r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty'))Fleet.dispatch(fleet,station);
+     }
+    }
+   }
+   r.phase=fleet.carriers.some(carrier=>carrier.state==='travelling')?'running':'loading';
+   if(r.evacuating&&!hasGuests(r))r.evacuating=false;
+  }
   function tick(dt,onPayment,parkOpen=true){
    for(const r of rides.values()){
     if(!r.ready)continue;
     if((!parkOpen||M.isDown(r.build))&&hasGuests(r))r.evacuating=true;
     advanceIndividualExits(r,dt);
+    if(r.fleet){tickFleet(r,dt,onPayment,parkOpen);continue}
     if(r.def.wheel){tickWheel(r,dt,onPayment);continue}
     if(r.phase==='running'){
      r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
-     if(!r.stationarySeats)for(const g of r.riders)Object.assign(g,seat(r,g.seat));
+     if(!r.stationarySeats)for(const g of r.riders)Object.assign(g,seat(r,g.seat,g.rideCarrier));
      if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.stationarySeats?.reset();r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++}
     }
     if(r.evacuating){
@@ -312,9 +409,9 @@ const ParkRides=(()=>{
     // Each successful boarding resets the shared dispatch timer.
     if(!r.riders.length||r.riders.length>ridersBefore)r.sinceBoarding=0;
     else r.sinceBoarding+=dt;
-    const delay=(r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY)/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
+    const delay=(r.fleetPlan?.dispatch??r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY)/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
     const early=!r.stationarySeats&&!r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty');
-    if(r.riders.length&&(r.riders.length===r.def.slots.length||early||r.sinceBoarding>=delay-1e-6)){
+    if(r.riders.length&&(r.riders.length===(r.slots??r.def.slots).length||early||r.sinceBoarding>=delay-1e-6)){
      r.phase='running';r.time=0;
     }
    }
@@ -350,7 +447,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,editBlocked,beginTrackEdit,endTrackEdit,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,configurationIssue,refreshFleet,effectiveFleetSetting,editBlocked,beginTrackEdit,endTrackEdit,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();

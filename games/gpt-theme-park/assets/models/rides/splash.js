@@ -70,7 +70,17 @@ const ParkSplashModels=(()=>{
   motion:{
    prepare(upload){boat=upload(splashBoat)},
    draw(mesh,b,r,tint){
-    if(b.route&&r?.track)mesh(boat,0,-1,0,undefined,tint,ParkRides.partPose(b,r,'boat'));
+    if(!b.route||!r?.track)return;
+    if(r.fleet){
+     let visible=false;
+     for(const carrier of r.fleet.carriers){
+      if(carrier.state==='parked')continue;
+      mesh(boat,0,-1,0,undefined,tint,ParkRides.partPose(b,r,'boat',carrier));
+      visible=true;
+     }
+     if(visible)return;
+    }
+    mesh(boat,0,-1,0,undefined,tint,ParkRides.partPose(b,r,'boat'));
    }
   }
  }};

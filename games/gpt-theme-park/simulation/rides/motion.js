@@ -19,7 +19,15 @@ const ParkRideMotion=(()=>{
  }
  const runningTime=ride=>ride?.phase==='running'?ride.time:0;
  const runningProgress=(ride,duration)=>ride?.phase==='running'?ride.time/duration:0;
- function trackPose(r){return T.pose(r.track,runningProgress(r,r.duration))}
+ function trackPose(r,carrier){
+  if(!carrier)return T.pose(r.track,runningProgress(r,r.duration));
+  if(carrier.poseTime!==carrier.time||carrier.poseTrack!==r.track||!carrier.pose){
+   carrier.poseTime=carrier.time;
+   carrier.poseTrack=r.track;
+   carrier.pose=T.pose(r.track,carrier.time/r.duration);
+  }
+  return carrier.pose;
+ }
  // Indexed wheels use the same local pose for renderer and riders. Gondolas stay upright.
  function wheelPose(b,angle=0,car=null){
   const w=M.items[b.id].ride.wheel,f=M.footprint(b.id,b.x,b.z,b.rot),yaw=b.rot*Math.PI/2,c=Math.cos(yaw),s=Math.sin(yaw),a=angle+(car===null?0:car*2*Math.PI/w.cars),u=car===null?0:w.radius*Math.sin(a),v=car===null?0:-w.radius*Math.cos(a);
@@ -139,8 +147,8 @@ const ParkRideMotion=(()=>{
    seat(b,r,slot){return uprightSeat(this.pose(b,r,'pod',slot.arm),slot)}
   },
   'custom-track':{
-   pose:(_b,r)=>r?.track?trackPose(r):null,
-   seat(b,r,slot){return seated(this.pose(b,r,'boat'),slot)}
+   pose:(_b,r,_part,carrier)=>r?.track?trackPose(r,carrier):null,
+   seat(b,r,slot,carrier){return seated(this.pose(b,r,'boat',carrier),slot)}
   },
   'pillar-coaster':{
    pose:(_b,r,_part,index)=>customPose(r,index),
@@ -153,9 +161,10 @@ const ParkRideMotion=(()=>{
  };
  function resolve(build){return motions[M.items[build.id].ride.motion]}
  function partPose(build,ride,part,index){return resolve(build).pose(build,ride,part,index)}
- function seat(ride,index){
-  const build=ride.build,motion=ride.motion??resolve(build),slot=ride.def.slots[index];
-  return ride.stationarySeats?.poses[index]??motion.seat(build,ride,slot);
+ function seat(ride,index,carrier){
+  const build=ride.build,motion=ride.motion??resolve(build),slot=(ride.slots??ride.circuit?.slots??ride.def.slots)[index];
+  const vehicle=Number.isInteger(carrier)?ride.fleet?.carriers[carrier]:carrier;
+  return ride.stationarySeats?.poses[index]??motion.seat(build,ride,slot,vehicle);
  }
  for(const item of Object.values(M.items)){
   if(item.ride&&item.ride.operational!==false&&!Object.hasOwn(motions,item.ride.motion))throw new Error('Unknown ride motion for '+item.id);
