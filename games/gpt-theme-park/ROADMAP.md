@@ -891,6 +891,8 @@ Visitor litter, functional disposal bins and janitor cleaning now live exclusive
 
 POV-06 — v0.5.378: experimental free walking camera via the eye button beside Save. Click an existing public path or queue tile; arrow keys/WASD walk at 3.2 wu/s using real frame time, mouse pointer lock supplies yaw/pitch (drag fallback), and touch arrows provide movement. Shared perspective camera and exact rendered queue centerline, revision-keyed path surface with small player radius and bounded steps; no off-path/ride entry or guest/save changes. Escape/Exit restores management view. Tile/path boundaries only, not individual scenery or people collision. Focused isolated checks; browser/device verification pending.
 
+POV-06 polish (v0.5.381): hide the management HUD and overlays during free walking; Escape restores desktop management, while touch retains only movement and Exit. Keep spawn selection and person POV unchanged.
+
 Idea 04 (improved ride cameras) should reuse this foundation.
 
 ### Idea 18 — Park entrances, admissions & transport infrastructure
@@ -1955,6 +1957,8 @@ Former Major Plan 8 — Final Renderer Modularisation — retired from active Id
 Ten groups: Trees, Flowers, Shrubs, Furniture, Lighting, Water, Fences & Walls, Structures, Decor and Theming. Existing assets retain their stable IDs, geometry, costs, footprints and functionality. New content is represented by generic disabled catalogue placeholders, not registered buildings. This is catalogue organization only; functional lighting, fences, water and themed asset expansion remain separate future passes.
 
 Continuous queue placement (v0.5.108): retain the committed queue tail as the next segment's start, anchor blue access shortcuts immediately, preserve straight-line validation, cost and busy-ride safeguards, and continue until Done or stationary RMB. Public path rectangles and camera gestures are unchanged.
+
+Queue/access shortcut polish (v0.5.381): double-click an existing queue's public tail to resume the same chain and anchor plaza paving immediately on a ride's exit tile or warning. Preserve shared placement validation, queue occupancy checks, pricing, ownership and length limits.
 
 Desktop placement controls (v0.5.110): wheel always zooms, middle-button horizontal drag rotates the preview in 90° steps using the existing orientation capability, and MMB does not pan during placement. Left-drag pan, right-drag orbit, existing selection gestures and mobile controls remain intact.
 

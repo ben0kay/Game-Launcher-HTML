@@ -37,3 +37,16 @@ body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#gues
 .free-pov-controls{display:none;gap:4px;touch-action:none}
 .free-pov-controls button{min-width:42px;min-height:40px;touch-action:none;user-select:none}
 @media (pointer:coarse){.free-pov-controls:not([hidden]){display:flex}}
+
+/* Free walking is a clean world view; spawn selection and person POV keep their HUD. */
+#park-screen.free-walking > :not(#walking-pov-hud),
+body:has(#park-screen.free-walking) :is(#toast,#research-notice,#coaster-validation-overlay) {
+ visibility:hidden;
+ pointer-events:none;
+}
+#park-screen.free-walking #walking-pov-hud {visibility:hidden;pointer-events:none}
+@media (pointer:coarse) {
+ #park-screen.free-walking #walking-pov-hud {visibility:visible;pointer-events:auto;padding:6px 8px}
+ #park-screen.free-walking #walking-pov-hud > div:first-child,
+ #park-screen.free-walking #walking-pov-look {display:none}
+}

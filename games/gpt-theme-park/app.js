@@ -109,6 +109,18 @@
   }
   updateGhost();invalidate();
  }
+ function extendQueueAt(p){
+  if(assignmentSelection.active||trackEdit||coasterEditor.active||moving||removing||eyedropper||patrolDraft||(selected&&!isQueue()))return false;
+  const t=tileAt(p);if(!t)return false;
+  const q=M.queueStart(state,t,occupied);
+  if(!q?.chain.length)return false;
+  if(pathAnchor&&(pathAnchor.start.x!==t.x||pathAnchor.start.z!==t.z))return false;
+  if(queueBusy(q)){toast('Close ride and let guests finish before extending queue');return true;}
+  if(!isQueue()){setCategory('paths');choose('queue');}
+  if(!isQueue())return true;
+  pathAnchor={start:{x:q.tail.x,z:q.tail.z},touchQueue:false};
+  lastPointer=null;updateGhost();invalidate();return true;
+ }
  function equipRideAccess(p,touch=false){
   if(assignmentSelection.active||trackEdit||coasterEditor.active||moving||removing||eyedropper||patrolDraft||(selected&& !isPath()))return false;
   let port=null,owner=null,markerHit=false,best=Infinity;
@@ -122,15 +134,17 @@
   if(!port){const t=tileAt(p);if(t&&M.inside(t.x,t.z)){port=M.accessMap(state).get(M.tileKey(t));if(!port)for(const r of visitors.rides.rides.values()){const w=r.warnings.find(w=>w.kind==='track'&&w.x===t.x&&w.z===t.z);if(w){port=w;owner=r.build;break}}}}
   if(!port)return false;
   if(port.kind==='track')return resumeTrack(owner);
-  const tool=port.kind==='queue'||port.role==='entrance'?'queue':port.role==='exit'?'plaza':null;
+  const tool=port.kind==='queue'||port.kind==='entrance'||port.role==='entrance'?'queue':port.kind==='exit'||port.role==='exit'?'plaza':null;
   if(!tool)return false;
   // Queue shortcuts select the actual entrance/tail, not the raised warning's screen tile.
-  // Public paving still selects its initial anchor with the first click.
-  if(selected===tool&&tool!=='queue')return markerHit;
+  // Exit shortcuts likewise anchor plaza paving at the actual exit tile.
   if(selected!==tool){setCategory('paths');choose(tool)}
+  if(selected!==tool)return true;
   if(tool==='queue'){
    const q=M.queueStart(state,port,occupied);
    if(q&&!queueBusy(q))pathAnchor={start:{x:q.tail.x,z:q.tail.z},touchQueue:touch};
+  }else if(M.owned(state,port.x,port.z)){
+   pathAnchor={start:{x:port.x,z:port.z},touchQueue:false};
   }
   lastPointer=null;updateGhost();invalidate();
   return true;
@@ -1368,7 +1382,7 @@
  ParkInput.connectPointer({
   canvas,S,pointers,isInPark:()=>inPark,active,assetHover,cameraChange,placementActive,activeRotationAsset,
   mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,isQueue,isPath,tileAt,
-  undoPatrolPoint,cancelPlacement,equipRideAccess,build,
+  undoPatrolPoint,cancelPlacement,equipRideAccess,extendQueueAt,build,
   input:{
    get pathDrag(){return pathDrag},set pathDrag(value){pathDrag=value},
    get lastPointer(){return lastPointer},set lastPointer(value){lastPointer=value},

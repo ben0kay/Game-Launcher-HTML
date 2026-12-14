@@ -3,8 +3,8 @@ const ParkInput=(()=>{
  function point(e){return {x:e.clientX,y:e.clientY}}
  function connectPointer({canvas,S,pointers,input,isInPark,active,assetHover,cameraChange,placementActive,
   activeRotationAsset,mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,
-  isQueue,isPath,tileAt,undoPatrolPoint,cancelPlacement,equipRideAccess,build}){
-  let gesture=false,pinchDistance=0,touchLocked=false;
+  isQueue,isPath,tileAt,undoPatrolPoint,cancelPlacement,equipRideAccess,extendQueueAt,build}){
+  let gesture=false,pinchDistance=0,touchLocked=false,lastClick=null;
   function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false;canvas.classList.remove('dragging')}
   // Shortest signed twist across the ±π seam.
   function touchTwist(before,after){const a=Math.atan2(before[1].y-before[0].y,before[1].x-before[0].x),b=Math.atan2(after[1].y-after[0].y,after[1].x-after[0].x);return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
@@ -93,6 +93,10 @@ const ParkInput=(()=>{
   });
   function finish(e,cancel=false){
    const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);
+   // Recognize completed, stationary mouse clicks; never consume touch or drag gestures.
+   const p=point(e),click=!cancel&&!gesture&&!touchLocked&&!pointers.size&&old.button===0&&!old.touch&&!old.moved&&active()&&Math.hypot(p.x-old.startX,p.y-old.startY)<=5;
+   const doubleClick=click&&lastClick&&e.timeStamp-lastClick.time>=0&&e.timeStamp-lastClick.time<=450&&Math.hypot(p.x-lastClick.x,p.y-lastClick.y)<=8;
+   lastClick=click&&!doubleClick?{...p,time:e.timeStamp}:null;
     if(touchLocked){input.pathDrag=null;input.lastPointer=null;if(!pointers.size)resetPointerGesture();else if(pointers.size===2){const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}updateGhost();invalidate();return}
     if(old.middlePlacement){if(!pointers.size)resetPointerGesture();input.lastPointer=!cancel&&active()?point(e):null;updateGhost();invalidate();return}
     if(input.pathDrag?.tool.directDrag&&input.pathDrag.pointerId===e.pointerId){const drag=input.pathDrag;input.pathDrag=null;if(cancel)drag.tool.dragCancel?.(drag);else drag.tool.dragCommit(point(e),old.touch,drag,old.moved);if(!pointers.size)resetPointerGesture();input.lastPointer=null;updateGhost();invalidate();return}
@@ -104,6 +108,7 @@ const ParkInput=(()=>{
      else if(tool?.undo){tool.undo();updateGhost();invalidate()}
      else cancelPlacement(tool,'right-click');
     }
+   else if(doubleClick&&extendQueueAt?.(p)){input.pathDrag=null;}
    else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&(!isPath()||!input.pathAnchor)&&equipRideAccess(point(e),old.touch)){input.pathDrag=null;}
    else if(input.pathDrag?.pointerId===e.pointerId){
     const drag=input.pathDrag;input.pathDrag=null;

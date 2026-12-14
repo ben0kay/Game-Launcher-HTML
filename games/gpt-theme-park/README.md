@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.380
+# GPT Theme Park — v0.5.381
+
+v0.5.381 — Queue shortcuts and clean POV: double-click an existing queue’s public endpoint to extend its existing chain (normal busy-ride, cost and placement checks apply); clicking the exit tile or warning immediately anchors plaza paving. Free walking hides management UI on desktop (Escape restores it); coarse-pointer devices retain only movement and Exit controls. Person POV and spawn selection remain unchanged. Browser/device verification pending.
 
 OPS-06I initial balance: new hires receive 12 park hours of grace; sustained happiness at or below 25% produces a warning after 12 park hours and resignation after a further 24. Recovery at 40% still resets risk; funded saved timers and safe exits are unchanged. Positive staff boredom accumulation and its happiness penalty are halved; physical needs and recovery remain unchanged. Free-roaming staff retain a reachable destination and committed path until arrival, work, welfare, manual patrol or topology change. Shared component lookup, at most two new plans per tick, four cached route fields and compact retained hops; selected-person route reads do not search. Focused fixtures added; full integration and desktop/mobile scale verification remain outstanding.
 
