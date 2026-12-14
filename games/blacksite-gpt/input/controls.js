@@ -1,7 +1,7 @@
 'use strict';
 (function(B){
 function connect(canvas,cb){
- const keys=new Set(),allowed=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD']);
+ const keys=new Set(),allowed=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ControlRight']);
  const locked=()=>document.pointerLockElement===canvas;let drag=null,wasLocked=false;
  function reset(){keys.clear();drag=null;}
  function lock(){try{const request=canvas.requestPointerLock?.();request?.catch?.(()=>cb.hint(false));}catch{cb.hint(false);}}

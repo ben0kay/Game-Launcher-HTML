@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-blacksite-guard-crouch","date":"2026-12-13","area":"Arcade","summary":"Blacksite GPT v0.4.0 adds Right Ctrl crouching, an armored stationary guard with aiming and gunfire, cover checks, combat health, defeat and retry.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-13-blacksite-atmosphere-lighting","date":"2026-12-13","area":"Arcade","summary":"Blacksite GPT v0.3.0 adds darker amber facility lighting, optional intermittent fixture flicker and a local muzzle flash light without additional draw passes.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-13-blacksite-graphics-performance","date":"2026-12-13","area":"Arcade","summary":"Blacksite GPT v0.2.0 improves industrial material detail, lighting, pipe and pistol geometry, GPU batching and idle-aware rendering.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-13-blacksite-foundation","date":"2026-12-13","area":"Arcade","summary":"Blacksite GPT v0.1.0 introduces a gritty first-person WebGL facility room, inverted mouse look, movement collision, pistol and in-game What's New tab.","href":"games/blacksite-gpt/index.html"},

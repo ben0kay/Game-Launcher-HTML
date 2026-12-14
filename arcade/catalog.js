@@ -11130,14 +11130,14 @@ const GAMES = [
     "title": "Blacksite GPT",
     "platform": "gpt",
     "category": "Action",
-    "description": "A gritty desktop first-person science-fiction shooter with dark amber facility lighting, weathered materials and a pistol with local muzzle illumination.",
+    "description": "A gritty first-person industrial shooter with dark amber lighting, crouching, a pistol and a hostile armored facility guard.",
     "file": "games/blacksite-gpt/index.html",
     "sourcePath": "games/blacksite-gpt",
     "roadmapPath": "games/blacksite-gpt/ROADMAP.md",
     "guidePath": "games/blacksite-gpt/AGENTS.md",
     "theme": "blacksite-gpt",
-    "updatedAt": "2026-12-14T01:53:00Z",
-    "summary": "Explore a 12 × 16 metre concrete and steel facility room, aim with default inverted mouse look and test a pistol with recoil, flash and reload. Native WebGL with mipmapped materials, static contact shading, detailed industrial fittings, optional fixture flicker and brief muzzle illumination, fixed-step movement, collision and idle-aware rendering. No enemies or damage yet; desktop keyboard and mouse.",
+    "updatedAt": "2026-12-14T02:00:00Z",
+    "summary": "Explore a 12 × 16 metre industrial test room and fight one stationary armored facility guard. Hold Right Ctrl to crouch behind cover, return fire with the pistol, and retry if defeated. Native WebGL with filtered weathered materials, optional fixture flicker, local muzzle lighting, fixed-step simulation and idle-aware rendering.",
     "infoStats": [
       {
         "value": "1",
@@ -11145,7 +11145,7 @@ const GAMES = [
       },
       {
         "value": "1",
-        "label": "Weapon"
+        "label": "Enemy guard"
       },
       {
         "value": "60 Hz",
@@ -11156,21 +11156,23 @@ const GAMES = [
       {
         "title": "First-person controls",
         "items": [
-          "Movement — Arrow keys or WASD, collision with walls, columns and crates.",
+          "Movement — Arrow keys or WASD, smooth hold-to-crouch on Right Ctrl, reduced crouch movement speed, collision with walls, crates and the living guard.",
           "Aim — Inverted Y by default; mouse capture or drag fallback. Escape pauses."
         ]
       },
       {
-        "title": "Weapon",
+        "title": "Combat",
         "items": [
-          "Pistol — Camera-space 3D mesh, 12-round magazine, left click fire, recoil, muzzle flash and R reload. No target damage yet."
+          "Pistol — 12-round magazine, left click fire, recoil, local muzzle illumination and R reload.",
+          "Guard — Stationary armored soldier with 10 Hz aim/line-of-sight decisions, rifle firing, recoil, muzzle illumination, health and falling death pose.",
+          "Cover and health — Crates block shots; player and guard take damage, and the player can retry on defeat."
         ]
       },
       {
         "title": "Rendering and scope",
         "items": [
-          "WebGL — Static batched geometry, filtered materials, dark amber ceiling lighting, optional irregular fixture flicker, baked contact shading, local muzzle light, backface culling and three bounded quality levels.",
-          "Prototype — One room, no enemies, campaign, damage or save system. Desktop only."
+          "WebGL — Static batched room and soldier geometry, filtered materials, dark amber ceiling lighting, optional irregular flicker, baked contact shading and bounded quality levels.",
+          "Prototype — One room and stationary enemy; no navigation, campaign, audio or save system. Desktop only."
         ]
       }
     ],

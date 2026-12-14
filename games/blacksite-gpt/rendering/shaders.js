@@ -1,14 +1,15 @@
 'use strict';
 (function(B){
 const vertex=`attribute vec3 aPosition,aNormal;attribute vec2 aUV;attribute vec4 aTintMaterial;attribute float aEmissive;
-uniform mediump vec3 uEye;uniform vec3 uRight,uUp,uForward,uOffset;uniform float uAspect;uniform mediump float uWeapon;
+uniform mediump vec3 uEye;uniform vec3 uRight,uUp,uForward,uOffset;uniform mat3 uModel;uniform vec3 uModelOrigin;uniform float uAspect;uniform mediump float uWeapon;
 varying mediump vec3 vPos,vNormal;varying mediump vec2 vUV;varying mediump vec4 vTintMaterial;varying mediump float vEmissive,vDepth;
-void main(){vec3 q=aPosition+uOffset-uEye;float z=dot(q,uForward);float aspect=mix(uAspect,max(1.15,uAspect),uWeapon);float f=1.43;
+void main(){vec3 pos=uModel*aPosition+uModelOrigin;vec3 q=pos+uOffset-uEye;float z=dot(q,uForward);float aspect=mix(uAspect,max(1.15,uAspect),uWeapon);float f=1.43;
 gl_Position=vec4(dot(q,uRight)*f/aspect,dot(q,uUp)*f,1.002002*z-.08008008,z);
-vPos=aPosition;vNormal=aNormal;vUV=aUV;vTintMaterial=aTintMaterial;vEmissive=aEmissive;vDepth=z;}`;
+vPos=pos;vNormal=uModel*aNormal;vUV=aUV;vTintMaterial=aTintMaterial;vEmissive=aEmissive;vDepth=z;}`;
 const fragment=`precision mediump float;
-uniform sampler2D uDetail,uContact;uniform mediump vec3 uEye;uniform vec3 uLamps[3];uniform vec4 uBounds;uniform vec3 uLampPower;uniform vec4 uFlash;uniform float uWeaponAmbient;uniform mediump float uWeapon;
+uniform sampler2D uDetail,uContact;uniform mediump vec3 uEye;uniform vec3 uLamps[3];uniform vec4 uBounds;uniform vec3 uLampPower;uniform vec4 uFlash,uEnemyFlash;uniform float uWeaponAmbient;uniform mediump float uWeapon;
 varying mediump vec3 vPos,vNormal;varying mediump vec2 vUV;varying mediump vec4 vTintMaterial;varying mediump float vEmissive,vDepth;
+vec3 flashLight(vec4 source,vec3 pos,vec3 normal){vec3 delta=source.xyz-pos;float d2=dot(delta,delta);float edge=max(0.,1.-d2/12.25);float f=source.w*edge*edge/(1.+d2*.65);vec3 L=delta*inversesqrt(max(.015,d2));return vec3(1.,.60,.24)*f*(.16+1.2*max(0.,dot(normal,L)));}
 void main(){
  vec3 n=normalize(vNormal);float mat=vTintMaterial.a;
  vec3 d=texture2D(uDetail,vUV*.75).rgb;vec3 fine=texture2D(uDetail,vUV*3.5).rgb;
@@ -24,7 +25,8 @@ void main(){
   for(int i=0;i<3;i++){vec3 delta=uLamps[i]-vPos;float dist2=dot(delta,delta);vec3 L=delta*inversesqrt(max(.01,dist2));float falloff=uLampPower[i]/(1.+dist2*.19);float ndl=max(0.,dot(n,L));light+=vec3(1.,.83,.60)*falloff*(.12+ndl*1.30);vec3 H=L+V;H*=inversesqrt(max(.001,dot(H,H)));float nh=max(0.,dot(n,H));float h2=nh*nh;float h4=h2*h2;spec+=falloff*h4*h4*h4*ndl;}
   if(vEmissive>.5&&vPos.y>3.35){for(int i=0;i<3;i++){if(abs(vPos.z-uLamps[i].z)<.35)emission=uLampPower[i];}}
   float ao=texture2D(uContact,(vPos.xz-uBounds.xy)/uBounds.zw).r;light*=mix(ao,1.,smoothstep(.05,1.25,vPos.y));
-  if(uFlash.w>0.){vec3 delta=uFlash.xyz-vPos;float d2=dot(delta,delta);float edge=max(0.,1.-d2/12.25);float f=uFlash.w*edge*edge/(1.+d2*.65);vec3 L=delta*inversesqrt(max(.015,d2));light+=vec3(1.,.60,.24)*f*(.16+1.2*max(0.,dot(n,L)));}
+  if(uFlash.w>0.)light+=flashLight(uFlash,vPos,n);
+  if(uEnemyFlash.w>0.)light+=flashLight(uEnemyFlash,vPos,n);
  }else{vec3 L=normalize(vec3(-.45,.9,.6));float ndl=max(0.,dot(n,L));light=vec3(.77,.81,.83)*uWeaponAmbient+vec3(1.,.86,.69)*ndl*uWeaponAmbient*.85;
  if(uFlash.w>0.)light+=vec3(1.,.61,.25)*uFlash.w*.55;vec3 H=normalize(L+normalize(-vPos));float h=max(0.,dot(n,H));float h2=h*h;float h4=h2*h2;spec=h4*h4*h4*uWeaponAmbient;}
  vec3 color=tint*light+vec3(.81,.86,.82)*spec*gloss*.31;

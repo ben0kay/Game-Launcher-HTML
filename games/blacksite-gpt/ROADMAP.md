@@ -3,8 +3,9 @@ Build upon the existing game rather than recreating it.
 - BS-01 — First room, player movement, WebGL renderer, collision, pistol and release tab (implemented in v0.1.0; browser verification pending).
 - BS-01A — Graphics and performance audit: mipmapped detail, static contact shading, normal-based lighting, bevels, backface culling, idle-aware frame scheduling and quality caps (implemented v0.2.0; browser/hardware verification pending).
 - BS-01B — Atmospheric lighting: darker facility, optional sparse fixture flicker and distance-attenuated muzzle illumination in the existing GPU pass (implemented v0.3.0; visual/hardware verification pending).
+- BS-01C — Crouch and first stationary combat encounter: smooth stance, reduced crouch speed, first guard, shared segment/cover checks, health and retry (implemented v0.4.0; browser/hardware verification pending).
 - BS-02 — Data-driven weapons, raycast impact targets, surface impact and sound.
 - BS-03 — Modular connected rooms, doors, switches and level definitions; static batching and visibility.
-- BS-04 — Enemy registry, simple AI, damage and health; bounded update budgets.
+- BS-04 — Extend the existing enemy registry, stationary AI and health foundation with locomotion, additional enemy types and bounded update budgets.
 - BS-05 — Original facility campaign, objectives, checkpoints, and profiling before expanding map scale.
 Do not start later phases until requested.
