@@ -69,6 +69,10 @@ const ParkTrackProfiles=(()=>{
     throw new Error('Invalid height-related support cost: '+id);
    const motion=source.trainMotion;
    if(motion!==undefined&&(!motion||mode!=='pillar'||!source.train||!['uphill','downhill','flat','min','departure','arrival','stationSpeed'].every(k=>finitePositive(motion[k]))||!Number.isFinite(motion.upGrade)||!Number.isFinite(motion.downGrade)||motion.upGrade<=motion.downGrade||motion.min>Math.min(motion.uphill,motion.downhill,motion.flat,motion.stationSpeed)))throw new Error('Invalid train motion profile: '+id);
+   if(motion&&(motion.momentum!==undefined&&typeof motion.momentum!=='boolean'||motion.momentum===true&&
+    (!['acceleration','deceleration','stationBrake','uphillAngle','downhillAngle'].every(k=>finitePositive(motion[k]))||
+     motion.uphillAngle>90||motion.downhillAngle>90||motion.uphill>motion.flat||motion.downhill<motion.flat)))
+    throw new Error('Invalid slope momentum profile: '+id);
    const trainClearance=source.trainClearance;
    if(trainClearance!==undefined&&(!c||!source.trainMotion||
     !['halfWidth','halfLength','below','above','supportGap'].every(key=>finitePositive(trainClearance[key]))||
@@ -101,7 +105,8 @@ const ParkTrackProfiles=(()=>{
   limits:{height:{min:1,max:36,step:.5},pitch:{min:degrees(-80),max:degrees(80),step:degrees(5)},
    yaw:{min:-Math.PI,max:Math.PI,step:degrees(5)},bank:{min:degrees(-65),max:degrees(65),step:degrees(5)},maxPillars:128},
   train:{cars:3,carSpacing:2.65,halfWidth:.9,halfLength:1.15,above:2.1,below:.3},slots:draftSlots,
-  trainMotion:{uphill:2.3,downhill:7.5,flat:5.6,min:.85,upGrade:.18,downGrade:-.15,departure:4,arrival:5,stationSpeed:1.8},
+  trainMotion:{uphill:2.3,downhill:22,flat:5.6,min:.85,upGrade:.18,downGrade:-.15,departure:4,arrival:5,stationSpeed:1.8,
+   momentum:true,uphillAngle:60,downhillAngle:80,acceleration:9,deceleration:3,stationBrake:12},
   // Provisional enclosing sphere for arbitrary pose orientations, including
   // passenger allowance. Station-lane and production carrier art still require
   // independent certification; this is not a clearance approval.

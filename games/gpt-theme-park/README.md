@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.401
+# GPT Theme Park — v0.5.402
+
+Steel Viper slope momentum — v0.5.402: opt-in shared Track Core speed-table compilation uses continuous slope targets (2.3 uphill at 60°, 5.6 flat, 22 downhill at 80° wu/s), forward acceleration 9 and gradual deceleration 3 wu/s², backward station braking 12 wu/s², station cap 1.8 and minimum 0.85. Actual drop speed depends on length, entering speed and station proximity. Fixed car spacing, powered climbs, old speed mode for other profiles, existing clearance policy and saved track data remain. Two bounded compile-time passes and temporary arrays; existing runtime progress lookup unchanged. Focused momentum and clearance fixtures passed in isolated JS; full CI and live device testing pending.
 
 Steel Viper Prestige IV station art — v0.5.401: Steel Viper has a sculpted serpent crest, sweeping armoured roof, gold-lit trim, fang portals and scaled façade panels. Its original footprint, track sockets, ramps, operation and saves are unchanged. Static mesh uses the existing geometry builder and 5.3 wu station envelope; no per-frame effects or new gameplay. Focused geometry generation: 2201 → 4004 triangles, finite vertices and translated bounds verified. Browser and device checks pending.
 

@@ -127,13 +127,44 @@ const ParkTrackCore=(()=>{
  return {samples,distances,length,cars,carSpacing,sample,open};
  }
  // Compile the operational time table once for each certified circuit.
+ // Optional powered slope/momentum model. This runs only when compiling a
+ // circuit. Distance-based acceleration retains speed through a valley;
+ // a backward braking pass anticipates the fixed station speed cap.
+ function momentumTable(sample,station,length,steps,profile,stationZone,times,travel){
+  for(const key of ['acceleration','deceleration','stationBrake','uphillAngle','downhillAngle'])positive(profile[key],key);
+  if(profile.uphillAngle>90||profile.downhillAngle>90||profile.min>Math.min(profile.uphill,profile.flat,profile.downhill)||profile.uphill>profile.flat||profile.downhill<profile.flat)
+   throw RangeError('Invalid slope momentum profile');
+  const ds=length/steps,velocity=new Float64Array(steps+1),caps=new Float64Array(steps+1);
+  for(let i=0;i<=steps;i++){
+   const d=i*ds,grade=Math.max(-1,Math.min(1,sample(station+d).forward[1]));
+   const angle=Math.asin(Math.abs(grade))*180/Math.PI;
+   const fraction=Math.min(1,angle/(grade>=0?profile.uphillAngle:profile.downhillAngle));
+   const target=grade>=0?profile.flat+(profile.uphill-profile.flat)*Math.pow(fraction,.7):
+    profile.flat+(profile.downhill-profile.flat)*fraction;
+   const edge=Math.min(1,(d+.5)/profile.departure,(length-d+.5)/profile.arrival);
+   // Cover boundary-crossing cells as well as nodes actually in the station.
+   const cap=stationZone&&(d<=stationZone.after+ds||length-d<=stationZone.before+ds)?stationZone.speed:Infinity;
+   caps[i]=Math.max(profile.min,Math.min(cap,profile.downhill*(.28+.72*edge)));
+   if(i===0||i===steps)caps[i]=profile.min;
+   if(i===0){velocity[i]=profile.min;continue}
+   const prev=velocity[i-1],rise=Math.sqrt(prev*prev+2*profile.acceleration*ds);
+   const fall=Math.sqrt(Math.max(profile.min**2,prev*prev-2*profile.deceleration*ds));
+   velocity[i]=Math.min(caps[i],Math.max(fall,Math.min(rise,target)));
+  }
+  for(let i=steps-1;i>=0;i--)velocity[i]=Math.min(velocity[i],Math.sqrt(velocity[i+1]**2+2*profile.stationBrake*ds));
+  for(let i=1;i<=steps;i++){
+   travel.push(i===steps?length:i*ds);
+   times.push(times.at(-1)+2*ds/(velocity[i-1]+velocity[i]));
+  }
+ }
  function createCircuit({points,station=0,carSpacing=2.65,cars=1,width=24,depth=width,tileSize=2,speeds={},stationZone=null}){
  const {samples,distances,length,sample}=circuitPath(points,{cars,carSpacing});
  positive(width,'Footprint width');positive(depth,'Footprint depth');positive(tileSize,'Tile size');
  if(stationZone&&(![stationZone.before,stationZone.after,stationZone.speed].every(Number.isFinite)||stationZone.before<0||stationZone.after<0||stationZone.speed<=0||stationZone.before+stationZone.after>=length))throw RangeError('Invalid station speed zone');if(!Number.isFinite(station)||station<0||station>=length||(cars-1)*carSpacing>=length)throw RangeError('Station or train outside circuit');
  // Precompute a time-to-distance lookup: slower on the lift, faster after the crest, brake at station.
  const profile={uphill:2.3,downhill:7.5,flat:5.6,min:.85,upGrade:.18,downGrade:-.15,departure:4,arrival:5,steps:512,...speeds};for(const key of ['uphill','downhill','flat','min','departure','arrival'])positive(profile[key],key);if(!Number.isFinite(profile.upGrade)||!Number.isFinite(profile.downGrade)||profile.upGrade<profile.downGrade)throw RangeError('Invalid grade thresholds');const times=[0],travel=[0],steps=count(profile.steps,8192);
- for(let i=0;i<steps;i++){const d=length*(i+.5)/steps,p=sample(station+d),edge=Math.min(1,(d+.5)/profile.departure,(length-d+.5)/profile.arrival),base=p.forward[1]>profile.upGrade?profile.uphill:p.forward[1]<profile.downGrade?profile.downhill:profile.flat,cap=stationZone&&(d<=stationZone.after||length-d<=stationZone.before)?Math.min(base,stationZone.speed):base,speed=Math.max(profile.min,cap*(.28+.72*edge));travel.push(length*(i+1)/steps);times.push(times.at(-1)+length/steps/speed)}
+ if(profile.momentum===true)momentumTable(sample,station,length,steps,profile,stationZone,times,travel);
+ else for(let i=0;i<steps;i++){const d=length*(i+.5)/steps,p=sample(station+d),edge=Math.min(1,(d+.5)/profile.departure,(length-d+.5)/profile.arrival),base=p.forward[1]>profile.upGrade?profile.uphill:p.forward[1]<profile.downGrade?profile.downhill:profile.flat,cap=stationZone&&(d<=stationZone.after||length-d<=stationZone.before)?Math.min(base,stationZone.speed):base,speed=Math.max(profile.min,cap*(.28+.72*edge));travel.push(length*(i+1)/steps);times.push(times.at(-1)+length/steps/speed)}
  function progress(f){const t=Math.max(0,Math.min(1,f))*times.at(-1);let lo=0,hi=steps;while(lo+1<hi){const mid=(lo+hi)>>1;if(times[mid]<=t)lo=mid;else hi=mid}return travel[lo]+(travel[hi]-travel[lo])*(t-times[lo])/(times[hi]-times[lo])}
  function localPose(car,phase=0){return sample(station+progress(phase)-car*carSpacing)}
  function pose(b,car,phase=0){const p=localPose(car,phase),a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a),turn=v=>[v[0]*c-v[2]*s,v[1],v[0]*s+v[2]*c];const pos=turn([p.x,p.y,p.z]);return {x:(b.x+(b.rot%2?depth:width)/(2*tileSize))*tileSize+pos[0],y:pos[1],z:(b.z+(b.rot%2?width:depth)/(2*tileSize))*tileSize+pos[2],forward:turn(p.forward),side:turn(p.side),up:turn(p.up)}}
