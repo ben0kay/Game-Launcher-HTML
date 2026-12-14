@@ -26,17 +26,17 @@ function create(canvas){
  function drawEnemy(e){if(!e||!body)return;const dead=e.health<=0,fall=dead?e.fall*Math.PI*.5:0,y=dead?.32*e.fall:0;
   B.soldierView.rotation(model,e.yaw,fall);gl.uniformMatrix3fv(u.Model,false,model);gl.uniform3f(u.ModelOrigin,e.x,y,e.z);draw(body);
   const pivot=e.def.aimHeight,px=e.x+model[3]*pivot,py=y+model[4]*pivot,pz=e.z+model[5]*pivot;
-  if(!dead)B.soldierView.rotation(model,e.yaw,e.pitch);gl.uniformMatrix3fv(u.Model,false,model);gl.uniform3f(u.ModelOrigin,px+model[6]*e.recoil*.045,py+model[7]*e.recoil*.045,pz+model[8]*e.recoil*.045);draw(arms);if(e.flash>0&&!dead)draw(enemyFlash);neutral();
+  if(!dead)B.soldierView.rotation(model,e.yaw,e.pitch+e.weapon.recoilPitch*e.recoil-B.weapons.reloadPose(e));gl.uniformMatrix3fv(u.Model,false,model);gl.uniform3f(u.ModelOrigin,px+model[6]*e.recoil*e.weapon.visualKick,py+model[7]*e.recoil*e.weapon.visualKick,pz+model[8]*e.recoil*e.weapon.visualKick);draw(arms);if(e.flash>0&&!dead)draw(enemyFlash);neutral();
  }
  function resize(quality){const r=resolution(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,quality);if(width===r.width&&height===r.height)return false;width=r.width;height=r.height;canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);gl.uniform1f(u.Aspect,width/height);return true;}
  function draw(m){if(vao)vao.bindVertexArrayOES(m.vao);else bind(m);gl.drawArrays(gl.TRIANGLES,0,m.count);}
  function frame(p,lighting,e){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const s=Math.sin(p.yaw),c=Math.cos(p.yaw),sp=Math.sin(p.pitch),cp=Math.cos(p.pitch);
-  const eyeY=p.y+Math.sin(p.bob*2)*p.gait*.018,drop=p.reload>0?Math.sin(Math.PI*p.reload/C.reloadTime)*.19:0;
-  const ox=Math.sin(p.bob)*.016*p.gait,oy=-drop+Math.sin(p.bob*2)*.012*p.gait,oz=p.recoil*.095;
+  const eyeY=p.y+Math.sin(p.bob*2)*p.gait*.018,drop=B.weapons.reloadPose(p);
+  const ox=Math.sin(p.bob)*.016*p.gait,oy=-drop+Math.sin(p.bob*2)*.012*p.gait,oz=p.recoil*p.weapon.visualKick;
   const power=lighting?lighting.power:steady;gl.uniform3fv(u.LampPower,power);gl.uniform1f(u.WeaponAmbient,B.lighting.weaponAmbient(p,power));
   if(p.flash>0){B.lighting.muzzle(flashLight,p,s,c,sp,cp,eyeY,ox,oy,oz);gl.uniform4fv(u.Flash,flashLight);lastFlash=true;}else if(lastFlash){flashLight[3]=0;gl.uniform4fv(u.Flash,flashLight);lastFlash=false;}
-  if(e&&e.flash>0&&e.health>0){const m=B.enemy.muzzle(e);enemyLight[0]=m[0];enemyLight[1]=m[1];enemyLight[2]=m[2];enemyLight[3]=.75*(e.flash/e.def.flashTime)**2;gl.uniform4fv(u.EnemyFlash,enemyLight);lastEnemyFlash=true;}else if(lastEnemyFlash){enemyLight[3]=0;gl.uniform4fv(u.EnemyFlash,enemyLight);lastEnemyFlash=false;}
+  if(e&&e.flash>0&&e.health>0){const m=B.enemy.muzzle(e);enemyLight[0]=m[0];enemyLight[1]=m[1];enemyLight[2]=m[2];enemyLight[3]=.75*(e.flash/e.weapon.flashTime)**2;gl.uniform4fv(u.EnemyFlash,enemyLight);lastEnemyFlash=true;}else if(lastEnemyFlash){enemyLight[3]=0;gl.uniform4fv(u.EnemyFlash,enemyLight);lastEnemyFlash=false;}
   neutral();gl.uniform3f(u.Eye,p.x,eyeY,p.z);gl.uniform3f(u.Right,c,0,s);gl.uniform3f(u.Up,-s*sp,cp,c*sp);gl.uniform3f(u.Forward,s*cp,sp,-c*cp);gl.uniform3f(u.Offset,0,0,0);gl.uniform1f(u.Weapon,0);draw(room);drawEnemy(e);
   gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform3f(u.Eye,0,0,0);gl.uniform3f(u.Right,1,0,0);gl.uniform3f(u.Up,0,1,0);gl.uniform3f(u.Forward,0,0,-1);gl.uniform1f(u.Weapon,1);
   gl.uniform3f(u.Offset,ox,oy,oz);draw(weapon);if(p.flash>0)draw(flash);

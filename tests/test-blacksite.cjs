@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../games/blacksite-gpt'),context=vm.createContext({});
-for(const name of ['core/config.js','world/room.js','simulation/player.js','rendering/geometry.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
+for(const name of ['core/config.js','content/weapons.js','simulation/weapons.js','world/room.js','simulation/player.js','rendering/geometry.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
 const B=context.Blacksite,C=B.config,p=B.player.create(),keys=new Set(['ArrowUp']);
 assert.equal(new Set(B.room.objects.map(o=>o.id)).size,B.room.objects.length);
 assert.equal(B.player.clear(p.x,p.z),true);

@@ -11402,14 +11402,14 @@ const GAMES = [
     "title": "Blacksite GPT",
     "platform": "gpt",
     "category": "Action",
-    "description": "A gritty first-person industrial shooter with dark amber lighting, crouching, a pistol and a hostile armored facility guard.",
+    "description": "A gritty first-person industrial shooter with amber lighting, crouching, finite magazines, subtle aim recoil and a hostile armored facility guard.",
     "file": "games/blacksite-gpt/index.html",
     "sourcePath": "games/blacksite-gpt",
     "roadmapPath": "games/blacksite-gpt/ROADMAP.md",
     "guidePath": "games/blacksite-gpt/AGENTS.md",
     "theme": "blacksite-gpt",
-    "updatedAt": "2026-12-14T02:00:00Z",
-    "summary": "Explore a 12 × 16 metre industrial test room and fight one stationary armored facility guard. Hold Right Ctrl to crouch behind cover, return fire with the pistol, and retry if defeated. Native WebGL with filtered weathered materials, optional fixture flicker, local muzzle lighting, fixed-step simulation and idle-aware rendering.",
+    "updatedAt": "2026-12-14T13:08:00Z",
+    "summary": "Explore a 12 × 16 metre industrial test room and fight one stationary armored facility guard. Hold Right Ctrl to crouch behind cover, return fire with the pistol, manage finite magazines and correct subtle aim recoil, and retry if defeated. Native WebGL with filtered weathered materials, optional fixture flicker, local muzzle lighting, fixed-step simulation and idle-aware rendering.",
     "infoStats": [
       {
         "value": "1",
@@ -11435,8 +11435,8 @@ const GAMES = [
       {
         "title": "Combat",
         "items": [
-          "Pistol — 12-round magazine, left click fire, recoil, local muzzle illumination and R reload.",
-          "Guard — Stationary armored soldier with 10 Hz aim/line-of-sight decisions, rifle firing, recoil, muzzle illumination, health and falling death pose.",
+          "Pistol — 12-round magazine, four spare magazines, manual R reload, retained partial magazines, persistent 0.35° camera recoil and local muzzle illumination.",
+          "Guard — Stationary armored soldier with a six-round rifle magazine, three spare magazines, automatic reload and a lowered weapon during reload; 10 Hz aim/line-of-sight decisions, health and falling death pose.",
           "Cover and health — Crates block shots; player and guard take damage, and the player can retry on defeat."
         ]
       },

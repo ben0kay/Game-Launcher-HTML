@@ -2,7 +2,7 @@
 (function(B){
 const C=B.config,canvas=document.getElementById('world'),ui=B.ui.create(),lighting=B.lighting.create();let p=B.player.create(),enemy=B.enemy.create(), renderer=null,active=false,raf=0,last=null,acc=0,frames=0,elapsed=0,dirty=true,resizeDirty=true,lost=false,flickerTimer=0;
 const desktop=()=>matchMedia('(any-pointer:fine)').matches;
-const controls=B.controls.connect(canvas,{active:()=>active,pause,wake,look:(dx,dy)=>{if(!dx&&!dy)return;B.player.look(p,dx,dy,ui.invert());dirty=true;wake();},fire:()=>{if(B.player.shoot(p)){B.enemy.playerShot(p,enemy);dirty=true;wake();}},reload:()=>{B.player.reload(p);if(p.reload>0){dirty=true;wake();}},hint:ui.hint});
+const controls=B.controls.connect(canvas,{active:()=>active,pause,wake,look:(dx,dy)=>{if(!dx&&!dy)return;B.player.look(p,dx,dy,ui.invert());dirty=true;wake();},fire:()=>{if(B.player.shoot(p,shot=>B.enemy.playerShot(shot,enemy))){dirty=true;wake();}},reload:()=>{if(B.player.reload(p)){dirty=true;wake();}},hint:ui.hint});
 function wake(){if(active&&!raf)raf=requestAnimationFrame(frame);}
 function stopFlicker(){if(flickerTimer)clearTimeout(flickerTimer);flickerTimer=0;B.lighting.reset(lighting);}
 function scheduleFlicker(){if(!active||!ui.flicker()||document.hidden||flickerTimer)return;flickerTimer=setTimeout(()=>{flickerTimer=0;if(!active||!ui.flicker()||document.hidden)return;B.lighting.toggle(lighting);dirty=true;wake();scheduleFlicker();},B.lighting.next(lighting));}
