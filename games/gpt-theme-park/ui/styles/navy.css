@@ -553,3 +553,13 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #staff-patrol-overlay{position:fixed;z-index:1;pointer-events:none;overflow:hidden;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .staff-roster-name[data-patrol]::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--patrol-color);margin-right:5px;box-shadow:0 0 0 1px #102235}
 #staff-patrol-overlay[hidden]{display:none!important}
+
+/* Waste capacity: full-width track within the shared service inspector. */
+#bin-waste-controls:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-items:center}
+#bin-waste-controls .waste-capacity-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#bin-fill{color:#e4f2fd;font-variant-numeric:tabular-nums;font-weight:700}
+#bin-waste-controls .waste-capacity-track{width:100%;height:12px;margin:0;border:1px solid #48627a;border-radius:5px;background:#132136;box-sizing:border-box}
+#bin-fill-meter{background:#68bc86;border-radius:3px}
+#bin-fill-meter[data-level="warning"]{background:#edb46a}
+#bin-fill-meter[data-level="full"]{background:#eb7776}
+#bin-remaining{color:#a4bdd6}

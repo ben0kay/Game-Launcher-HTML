@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.372
+# GPT Theme Park — v0.5.373
+
+UI-FACILITY-01 — v0.5.373: the existing bin inspector uses a full-width accessible capacity bar with green, amber at 75%, and red at full, alongside exact units and remaining capacity. Nine facility asset definitions declare illustrated catalogue SVGs (seven staff buildings, recycling depot and bin fallback); existing thumbnail and lock policies remain. No simulation, capacity, save or build-price changes. Focused static wiring checks performed; full browser and CI checks pending.
 
 EXP-MAZE-01 — v0.5.372: Hedge Maze (Attractions > Experiences), Prestige I, 9×9 tiles, $2,400, 24 guests (max 32), $4 admission, 18–32 simulation-second baseline, 65% walking pace. Reuse ATTR-01 visit admission, capacity, pricing, needs, completion, condition and configuration. Registered local corridor grid compiles connected neighbours and exit pointers once; art and visible guest walking share it. Guests wander until their visit expires or closure/departure, then follow corridor edges back to the central entrance. No public navigation changes or new save fields. Focused tests added; browser/device and CI verification pending.
 

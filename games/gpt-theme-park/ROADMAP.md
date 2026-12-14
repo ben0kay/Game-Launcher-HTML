@@ -512,6 +512,8 @@ LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and
 
 #### LITTER-06 — Final integration review
 
+- UI-FACILITY-01 (v0.5.373): existing bin inspector capacity meter made visible and colour-coded; staff/waste catalogue illustrations use the shared art registry. Presentation only; LITTER simulation and verification scope unchanged.
+
 **Condensed review complete in v0.5.346; post-review CI and device profiling outstanding** · `litter-06`
 
 - Final integration review: verify the existing takeaway, ground mess, bins, recycling loads, janitor/toilet jobs, localized happiness, memory, cleanliness and rating contracts with focused regressions; test one development-only additional registered mess type without adding a public asset or new behaviour. Reuse prior LITTER-00–05 tests rather than reimplementing systems.

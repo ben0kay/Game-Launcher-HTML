@@ -53,7 +53,9 @@ const ParkInspectorServices=(()=>{
    paint({b,visitors}){
     const info=visitors.bins?.inspect(b),meter=$('bin-fill-meter'),label=info?info.fill+' / '+info.capacity+' units':'—';
     text('bin-fill',label);text('bin-remaining',info?info.remaining+' units remaining · '+(info.full?'Full — requires emptying':info.available?'Available for disposal':'Not accessible'):'Awaiting waste service');
-    const percent=info?100*info.fill/info.capacity:0,width=percent+'%';
+    const percent=info&&info.capacity>0?Math.max(0,Math.min(100,100*info.fill/info.capacity)):0,width=percent+'%';
+     const level=info?.full||percent>=100?'full':percent>=75?'warning':'normal';
+     if(meter.dataset.level!==level)meter.dataset.level=level;
     if(meter.style.width!==width)meter.style.width=width;
     meter.parentElement.setAttribute('aria-valuenow',String(percent));
     meter.parentElement.setAttribute('aria-valuetext',label);
