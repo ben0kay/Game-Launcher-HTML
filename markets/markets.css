@@ -38,3 +38,5 @@ body{margin:0;min-height:100vh;background:var(--nexus-page-bg,var(--nexus-color-
 .market-feed-bar select:focus-visible,.market-feed-bar button:focus-visible{outline:2px solid var(--nexus-color-accent);outline-offset:2px}
 .market-feed-frame{height:clamp(360px,58vw,500px);min-width:0;border:1px solid var(--nexus-color-border);border-radius:var(--nexus-radius-8);overflow:hidden}
 .market-feed-frame iframe{display:block;width:100%;height:100%;border:0}
+
+.market-feed-frame[hidden]{display:none}

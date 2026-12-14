@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-market-widget-frame","date":"2026-12-14","area":"Stock Market","summary":"Replaced the blank nested TradingView chart integration with direct provider-hosted frames, visible fallback links and a hide-chart control; live rendering verification remains pending.","href":"stock-market.html"},
   {"id":"2026-12-13-market-benchmark-overview","date":"2026-12-13","area":"Stock Market","summary":"Added a provider-hosted Canadian and US benchmark overview for TSX, S&P 500, Nasdaq Composite and Dow Jones; one chart frame, with native data licensing and live verification still pending.","href":"stock-market.html"},
   {"id":"2026-12-13-frostwild-bone-scatter","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.4.2 gives skeletons a detached bone-and-sword death animation, terrain landing and automatic dissolve.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-13-blacksite-guard-crouch","date":"2026-12-13","area":"Arcade","summary":"Blacksite GPT v0.4.0 adds Right Ctrl crouching, an armored stationary guard with aiming and gunfire, cover checks, combat health, defeat and retry.","href":"games/blacksite-gpt/index.html"},
