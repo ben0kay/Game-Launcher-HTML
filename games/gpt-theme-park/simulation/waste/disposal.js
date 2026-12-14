@@ -6,7 +6,7 @@ const ParkWasteDisposal=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
  const dining=Balance.takeawayDining;
  const stage='headingWasteBin',maxRadius=12,maxVisits=3,patienceSeconds=Calendar.toSimulationSeconds(30);
- const patience=g=>patienceSeconds*Math.max(.5,Math.min(1.5,g.personality?.patience??1));
+ const patience=g=>patienceSeconds*Math.max(.8,Math.min(1.3,g.personality?.patience??1));
  const scratchSize=1+2*maxRadius*(maxRadius+1);
  function searcher(bins){
   const nodes=new Int32Array(scratchSize),parents=new Int16Array(scratchSize),depths=new Uint8Array(scratchSize);

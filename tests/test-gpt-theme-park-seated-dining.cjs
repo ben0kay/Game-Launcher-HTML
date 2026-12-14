@@ -54,3 +54,11 @@ rest.sync([{...build,x:10}],net);const far=make();waste.purchase(far,food,effect
 const legacy=make();waste.purchase(legacy,food);assert.equal(legacy.waste[0].ready,20);waste.update(legacy,20);assert.ok(legacy.waste[0].deadline>20);
 assert.equal(balance.ageProfiles[0].diningPreference,.4);assert.equal(balance.ageProfiles[3].diningPreference,.8);
 console.log('FURN-01: delayed consumption, capacity, radius, fallback, partial bonus and legacy waste passed.');
+
+// Rubbish patience is independent of meal duration and other patience systems.
+for(const [trait,budget] of [[.1,24],[.5,24],[.8,24],[1,30],[1.15,34.5],[1.3,39],[1.5,39],[2,39],[undefined,30]]){
+ const g=make();g.personality.patience=trait;
+ assert(waste.purchase(g,food));g.visitTime=19;waste.update(g);assert.equal(g.waste[0].deadline,undefined);
+ g.visitTime=20;waste.update(g);near(g.waste[0].deadline,20+budget);
+}
+console.log('Waste patience: 24–39 park-minute clamp, 30-minute baseline and delayed readiness passed.');

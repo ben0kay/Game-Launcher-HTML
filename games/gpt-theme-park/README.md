@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.374
+# GPT Theme Park — v0.5.375
+
+Rubbish patience balance — v0.5.375: finished takeaway disposal retains the 30 park-minute baseline; clamp individual patience to 0.8–1.3 (24–39 park minutes). Existing early littering, bin search/retry, meal completion and other patience systems are unchanged.
 
 OPS-06G implementation (v0.5.374): activate the existing funded park-time retention observer. New hires have 120 park minutes of grace; happiness at or below 25% accrues 180 minutes to a warning and a further 180 minutes to resignation. Happiness above 25% reduces accumulated time and 40% clears it. Warning and resignation notifications use existing toasts; roster and employee card show risk, countdown, recovery and paused status alongside actual needs, welfare and training. Requests are deferred until after the existing staff traversal and reuse the safe exit transaction, including claim, assignment, patrol, training and payroll cleanup. Saved tenure and low-happiness time remain authoritative; no offline progress, new save fields, dashboard, shift or per-frame roster scan. Initial response duration is configurable via lifeSettings.retention.responseMinutes. Isolated policy checks passed; integration regressions added, full CI and live verification pending.
 
