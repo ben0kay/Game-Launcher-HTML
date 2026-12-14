@@ -4,6 +4,7 @@ const ParkSecurityAdmission=(()=>{
  const Queue=typeof ParkVirtualWaitingZone!=='undefined'?ParkVirtualWaitingZone:require('../visitors/virtual-waiting-zone.js');
  function create(plaza,entrance,{random=Math.random}={}){
   const queue=Queue.create(plaza.waitingPositions,{random}),people=new Map();
+  let available=false;
   const lanes=plaza.slots.filter(s=>s.installed).map(slot=>({slot,guest:null,phase:'idle',seconds:0}));
   const point=(u,v)=>({x:entrance.x+entrance.dz*u+entrance.dx*v,z:entrance.z-entrance.dx*u+entrance.dz*v});
   const local=p=>({u:(p.x-entrance.x)*entrance.dz-(p.z-entrance.z)*entrance.dx,v:(p.x-entrance.x)*entrance.dx+(p.z-entrance.z)*entrance.dz});
@@ -57,7 +58,7 @@ const ParkSecurityAdmission=(()=>{
    const s=g.screening;if(s?.phase==='called')queue.leaveSpot(g.id);
   }
   function tick(dt,open){
-   if(!open)return;
+   available=!!open;if(!available)return;
    for(const lane of lanes){
     if(lane.phase==='screening'){
      lane.seconds=Math.min(lane.slot.screenSeconds,lane.seconds+dt);
@@ -65,6 +66,7 @@ const ParkSecurityAdmission=(()=>{
       lane.phase='exiting';lane.guest.screening.phase='exiting';setRoute(lane.guest,[lane.slot.exit]);
      }
     }
+    if(lane.phase==='exiting')lane.seconds+=dt;
     if(lane.guest)continue;
     const claim=queue.callNext(lane.slot.id);if(!claim)continue;
     const g=people.get(claim.guestId);
@@ -74,7 +76,7 @@ const ParkSecurityAdmission=(()=>{
    }
   }
   const stationary=g=>g.screening?.phase==='waiting'||g.screening?.phase==='screening';
-  return {reserve,release,cancel,arrive,started,tick,stationary,lanes,get freeCount(){return queue.freeCount},get waitingCount(){return queue.waitingCount},get claimedCount(){return queue.claimedCount}};
+  return {reserve,release,cancel,arrive,started,tick,stationary,lanes,get available(){return available},get freeCount(){return queue.freeCount},get waitingCount(){return queue.waitingCount},get claimedCount(){return queue.claimedCount}};
  }
  return {create};
 })();

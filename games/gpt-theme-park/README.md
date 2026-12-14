@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.353
+# GPT Theme Park — v0.5.354
+
+GATE-08B follow-up — v0.5.354: scanner status and cached barrier-extension frames respond to live service state; discretionary abandonment waits until the occupied passage clears, while closure and access loss cancel and release claims. Isolated controller completed 1,920 cycles without leaks; complete CI and browser/device checks remain outstanding.
 
 GATE-08B — v0.5.353: live normal passenger screening uses the compiled plaza, random standing reservations and a single FIFO. Installed lanes independently call, scan and release guests. Transport reserves finite plaza capacity before dispatch/unload; existing gate tickets remain charged only on admission. Exterior needs and waiting policy continue before admission; debug injection and transient saves remain unchanged. Lane indicators use cached meshes. Focused lifecycle regressions added; full CI, live browser, burst arrival and visual verification pending.
 

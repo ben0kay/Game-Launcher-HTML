@@ -453,7 +453,7 @@ const ParkVisitors=(()=>{
       if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
       const reason=departureDecision({...g,visitTime:s.elapsed,visitLength:Infinity},null,true,random,balance);
       const tolerance=Math.max(1,g.patience*(tuning.queue.toleranceMultiplier??1));
-      abandon=!!reason||(s.phase==='waiting'&&s.wait>=tolerance&&random()<QueuePatience.probability(s.wait,tolerance));
+      abandon=(s.phase==='approaching'||s.phase==='waiting'||s.phase==='cleared')&&(!!reason||(s.phase==='waiting'&&s.wait>=tolerance&&random()<QueuePatience.probability(s.wait,tolerance)));
      }
      if(!screeningOpen||abandon){
       g.entranceDecision=screeningOpen?'abandoned':'closed';g.stage='outside';g.target=null;g.thought='leaving';

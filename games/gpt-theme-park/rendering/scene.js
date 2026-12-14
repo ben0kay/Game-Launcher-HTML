@@ -133,7 +133,7 @@ const ParkScene=(()=>{
   ParkVisualRegistry.prepare(visuals,ParkModel.items,upload);
   carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));
   coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));
-  for(const plaza of ParkModel.MAP?.securityPlazas??[])for(const slot of plaza.slots)if(slot.installed){const states={};for(const phase of ['idle','called','screening','closed'])states[phase]=upload(()=>transportSiteModels.securitySignal(slot,phase));securitySignals.set(slot.id,states)}
+  for(const plaza of ParkModel.MAP?.securityPlazas??[])for(const slot of plaza.slots)if(slot.installed){const states={};for(const phase of ['idle','called','closed'])states[phase]=upload(()=>transportSiteModels.securitySignal(slot,phase));states.screening=Array.from({length:5},(_,i)=>upload(()=>transportSiteModels.securitySignal(slot,'screening',i/4)));states.exiting=Array.from({length:5},(_,i)=>upload(()=>transportSiteModels.securitySignal(slot,'idle',i/4)));securitySignals.set(slot.id,states)}
   titleMeshes=titleDiorama.prepare(upload,roadVehicle);
   landMesh=upload(land);
   gridMesh=upload(grid);
@@ -408,7 +408,7 @@ const ParkScene=(()=>{
 
  mesh(landMesh);
  drawLeaves(mesh,gateDoor);
- for(const lane of waste?.security?.lanes??[]){const states=securitySignals.get(lane.slot.id);if(states)mesh(states[gateDoor<1?'closed':lane.phase==='exiting'?'idle':lane.phase])}
+ for(const lane of waste?.security?.lanes??[]){const states=securitySignals.get(lane.slot.id);if(!states)continue;const phase=!waste.security.available?'closed':lane.phase;if(phase==='screening')mesh(states.screening[Math.min(4,Math.floor(lane.seconds*8))]);else if(phase==='exiting')mesh(states.exiting[Math.max(0,4-Math.floor((lane.seconds-lane.slot.screenSeconds)*8))]);else mesh(states[phase])}
  if(landTool)mesh(plotMesh);
  for(const v of vehicles){
   const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);

@@ -32,6 +32,8 @@ before('assets/models/environment/transport-sites.js','rendering/scene.js');
 before('assets/models/environment/transport/security/definition.js','assets/models/environment/transport/definitions.js');
 before('assets/models/environment/transport/security/mesh.js','assets/models/environment/transport-sites.js');
 before('simulation/visitors/virtual-waiting-zone.js','simulation/transport/gate.js');
+before('simulation/visitors/virtual-waiting-zone.js','simulation/transport/security-admission.js');
+before('simulation/transport/security-admission.js','simulation/visitors/visitors.js');
 const context=vm.createContext({console});
 for(const name of names){
  vm.runInContext(read(name),context,{filename:name});

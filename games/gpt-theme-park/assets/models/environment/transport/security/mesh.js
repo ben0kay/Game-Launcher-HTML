@@ -42,10 +42,11 @@ const ParkExteriorSecurityMesh=(()=>{
    }
    for(const lane of s.slots)checkpoint(lane);
   }
-  function signal(s,phase){
+  function signal(s,phase,arm=0){
    const g=basis(s),d=s.dimensions;
    const color=phase==='screening'?'#e96759':phase==='called'?'#f0ba51':phase==='closed'?'#687580':'#62c98b';
    g.box(d.width/2-.22,d.height-.20,d.depth/2+.015,.17,.16,.07,color);
+   if(arm>0){const width=d.passageWidth*arm;g.box(-d.passageWidth/2+width/2,1.05,d.depth/2-.25,width,.10,.12,'#d4aa6e')}
   }
   return {checkpoint,plaza,signal};
  }
