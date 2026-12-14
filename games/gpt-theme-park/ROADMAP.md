@@ -1648,7 +1648,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### UTIL-01 — Basic utility demand, metering & billing (ChatGPT)
 
-**Partial — UTIL-01A implemented; UTIL-01B–E planned** · `util-01`
+**Partial — UTIL-01A/B implemented; UTIL-01C–E planned** · `util-01`
 
 - Split the former consolidated UTIL-01 into five ordered, isolated subphases. Preserve the stable parent ID. Initially demand is a static baseline for completed, open and non-down buildings; actual activity, occupancy, metering, bills and physical networks are separate work. No shortages or gameplay restrictions until UTIL-03.
 
@@ -1662,9 +1662,11 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ##### UTIL-01B — Populate building utility profiles (ChatGPT)
 
-**Planned** · `util-01b`
+**Implemented in v0.5.397 — live verification pending** · `util-01b`
 
-- Requires UTIL-01A. Assign conservative data-driven loads across existing rides (including legacy and custom tracks), restaurants, food/drink vendors, toilets, staff facilities and relevant powered scenery. Leave passive assets at zero. Use the shared profile fields and authoring recipe; verify coverage, units and balance. No new engine, billing or activity tracking.
+- Implemented in v0.5.397: 33 additional utility profiles bring the catalogue to 37 consuming definitions and 28 neutral definitions, including all current operational placeable families and legacy variants. The four original pilots remain unchanged. All data uses existing immutable electricityKw and waterLitresPerHour fields; no new utility engine.
+- Powered rides, food vendors, toilets, staff facilities, shows, indoor exhibition, lamps and fountains have provisional baseline rates. Tennis, hedge maze, vegetation, paths, bins, seating and passive scenery remain zero. Splash and fountains use modeled makeup water only; map-owned exterior infrastructure remains outside this pass. Lamps use a static load until activity-dependent metering.
+- Existing OPS-08C Finance Utilities tab receives expanded demand automatically. No billing, tariff changes, new UI, saved fields or activity tracking. Focused catalogue checks verified IDs, unchanged nonutility fields, validated profiles and aggregate demand; full integration/device verification pending.
 
 ##### UTIL-01C — Building inspector & park utility statistics (ChatGPT)
 

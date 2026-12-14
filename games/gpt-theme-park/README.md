@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.396
+# GPT Theme Park — v0.5.397
+
+UTIL-01B — v0.5.397: All 37 powered or water-using placeable asset definitions, including legacy variants, now have provisional electricity/water demand profiles. Passive scenery, paths, tennis and hedge maze remain zero. Existing Finance Utilities tab shows the expanded demand; no billing or activity-based metering yet. 33 additional profiles; 28 neutral catalogue definitions. Preserve all four pilots. Profile values are gameplay baselines, not real-world measurements; Splash and fountains use modeled makeup water only. No new runtime loops, UI, save data or cash changes. See [utility authoring contract](docs/utilities.md). Focused catalogue checks passed; full integration and device verification pending.
 
 WEATHER-02A correction — v0.5.396: screen rain uses the existing simulation run flag for CSS animation-play-state; paused parks freeze droplets in place and resume without restarting the effect. Hidden tabs and the title menu stop animation. Reduced-motion mode lowers contrast rather than disabling rainfall. No additional render loop, gameplay or save changes. Browser verification pending.
 

@@ -28,3 +28,31 @@ const script='simulation/utilities/manager.js?v=1';
 assert(html.indexOf(script)>=0&&html.indexOf(script)<html.indexOf('assets/registry.js?v='));
 assert(sw.includes("'"+script+"'"));assert(app.includes('M.utilities.sync(state.builds)')&&app.includes('M.utilities.sample()'));
 console.log('UTIL-01A: validated immutable profiles, demand, operational states, membership and startup wiring passed.');
+
+// UTIL-01B: catalogue coverage (including legacy assets), normalized immutable rates,
+// and intentionally zero-use objects. Values are provisional and may be tuned.
+const definitions=require(path.join(root,'assets/definitions.js'));
+const zeroIds=new Set(['tennis_court','hedge_maze']);
+const poweredScenery=new Set(['lantern','tall_lamp','fountain','grand_fountain']);
+let count=0,expectedKw=0,expectedWater=0;
+for(const asset of definitions){
+ const needsUtility=['rides','play','staff','shops','carnival','attractions'].includes(asset.cat)&&!zeroIds.has(asset.id)||poweredScenery.has(asset.id);
+ const p=mgr.profileFor(asset.id);
+ assert(Object.isFrozen(p),asset.id);
+ assert(Number.isFinite(p.electricityKw)&&p.electricityKw>=0&&Number.isFinite(p.waterLitresPerHour)&&p.waterLitresPerHour>=0,asset.id);
+ if(needsUtility){assert(p.electricityKw>0||p.waterLitresPerHour>0,asset.id+' missing utility profile');count++;expectedKw+=p.electricityKw;expectedWater+=p.waterLitresPerHour;}
+ else assert.deepEqual(p,{electricityKw:0,waterLitresPerHour:0},asset.id+' passive');
+}
+const demand=mgr.sync(definitions.map(a=>({id:a.id})));
+assert.equal(demand.consumers,count);
+assert.equal(demand.activeConsumers,count);
+assert(Math.abs(demand.electricityKw-expectedKw)<1e-8);
+assert(Math.abs(demand.waterLitresPerHour-expectedWater)<1e-8);
+assert(mgr.profileFor('premium_restroom').waterLitresPerHour>mgr.profileFor('restroom').waterLitresPerHour);
+assert(mgr.profileFor('restroom').waterLitresPerHour>mgr.profileFor('outhouse').waterLitresPerHour);
+assert(mgr.profileFor('restaurant').waterLitresPerHour>mgr.profileFor('burger').waterLitresPerHour);
+assert(mgr.profileFor('coaster').electricityKw>mgr.profileFor('carousel').electricityKw);
+assert(mgr.profileFor('grand_fountain').waterLitresPerHour>mgr.profileFor('fountain').waterLitresPerHour);
+assert(mgr.profileFor('tall_lamp').electricityKw>mgr.profileFor('lantern').electricityKw);
+mgr.sync([]);
+console.log('UTIL-01B: all active catalogue families, legacy profiles, passive zero demand and aggregate demand passed.');

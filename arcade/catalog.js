@@ -10396,7 +10396,9 @@ const GAMES = [
                     "id": "util-01b",
                     "title": "UTIL-01B — Populate building utility profiles (ChatGPT)",
                     "items": [
-                      "Requires UTIL-01A. Assign conservative data-driven loads across existing rides (including legacy and custom tracks), restaurants, food/drink vendors, toilets, staff facilities and relevant powered scenery. Leave passive assets at zero. Use the shared profile fields and authoring recipe; verify coverage, units and balance. No new engine, billing or activity tracking."
+                      "Implemented in v0.5.397: 33 additional utility profiles bring the catalogue to 37 consuming definitions and 28 neutral definitions, including all current operational placeable families and legacy variants. The four original pilots remain unchanged. All data uses existing immutable electricityKw and waterLitresPerHour fields; no new utility engine.",
+                      "Powered rides, food vendors, toilets, staff facilities, shows, indoor exhibition, lamps and fountains have provisional baseline rates. Tennis, hedge maze, vegetation, paths, bins, seating and passive scenery remain zero. Splash and fountains use modeled makeup water only; map-owned exterior infrastructure remains outside this pass. Lamps use a static load until activity-dependent metering.",
+                      "Existing OPS-08C Finance Utilities tab receives expanded demand automatically. No billing, tariff changes, new UI, saved fields or activity tracking. Focused catalogue checks verified IDs, unchanged nonutility fields, validated profiles and aggregate demand; full integration/device verification pending."
                     ]
                   },
                   {
