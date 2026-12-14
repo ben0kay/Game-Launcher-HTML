@@ -1568,6 +1568,16 @@
                 ]
               }
             ]
+          },
+          {
+            "id": "gpt-park-extra-30",
+            "title": "Idea 30 — Destination ride visitors",
+            "items": [
+              "Build upon the existing game rather than recreating it. Once shared ride tiers exist, a configurable minority of arriving guests may visit specifically to experience one eligible Tier 4 or Tier 5 ride. Choose a stable placed ride ID once at admission using existing visitor personality, age, accessibility, affordability and operational/reachable eligibility; no hardcoded ride names or additional arrivals.",
+              "Give the guest's chosen ride a bounded priority and queue-patience bonus through the existing recreation weighting and queue-entry tolerance snapshot. Keep normal urgent needs, budget, queue capacity, safe closures and departure rules authoritative. Allow other activities and bounded retries; never force endless waiting or reserve queue space.",
+              "Record the goal as fulfilled only after completing the target ride; use existing thoughts, memories and guest inspector to show anticipation, success or genuine disappointment if the visit ends without it. Handle closure, breakdown, demolition and unreachable targets without stale references or repeated penalties.",
+              "Reuse the shared tier catalogue, arrival and visitor activity foundations; cache eligible landmark rides on relevant facility/network changes and sample only on admission or existing decision cadence. No per-frame scans, new navigation rebuilds or parallel scheduler. Test no eligible rides, mixed personalities, full queues, urgent needs, closure/removal and successful completion. This idea is planned only; tier assignment, general tier balancing and additional food shops are separate work."
+            ]
           }
         ]
       },
