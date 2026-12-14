@@ -499,3 +499,8 @@ The save keeps `addonGroup` on the parent and `addonParent` on each child. IDs s
 ### ATTR-01 — Indoor exhibitions and experiences
 
 Declare `cat:'attractions'`, `catalogueGroup:'exhibitions'` or `'experiences'`, `capabilities.access:'publicFrontage'`, `service:{indoor:true,recreation:'exhibition' /* or 'experience' */,attractiveness:.85,activity:'indoorAttraction',capacity:80,maxCapacity:120,seconds:60,durationRange:[45,75],centerAccess:true,price:8,effects:{},seekingThought:'attractionVisit',servedThought:'attractionEnjoyed',moodBonus:10,visitRelief:15,unit:'visit'}`. Use the existing visitCapacity/visitSeconds settings and generic construction profile. No slots means guests are hidden while inside. Declare tier when appropriate: the shared tier attraction and happiness multipliers apply. Create a footprint-contained model with centered +Z entrance, register it in the static model family and add artwork. No new visitor behavior or separate provider is required. The shared browse claims prevent overbooking and retain safe exit. Events with schedules are not this contract.
+
+
+### Visible walk-through experiences
+
+Register a recreation service with `indoor:true` (managed visit lifecycle, not visual concealment), `centerAccess:true`, `doorInset:1` and `walkthrough:{layout,pace}`. Use odd width, at most 400 cells, one open boundary cell at the centre of the front (last row), `.` for corridors and `#` for obstacles. All corridors must connect. Registry compiles immutable local centres, cardinal neighbours and shortest exit pointers. Mesh builders must use that same layout and leave the entry/corridors clear; the existing placed-model renderer rotates the mesh. Use shared visit settings and services, not bespoke navigation or saves.

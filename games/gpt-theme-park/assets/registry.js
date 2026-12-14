@@ -17,6 +17,32 @@ const ParkAssetRegistry=(()=>{
   if(!Number.isInteger(tier)||tier<1||tier>5)throw new Error('Invalid asset tier for '+item.id);
   return tierProfiles[tier];
  }
+ // Compile one bounded four-neighbour local graph per asset, never per guest.
+ // The same unrotated tile layout drives geometry and corridor movement.
+ function resolveWalkthrough(item){
+  const raw=item.service?.walkthrough;if(raw===undefined)return undefined;
+  const {layout,pace}=raw,{w,h,id,service}=item;
+  const fail=()=>{throw Error('Invalid walk-through layout for '+id)};
+  if(!service.indoor||!service.recreation||!service.centerAccess||w%2!==1||w*h>400||
+   service.doorInset!==1||!Number.isFinite(pace)||pace<=0||pace>1||!Array.isArray(layout)||layout.length!==h||
+   layout.some(row=>typeof row!=='string'||row.length!==w||/[^.#]/.test(row)))fail();
+  const entry=(h-1)*w+Math.floor(w/2),open=[];
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++)if(layout[r][c]==='.'){
+   const i=r*w+c;
+   if((r===0||r===h-1||c===0||c===w-1)&&i!==entry)fail();
+   open.push(i);
+  }
+  if(!open.includes(entry)||open.length<2||service.slots?.length)fail();
+  const cells=new Set(open),nodes=Array(w*h).fill(null);
+  for(const i of open){const c=i%w,r=Math.floor(i/w),neighbors=[c>0?i-1:-1,c<w-1?i+1:-1,r>0?i-w:-1,r<h-1?i+w:-1].filter(n=>cells.has(n));
+   nodes[i]={x:2*c+1-w,z:2*r+1-h,neighbors:Object.freeze(neighbors),exitNext:null};}
+  const queue=[entry],seen=new Set(queue);
+  for(let k=0;k<queue.length;k++)for(const n of nodes[queue[k]].neighbors)if(!seen.has(n)){
+   seen.add(n);nodes[n].exitNext=queue[k];queue.push(n);
+  }
+  if(seen.size!==open.length)fail();
+  return Object.freeze({layout:Object.freeze([...layout]),pace,entry,nodes:Object.freeze(nodes.map(n=>n?Object.freeze(n):null))});
+ }
  const categories={
   paths:{title:'Paths',icon:'path'},
   rides:{title:'Rides',icon:'wheel',defaultGroup:'gentle',groups:[
@@ -29,7 +55,7 @@ const ParkAssetRegistry=(()=>{
    {key:'carnival',title:'Carnival',symbol:'i-carnival'},
    {key:'shows',title:'Shows',symbol:'attraction-shows',future:['Theatre','Magic show','Musical']},
    {key:'exhibitions',title:'Exhibitions',symbol:'attraction-exhibitions',future:['Museum','Aquarium']},
-   {key:'experiences',title:'Experiences',symbol:'attraction-experiences',future:['Hedge maze','Gardens']},
+   {key:'experiences',title:'Experiences',symbol:'attraction-experiences',future:['Gardens']},
    {key:'events',title:'Events',symbol:'attraction-events',future:['Parade','Fireworks']},
    {key:'sports',title:'Sports',symbol:'attraction-sports',future:['Crazy golf','Rock climbing','Bowling']}
   ]},
@@ -267,6 +293,8 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
+   const walkthrough=resolveWalkthrough(item);
+   if(walkthrough)items[id]={...items[id],service:Object.freeze({...items[id].service,walkthrough})};
    const wasteDisposal=WasteBins.resolveDefinition(item);
    if(wasteDisposal)items[id]={...items[id],wasteDisposal};
    if(coasterStation)items[id]={...items[id],coasterStation,coasterTrackProfile:trackProfile,ports:coasterStation.ports,

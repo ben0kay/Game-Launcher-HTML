@@ -26,6 +26,7 @@ const ParkShops=(()=>{
   const f=M.shopFront(build);
   const key=p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
   if(M.items[build.id].service.centerAccess&&f.middle){const middle=key(f.middle);if(middle>=0)return {entry:middle,exit:middle}}
+  if(M.items[build.id].service.walkthrough)return null; // Only the authored doorway is passable.
   const left=key(f.left),right=key(f.right);
   if(left<0&&right<0)return null;
   return {entry:left>=0?left:right,exit:right>=0?right:left};
@@ -113,6 +114,37 @@ const ParkShops=(()=>{
   const slot=slots[i],{x,z,dx,dz}=shop.front;
   Object.assign(g,{shopSeat:i,x:x+dz*slot.x+dx*slot.z,z:z-dx*slot.x+dz*slot.z,y:g.mobility==='wheelchair'?.15:slot.y,heading:slot.heading+Math.atan2(dx,dz),walk:0});
  }
+ // Walk-through guests use the same accepted visit and egress transaction.
+ // Paths are rotated once per building sync; each guest owns only a node,
+ // target and previous node. No pathfinding or mesh work in the visitor loop.
+ function prepareWalkthrough(shop){
+  const def=shop.def.walkthrough;if(!def)return null;
+  const {x,z,dx,dz}=shop.front;
+  return {def,points:def.nodes.map(n=>n?{x:x+dz*n.x+dx*n.z,z:z-dx*n.x+dz*n.z}:null)};
+ }
+ function startWalkthrough(shop,g){
+  const {def}=shop.walkthrough;
+  g.shopWalkthrough={node:def.entry,next:null,previous:null,leaving:false};
+ }
+ function tickWalkthrough(shop,g,dt,random,parkOpen){
+  const {def,points}=shop.walkthrough,s=g.shopWalkthrough;
+  if(g.serviceTime<=1e-6||g.departureReason||!parkOpen||!available(shop))s.leaving=true;
+  if(s.next===null){
+   if(s.leaving){
+    if(s.node===def.entry)return true;
+    s.next=def.nodes[s.node].exitNext;
+   }else{
+    const neighbors=def.nodes[s.node].neighbors;
+    const choices=neighbors.length>1?neighbors.filter(n=>n!==s.previous):neighbors;
+    s.next=choices[Math.min(choices.length-1,Math.floor(random()*choices.length))];
+   }
+  }
+  if(walk(g,points[s.next],dt*def.pace)){
+   s.previous=s.node;s.node=s.next;s.next=null;
+   if(s.leaving&&s.node===def.entry)return true;
+  }
+  return false;
+ }
  function create(random=Math.random,demand=null,waste=null,onSanitation) {
   const toiletRequests=new Set();
   let shops=new Map(),activeServices=defaultServices,indoorShops=[],attractions=new Map();
@@ -145,6 +177,12 @@ const ParkShops=(()=>{
      const inset=def.doorInset??.55;
      shop.door={x:x+dx*(edge-inset),z:z+dz*(edge-inset)};
      shop.apron=def.slots?.length?{x:x+dx*(edge-.18),z:z+dz*(edge-.18)}:null;
+     if(def.walkthrough){
+      if(!shop.walkthrough||shop.walkthrough.def!==def.walkthrough||shop.walkthroughKey!==[build.x,build.z,build.rot].join(':')){
+       shop.walkthrough=prepareWalkthrough(shop);shop.walkthroughKey=[build.x,build.z,build.rot].join(':');
+      }
+      shop.door=shop.walkthrough.points[def.walkthrough.entry];
+     }
     }
     next.set(id,shop);
    }
@@ -248,11 +286,12 @@ const ParkShops=(()=>{
      const g=shop.indoorGuests[i];
      if(g.stage==='shopEntry'){
       if(g.shopApproach){if(walk(g,shop.apron,dt))g.shopApproach=false;continue}
-      if(walk(g,shop.door,dt)){if(Object.hasOwn(shop.def.effects,'toilet'))waste?.toilet(g,g.visitTime+dt);g.stage='shopInside';g.shopActivity=shop.def.activity;seatGuest(shop,g)}
+      if(walk(g,shop.door,dt)){if(Object.hasOwn(shop.def.effects,'toilet'))waste?.toilet(g,g.visitTime+dt);g.stage='shopInside';g.shopActivity=shop.def.activity;if(shop.walkthrough)startWalkthrough(shop,g);else seatGuest(shop,g)}
       continue;
      }
      g.serviceTime-=dt;
-     if(g.serviceTime>1e-6)continue;
+     if(g.shopWalkthrough){if(!tickWalkthrough(shop,g,dt,random,parkOpen))continue;}
+     else if(g.serviceTime>1e-6)continue;
      if(completeService(shop,g,pay,waste)){
       if(!needDriven(shop.def))g.lastIndoorShop=shop.id;
       const sanitation=M.items[shop.build.id].sanitation;
@@ -265,7 +304,7 @@ const ParkShops=(()=>{
       }
      }
      shop.indoorGuests.splice(i--,1);
-     delete g.shopSeat;delete g.shopActivity;delete g.shopApproach;
+     delete g.shopSeat;delete g.shopActivity;delete g.shopApproach;delete g.shopWalkthrough;
      Object.assign(g,shop.door,{y:0});
      leaveShop(shop,g,shop.apron?[shop.apron]:[]);
     }

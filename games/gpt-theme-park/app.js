@@ -749,7 +749,7 @@
  }
  function inspectAt(p){
   let nearest=null,best=24;
-  for(const g of worldPeople()){if((g.stage==='shopInside'&&g.shopSeat==null)||g.stage==='staffResting'||g.staffInterior||g.hidden)continue;const visual=framePose?framePose(g):g,q=S.project(visual.x,(visual.y||0)+1*visual.scale,visual.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
+  for(const g of worldPeople()){if(!ParkCrowdRenderer.visibleGuest(g))continue;const visual=framePose?framePose(g):g,q=S.project(visual.x,(visual.y||0)+1*visual.scale,visual.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
   if(nearest?.role){selectStaff(nearest);return}
   closeStaff();
   if(!nearest||nearest.stage==='riding'){closeGuest();inspectStructure(p);return}

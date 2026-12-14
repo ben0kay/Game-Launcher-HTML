@@ -290,7 +290,27 @@ const ParkShopModels=(()=>{
    quad(pt(i,1.04),pt(i+1,1.04),pt(i+1,.72),pt(i,.72),silver);
   }
  }
+ // Generic open-air hedge art uses the authoritative walk-through grid.
+ function hedgeMaze(x,z,item,part){
+  const {layout}=item.service.walkthrough,w=item.w,h=item.h;
+  if(part==='station'){box(x,.015,z,w*2,.055,h*2,'#b6aa85');return;}
+  if(part!=='track')box(x,.015,z,w*2,.055,h*2,'#b6aa85');
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++){
+   const X=x+2*c+1-w,Z=z+2*r+1-h;
+   if(layout[r][c]==='#'){
+    // Full-width solid walls, softly trimmed crown with varied evergreen tones.
+    box(X,.055,Z,2,1.12,2,'#365f32');
+    geo.beveledBox(X,1.14,Z,1.98,.24,1.98,(r+c)%3===0?'#64884a':'#527b3e',.13);
+   }else box(X,.071,Z,1.98,.025,1.98,(r+c)%2?'#cfbea0':'#c6b795');
+  }
+  // Gateway posts flank the same central entry used by visitors.
+  const front=z+h-.25;
+  for(const d of [-1,1])box(x+d*1.19,.055,front,.27,2.14,.38,'#766345');
+  box(x,2.1,front,2.65,.22,.44,'#766345');
+  box(x,1.96,front+.25,1.42,.28,.08,'#395b38');
+ }
   return {kiosk,models:{
+   hedge_maze:{build:({x,z,item,part})=>hedgeMaze(x,z,item,part)},
    space_science_center:{build:({x,z})=>spaceScienceCenter(x,z)},
    restaurant:{build:({x,z,part})=>restaurant(x,z,part)},
    balloon_shop:{build:({x,z,part})=>balloonShop(x,z,part)},

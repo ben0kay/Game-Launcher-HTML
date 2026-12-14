@@ -16,7 +16,7 @@ const ParkGuestInsights=(()=>{
    if(Number.isFinite(g.mood)){age.moodSum+=g.mood;age.moodCount++}
    if(Number.isFinite(g.stamina)&&g.stamina<=lowStamina){tired++;age.tired++}
    add(access,g.accessibility||'Unknown');
-   const activity=g.stage==='shopInside'&&g.shopActivity==='dining'?'Dining':stages[g.stage]??'Other activity';
+   const activity=g.stage==='shopInside'&&g.shopWalkthrough?'Walking through experiences':g.stage==='shopInside'&&g.shopActivity==='dining'?'Dining':stages[g.stage]??'Other activity';
    add(activities,activity);add(age.activities,activity);
   }
   const rows=map=>Array.from(map,([label,count])=>({label,count}));
