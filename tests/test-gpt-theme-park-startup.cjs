@@ -12,10 +12,24 @@ for(const url of scripts){
 }
 new vm.Script(worker,{filename:'park-sw.js'});
 const app=read('app.js');
-for(const name of ['paintStructure','frame','openSettings','mobilePreview']){
+for(const name of ['paintStructure','frame','mobilePreview']){
  assert.equal([...app.matchAll(new RegExp('function '+name+'\\s*\\(','g'))].length,1,name+' must not be duplicated');
 }
-assert(app.includes("M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides)"),'wear ticking must remain enabled');
+assert.equal((read('ui/settings/dialog.js').match(/function openSettings\s*\(/g)||[]).length,1,'settings dialog owns openSettings');
+assert(!/function openSettings\s*\(/.test(app),'app must not duplicate the settings controller');
+assert(/M\.tickWear\(state\.builds,m-lastMinute,Math\.random,visitors\.rides\.rides(?:,null,state)?\)/.test(app),'wear ticking must remain enabled');
+// Syntax checking alone does not exercise classic-script initialization order.
+// Run the actual browser sequence through the model, without Node require.
+const names=scripts.map(url=>url.split('?')[0]);
+const before=(a,b)=>assert(names.indexOf(a)>=0&&names.indexOf(a)<names.indexOf(b),a+' must precede '+b);
+for(const target of ['simulation/tracks/profiles.js','simulation/tracks/coaster-construction.js','model.js'])before('simulation/tracks/track-core.js',target);
+before('simulation/tracks/coaster-construction.js','model.js');
+const context=vm.createContext({console});
+for(const name of names){
+ vm.runInContext(read(name),context,{filename:name});
+ if(name==='model.js')break;
+}
+assert(vm.runInContext('typeof ParkModel !== "undefined" && !!ParkModel.defaults() && typeof ParkCoasterConstruction.create === "function"',context),'classic browser model must initialize without CommonJS');
 const shared=read('ui/inspectors/shared-sections.js');
 assert(shared.includes('cost=M.repairCost(b)')&&shared.includes("cost.toLocaleString('en-US')"),'repair price must be intact');
 console.log('Theme park startup: all referenced scripts parse, cache versions match, core functions are not duplicated.');
