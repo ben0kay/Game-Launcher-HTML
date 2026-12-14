@@ -72,11 +72,12 @@ const ParkTrackProfiles=(()=>{
    const trainClearance=source.trainClearance;
    if(trainClearance!==undefined&&(!c||!source.trainMotion||
     !['halfWidth','halfLength','below','above','supportGap'].every(key=>finitePositive(trainClearance[key]))||
+    (trainClearance.adjacentOverlap!==undefined&&(!Number.isFinite(trainClearance.adjacentOverlap)||trainClearance.adjacentOverlap<0||trainClearance.adjacentOverlap>.35))||
     trainClearance.halfWidth>source.train.halfWidth||trainClearance.halfLength>source.train.halfLength||
     trainClearance.below>source.train.below||trainClearance.above>source.train.above||
     Math.hypot(trainClearance.halfWidth,trainClearance.halfLength,trainClearance.above)>Math.min(envelope.radius,envelope.above,envelope.below)))
     throw new Error('Invalid train clearance contract: '+id);
-   profiles.set(id,Object.freeze({...source,...(motion?{trainMotion:freeze({...motion})}:{}),...(c?{constructionClearance:freeze({...c})}:{}),...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
+   profiles.set(id,Object.freeze({...source,...(motion?{trainMotion:freeze({...motion})}:{}),...(trainClearance?{trainClearance:freeze({...trainClearance})}:{}),...(c?{constructionClearance:freeze({...c})}:{}),...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
     span:Object.freeze({...span}),anchors:anchors?Object.freeze({entry:Object.freeze({...anchors.entry}),exit:Object.freeze({...anchors.exit})}):null,support:support?Object.freeze({...support}):null,
     slots:slots?Object.freeze(slots.map(slot=>Object.freeze({...slot}))):null,editor:Object.freeze([...editor])}));
   }
@@ -105,7 +106,8 @@ const ParkTrackProfiles=(()=>{
   // independent certification; this is not a clearance approval.
   // Construction-only clearance uses a conservative carrier reservation.
   // Static rail/spine/tie bound covers every orientation and detail level.
-  trainClearance:{halfWidth:.84,halfLength:1.13,below:.19,above:2.02,supportGap:.32},
+  // Temporary visual playtest allowance for adjacent car projections only.
+   trainClearance:{halfWidth:.84,halfLength:1.13,below:.19,above:2.02,supportGap:.32,adjacentOverlap:.35},
   constructionClearance:{staticRadius:.60,margin:.15,minRadius:1.5,maxGrade:Math.tan(degrees(60)),maxBankRate:degrees(30)},
   envelope:{radius:2.7,below:2.7,above:2.7}}]);
  function straightLoadingLane({entry,exit},profile,item){

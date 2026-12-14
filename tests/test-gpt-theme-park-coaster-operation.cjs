@@ -70,7 +70,7 @@ assert.equal(restored.open,false);
 
 const legacy=M.defaults(),tight=M.place(legacy,id,10,22).build;
 assert(M.coaster.edit(legacy,tight,{...tight.coasterRoute,closed:true,pillars:pill([[45,47,90],[51,39,180],[45,31,-90],[31,31,-90],[17,31,-90],[9,37,0],[11,47,90]])}).ok);
-assert.match(Motion.compileCustomCoaster(tight).clearanceIssue,/cars|station/);
+assert.equal(Motion.compileCustomCoaster(tight).clearanceIssue,'','temporary adjacent-car tolerance admits the tight paid fixture');
 assert(M.normalize(JSON.parse(JSON.stringify(legacy))).builds[0].coasterRoute.closed);
 
 const config=M.configuration, runtime={idle:()=>true,configurationIssue:api.configurationIssue,

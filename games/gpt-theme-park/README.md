@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.368
+# GPT Theme Park — v0.5.369
+
+COASTER clearance playtest — v0.5.369: Steel Viper opts into `trainClearance.adjacentOverlap:0.35` world units, a bounded tolerance of adjacent-car projected overlap only (strict default 0 for other profiles). Full ground, support, station and construction envelopes remain unchanged. Minor clipping is permitted temporarily. Four rotated tight-curve synthetic fixtures passed with the allowance, rejected under strict mode, and still rejected excessive overlap and narrow station clearance; live ride/device checks pending. Revisit the allowance after playtesting.
 
 Roadmap — COASTER-04B–D: advanced track precision is now one planned Codex assignment covering within-tile narrow phase, local span clearance and existing construction preview feedback. The Ideas copy action uses coaster-04b; former 04C/04D are merged, 04A remains implemented and 06C remains verification. Documentation only; no gameplay changes.
 

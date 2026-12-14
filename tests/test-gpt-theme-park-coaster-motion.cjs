@@ -23,6 +23,14 @@ for(let rot=0;rot<4;rot++){
  const result=api.edit(park,b,{...api.empty,pillars,closed:true});
  assert(result.ok,result.reason);
  const circuit=cache.get(b);assert(circuit);assert.strictEqual(cache.get(b),circuit);
+ // Tight paid curve: temporary tolerance applies only to adjacent cars.
+ const args=[api.sockets(b),api.geometry(b),api.stationLane(b)];
+ const strict={...p,trainClearance:{...p.trainClearance,adjacentOverlap:0}};
+ assert.equal(Compiler.compile(strict,...args).clearanceIssue,'Train cars are too close on a curve');
+ assert.equal(circuit.clearanceIssue,'');
+ const excessive={...p,train:{...p.train,carSpacing:1}};
+ assert.equal(Compiler.compile(excessive,...args).clearanceIssue,'Train cars are too close on a curve');
+ assert.equal(Compiler.compile(p,args[0],args[1],{...args[2],halfWidth:.1}).clearanceIssue,'Train does not clear the station platforms or portal');
  const {entry,exit}=api.sockets(b),direction=[(exit.x-entry.x)/16,0,(exit.z-entry.z)/16];
  near(circuit.stationLength,16);near(circuit.station,10.65);assert(circuit.duration>0);
  for(let car=0;car<3;car++){

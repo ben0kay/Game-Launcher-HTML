@@ -18,6 +18,7 @@ const ParkCustomCoasterCircuit=(()=>{
   const body=profile.trainClearance;
   if(!body||!lane)return 'Train and station geometry need a registered clearance contract';
   const {halfWidth:w,halfLength:l,above,below}=body;
+  const adjacentOverlap=body.adjacentOverlap??0;
   const segment=c.samples.map((a,i)=>{
    const b=c.samples[(i+1)%c.samples.length],length=c.distances[i+1]-c.distances[i];
    const df=difference(a.tangent,b.tangent),ds=difference(a.side,b.side);
@@ -77,7 +78,8 @@ const ParkCustomCoasterCircuit=(()=>{
     const q=c.sample(mid-c.carSpacing),qp=(b-a)*otherRate/2+.005;
     if(![p.forward,q.forward,p.side,q.side,p.up,q.up].some(axis=>{
      const r=range(p,axis,pad),s=range(q,axis,qp);
-     return disjoint(r,...s);
+     // Allow limited projected overlap only between adjacent cars.
+      return r[0]+adjacentOverlap>s[1]||s[0]+adjacentOverlap>r[1];
     }))issue='Train cars are too close on a curve';
    }
    if(!issue||!depth)return issue;
