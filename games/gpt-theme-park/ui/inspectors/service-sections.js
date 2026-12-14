@@ -49,7 +49,16 @@ const ParkInspectorServices=(()=>{
    }};
   const seating={id:'amenity-seating',matches:({i})=>!!i.amenity,paint(){},
    summary:({facility})=>facility?.available?facility.occupied+' / '+facility.capacity+' seated · '+facility.reserved+' on their way':'Connect the bench front to a public path'};
-  return [seating,indoor,counter];
+  const waste={id:'waste-disposal',root:'bin-waste-controls',matches:({i})=>!!i.wasteDisposal,
+   paint({b,visitors}){
+    const info=visitors.bins?.inspect(b),meter=$('bin-fill-meter'),label=info?info.fill+' / '+info.capacity+' units':'—';
+    text('bin-fill',label);text('bin-remaining',info?info.remaining+' units remaining · '+(info.full?'Full — requires emptying':info.available?'Available for disposal':'Not accessible'):'Awaiting waste service');
+    const percent=info?100*info.fill/info.capacity:0,width=percent+'%';
+    if(meter.style.width!==width)meter.style.width=width;
+    meter.parentElement.setAttribute('aria-valuenow',String(percent));
+    meter.parentElement.setAttribute('aria-valuetext',label);
+   }};
+  return [seating,indoor,counter,waste];
  }
  return {create};
 })();

@@ -3,14 +3,15 @@
 const ParkGroundMess=(()=>{
  const types=new Map();
  function register(definition){
-  const {id,name,model,cleaningMinutes,presentation,cleanliness}=definition;
+  const {id,name,model,cleaningMinutes,presentation,cleanliness,rotation='quarter',source='ground-'+id}=definition;
   if(typeof id!=='string'||!/^[a-z][a-z0-9-]*$/.test(id)||types.has(id)||
-   ![name,model,presentation].every(value=>typeof value==='string'&&value.length)||
+   ![name,model,source].every(value=>typeof value==='string'&&value.length)||
+   (presentation!==undefined&&(typeof presentation!=='string'||!presentation.length))||!['quarter','none'].includes(rotation)||
    !Number.isFinite(cleaningMinutes)||cleaningMinutes<=0||!Number.isFinite(cleanliness)||cleanliness<0||cleanliness>1)
    throw new TypeError('Invalid ground mess definition: '+id);
-  types.set(id,Object.freeze({...definition}));
+  types.set(id,Object.freeze({...definition,rotation,source}));
  }
- register({id:'litter',name:'Litter',model:'litter',cleaningMinutes:5,presentation:'sweep',cleanliness:1});
+ register({id:'litter',name:'Litter',model:'litter',cleaningMinutes:5,presentation:'pickup',cleanliness:1,source:'ground-litter'});
 
  function restore(park,source,model){
   if(!Array.isArray(source.groundMess))return;
@@ -26,11 +27,12 @@ const ParkGroundMess=(()=>{
  const offsets=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
  function create(model,park={}){
   let network,revision=0,serial=0,records=park.groundMess??[];
-  const byTile=new Map(),byId=new Map(),positions=new Map(),counts=new Map(),chunks=new Map();
+  const byTile=new Map(),byId=new Map(),positions=new Map(),counts=new Map(),chunks=new Map(),chunkRows=new Map();
   const chunk=key=>{const {x,z}=model.tilePosition(key);return Math.floor(x/16)+':'+Math.floor(z/16);};
   const changed=key=>chunks.set(chunk(key),++revision);
   function add(row){
    byTile.set(row.tile,row);byId.set(row.id,row);
+   const key=chunk(row.tile);let bucket=chunkRows.get(key);if(!bucket)chunkRows.set(key,bucket=new Set());bucket.add(row);
    counts.set(row.type,(counts.get(row.type)??0)+1);serial=Math.max(serial,row.id);
   }
   records=records.map(row=>Object.freeze({...row}));
@@ -41,6 +43,7 @@ const ParkGroundMess=(()=>{
    const row=byId.get(id);
    if(!row)return false;
    byId.delete(id);byTile.delete(row.tile);counts.set(row.type,counts.get(row.type)-1);
+   const key=chunk(row.tile),bucket=chunkRows.get(key);bucket.delete(row);if(!bucket.size)chunkRows.delete(key);
    const index=positions.get(id),last=records.pop();
    positions.delete(id);
    if(last!==row){records[index]=last;positions.set(last.id,index);}
@@ -83,7 +86,9 @@ const ParkGroundMess=(()=>{
    }
    return found;
   }
-  return {sync,place,remove,nearby,at:key=>byTile.get(key),count:type=>type===undefined?byTile.size:counts.get(type)??0,
+  // Only occupied chunks; rows are read when the chunk revision changes.
+  function* visualChunks(){for(const [key,rows] of chunkRows)yield [key,{revision:chunks.get(key)??0,rows:rows.values()}]}
+  return {sync,place,remove,nearby,visualChunks,type:id=>types.get(id),at:key=>byTile.get(key),count:type=>type===undefined?byTile.size:counts.get(type)??0,
    get revision(){return revision},localRevision:key=>model.validKey(key)?chunks.get(chunk(key))??0:0,entries:()=>byTile.values()};
  }
  return {register,type:id=>types.get(id),restore,create};
