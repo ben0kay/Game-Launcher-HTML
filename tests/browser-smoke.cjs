@@ -31,6 +31,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  const parkPage=await parkContext.newPage(),parkErrors=[];
  parkPage.on('pageerror',e=>parkErrors.push(e.message));
  await parkPage.goto(origin+'/games/gpt-theme-park/index.html',{waitUntil:'load',timeout:60000});
+ assert.deepEqual(parkErrors,[],'Theme Park initial script errors');
  await parkPage.waitForFunction(()=>typeof ParkScene!=='undefined'&&ParkScene.available);
  await parkPage.evaluate(()=>{
   window.titleFrames=[];
@@ -70,6 +71,11 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  console.log('PASS Theme Park title animation opt-in, stop, resume and portrait redraw');
  await parkPage.setViewportSize({width:1280,height:800});
  await setMenuMotion(false);
+ await parkPage.locator('#new-park').click();
+ await parkPage.locator('#park-screen').waitFor({state:'visible'});
+ assert(!await parkPage.locator('#title-screen').isVisible(),'New Park leaves the title screen');
+ assert.deepEqual(parkErrors,[],'New Park startup errors');
+ console.log('PASS Theme Park New Park startup');
  await parkPage.evaluate(()=>{
   const p=ParkModel.defaults(),point=(x,z)=>({x,z});
   if(!ParkModel.placePaths(p,'plaza',point(16,37),point(22,37)).ok||!ParkModel.placePaths(p,'garden',point(19,38),point(19,39)).ok)throw Error('Lab fixture paths');
