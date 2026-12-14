@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.335
+# GPT Theme Park — v0.5.337
+
+GATE-04 — v0.5.337: map entrance descriptors support cardinal boundaries, stable IDs, per-entrance admission availability, arrival districts and checkpoint metadata. ParkGate caches access on the shared public path topology. Existing car and coach routes use the permanent main entrance and all ticket transactions share the park ledger.
 
 LITTER-04B/C planning refinement: staggered eight-step pings log all discovered ground mess and bins; work through known rubbish before due bins, retaining and revalidating a bounded transient work list. Dirty toilets close and request the nearest eligible reachable janitor through shared event-driven dispatch, preempting ground/bin work before pickup but skipping anyone carrying waste. Complete delivery without a processing limit and check welfare before taking more work. 04A remains implemented; the new behaviour is planned only.
 

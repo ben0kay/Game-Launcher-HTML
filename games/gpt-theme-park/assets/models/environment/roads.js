@@ -20,13 +20,14 @@ const ParkRoadModels=(()=>{
     const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*width/2,nz=dx/l*width/2;
     quad([a[0]+nx,.09,a[1]+nz],[b[0]+nx,.09,b[1]+nz],[b[0]-nx,.09,b[1]-nz],[a[0]-nx,.09,a[1]-nz],col);
    };
-   const crosses=(x,padding)=>MAP.entrances.some(g=>Math.abs(x-g.x)<=g.crossingWidth/2+padding);
+   const south=MAP.entrances.filter(g=>g.side==='south');
+   const crosses=(x,padding)=>south.some(g=>Math.abs(x-g.x)<=g.crossingWidth/2+padding);
    for(let X=L.minX+2.5;X<L.maxX;X+=5)if(!crosses(X,1.5))box(X,.055,roadZ,2.65,.016,.13,'#fff4cc');
    for(const [left,right] of [[L.minX,taperLeft],[taperRight,L.maxX]])line([left,roadNear+.16],[right,roadNear+.16],'#c5cdd2');
    line([taperLeft,bayFar],[a,bayNear+.10],'#d9ddce');
    line([b,bayNear+.10],[taperRight,bayFar],'#d9ddce');
    let curb=a;
-   for(const g of [...MAP.entrances].sort((l,r)=>l.x-r.x)){
+   for(const g of south.sort((l,r)=>l.x-r.x)){
     const half=g.crossingWidth/2+.5;
     if(g.x-half>=b||g.x+half<=a)continue;
     if(g.x-half>curb)line([curb,bayNear+.10],[g.x-half,bayNear+.10],'#d9ddce');
@@ -45,7 +46,7 @@ const ParkRoadModels=(()=>{
     box(X,1.72,F.gateZ+1.15,.65,.48,.14,palette.teal);
     box(X,1.85,F.gateZ+1.24,.40,.23,.026,palette.cream);
    }
-   for(const g of MAP.entrances){
+   for(const g of south){
     const width=g.crossingWidth/9;
     box(g.x,.055,(g.z+bayNear)/2,9.8*width,.075,bayNear-g.z,'#f5d9a3');
     for(let i=0;i<6;i++)box(g.x+(-3.9+i*1.55)*width,.095,(bayNear+roadFar)/2,.8*width,.014,roadFar-bayNear-.2,'#f4ecdd');

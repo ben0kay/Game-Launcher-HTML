@@ -332,7 +332,7 @@
  let parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,gateAdmission=null,lastOperatingSample=0;
  let parkCleanliness=ParkCleanliness.create(M);
  const gateTarget=ParkGate.target(M);
- const gateInspector=ParkGateInspector.create({$,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),connected:!!visitors.network.roots.length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onLayout:()=>{syncViewport();invalidate()}});
+ const gateInspector=ParkGateInspector.create({$,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),connected:!!gateAdmission.accessFor().length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onLayout:()=>{syncViewport();invalidate()}});
  $('park-rating').addEventListener('click',()=>{if(active()&&!placementActive())openGate('rating')});
  function guestPayment(fee,category){state.cash+=fee;parkStatistics.guestPayment(fee,category);evaluateMilestones();paintClock()}
  function evaluateMilestones(){
@@ -381,7 +381,7 @@
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
   state=park;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
-  gateAdmission=ParkGate.create(state,{onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
+  gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
   parkRating=ParkRating.create(state);
   parkCleanliness=ParkCleanliness.create(M);
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);

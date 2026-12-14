@@ -153,6 +153,9 @@ const ParkVisitors=(()=>{
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
+  const exitEntrances=new Map(M.MAP.entrances.flatMap(entrance=>entrance.keys.map(key=>[key,entrance])));
+  gateAdmission?.syncAccess(net);
+  const arrivalRoots=()=>gateAdmission?.main?(gateAdmission.main.available?gateAdmission.accessFor():[]):net.roots;
   const walking=Walking.create(center,M.TILE);
   let randomRoutes=true,profileCursor=0,routineHz=0;
   const routineMetrics={calls:0,flushes:0,deferred:0};
@@ -160,10 +163,12 @@ const ParkVisitors=(()=>{
   function make(root,assignedAge){
    const gender=random()<.5?'male':'female',age=assignedAge??Math.floor(rnd(...Balance.arrival.age));
    const access=Balance.accessibilityFor(random()),accessibility=access.label,mobility=access.mobility;
-   const p=center(root);
+   const p=center(root),entrance=exitEntrances.get(root),sideArrival=entrance&&entrance.side!=='south';
+   const outside=sideArrival?{x:p.x+entrance.dx*7,z:p.z+entrance.dz*7}:{x:p.x,z:OUTSIDE};
    const guest={id:++serial,name:pick(names[gender]),gender,age,accessibility,mobility,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
-    x:p.x,z:OUTSIDE,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(...Balance.arrival.pace),walk:0,
+    x:outside.x,z:outside.z,entranceId:entrance?.id,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(...Balance.arrival.pace),walk:0,
     money:Math.floor(rnd(...Balance.arrival.money)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,rideDecisionCooldown:0,recreationCooldown:0,y:0,hunger:rnd(...Balance.arrival.hunger),thirst:rnd(...Balance.arrival.thirst),toilet:rnd(...Balance.arrival.toilet),stamina:rnd(...Balance.arrival.stamina),mood:rnd(...Balance.arrival.mood),boredom:0,patience:rnd(...Balance.arrival.patience),elapsed:0,thought:'excited',thinkIn:rnd(...Balance.arrival.think),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
+   if(sideArrival)guest.sideReturn=[outside];
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
@@ -174,13 +179,14 @@ const ParkVisitors=(()=>{
   }
    // Group arrivals become ordinary visitors at the gate; exterior waypoints never enter the park path graph.
   function unload(v){
-   if(!net.roots.length||(!arrivalDemand&&guests.length+v.count>activeCap))return 0;
-   const root=pick(net.roots),arrivalGroup=arrivalDemand?{admitted:false}:null;
+   const roots=arrivalRoots();
+   if(!roots.length||(!arrivalDemand&&guests.length+v.count>activeCap))return 0;
+   const root=pick(roots),arrivalGroup=arrivalDemand?{admitted:false}:null;
    for(let i=0;i<v.count;i++){
     const family=v.type==='car';
     const age=family?Math.floor(i===0?rnd(24,58):i===1?rnd(24,62):rnd(7,18)):undefined;
     const g=make(root,age);
-    g.groupId=v.id;if(arrivalGroup)g.arrivalGroup=arrivalGroup;g.arrivalType=v.type;g.family=family;g.external=v.walk.map(p=>({...p}));g.externalIndex=0;g.externalDelay=i*.48;
+    g.entranceId=gateAdmission?.main?.descriptor.id;g.groupId=v.id;if(arrivalGroup)g.arrivalGroup=arrivalGroup;g.arrivalType=v.type;g.family=family;g.external=v.walk.map(p=>({...p}));g.externalIndex=0;g.externalDelay=i*.48;
     g.x=g.external[0].x+(i%2?.28:-.28);g.z=g.external[0].z;g.stage='arriving';g.target=root;
     if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
    }return v.count;
@@ -199,7 +205,7 @@ const ParkVisitors=(()=>{
   function updateNetwork(builds,scope=null,measure=(_key,fn)=>fn(),park=null){
    pendingConfiguration.clear();
    for(const build of builds)if(build.pendingConfiguration)configuration.watch(build);
-   if(scope?.graph!==false){net=measure('graph',()=>graph(builds));wasteRevision++;groundMess.sync(net);}
+   if(scope?.graph!==false){net=measure('graph',()=>graph(builds));wasteRevision++;groundMess.sync(net);gateAdmission?.syncAccess(net);}
    else if(scope?.facilities!==false)net={...net}; // refresh walking waypoint cache identity on facility changes
    if(scope?.scenery!==false)measure('scenery',()=>sceneryInfluence.rebuild(builds));
    if(scope?.facilities!==false)measure('facilities',()=>{facilities.sync(builds,net,park);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())});
@@ -275,7 +281,10 @@ const ParkVisitors=(()=>{
    if(g.waste)waste.onPath(g);
    const active=activities.forStage(g.stage);
    if(active?.headingStage===g.stage&&active.advance?.(g))return;
-   if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';if(g.inside){g.inside=false;delete g.waste;onGateCrossing(false)}g.target=null;if(g.returnWalk){g.external=g.returnWalk;g.externalIndex=0}return}g.target=net.next[g.node];return}
+   if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';if(g.inside){g.inside=false;delete g.waste;onGateCrossing(false)}g.target=null;const exit=exitEntrances.get(g.node);
+    if(g.returnWalk&&exit===M.MAP.entrances[0]){g.external=g.returnWalk;g.externalIndex=0}
+    else if(exit&&exit.side!=='south'){const p=center(g.node);g.external=[{x:p.x+exit.dx*7,z:p.z+exit.dz*7}];g.externalIndex=0}
+    return}g.target=net.next[g.node];return}
    if(activities.seek(g,active?.skipPrioritiesThrough))return;
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
@@ -315,7 +324,7 @@ const ParkVisitors=(()=>{
    if(g.external&&g.externalIndex<g.external.length){g.externalIndex++;if(g.externalIndex<g.external.length)return;g.external=null;if(g.stage==='outside'){recordDeparture(g);return}return}
    if(g.stage==='outside'){recordDeparture(g);return}
    if(g.stage==='arriving'){
-    if(gateAdmission&&!gateAdmission.admit(g,parkOpen())){g.stage='outside';g.target=null;g.thought='leaving';g.external=g.returnWalk??null;g.externalIndex=0;return}
+    if(gateAdmission&&!gateAdmission.admit(g,parkOpen())){g.stage='outside';g.target=null;g.thought='leaving';g.external=g.returnWalk??g.sideReturn??null;g.externalIndex=0;return}
     g.stage='wandering';g.inside=true;arrivals++;if(g.arrivalGroup){transport?.recordAdmission(g.arrivalGroup);delete g.arrivalGroup}onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
    if(g.departureReason&&g.stage==='wandering')g.stage='leaving';
    walking.arrived(g);g.previous=g.node;g.node=g.target;g.target=null;
@@ -355,11 +364,11 @@ const ParkVisitors=(()=>{
     // A single parked-car query can short-circuit without a full scan or Set.
     // Multiple queries share a tick-local snapshot; unload invalidates both.
     let groups=null,queried=false;
-    transport.tick(dt,{room:arrivalDemand?Infinity:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,
+    transport.tick(dt,{room:arrivalDemand?Infinity:Math.max(0,activeCap-guests.length),gate:open&&!!arrivalRoots().length,
      unload:v=>{const n=unload(v);groups=null;queried=false;return n},
      groupPresent:id=>{if(!queried){queried=true;return guests.some(g=>g.groupId===id&&g.stage!=='gone')}if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
    }
-   else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
+   else {const roots=arrivalRoots();spawnClock+=dt;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(roots)))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
    prof?.end('visitorArrivals',arrivalMark);
    const activityMark=prof?.mark();activities.tick(dt);
    if(pendingConfiguration.size)for(const build of pendingConfiguration){

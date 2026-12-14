@@ -41,23 +41,36 @@ const ParkMapConfiguration=(()=>{
    const p=tilePosition(k);
    return directions.map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).filter(p=>inside(p.x,p.z)).map(tileKey);
   }
-  const reservedTiles=new Set(),entranceIds=new Set(),gateTileZ=starterTiles.maxZ-1;
+  const reservedTiles=new Set(),reservedEdges=new Map(),entranceIds=new Set();
+  const outward={south:[0,1],north:[0,-1],east:[1,0],west:[-1,0]};
   requireMap(Array.isArray(def.entrances)&&def.entrances.length>0,'entrances');
   const entrances=Object.freeze(def.entrances.map(g=>{
    requireMap(g&&typeof g.id==='string'&&g.id.length>0&&!entranceIds.has(g.id)&&
     [g.firstTile,g.width,g.clearance].every(integer)&&g.width>0&&g.clearance>=0&&finite(g.crossingWidth)&&g.crossingWidth>0,'entrance');
    const from=g.firstTile-g.clearance,to=g.firstTile+g.width+g.clearance;
-   requireMap(from>=starterTiles.minX&&to<=starterTiles.maxX,'entrance span');
+   const side=g.side??'south';
+   requireMap(Object.hasOwn(outward,side),'entrance side');
+   const [dx,dz]=outward[side],alongX=dx===0;
+   const lo=alongX?starterTiles.minX:starterTiles.minZ,hi=alongX?starterTiles.maxX:starterTiles.maxZ;
+   requireMap(from>=lo&&to<=hi,'entrance span');
+   const edge=alongX?(dz>0?starterTiles.maxZ:starterTiles.minZ):(dx>0?starterTiles.maxX:starterTiles.minX);
+   const inner=edge-(dx+dz>0?1:0);
+   const key=i=>tileKey(alongX?{x:i,z:inner}:{x:inner,z:i});
    entranceIds.add(g.id);
-   for(let x=from;x<to;x++){
-    requireMap(!reservedTiles.has(x),'overlapping entrances');
-    reservedTiles.add(x);
+   for(let i=from;i<to;i++){
+    const k=key(i);
+    requireMap(!reservedTiles.has(k),'overlapping entrances');
+    reservedTiles.add(k);
+    reservedEdges.set(k,side);
    }
-   return Object.freeze({...g,x:(g.firstTile+g.width/2)*tile,z:starterTiles.maxZ*tile,
-    keys:Object.freeze(Array.from({length:g.width},(_,i)=>tileKey({x:g.firstTile+i,z:gateTileZ})))});
+   const middle=(g.firstTile+g.width/2)*tile;
+   return Object.freeze({...g,side,dx,dz,x:alongX?middle:edge*tile,z:alongX?edge*tile:middle,
+    arrivalDistrictId:g.arrivalDistrictId??'main',checkpoint:g.checkpoint?Object.freeze({...g.checkpoint}):null,
+    keys:Object.freeze(Array.from({length:g.width},(_,i)=>key(g.firstTile+i)))});
   }));
   const gateKeys=Object.freeze(entrances.flatMap(g=>g.keys));
-  const reserved=(x,z)=>z===gateTileZ&&reservedTiles.has(x);
+  const reserved=(x,z)=>inside(x,z)&&reservedTiles.has(tileKey({x,z}));
+  const entranceEdge=(x,z,alongX,side)=>reservedEdges.get(tileKey({x,z}))===(alongX?(side===1?'south':'north'):(side===1?'east':'west'));
   const {frontage,parkingSlots}=compileFrontage(def.frontage,land,entrances[0]);
   const arrival=compileArrival(def.arrival,land,frontage);
   function arrivalShoreX(z){
@@ -70,7 +83,7 @@ const ParkMapConfiguration=(()=>{
    return points.at(-1).x;
   }
   return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,
-   keyCount,inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved,arrivalShoreX});
+   keyCount,inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved,entranceEdge,arrivalShoreX});
  }
 
  function compileFrontage(f,land,gate){

@@ -81,6 +81,25 @@ const rendered=[];
 const geo={palette:{},tri(){},quad(){},box(){}};
 Roads.create(geo,alt,(x,z)=>rendered.push([x,z])).gate();
 assert.deepEqual(rendered,[[32,48],[52,48]]);
+const rotated=M.createForMap({...fixture,entrances:[fixture.entrances[0],{
+ ...fixture.entrances[1],side:'east',firstTile:8,arrivalDistrictId:'port',checkpoint:{id:'east-checkpoint'}
+}]});
+const east=rotated.MAP.entrances[1],eastTile={x:31,z:8},rotatedPark=rotated.defaults();
+assert.deepEqual([east.x,east.z,east.dx,east.dz],[64,20,1,0]);
+assert.equal(east.keys[0],rotated.tileKey(eastTile));
+assert(rotated.placePaths(rotatedPark,'plaza',{x:28,z:8},eastTile).ok);
+const rotatedNetwork=Visitors.graph(rotatedPark.builds,rotated);
+const gate=require('../games/gpt-theme-park/simulation/transport/gate.js').create(rotatedPark,{map:rotated.MAP});
+gate.syncAccess(rotatedNetwork);
+const eastAccess=gate.accessFor('east');
+assert.deepEqual(eastAccess,[east.keys[0]]);
+assert.deepEqual(gate.accessFor(),[]);
+gate.syncAccess({...rotatedNetwork});
+assert.equal(gate.accessFor('east'),eastAccess);
+assert.equal(rotatedNetwork.distance[rotated.tileKey({x:28,z:8})],3);
+assert(gate.admit({stage:'arriving',money:20,entranceId:'east'}));
+assert(gate.setAvailable('east',false));
+assert(!gate.admit({stage:'arriving',money:20,entranceId:'east'}));
 for(const mutate of [
  d=>{d.entrances[1].firstTile=17},
  d=>{d.bounds.maxX=100000},

@@ -860,7 +860,7 @@ Idea 04 (improved ride cameras) should reuse this foundation.
 
 **Planned** · `gpt-park-extra-18`
 
-Expand the existing map-owned main entrance into a reusable park-wide arrival infrastructure system: retain the original main gate and ticket/management transaction; add security lanes, exterior plaza/queues, an L-shaped road with eastern frontage, expandable transport land, parking, coach bays, future passenger port and additional entrances. Reuse CORE-08/09, existing visitor needs/boredom (zero at creation), transport, RATING demand and shared staff/upgrade contracts. Keep GATE-01–03 stable; GATE-04–18 are planned, with no separate boredom engine or change to direct debug injection. Proposed layout, checkpoint counts and balance remain configurable.
+Expand the existing map-owned main entrance into a reusable park-wide arrival infrastructure system: retain the original main gate and ticket/management transaction; add security lanes, exterior plaza/queues, an L-shaped road with eastern frontage, expandable transport land, parking, coach bays, future passenger port and additional entrances. Reuse CORE-08/09, existing visitor needs/boredom (zero at creation), transport, RATING demand and shared staff/upgrade contracts. Keep GATE-01–03 stable; GATE-04 is implemented and GATE-05–18 are planned, with no separate boredom engine or change to direct debug injection. Proposed layout, checkpoint counts and balance remain configurable.
 
 - Make the existing main entrance a selectable permanent map-owned building and the central park management entry point. Preserve its authored doors, walls, world geometry, access roots, parking/frontage and saved map coordinates. Do not create a paid duplicate, ordinary removable placeable, alternate gate graph or second park management engine. Reuse existing selection/hit-testing, inspector registration and responsive UI; allow future map entrance IDs without hardcoded Sunshine Meadows coordinates.
 - One compact tabbed gate inspector owns Overview, Tickets, Rating, Reviews and Finances; extend through registered providers as systems become available. Keep current Cash/Guests/ten-star HUD; clicking the rating opens this same inspector directly on Rating without forcing camera movement. Existing specialist management panels and staff/ride/shop inspectors remain authoritative and link to relevant views. Ticket price, admission, opening/closing and financial changes use one validated model transaction per action, not economic or rating logic in the UI. GATE-01 can proceed now, independent of unfinished rating, litter, catering or security work.
@@ -890,7 +890,7 @@ GATE-01/02 — v0.5.276: `simulation/transport/gate.js` owns the map-derived per
 
 #### GATE-04 — Shared multi-entrance foundation
 
-**Planned** · `gate-04`
+**Implemented in v0.5.337** · `gate-04`
 
 - Extend the existing map-derived ParkGate and CORE-08 compiled entrance descriptors, not a parallel admission engine. Use stable entrance, arrival-district, checkpoint, frontage and transport-node IDs; independent access, operational state, capacity and statistics with one park-wide ticket/admission transaction and management home. Preserve the original grand gate mesh, original entrance ID/access, current single-gate behaviour and debug bypass until later phases.
 

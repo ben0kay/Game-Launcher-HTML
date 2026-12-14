@@ -11,7 +11,8 @@ Each map is limited to 131,072 key entries, including legacy holes. The shared p
 ## Extend a map
 
 - Add a definition with a unique ID. The factory and tests can instantiate other layouts. The public game still opens Sunshine Meadows.
-- Declare the starter rectangle, build bounds and visible world. Entrances sit on the south frontage. Their ordered tile spans define path roots, reserved tiles and perimeter openings. The first entrance is the current external arrival and camera focus point. Additional entrances can connect public paths and draw their own crossings. Routing vehicles and external groups to multiple destinations is a later feature.
+- Declare the starter rectangle, build bounds and visible world. Entrances declare a stable ID, cardinal `side` (defaults to south), and an ordered span along X for north/south or Z for east/west. The compiler derives perimeter openings, reserved tiles and public path roots. The first descriptor remains the permanent management entrance, camera focus and car/coach destination. Additional descriptors may specify an arrival district, checkpoint configuration and initial admission availability. Passenger allocation and physical gates beyond the existing south frontage are future work.
+- `ParkGate` resolves entrances by ID and caches connected access tiles by public-path topology identity. Admission availability is independent of public exit access. New transport and checkpoint providers can pass an entrance ID into the existing ticket transaction without creating a second ledger.
 - Declare parking rows and their aisle indexes, driveway centres and stall spacing. Stall destinations and parking paint share the compiled coordinates. The coach bay uses authored stops and the configured active stop.
 - Extend the waterfront with ordered shore points and optional parking, coach and dock reserve rectangles. These describe space for later development. The present waterfront remains static terrain.
 

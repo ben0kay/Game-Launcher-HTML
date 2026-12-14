@@ -1,7 +1,7 @@
 'use strict';
 const ParkLandOwnership=(function(){
  function create(map,{w:PLOT,cost:PLOT_PRICE},placementLock){
-  const {tile:TILE,starter:STARTER,starterTiles,bounds:BOUNDS,inside,reserved}=map;
+  const {tile:TILE,starter:STARTER,starterTiles,bounds:BOUNDS,inside,entranceEdge}=map;
   const starterOwns=(x,z)=>x>=starterTiles.minX&&x<starterTiles.maxX&&z>=starterTiles.minZ&&z<starterTiles.maxZ;
   function plotAt(x,z) {
    if(!inside(x,z)||starterOwns(x,z))return null;
@@ -89,7 +89,7 @@ const ParkLandOwnership=(function(){
    function add(x,z,dx,dz){
     if(owns(x+dx,z+dz,plots))return;
     const alongX=dz!==0,line=alongX?z+(dz>0?1:0):x+(dx>0?1:0),side=dx||dz,start=alongX?x:z;
-    if(alongX&&side===1&&reserved(x,z))return;
+    if(entranceEdge(x,z,alongX,side))return;
     const key=[alongX,line,side].join(':');
     if(!runs.has(key))runs.set(key,{alongX,line,side,starts:[]});
     runs.get(key).starts.push(start);
