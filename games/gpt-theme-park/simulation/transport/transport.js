@@ -3,6 +3,7 @@
 const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js')){
  const F=M.FRONTAGE;
  const Demand=typeof ParkArrivalDemand!=='undefined'?ParkArrivalDemand:require('./arrival-demand.js');
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const point=(x,z)=>({x,z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const colors=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'];
  function route(points){const result=[points[0]];for(let i=1;i<points.length-1;i++){const a=points[i-1],b=points[i],c=points[i+1],r=Math.min(2.1,dist(a,b)*.38,dist(b,c)*.38);if(r<.01)continue;const p=point(b.x+(a.x-b.x)*r/dist(a,b),b.z+(a.z-b.z)*r/dist(a,b)),q=point(b.x+(c.x-b.x)*r/dist(b,c),b.z+(c.z-b.z)*r/dist(b,c));result.push(p);for(let j=1;j<=5;j++){const t=j/5,u=1-t;result.push(point(u*u*p.x+2*u*t*b.x+t*t*q.x,u*u*p.z+2*u*t*b.z+t*t*q.z))}}result.push(points.at(-1));return result}
@@ -14,9 +15,9 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
  function coachOut(x){return [point(x,bayZ),point(bayLeft+3,bayZ),point(taperLeft-4,coachLane),point(M.LAND.minX-12,coachLane)]}
  function walkCar(s){return [point(s.x,s.z+(s.aisle>s.z?2.8:-2.8)),point(s.x,s.aisle),point(parkingX,s.aisle),point(gateX,drivewayEntry-1),point(gateX,bayFar),point(gateX,gateZ+1)]}
  function walkCoach(x){return [point(x,F.bayNear),point(x,F.bayNear-.8),point(gateX,F.bayNear-.8)]}
- function create({random=Math.random,limit=8,coachEvery=26,arrivalDemand=null}={}){
+ function create({random=Math.random,limit=8,coachEvery=Calendar.toSimulationSeconds(52),arrivalDemand=null}={}){
   const demand=arrivalDemand?Demand.create({random,...arrivalDemand}):null;
-  let vehicles=[],serial=0,clock=0,lastCoach=-coachEvery+9,carCount=0,coachCount=0,passengers=0;
+  let vehicles=[],serial=0,clock=0,lastCoach=-coachEvery+Calendar.toSimulationSeconds(18),carCount=0,coachCount=0,passengers=0;
   const pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function start(v,points,state){v.route=route(points);v.index=1;v.state=state;v.x=points[0].x;v.z=points[0].z;v.heading=Math.atan2(v.route[1].x-v.x,v.route[1].z-v.z)}
   function advance(v,dt){let left=dt*(v.type==='coach'?12:15);while(left>0&&v.index<v.route.length){const q=v.route[v.index],dx=q.x-v.x,dz=q.z-v.z,d=Math.hypot(dx,dz);if(d>.0001){v.heading=Math.atan2(dx,dz);const step=Math.min(d,left);v.x+=dx/d*step;v.z+=dz/d*step;left-=step}if(d<.0001||Math.hypot(q.x-v.x,q.z-v.z)<.001){v.x=q.x;v.z=q.z;v.index++}else break}return v.index>=v.route.length}

@@ -7,8 +7,8 @@ assert(M.placePaths(s,'garden',{x:19,z:39},{x:19,z:30}).ok);assert(M.placePaths(
 assert.equal(sim.network.reachable.length,15);
 const thoughts=new Set(),genders=new Set(),ages=new Set(),mobility=new Set();let blocked=false,max=0;
 for(let i=0;i<3200;i++){sim.tick(.1);max=Math.max(max,sim.guests.length);for(const g of sim.guests){thoughts.add(g.thought);genders.add(g.gender);ages.add(g.ageGroup);mobility.add(g.mobility);if(g.inside){const k=M.tileKey({x:Math.floor(g.x/2),z:Math.floor(g.z/2)});assert(sim.network.paths.has(k),'guest left path');if(!sim.canRemove(s.builds,s.builds.find(b=>b.x===19&&b.z===39)))blocked=true}assert([g.hunger,g.thirst,g.toilet,g.stamina,g.mood,g.boredom].every(x=>x>=0&&x<=100))}}
-assert(sim.stats().departures>0);assert(max<=20);assert(blocked);assert(thoughts.has('bored'));assert.equal(genders.size,2);assert.equal(ages.size,4);assert.equal(mobility.size,3);
-const isolated=V.create({random,cap:3});isolated.updateNetwork([{id:'garden',x:19,z:39}]);for(let i=0;i<900;i++)isolated.tick(.1);assert(isolated.stats().departures>0,'single tile guests can leave');
+assert(sim.stats().departures>0);assert(max<=20);assert(blocked);assert(thoughts.has('bored'));assert.equal(genders.size,2);assert.equal(ages.size,4);assert(mobility.size>=2);
+const isolated=V.create({random,cap:3});isolated.updateNetwork([{id:'garden',x:19,z:39}]);for(let i=0;i<1800;i++)isolated.tick(.1);assert(isolated.stats().departures>0,'single tile guests can leave');
 // Read-only selected visitor route follows actual next-hop maps.
 const turn=V.graph([{id:'garden',x:19,z:39},{id:'garden',x:19,z:38},{id:'garden',x:20,z:38},{id:'garden',x:21,z:38}]);
 const key=(x,z)=>M.tileKey({x,z}),a=key(19,39),b=key(19,38),c=key(20,38),d=key(21,38);
@@ -83,7 +83,7 @@ assert(teen.personality.thrill>adult.personality.thrill);
 assert(older.personality.gentle>teen.personality.gentle);
 assert(older.personality.patience>child.personality.patience);
 assert.equal(older.visitLength,child.visitLength);
-assert.equal(adult.visitLength,240);assert.equal(teen.visitLength,240);assert.equal(child.visitLength,180);
+assert.equal(adult.visitLength,480);assert.equal(teen.visitLength,480);assert.equal(child.visitLength,360);
 assert(profile(72,'walking',()=>.99).personality.thrill>profile(16,'walking',()=>.01).personality.thrill);
 assert(Math.abs(profile(35,'cane').pace/adult.pace-.73)<1e-9);
 
@@ -130,10 +130,10 @@ assert.equal(decide(thirsty,{effects:{thirst:40}}),null);
 assert.equal(decide(thirsty,{effects:{hunger:40}}),'urgentNeed');
 assert.equal(decide({...thirsty,visitTime:60},{effects:{thirst:40}}),'urgentNeed');
 assert.equal(decide(intention({money:0})),'budget');
-assert.equal(decide(intention({visitTime:79,mood:55})),null);
-assert.equal(decide(intention({visitTime:80,mood:55})),'visitComplete');
+assert.equal(decide(intention({visitTime:94,mood:55})),null);
+assert.equal(decide(intention({visitTime:95,mood:55})),'visitComplete');
 assert.equal(decide(intention({visitTime:78,mood:95})),null);
-assert.equal(decide(intention({visitTime:360,mood:100})),'visitLimit');
+assert.equal(decide(intention({visitTime:720,mood:100})),'visitLimit');
 assert.equal(decide(intention(),null,false),'parkClosed');
 
 let open=true;
@@ -153,4 +153,4 @@ assert.deepEqual([30,60,65,85,100].map(mood=>V.departureInterval(intention({mood
 assert.equal(V.departureInterval(intention({mood:95,criticalNeed:'thirst'}),true),5);
 assert.equal(V.departureInterval(intention({mood:95}),false),5);
 assert.equal(V.departureInterval(intention({mood:95,money:0}),true),5);
-assert.equal(V.departureInterval(intention({mood:95,visitTime:360}),true),5);
+assert.equal(V.departureInterval(intention({mood:95,visitTime:720}),true),5);

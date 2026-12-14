@@ -1,8 +1,10 @@
 'use strict';
-// Park-wide simulation-time request scheduler. No visitor-count input or backlog.
+// Park-wide arrival request scheduler. No visitor-count input or backlog.
 const ParkArrivalDemand=(()=>{
  const CAR=1,COACH=2,STARTER=4;
- const defaults=Object.freeze({interval:10,carChance:.20,coachChance:.03});
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
+ // The original 10-second request interval represented 20 park minutes.
+ const defaults=Object.freeze({interval:Calendar.toSimulationSeconds(20),carChance:.20,coachChance:.03});
  function create({random=Math.random,starterPending=false,onStarterComplete=()=>{},interval=defaults.interval,carChance=defaults.carChance,coachChance=defaults.coachChance}={}){
   if(!Number.isFinite(interval)||interval<1||![carChance,coachChance].every(v=>Number.isFinite(v)&&v>=0&&v<=1))throw Error('Invalid arrival demand settings');
   let elapsed=0,pending=starterPending===true,inFlight=false,announced=false,blocked=false;

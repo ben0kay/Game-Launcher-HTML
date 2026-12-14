@@ -592,7 +592,7 @@
  }
  function clearRideMarkers(){for(const marker of rideMarkers.values())marker.remove();rideMarkers.clear()}
  function constructionETA(stage){
-  return state.speed===0?'Paused':Math.ceil(stage.remaining/(2*state.speed))+'s';
+  return state.speed===0?'Paused':Math.ceil(ParkCalendar.toSimulationSeconds(stage.remaining)/state.speed)+'s';
  }
  function paintRideMarkers(){
   if(!inPark||!S.available){clearRideMarkers();return}

@@ -70,7 +70,7 @@ function tickUntil(condition,max=1000){
  assert(condition(),'expected mechanic state');
 }
 tickUntil(()=>crew.retrofitInfo(ride).status==='Installing');
-crew.tick(2);
+crew.tick(4);
 assert.equal(ride.upgradeWork.elapsed,4);
 assert.equal(M.upgradeEffects.factor(ride,'boardingSpeedMultiplier'),1);
 M.setDownReason(ride,'breakdown',true);

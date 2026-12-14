@@ -4,6 +4,7 @@ const ParkAmenities=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../visitors/urgency.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const {center}=Movement;
  const admits=g=>g.mobility!=='wheelchair';

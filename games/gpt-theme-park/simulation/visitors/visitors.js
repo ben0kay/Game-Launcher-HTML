@@ -128,6 +128,8 @@ const ParkVisitors=(()=>{
   if(g.visitTime>=g.visitLength+extension)return 'visitComplete';
   return null;
  }
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
+ const walkInInterval=Calendar.toSimulationSeconds(5.2);
  const departureLabels={parkClosed:'Park closed',visitLimit:'End of visit',urgentNeed:'Unmet needs',unhappy:'Unhappy',budget:'Budget spent',visitComplete:'Visit complete'};
  const createActivityPlanner=Planner.create;
  function routePreview(g,net,activityRoute,waypoint,chooseHop){
@@ -351,7 +353,7 @@ const ParkVisitors=(()=>{
      unload:v=>{const n=unload(v);groups=null;queried=false;return n},
      groupPresent:id=>{if(!queried){queried=true;return guests.some(g=>g.groupId===id&&g.stage!=='gone')}if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
    }
-   else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);}
+   else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
    prof?.end('visitorArrivals',arrivalMark);
    const activityMark=prof?.mark();activities.tick(dt);
    if(pendingConfiguration.size)for(const build of pendingConfiguration){

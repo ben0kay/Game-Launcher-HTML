@@ -7,8 +7,8 @@ const d=D.create({starterPending:true,onStarterComplete:()=>done++,random:()=>{r
 assert.equal(d.advance(100,false),0);assert.equal(d.advance(0,true),0);assert.equal(d.advance(.1,true),D.STARTER);
 d.rejected(D.STARTER);d.rejected(D.STARTER);assert.equal(d.stats().deferredStarter,1);
 d.dispatched(D.STARTER);assert.equal(d.advance(100,true),0);d.cancelled(true);assert.equal(d.advance(.1,true),D.STARTER);
-d.dispatched(D.STARTER);d.unloaded(true);assert.equal(done,1);assert.equal(d.advance(9,true),0);assert.equal(d.advance(1,true),D.CAR|D.COACH);assert.equal(rolls,2);
-d.rejected(D.CAR);d.rejected(D.COACH);assert.equal(d.stats().droppedCars,1);assert.equal(d.advance(100,false),0);assert.equal(d.advance(9,true),0);
+d.dispatched(D.STARTER);d.unloaded(true);assert.equal(done,1);assert.equal(d.advance(19,true),0);assert.equal(d.advance(1,true),D.CAR|D.COACH);assert.equal(rolls,2);
+d.rejected(D.CAR);d.rejected(D.COACH);assert.equal(d.stats().droppedCars,1);assert.equal(d.advance(100,false),0);assert.equal(d.advance(19,true),0);
 function schedule(step){let seed=123;const r=D.create({random:()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)});for(let i=0;i<Math.round(1000/step);i++)r.advance(step,true);return r.stats()}
 assert.deepEqual(schedule(.1),schedule(.25));
 let flag=true,coachCount=0,people=0;

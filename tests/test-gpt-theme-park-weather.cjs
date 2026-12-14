@@ -23,9 +23,9 @@ const malformed=M.normalize({...old,weather:{day:2,id:'rain'}});assert(!malforme
 const storage=new Map(),store={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};
 assert(M.saveMap(store,'Weather test',old).ok);assert.deepEqual(M.savedMaps(store)[0].park.weather,old.weather);
 const legacy=M.defaults();assert(M.saveMap(store,'Legacy test',legacy).ok);assert.deepEqual(M.savedMaps(store)[0].park.weather,{day:1,id:'sunny'});
-const read=n=>fs.readFileSync(path.join(dir,n),'utf8'),app=read('app.js'),html=read('index.html'),sw=read('park-sw.js');
-assert(app.includes('M.weather.update(state,c)'));assert(app.includes("$('weather-status')"));
+const read=n=>fs.readFileSync(path.join(dir,n),'utf8'),hud=read('ui/hud/display.js'),html=read('index.html'),sw=read('park-sw.js');
+assert(hud.includes('M.weather.update(state,c)'));assert(hud.includes("$('weather-status')"));
 assert(html.includes('id="weather-status">Spring · Sunny'));
-const modules=['calendar','weather-types','climate-profiles','weather-system'].map(n=>'simulation/time-climate/'+n+'.js?v=1');
+const modules=['calendar','weather-types','climate-profiles','weather-system'].map(n=>'simulation/time-climate/'+n+'.js?v='+(n==='calendar'?2:1));
 let prior=-1;for(const url of modules){const index=html.indexOf(url);assert(index>prior);prior=index;assert(sw.includes("'"+url+"'"))}assert(prior<html.indexOf('model.js?v='));
 console.log('Weather foundation: four seasons, 730 sunny days, daily persistence, legacy saves, invalid weather and HUD/cache wiring passed.');

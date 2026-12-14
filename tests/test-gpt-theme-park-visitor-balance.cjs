@@ -17,21 +17,21 @@ assert.equal(claims,4);assert.equal(shops.browseOffer(people[11]),null);shops.re
 people[1].visitTime=46;shops.tick(.1,()=>{});assert(!shops.hasBrowse(people[1],shop));assert(shops.browseOffer(people[11]));
 console.log('Shared visitor balance, probability parity, age preferences and bounded gift-shop travel claims passed.');
 
-// VISIT-01: personal baselines and bounded extensions use simulation seconds.
-assert.deepEqual(B.ageProfiles.map(p=>p.outing),[180,240,240,180]);
-assert.equal(B.personality.variation.outing,60);assert.equal(B.visit.maxVisit,360);assert.equal(B.visit.plannedExtension,60);
-for(const [age,expected] of [[8,180],[16,240],[35,240],[72,180]]){
+// TIME-01B: personal baselines and bounded extensions use simulation seconds.
+assert.deepEqual(B.ageProfiles.map(p=>p.outing),[360,480,480,360]);
+assert.equal(B.personality.variation.outing,120);assert.equal(B.visit.maxVisit,720);assert.equal(B.visit.plannedExtension,120);
+for(const [age,expected] of [[8,360],[16,480],[35,480],[72,360]]){
  const sample=r=>V.profileForAge(age,'walking',2,()=>r).visitLength;
- assert.equal(sample(0),expected-60);assert.equal(sample(.5),expected);assert(sample(.999999)<expected+60&&sample(.999999)>expected+59);
+ assert.equal(sample(0),expected-120);assert.equal(sample(.5),expected);assert(sample(.999999)<expected+120&&sample(.999999)>expected+119);
 }
 const legacy=B.normalizeTuning({ageProfiles:[{outing:30}]});assert.equal(legacy.ageProfiles[0].outing,30);assert.equal(V.profileForAge(8,'walking',2,()=>0,legacy).visitLength,1);
-assert.equal(B.normalizeTuning({ageProfiles:[{outing:999}]}).ageProfiles[0].outing,255);
-const visit=(time,mood=100,changes={})=>({visitLength:240,visitTime:time,mood,money:50,hunger:0,thirst:0,toilet:0,criticalFor:0,...changes});
+assert.equal(B.normalizeTuning({ageProfiles:[{outing:999}]}).ageProfiles[0].outing,720);
+const visit=(time,mood=100,changes={})=>({visitLength:480,visitTime:time,mood,money:50,hunger:0,thirst:0,toilet:0,criticalFor:0,...changes});
 const leave=g=>V.departureDecision(g,null,true,()=>0);
-assert.equal(leave(visit(239,40)),null);assert.equal(leave(visit(240,40)),'visitComplete');
-assert.equal(leave(visit(299)),null);assert.equal(leave(visit(300)),'visitComplete');
-assert.equal(leave(visit(279,80)),null);assert.equal(leave(visit(280,80)),'visitComplete');
-assert.equal(leave(visit(359,100,{visitLength:300})),null);assert.equal(leave(visit(360,100,{visitLength:300})),'visitLimit');
+assert.equal(leave(visit(479,40)),null);assert.equal(leave(visit(480,40)),'visitComplete');
+assert.equal(leave(visit(599)),null);assert.equal(leave(visit(600)),'visitComplete');
+assert.equal(leave(visit(559,80)),null);assert.equal(leave(visit(560,80)),'visitComplete');
+assert.equal(leave(visit(719,100,{visitLength:600})),null);assert.equal(leave(visit(720,100,{visitLength:600})),'visitLimit');
 assert.equal(leave(visit(30,10)),'unhappy');assert.equal(leave(visit(30,100,{money:0})),'budget');assert.equal(leave(visit(30,100,{thirst:100,criticalFor:15})),'urgentNeed');
-assert.equal(leave(visit(360,100,{visitLength:999})),'visitLimit');
-console.log('VISIT-01 baselines, variation, legacy Lab ranges, happiness extension and early departures passed.');
+assert.equal(leave(visit(720,100,{visitLength:999})),'visitLimit');
+console.log('TIME-01B baselines, variation, legacy Lab ranges, happiness extension and early departures passed.');

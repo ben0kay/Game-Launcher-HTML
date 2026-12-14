@@ -61,7 +61,7 @@ const ParkNeeds=(()=>{
   guest.stamina=clamp(guest.stamina+activity.staminaRate*effort*dt);
   if(activity.exploring){
    guest.elapsed+=dt;
-   guest.boredom=clamp(guest.elapsed/guest.patience*100);
+   guest.boredom=clamp(guest.elapsed/guest.patience*100*balance.boredomAccumulation);
   }
   guest.needWait=activity.waiting?(guest.needWait||0)+dt:0;
   const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina);

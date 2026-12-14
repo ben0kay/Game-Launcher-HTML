@@ -22,8 +22,47 @@ assert(staff.includes('payroll.advance(Calendar.toParkMinutes(dt))'));
 assert(read('ui/guide/visitor-guide.js').includes('Math.round(Calendar.toParkMinutes(s))'));
 assert(read('ui/hud/guest-insights-panel.js').includes('Math.round(Calendar.toParkMinutes(seconds))'));
 const html=read('index.html'),sw=read('park-sw.js');
-for(const url of ['simulation/time-climate/calendar.js?v=2','app.js?v=163','simulation/staff/staff.js?v=23','ui/guide/visitor-guide.js?v=4','ui/guide/park-guide.js?v=23','ui/hud/guest-insights-panel.js?v=2']){
+for(const url of ['simulation/time-climate/calendar.js?v=2','app.js?v=164','simulation/staff/staff.js?v=23','ui/guide/visitor-guide.js?v=5','ui/guide/park-guide.js?v=23','ui/hud/guest-insights-panel.js?v=2']){
  assert(html.includes(url)&&sw.includes(url),url);
 }
 assert(html.indexOf('simulation/time-climate/calendar.js?v=2')<html.indexOf('model.js?v='));
 console.log('TIME-01A: one minute per simulation second, pause/speeds, rollover, save clock, shared runtime conversions and cache versions passed.');
+
+const Needs=require(path.join(root,'simulation/visitors/needs.js'));
+const Balance=require(path.join(root,'simulation/visitors/behaviour-settings.js'));
+const Demand=require(path.join(root,'simulation/transport/arrival-demand.js'));
+assert(app.includes('ParkCalendar.toSimulationSeconds(stage.remaining)/state.speed'));
+assert.equal(C.clock(31*C.MINUTES_PER_DAY).date,'Jun 1');
+assert.equal(C.clock(C.DAYS_PER_CYCLE*C.MINUTES_PER_DAY).date,'May 1');
+const person=()=>({id:1,hunger:10,thirst:10,toilet:10,stamina:70,mood:80,elapsed:0,boredom:0,patience:20});
+const comparable=(a,b)=>assert(Math.abs(a-b)<1e-8,`Expected ${a} to equal ${b}`);
+for(const hz of Balance.routineNeedsHzOptions){
+ const guest=person(),metrics={calls:0,flushes:0,deferred:0};
+ for(let step=0;step<600;step++){
+  if(hz)Needs.accumulateRoutine(guest,1/60,hz,0,false,metrics);
+  else Needs.tick(guest,1/60,'walking');
+ }
+ if(hz)Needs.flushRoutine(guest);
+ for(const [key,value] of Object.entries({hunger:13.4,thirst:14.75,toilet:13,stamina:69.35,boredom:25}))comparable(guest[key],value);
+}
+const staffWalker=person();
+Needs.tick(staffWalker,10,'staffWalking');
+comparable(staffWalker.stamina,69.35);
+Needs.tick(staffWalker,2,'staffResting');
+comparable(staffWalker.stamina,79.35);
+const guestRest=person();
+Needs.tick(guestRest,2,'resting');
+comparable(guestRest.stamina,72.4);
+const requests=Demand.create({random:()=>0});
+for(let second=1;second<=C.toSimulationSeconds(60);second++){
+ assert.equal(requests.advance(1,true),second%20===0?Demand.CAR|Demand.COACH:0);
+}
+assert.equal(requests.stats().requestedCars,3);
+const Lab=require(path.join(root,'debug/visitor-lab.js'));
+const Population=require(path.join(root,'debug/visitor-population.js'));
+const settings=Lab.buildReport({tuning:Balance.normalizeTuning(),previewVisitor:()=>null,previewQueue:()=>null},Balance.normalizeTuning(),{},0,'coaster',60).settings;
+settings.ageProfiles.forEach((profile,i)=>{profile.outing=[180,240,240,180][i]});
+const legacy=Population.settingsFrom({reportVersion:1,kind:'visitor-lab-preset',settings});
+assert.deepEqual(legacy.ageProfiles.map(profile=>profile.outing),[180,240,240,180]);
+assert.deepEqual(legacy.queue, Balance.queue);
+console.log('TIME-01B–D: calendar and construction display, four needs modes, recovery, hourly arrival requests and legacy Lab units passed.');
