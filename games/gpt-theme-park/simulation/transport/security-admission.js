@@ -8,17 +8,23 @@ const ParkSecurityAdmission=(()=>{
   const lanes=plaza.slots.filter(s=>s.installed).map(slot=>({slot,guest:null,phase:'idle',seconds:0}));
   const point=(u,v)=>({x:entrance.x+entrance.dz*u+entrance.dx*v,z:entrance.z-entrance.dx*u+entrance.dz*v});
   const local=p=>({u:(p.x-entrance.x)*entrance.dz-(p.z-entrance.z)*entrance.dx,v:(p.x-entrance.x)*entrance.dx+(p.z-entrance.z)*entrance.dz});
-  const [bypassInner,bypassOuter]=plaza.exitBypass;
-  const inner=point(0,local(bypassInner).v),outer=point(0,local(bypassOuter).v);
+  const exits=plaza.exitRoutes??[plaza.exitBypass];
+  const inner=point(0,local(exits[0][0]).v),outer=point(0,local(exits[0][1]).v);
   const setRoute=(g,points)=>{g.external=points;g.externalIndex=0;};
-  const exitRoute=outsideZ=>[inner,bypassInner,bypassOuter,outer,{x:outer.x,z:outsideZ}];
+  // Stable assignment keeps families together and divides coach groups.
+  const exitRoute=(outsideZ,id=0)=>{
+   const i=Number.isSafeInteger(id)?((id%exits.length)+exits.length)%exits.length:0;
+   const [bypassInner,bypassOuter]=exits[i];
+   return [inner,bypassInner,bypassOuter,outer,{x:outer.x,z:outsideZ}];
+  };
   function reserve(g,vehicle,outsideZ){
    const claim=queue.reserve(g.id);if(!claim)return false;
    const car=vehicle.type==='car',approach=vehicle.walk.slice(0,car?-1:undefined);
    const onward=[...approach,outer,claim.position];
    const outward=car?[...approach].reverse():[{x:outer.x,z:outsideZ}];
    g.screening={phase:'approaching',lane:null,approach,elapsed:0,wait:0,nextCheck:0};
-   g.securityReturn=car?[inner,bypassInner,bypassOuter,outer,...outward]:exitRoute(outsideZ);
+   const route=exitRoute(outsideZ,car?(g.groupId??g.id):g.id);
+   g.securityReturn=car?[...route.slice(0,4),...outward]:route;
    if(car)g.returnWalk=g.securityReturn;
    people.set(g.id,g);setRoute(g,onward);return true;
   }

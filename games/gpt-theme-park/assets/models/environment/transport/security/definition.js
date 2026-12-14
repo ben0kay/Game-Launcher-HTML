@@ -22,15 +22,18 @@ const ParkExteriorSecurityDefinition=(()=>{
     return rectangle({minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)},finite,'security '+label);
    };
    const boxFor=(r,label)=>{requireMap(r,'security '+label);return rect(r.minU,r.maxU,r.minV,r.maxV,label)};
-   const area=boxFor(s.area,'area'),bypass=boxFor(s.bypass,'exit bypass');
-   requireMap(encloses(land,area)&&!occupied.some(b=>overlaps(b,area))&&encloses(area,bypass),'security plaza bounds');
+   const raw=s.bypasses??[s.bypass];
+   requireMap(Array.isArray(raw)&&raw.length>=1&&raw.length<=2,'security exit count');
+   const exits=raw.slice().sort((a,b)=>(a?.minU??0)-(b?.minU??0));
+   const area=boxFor(s.area,'area'),bypasses=Object.freeze(exits.map(b=>boxFor(b,'exit bypass'))),bypass=bypasses.at(-1);
+   requireMap(encloses(land,area)&&!occupied.some(b=>overlaps(b,area))&&bypasses.every((b,i)=>encloses(area,b)&&!bypasses.slice(0,i).some(a=>overlaps(a,b))),'security plaza bounds');
    // Other frontage orientations need their own authored exterior road before activation.
    if(g.side==='south')requireMap(area.maxZ<=f.bayNear&&area.minZ>=g.z&&area.minX>=g.x-(f.plazaWidth??g.crossingWidth)/2&&area.maxX<=g.x+(f.plazaWidth??g.crossingWidth)/2,'security plaza frontage');
    occupied.push(area);
    const slots=Object.freeze(Array.from({length:s.slots},(_,i)=>{
     const u=(i-(s.slots-1)/2)*d.pitch,v=s.rowOffset,p=point(u,v);
     const footprint=rect(u-d.width/2,u+d.width/2,v-d.depth/2,v+d.depth/2,'checkpoint footprint');
-    requireMap(encloses(area,footprint)&&!overlaps(bypass,footprint)&&v-d.departure>=s.area.minV&&v+d.approach<=s.area.maxV,'security checkpoint placement');
+    requireMap(encloses(area,footprint)&&!bypasses.some(b=>overlaps(b,footprint))&&v-d.departure>=s.area.minV&&v+d.approach<=s.area.maxV,'security checkpoint placement');
     return Object.freeze({id:s.id+':lane-'+(i+1),type:'security_checkpoint',entranceId:g.id,index:i,installed:s.starterSlots.includes(i),
      axis:g.dx===0?'x':'z',sign:g.dx===0?g.dz:g.dx,along:g.dx===0?p.x:p.z,edge:g.dx===0?p.z:p.x,footprint,
      entry:point(u,v+d.approach),scan:p,exit:point(u,v-d.departure),dimensions:d,screenSeconds:s.screenSeconds});
@@ -39,7 +42,7 @@ const ParkExteriorSecurityDefinition=(()=>{
    const sections=[],positions=[];
    for(const r of s.waiting){
     const bounds=boxFor(r,'waiting section');
-    requireMap(encloses(area,bounds)&&!overlaps(bypass,bounds)&&!sections.some(b=>overlaps(b,bounds))&&r.minV>=s.rowOffset+d.approach+1,'security waiting placement');
+    requireMap(encloses(area,bounds)&&!bypasses.some(b=>overlaps(b,bounds))&&!sections.some(b=>overlaps(b,bounds))&&r.minV>=s.rowOffset+d.approach+1,'security waiting placement');
     sections.push(bounds);
     const cols=Math.floor((r.maxU-r.minU)/s.spacing),rows=Math.floor((r.maxV-r.minV)/s.spacing);
     requireMap(cols>0&&rows>0&&positions.length+cols*rows<=4096,'security waiting capacity');
@@ -47,11 +50,15 @@ const ParkExteriorSecurityDefinition=(()=>{
    }
    // Walls are compiled physical descriptors, not extra buildings or map tiles.
    const walls=[];
-   let exitPortal=null;
+   const exitPortals=[];
+   const exitRoutes=Object.freeze(exits.map(b=>Object.freeze([point((b.minU+b.maxU)/2,b.minV),point((b.minU+b.maxU)/2,b.maxV)])));
    if(s.controlled===true){
-    const a=s.area,b=s.bypass,mid=(b.minU+b.maxU)/2,v=s.rowOffset;
-    requireMap(b.maxU===a.maxU&&b.minV===a.minV&&b.maxV===a.maxV&&b.maxU-b.minU>=3&&
-     a.minV>=2&&a.maxV-a.minV>v&&slots.every(l=>!overlaps(l.footprint,bypass)),'security controlled corridor');
+    const a=s.area,v=s.rowOffset;
+    const west=exits.find(b=>b.minU===a.minU),east=exits.find(b=>b.maxU===a.maxU);
+    requireMap(exits.every(b=>(b===west||b===east)&&b.minV===a.minV&&b.maxV===a.maxV&&b.maxU-b.minU>=3)&&
+     (exits.length===1||west&&east&&west!==east)&&a.minV>=2&&a.maxV-a.minV>v,'security controlled corridor');
+    const screeningMin=west?.maxU??a.minU,screeningMax=east?.minU??a.maxU;
+    requireMap(screeningMin<0&&screeningMax>0,'security screening width');
     const wall=(u0,v0,u1,v1,kind)=>{
      const horizontal=v0===v1,half=wallThickness/2;
      const bounds=rect(horizontal?u0:u0-half,horizontal?u1:u0+half,horizontal?v0-half:v0,horizontal?v0+half:v1,'wall');
@@ -62,21 +69,24 @@ const ParkExteriorSecurityDefinition=(()=>{
     // openings at each end so outbound visitors can reach the one-way aisle.
     wall(a.minU,0,a.minU,a.maxV,'side');
     wall(a.maxU,0,a.maxU,a.maxV,'side');
-    wall(b.minU,a.minV+1,b.minU,a.maxV-1,'divider');
-    let u=a.minU;
+    if(west)wall(west.maxU,a.minV+1,west.maxU,a.maxV-1,'divider');
+    if(east)wall(east.minU,a.minV+1,east.minU,a.maxV-1,'divider');
+    let u=screeningMin;
     // A purchased lane simply removes its own infill; IDs/sockets are stable.
     for(const slot of slots){
      if(!slot.installed)continue;
      const center=(slot.index-(s.slots-1)/2)*d.pitch,left=center-d.width/2,right=center+d.width/2;
-     requireMap(left>u&&right<b.minU,'security wall opening');
+     requireMap(left>u&&right<screeningMax,'security wall opening');
      wall(u,v,left,v,'screening');u=right;
     }
-    wall(u,v,b.minU,v,'screening');
-    const p=point(mid,v);
-    exitPortal=Object.freeze({axis:g.dx===0?'x':'z',sign:g.dx===0?g.dz:g.dx,along:g.dx===0?p.x:p.z,edge:g.dx===0?p.z:p.x,width:b.maxU-b.minU});
+    wall(u,v,screeningMax,v,'screening');
+    for(const b of exits){
+     const p=point((b.minU+b.maxU)/2,v);
+     exitPortals.push(Object.freeze({axis:g.dx===0?'x':'z',sign:g.dx===0?g.dz:g.dx,along:g.dx===0?p.x:p.z,edge:g.dx===0?p.z:p.x,width:b.maxU-b.minU}));
+    }
    }
-   return Object.freeze({id:s.id,entranceId:g.id,area,bypass,slots,walls:Object.freeze(walls),exitPortal,waitingSections:Object.freeze(sections),waitingPositions:Object.freeze(positions),
-    capacity:positions.length,starterCount:s.starterSlots.length,exitBypass:Object.freeze([point((s.bypass.minU+s.bypass.maxU)/2,s.bypass.minV),point((s.bypass.minU+s.bypass.maxU)/2,s.bypass.maxV)])});
+   return Object.freeze({id:s.id,entranceId:g.id,area,bypass,bypasses,slots,walls:Object.freeze(walls),exitPortal:exitPortals.at(-1)??null,exitPortals:Object.freeze(exitPortals),exitRoutes,waitingSections:Object.freeze(sections),waitingPositions:Object.freeze(positions),
+    capacity:positions.length,starterCount:s.starterSlots.length,exitBypass:exitRoutes.at(-1)});
   }));
  }
  return {dimensions,compile};

@@ -309,7 +309,7 @@ const ParkVisitors=(()=>{
     blockedDepartures.delete(g);
     if(net.distance[g.node]===0){g.stage='outside';if(g.inside){g.inside=false;delete g.waste;onGateCrossing(false)}g.target=null;const exit=exitEntrances.get(g.node);
     if((g.securityReturn||g.returnWalk)&&exit===M.MAP.entrances[0]){g.external=g.securityReturn??g.returnWalk;g.externalIndex=0}
-    else if(security&&exit===M.MAP.entrances[0]&&g.walkInOutsideZ===undefined){g.external=security.exitRoute(outsideZ(g));g.externalIndex=0}
+    else if(security&&exit===M.MAP.entrances[0]&&g.walkInOutsideZ===undefined){g.external=security.exitRoute(outsideZ(g),g.id);g.externalIndex=0}
     else if(exit&&exit.side!=='south'){const p=center(g.node);g.external=[{x:p.x+exit.dx*7,z:p.z+exit.dz*7}];g.externalIndex=0}
     return}g.target=net.next[g.node];return}
    if(parkOpen()&&g.stage==='wandering'&&waste.beginPending(g,rest))return;

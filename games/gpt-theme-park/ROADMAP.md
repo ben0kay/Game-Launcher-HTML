@@ -957,6 +957,8 @@ GATE-06A refinement — v0.5.344: continuous 24-unit light-grey tiled interior p
 
 **GATE-08A implemented with GATE-07; GATE-08B integrated, verification pending** · `gate-08`
 
+GATE-08B twin exits — v0.5.361: mirrored 4-unit outbound corridors generated from shared layout metadata; normal guest departures follow an assigned route, car groups stay together and coach guests alternate exits. No new path searches, RNG, saved state or queue changes.
+
 GATE-08B visual refinement — v0.5.356: central starter lanes align with the main crossing. A compiled cream/teal security enclosure joins the perimeter; wall infill replaces the six unused-slot crosses, and a directional exit portal separates the outbound aisle. Two subtly paved free-standing waiting areas retain 240 positions and shared FIFO. No purchase, new asset save state or queue system. Physical wall descriptors are shared by art and route-clearance fixtures.
 
 GATE-08B follow-up — v0.5.354: scanner status and cached barrier-extension frames respond to live service state; discretionary abandonment waits until the occupied passage clears, while closure and access loss cancel and release claims. Isolated controller completed 1,920 cycles without leaks; complete CI and browser/device checks remain outstanding.

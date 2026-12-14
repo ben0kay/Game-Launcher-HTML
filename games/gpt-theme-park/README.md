@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.359
+# GPT Theme Park — v0.5.361
+
+GATE-08B twin exits — v0.5.361: mirrored 4-unit outbound corridors generated from shared layout metadata; normal guest departures follow an assigned route, car groups stay together and coach guests alternate exits. No new path searches, RNG, saved state or queue changes.
 
 ATTR-01 (v0.5.360) — Shared indoor attractions and Space Science Center. Register `service.recreation:'exhibition'` or `'experience'` on an indoor attraction with empty need effects, positive attractiveness and `activity:'indoorAttraction'`. Shared browse claims, entrance routing, hidden occupancy, quoted fee, closure and egress remain authoritative. Separate age-tuned recreation weights and facility pools exclude exhibitions from shopping. Science Center: 8×6 tiles, $6,500, 80 capacity (adjustable to 120), 45–75 park-minute baseline (60 default), $8 admission, Prestige II (base +10 happiness ×1.2 = +12), 15 visit relief, all ages, generic assembly construction, static dome/rocket/Saturn model. No new save fields, interior rendering, staffing requirement or scheduled events. Full CI and browser/device verification outstanding.
 

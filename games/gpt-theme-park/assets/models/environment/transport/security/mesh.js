@@ -58,7 +58,7 @@ const ParkExteriorSecurityMesh=(()=>{
   }
   function plaza(s){
    for(const w of s.walls??[])securityWall(w);
-   if(s.exitPortal)exitPortal(s.exitPortal);
+   for(const portal of s.exitPortals??(s.exitPortal?[s.exitPortal]:[]))exitPortal(portal);
    if(!isShadowsOnly()){
     for(const f of s.waitingSections){
      const w=f.maxX-f.minX,d=f.maxZ-f.minZ,x=(f.minX+f.maxX)/2,z=(f.minZ+f.maxZ)/2;
@@ -66,9 +66,11 @@ const ParkExteriorSecurityMesh=(()=>{
      for(const Z of [f.minZ+.12,f.maxZ-.12])box(x,.151,Z,w-.24,.012,.065,mark);
      for(const X of [f.minX+.12,f.maxX-.12])box(X,.151,z,.065,.012,d-.24,mark);
     }
-    const f=s.bypass,x=(f.minX+f.maxX)/2,z=(f.minZ+f.maxZ)/2;
+    for(const f of s.bypasses??[s.bypass]){
+    const x=(f.minX+f.maxX)/2,z=(f.minZ+f.maxZ)/2;
     if(f.maxZ-f.minZ>=f.maxX-f.minX)for(const X of [f.minX+.1,f.maxX-.1])box(X,.151,z,.08,.012,f.maxZ-f.minZ,'#e5d9b1');
     else for(const Z of [f.minZ+.1,f.maxZ-.1])box(x,.151,Z,f.maxX-f.minX,.012,.08,'#e5d9b1');
+    }
    }
    for(const lane of s.slots)checkpoint(lane);
   }
