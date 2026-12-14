@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
 const Rides=require('../games/gpt-theme-park/simulation/rides/rides.js');
+const Circuit=require('../games/gpt-theme-park/simulation/tracks/coaster-circuit.js');
 
 function fixture(x,positions,handle,closed=true){
  const park=M.defaults(),build=M.place(park,'custom_coaster_station',x,22).build;
@@ -109,7 +110,13 @@ for(const closed of [true,false]){
  }
  const rejected=editor.commit(park,build,editor.select(build,'pillar','p1'),{y:3.05});
  assert.equal(rejected.ok,false);
- const [overlap]=rejected.diagnostics;
+ // Strict diagnostics remain available for future tuning; the live Steel Viper
+ // ignores adjacent-car overlap but still rejects this fixture's support clash.
+ assert.equal(rejected.diagnostics[0].code,'train-support');
+ const profile=M.coaster.profile(build);
+ const strict={...profile,trainClearance:{...profile.trainClearance,checkStation:true,checkAdjacentCars:true}};
+ const strictResult=Circuit.compile(strict,M.coaster.sockets(build),M.coaster.geometry(build,rejected.route),M.coaster.stationLane(build),undefined,{open:!closed,clearanceOnly:true});
+ const overlap=strictResult.diagnostic;
  assert.equal(overlap.code,'train-car-overlap');
  assert.equal(overlap.sectionId,'p0:p1');
  assert.deepEqual(overlap.pillarIds,['p0','p1']);

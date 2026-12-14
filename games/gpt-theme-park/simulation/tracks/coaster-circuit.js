@@ -63,7 +63,7 @@ const ParkCustomCoasterCircuit=(()=>{
    if(height[0]<0)return {code:'train-ground',reason:'Train dips below ground'};
    const axial=range(p,forward,pad);
    const lateral=range(p,side,pad);
-   if(!disjoint(axial,start,finish)&&!disjoint(lateral,center-lane.left,center+lane.right)&&!disjoint(height,0,lane.roof)){
+   if(body.checkStation!==false&&!disjoint(axial,start,finish)&&!disjoint(lateral,center-lane.left,center+lane.right)&&!disjoint(height,0,lane.roof)){
     if(lateral[0]<center-lane.halfWidth||lateral[1]>center+lane.halfWidth||
        height[0]<lane.floor||height[1]>lane.ceiling)return {code:'train-station',reason:'Train does not clear the station platforms or portal'};
    }
@@ -83,7 +83,7 @@ const ParkCustomCoasterCircuit=(()=>{
   function check(a,b,index,otherIndex,depth){
    const mid=(a+b)/2,p=c.sample(mid),pad=(b-a)*segment[index]/2+.005;
    let issue=trackIssue(p,pad);
-   if(!issue&&c.cars>1&&(!c.open||mid>=c.carSpacing)){
+   if(!issue&&body.checkAdjacentCars!==false&&c.cars>1&&(!c.open||mid>=c.carSpacing)){
     const q=c.sample(mid-c.carSpacing),qp=(b-a)*segment[otherIndex]/2+.005;
     if(![p.forward,q.forward,p.side,q.side,p.up,q.up].some(axis=>{
      const r=range(p,axis,pad),s=range(q,axis,qp);

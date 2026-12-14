@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.382
+# GPT Theme Park — v0.5.383
+
+Coaster clearance playtest relaxation — v0.5.383: per owner request, Steel Viper temporarily sets its existing train clearance profile's station and adjacent-car checks to nonblocking (`checkStation:false`, `checkAdjacentCars:false`). Both editor and operating compiler use the same policy. No new phase, UI, geometry, save fields or simulation loops. Visual clipping is acceptable for this playtest; green means valid under the relaxed policy, not physically collision-free. Ground, support, abrupt tangent, station fit/length, construction and ownership checks remain. Other profiles default to strict checks; restore the two flags to true (or remove them) to re-enable.
 
 Litter visual polish — v0.5.382: replace litter’s 30-triangle raised mesh with six flat ground-decal triangles (80% fewer), using deterministic centre, intermediate and edge offsets plus varied rotations within each path tile. Reuse the existing revision-keyed chunk renderer; no new textures, draw passes, save fields, simulation randomness or gameplay changes. Bin fullness markers are unchanged. Browser/device appearance verification pending.
 
