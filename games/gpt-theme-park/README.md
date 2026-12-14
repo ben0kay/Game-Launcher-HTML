@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.333
 
+OPS-06 roadmap expansion (planned only): nine ordered subphases OPS-06A–I cover shared person needs, staff boredom/preferences, welfare and leisure breaks, recreation facilities, long-term job satisfaction, training, retention, inspector/demand views and scale verification. Preserve the shared ParkNeeds engine and existing dispatcher/payroll; staff shifts remain OPS-09. No gameplay or version changes.
+
 LITTER-04B asset preparation — v0.5.333: `recycling_centre` is an available-from-start 8×14 staff-only placeable in Facilities → Waste ($3,200, 5.4 world units high). The existing facility model family builds a static sorting hall, open concrete service yard, three open skips, parked disposal truck and fencing. Standard construction, frontage, catalogue, preview and save contracts apply. No waste-disposal tag, delivery provider, storage, vehicle movement or cleanliness effects are enabled. LITTER-04B mechanics remain planned.
 
 COASTER-04 roadmap refinement: 04A implemented in v0.5.328; optional 04B within-tile collision precision, 04C local slope/bank clearance and 04D obstruction visualization are planned as nested subphases in Major Plan 5, Idea 25. Existing COASTER-05/06 scope and statuses remain unchanged. Documentation and Arcade Ideas only; no simulation changes.

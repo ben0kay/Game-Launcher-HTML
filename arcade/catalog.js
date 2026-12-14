@@ -9238,10 +9238,84 @@ const GAMES = [
           },
           {
             "id": "gpt-park-staff-07",
-            "title": "Phase 6 — Staff happiness, training & retention (OPS-06)",
+            "title": "Phase 6 — Staff life, welfare, training & retention (OPS-06)",
             "items": [
-              "Extend the existing shared needs, mood, rest and work state with visible effects from workload, missed breaks, welfare and pay (future shift effects belong to OPS-09). Show the main reason for changing morale without duplicating the needs engine.",
-              "Pilot a Training Centre course that improves qualification using shared recruitment/role data and the job system. Preserve stable worker IDs, route safety and saved training progress; reflect qualification changes in wages, research output and eligible jobs. Add clear retention warnings and a grace period before resignation, with safe assignment cleanup. Test interactions with payroll, staffing and active work; leave schedules optional and integrate them in OPS-09."
+              "Build upon the existing game rather than recreating it. OPS-06 extends shared people needs, mood, boredom, welfare and activity contracts; staff use different data-driven profiles and eligible services, not a duplicate visitor engine. Preserve visitor gameplay, stable IDs, existing staff jobs, payroll and saves.",
+              "Implement OPS-06A–I in order. Reuse OPS-01–05, ParkNeeds, facility audience, welfare, dispatcher and existing role/qualification registries. Coordinate RATING-06 and OPS-08; OPS-09 alone owns shifts and attendance. All subphases remain planned."
+            ],
+            "subphases": [
+              {
+                "id": "ops-06a",
+                "title": "OPS-06A — Shared people and needs foundation",
+                "items": [
+                  "Audit the existing ParkNeeds, behavior profiles, urgency, staff welfare, facility audience, activity/service hooks and staff dispatcher. Extend the shared needs and mood contracts with data-driven person/activity profiles; do not create a separate staff needs engine or migrate unrelated visitor code.",
+                  "Keep hunger, thirst, toilet, stamina, happiness and boredom in their existing bounded meters. Preserve visitor rates, random sequences, ride/visit timers, staff pay and existing welfare. Staff-specific work, patrol, rest, leisure and training profiles use the same elapsed-time integration; separate employee boredom from visitor outing timers. Normalize legacy saves with neutral defaults."
+                ]
+              },
+              {
+                "id": "ops-06b",
+                "title": "OPS-06B — Staff boredom and personality",
+                "items": [
+                  "Use the existing boredom meter and mood contribution; register configurable boredom accumulation and relief by actual activity, monotony and individual preferences. Stationary posts and repetitive/idle work may be less stimulating than varied tasks, but avoid blanket role penalties or a separate happiness formula.",
+                  "Register boredom as a shared relief need where appropriate, with staff-specific thresholds and gradual bounded effects. Relief comes from genuine completed activities, not merely nearby scenery or a building existing. Never reset a visitor's outing or staff job timer when relieving staff boredom. Preserve existing stamina and essential needs."
+                ]
+              },
+              {
+                "id": "ops-06c",
+                "title": "OPS-06C — Intelligent welfare and leisure breaks",
+                "items": [
+                  "Extend existing welfare routing, capacity claims, audience and shared urgency/relief contracts for optional leisure; essential or critical needs take precedence. Leisure must never become an emergency interruption, bypass payroll, or break committed litter deliveries, finite repairs, training or safe egress. Release stationary posts safely and resume valid job/patrol intent after breaks.",
+                  "Use cached eligible facility descriptors and reachable route maps, stagger decisions with bounded candidate budgets, cooldowns and reservation cleanup. Avoid park-wide per-worker scans, additional navigation graphs or per-frame route searches. No forced daily leisure, schedule or shift layer; OPS-09 owns attendance."
+                ]
+              },
+              {
+                "id": "ops-06d",
+                "title": "OPS-06D — Staff recreation facilities and social relief",
+                "items": [
+                  "Declare staff-only leisure effects, capacity, duration, access, costs if applicable and preferences in existing asset/facility metadata. Extend Staff Lounge with modest boredom relief and pilot one Staff Recreation Room; maintain its existing rest behavior and capacity. Future staff gardens, break rooms, games rooms or gyms use the same capabilities without per-building simulation branches.",
+                  "Use actual occupied time or completed service for bounded boredom relief, mood and stamina effects. Support different combinations through shared needs, reservations, construction, inspection and operational contracts. Begin with abstract social enjoyment during actual co-occupancy if supported, not a relationship engine, public ride access or per-person pair searches."
+                ]
+              },
+              {
+                "id": "ops-06e",
+                "title": "OPS-06E — Job satisfaction and working conditions",
+                "items": [
+                  "Derive longer-term bounded job satisfaction from existing mood and boredom plus observed workload, missed welfare opportunities, successful tasks and funded/payroll interruptions. Use slow elapsed park-time updates and event hooks, hysteresis and transparent reasons; avoid double-penalizing the same unmet need or adding a second mood engine.",
+                  "Keep short-term happiness distinct from longer-term satisfaction; low workload and good rest may be beneficial but inactivity may still bore staff. If performance modifiers are piloted, use RATING-06 shared role performance contracts, bounded factors and actual occupancy/completion; preserve existing wage and qualification coefficients by default."
+                ]
+              },
+              {
+                "id": "ops-06f",
+                "title": "OPS-06F — Training Centre and career progression",
+                "items": [
+                  "Pilot a staff-only Training Centre and data-driven role-eligible courses using existing staff identity, facility access, reservations, payroll, dispatcher and qualification contracts. Player selects an employee/course; configurable cost, capacity and duration, one authoritative charge and saved progress. Training is not a parallel worker controller.",
+                  "Safely release or resume work and permanent assignment intent, allow essential breaks and cancellation/interruption under explicit rules. Advance one qualification star on verified completion up to the existing cap; reflect current wage and eligible job/research performance through existing role metadata. No skill trees or automatic paid enrollments in this phase."
+                ]
+              },
+              {
+                "id": "ops-06g",
+                "title": "OPS-06G — Retention and safe resignation",
+                "items": [
+                  "Use sustained low job satisfaction with a configurable grace period, hysteresis, clear warnings and opportunity to recover. Do not resign instantly due to one poor mood tick, full facility or interruption. Persist bounded retention state in park time; no offline accrual.",
+                  "On confirmed resignation, use shared staff lifecycle to stop new jobs, safely release reservations, preserve owned work progress, egress and remove employee without duplicate pay or orphaned assignments. Preserve worker identity until exit; coordinate future shifts without implementing OPS-09."
+                ]
+              },
+              {
+                "id": "ops-06h",
+                "title": "OPS-06H — Staff inspector and welfare management",
+                "items": [
+                  "Extend existing staff inspector and recruitment/roster UI with live needs, happiness, boredom, job satisfaction, main causes, current activity, training and retention status. Facility inspectors expose actual capacity, occupancy and supported relief. Show actual unmet welfare demand and reachable/available reasons, not invented metrics.",
+                  "Use existing responsive panel cadence and cached read-only aggregates, accessible controls and location shortcuts. Reuse OPS-08 dashboard data contracts; no second dashboard, finance ledger or per-frame DOM rebuild. Keep all new activities and facility authoring data-driven."
+                ]
+              },
+              {
+                "id": "ops-06i",
+                "title": "OPS-06I — Balancing, persistence and scale verification",
+                "items": [
+                  "Verify visitor parity, all existing staff roles, varied boredom profiles, absent/full/disconnected facilities, critical needs and ordinary leisure priority, safe stationary/finite job interruptions, recycling delivery, simultaneous claims, training payment/progress and qualification changes, resignation recovery and egress, old saves, independent parks, pause/speed and payroll interruption.",
+                  "Measure warmed 1,000+ guest parks with mixed staff on desktop/mobile using existing Major Plan 9 profiling. Track needs/decision cost, scans, claims and route rebuilds; no per-frame roster scans or new job-specific clocks, no claim of FPS without measurement. Run focused regressions and core/check.cjs; update staff standards, Park Guide, README and release notes as each phase is implemented."
+                ]
+              }
             ]
           },
           {
