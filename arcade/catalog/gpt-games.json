@@ -1606,6 +1606,69 @@
             ]
           }
         ]
+      },
+      {
+        "id": "gpt-park-wild-ideas",
+        "title": "Major Plan 10 — Wild Ideas",
+        "description": "Optional end-game concepts for after the existing core, performance and management foundations are mature. Unscheduled ideas, not implementation commitments or active priorities.",
+        "phases": [
+          {
+            "id": "gpt-park-wild-themed-districts",
+            "title": "WILD-01 — Themed districts",
+            "items": [
+              "Create distinct themed lands with coherent architecture, scenery, attractions and optional immersion bonuses; build on existing scenery and park rating systems."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-resort",
+            "title": "WILD-02 — Destination resort",
+            "items": [
+              "Extend the park with hotels, overnight stays, water parks and entertainment districts using shared visitor, budget and service foundations."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-rivals",
+            "title": "WILD-03 — Regional competition",
+            "items": [
+              "Introduce lightweight simulated rival parks competing for attendance, reputation, tourism and annual industry awards."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-heritage",
+            "title": "WILD-04 — Ride heritage",
+            "items": [
+              "Let attractions gain reputations, become beloved classics, receive landmark status and undergo refurbishments over multiple seasons."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-dark-rides",
+            "title": "WILD-05 — Interactive dark rides",
+            "items": [
+              "Create indoor narrative rides with modular scenes, animated props, synchronized lighting and audio, and optional first-person rider experiences."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-empire",
+            "title": "WILD-06 — Multi-park empire",
+            "items": [
+              "Operate parks across different regions with distinct climates, markets and operating costs; simulate inactive parks using low-frequency summaries."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-spectacles",
+            "title": "WILD-07 — Grand spectacles",
+            "items": [
+              "Design scheduled parades, fireworks and nighttime shows with reusable performance cues, crowd viewing areas and seasonal event calendars."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-world-expo",
+            "title": "WILD-08 — World-class destinations",
+            "items": [
+              "Create monumental signature attractions and themed exhibitions that attract international tourism and unlock prestigious long-term milestones."
+            ]
+          }
+        ]
       }
     ],
     "infoStats": [

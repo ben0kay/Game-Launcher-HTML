@@ -1334,6 +1334,62 @@ The experiment batches only unowned wandering needs; managed activities retain o
 
 5,000 visitors, 4,997 visible, 1,879 objects, Enhanced, 256 MiB budget, 128-template cap: 37.39 FPS / 25.11 ms CPU, 4,987 GPU / 10 CPU characters, 642 GPU batches, 67 geometry groups, 649 pages, 5,256 slots, 95.8% occupied, 158.5 MiB atlas, one instance upload/frame (0.04 ms), 2.48 ms GPU draw submission, 4.82 ms shared crowd, 2.73 ms GPU prep, 4.12 ms shadows, 7.91 ms visitors. Prior 96 MiB/256 MiB captures used different camera/park conditions; no controlled speedup claim. Preserve old benchmark protocol below. Target 16.67 ms CPU and GPU frame budgets; GPU execution is unmeasured.
 
+## Major Plan 10 — Wild Ideas
+
+**Concepts only — deferred, no implementation scheduled** · `gpt-park-wild-ideas`
+
+Optional end-game concepts for after the existing core, performance and management foundations are mature. Unscheduled ideas, not implementation commitments or active priorities.
+
+Build upon the existing game rather than recreating it. Reuse mature shared systems, preserve saves and the desktop/mobile performance targets. Scope and order each idea only when approved.
+
+### WILD-01 — Themed districts
+
+**Planned concept** · `gpt-park-wild-themed-districts`
+
+- Create distinct themed lands with coherent architecture, scenery, attractions and optional immersion bonuses; build on existing scenery and park rating systems.
+
+### WILD-02 — Destination resort
+
+**Planned concept** · `gpt-park-wild-resort`
+
+- Extend the park with hotels, overnight stays, water parks and entertainment districts using shared visitor, budget and service foundations.
+
+### WILD-03 — Regional competition
+
+**Planned concept** · `gpt-park-wild-rivals`
+
+- Introduce lightweight simulated rival parks competing for attendance, reputation, tourism and annual industry awards.
+
+### WILD-04 — Ride heritage
+
+**Planned concept** · `gpt-park-wild-heritage`
+
+- Let attractions gain reputations, become beloved classics, receive landmark status and undergo refurbishments over multiple seasons.
+
+### WILD-05 — Interactive dark rides
+
+**Planned concept** · `gpt-park-wild-dark-rides`
+
+- Create indoor narrative rides with modular scenes, animated props, synchronized lighting and audio, and optional first-person rider experiences.
+
+### WILD-06 — Multi-park empire
+
+**Planned concept** · `gpt-park-wild-empire`
+
+- Operate parks across different regions with distinct climates, markets and operating costs; simulate inactive parks using low-frequency summaries.
+
+### WILD-07 — Grand spectacles
+
+**Planned concept** · `gpt-park-wild-spectacles`
+
+- Design scheduled parades, fireworks and nighttime shows with reusable performance cues, crowd viewing areas and seasonal event calendars.
+
+### WILD-08 — World-class destinations
+
+**Planned concept** · `gpt-park-wild-world-expo`
+
+- Create monumental signature attractions and themed exhibitions that attract international tourism and unlock prestigious long-term milestones.
+
 ## Former Major Plan 9 — Large Crowds & Rendering Performance — retired from active Ideas
 
 Measured PERF passes for crowds, rendering and construction responsiveness. PERF-01–06 foundations implemented; device/visual validation remains open. Prioritize PERF-07A construction and placement hitch reduction before PERF-07 controlled scale validation. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.

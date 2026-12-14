@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.284
 
+**Roadmap planning only — Wild Ideas:** added eight optional end-game concepts to Major Plan 10 in the Arcade Ideas menu and roadmap. No gameplay, priority or save changes.
+
 **SHOW-02 amphitheatre:** Seven widening concentric rows (8/10/10/12/12/14/14). Rotated chair meshes and visitors share the same seat positions and inward headings. Narrower semicircular timber stage, adjusted canopy/curtains/lights and side steps, curved paving inlays. Retains 78 chairs plus two wheelchair spaces, 12×10 footprint, 5.8-unit height, access ports and show mechanics. No per-frame layout computation. Geometry/seat clearance checks passed in isolated JS; browser/device testing pending.
 
 **COASTER-01A.3 — operating-box audit tool:** `tools/audit-ride-boxes.cjs` captures production CPU ride meshes/motion callbacks, checks static XYZ and continuous conservative envelopes, flags sampled escapes separately from conservative passenger/track bounds and keeps Splash route clearance separate from its station. Read-only, no browser import or simulation work. Both audit regression tests passed in CI; seven fixed ride envelopes contained, Carousel/Skyloop mesh escapes and Splash station-only result documented. Targeted corrections, train-envelope review and full repository CI remain outstanding.
