@@ -340,7 +340,7 @@ const ParkScene=(()=>{
   carnivalKey=nextCarnivalKey;
   carnivalMesh=replace(carnivalMesh,()=>{for(const game of animated)visuals[game.build?.id]?.effect?.(game,animate)});
  }
- advanceCoasterAnimation(performance.now(),placementMotion&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+ if(coasterAssembly.size)advanceCoasterAnimation(performance.now(),placementMotion&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
  const draftRevision=changes?.coaster??revision;
  const detail=geo.getModelProfile();
  if(coasterDraftRevision!==draftRevision||coasterDetailKey!==detail.key){

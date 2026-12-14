@@ -30,3 +30,23 @@ assert.equal(single.cues.length,1);assert(single.delays.every(n=>n===0));
 assert.throws(()=>Core.meshPlacement(6,[{order:0,from:0,to:3,point:a}]));
 assert.throws(()=>Core.meshPlacement(6,[{order:0,from:0,to:6,point:a},{order:1,from:3,to:6,point:end}]));
 console.log('Coaster assembly groups, all detail levels, continuous rail fallback and range validation passed:',counts);
+
+const fs=require('node:fs'),path=require('node:path');
+const scene=fs.readFileSync(path.join(__dirname,base,'rendering/scene.js'),'utf8');
+const start=scene.indexOf(' const coasterSectionArt=new WeakMap(),coasterAssembly=new Map();');
+const stop=scene.indexOf(' let titleMeshes',start);
+assert(start>=0&&stop>start);
+const released=[];
+const effects=new Function('releaseMesh','let coasterDraftRevision=1;'+scene.slice(start,stop)+
+ '\nreturn {coasterAssembly,animateCoasterSections,coasterAnimating,advanceCoasterAnimation,clearCoasterAnimation,get revision(){return coasterDraftRevision}}')(
+ mesh=>{if(mesh)released.push(mesh)});
+const sectionId={},gpuMesh={};
+effects.animateCoasterSections([sectionId]);
+assert(effects.coasterAnimating());assert.equal(effects.revision,null);
+const entry=effects.coasterAssembly.get(sectionId);entry.mesh=gpuMesh;entry.duration=.2;
+effects.advanceCoasterAnimation(1000,true);assert.equal(entry.elapsed,0);
+effects.advanceCoasterAnimation(5000,true);assert.equal(entry.elapsed,.1);
+effects.advanceCoasterAnimation(5100,true);assert(!effects.coasterAnimating());assert.equal(released[0],gpuMesh);
+effects.animateCoasterSections([sectionId]);
+effects.advanceCoasterAnimation(5200,false);assert(!effects.coasterAnimating());
+console.log('Coaster assembly renderer lifecycle passed');
