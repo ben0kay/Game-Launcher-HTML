@@ -9,7 +9,7 @@ assert(S.available);
 const preview={width:256,height:160,getContext:()=>({clearRect(){},beginPath(){},moveTo(x,y){assert(Number.isFinite(x)&&Number.isFinite(y));assert(x>=0&&x<=256&&y>=0&&y<=160)},lineTo(x,y){assert(Number.isFinite(x)&&Number.isFinite(y));assert(x>=0&&x<=256&&y>=0&&y<=160)},closePath(){},fill(){faces++}})};
 const before=uploads;
 for(const id of Object.values(M.catalogue).flatMap(c=>c.ids)){
- faces=0;const result=S.preview({id,x:0,z:0,rot:0},preview);
+ faces=0;let count=null;const result=S.preview({id,x:0,z:0,rot:0},preview,n=>count=n);assert.equal(count,faces,id+' triangle count matches actual preview');
  if(M.items[id].capabilities?.placement==='landPurchase'){assert.equal(result,false);assert.equal(faces,0)}
  else {assert.equal(result,true,id);assert(faces>0,id+' preview is empty')}
 }

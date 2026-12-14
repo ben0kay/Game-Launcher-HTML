@@ -67,21 +67,27 @@ assert(html.indexOf('id="title-guide"')<html.indexOf('id="park-screen"'));
 assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
 assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
 assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
-assert(html.indexOf('ui/codex/asset-codex.js?v=8')<html.indexOf('<script src="app.js?v='));
+assert(html.indexOf('ui/codex/asset-codex.js?v=9')<html.indexOf('<script src="app.js?v='));
 assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
-assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)})"));
-assert(sw.includes("'ui/codex/asset-codex.js?v=8'")&&sw.includes("'ui/codex/codex.css?v=5'"));
+assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)},assetViewer.open)"));
+assert(sw.includes("'ui/codex/asset-codex.js?v=9'")&&sw.includes("'ui/codex/codex.css?v=5'"));
 console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');
 
-assert(html.indexOf('ui/asset-thumbnails.js?v=1')<html.indexOf('ui/codex/asset-codex.js?v=8'));
-assert(sw.includes("'ui/asset-thumbnails.js?v=1'"));
+assert(html.indexOf('ui/asset-thumbnails.js?v=2')<html.indexOf('ui/codex/asset-codex.js?v=9'));
+assert(sw.includes("'ui/asset-thumbnails.js?v=2'"));
 
 const View=require('../games/gpt-theme-park/simulation/progression/research-view.js'),Defs=require('../games/gpt-theme-park/assets/progression/definitions.js');
 const view=View.create(Defs,M);
 const hiddenIds=expected.filter(id=>view.assetHidden(state,id));assert(hiddenIds.length>0);
-let thumbnailIds=[];
-Codex.render(root,M,document,{observe(_root,entries){thumbnailIds=entries.map(e=>e.id);}}, {hidden:id=>view.assetHidden(state,id)});
+let thumbnailIds=[],thumbnailEntries=[];
+Codex.render(root,M,document,{observe(_root,entries){thumbnailIds=entries.map(e=>e.id);thumbnailEntries=entries;}}, {hidden:id=>view.assetHidden(state,id)});
 const redacted=flatten(root);
 for(const id of hiddenIds){assert(!redacted.some(n=>n.dataset.assetId===id||n.textContent===M.items[id].name));assert(!thumbnailIds.includes(id));}
 assert.equal(redacted.filter(n=>n.className==='guide-card codex-card research-secret').length,hiddenIds.length);
 for(const card of redacted.filter(n=>n.className==='guide-card codex-card research-secret'))assert(!flatten(card).some(n=>n.className==='codex-prestige-emblem'));
+
+const disclosedTree=redacted.find(n=>n.dataset.assetId==='tree'),treeCount=flatten(disclosedTree).find(n=>n.className==='codex-triangles');
+assert.equal(treeCount.textContent,'Triangles: —');thumbnailEntries.find(e=>e.id==='tree').applyTriangles(1234);assert.equal(treeCount.textContent,'Triangles: 1,234');
+thumbnailEntries.find(e=>e.id==='tree').applyTriangles(null);assert.equal(treeCount.textContent,'Triangles: Unavailable');
+for(const card of redacted.filter(n=>n.className==='guide-card codex-card research-secret'))assert(!flatten(card).some(n=>n.className==='codex-triangles'));
+const landCard=redacted.find(n=>n.dataset.assetId==='land');if(landCard)assert.equal(flatten(landCard).find(n=>n.className==='codex-triangles').textContent,'Triangles: 0');

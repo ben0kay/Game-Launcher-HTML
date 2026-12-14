@@ -16,11 +16,13 @@ const ParkModelPreview=(()=>{
     geo.setModelProfile(profile);
    }
   }
-  function preview(b,canvas){
+  function preview(b,canvas,onTriangles){
    if(!b||!canvas)return false;
    const ctx=canvas.getContext('2d');
    if(!ctx)return false;
    const data=capture(b);
+   // Report the very same normal-detail rest mesh that the thumbnail draws.
+   onTriangles?.(data.length/(vertexStride*3));
    const W=canvas.width,H=canvas.height;
    ctx.clearRect(0,0,W,H);
    if(!data.length)return false;

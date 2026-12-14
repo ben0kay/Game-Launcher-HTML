@@ -65,7 +65,10 @@ const ParkAssetCodex=(()=>{
        art.addEventListener('click',()=>{if(!visibility?.hidden(asset.id))openPreview(asset.id,art);});
       }
       art.append(fallback);card.append(art,body);
-      if(thumbnails)pending.push({id:asset.id,target:art,apply:src=>{
+      const nonvisual=M.items[asset.id].capabilities?.placement==='landPurchase';
+      const triangleLine=el('small','codex-triangles',nonvisual?'Triangles: 0':'Triangles: —');
+      triangleLine.title=nonvisual?'No physical model':'Normal-detail rest-pose preview mesh; excludes guests, construction, upgrades, custom track and extra render passes.';
+      if(thumbnails&&!nonvisual)pending.push({id:asset.id,target:art,applyTriangles:n=>{triangleLine.textContent='Triangles: '+(Number.isSafeInteger(n)&&n>=0?n.toLocaleString('en-US'):'Unavailable');},apply:src=>{
        const img=el('img','codex-thumbnail');img.alt='';img.draggable=false;img.decoding='async';img.src=src;
        img.addEventListener('error',()=>art.replaceChildren(fallback),{once:true});art.replaceChildren(img);
       }});
@@ -84,6 +87,7 @@ const ParkAssetCodex=(()=>{
       }
       if(asset.description)body.append(el('p','codex-description',asset.description));
       if(asset.height!==undefined)body.append(el('small','codex-height','Height: '+asset.height+' world units'));
+      body.append(triangleLine);
       if(asset.tags.length){
        const tags=el('ul','structure-tags codex-tags');tags.setAttribute('aria-label','Asset tags');
        for(const label of asset.tags)tags.append(el('li','',label));

@@ -2392,6 +2392,8 @@ All 46 asset definitions (43 public, three legacy) contain descriptions. The reg
 
 Use `ParkScene.preview` to centre and fit existing registered geometry. `ui/asset-thumbnails.js` caches static images by stable asset ID (96-entry session LRU), shared with the existing build catalogue thumbnails. Only intersecting codex cards schedule previews, at most one per animation frame; icons remain for unavailable rendering and nonvisual tools. Queue preview uses the same path builder with standalone sample links. No external images, extra WebGL contexts or simulation changes. Interactive rotation remains CODEX-06.
 
+CODEX-03 polish — v0.5.388: every disclosed asset card shows a triangle count derived from its existing normal-detail rest-pose preview geometry. Counts share the session thumbnail cache and visible-only scheduling; land purchase shows zero, unavailable geometry remains unreported, and undiscovered cards remain concealed. No additional mesh generation, GPU uploads, gameplay or saved state. Counts are representative, not live scene totals (custom tracks, installed upgrades, dynamic occupancy and render passes may differ).
+
 ### CODEX-04 — Browsing and filtering
 
 **Planned** · `codex-04`

@@ -4,19 +4,23 @@ const ParkAssetThumbnails=(()=>{
  function create({model,preview,document:doc,limit=96,view=doc.defaultView}){
   const cache=new Map(),observers=new WeakMap();
   const capacity=Math.max(1,Math.floor(limit)||96);
-  function get(id){
-   if(!model.items[id]||model.items[id].capabilities?.placement==='landPurchase'||typeof preview!=='function')return null;
-   if(cache.has(id)){const src=cache.get(id);cache.delete(id);cache.set(id,src);return src;}
-   let src=null;
+  function getEntry(id){
+   if(!model.items[id])return {src:null,triangles:null};
+   if(model.items[id].capabilities?.placement==='landPurchase')return {src:null,triangles:0};
+   if(typeof preview!=='function')return {src:null,triangles:null};
+   if(cache.has(id)){const entry=cache.get(id);cache.delete(id);cache.set(id,entry);return entry;}
+   let src=null,triangles=null;
    try{
     const canvas=doc.createElement('canvas');canvas.width=256;canvas.height=160;
-    if(preview({id,x:0,z:0,rot:0},canvas)===true){
+    if(preview({id,x:0,z:0,rot:0},canvas,n=>{if(Number.isSafeInteger(n)&&n>=0)triangles=n;})===true){
      const data=canvas.toDataURL();if(data.startsWith('data:image/'))src=data;
     }
    }catch{/* Keep the catalogue icon on unavailable or failed models. */}
-   cache.set(id,src);if(cache.size>capacity)cache.delete(cache.keys().next().value);
-   return src;
+   const entry={src,triangles};
+   cache.set(id,entry);if(cache.size>capacity)cache.delete(cache.keys().next().value);
+   return entry;
   }
+  function get(id){return getEntry(id).src;}
   function observe(root,entries){
    observers.get(root)?.();
    // Without visibility observation, keep the original icons rather than eagerly drawing every model.
@@ -39,7 +43,8 @@ const ParkAssetThumbnails=(()=>{
     pending.delete(target);
     // Closed dialogs, collapsed groups and removed cards must not trigger work.
     if(target.isConnected&&target.getClientRects().length&&root.closest('dialog')?.open!==false&&!root.closest('[hidden]')){
-     const src=get(entry.id);if(src)entry.apply(src);
+     const {src,triangles}=getEntry(entry.id);if(src)entry.apply(src);
+     entry.applyTriangles?.(triangles);
      observer.unobserve(target);byTarget.delete(target);
     }
     schedule();

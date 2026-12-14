@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.387
+# GPT Theme Park — v0.5.388
+
+CODEX-03 polish — v0.5.388: every disclosed asset card shows a triangle count derived from its existing normal-detail rest-pose preview geometry. Counts share the session thumbnail cache and visible-only scheduling; land purchase shows zero, unavailable geometry remains unreported, and undiscovered cards remain concealed. No additional mesh generation, GPU uploads, gameplay or saved state. Counts are representative, not live scene totals (custom tracks, installed upgrades, dynamic occupancy and render passes may differ). Browser/device verification pending.
 
 RAILWAY-01 — v0.5.386–387: tightened platform and perimeter clearance; Little Meadow Railway (10 × 8 tiles, $2,800, eight seats, $3 fare, 26-second circuit) uses shared preset track construction, motion and queue/maintenance lifecycle. Ground-level oval, covered platform, locomotive, two open carriages and catalogue art. Shared Track Core drives seat and model transforms. Fixed layout, no track editor or fleet controls; no new save fields. Focused regression added; full CI and browser verification pending.
 
