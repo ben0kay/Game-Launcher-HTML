@@ -1,4 +1,8 @@
-# GPT Theme Park — v0.5.330
+# GPT Theme Park — v0.5.331
+
+LITTER-04A — implemented in v0.5.329: `simulation/staff/local-jobs.js` provides a shared staggered cardinal BFS (eight path steps, three park minutes, maximum two searches per funded staff tick; at most 145 visited tiles per default search). `simulation/staff/ground-cleaning.js` registers a janitor-only finite provider with exclusive occurrence claims, retained short routes and five park-minute base work adjusted by existing qualifications (7.5/6.25/5/4.25/3.5 minutes for stars 1–5). The shared dispatcher checks safety, defers ordinary welfare during work, removes the original mess on successful completion and schedules one budgeted rescan after welfare reevaluation. No recycling load, saved claims, graph rebuild or separate dispatcher. Bin and toilet providers, live cleanliness contributions and new cleaning animations remain deferred.
+
+Review (v0.5.331): GitHub CI run 49312455066 passed the new ground-cleaning regression, existing janitor recruitment/patrol, staff providers, payroll, research staffing, waste review, litter visuals, startup and offline checks. The full Theme Park suite reported 65 failing groups versus 64 on the immediately preceding commit (run 49311291472). The newly failing TIME-01 assertion expected the old inline payroll conversion; the equivalent conversion now uses `parkMinutes` shared with local discovery. The review updates that assertion without changing simulation. Full suite and live desktop/mobile performance verification remain outstanding.
 
 TIER-01F refinement — v0.5.330: Park Guide Asset Codex cards replace the Prestige text row with a compact top-right Roman-numeral shield, steel/teal/blue/purple/gold for I–V. Native title and accessible name retain full classification. Reserve header space on narrow cards, hide emblems on secret and unranked assets, and keep build catalogue, inspector, gameplay and saves unchanged.
 

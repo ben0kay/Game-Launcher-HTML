@@ -18,7 +18,7 @@ assert(app.includes('simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMi
 assert(app.includes('visitors.tick(simSeconds,')&&app.includes('crew.tick(simSeconds)'));
 assert(app.includes('advanceResearch(parkMinutes)')&&app.includes('state.minutes+=parkMinutes'));
 assert(staff.includes('target.advance(worker,Calendar.toParkMinutes(dt))'));
-assert(staff.includes('payroll.advance(Calendar.toParkMinutes(dt))'));
+assert(staff.includes('const parkMinutes=Calendar.toParkMinutes(dt)')&&staff.includes('payroll.advance(parkMinutes)')&&staff.includes('localJobs.tick(parkMinutes)'));
 assert(read('ui/guide/visitor-guide.js').includes('Math.round(Calendar.toParkMinutes(s))'));
 assert(read('ui/hud/guest-insights-panel.js').includes('Math.round(Calendar.toParkMinutes(seconds))'));
 const html=read('index.html'),sw=read('park-sw.js');
