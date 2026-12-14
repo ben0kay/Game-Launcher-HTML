@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.363
+# GPT Theme Park — v0.5.364
+
+SHOW-02 visual scale — v0.5.364: new Open-air Stage footprint 10 × 8 (80 tiles instead of 120), canopy height 4.64, chair cushion .60 × .56 and seat top .432 world units. Same 80 positions including two wheelchair spaces, price, timing and normal-sized performers. Static geometry, audience anchors, lights and front openings use the compact layout; pre-resize saved stages retain the original 12 × 10 layout through the existing asset-layout migration registry and become compact on relocation. Browser visual checks and integrated CI pending.
 
 OPS-06F — v0.5.363: staff Training Centre (5 × 4, $2,200, six seats, 16 park-minute assembly) with role-specific paid courses: mechanic $250/120 min, janitor $150/90 min, scientist $350/150 min and attendant $175/90 min. The existing inspector selects an employee, previews cost and wage changes, enrols once and displays saved progress, remaining time and nonrefundable cancellation. Existing roster and person card show course status. Uses shared welfare, dispatcher, qualifications, payroll and placement; no extra simulation loop. Isolated life transaction and primitive bounds checks passed; full runtime/mesh/browser verification pending.
 

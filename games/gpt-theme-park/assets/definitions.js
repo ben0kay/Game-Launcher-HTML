@@ -31,13 +31,23 @@ const ParkAssetDefinitions=(()=>{
     y:accessible?.12:.57,heading:Math.PI+angle,accessible});
   });
  }));
- const carnivalMaintenance={wear:.8,threshold:25,cost:35};
- return [
-  {id:'open_air_stage',name:'Open-air Stage',description:'An outdoor amphitheatre with a semicircular timber stage, seven curved audience rows for 80, a central aisle, rich curtains and three automatic performers.',cat:'attractions',catalogueGroup:'shows',catalogueOrder:0,w:12,h:10,cost:6500,height:5.8,
-   capabilities:{catalogueArt:'art-open_air_stage',maintenance:'condition'},maintenanceProfile:{profile:'ordinary'},construction:{profile:'assembly',shell:8,finish:6,lift:2.4},
+ // Keep original saved stages and their connected queue/exit intact.
+ const legacyStage={id:'open_air_stage_legacy',name:'Open-air Stage',description:'An outdoor amphitheatre with a semicircular timber stage, seven curved audience rows for 80, a central aisle, rich curtains and three automatic performers.',cat:'attractions',w:12,h:10,cost:6500,height:5.8,
+   capabilities:{model:'open_air_stage',catalogueArt:'art-open_air_stage',maintenance:'condition'},maintenanceProfile:{profile:'ordinary'},construction:{profile:'assembly',shell:8,finish:6,lift:2.4},
    lights:[{x:-4.6,z:-5.5,height:3.4,radius:5,strength:.23,color:'#e7c3ff'},{x:4.6,z:-5.5,height:3.4,radius:5,strength:.23,color:'#b6e9ff'},{x:0,z:6.5,height:1.2,radius:5,strength:.16,color:'#ffdfaa'}],
    ride:{motion:'stationary',appeal:['family','gentle'],price:4,duration:60,dispatchDelay:30,slots:stageSeats},
-   ports:[{role:'entrance',x:2,z:10,dx:0,dz:1,apron:2},{role:'exit',x:9,z:10,dx:0,dz:1,apron:2}]},
+   ports:[{role:'entrance',x:2,z:10,dx:0,dz:1,apron:2},{role:'exit',x:9,z:10,dx:0,dz:1,apron:2}]};
+ const {capabilities:legacyStageVisual,...stageDefaults}=legacyStage;
+ const compactStageScale=.8;
+ const compactStage={...stageDefaults,id:'open_air_stage',catalogueGroup:'shows',catalogueOrder:0,w:10,h:8,height:4.64,
+  capabilities:{catalogueArt:legacyStageVisual.catalogueArt,maintenance:legacyStageVisual.maintenance},
+  lights:legacyStage.lights.map(l=>({...l,x:l.x*compactStageScale,z:l.z*compactStageScale,height:l.height*compactStageScale,radius:l.radius*compactStageScale})),
+  ride:{...legacyStage.ride,slots:Object.freeze(stageSeats.map(s=>Object.freeze({...s,x:s.x*compactStageScale,z:s.z*compactStageScale,y:s.accessible?.096:.432})))},
+  ports:[{...legacyStage.ports[0],x:2,z:8},{...legacyStage.ports[1],x:7,z:8}]};
+ const carnivalMaintenance={wear:.8,threshold:25,cost:35};
+ return [
+  compactStage,
+  legacyStage,
   {id:'carnival_water_blaster',maintenanceProfile:{profile:'mechanical',threshold:carnivalMaintenance.threshold,fixedRepairCost:carnivalMaintenance.cost,closeBelowThreshold:true,mechanic:true},description:"A competitive water-target game where visitors try their luck and can win a ribbon.",catalogueOrder:0,catalogueCategory:'attractions',catalogueGroup:'carnival',capabilities:{access:'plazaFrontage',maintenance:'condition'},name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{geometry:'custom',shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
   carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
    staminaCost:2,enjoyment:8,winBonus:7,prize:{id:'ribbon',quantity:1},staffRequired:0,

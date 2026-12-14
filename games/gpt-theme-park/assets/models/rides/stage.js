@@ -46,15 +46,25 @@ const ParkStageModels=(()=>{
     box(x+X,.39,z+Z+.10,.19,.095,.025,footlight);
    }
   }
+  // Uniform scaling preserves row curvature and normals. Characters keep
+  // their normal scale; only their authored stage anchors move.
+  const scaleFor=item=>item.h/10;
   function structure({item,x,z}){
+   const scale=scaleFor(item);
+   if(scale===1)return structureLocal(item,x,z,1);
+   appendPose(()=>structureLocal(item,0,0,scale),{x,y:0,z,side:[scale,0,0],up:[0,scale,0],forward:[0,0,scale]},false);
+  }
+  function structureLocal(item,x,z,scale){
+   const compact=scale!==1,slots=compact?item.ride.slots.map(seat=>({...seat,x:seat.x/scale,z:seat.z/scale})):item.ride.slots;
+   const edgeX=item.w/scale-.35;
    const B=(X,Y,Z,w,h,d,c)=>box(x+X,Y,z+Z,w,h,d,c);
    // Paved audience pad with a pale central aisle and inlaid borders.
-   B(0,0,0,23.7,.12,19.7,floor);
+   B(0,0,0,item.w*2/scale-.30,.12,19.7,floor);
    B(0,.12,3.05,2.55,.025,12.1,'#e5d7bd');
    for(const sign of [-1,1])B(sign*1.30,.12,3.05,.065,.028,12.1,'#b49670');
    // Radial paving inlays are derived from the seat anchors, never a second layout.
    const rows=new Map();
-   for(const seat of item.ride.slots){
+   for(const seat of slots){
     const a=seat.heading-Math.PI,key=Math.round(Math.abs(seat.x/Math.sin(a))*100);
     if(!rows.has(key))rows.set(key,[]);
     rows.get(key).push(seat);
@@ -100,7 +110,7 @@ const ParkStageModels=(()=>{
     B(sign*(7.75-i*.38),.12+.24*(i+1)-.025,-8.0,.035,.025,1.08,honey);
    }
    // Build each seat in its authored pose; local chair back is +Z.
-   for(const seat of item.ride.slots){
+   for(const seat of slots){
     appendPose(()=>{
      if(seat.accessible){
       box(0,.12,0,1.25,.018,1.30,'#5f88a0');
@@ -109,6 +119,18 @@ const ParkStageModels=(()=>{
       return;
      }
      const upholstery='#a34861',backing='#663447',frame=surface('#3e4249','paintedMetal');
+     if(compact){
+      // .60 × .56 cushion, .432 top: close to the restaurant furniture.
+      for(const sign of [-1,1]){
+       box(sign*.32,.12,0,.09,.52,.51,frame);
+       box(sign*.37,.64,.015,.10,.065,.48,walnut);
+      }
+      box(0,.40,0,.75,.06,.68,backing);
+      box(0,.46,0,.75,.08,.70,upholstery);
+      beveledBox(0,.52,.31,.75,.55,.15,backing,.05);
+      box(0,.56,.215,.65,.40,.07,upholstery);
+      return;
+     }
      for(const sign of [-1,1]){
       box(sign*.49,.12,0,.12,.60,.56,frame);
       box(sign*.53,.72,.015,.14,.075,.53,walnut);
@@ -125,18 +147,18 @@ const ParkStageModels=(()=>{
     for(let i=0;i<=n;i++){const t=i/n;B(ax+(bx-ax)*t,.12,az+(bz-az)*t,.12,.83,.12,steel)}
     for(const y of [.35,.88])rod([x+ax,y,z+az],[x+bx,y,z+bz],.035,steel,4);
    };
-   rail(-11.65,-9.6,-11.65,9.65);rail(11.65,-9.6,11.65,9.65);rail(-11.65,-9.6,11.65,-9.6);
-   const ports=item.ports.map(p=>(p.x+.5)*2-item.w).sort((a,b)=>a-b);
-   let from=-11.65;
+   rail(-edgeX,-9.6,-edgeX,9.65);rail(edgeX,-9.6,edgeX,9.65);rail(-edgeX,-9.6,edgeX,-9.6);
+   const ports=item.ports.map(p=>((p.x+.5)*2-item.w)/scale).sort((a,b)=>a-b),gap=1.05/scale;
+   let from=-edgeX;
    for(const [i,px] of ports.entries()){
-    rail(from,9.65,px-1.05,9.65);from=px+1.05;
-    B(px,.12,9.18,1.95,.025,1.2,i?'#80a9be':'#86b49d');
-    for(const side of [-1,1])B(px+side*1.05,.12,9.65,.18,1.05,.18,steel);
+    rail(from,9.65,px-gap,9.65);from=px+gap;
+    B(px,.12,9.18,1.95/scale,.025,1.2,i?'#80a9be':'#86b49d');
+    for(const side of [-1,1])B(px+side*gap,.12,9.65,.18,1.05,.18,steel);
    }
-   rail(from,9.65,11.65,9.65);
+   rail(from,9.65,edgeX,9.65);
   }
   const pose=(x,y,z,yaw)=>({x,y,z,side:[Math.cos(yaw),0,Math.sin(yaw)],up:[0,1,0],forward:[-Math.sin(yaw),0,Math.cos(yaw)]});
-  function actor(index,frame){
+  function actor(index,frame,scale){
    const a=costumes[index],idle=frame<0,bowing=frame>=LOOP_FRAMES;
    const p=idle?0:frame/LOOP_FRAMES*TAU+index*.65;
    const bow=bowing?Math.sin(Math.PI*(frame-LOOP_FRAMES)/(BOW_FRAMES-1))*.68:0;
@@ -167,22 +189,23 @@ const ParkStageModels=(()=>{
       sphere(...hand,.083,.087,.08,a.skin,5,3,true);
      }
     },{x:0,y:hip,z:0,side:[1,0,0],up:[0,c,s],forward:[0,-s,c]});
-   },pose((index-1)*3.6+step,.85,-6.65,yaw));
+   },pose((index-1)*3.6*scale+step,deckY*scale,-6.65*scale,yaw));
   }
-  function performers(frame){for(let i=0;i<costumes.length;i++)actor(i,frame);}
-  let upload,idleMesh;const frames=[];
+  function performers(frame,scale){for(let i=0;i<costumes.length;i++)actor(i,frame,scale);}
+  let upload;const poseBanks=new Map();
   function prepare(make){upload=make;}
   function draw(mesh,b,r,tint,_instance,animate=true,visible){
    if(!r?.ready||!upload)return;
    const p=Rides.partPose(b,r,'stage'),world=pose(p.x,0,p.z,p.yaw);
-   const centerX=world.x+world.forward[0]*-6.65,centerZ=world.z+world.forward[2]*-6.65;
+   const scale=scaleFor(M.items[b.id]),centerX=world.x+world.forward[0]*-6.65*scale,centerZ=world.z+world.forward[2]*-6.65*scale;
    if(visible&&!visible(centerX,1.8,centerZ,5.6))return;
+   let bank=poseBanks.get(scale);if(!bank){bank={idle:null,frames:[]};poseBanks.set(scale,bank);}
    const frame=frameFor(r,animate);
    // Each requested pose is uploaded at most once across all stages. Do not burst-upload
    // the whole bank at dispatch; idle/reduced motion needs only the single rest pose.
-   if(frame<0){idleMesh??=upload(()=>performers(-1));mesh(idleMesh,0,-1,0,undefined,tint,world);return;}
-   frames[frame]??=upload(()=>performers(frame));
-   mesh(frames[frame],0,-1,0,undefined,tint,world);
+   if(frame<0){bank.idle??=upload(()=>performers(-1,scale));mesh(bank.idle,0,-1,0,undefined,tint,world);return;}
+   bank.frames[frame]??=upload(()=>performers(frame,scale));
+   mesh(bank.frames[frame],0,-1,0,undefined,tint,world);
   }
   return {open_air_stage:{build:structure,motion:{prepare,draw,cosmetic:true}}};
  }

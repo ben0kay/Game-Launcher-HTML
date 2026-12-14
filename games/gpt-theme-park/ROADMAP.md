@@ -1363,6 +1363,9 @@ v0.5.279: stationary motion and validated immutable seat metadata; placement-key
 
 #### SHOW-02 — Open-air stage & 80-seat audience
 
+SHOW-02 visual scale — v0.5.364: new Open-air Stage footprint 10 × 8 (80 tiles instead of 120), canopy height 4.64, chair cushion .60 × .56 and seat top .432 world units. Same 80 positions including two wheelchair spaces, price, timing and normal-sized performers. Static geometry, audience anchors, lights and front openings use the compact layout; pre-resize saved stages retain the original 12 × 10 layout through the existing asset-layout migration registry and become compact on relocation. Browser visual checks and integrated CI pending.
+
+
 **Implemented foundation** · `show-02`
 
 v0.5.284 amphitheatre layout: seven concentric widening rows (8/10/10/12/12/14/14), inward-facing chairs/guest headings, two rear accessible spaces, narrower semicircular timber apron. Preserve footprint/height, entrance/exit ports, three performers and existing show timing. Single authoritative seat layout; no extra simulation loop.
