@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.322
+# GPT Theme Park — v0.5.324
+
+Startup repair — v0.5.324: load Track Core before profiles, coaster construction and ParkModel in the classic browser script list and aligned offline precache. The previous order invoked the CommonJS-only require fallback in browsers and prevented scene/app startup. Extend startup regression to execute the authoritative initial script sequence without require, check model creation, and test New Park in the existing browser smoke. Existing coaster, tier, waste, shader and save mechanics unchanged. Browser/device verification pending.
 
 TIER-01B — v0.5.322: owner-selected initial tiers: Merry-go-round and Ferris wheel (including the legacy layout) T1; Abyss Drop and Splash Ride T2; Skyloop T3; Steel Viper T4. All other assets remain unchanged and unranked where no tier is declared. Tier 5 is unassigned. No gameplay modifiers, research locks, prices, operational readiness, UI or save changes. Remaining ride assignments can be made later.
 
