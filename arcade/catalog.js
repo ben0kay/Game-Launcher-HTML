@@ -10492,6 +10492,38 @@ const GAMES = [
                 ]
               }
             ]
+          },
+          {
+            "id": "gpt-park-extra-34",
+            "title": "Idea 34 — Rainwear, ponchos & umbrellas",
+            "items": [
+              "Planned only. Build upon the existing game rather than recreating it. When rain starts, visitors who own rainwear automatically use it when appropriate; those with a rainwear preference may visit a relevant shop and purchase it. When rain stops, stow the item without losing ownership, so it can be used during the next shower in the same visit. Most guests continue normally without rainwear.",
+              "Reuse WEATHER-01, MERCH-01, shared visitor age profiles, activity selection, shop transactions, needs/urgency, character appearance/LOD and SAVE-01/02 persistence hooks. Current weather registry is sunny-only with daily selection; actual rainy intervals and transitions are prerequisites, not assumed implemented. Keep this a cosmetic and optional shopping feature initially; no forced purchases, blanket age rules, or new rain discomfort/ride closure mechanics.",
+              "Two delivery packages: RAINWEAR-01 establishes the reusable weather-triggered item and optional shopping foundation (Codex if cross-system work is needed); RAINWEAR-02 adds the two shops, visual assets, tuning and integration (ChatGPT)."
+            ],
+            "subphases": [
+              {
+                "id": "rainwear-01",
+                "title": "RAINWEAR-01 — Weather-triggered merchandise & visitor preferences (Codex)",
+                "items": [
+                  "Read latest main, root/local AGENTS.md and lessons learned.md. Reuse the existing registered climate/weather types and park clock. Coordinate any missing rain foundation with Major Plan 6 visual weather work: expose one authoritative precipitation/rain-active state and start/stop transitions, supporting showers within a day and paused/speed/load behavior. Keep sunny behavior unchanged; no second weather engine or independent rain timer per visitor. Add a deterministic test/debug injection for rain transitions if needed.",
+                  "Sample a stable optional rainwear purchase preference once at visitor spawn using the shared age-profile/tuning foundation. Provisional defaults: children, teens and non-elderly adults have a 5% chance to prefer ponchos; older adults/pensioners (existing elderly age groups, 65+ where applicable) have a 10% chance to prefer umbrellas. Make these probabilities configurable per age profile and permit alternate preferences later; all others have no initial rainwear shopping intent. Do not reroll each shower, decision or frame, and do not interpret these probabilities as mandatory purchases or a fixed park-wide quota.",
+                  "Register reusable weather-protection merchandise with stable item IDs, ownership separate from currently equipped appearance, deterministic color and weather/activity eligibility. Preserve ordinary clothing and carried merchandise: poncho overlays rather than replaces base clothing or purchased T-shirt; umbrella can temporarily stow incompatible held props such as balloons without destroying them. Equip at most one rain-protection item at a time, hide/stow in unsuitable indoor, ride, seated or other clearance-sensitive states, then resume when safe outdoors while raining. When rain stops, remove only the visual/equipped state and retain ownership for later showers. Do not reset purchase history or charge again on re-equipping.",
+                  "Integrate an optional rain-only shopping intent into the existing staggered activity decision cadence. Only interested guests who lack suitable owned rainwear may seek an open, affordable, reachable shop with available capacity, respecting needs, visit/departure plans, route costs and retry/cooldown limits. Use registered product/provider metadata and existing service admission/completion/payment transactions; grant item exactly once only on a successful paid purchase. If rain stops before commitment, abandon the optional trip safely; already paid items remain owned. No dedicated per-frame shop search, forced detours, duplicate purchases or global navigation rebuild. Use bounded existing decision work to avoid a rain-start purchase stampede.",
+                  "Provide a shared visual-state/appearance signature and cached CPU/GPU crowd template hooks for wearable overlays, hood hair suppression and held umbrellas. Invalidate only affected appearance variants at relevant transitions; avoid per-person meshes, extra render passes, shader systems or repeated global scans. Store preference, ownership and stable color in visit-local records now; register capture/restore hooks with SAVE-01/02 when available, derive equipment from restored weather and activity, and avoid adding a competing save format. Prove behavior with a minimal test product/provider fixture, document authoring hooks and verify purchase, weather cycling, slot coexistence, closure, budget, persistence and scale. Do not begin RAINWEAR-02 automatically."
+                ]
+              },
+              {
+                "id": "rainwear-02",
+                "title": "RAINWEAR-02 — Poncho shop, umbrella shop & visual polish (ChatGPT)",
+                "items": [
+                  "Requires RAINWEAR-01 and an operational rain state. Add two ordinary buildable shops through the existing catalogue and shop/service definitions: Clothing → Poncho Shop and Umbrella Shop (appropriate existing retail group). Use shared construction, pricing, access, capacity, staff/maintenance and Codex contracts; choose provisional prices and footprints during implementation, not hardcode shop names into visitor decisions.",
+                  "Author an inexpensive pale whitish or off-white hooded poncho mesh, loosely draped over the torso and shoulders. The hood covers/suppresses the visible hair while equipped, retaining face, mobility equipment and underlying outfit; original hairstyle and clothing reappear unchanged when stowed. Prefer opaque or subtly shaded low-poly art rather than expensive blended transparency. Support existing age/body scale and character LODs.",
+                  "Author a lightweight open umbrella with handle and simple canopy, in several distinct deterministic colors (for example red, blue, yellow, green and purple). Keep it at a believable hand/head height, respect wheelchair and walking poses, and stow where existing clearance/activity rules require. Reuse shared appearance templates and pose/LOD caching rather than individual dynamic meshes; no extra per-frame cloth/umbrella physics.",
+                  "Verify visitors already owning ponchos/umbrellas equip on rain start, purchase candidates are a minority with the configured age bias, purchases use ordinary shop services, and rain stop hides both items without forgetting ownership. Test repeated showers, failed purchases, urgent needs, indoor/ride/queue transitions, balloons and T-shirts, family/age variation, old saves and full simulation persistence when available. Compare CPU/GPU crowd rendering and template counts on representative large rainy parks; test desktop/mobile appearance and ensure no new steady-state scanning or rendering overhead while dry. Tune price, shop size, colors and preference weights via existing definitions/Lab as appropriate; document actual verification."
+                ]
+              }
+            ]
           }
         ]
       },
