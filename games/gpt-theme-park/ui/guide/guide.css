@@ -31,5 +31,18 @@
  #guide-dialog>.park-dialog-tabs,#guide-dialog .guide-subtabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
  #guide-dialog>.park-dialog-tabs button,#guide-dialog .guide-subtabs button{flex:0 0 auto;min-width:max-content;min-height:40px;padding:7px 10px;white-space:nowrap}
  #guide-dialog .park-dialog-tabs button:focus-visible{outline-offset:-2px}
- #guide-dialog .park-dialog-content{max-height:calc(92dvh - 172px)}
 }
+
+/* Guide shell: one fixed viewport-relative frame; only its body scrolls. */
+#guide-dialog.park-tab-dialog{height:min(880px,90dvh);overflow:hidden;overflow:clip}
+#guide-dialog[open]{display:flex;flex-direction:column}
+#guide-dialog>.guide-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:none;margin-bottom:12px}
+#guide-dialog .guide-heading{min-width:0}
+#guide-dialog .guide-heading p{margin:4px 0 0}
+#guide-dialog .guide-header .dialog-actions{flex:none;margin:0}
+#guide-dialog #guide-done{min-height:42px}
+#guide-dialog>.park-dialog-tabs{flex:none}
+#guide-dialog>.guide-content{flex:1 1 0;min-height:0;min-width:0;max-height:none;overflow-x:hidden;overflow-y:scroll;scrollbar-gutter:stable;overscroll-behavior:contain}
+#guide-dialog .guide-chart-table-wrap{overflow-x:auto;overflow-y:hidden}
+@media(max-width:600px){#guide-dialog.park-tab-dialog{height:92dvh}#guide-dialog>.guide-header{gap:8px;margin-bottom:10px}#guide-dialog .guide-heading h2{font-size:21px}#guide-dialog .guide-heading p{font-size:11px}}
+@media(max-height:440px){#guide-dialog.park-tab-dialog{padding:10px}#guide-dialog>.guide-header{margin-bottom:6px}#guide-dialog .guide-heading p{margin:0}#guide-dialog>.park-dialog-tabs{margin-bottom:6px}}
