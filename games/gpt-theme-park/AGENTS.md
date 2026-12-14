@@ -269,3 +269,5 @@ LITTER-00 — v0.5.302: `simulation/maintenance/cleanliness.js` owns the increme
 
 
 LITTER-00 review: borrow the graph snapshot read-only from ParkVisitors; coverage changes only on graph revision, reset releases references without mutating shared navigation, and tile IDs must satisfy the map's canonical-key contract. Maintain the paused recruitment refresh and placement guard.
+
+COASTER-01B.7: custom track is a reusable capability, not a ride name. Steel Viper is the initial named custom-build coaster; preserve custom_coaster_station and custom_steel_coaster IDs, footprint, sockets, ports and saved drafts. Static station art is authored in assets/models/rides/custom-coaster-station.js. Remaining B.7 work generalizes the existing station/profile resolver for multiple named assets before COASTER-02. Future editors, procedural rail art, validation, carrier operation and saves resolve selected profile/asset data rather than hardcoded ride names. No extra live coaster or engine is required; keep static mesh verification separate from train clearance certification.

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.303
+# GPT Theme Park — v0.5.304
+
+COASTER-01B.7 (partial) — v0.5.304: Steel Viper has a charcoal/lime industrial station with exposed bracing, two-tone roof, lime rails and Viper signage. Its catalogue icon, Guide and incomplete-circuit inspector message are updated. Asset/profile IDs, 8 × 5 footprint, 5.3 wu height, station price, sockets, ports and draft transactions are unchanged. Focused real CPU mesh checks at origin and translated placement: 2,201 triangles, finite vertices, local bounds X ±8, Y 0.04–5.194, Z ±4.9; no footprint/height escape. No live visual/device verification. B.7 still needs the generalized station design contract before COASTER-02; no editor or train operation yet.
 
 LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and BFS reachability count; skip unchanged graph snapshots, validate canonical map tile keys, and never mutate graph-owned arrays/sets on reset. The panel refreshes on paused recruitment changes and rejects opening during placement. Source counts and score remain derived, not saved. Focused source, lifecycle, graph-isolation and panel checks passed; live desktop/mobile verification remains outstanding. CI reported 67 Theme Park failures both before and after LITTER-00; the new cleanliness and offline tests passed. No unrelated gameplay changes.
 
@@ -14,7 +16,7 @@ MERCH-01 — Visitor merchandise: `assets/visitor-items.js` declares stable item
 
 OPS-10 roadmap planning: Major Plan 3 now includes eight planned entertainer subphases (recruitment, dynamic influence, bounded guest encounters, patrols, measured outcomes, entrance/queue entertainment, visual polish and verification). Reuse the current staff role, patrol/payroll/welfare, visitor needs and crowd foundations; SHOW-06 uses the same staff later, and OPS-09 remains the final shift layer. Arcade Ideas mirrors the roadmap and the earlier TIME-01 reconciliation. Planning only; no gameplay changes.
 
-**COASTER-01B.6:** The $6,500 Custom Roller Coaster station is available under Rides → Thrill. `simulation/tracks/coaster-construction.js` owns socket transforms, versioned draft routes, authoritative plan/edit/undo and strict reservations. Stations can be placed, saved, moved while empty and demolished. Track edits are development APIs for COASTER-02. Train dispatch stays disabled pending production geometry and COASTER-05.
+**COASTER-01B.6:** The $6,500 Steel Viper station (formerly Custom Roller Coaster) is available under Rides → Thrill. `simulation/tracks/coaster-construction.js` owns socket transforms, versioned draft routes, authoritative plan/edit/undo and strict reservations. Stations can be placed, saved, moved while empty and demolished. Track edits are development APIs for COASTER-02. Train dispatch stays disabled pending production geometry and COASTER-05.
 
 COASTER-01B.5: validated draft custom_steel_coaster profile (shared station/socket data, 3 cars/12 seats, 3–18 wu spans, 1–36 wu height, ±60° pitch, ±65° bank, 128 pillars, provisional $110/wu and $65/support). Conservative 2.7 wu envelope is a provisional carrier/passenger allowance, not certified production clearance. Profile remains outside live builtins until B.6; Splash and Skyloop unchanged.
 

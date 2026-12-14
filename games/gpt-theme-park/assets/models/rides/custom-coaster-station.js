@@ -1,5 +1,5 @@
 'use strict';
-// Static station. Train and procedural-track certification are independent.
+// Steel Viper static station art. Train and procedural-track certification are independent.
 const ParkCustomCoasterStation=(()=>{
  const freeze=Object.freeze;
  // Model-centred world units; ports are future catalogue tile coordinates.
@@ -8,9 +8,9 @@ const ParkCustomCoasterStation=(()=>{
  function create(geo){
   const {box,rod,quad,tri,surface}=geo;
   function build({x=0,z=0}={}){
-   const metal=surface('#253c4d','paintedMetal'),teal=surface('#287b83','paintedMetal'),gold=surface('#eab658','paintedMetal'),
-    rail=surface('#e68a40','paintedMetal'),concrete=surface('#a9b2ad','concrete'),deck=surface('#c3b69d','concrete'),
-    glass=surface('#6ba9b2','glass'),light=surface('#fbe3a2','emissive');
+   const metal=surface('#242e35','paintedMetal'),teal=surface('#526d30','paintedMetal'),gold=surface('#b8e84d','paintedMetal'),
+    rail=surface('#a5da37','paintedMetal'),concrete=surface('#777f80','concrete'),deck=surface('#aeb4ae','concrete'),
+    glass=surface('#78adb0','glass'),light=surface('#d6ffa1','emissive'),roofDark=surface('#303a42','paintedMetal'),roofMid=surface('#46535a','paintedMetal'),black=surface('#17252c','paintedMetal');
    const B=(X,Y,Z,W,H,D,C)=>box(x+X,Y,z+Z,W,H,D,C);
    const P=(X,Y,Z)=>[x+X,Y,z+Z];
    const R=(a,b,r,c,n=6)=>rod(P(...a),P(...b),r,c,n);
@@ -32,24 +32,43 @@ const ParkCustomCoasterStation=(()=>{
     const X=-7.6+i*.8;B(X,.85,centerZ,.14,.10,1.25,metal);
     if(i%2===0)B(X,.30,centerZ,.23,.55,.60,metal);
    }
-   // Open-sided station roof, exposed structural trusses and bright platform lights.
+   // Industrial portal frames, cross-bracing and bright platform lights.
    for(const X of [-7.35,-3.65,0,3.65,7.35]){
     for(const Z of [-4.05,2.45]){
-     B(X,.18,Z,.45,.20,.45,concrete);B(X,.38,Z,.24,3.77,.24,metal);
+     B(X,.18,Z,.54,.24,.54,concrete);B(X,.42,Z,.31,3.73,.31,metal);
+     B(X,3.79,Z,.54,.24,.45,gold);
     }
     R([X,4.15,-4.05],[X,4.15,2.45],.095,metal);
     R([X,4.15,-4.05],[X,5.06,-.80],.075,metal);
     R([X,5.06,-.80],[X,4.15,2.45],.075,metal);
     B(X,4.05,.85,.38,.055,.85,light);
+    // Knee braces stay above the pedestrian and future carrier lanes.
+    for(const Z of [-4.05,2.45])R([X,3.48,Z],[X,4.15,Z+(Z<0?.68:-.68)],.065,metal,6);
    }
+   // Segmented two-tone steel roof with a lime longitudinal spine and fascia.
    const ends=[-7.76,7.76],sides=[-4.36,2.76],ridge=-.80;
-   for(const side of sides){
-    const A=P(ends[0],4.20,side),B1=P(ends[1],4.20,side),C=P(ends[1],5.12,ridge),D=P(ends[0],5.12,ridge);
-    if(side<ridge)quad(A,D,C,B1,teal);else quad(A,B1,C,D,teal);
-    B(0,4.14,side,15.6,.15,.15,gold);
+   const cuts=[-7.76,-5.82,-3.88,-1.94,0,1.94,3.88,5.82,7.76];
+   for(let i=0;i<cuts.length-1;i++){
+    const X=cuts[i],XX=cuts[i+1],col=i%2?roofMid:roofDark;
+    for(const side of sides){
+     const shoulder=ridge+(side-ridge)*.20;
+     const A=P(X,4.20,side),B1=P(XX,4.20,side),C=P(XX,4.936,shoulder),D=P(X,4.936,shoulder);
+     const E=P(XX,5.12,ridge),F=P(X,5.12,ridge);
+     if(side<ridge){quad(A,D,C,B1,col);quad(D,F,E,C,gold);}
+     else{quad(A,B1,C,D,col);quad(D,C,E,F,gold);}
+    }
+   }
+   for(const Z of sides){
+    B(0,4.08,Z,15.6,.19,.18,metal);
+    B(0,4.20,Z,15.6,.075,.11,gold);
    }
    R([-7.76,5.12,ridge],[7.76,5.12,ridge],.08,metal);
-   for(const X of [-6,-4,-2,0,2,4,6])for(const Z of sides)R([X,4.23,Z],[X,5.15,ridge],.045,metal,4);
+   for(const X of cuts.slice(1,-1))for(const Z of sides)R([X,4.23,Z],[X,5.15,ridge],.045,metal,4);
+   // Exposed rear X-bracing, kept behind the platform edge and rail envelope.
+   for(const [A,B1] of [[-7.35,-3.65],[-3.65,0],[0,3.65],[3.65,7.35]]){
+    R([A,1.15,-4.05],[B1,3.83,-4.05],.06,metal,4);
+    R([B1,1.15,-4.05],[A,3.83,-4.05],.06,metal,4);
+   }
    // Front safety rail with two clear 1.9 wu portals and contrasting signs.
    for(const [a,b] of [[-7.6,-6.12],[-3.88,3.88],[6.12,7.6]]){
     for(const Y of [1.36,1.91])R([a,Y,2.72],[b,Y,2.72],.047,metal);
@@ -64,12 +83,27 @@ const ParkCustomCoasterStation=(()=>{
    // Glazed operator booth, outside the moving-train lane.
    B(6.55,1.01,1.65,1.15,.85,1.15,metal);B(6.55,1.86,1.65,1.15,.9,1.15,glass);
    B(6.55,2.76,1.65,1.24,.13,1.24,metal);
-   // Front fascia uses a simple chevron motif instead of hardcoded ride naming.
-   B(0,3.72,2.80,4.2,.56,.18,metal);
-   for(const X of [-.7,0,.7]){
-    R([X-.20,3.84,2.91],[X+.15,4.0,2.91],.045,light);
-    R([X+.15,4.0,2.91],[X-.20,4.16,2.91],.045,light);
+   // Distinctive Viper fascia: a snake-head emblem and simple raised VIPER lettering.
+   B(0,3.50,2.83,7.05,.83,.20,black);
+   B(0,4.26,2.84,7.05,.075,.22,gold);
+   const face=2.96;
+   const S=(a,b,r=.047,col=gold)=>R([a[0],a[1],face],[b[0],b[1],face],r,col,4);
+   const logo=[[-2.98,4.14],[-2.58,4.14],[-2.34,3.98],[-2.68,3.83],[-2.92,3.70],[-2.52,3.66]];
+   for(let i=1;i<logo.length;i++)S(logo[i-1],logo[i],.075);
+   tri(P(-2.98,4.20,face),P(-2.98,4.05,face),P(-3.19,4.125,face),gold);
+   B(-2.98,4.12,face,.065,.065,.065,light);
+   const letters=[
+    [[[0,.52],[.22,0],[.44,.52]]],
+    [[[.22,0],[.22,.52]],[[.06,.52],[.38,.52]],[[.06,0],[.38,0]]],
+    [[[0,0],[0,.52],[.32,.52],[.44,.42],[.44,.31],[.32,.24],[0,.24]]],
+    [[[.44,.52],[0,.52],[0,0],[.44,0]],[[0,.26],[.34,.26]]],
+    [[[0,0],[0,.52],[.32,.52],[.44,.42],[.44,.31],[.32,.24],[0,.24]],[[.23,.24],[.46,0]]]
+   ];
+   for(let i=0;i<letters.length;i++)for(const line of letters[i])for(let k=1;k<line.length;k++){
+    const pos=p=>[-1.66+i*.85+p[0],3.66+p[1]];
+    S(pos(line[k-1]),pos(line[k]),.052,light);
    }
+
   }
   return {build};
  }
