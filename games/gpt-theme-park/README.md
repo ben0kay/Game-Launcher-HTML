@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.342
+# GPT Theme Park — v0.5.343
+
+LITTER-05 roadmap refinement (planned only): 05A connects authoritative waste and sanitation sources to the existing cleanliness cache and broom panel; 05B adds localized existing-mood drain (two-tile circular radius, litter 0.15/full bin 0.10/future vomit 0.40 points per park minute, combined cap 0.60), duration-weighted across existing needs modes and bounded witnessed memories; 05C exposes a modest configurable cleanliness component to existing ParkRating. No separate comfort emotion, global guest penalty, new source scans, runtime mechanics or save changes. Defaults are provisional for LITTER-06.
 
 GATE-06A — v0.5.342: three fixed parking expansion lots, four coach lay-bys and one west passenger port are compiled from immutable map descriptors. Full static art is temporarily visible for owner review; the preview adds no live stalls, coach stops, berths, purchases or saved state. GATE-06B replaces the map art-preview flag with shared construction/ownership state; later phases activate transport.
 
