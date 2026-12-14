@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.365
+# GPT Theme Park — v0.5.366
+
+Visitor boredom and queue patience — v0.5.366: shared walking and waiting profiles advance the same age-specific boredom clock, including security waiting. Queue patience independently decides ride/security abandonment; discretionary park departure is deferred while waiting in those queues, but critical needs, closure and the existing hard visit limit retain priority. Boredom still reduces happiness above 40%, and existing activity relief and queue frustration remain. Other facility queue policies and staff needs are unchanged. No new RNG, per-visitor clocks, or save format changes.
 
 Visitor boredom balance — v0.5.365: age profiles now declare independent `boredomSeconds` (child 190, teen 205, adult 220, older adult 260). Spawned guests copy the age baseline; the shared needs engine uses elapsed exploration divided by that duration. Queue tolerance, waiting mood penalties, existing activity relief, staff boredom, RNG order and save format are unchanged. The existing visitor lab exposes the age field. Exterior walking still accrues boredom without reset at admission. Focused baseline and queue-independence regression added; full CI and device testing pending.
 

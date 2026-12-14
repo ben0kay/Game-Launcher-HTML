@@ -59,9 +59,9 @@ const ParkNeeds=(()=>{
   guest.toilet=clamp(guest.toilet+toiletRate*needRate*dt);
   const effort=activity.staminaRate<0?(profile?.staminaUse??1):(profile?.recovery??1);
   guest.stamina=clamp(guest.stamina+activity.staminaRate*effort*dt);
-  if(activity.exploring){
+  if(activity.accumulatesBoredom){
    guest.elapsed+=dt;
-   // Age-specific uninterrupted exploration duration; queue patience is independent.
+   // Walking and waiting share one age-specific boredom clock; queue patience is independent.
    const boredomSeconds=guest.boredomSeconds>0&&Number.isFinite(guest.boredomSeconds)?guest.boredomSeconds:balance.defaultBoredomSeconds;
    guest.boredom=clamp(guest.elapsed/boredomSeconds*100);
   }

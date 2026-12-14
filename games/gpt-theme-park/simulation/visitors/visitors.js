@@ -129,6 +129,9 @@ const ParkVisitors=(()=>{
   const serviceGrace=needsService&&g.visitTime-g.serviceTripStart<balance.serviceGrace&&g.criticalFor<balance.criticalSeconds+balance.serviceGrace;
   if(serviceGrace)return null;
   if(need&&g.criticalFor>=balance.criticalSeconds)return 'urgentNeed';
+  // Ride/security queue patience owns discretionary abandonment. Happiness
+  // still changes, but even maximum boredom cannot directly interrupt waiting.
+  if(g.stage==='queue'||g.screening?.phase==='waiting')return null;
   if(g.mood<=balance.urgentMood)return 'unhappy';
   if(g.mood<balance.unhappyMood&&random()<.12+.63*(balance.unhappyMood-g.mood)/(balance.unhappyMood-balance.urgentMood))return 'unhappy';
   if(g.money<=0)return 'budget';
