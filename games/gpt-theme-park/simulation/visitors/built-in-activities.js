@@ -36,7 +36,7 @@ const ParkVisitorActivities=(()=>{
   shops:{
    headingStage:'headingShop',managedStages:['shopLine','shopEntry','shopInside','shopExit'],
    profiles:{headingShop:'walking',shopLine:'waiting',shopExit:'shopExit',
-    shopInside:g=>g.shopActivity==='dining'?'dining':null},
+    shopInside:g=>g.shopActivity==='dining'?'dining':g.shopActivity==='indoorAttraction'?'indoorAttraction':null},
    thoughtPriority:3,thought:maps=>g=>{
     if(g.stage==='shopLine'||g.stage==='headingShop')
      return maps.shops.get(g.shopId)?.def?.seekingThought||(g.indoorTrip?'browsing':'shopping');

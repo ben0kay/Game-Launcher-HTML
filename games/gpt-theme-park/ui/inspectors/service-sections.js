@@ -30,7 +30,7 @@ const ParkInspectorServices=(()=>{
     const {capacity,queueCapacity}=visitors.shops;
     const occupied=shop.indoorGuests.length,waiting=queueCapacity(shop);
     const queue=waiting?' · '+shop.line.length+' / '+waiting+' waiting':shop.def.tables?.length?' · No queue':'';
-    text('shop-occupancy',occupied+' / '+capacity(shop)+' occupied'+queue+' · '+shop.served+' served · $'+shop.revenue.toLocaleString('en-US')+' revenue');
+    text('shop-occupancy',occupied+' / '+capacity(shop)+' occupied'+queue+' · '+shop.served+(shop.def.recreation?' visits · $':' served · $')+shop.revenue.toLocaleString('en-US')+' revenue');
     paintTables(shop);
    },
    summary({shop,visitors,construction,operational}){
@@ -39,7 +39,7 @@ const ParkInspectorServices=(()=>{
     if(operational.down)return 'Closed';
     if(shop.indoorGuests.length>=visitors.shops.capacity(shop))
      return shop.line.length<visitors.shops.queueCapacity(shop)?'Full · Waiting area available':'Full · Visitors will choose another activity';
-    return Object.keys(shop.def.effects||{}).length?'Open for service':'Open for browsing';
+    return shop.def.recreation?'Open for visits':Object.keys(shop.def.effects||{}).length?'Open for service':'Open for browsing';
    }};
   const counter={id:'counter-service',matches:({i})=>!!i.service,paint(){},
    summary({b,shop,facility,construction}){

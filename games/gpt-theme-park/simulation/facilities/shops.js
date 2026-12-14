@@ -36,6 +36,7 @@ const ParkShops=(()=>{
  }
  const walk=(guest,point,dt)=>Movement.walk(guest,point,dt,1e-5);
  const needDriven=def=>Object.keys(def.effects||{}).length>0;
+ const attractionWeight=(_g,shop)=>shop.def.attractiveness*(M.assetTier(shop.build.id).attractionMultiplier??1);
  const queueCapacity=shop=>shop.def.indoor?Math.max(0,shop.def.queueCapacity||0):0;
  const eligible=(g,def)=>!def.gender||g.gender===def.gender;
  const price=shop=>M.guestPrice(shop.build)??shop.def.price;
@@ -70,7 +71,8 @@ const ParkShops=(()=>{
    const deferred=shop.def.takeaway&&waste&&(need==='hunger'||need==='thirst')&&Number.isFinite(effect.relief)&&effect.relief>0;
    if(!deferred)Needs.relieve(g,need,effect.relief);
   }
-  Needs.applyEvent(g,shop.def,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
+  const reward=shop.def.recreation?{...shop.def,moodBonus:(shop.def.moodBonus??0)*M.assetTier(shop.build.id).happinessMultiplier}:shop.def;
+  Needs.applyEvent(g,reward,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
   shop.served++;shop.revenue+=fee;
   if(fee)pay(fee);
@@ -113,11 +115,17 @@ const ParkShops=(()=>{
  }
  function create(random=Math.random,demand=null,waste=null,onSanitation) {
   const toiletRequests=new Set();
-  let shops=new Map(),activeServices=defaultServices,indoorShops=[];
+  let shops=new Map(),activeServices=defaultServices,indoorShops=[],attractions=new Map();
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
   function browseRoom(shop){return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
   function browseOffer(g){const pool=indoorShops.filter(shop=>browseRoom(shop)>0&&canEnter(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return pool.length?{pool}:null}
+  function attractionOffer(g,channel){
+   const pool=attractions.get(channel)?.filter(shop=>browseRoom(shop)>0&&canEnter(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
+   if(!pool?.length)return null;
+   let appeal=0;for(const shop of pool)appeal=Math.max(appeal,attractionWeight(g,shop));
+   return {pool,appeal};
+  }
   function reserveBrowse(g,shop){if(browseClaims.has(g)||!shop||needDriven(shop.def)||browseRoom(shop)<=0||!canEnter(g,shop))return false;shop.browseClaims.add(g);browseClaims.set(g,{shop,until:g.visitTime+Balance.decisions.browseClaimSeconds});return true}
   function hasBrowse(g,shop){return browseClaims.get(g)?.shop===shop}
 
@@ -149,7 +157,12 @@ const ParkShops=(()=>{
    }
    shops=next;
    activeServices=[...offered];
-   indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
+   indoorShops=[];attractions=new Map();
+   for(const shop of next.values())if(shop.def.indoor&&!needDriven(shop.def)){
+    const channel=shop.def.recreation;
+    if(!channel)indoorShops.push(shop);
+    else {if(!attractions.has(channel))attractions.set(channel,[]);attractions.get(channel).push(shop);}
+   }
   }
   // The same candidate/weight computation drives live selection and lab previews.
   function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null){
@@ -298,7 +311,7 @@ const ParkShops=(()=>{
    Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
    toiletRequests.delete(shop);onSanitation?.(shop,true);
   }
-  return {toiletRequests,cleanToilet,sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {toiletRequests,cleanToilet,sync,wantsService,destination,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

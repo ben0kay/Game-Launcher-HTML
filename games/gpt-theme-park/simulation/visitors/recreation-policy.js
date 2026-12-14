@@ -4,10 +4,12 @@ const ParkRecreationPolicy=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('./urgency.js');
  const clamp=(n,fallback=.5)=>Number.isFinite(n)?Math.max(0,Math.min(1,n)):fallback;
+ const indoorChannels=Object.freeze([{id:'exhibition',label:'Exhibitions'},{id:'experience',label:'Experiences'}].map(({id,label})=>Object.freeze({id,label,weight:(p,o,s)=>o?Math.max(0,s[id]??0)*clamp(p[id],.6)*Math.max(0,o.appeal??1):0})));
  const builtins=[
   {id:'ride',label:'Rides',weight:(p,o,s,a)=>o?Math.max(0,s.ride)*clamp(o.appeal)**s.appealPower*a:0},
   {id:'shopping',label:'Shopping',weight:(p,o,s)=>o?Math.max(0,s.shopping)*clamp(p.shopping,.35)**s.shoppingPower:0},
   {id:'carnival',label:'Carnival games',weight:(p,o,s)=>o?Math.max(0,s.carnival)*clamp(p.carnival,.4)**s.carnivalPower*clamp(o.appeal):0},
+  ...indoorChannels,
   {id:'explore',label:'Explore',weight:(p,o,s)=>Math.max(0,s.explore)}
  ];
  function weighted(items,weight,random){
@@ -76,6 +78,6 @@ const ParkRecreationPolicy=(()=>{
   }
   return Object.freeze({channels,labels,offersFor,afterDecision,preview,start,distribution,choose,weighted});
  }
- return Object.freeze({...create(),create});
+ return Object.freeze({...create(),create,indoorChannels});
 })();
 if(typeof module!=='undefined')module.exports=ParkRecreationPolicy;

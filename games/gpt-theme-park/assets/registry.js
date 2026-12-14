@@ -28,7 +28,7 @@ const ParkAssetRegistry=(()=>{
   attractions:{title:'Attractions',icon:'attractions',defaultGroup:'carnival',groups:[
    {key:'carnival',title:'Carnival',symbol:'i-carnival'},
    {key:'shows',title:'Shows',symbol:'attraction-shows',future:['Theatre','Magic show','Musical']},
-   {key:'exhibitions',title:'Exhibitions',symbol:'attraction-exhibitions',future:['Museum','Science centre','Aquarium']},
+   {key:'exhibitions',title:'Exhibitions',symbol:'attraction-exhibitions',future:['Museum','Aquarium']},
    {key:'experiences',title:'Experiences',symbol:'attraction-experiences',future:['Hedge maze','Gardens']},
    {key:'events',title:'Events',symbol:'attraction-events',future:['Parade','Fireworks']},
    {key:'sports',title:'Sports',symbol:'attraction-sports',future:['Crazy golf','Rock climbing','Bowling']}
@@ -235,6 +235,14 @@ const ParkAssetRegistry=(()=>{
      item.track.launch<0||item.track.return<0||item.track.launch>=w||item.track.return>=w||
      item.track.launch===item.track.return||item.track.dock<0||item.track.dock+1>=h))
      throw new Error('Invalid track profile or station anchors for '+id);
+   }
+   const recreation=item.service?.recreation;
+   if(recreation!==undefined){
+    const service=item.service,group={exhibition:'exhibitions',experience:'experiences'}[recreation];
+    if(!group||cat!=='attractions'||catalogueGroup!==group||!service.indoor||Object.keys(service.effects??{}).length||service.merchandise||service.takeaway||
+     !Number.isInteger(service.capacity)||service.capacity<1||!Number.isFinite(service.seconds)||service.seconds<=0||
+     !Number.isFinite(service.attractiveness)||service.attractiveness<=0||service.attractiveness>1||service.activity!=='indoorAttraction')
+     throw new Error('Invalid indoor recreation service for '+id);
    }
    if(item.service?.merchandise!==undefined){
     const Merchandise=typeof ParkVisitorItems!=='undefined'?ParkVisitorItems:require('./visitor-items.js');

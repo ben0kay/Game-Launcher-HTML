@@ -56,3 +56,6 @@ LITTER-06 review: counter waiting on actual public paving receives the same cach
 
 
 FURN-01: takeaway consumption begins after public shop exit and one optional age-weighted dining-seat search, or immediately on safe public-path fallback. Shared amenity claims own approach, seated dining profile and release; cancellation converts the same meal to walking. The existing waste item owns duration, progressive needs relief, seated bonus and exactly-once waste readiness. Do not run seating searches per frame or duplicate food relief at purchase. No new visitor save state.
+
+
+ATTR-01 registers exhibition and experience through the recreation policy and uses the same indoor browse reservation/admission hooks as retail. Separate cached destination pools are populated on facility sync; shopping excludes recreation services. Age defaults and decision weights are exposed in Visitor Lab without consuming extra spawn RNG. Hidden visits use the indoorAttraction needs profile; reward and accepted quote are settled once through the shared completion hook. Use attraction metadata rather than building-specific branches. Legacy Lab reports without the two new fields receive defaults.

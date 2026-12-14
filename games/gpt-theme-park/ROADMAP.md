@@ -2381,3 +2381,12 @@ Shared limit UI (v0.5.216): optional queue total / maximum on the existing curso
 VISITOR-03 queue tuning (v0.5.217): add Queues subtab with shared draft settings and read-only actual threshold/per-check forecasts for each age and selected ride. Session-only apply; existing queued thresholds preserved. No default balance change.
 
 VISITOR-04 partial (v0.5.219): explicit copy/export report for draft and active visitor balance, hypothetical scenario and actual policy forecasts. Population sampling, presets and import remain separate planned work.
+
+
+### ATTR-01 — Shared indoor attractions & Space Science Center
+
+**Implemented v0.5.360 — full CI and live verification pending.** · `attr-01`
+
+ATTR-01 (v0.5.360) — Shared indoor attractions and Space Science Center. Register `service.recreation:'exhibition'` or `'experience'` on an indoor attraction with empty need effects, positive attractiveness and `activity:'indoorAttraction'`. Shared browse claims, entrance routing, hidden occupancy, quoted fee, closure and egress remain authoritative. Separate age-tuned recreation weights and facility pools exclude exhibitions from shopping. Science Center: 8×6 tiles, $6,500, 80 capacity (adjustable to 120), 45–75 park-minute baseline (60 default), $8 admission, Prestige II (base +10 happiness ×1.2 = +12), 15 visit relief, all ages, generic assembly construction, static dome/rocket/Saturn model. No new save fields, interior rendering, staffing requirement or scheduled events. Full CI and browser/device verification outstanding.
+
+Future indoor exhibitions and experiences are asset/model additions through the same registry. Scheduled events and active/outdoor experiences remain separate future mechanics; no parallel indoor simulation.

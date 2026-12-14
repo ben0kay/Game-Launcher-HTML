@@ -41,6 +41,16 @@ const ParkRecreationChannels=(()=>{
    },
    explore:{admit:()=>false} // The activity planner continues normal wandering.
   };
+  // All indoor attractions use the same browse claim and admission lifecycle.
+  for(const channel of Policy.indoorChannels)handlers[channel.id]={
+   ...handlers.shopping,
+   offer:g=>shops.attractionOffer?.(g,channel.id)??null,
+   select:(g,offer)=>Policy.weighted(offer.pool,shop=>shops.attractionWeight(g,shop),random),
+   preview(g,offer,probability,_settings,details,label){
+    const total=offer.pool.reduce((sum,shop)=>sum+shops.attractionWeight(g,shop),0);
+    for(const shop of offer.pool)if(total>0)details.push({label:label(shop),probability:probability*shops.attractionWeight(g,shop)/total});
+   }
+  };
   if(!Array.isArray(recreationChannels))throw new TypeError('Recreation channels must be an array');
   for(const channel of recreationChannels)if(typeof channel?.offer!=='function'||typeof channel.admit!=='function')
    throw Error('Live recreation requires offer and admission hooks: '+channel?.id);

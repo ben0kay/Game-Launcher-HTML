@@ -72,6 +72,8 @@ const ParkVisitors=(()=>{
   // Preserve legacy short Lab presets without generating nonpositive durations.
   const visitLength=varied(profile.outing,Math.min(variation.outing,profile.outing-1));
   personality.shopping=preference(profile.shopping,random);personality.carnival=preference(profile.carnival,random);
+  // Independent age-tuned interests; preserve legacy RNG order for existing content.
+  personality.exhibition=profile.exhibition;personality.experience=profile.experience;
   return {ageGroup:profile.label,scale:profile.scale,pace:paceRoll*profile.pace*mobilityPace,
    personality,sceneryAppreciation:profile.sceneryAppreciation,visitLength};
  }

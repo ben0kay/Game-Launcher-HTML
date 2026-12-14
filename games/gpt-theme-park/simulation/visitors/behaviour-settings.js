@@ -4,10 +4,10 @@
 const ParkVisitorBalance=(()=>{
  const {toSimulationSeconds}=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const ageProfiles=[
-  {before:13,label:'Child',diningPreference:0.4,binRadius:4,binRetry:0.55,shopping:0.2,carnival:0.65,sceneryAppreciation:0,scale:.72,pace:1.02,activity:1.22,staminaUse:1.16,recovery:1.18,thrill:.52,gentle:.76,family:.88,appetite:1.20,patience:.87,outing:toSimulationSeconds(360)},
-  {before:19,label:'Teen',diningPreference:0.2,binRadius:5,binRetry:0.6,shopping:0.25,carnival:0.5,sceneryAppreciation:0.05,scale:.88,pace:1.13,activity:1.19,staminaUse:1.08,recovery:1.10,thrill:.94,gentle:.40,family:.56,appetite:1.13,patience:.93,outing:toSimulationSeconds(480)},
-  {before:65,label:'Adult',diningPreference:0.5,binRadius:8,binRetry:0.78,shopping:0.45,carnival:0.4,sceneryAppreciation:0.25,scale:1,pace:1,activity:1,staminaUse:1,recovery:1,thrill:.65,gentle:.67,family:.73,appetite:1,patience:1,outing:toSimulationSeconds(480)},
-  {before:Infinity,label:'Older adult',diningPreference:0.8,binRadius:9,binRetry:0.85,shopping:0.5,carnival:0.25,sceneryAppreciation:0.4,scale:1,pace:.87,activity:.81,staminaUse:.89,recovery:.83,thrill:.35,gentle:.98,family:.66,appetite:.90,patience:1.18,outing:toSimulationSeconds(360)}
+  {before:13,label:'Child',exhibition:0.78,experience:0.65,diningPreference:0.4,binRadius:4,binRetry:0.55,shopping:0.2,carnival:0.65,sceneryAppreciation:0,scale:.72,pace:1.02,activity:1.22,staminaUse:1.16,recovery:1.18,thrill:.52,gentle:.76,family:.88,appetite:1.20,patience:.87,outing:toSimulationSeconds(360)},
+  {before:19,label:'Teen',exhibition:0.58,experience:0.76,diningPreference:0.2,binRadius:5,binRetry:0.6,shopping:0.25,carnival:0.5,sceneryAppreciation:0.05,scale:.88,pace:1.13,activity:1.19,staminaUse:1.08,recovery:1.10,thrill:.94,gentle:.40,family:.56,appetite:1.13,patience:.93,outing:toSimulationSeconds(480)},
+  {before:65,label:'Adult',exhibition:0.64,experience:0.67,diningPreference:0.5,binRadius:8,binRetry:0.78,shopping:0.45,carnival:0.4,sceneryAppreciation:0.25,scale:1,pace:1,activity:1,staminaUse:1,recovery:1,thrill:.65,gentle:.67,family:.73,appetite:1,patience:1,outing:toSimulationSeconds(480)},
+  {before:Infinity,label:'Older adult',exhibition:0.74,experience:0.56,diningPreference:0.8,binRadius:9,binRetry:0.85,shopping:0.5,carnival:0.25,sceneryAppreciation:0.4,scale:1,pace:.87,activity:.81,staminaUse:.89,recovery:.83,thrill:.35,gentle:.98,family:.66,appetite:.90,patience:1.18,outing:toSimulationSeconds(360)}
  ];
  const takeawayDining={radius:8,elderAge:75,elderBonus:.15,seatedReliefMultiplier:1.1,seatedMoodBonus:2,reliefInterval:1};
  const visitBalance={
@@ -21,8 +21,9 @@ const ParkVisitorBalance=(()=>{
  const riding={needRate:.65,staminaRate:-.12};
  const resting={needRate:.55,staminaRate:1.2};
  const dining={needRate:.45,staminaRate:.65};
+ const indoorAttraction={needRate:.65,staminaRate:-.065};
  const profiles={
-  walking,waiting,riding,resting,dining,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
+  walking,waiting,riding,resting,dining,indoorAttraction,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
   staffWalking:{needRate:.32,staminaRate:walkingStaminaRate},staffIdle:{needRate:.20,staminaRate:0},
   staffLab:{needRate:.20,staminaRate:-.35},
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
@@ -57,7 +58,7 @@ const ParkVisitorBalance=(()=>{
    return [need,defaults.map((value,i)=>{const n=raw?.[need]?.[i];return previous=i===0?0:Math.max(previous,Math.min(99,Math.max(0,Number.isFinite(n)?n:value)))})];
   }));
  }
- const decisions={fullQueueWait:3,queueRetry:.5,fullRideCooldown:20,rideDecisionRetry:15,recreationRetry:6,browseClaimSeconds:45,ride:2.5,shopping:.7,carnival:.9,explore:.45,appealPower:3,shoppingPower:2,carnivalPower:2,repeatRide:.35};
+ const decisions={fullQueueWait:3,queueRetry:.5,fullRideCooldown:20,rideDecisionRetry:15,recreationRetry:6,browseClaimSeconds:45,ride:2.5,shopping:.7,carnival:.9,exhibition:1.05,experience:1.05,explore:.45,appealPower:3,shoppingPower:2,carnivalPower:2,repeatRide:.35};
  const personality={preferenceSpread:.65,rareTailZ:3.719016485,variation:{activity:.29,staminaUse:.25,recovery:.25,appetite:.27,patience:.25,outing:toSimulationSeconds(120)}};
  // Ordered cumulative thresholds preserve the original single-roll access distribution.
  const accessibility=[{label:'Wheelchair user',short:'Wheelchair',until:.055,mobility:'wheelchair',pace:.93},{label:'Uses a walking aid',short:'Walking aid',until:.10,mobility:'cane',pace:.73},{label:'Low vision',short:'Low vision',until:.14,mobility:'walking',pace:1},{label:'Hearing impairment',short:'Hearing',until:.18,mobility:'walking',pace:1},{label:'No specific access need',short:'None',until:1,mobility:'walking',pace:1}];
@@ -67,12 +68,12 @@ const ParkVisitorBalance=(()=>{
  function deepFreeze(value){if(value&&typeof value==='object'){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value)}return value}
  // Only these fields are exposed to the session-local debug tuning API.
  const ageFields={
-  thrill:['Thrill preference',.01,.99,.01],gentle:['Gentle preference',.01,.99,.01],family:['Family preference',.01,.99,.01],shopping:['Shopping interest',.01,.99,.01],carnival:['Carnival interest',.01,.99,.01],
+  thrill:['Thrill preference',.01,.99,.01],gentle:['Gentle preference',.01,.99,.01],family:['Family preference',.01,.99,.01],shopping:['Shopping interest',.01,.99,.01],carnival:['Carnival interest',.01,.99,.01],exhibition:['Exhibition interest',.01,.99,.01],experience:['Experience interest',.01,.99,.01],
   activity:['Activity level',.4,1.8,.01],pace:['Walking pace',.4,1.8,.01],staminaUse:['Stamina consumption',.4,1.8,.01],recovery:['Rest recovery',.4,1.8,.01],
   appetite:['Appetite',.4,1.8,.01],patience:['Patience',.4,1.8,.01],outing:['Visit length (sim s)',30,visitBalance.maxVisit,1],sceneryAppreciation:['Scenery appreciation',0,.4,.01],
   binRadius:['Bin search radius (tiles)',1,12,1],binRetry:['Full-bin retry tendency',0,1,.01],diningPreference:['Takeaway seating preference',0,1,.01]
  };
- const decisionFields={ride:['Rides',0,5,.05],shopping:['Shopping',0,5,.05],carnival:['Carnival games',0,5,.05],explore:['Exploring',0,5,.05],
+ const decisionFields={ride:['Rides',0,5,.05],shopping:['Shopping',0,5,.05],carnival:['Carnival games',0,5,.05],exhibition:['Exhibitions',0,5,.05],experience:['Experiences',0,5,.05],explore:['Exploring',0,5,.05],
   recreationRetry:['Decision interval (sim s)',1,30,1],appealPower:['Ride preference curve',1,5,.1],shoppingPower:['Shopping preference curve',1,5,.1],carnivalPower:['Carnival preference curve',1,5,.1],repeatRide:['Repeat ride weight',0,1,.05]};
  const queueFields={toleranceMultiplier:['Queue tolerance multiplier',.25,4,.025],checkSeconds:['Abandonment check interval (sim s)',1,20,1],retrySeconds:['Retry cooldown (sim s)',0,120,1]};
  function bounded(source,key,rule,fallback){const n=source?.[key];return Number.isFinite(n)?Math.max(rule[1],Math.min(rule[2],n)):fallback}
