@@ -213,6 +213,7 @@
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
  const insightNames=['facility','happiness','staff'];
+ const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
  function showInsight(next,focus=false){
   const previous=insight;
@@ -222,7 +223,8 @@
    $(name+'-window').hidden=name!==next;
    $(name+'-toggle').setAttribute('aria-expanded',String(name===next));
   }
-  if(next)paintInsights(visitors.stats());
+  if(next==='happiness'&&previous!=='happiness')guestInsights.reset();
+  if(next)paintInsights(visitors.stats(false,next==='happiness'));
   else if(focus&&previous)$(previous+'-toggle').focus({preventScroll:true});
  }
  for(const name of insightNames){
@@ -290,6 +292,7 @@
    meter.hidden=stats.mood===null;
    meter.value=stats.mood??0;
    $('happiness-guests').textContent=stats.inside?stats.inside+(stats.inside===1?' guest in the park':' guests in the park'):'No guests in the park';
+   guestInsights.paint(stats,guestInsights.tab==='activities'?visitors.facilities.demandSummary():[]);
   }
   if(insight==='facility'){
    const list=$('facility-demand-rows');
@@ -305,7 +308,7 @@
   }
  }
  const {paintGuests,paintClock}=ParkHudDisplay.create({$,M,S,document,getPark:()=>state,getVisitors:()=>visitors,getRating:()=>parkRating,
-  animate:()=>inPark&&!reduced&&settings.motion,paintInsights});
+  animate:()=>inPark&&!reduced&&settings.motion,paintInsights,includeInsights:()=>insight==='happiness'});
  let parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,gateAdmission=null,lastOperatingSample=0;
  const gateTarget=ParkGate.target(M);
  const gateInspector=ParkGateInspector.create({$,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),connected:!!visitors.network.roots.length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onLayout:()=>{syncViewport();invalidate()}});
