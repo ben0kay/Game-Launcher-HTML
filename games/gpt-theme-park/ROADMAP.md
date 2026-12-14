@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+SPORT-01 visual polish — v0.5.384: Tennis Court uses the shared meadow material and grass palette around its blue playing surface. The registered visual ground mode `authored` suppresses automatic frontage paving beneath the model only, leaving public access, placement, existing buildings and paired activity unchanged.
+
 SPORT-01 — v0.5.379: Tennis Court under Attractions > Sports, 7×11 tiles, $3,200, two players only, $5 per completed visit, 25 simulation-second match (adjustable). Shared paired-play session uses ATTR-01 experience preferences and browse claims, one central access tile, validated local approach routes, left/right walking, cached decorative ball, waiting timeout, safe drain and exact-once existing completion payment. No public navigation changes, new durable fields or scoring physics. Full CI and live visual verification pending.
 
 EXP-MAZE-01 visual polish — v0.5.376: match Trimmed hedge and Long hedge foliage, use taller 1.74-world-unit crowns and 1.44-unit straight hedge widths, with connected 1.36-unit straight garden paths and grassy margins. Preserve the 9×9 footprint, authored corridor graph, entrance, movement, pricing and saves. Geometry-only change; live visual verification pending.

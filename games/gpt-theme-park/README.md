@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.383
+# GPT Theme Park — v0.5.384
+
+SPORT-01 visual polish — v0.5.384: Tennis Court uses the shared meadow material and grass palette around its blue playing surface. The registered visual ground mode `authored` suppresses automatic frontage paving beneath the model only, leaving public access, placement, existing buildings and paired activity unchanged.
 
 Coaster clearance playtest relaxation — v0.5.383: per owner request, Steel Viper temporarily sets its existing train clearance profile's station and adjacent-car checks to nonblocking (`checkStation:false`, `checkAdjacentCars:false`). Both editor and operating compiler use the same policy. No new phase, UI, geometry, save fields or simulation loops. Visual clipping is acceptable for this playtest; green means valid under the relaxed policy, not physically collision-free. Ground, support, abrupt tangent, station fit/length, construction and ownership checks remain. Other profiles default to strict checks; restore the two flags to true (or remove them) to re-enable.
 

@@ -6,6 +6,7 @@ const ParkVisualRegistry=(()=>{
    if(!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key)||['constructor','prototype'].includes(key))throw new Error('Invalid park visual key: '+key);
    if(Object.hasOwn(builders,key))throw new Error('Duplicate park visual: '+key);
    if(typeof visual?.build!=='function'||
+      (visual.ground!==undefined&&!['frontage','authored'].includes(visual.ground))||
       ['preview','ghost','effect'].some(name=>visual[name]!==undefined&&typeof visual[name]!=='function')||
       (visual.motion&&(typeof visual.motion.draw!=='function'||
        ['prepare','build'].some(name=>visual.motion[name]!==undefined&&typeof visual.motion[name]!=='function')))){

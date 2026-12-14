@@ -326,7 +326,7 @@ const ParkShopModels=(()=>{
  }
  // Static fenced court; the single rally ball is a reusable motion mesh.
  function tennisCourt(x,z){
-  const green=surface('#477e65','concrete'),blue=surface('#598ca3','concrete');
+  const green=surface(palette.grass,'meadow'),blue=surface('#598ca3','concrete');
   const line='#e9eee3',metal=surface('#6e8790','paintedMetal'),wire='#9baeb2';
   box(x,.015,z,14,.055,22,green);box(x,.071,z,9.6,.025,17.4,blue);
   const stripe=(X,Z,W,D)=>box(x+X,.097,z+Z,W,.012,D,line);
@@ -363,7 +363,7 @@ const ParkShopModels=(()=>{
    mesh(rallyBall,0,-1,0,undefined,tint,{x,y,z,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
   }};
   return {kiosk,models:{
-   tennis_court:{build:({x,z})=>tennisCourt(x,z),motion:tennisMotion},
+   tennis_court:{ground:'authored',build:({x,z})=>tennisCourt(x,z),motion:tennisMotion},
    hedge_maze:{build:({x,z,item,part})=>hedgeMaze(x,z,item,part)},
    space_science_center:{build:({x,z})=>spaceScienceCenter(x,z)},
    restaurant:{build:({x,z,part})=>restaurant(x,z,part)},
