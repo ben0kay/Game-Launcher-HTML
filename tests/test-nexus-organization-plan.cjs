@@ -43,4 +43,5 @@ const baselineApps=plan.routes.map(r=>({id:r.id,href:r.legacy,parent:r.parent}))
 assert.deepEqual(P.validateSnapshot(plan,baselineEntries,baselineApps,plan.revision,plan.tree),[]);
 assert(P.validateSnapshot(plan,baselineEntries.map((r,i)=>i===0?{...r,sha:'0'.repeat(40)}:r),baselineApps,plan.revision,plan.tree).some(e=>e.includes('Snapshot blob mismatch')));
 assert(P.validateSnapshot(plan,baselineEntries,baselineApps,'0'.repeat(40),plan.tree).length);
+assert.equal(P.planEntry({path:'deals/index.html'}).owner,'deals');assert.equal(P.planEntry({path:'deals/model.js'}).target,'deals/model.js');
 console.log('ORG-02 pinned ownership, protected paths, stable routes, generators and migration-plan validation passed');

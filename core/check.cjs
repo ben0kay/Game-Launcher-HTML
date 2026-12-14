@@ -1,7 +1,7 @@
 'use strict';
 // One static entry point for contributors and CI; no production dependencies.
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const root=path.join(__dirname,'..'),dirs=['core','creation','planner','science','arcade','kitchen','gps','watchlist','toolbox','news','roadmap','entertainment','utility','markets'];
+const root=path.join(__dirname,'..'),dirs=['core','creation','planner','science','arcade','kitchen','gps','watchlist','toolbox','news','roadmap','entertainment','utility','markets','deals'];
 function run(args){const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit'});if(r.error)throw r.error;if(r.status!==0)throw Error(args.join(' ')+' failed: '+r.status)}
 function files(dir){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(path.join(dir,e.name)):[path.join(dir,e.name)])}
 try{

@@ -2,7 +2,7 @@
 const base=new URL("./",self.location.href);
 // Scope-qualified namespace cannot be deleted by legacy workers on the old path.
 const PREFIX="nexus-pwa:kitchen:"+encodeURIComponent(new URL("recipes.html",base).href)+":";
-const CACHE=PREFIX+"bens-kitchen-offline-v16";
+const CACHE=PREFIX+"bens-kitchen-offline-v17";
 const shell=["recipes.html","kitchen.webmanifest","images/kitchen/icon-192.png","images/kitchen/icon-512.png","portal-header.css?v=core05","core/design-tokens.css?v=1","core/themes.css?v=1","core/settings.js?v=1","core/appearance.js?v=2","core/performance.js?v=2","nexus-icon.svg","nexus-history.js?v=3","core/applications.js?v=3","kitchen/kitchen.css?v=nav09","kitchen/data.js?v=core06","kitchen/app.js?v=nav09","core/navigation-path.css?v=2","core/navigation-path.js?v=2","images/recipes/sage-beef-egg-burritos.webp"].map(x=>new URL(x,base).href);
 // Serve compatible shared assets to an already open v15 shell after upgrade.
 const priorAssets=new Map([

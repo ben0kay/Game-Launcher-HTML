@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-deals-foundation","date":"2026-12-14","area":"Deals & Savings","summary":"Added a Canada-first Deals category, retailer directory, coupon notebook, saved deals, CheapShark offer adapter and eleven-phase roadmap; live verification and additional licensed feeds pending.","href":"deals/index.html"},
   {"id":"2026-12-14-market-widget-frame","date":"2026-12-14","area":"Stock Market","summary":"Replaced the blank nested TradingView chart integration with direct provider-hosted frames, visible fallback links and a hide-chart control; live rendering verification remains pending.","href":"stock-market.html"},
   {"id":"2026-12-13-market-benchmark-overview","date":"2026-12-13","area":"Stock Market","summary":"Added a provider-hosted Canadian and US benchmark overview for TSX, S&P 500, Nasdaq Composite and Dow Jones; one chart frame, with native data licensing and live verification still pending.","href":"stock-market.html"},
   {"id":"2026-12-13-frostwild-bone-scatter","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.4.2 gives skeletons a detached bone-and-sword death animation, terrain landing and automatic dissolve.","href":"games/frostwild-gpt/index.html"},
@@ -342,7 +343,7 @@ if(typeof document!=='undefined')(()=>{
  const root=document.getElementById('whats-new');if(!root)return;
  const latest=root.querySelector('#updates-latest'),older=root.querySelector('#updates-older'),archive=root.querySelector('#updates-archive'),count=root.querySelector('#updates-count');
  function entry(e){const li=document.createElement('li'),time=document.createElement('time'),body=document.createElement('div'),title=document.createElement('strong'),text=document.createElement('span');time.dateTime=e.date;time.textContent=new Date(e.date+'T12:00:00Z').toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});title.textContent=e.area;text.textContent=' — '+e.summary;body.append(title,text);
- if(typeof e.href==='string'&&/^[a-z0-9][a-z0-9-]*\.html(?:[?#][a-z0-9_=&%-]+)?$/i.test(e.href)){const a=document.createElement('a');a.href=e.href;a.textContent='Open ↗';a.className='update-link';a.setAttribute('aria-label','Open '+e.area);body.append(' ',a)}
+ if(typeof e.href==='string'&&/^(?:[a-z0-9][a-z0-9-]*\/)*[a-z0-9][a-z0-9-]*\.html(?:[?#][a-z0-9_=&%-]+)?$/i.test(e.href)){const a=document.createElement('a');a.href=e.href;a.textContent='Open ↗';a.className='update-link';a.setAttribute('aria-label','Open '+e.area);body.append(' ',a)}
  li.append(time,body);return li}
  const entries=NexusUpdates.slice().sort((a,b)=>b.date.localeCompare(a.date));latest.replaceChildren(...entries.slice(0,5).map(entry));older.replaceChildren(...entries.slice(5).map(entry));archive.hidden=entries.length<=5;count.textContent=entries.length>5?'Show '+(entries.length-5)+' earlier updates':'Earlier updates';
 })();

@@ -5,6 +5,7 @@ const applications=require('./application-registry.cjs');
 function createNavigation({app,links,menus}=applications){
  const groups={
   main:{className:'portal-nav',label:'Main navigation',links:links('main')},
+  deals:{className:'portal-subnav',label:'Deals & Savings sections',links:links('deals')},
   markets:{className:'portal-subnav',label:'Stock Market sections',links:links('markets')},
   utilities:{className:'portal-subnav',label:'Utility Toolbox sections',links:links('utilities')},
   recipes:{className:'portal-subnav',label:'Recipes sections',links:links('recipes')},
@@ -24,7 +25,7 @@ function createNavigation({app,links,menus}=applications){
   if(routes[file])throw Error('Duplicate route: '+file);
   routes[file]=[{group:'main',active:app(main).href,current:mainCurrent},...sections.map(([group,active,current='page'])=>({group,active:active===null?null:app(active).href,current}))];
  }
- for(const [file] of menus.main)if(!['arcade','news','recipes','entertainment','utility-toolbox','stock-market'].includes(file))add(file,file);
+ for(const [file] of menus.main)if(!['arcade','news','recipes','entertainment','utility-toolbox','stock-market','deals'].includes(file))add(file,file);
  add('core-roadmap','home',[],'true');
  add('dev','home',[],'true');
  add('recipes','recipes',[['recipes','recipe-catalog']]);
@@ -47,6 +48,8 @@ function createNavigation({app,links,menus}=applications){
  add('utility-toolbox-roadmap','utility-toolbox',[['utilities','utility-toolbox-roadmap']],'true');
  add('stock-market','stock-market',[['markets','stock-market']]);
  add('stock-market-roadmap','stock-market',[['markets','stock-market-roadmap']],'true');
+ add('deals','deals',[['deals','deals']]);
+ add('deals-roadmap','deals',[['deals','deals-roadmap']],'true');
  const brand={name:"BEN'S NEXUS",home:app('home').file,icon:'nexus-icon.svg',width:34,height:34};
  return {groups,routes,brand};
 }

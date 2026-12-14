@@ -27,7 +27,8 @@ assert(!S.resetSelected(target,['game-save']).ok);assert.deepEqual(Object.fromEn
 const fail=host({'nexus-gps-skin-v1':'classic','nexus-gps-render-v1':'auto'}),write=fail.localStorage.setItem;let calls=0;fail.localStorage.setItem=(k,v)=>{if(++calls===2)throw Error('quota');write(k,v)};
 const result=S.applyBackup(fail,backup,['gps-render','gps-skin']);assert(!result.ok&&result.rollback);assert.equal(fail.map.get('nexus-gps-render-v1'),'auto');assert.equal(fail.map.get('nexus-gps-skin-v1'),'classic');
 const blocked={get localStorage(){throw Error('blocked')}};assert.deepEqual(S.read(blocked,'appearance'),S.defaults('appearance'));assert(!S.save(blocked,'gps-render','battery').ok);assert(!S.resetSelected(blocked,['gps-render']).ok);
-for(const page of Object.keys(routes)){const h=read(page),s=h.indexOf('src="core/settings.js?v=1"'),a=h.indexOf('src="core/appearance.js?v=2"');assert(s>=0&&s<a,page+' settings load order')}
+const {relativeLink}=require('../core/portal-paths.cjs');
+for(const page of Object.keys(routes)){const h=read(page),s=h.indexOf('src="'+relativeLink(page,'core/settings.js?v=1')+'"'),a=h.indexOf('src="'+relativeLink(page,'core/appearance.js?v=2')+'"');assert(s>=0&&s<a,page+' settings load order')}
 for(const f of ['core/settings.js','core/appearance.js','core/dev-options.js','arcade/app.js','gps/app.js'])new vm.Script(read(f),{filename:f});
-const sw=read('kitchen-sw.js');assert(sw.includes('"core/settings.js?v=1"')&&sw.includes('"core/appearance.js?v=2"')&&sw.includes('bens-kitchen-offline-v13'));
+const sw=read('kitchen-sw.js');assert(sw.includes('"core/settings.js?v=1"')&&sw.includes('"core/appearance.js?v=2"')&&sw.includes('bens-kitchen-offline-v17'));
 console.log('Eight settings schemas, legacy codecs, no read writes, allowlisted backup, selective restore/reset, invalid inputs, rollback, blocked storage and bootstrap order verified');

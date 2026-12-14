@@ -47,6 +47,7 @@ function classify(p){
   if(p===owner+'-roadmap.html')return page(owner,owner+'/roadmap.html',batch);
   if(p.startsWith(old+'/'))return pair(old+'/',owner+'/',owner,batch);
  }
+ if(p.startsWith('deals/'))return row('deals',p,'02','retain-owned',/\.html$/.test(p)?'portal-page':/\.md$/.test(p)?'documentation':'source');
  if(p.startsWith('roadmap/'))return pair('roadmap/','core/roadmap/','core','14');
  if(p.startsWith('core/')){const b=p.slice(5);
   if(/^dev-options/.test(b))return row('home','home/dev-options/'+b,'05');
