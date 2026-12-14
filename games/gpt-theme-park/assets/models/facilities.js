@@ -146,51 +146,72 @@ const ParkFacilityModels=(()=>{
   return delays;
  }
  function staffLounge(x,z,part){
-  const stone='#d4cec0',slate='#374c52',sage='#768e82',glass='#587984',trim='#a9b5ae',brass='#c8b47c';
+  // Quiet garden retreat: warm timber, cushioned sofas and an open terrace.
+  const wood=surface('#b58a60','wood'),oak=surface('#d3ad7b','wood'),
+   cream='#eee7d7',sage='#78968a',teal='#426f70',frame='#465e58',
+   glass=surface('#88b6b9','glass'),light=surface('#ffe1a1','emissive'),
+   cushion='#c8d7c1',clay='#c98468',leaf=surface('#739b68','foliage');
+  const B=(X,Y,Z,w,h,d,c)=>box(x+X,Y,z+Z,w,h,d,c);
   if(part!=='track'){
-   box(x,.03,z,9.76,.14,5.76,'#b7b2a4');
-   // Quiet staff clubhouse: solid rear and side walls, recessed central entrance.
-   box(x,.17,z-2.30,9.14,2.86,.25,stone);
+   B(0,.03,0,9.76,.14,5.76,'#b7b2a4');
+   B(0,.17,0,9.34,.10,5.40,cream);
+   B(0,.27,1.51,9.30,.045,2.54,wood);
+   for(let i=0;i<7;i++)B(-4.0+i*1.33,.315,1.51,.025,.008,2.50,'#a17c59');
+   B(0,.27,-2.39,9.12,2.70,.24,cream);
    for(const side of [-1,1]){
-    const X=x+side*2.88;
-    box(X,.17,z-.30,3.38,2.86,4.15,stone);
-    box(x+side*4.52,.17,z-.25,.18,2.86,4.38,sage);
-    for(const u of [-.81,.81]){
-     box(X+u,1.05,z+1.81,1.30,1.25,.11,slate);
-     box(X+u,1.13,z+1.88,1.14,1.09,.06,glass);
-     for(const y of [1.38,1.70,2.02])box(X+u,y,z+1.93,1.17,.055,.055,trim);
+    B(side*4.43,.27,-1.26,.24,2.70,2.10,cream);
+    const X=side*2.80;
+    B(X,.27,-.17,3.14,.56,.18,sage);
+    B(X,.83,-.17,3.14,1.93,.16,frame);
+    for(const dx of [-.77,.77])B(X+dx,.92,-.065,1.39,1.75,.045,glass);
+    B(X,2.76,-.17,3.14,.21,.18,wood);
+    // Two sofas face the open terrace, not a serving counter.
+    const C=side*2.76;
+    B(C,.323,1.10,2.45,.24,.90,wood);
+    B(C,.563,1.16,2.21,.20,.72,teal);
+    B(C,.70,.78,2.24,.62,.21,teal);
+    for(const dx of [-1.06,1.06])B(C+dx,.56,1.16,.18,.51,.90,teal);
+    for(const dx of [-.68,0,.68]){
+     B(C+dx,.763,1.23,.64,.09,.60,cushion);
+     B(C+dx,.81,.94,.59,.34,.16,dx===0?clay:cushion);
     }
-    box(x+side*1.17,.17,z+1.78,.18,2.86,.36,slate);
-    box(x+side*.61,.17,z+1.40,1.08,2.35,.15,slate);
-    box(x+side*.61,1.15,z+1.49,.85,.89,.045,glass);
-    box(x+side*.15,1.00,z+1.54,.08,.28,.07,brass);
-    box(x+side*3.95,.17,z+2.38,.75,.36,.66,'#727d73');
-    box(x+side*3.95,.53,z+2.38,.61,.28,.53,'#638360');
+    cylinder(x+C,.323,z+2.13,.25,.20,.32,frame,8);
+    cylinder(x+C,.643,z+2.13,.47,.47,.08,oak,10);
+    B(C-.15,.723,2.10,.24,.035,.17,'#d4ae76');
+    B(C+.19,.723,2.16,.13,.12,.13,cream);
+    const P=side*4.26;
+    B(P,.323,2.26,.62,.39,.76,clay);
+    B(P,.713,2.26,.54,.035,.66,'#625748');
+    for(const [dx,dz,h] of [[-.11,-.15,.96],[.12,.09,1.03]])
+     sphere(x+P+dx,h,z+2.26+dz,.22,.26,.22,leaf,6,3);
+    B(side*4.48,.27,.66,.17,2.70,.17,wood);
    }
-   box(x,.17,z-1.95,2.35,2.86,.20,stone);
-   box(x,2.53,z+1.65,3.20,.50,.26,slate);
-   // Restricted-access plaque and keycard reader.
-   box(x,2.59,z+1.80,2.94,.36,.06,slate);
-   const glyphs={S:['111','100','111','001','111'],T:['111','010','010','010','010'],A:['010','101','111','101','101'],F:['111','100','110','100','100'],O:['111','101','101','101','111'],N:['101','111','111','111','101'],L:['100','100','100','100','111'],Y:['101','101','010','010','010']};
-   const label='STAFF ONLY',pixel=.062;
-   for(let i=0;i<label.length;i++){
-    const glyph=glyphs[label[i]];if(!glyph)continue;
-    for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(glyph[r][c]==='1')box(x+(i*4+c-19)*pixel,2.91-(r+1)*pixel,z+1.85,pixel*.9,pixel*.9,.025,'#f3e7c8');
-   }
-   box(x+1.23,1.07,z+1.99,.16,.27,.11,slate);
-   box(x+1.23,1.23,z+2.05,.07,.06,.03,'#b7d99f');
+   // Clear central approach, recessed glass door and staff keycard reader.
+   B(0,.27,-.17,2.37,2.70,.20,cream);
+   B(0,.30,-.025,1.48,2.25,.12,frame);
+   B(0,.37,.045,1.30,2.10,.055,glass);
+   B(0,.37,.085,.055,2.10,.035,wood);
+   B(.43,1.12,.10,.065,.26,.045,oak);
+   B(1.02,1.10,.015,.13,.24,.09,frame);
+   B(1.02,1.24,.07,.07,.06,.025,'#a0d99a');
+   B(0,2.60,.04,2.98,.37,.16,teal);
+   welfareSign(x,2.65,z+.127,'STAFF LOUNGE',.058);
+   for(const side of [-1,1])B(side*1.22,2.20,.115,.10,.17,.045,light);
   }
   if(part!=='station'){
-   box(x,3.03,z-.23,9.62,.25,4.86,slate);
-   box(x,3.28,z-.23,9.29,.11,4.54,sage);
-   for(const side of [-1,1])box(x+side*4.56,3.39,z-.23,.16,.22,4.54,slate);
-   for(const Z of [-2.42,1.96])box(x,3.39,z+Z,9.22,.22,.16,slate);
-   box(x,2.98,z+2.15,3.34,.20,1.30,slate);
+   // Slatted shade keeps outdoor seating readable from the park camera.
+   B(0,2.97,-1.19,9.54,.22,2.82,wood);
+   B(0,3.19,-1.19,9.30,.12,2.60,'#596f63');
+   B(0,3.31,-1.19,8.88,.075,2.24,sage);
+   B(0,2.98,.43,9.45,.16,.22,oak);
    for(const side of [-1,1]){
-    box(x+side*1.48,.17,z+2.62,.12,2.80,.12,slate);
-    box(x+side*2.95,3.39,z-.7,1.12,.37,.76,'#9ba6a3');
-    for(let i=0;i<4;i++)box(x+side*2.95-.36+i*.24,3.76,z-.7,.10,.035,.54,slate);
+    B(side*4.48,2.97,1.63,.18,.16,2.44,wood);
+    B(side*4.48,.323,2.70,.17,2.66,.17,wood);
+    B(side*2.80,3.13,-1.35,1.42,.045,1.10,glass);
    }
+   for(let i=0;i<9;i++)B(-4.38+i*1.095,3.13,1.60,.115,.14,2.42,oak);
+   B(0,2.98,2.69,9.16,.16,.18,wood);
+   for(const X of [-2.6,0,2.6])B(X,2.94,2.64,.14,.045,.12,light);
   }
  }
  // Research Centre: 12 x 8 world units. Front is +Z before the shared rotation.
@@ -268,7 +289,8 @@ const ParkFacilityModels=(()=>{
   E:['111','100','110','100','111'],F:['111','100','110','100','100'],
   N:['101','111','111','111','101'],O:['111','101','101','101','111'],
   S:['111','100','111','001','111'],T:['111','010','010','010','010'],
-  W:['101','101','111','111','101']
+  W:['101','101','111','111','101'],
+  L:['100','100','100','100','111'],U:['101','101','101','101','111'],G:['111','100','101','101','111']
  };
  function welfareSign(x,y,z,label,pixel){
   const width=(label.length*4-1)*pixel;

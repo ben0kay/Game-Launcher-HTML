@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.288
+# GPT Theme Park — v0.5.289
+
+Staff garden lounge (v0.5.289): redesigned current 5 × 3 lounge as a timber garden retreat with two cushioned terrace sofas, low tables, planter greenery, glass frontage, slatted pergola and emissive wall details. No new dynamic lights or simulation work. Ten staff rest slots, access, construction stages, height metadata and legacy model preserved. Focused source geometry/rotation/assembly checks passed (1560 triangles vs 1740 at normal detail; actual maximum Y 3.385 within 3.9). Full CI and browser/device visual checks pending.
 
 Visitor Life roadmap reconciliation (Phases 12–14): retain implemented queue patience, five-entry memories, urgency, thoughts, live happiness/demand panels, gate rating, Visitor Lab forecasts and stress/profiler tools. Remaining work is live queue estimates and optional bounded preference effects, live demographic/activity insights and integrated competing-guest lifecycle validation. Value/reviews/reputation remain RATING-02–08; economic balancing RATING-09; scale benchmarks PERF-07. Stable phase IDs preserved. Planning only; no gameplay changes.
 
