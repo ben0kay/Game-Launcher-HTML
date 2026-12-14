@@ -1,5 +1,7 @@
 'use strict';
 const ParkAssetDefinitions=(()=>{
+ const TrackProfiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../simulation/tracks/profiles.js');
+ const station=TrackProfiles.stationDesign;
  const benchRest={seconds:14,effects:{stamina:{recovery:true}},slots:[
   {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
  ]};
@@ -47,6 +49,12 @@ const ParkAssetDefinitions=(()=>{
   {id:'garden',description:"A garden-style public path that connects guests and staff to park destinations.",catalogueOrder:0,capabilities:{placement:'publicPath',catalogueArt:'art-garden'},name:'Garden path',cat:'paths',w:1,h:1,cost:30,height:0.15,tags:['public-path', 'garden-path']},
   {id:'plaza',description:"Paved public walkway suitable for broad plazas and attractions requiring plaza frontage.",catalogueOrder:1,capabilities:{placement:'publicPath',paving:'plaza',catalogueArt:'art-plaza'},name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,height:0.165,tags:['public-path', 'plaza-paving']},
   {id:'queue',clearancePadding:0.04,description:"A dedicated waiting lane connecting public paths to a ride entrance.",catalogueOrder:2,capabilities:{placement:'queuePath',catalogueArt:'art-queue'},name:'Queue path',cat:'paths',w:1,h:1,cost:40,height:2.22,tags:['queue-path']},
+  {id:station.id,w:station.w,h:station.h,height:station.height,ports:station.ports,
+   name:'Custom Roller Coaster',description:'A covered steel coaster station with separate entrance and exit ramps. The circuit and trains are under development.',
+   cat:'rides',catalogueGroup:'thrill',catalogueOrder:90,cost:6500,coasterProfile:'custom_steel_coaster',
+   capabilities:{maintenance:'condition',catalogueArt:'art-coaster'},maintenanceProfile:{profile:'ordinary'},
+   construction:{profile:'assembly',geometry:'generic',shell:8,finish:6},
+   ride:{kind:'coaster',operational:false}},
   {id:'coaster',maintenanceProfile:{profile:'ride'},description:"A thrilling roller coaster with a fixed winding track and a multi-car train.",catalogueOrder:0,catalogueGroup:'thrill',capabilities:{maintenance:'condition',catalogueArt:'art-coaster'},name:'Skyloop',cat:'rides',maintenanceStats:{durability:45,resistance:45},w:12,h:12,cost:8500,height:15.3,lights:skyloopLights,attendantPost:{access:'exit',x:7.4,y:.81,z:11.55,facing:0,approach:[{x:7,y:0,z:11.95}]},construction:{geometry:'custom',profile:'track',trackPreset:'skyloop',shell:6,finish:10},ride:{motion:'coaster',kind:'coaster',appeal:['thrill'],price:9,duration:22,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
   {id:'abyss_drop',attendantPost:{access:'exit',x:5.45,y:0.595,z:6.65,facing:0,approach:[{x:5,y:0,z:7.85}]},maintenanceProfile:{profile:'ride'},name:'Abyss Drop',description:"A towering steel freefall ride with a 32-seat outward-facing carriage that plunges into a recessed industrial chamber.",cat:'rides',catalogueGroup:'thrill',catalogueOrder:3,w:8,h:8,height:30,cost:12500,
    capabilities:{maintenance:'condition',catalogueArt:'art-abyss_drop'},maintenanceStats:{durability:45,resistance:50},

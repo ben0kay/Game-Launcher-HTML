@@ -1,6 +1,5 @@
 'use strict';
-// COASTER-01B station art only. Do not expose a purchasable asset until the
-// station/profile envelopes and live placement/save transactions are certified.
+// Static station. Train and procedural-track certification are independent.
 const ParkCustomCoasterStation=(()=>{
  const freeze=Object.freeze;
  // Model-centred world units; ports are future catalogue tile coordinates.
@@ -28,7 +27,7 @@ const ParkCustomCoasterStation=(()=>{
    }
    // Fixed station rails; the two socket positions terminate at footprint edges.
    const {gauge,railRadius,railY,centerZ}=design.track;
-   for(const s of [-1,1])R([-7.99,railY,centerZ+s*gauge/2],[7.99,railY,centerZ+s*gauge/2],railRadius,rail,8);
+   for(const s of [-1,1])R([design.track.anchors.entry.x,railY,centerZ+s*gauge/2],[design.track.anchors.exit.x,railY,centerZ+s*gauge/2],railRadius,rail,8);
    for(let i=0;i<20;i++){
     const X=-7.6+i*.8;B(X,.85,centerZ,.14,.10,1.25,metal);
     if(i%2===0)B(X,.30,centerZ,.23,.55,.60,metal);
@@ -63,8 +62,8 @@ const ParkCustomCoasterStation=(()=>{
     B(X,2.92,4.745,1.15,.11,.035,light);
    }
    // Glazed operator booth, outside the moving-train lane.
-   B(5.9,1.01,1.65,1.15,.85,1.15,metal);B(5.9,1.86,1.65,1.15,.9,1.15,glass);
-   B(5.9,2.76,1.65,1.24,.13,1.24,metal);
+   B(6.55,1.01,1.65,1.15,.85,1.15,metal);B(6.55,1.86,1.65,1.15,.9,1.15,glass);
+   B(6.55,2.76,1.65,1.24,.13,1.24,metal);
    // Front fascia uses a simple chevron motif instead of hardcoded ride naming.
    B(0,3.72,2.80,4.2,.56,.18,metal);
    for(const X of [-.7,0,.7]){

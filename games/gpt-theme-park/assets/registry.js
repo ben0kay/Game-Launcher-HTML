@@ -206,6 +206,13 @@ const ParkAssetRegistry=(()=>{
    if(item.clearancePadding!==undefined&&(!Number.isFinite(item.clearancePadding)||item.clearancePadding<0))
     throw new Error('Invalid horizontal clearance padding for '+id);
    let trackProfile;
+   if(item.coasterProfile!==undefined){
+    const Profiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../simulation/tracks/profiles.js');
+    const station=Profiles.stationDesign,profile=Profiles.drafts.get(item.coasterProfile);
+    if(!profile||profile.mode!=='pillar'||item.track||item.ride?.operational!==false||
+     item.w!==station.w||item.h!==station.h||item.height!==station.height||item.ports!==station.ports)
+     throw new Error('Invalid construction-only coaster station: '+id);
+   }
    if(item.track){
     const TrackProfiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../simulation/tracks/profiles.js');
     const profile=(trackProfiles??TrackProfiles.builtins).get(item.track.profile);

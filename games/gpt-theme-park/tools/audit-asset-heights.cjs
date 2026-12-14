@@ -5,7 +5,7 @@ const dir=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(dir,
 const STRIDE=10,EPSILON=1e-6;
 function createCpuProbe(model,tail){
  // Reuse the actual CPU initialization boundary used by model-mesh regressions.
- const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/(?:shadows|upgrade-visuals|placed-models)\.js)\?v=\d+"/g)].map(m=>read(m[1]));
+ const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|simulation\/tracks\/profiles\.js|rendering\/(?:shadows|upgrade-visuals|placed-models)\.js)\?v=\d+"/g)].map(m=>read(m[1]));
  const scene=read('rendering/scene.js'),start=scene.indexOf(' let verts=[];'),end=scene.indexOf(' const object=ParkPlacedModels.create(');
  if(!scripts.length||start<0||end<=start)throw Error('CPU model setup changed; update the authoring probe');
  const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
@@ -44,7 +44,7 @@ function audit(options={}){
   if(assetId!==null&&item.id!==assetId)continue;
   const declared=item.height??null,base={id:item.id,name:item.name,declared};
   if(item.capabilities?.placement==='landPurchase'){rows.push({...base,status:'exempt',reason:'Nonphysical land purchase'});continue}
-  if(item.ride){rows.push({...base,status:'deferred-motion',reason:'Full operating envelope requires separate motion audit'});continue}
+  if(item.ride&&item.ride.operational!==false){rows.push({...base,status:'deferred-motion',reason:'Full operating envelope requires separate motion audit'});continue}
   let highest=-Infinity,lowest=Infinity,placedHighest=-Infinity,archHighest=-Infinity,railHighest=-Infinity,cases=0;
   const bounds=[];
   function sample(b,level,smooth,options={}){

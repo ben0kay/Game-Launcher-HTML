@@ -30,7 +30,7 @@ const ParkStructureInspector=(()=>{
   registerContext('construction',({b,state})=>M.constructionStatus(b,state.minutes));
   registerContext('operational',ctx=>{
    const {b,i,r,game,research,welfare}=ctx,attraction=r||game;
-   const ready=attraction?!!attraction.ready:research?research.status==='Operational':
+   const ready=i.coasterProfile?false:attraction?!!attraction.ready:research?research.status==='Operational':
     i.service&&ctx.facility?ctx.facility.available:welfare?welfare.connected:undefined;
    return research?.operational??M.operationalState(b,{ready,evacuating:attraction?.evacuating,broken:attraction?.broken,
     queue:attraction?.queue,riders:attraction?.riders});
@@ -91,7 +91,7 @@ const ParkStructureInspector=(()=>{
     if(tags)section.tags?.(ctx,tags);
    }
    $('structure-basic').hidden=!showSummary;
-   if(showSummary)text('structure-basic',summary??defaultSummary(i));
+   if(showSummary)text('structure-basic',summary??defaultSummary(ctx));
    if(tags)paintTags(tags);
    if(ownedFocus&&(!panel.contains(focused)||focused.disabled||focused.closest('[hidden]')))focusClose();
   }
@@ -104,7 +104,17 @@ const ParkStructureInspector=(()=>{
    });
    list.hidden=!labels.length;
   }
-  function defaultSummary(i){
+  function defaultSummary({b,i,construction,operational,visitors,state}){
+   if(i.coasterProfile){
+    if(construction)return 'Station under construction · '+constructionETA(construction);
+    if(operational.down)return 'Station closed';
+    if(!b.coasterRoute?.closed)return 'Station built · Circuit incomplete';
+    const exit=M.buildingPorts(b).find(port=>port.role==='exit');
+    const queue=M.queueInfo(state,M.ownerKey(b));
+    const exitConnected=exit&&visitors.network?.distance?.[M.tileKey(exit)]>=0;
+    if(!exitConnected||!queue?.connections.some(port=>visitors.network?.distance?.[M.tileKey(port)]>=0))return 'Circuit laid · Connect the queue and exit';
+    return 'Circuit laid · Train and track clearance certification pending';
+   }
    const price=i.cost.toLocaleString('en-US');
    return i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+price:
     'Construction cost: $'+price;

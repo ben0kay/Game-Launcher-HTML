@@ -257,3 +257,5 @@ OPS-04A (v0.5.295): shared mechanical ride reliability curve has neutral hourly 
 
 
 COASTER-01B.5: use `ParkTrackProfiles.drafts.get('custom_steel_coaster')` and shared `stationDesign` for development; all angles in radians, dimensions in world units. Keep drafts out of live asset registration until station lane, carrier/passenger/support art and station joins are certified, and B.6 validates live transactions. No duplicate rail or socket definitions, no per-tick clearance.
+
+COASTER-01B.6: `ParkModel.coaster` owns development-level plan, edit and undo for the steel coaster. Use the versioned `coasterRoute`, stable pillar IDs and existing station access. Derived coverage stays out of saves. The station is public construction, while its draft profile and `ride.operational:false` hold the train activation gate. Keep the existing Splash route separate and preserve strict tile reservations during ordinary building, path, queue, move and load validation.

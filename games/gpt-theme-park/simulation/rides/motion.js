@@ -142,7 +142,7 @@ const ParkRideMotion=(()=>{
   return ride.stationarySeats?.poses[index]??motion.seat(build,ride,slot);
  }
  for(const item of Object.values(M.items)){
-  if(item.ride&&!Object.hasOwn(motions,item.ride.motion))throw new Error('Unknown ride motion for '+item.id);
+  if(item.ride&&item.ride.operational!==false&&!Object.hasOwn(motions,item.ride.motion))throw new Error('Unknown ride motion for '+item.id);
   if(item.ride?.motion==='vertical-drop'){
    const {verticalDrop:d,duration,slots}=item.ride;
    if(!d||![d.load,d.peak,d.ascent,d.hold,d.fall,d.brake,d.settle,d.brakeHeight,duration].every(Number.isFinite)||

@@ -14,7 +14,7 @@ assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
 for(const row of rows){
  const item=M.items[row.id];
  if(item.capabilities?.placement==='landPurchase')assert.equal(row.status,'exempt');
- else if(item.ride)assert.equal(row.status,'deferred-motion');
+ else if(item.ride&&item.ride.operational!==false)assert.equal(row.status,'deferred-motion');
  else {assert(row.measured>0&&Number.isFinite(row.measured),row.id);assert(row.cases>=24,row.id);assert(item.height+1e-6>=row.measured,row.id);
   for(const bound of row.bounds){
    const padding=(item.clearancePadding??0)+1e-6;

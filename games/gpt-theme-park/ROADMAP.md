@@ -830,6 +830,8 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 - Audit ParkTrackCore, ParkTrack, track presets, custom-track model builders, placement/save transactions and shared ride motion. Register a distinct coaster station and a validated 3D track profile with stable IDs, station anchors, train slots, configurable bounds, costs and supported editor parameters. Route profile-specific planning, serialization, occupancy and mesh generation through shared adapters; preserve Splash's existing 2D route data and Skyloop's authored circuit exactly.
 - Reuse asset definitions, catalogue/preview, construction stages, entrance/exit ports, research and maintenance contracts. Keep unfinished circuits unavailable; use shared CORE-13 readiness and CORE-12 access rather than a coaster-specific open/close system. Add baseline parity fixtures before extracting code.
 
+- **COASTER-01B.6 — Construction integration (v0.5.296):** buildable station, rotated sockets, strict route/support reservations, paid draft edits and undo, save reconstruction, demolition and empty-station relocation are wired into park transactions. COASTER-02 supplies the player editor. Production sweep certification remains gated on COASTER-03 geometry and COASTER-05 trains; the station remains unavailable to visitors.
+
 #### COASTER-02 — Pillar editor & desktop/mobile controls
 
 **Planned** · `coaster-02`

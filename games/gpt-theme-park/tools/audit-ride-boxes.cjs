@@ -175,6 +175,21 @@ function audit(options={}){
  const rows=[];
  for(const item of Object.values(model.items)){
   if(!item.ride||(assetId&&item.id!==assetId))continue;
+  if(item.coasterProfile){
+   const row=require('./audit-asset-heights.cjs').audit({model,assetId:item.id})[0];
+   const box=declaredBox(item),staticBound=bounds();
+   for(const bound of row.bounds){
+    const odd=bound.rotation%2;
+    include(staticBound,Math.min(odd?bound.min[2]:bound.min[0],-(odd?bound.max[2]:bound.max[0])),
+     bound.min[1],Math.min(odd?bound.min[0]:bound.min[2],-(odd?bound.max[0]:bound.max[2])));
+    include(staticBound,Math.max(odd?bound.max[2]:bound.max[0],-(odd?bound.min[2]:bound.min[0])),
+     bound.max[1],Math.max(odd?bound.max[0]:bound.max[2],-(odd?bound.min[0]:bound.min[2])));
+   }
+   const meshExceeds=exceed(box,staticBound);
+   rows.push({id:item.id,mode:'station',box,status:meshExceeds.length?'mesh-escape':'station-only',
+    static:rounded(staticBound),meshExceeds,conservativeExceeds:meshExceeds});
+   continue;
+  }
   const def=item.ride,mode=def.motion,box=declaredBox(item);
   if(!supported.has(mode)){rows.push({id:item.id,mode,status:'unsupported-motion',box});continue}
   const staticBound=bounds(),sampledMesh=bounds(),sampledPassenger=bounds(),continuous=bounds();

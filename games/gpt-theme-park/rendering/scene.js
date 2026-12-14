@@ -63,6 +63,7 @@ const ParkScene=(()=>{
   ParkStageModels.create(geo,ParkModel,ParkRides),
   ferrisModels.models,
   ParkCoasterModels.create(geo,ParkModel,ParkCoaster,ParkRides),
+  {[ParkCustomCoasterStation.design.id]:ParkCustomCoasterStation.create(geo)},
   ParkSplashModels.create(geo,ParkRides),
   ParkCarnivalModels.create(geo,ParkCarnival),
   shopModels,facilityModels,treeModels.models,flowerModels.models,furnitureModels.models,
