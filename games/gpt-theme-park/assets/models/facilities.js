@@ -290,6 +290,7 @@ const ParkFacilityModels=(()=>{
   N:['101','111','111','111','101'],O:['111','101','101','101','111'],
   S:['111','100','111','001','111'],T:['111','010','010','010','010'],
   W:['101','101','111','111','101'],
+  M:['101','111','111','101','101'],I:['111','010','010','010','111'],D:['110','101','101','101','110'],P:['110','101','110','100','100'],
   L:['100','100','100','100','111'],U:['101','101','101','101','111'],G:['111','100','101','101','111']
  };
  function welfareSign(x,y,z,label,pixel){
@@ -350,6 +351,73 @@ const ParkFacilityModels=(()=>{
   staffWelfareShell(x,z,{w:4,d:4,wallHeight:2.55,accent:'#528590',label:'STAFF WC',windows:false});
   box(x+.85,2.975,z-.87,.65,.205,.61,'#9bafb0');
  }
+ // OPS-04E visual shell. Front is +Z; no worker jobs or service reservations.
+ function maintenanceDepot(x,z){
+  const B=(X,Y,Z,w,h,d,c)=>box(x+X,Y,z+Z,w,h,d,c);
+  const steel=surface('#819197','paintedMetal'),dark=surface('#37454a','paintedMetal'),
+   roofMetal=surface('#526269','paintedMetal'),cream='#d9d6c9',amber='#e8b944',
+   glass=surface('#79a7b3','glass'),lamp=surface('#ffe0a2','emissive'),concrete='#a4aaa7';
+  // Concrete workshop apron, two service bays and distinct pedestrian entrance.
+  B(0,.02,0,11.76,.13,7.76,concrete);
+  B(0,.15,2.71,11.46,.04,2.20,'#b9bfbb');
+  B(-1.80,.19,-.68,7.52,3.30,5.04,cream);
+  B(3.83,.19,-.68,3.40,2.88,5.04,'#a0a8a3');
+  B(-1.80,.19,1.88,7.55,.34,.12,dark);
+  B(3.83,.19,1.88,3.42,.34,.12,dark);
+  // Tall framed ribbed garage shutters, each with overhead safety stripe.
+  for(const X of [-3.65,.05]){
+   B(X,.19,1.89,3.32,2.78,.19,dark);
+   B(X,.25,2.01,3.05,2.60,.10,steel);
+   for(let i=0;i<10;i++)B(X,.37+i*.24,2.075,3.03,.035,.028,'#52636a');
+   B(X,.31,2.075,3.05,.10,.035,dark);
+   B(X,2.82,2.075,3.32,.20,.14,amber);
+   for(let i=0;i<6;i++)B(X-1.37+i*.55,2.83,2.16,.25,.17,.025,dark);
+   for(const off of [-1.55,1.55]){
+    B(X+off,.19,2.16,.105,.80,.105,amber);
+    B(X+off,.67,2.16,.112,.12,.112,dark);
+   }
+   B(X,3.10,2.10,.50,.12,.18,lamp);
+   B(X-1.45,.191,2.95,.075,.016,1.25,amber);
+   B(X+1.45,.191,2.95,.075,.016,1.25,amber);
+  }
+  // Office door faces the same public frontage and has its own clear approach.
+  B(3.20,.20,1.89,1.35,2.40,.17,dark);
+  B(3.20,.27,2.00,1.14,2.18,.075,glass);
+  B(3.20,.27,2.05,.055,2.18,.035,dark);
+  B(3.61,1.21,2.06,.07,.24,.045,amber);
+  B(4.73,1.10,1.89,1.26,1.25,.14,dark);
+  B(4.73,1.17,1.99,1.08,1.11,.065,glass);
+  B(4.73,1.68,2.04,1.10,.055,.04,dark);
+  B(3.76,2.72,2.26,3.48,.15,.88,dark);
+  B(3.76,2.87,2.26,3.48,.09,.88,amber);
+  // Side windows, corrugated cladding, low-pitched roof and vents.
+  for(const side of [-1,1]){
+   const X=side<0?-5.57:5.55;
+   for(const Z of [-2.25,-.85,.55]){
+    B(X,1.65,Z,.12,.92,1.02,dark);
+    B(X+side*.075,1.72,Z,.035,.78,.86,glass);
+    B(X+side*.095,2.08,Z,.025,.045,.88,steel);
+   }
+  }
+  B(-1.80,3.49,-.68,7.78,.17,5.28,dark);
+  roof(x-1.80,3.66,z-.68,7.76,5.24,.78,roofMetal);
+  B(3.83,3.07,-.68,3.56,.18,5.28,dark);
+  B(3.83,3.25,-.68,3.32,.12,5.00,roofMetal);
+  B(-1.80,4.43,-1.50,.64,.27,.85,steel); // measured top = 4.70 wu
+  for(const X of [3.20,4.40]){
+   B(X,3.37,-1.85,.92,.38,.76,steel);
+   for(let i=0;i<3;i++)B(X-.27+i*.27,3.75,-1.85,.09,.05,.55,dark);
+  }
+  // Front fascia and readable mesh lettering use the existing facility sign.
+  B(-1.80,3.03,2.01,5.85,.43,.16,dark);
+  welfareSign(x-1.80,3.10,z+2.10,'MAINTENANCE DEPOT',.074);
+  // Fixed workshop props, placed to the side of the apron, not across access.
+  B(5.14,.19,2.62,.87,.64,.64,dark);
+  B(5.14,.83,2.62,.92,.10,.67,amber);
+  for(let i=0;i<3;i++)B(5.14,.34+i*.15,2.96,.66,.045,.05,steel);
+  B(-5.13,.19,2.72,.58,.67,.65,steel);
+  B(-5.13,.86,2.72,.62,.09,.69,dark);
+ }
  function legacyStaffLounge(x,z,part,paving){
   if(part!=='track'){
   box(x,.03,z,3.76,.13,3.70,'#b9af9a');
@@ -380,6 +448,7 @@ const ParkFacilityModels=(()=>{
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
    }
   return {restroomSign,restroom,models:{
+   maintenance_depot:{build:({x,z})=>maintenanceDepot(x,z)},
    staff_canteen:{build:({x,z})=>staffCanteen(x,z)},
    staff_restroom:{build:({x,z})=>staffRestroom(x,z)},
    staff_lounge:{build:({x,z,part})=>staffLounge(x,z,part)},

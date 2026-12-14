@@ -322,6 +322,8 @@ OPS-03A–D review — v0.5.264: stationary assignments revalidate safe entry an
 
 **Planned** · `ops-04e`
 
+OPS-04E visual foundation (v0.5.294): added public `maintenance_depot` (6 × 4, $1,800, measured 4.70 wu), with twin roller shutters, safety markings, workshop props, glazed staff door and rooftop vents. Existing facility model family, generic assembly, public frontage, catalogue and Codex are reused. No mechanic routing, depot occupancy, repair/service behavior or custom UI. OPS-04E remains incomplete until staff integration; 04G owns the dashboard.
+
 - Add an optional buildable 6 × 4 staff facility with workshop garage, tool storage and industrial safety markings; follow current building creation, height metadata, shared construction, access, catalogue and preview standards. It is a mechanic base, not a construction prerequisite or separate staffing system. Existing parks and repair work operate normally without a depot.
 - Idle mechanics may use a connected depot through shared staff routing and bounded occupancy/claims, while welfare and urgent jobs retain priority. Reuse existing dispatch, no teleporting, no new permanent roster, no replacement for Staff Lounge. Handle multiple depots, full/unreachable depots, closure/removal and saves; leave management dashboard for 04G. No spare-parts economy.
 

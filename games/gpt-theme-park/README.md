@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.293
+# GPT Theme Park — v0.5.294
+
+OPS-04E visual foundation (v0.5.294): added public `maintenance_depot` (6 × 4, $1,800, measured 4.70 wu), with twin roller shutters, safety markings, workshop props, glazed staff door and rooftop vents. Existing facility model family, generic assembly, public frontage, catalogue and Codex are reused. No mechanic routing, depot occupancy, repair/service behavior or custom UI. OPS-04E remains incomplete until staff integration; 04G owns the dashboard.
 
 TIME-01A — v0.5.293: `simulation/time-climate/calendar.js` owns `MINUTES_PER_SIMULATION_SECOND=1`, `toParkMinutes(seconds)` and `toSimulationSeconds(minutes)`. App clock and research share the frame's converted park-minute delta; staff payroll and finite job progress use the same conversion. Guide and Guest Insights convert durations through Calendar. Existing absolute park minutes, construction deadlines, saved work and daily wage amounts remain unchanged. Movement, needs integration, visitor decision cadence, authored ride/service seconds and playback speeds remain unchanged. Until TIME-01B, existing visitor outing defaults retain their simulation-second values (3/4/4/3 park hours, ±1 hour, up to 1 hour happiness extension, 6-hour cap). Do not claim the intended 6/8/8/6-hour balance is restored yet. B rebalances visitor outings, shared needs/stamina and arrivals; C audits all other park-minute consumers; D handles integrated tests, UI/Lab and device verification.
 
