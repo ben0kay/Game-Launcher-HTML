@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.377
+# GPT Theme Park — v0.5.378
+
+POV-06 — v0.5.378: experimental free walking camera via the eye button beside Save. Click an existing public path or queue tile; arrow keys/WASD walk at 3.2 wu/s using real frame time, mouse pointer lock supplies yaw/pitch (drag fallback), and touch arrows provide movement. Shared perspective camera and exact rendered queue centerline, revision-keyed path surface with small player radius and bounded steps; no off-path/ride entry or guest/save changes. Escape/Exit restores management view. Tile/path boundaries only, not individual scenery or people collision. Focused isolated checks; browser/device verification pending.
 
 TRACK-EDIT-02 — v0.5.377: select paid pillar heads or spans directly; compact pose/tangent controls and projected diamond drag edit a draft, then Apply commits through rides.coasterEditing. Overlay uses authoritative samples; green certified, red first fault (including second overlap location), grey unchecked. Explicit repair draft is available on previously train-invalid routes; geometry, costs, occupancy and operational certification remain enforced. Desktop/touch gesture integration and focused fixtures added; live browser/device and drag performance verification pending.
 

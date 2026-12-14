@@ -884,6 +884,10 @@ Visitor litter, functional disposal bins and janitor cleaning now live exclusive
 - Offer optional subtle walking bob, adjustable field of view and horizon stabilization, respecting motion preferences. Use perspective-aware culling and detail selection without rebuilding unrelated static meshes.
 - Measure frame time and triangles on desktop and portrait mobile with representative crowds and rides. Test boarding, unloading, hidden interiors, departures, resets, save/load and management-view restoration; no extra simulation or camera render.
 
+### POV-06 — Free walking POV (experimental)
+
+POV-06 — v0.5.378: experimental free walking camera via the eye button beside Save. Click an existing public path or queue tile; arrow keys/WASD walk at 3.2 wu/s using real frame time, mouse pointer lock supplies yaw/pitch (drag fallback), and touch arrows provide movement. Shared perspective camera and exact rendered queue centerline, revision-keyed path surface with small player radius and bounded steps; no off-path/ride entry or guest/save changes. Escape/Exit restores management view. Tile/path boundaries only, not individual scenery or people collision. Focused isolated checks; browser/device verification pending.
+
 Idea 04 (improved ride cameras) should reuse this foundation.
 
 ### Idea 18 — Park entrances, admissions & transport infrastructure

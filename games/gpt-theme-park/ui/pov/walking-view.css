@@ -28,3 +28,12 @@ body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#gues
 
 #walking-pov-look {white-space:nowrap;min-height:40px}
 #walking-pov-look[aria-pressed="true"] {background:#a5d9ff;color:#132438}
+
+#park-screen.free-pov-selecting canvas {cursor:crosshair}
+#park-screen.free-pov-selecting .bottom {visibility:hidden}
+#park-screen.free-walking .actions button:not(#free-pov),#park-screen.free-pov-selecting .actions button:not(#free-pov){visibility:hidden}
+#free-pov[aria-pressed="true"]{background:#a5d9ff;color:#132438}
+#walking-pov-activity[hidden],#walking-pov-look[hidden],.free-pov-controls[hidden]{display:none}
+.free-pov-controls{display:none;gap:4px;touch-action:none}
+.free-pov-controls button{min-width:42px;min-height:40px;touch-action:none;user-select:none}
+@media (pointer:coarse){.free-pov-controls:not([hidden]){display:flex}}

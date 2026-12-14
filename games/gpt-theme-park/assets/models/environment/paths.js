@@ -1,5 +1,17 @@
 'use strict';
 const ParkPathModels=(()=>{
+ // Shared queue centerline for rail rendering and free walking.
+ function queueCenterline(x,z,link){
+  const a=link.a,d=link.b||[-a[0],-a[1]],points=[],n=12;
+  const A=[x+a[0],z+a[1]],B=[x+d[0]*(link.b?1:.85),z+d[1]*(link.b?1:.85)];
+  const straight=a[0]+d[0]===0&&a[1]+d[1]===0;
+  for(let i=0;i<=n;i++){const t=i/n,u=1-t;
+   const px=straight?A[0]+(B[0]-A[0])*t:u*u*A[0]+2*u*t*x+t*t*B[0],pz=straight?A[1]+(B[1]-A[1])*t:u*u*A[1]+2*u*t*z+t*t*B[1];
+   const dx=straight?B[0]-A[0]:2*u*(x-A[0])+2*t*(B[0]-x),dz=straight?B[1]-A[1]:2*u*(z-A[1])+2*t*(B[1]-z),l=Math.hypot(dx,dz)||1;
+   points.push({x:px,z:pz,nx:-dz/l,nz:dx/l});
+  }
+  return points;
+ }
  function create(geo,ParkModel){
  const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface}=geo;
  // Queue surfaces and railings follow explicit chain links, not incidental neighboring tiles.
@@ -41,14 +53,7 @@ const ParkPathModels=(()=>{
  }
  function queueTile(b,x,z,link=queueLinks.get(b)){
   if(!link)return;
-  const a=link.a,d=link.b||[-a[0],-a[1]],points=[],n=12;
-  const A=[x+a[0],z+a[1]],B=[x+d[0]*(link.b?1:.85),z+d[1]*(link.b?1:.85)];
-  const straight=a[0]+d[0]===0&&a[1]+d[1]===0;
-  for(let i=0;i<=n;i++){const t=i/n,u=1-t;
-   const px=straight?A[0]+(B[0]-A[0])*t:u*u*A[0]+2*u*t*x+t*t*B[0],pz=straight?A[1]+(B[1]-A[1])*t:u*u*A[1]+2*u*t*z+t*t*B[1];
-   const dx=straight?B[0]-A[0]:2*u*(x-A[0])+2*t*(B[0]-x),dz=straight?B[1]-A[1]:2*u*(z-A[1])+2*t*(B[1]-z),l=Math.hypot(dx,dz)||1;
-   points.push({x:px,z:pz,nx:-dz/l,nz:dx/l});
-  }
+  const points=queueCenterline(x,z,link),n=points.length-1,d=link.b||[-link.a[0],-link.a[1]];
   const pt=(p,w,y)=>[p.x+p.nx*w,y,p.z+p.nz*w];
   for(let i=0;i<n;i++){const p=points[i],q=points[i+1];
    quad(pt(p,-.66,.095),pt(q,-.66,.095),pt(q,.66,.095),pt(p,.66,.095),'#597a95');
@@ -83,6 +88,6 @@ const ParkPathModels=(()=>{
  function previewQueue(b){queueTile(b,(b.x+.5)*2,(b.z+.5)*2,{a:[0,-1],b:[0,1]});}
  return {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature:b=>JSON.stringify(queueLinks.get(b)??null)};
  }
- return {create};
+ return {create,queueCenterline};
 })();
 if(typeof module!=='undefined')module.exports=ParkPathModels;

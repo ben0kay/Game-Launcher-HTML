@@ -12,12 +12,12 @@ const ParkPerspectiveCamera=(()=>{
   const depthScale=(far+near)/(far-near);
   const depthOffset=-2*far*near/(far-near);
   const halfHeight=Math.tan(verticalFov/2);
-  let x=0,y=0,z=0,heading=0,sin=0,cos=1,turning=false;
+  let x=0,y=0,z=0,heading=0,sin=0,cos=1,pitch=0,sp=0,cp=1,turning=false;
 
   let wasRiding=false,lastSeatHeading=0,lookYaw=0;
   let previousX=null,previousZ=null,phase=0;
   function updateFacing(){
-   sin=Math.sin(heading+lookYaw);cos=Math.cos(heading+lookYaw);
+   sin=Math.sin(heading+lookYaw);cos=Math.cos(heading+lookYaw);sp=Math.sin(pitch);cp=Math.cos(pitch);
   }
   function setLookYaw(yaw){
    const next=Math.max(-Math.PI/2,Math.min(Math.PI/2,yaw));
@@ -28,7 +28,13 @@ const ParkPerspectiveCamera=(()=>{
   }
   const shortestTurn=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
+  function freePose(person,eyeHeight){
+   const changed=x!==person.x||y!==person.y+eyeHeight||z!==person.z||heading!==person.heading||pitch!==person.pitch||lookYaw!==0;
+   x=person.x;y=person.y+eyeHeight;z=person.z;heading=person.heading;pitch=person.pitch;lookYaw=0;turning=false;
+   wasRiding=false;previousX=null;previousZ=null;phase=0;updateFacing();return changed;
+  }
   function follow(person,eyeHeight,dt=null,headBob=false){
+   pitch=0;
    const riding=person.stage==='riding';
    const basis=riding?person.rideBasis:null;
    const up=basis?.up,forward=basis?.forward;
@@ -70,8 +76,8 @@ const ParkPerspectiveCamera=(()=>{
 
   function applyProjection(gl,loc,width,height){
    gl.uniform3f(loc.uRight,-cos,0,sin);
-   gl.uniform3f(loc.uUp,0,1,0);
-   gl.uniform3f(loc.uForward,-sin,0,-cos);
+   if(pitch)gl.uniform3f(loc.uUp,-sin*sp,cp,-cos*sp);else gl.uniform3f(loc.uUp,0,1,0);
+   gl.uniform3f(loc.uForward,-sin*cp,pitch?-sp:0,-cos*cp);
    gl.uniform3f(loc.uCenter,x,y,z);
    gl.uniform2f(loc.uScale,height/(width*halfHeight),1/halfHeight);
    gl.uniform2f(loc.uOffset,0,0);
@@ -80,11 +86,11 @@ const ParkPerspectiveCamera=(()=>{
 
   function project(px,py,pz){
    const rect=canvas.getBoundingClientRect();
-   const dx=px-x,dz=pz-z,depth=dx*sin+dz*cos;
+   const dx=px-x,dy=py-y,dz=pz-z,along=dx*sin+dz*cos,depth=along*cp+dy*sp;
    if(!rect.width||!rect.height||depth<near||depth>far)return null;
    const pixels=rect.height/(2*depth*halfHeight);
    return {x:rect.left+rect.width/2+(-dx*cos+dz*sin)*pixels,
-    y:rect.top+rect.height/2-(py-y)*pixels,span:depth*halfHeight};
+    y:rect.top+rect.height/2-(dy*cp-along*sp)*pixels,span:depth*halfHeight};
   }
 
   function sphereVisibility(width,height,marginPixels=8){
@@ -92,19 +98,19 @@ const ParkPerspectiveCamera=(()=>{
    const horizontal=halfHeight*(width/height+margin),vertical=halfHeight*(1+margin);
    const sideNormal=Math.hypot(1,horizontal),topNormal=Math.hypot(1,vertical);
    return (px,py,pz,radius)=>{
-    const dx=px-x,dz=pz-z,depth=dx*sin+dz*cos;
+    const dx=px-x,dy=py-y,dz=pz-z,along=dx*sin+dz*cos,depth=along*cp+dy*sp;
     return !(depth+radius<near||depth-radius>far||
      Math.abs(-dx*cos+dz*sin)>depth*horizontal+radius*sideNormal||
-     Math.abs(py-y)>depth*vertical+radius*topNormal);
+     Math.abs(dy*cp-along*sp)>depth*vertical+radius*topNormal);
    };
   }
 
   function projectedHeight(person,height){
-   const depth=(person.x-x)*sin+(person.z-z)*cos;
+   const depth=((person.x-x)*sin+(person.z-z)*cos)*cp+((person.y||0)-y)*sp;
    const conservativeDepth=depth-2.5*Math.max(1,person.scale);
    return conservativeDepth>near&&height>0&&person.scale>0?height*1.8*person.scale/(2*conservativeDepth*halfHeight):Infinity;
   }
-  return {follow,setLookYaw,get lookYaw(){return lookYaw},applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
+  return {follow,freePose,setLookYaw,get lookYaw(){return lookYaw},applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
  }
  return {create};
 })();

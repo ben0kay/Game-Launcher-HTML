@@ -8,9 +8,11 @@ const ParkWalkingPOV=(()=>{
    Number.isFinite(person.x)&&Number.isFinite(person.z)&&Number.isFinite(person.heading)&&Number.isFinite(person.scale);
  }
 
- function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false}){
+ function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false,freeButton,freeControls,paths,canFree,prepareFree}){
   if(!enabled||!scene.available)return null;
-  let target=null,camera=null,indoors=false;
+  let target=null,camera=null,indoors=false,free=null,selecting=false;
+  const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false;
+  const lookTitle=lookButton.title;
 
   let lookInput=null,drag=null;
   function releaseDrag(){
@@ -56,7 +58,7 @@ const ParkWalkingPOV=(()=>{
 
   function open(source){
    const person=source.selected();
-   if(target||!allowed()||!publicPose(person))return;
+   if(target||free||selecting||!allowed()||!publicPose(person))return;
    camera??=ParkPerspectiveCamera.create(canvas,land);
    camera.follow(person,ParkCharacterBody.eyeHeight(person));
    target={id:person.id,source};
@@ -70,6 +72,16 @@ const ParkWalkingPOV=(()=>{
   }
 
   function stop(restoreFocus=true){
+   if(free||selecting){
+    free=null;selecting=false;keys.clear();held.clear();
+    const pointer=freeDrag?.id;freeDrag=null;wasLocked=false;
+    if(pointer!==undefined&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
+    if(doc?.pointerLockElement===canvas)doc.exitPointerLock?.();
+    scene.setPerspective(null);screen.classList.remove('walking-pov','free-walking','free-pov-selecting');
+    freeButton.setAttribute('aria-pressed','false');lookButton.setAttribute('aria-pressed','false');lookButton.textContent='Look around';lookButton.title=lookTitle;
+    freeControls.hidden=true;lookButton.hidden=false;exitButton.textContent='Exit POV';activity.hidden=true;hud.hidden=true;
+    if(restoreFocus)freeButton.focus({preventScroll:true});invalidate();return;
+   }
    if(!target)return;
    const {id,source}=target;
    target=null;
@@ -87,7 +99,14 @@ const ParkWalkingPOV=(()=>{
    invalidate();
   }
 
-  function step(dt){
+  function step(dt,blocked=false){
+   if(free){
+    if(blocked){keys.clear();held.clear();return false;}
+    const surface=paths();if(!surface.canStand(free.x,free.z)){stop();notify('The path under the camera is no longer available.');return true;}
+    if(!keys.size&&!held.size)return false;
+    const moves=new Set();for(const key of keys)moves.add(ParkFreeWalk.axes[key]);for(const direction of held.values())moves.add(direction);
+    return ParkFreeWalk.move(free,moves,dt,surface)&&camera.freePose(free,ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}));
+   }
    if(!target)return false;
    const person=target.source.find(target.id);
    if(!person||person.stage==='gone'){
@@ -106,16 +125,73 @@ const ParkWalkingPOV=(()=>{
 
   for(const source of Object.values(sources))source.button.addEventListener('click',()=>open(source));
   exitButton.addEventListener('click',()=>stop());
-  lookButton.addEventListener('click',()=>{if(target)setLook(!lookInput)});
+  lookButton.addEventListener('click',()=>{if(free)requestLock();else if(target)setLook(!lookInput)});
   lookButton.addEventListener('keydown',event=>{
    if(!lookInput||indoors||(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'))return;
    event.preventDefault();
    const delta=event.key==='ArrowLeft'?Math.PI/12:-Math.PI/12;
    if(camera.setLookYaw(camera.lookYaw+delta))invalidate();
   });
+  function requestLock(){
+   if(!free||!canvas.requestPointerLock||doc?.pointerLockElement===canvas)return;
+   try{const result=canvas.requestPointerLock();result?.catch?.(()=>{});}catch{}
+  }
+  function freeLook(dx,dy){
+   if(!free||!ParkFreeWalk.look(free,dx,dy))return;
+   camera.freePose(free,ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}));invalidate();
+  }
+  if(freeButton){
+   freeButton.addEventListener('click',()=>{
+    if(free||selecting){stop();return;}
+    if(!canFree()){notify('Finish or cancel the current tool before entering free POV.');return;}
+    if(target)stop(false);
+    prepareFree();selecting=true;screen.classList.add('free-pov-selecting');
+    freeButton.setAttribute('aria-pressed','true');name.textContent='Choose a walking path';
+    activity.textContent='Click a public path or queue tile · Escape to cancel';activity.hidden=false;
+    exitButton.textContent='Cancel';lookButton.hidden=true;freeControls.hidden=true;hud.hidden=false;invalidate();
+   });
+   canvas.addEventListener('click',event=>{
+    if(!selecting)return;
+    event.preventDefault();const point=scene.pick(event.clientX,event.clientY),position=point&&paths().spawn(point.x,point.z);
+    if(!position){notify('Choose a public path or queue tile.');return;}
+    selecting=false;free=position;screen.classList.remove('free-pov-selecting');screen.classList.add('walking-pov','free-walking');
+    camera??=ParkPerspectiveCamera.create(canvas,land);camera.freePose(free,ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}));
+    onEnter();scene.setPerspective(camera,null);name.textContent='Free POV';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
+    exitButton.textContent='Exit POV';lookButton.hidden=false;lookButton.textContent='Mouse look';lookButton.title='Lock mouse for full look, or drag the view';
+    freeControls.hidden=false;exitButton.focus({preventScroll:true});requestLock();invalidate();
+   });
+   doc.addEventListener('pointerlockchange',()=>{
+    if(!free)return;
+    const locked=doc.pointerLockElement===canvas;
+    lookButton.setAttribute('aria-pressed',String(locked));
+    if(wasLocked&&!locked){stop();return;}wasLocked=locked;
+   });
+   doc.addEventListener('mousemove',e=>{if(free&&doc.pointerLockElement===canvas)freeLook(e.movementX,e.movementY);});
+   canvas.addEventListener('pointerdown',e=>{
+    if(!free||doc.pointerLockElement===canvas||e.button!==0||freeDrag)return;e.preventDefault();
+    freeDrag={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch{}
+   });
+   canvas.addEventListener('pointermove',e=>{if(freeDrag?.id!==e.pointerId||!free)return;freeLook(e.clientX-freeDrag.x,e.clientY-freeDrag.y);freeDrag.x=e.clientX;freeDrag.y=e.clientY;});
+   for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(freeDrag?.id===e.pointerId)freeDrag=null;});
+   doc.addEventListener('keydown',e=>{
+    if(!free&&!selecting)return;
+    if(doc.querySelector('dialog[open]'))return;
+    const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();stop();return;}
+    const direction=ParkFreeWalk.axes[k];if(!free||!direction||e.ctrlKey||e.metaKey||e.altKey)return;
+    e.preventDefault();e.stopImmediatePropagation();keys.add(k);invalidate();
+   },true);
+   doc.addEventListener('keyup',e=>{if(free)keys.delete(e.key.toLowerCase());},true);
+   const clearInput=()=>{keys.clear();held.clear();freeDrag=null;};
+   doc.defaultView?.addEventListener('blur',clearInput);doc.addEventListener('visibilitychange',()=>{if(doc.hidden)clearInput();});
+   for(const button of freeControls.querySelectorAll('[data-walk]')){
+    button.addEventListener('pointerdown',e=>{if(!free)return;e.preventDefault();held.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}invalidate();});
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,e=>held.delete(e.pointerId));
+   }
+  }
   return {
-   get active(){return !!target},
-   get turning(){return !!target&&!indoors&&camera.turning},
+   get active(){return !!target||!!free},
+   get selecting(){return selecting},
+   get turning(){return !!free?(keys.size>0||held.size>0):!!target&&!indoors&&camera.turning},
    paint(kind,person){sources[kind].button.hidden=!publicPose(person)},
    stop,step
   };
