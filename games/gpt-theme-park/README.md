@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.295
 
+COASTER-01B.5: validated draft custom_steel_coaster profile (shared station/socket data, 3 cars/12 seats, 3–18 wu spans, 1–36 wu height, ±60° pitch, ±65° bank, 128 pillars, provisional $110/wu and $65/support). Conservative 2.7 wu envelope is a provisional carrier/passenger allowance, not certified production clearance. Profile remains outside live builtins until B.6; Splash and Skyloop unchanged.
+
 COASTER-01B station art draft: reusable 8 × 5 station model with roof, loading platforms, straight rails, separate front access and end sockets. Development-only; profile certification, public catalogue and live construction/save integration remain pending.
 
 OPS-04A (v0.5.295): shared mechanical ride reliability curve has neutral hourly hazards 0.0005 at 100%, 0.01 at 40%, and 0.12 approaching zero (zero condition forces failure). Cubic interpolation above the existing threshold; linear below. Existing resistance, upgrades, usage-dependent wear, closure reasons, legacy mechanical threshold and manual repair remain. Running exposure is 1; available idle/loading is 0.10, closed idle or missing live record is 0; no live operations map retains ordinary open exposure 1. Optional fifth tickWear argument is a weather callback returning wearMultiplier and breakdownRiskMultiplier, finite positive clamped 0.1–5; absent/invalid is neutral. No new state, per-frame loops or active weather. Seeded condition tests and calibration added; full CI/live verification pending.

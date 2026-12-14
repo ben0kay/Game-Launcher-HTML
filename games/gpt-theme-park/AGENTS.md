@@ -254,3 +254,6 @@ TIME-01A — v0.5.293: `simulation/time-climate/calendar.js` owns `MINUTES_PER_S
 
 
 OPS-04A (v0.5.295): shared mechanical ride reliability curve has neutral hourly hazards 0.0005 at 100%, 0.01 at 40%, and 0.12 approaching zero (zero condition forces failure). Cubic interpolation above the existing threshold; linear below. Existing resistance, upgrades, usage-dependent wear, closure reasons, legacy mechanical threshold and manual repair remain. Running exposure is 1; available idle/loading is 0.10, closed idle or missing live record is 0; no live operations map retains ordinary open exposure 1. Optional fifth tickWear argument is a weather callback returning wearMultiplier and breakdownRiskMultiplier, finite positive clamped 0.1–5; absent/invalid is neutral. No new state, per-frame loops or active weather. Seeded condition tests and calibration added; full CI/live verification pending.
+
+
+COASTER-01B.5: use `ParkTrackProfiles.drafts.get('custom_steel_coaster')` and shared `stationDesign` for development; all angles in radians, dimensions in world units. Keep drafts out of live asset registration until station lane, carrier/passenger/support art and station joins are certified, and B.6 validates live transactions. No duplicate rail or socket definitions, no per-tick clearance.

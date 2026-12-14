@@ -815,7 +815,9 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 #### COASTER-01B — Shared vertical clearance, station & track profiles
 
-**Foundation implemented; station art drafted; playable profile and live enforcement pending** · `coaster-01b`
+**Foundation implemented; station art and draft profile implemented; certification and live enforcement pending** · `coaster-01b`
+
+- COASTER-01B.5: validated draft custom_steel_coaster profile (shared station/socket data, 3 cars/12 seats, 3–18 wu spans, 1–36 wu height, ±60° pitch, ±65° bank, 128 pillars, provisional $110/wu and $65/support). Conservative 2.7 wu envelope is a provisional carrier/passenger allowance, not certified production clearance. Profile remains outside live builtins until B.6; Splash and Skyloop unchanged.
 
 - COASTER-01B station art draft: reusable 8 × 5 station model with roof, loading platforms, straight rails, separate front access and end sockets. Development-only; profile certification, public catalogue and live construction/save integration remain pending.
 

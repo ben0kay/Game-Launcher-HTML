@@ -4,10 +4,8 @@
 const ParkCustomCoasterStation=(()=>{
  const freeze=Object.freeze;
  // Model-centred world units; ports are future catalogue tile coordinates.
- const design=freeze({id:'custom_coaster_station',w:8,h:5,height:5.3,
-  ports:freeze([freeze({role:'entrance',x:1,z:5,dx:0,dz:1,apron:2}),freeze({role:'exit',x:6,z:5,dx:0,dz:1,apron:2})]),
-  track:freeze({gauge:.86,railRadius:.105,railY:1.05,centerZ:-1.3,
-   anchors:freeze({entry:freeze({x:-8,y:1.05,z:-1.3,yaw:Math.PI/2,pitch:0}),exit:freeze({x:8,y:1.05,z:-1.3,yaw:Math.PI/2,pitch:0})})})});
+ const Profiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../../../simulation/tracks/profiles.js');
+ const design=Profiles.stationDesign;
  function create(geo){
   const {box,rod,quad,tri,surface}=geo;
   function build({x=0,z=0}={}){
