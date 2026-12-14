@@ -16,6 +16,20 @@ const ParkSunshineMeadows={
   parkingAisles:[135.5,160.5],stalls:{firstX:-2.5,count:28,spacing:3},
   eastReserve:{minX:384,maxX:436,minZ:-306,maxZ:92}
  },
+ // GATE-06A art review only. GATE-06B replaces this preview with saved construction state.
+ transportSitePreview:true,
+ transportSites:[
+  {id:'parking-south-a',type:'parking',label:'South parking A',roadId:'south',along:130,width:64,depth:52,price:6000},
+  {id:'parking-south-b',type:'parking',label:'South parking B',roadId:'south',along:207,width:64,depth:52,price:6000},
+  {id:'parking-east-a',type:'parking',label:'East parking A',roadId:'east',along:-170,width:64,depth:52,price:6000},
+  {id:'coach-west',type:'coach',label:'West coach lay-by',roadId:'south',along:-80,width:32,depth:10,price:1800},
+  {id:'coach-south-east',type:'coach',label:'South-east coach lay-by',roadId:'south',along:266,width:32,depth:10,price:1800},
+  {id:'coach-east-a',type:'coach',label:'East coach lay-by A',roadId:'east',along:-60,width:32,depth:10,price:1800},
+  {id:'coach-east-b',type:'coach',label:'East coach lay-by B',roadId:'east',along:35,width:32,depth:10,price:1800},
+  {id:'port-west',type:'port',label:'West passenger terminal',roadId:'south',along:-55,price:18000,
+   footprint:{minX:-130,maxX:-36,minZ:216,maxZ:272},quayX:-106,
+   approachWidth:10,berthLength:42,terminal:{x:-73,z:244,width:28,depth:22}}
+ ],
  arrival:{
   startZ:128,
   shore:[{z:128,x:-266},{z:144,x:-234},{z:160,x:-192},{z:176,x:-151},

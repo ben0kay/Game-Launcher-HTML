@@ -915,7 +915,13 @@ Fixed authored transport sites supersede freeform exterior land painting: GATE-0
 
 #### GATE-06 — Authored transport sites & construction unlocks
 
-**Planned** · `gate-06`
+**GATE-06A implemented in v0.5.342 (art review); GATE-06B planned** · `gate-06`
+
+GATE-06A — v0.5.342: three fixed parking expansion lots, four coach lay-bys and one west passenger port are compiled from immutable map descriptors. Full static art is temporarily visible for owner review; the preview adds no live stalls, coach stops, berths, purchases or saved state. GATE-06B replaces the map art-preview flag with shared construction/ownership state; later phases activate transport.
+
+**GATE-06B — Purchase and construction:** replace temporary preview with reserved/locked, purchased/building and built presentation; use saved site IDs, finance/inspector/construction contracts, no live destinations until later phases.
+
+- GATE-06A (v0.5.342): three 24-stall expansion lots, four one-coach lay-bys and one western port are authored and visible for visual review only. GATE-06B remains the purchase, construction and save-state integration; GATE-10/11/15 activate actual transport capacity. Replace the temporary art preview flag with reserved/built presentation in GATE-06B.
 
 - Use fixed map-authored expansion sites instead of freeform transport land painting. On Sunshine Meadows, design several parking expansions with preset stall layouts, three or four additional coach/bus lay-bys in total (not per frontage), and one preset waterfront passenger port with terminal and ship berth. Place sites along the southern/eastern roads and western coast as appropriate; exact parking count, coordinates, costs and capacities remain map data for owner visual review. Preserve existing starter parking, coach bay, main gate and ordinary park land purchases.
 

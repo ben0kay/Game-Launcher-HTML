@@ -1,4 +1,8 @@
-# GPT Theme Park — v0.5.341
+# GPT Theme Park — v0.5.342
+
+GATE-06A — v0.5.342: three fixed parking expansion lots, four coach lay-bys and one west passenger port are compiled from immutable map descriptors. Full static art is temporarily visible for owner review; the preview adds no live stalls, coach stops, berths, purchases or saved state. GATE-06B replaces the map art-preview flag with shared construction/ownership state; later phases activate transport.
+
+Site models: `assets/models/environment/transport-sites.js` reuses starter parking paint, draws rotated lay-bys and waterfront terminal/pier; `maps/configuration.js` validates fixed footprints, road sockets, shore, overlap and intended destinations. Provisional costs and capacities are non-operational metadata.
 
 GATE-06 roadmap revision (planning only): fixed authored parking expansions, three or four additional coach lay-bys and a preset port replace freeform transport land painting. Build full static models and shared purchase/construction states in GATE-06; activate capacity only in GATE-10/11/15. Existing phase IDs preserved. No new transport sites implemented yet.
 

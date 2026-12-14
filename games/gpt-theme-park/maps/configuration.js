@@ -82,7 +82,9 @@ const ParkMapConfiguration=(()=>{
    }
    return points.at(-1).x;
   }
-  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,
+  const transportSites=compileTransportSites(def.transportSites,land,bounds,tile,frontage,arrival,arrivalShoreX);
+  requireMap(def.transportSitePreview===undefined||typeof def.transportSitePreview==='boolean','transport site preview');
+  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,transportSites,transportSitePreview:def.transportSitePreview===true,
    keyCount,inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved,entranceEdge,arrivalShoreX});
  }
 
@@ -152,6 +154,82 @@ const ParkMapConfiguration=(()=>{
    arrival[key]=b;
   }
   return Object.freeze(arrival);
+ }
+
+ // Map-owned exterior sites. All destination metadata is inert until an operational
+ // provider explicitly registers a completed site; never append to starter stalls.
+ function compileTransportSites(raw,land,bounds,tile,f,arrival,shore){
+  if(raw===undefined)return Object.freeze([]);
+  requireMap(Array.isArray(raw)&&raw.length<=64,'transport sites');
+  const ids=new Set(),occupied=[];
+  const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
+  const build={minX:bounds.minX*tile,maxX:bounds.maxX*tile,minZ:bounds.minZ*tile,maxZ:bounds.maxZ*tile};
+  const starterLot={minX:f.parkingX-f.parkingWidth/2-.5,maxX:f.parkingX+f.parkingWidth/2+.5,minZ:f.roadFar,maxZ:f.parkingZ+f.parkingDepth/2+.5};
+  const protectedAreas=[build,starterLot];
+  for(const r of f.roadSegments)protectedAreas.push(r.axis==='x'?
+   {minX:r.from,maxX:r.to,minZ:r.center-r.width/2,maxZ:r.center+r.width/2}:
+   {minX:r.center-r.width/2,maxX:r.center+r.width/2,minZ:r.from,maxZ:r.to});
+  const dry=b=>{
+   const zs=[b.minZ,b.maxZ,...arrival.shore.filter(p=>p.z>b.minZ&&p.z<b.maxZ).map(p=>p.z)];
+   return zs.every(z=>z<arrival.startZ||b.minX>=shore(z)-1e-7);
+  };
+  const point=(x,z)=>Object.freeze({x,z});
+  function claim(b,id,allowWater=false){
+   requireMap(encloses(land,b)&&!protectedAreas.some(p=>overlaps(b,p))&&!occupied.some(p=>overlaps(b,p))&&(allowWater||dry(b)),'transport site bounds/overlap '+id);
+   occupied.push(b);
+  }
+  return Object.freeze(raw.map(s=>{
+   requireMap(s&&typeof s.id==='string'&&/^[a-z0-9-]+$/.test(s.id)&&!ids.has(s.id)&&typeof s.label==='string'&&s.label.length>0&&
+    ['parking','coach','port'].includes(s.type)&&integer(s.price)&&s.price>=0,'transport site identity');
+   ids.add(s.id);
+   const r=f.roadSegments.find(r=>r.id===s.roadId);
+   requireMap(r&&finite(s.along),'transport site road '+s.id);
+   const edge=r.center+r.width/2,axis=r.axis;
+   const world=(u,v)=>axis==='x'?point(s.along+u,edge+v):point(edge+v,s.along-u);
+   const rect=(u0,u1,v0,v1)=>{
+    const a=world(u0,v0),b=world(u1,v1);
+    return Object.freeze({minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)});
+   };
+   const roadAccess=world(0,0);
+   if(s.type==='port'){
+    requireMap(axis==='x'&&finite(s.quayX)&&finite(s.approachWidth)&&s.approachWidth>=8&&finite(s.berthLength)&&s.berthLength>=30,'port layout');
+    const footprint=rectangle(s.footprint,finite,'port footprint'),t=s.terminal;
+    requireMap(t&&[t.x,t.z,t.width,t.depth].every(finite)&&t.width>=16&&t.depth>=12,'port terminal');
+    const terminal=Object.freeze({...t}),tb={minX:t.x-t.width/2,maxX:t.x+t.width/2,minZ:t.z-t.depth/2,maxZ:t.z+t.depth/2};
+    const approach=rectangle({minX:s.along-s.approachWidth/2,maxX:s.along+s.approachWidth/2,minZ:edge,maxZ:footprint.minZ},finite,'port approach');
+    requireMap(approach.minX>=r.from&&approach.maxX<=r.to&&approach.minX>=footprint.minX&&approach.maxX<=footprint.maxX&&
+     footprint.minZ>=arrival.startZ&&footprint.minX+12<=s.quayX&&s.quayX+8<footprint.maxX&&
+     s.berthLength<=footprint.maxZ-footprint.minZ-14&&encloses(footprint,tb)&&tb.minX>=s.quayX+4&&dry(tb)&&
+     [footprint.minZ,footprint.maxZ,...arrival.shore.filter(p=>p.z>footprint.minZ&&p.z<footprint.maxZ).map(p=>p.z)].every(z=>Math.abs(shore(z)-s.quayX)<1e-7),'port shore/access '+s.id);
+    claim(footprint,s.id,true);claim(approach,s.id);
+    return Object.freeze({id:s.id,type:s.type,label:s.label,price:s.price,roadId:r.id,axis,along:s.along,edge,footprint,approach,terminal,quayX:s.quayX,berthLength:s.berthLength,roadAccess,
+     pedestrianAccess:point(s.along,footprint.minZ),berth:point(s.quayX-8,footprint.minZ+4+s.berthLength/2),pierZ:footprint.maxZ-5,capacity:1});
+   }
+   requireMap(finite(s.width)&&finite(s.depth)&&s.width>=30&&s.width<=128&&s.depth>0&&s.depth<=100&&
+    s.along-s.width/2>=r.from&&s.along+s.width/2<=r.to,'transport site dimensions '+s.id);
+   const footprint=rect(-s.width/2,s.width/2,0,s.depth);
+   claim(footprint,s.id);
+   const common={id:s.id,type:s.type,label:s.label,price:s.price,roadId:r.id,axis,along:s.along,edge,width:s.width,depth:s.depth,footprint,roadAccess};
+   if(s.type==='coach'){
+    requireMap(s.width>=30&&s.depth>=10,'coach layout');
+    return Object.freeze({...common,capacity:1,stop:world(0,3),entry:world(s.width/2-2,0),exit:world(-s.width/2+2,0),pedestrianAccess:world(0,s.depth-1)});
+   }
+   requireMap(s.width===64&&s.depth===52,'parking recipe dimensions');
+   // Reuse the starter parking art recipe in local site coordinates.
+   const layout=Object.freeze({parkingX:0,parkingZ:30,parkingWidth:63,parkingDepth:43,roadFar:0,parkingNear:8.5,
+    driveways:Object.freeze([-22,22]),parkingAisles:Object.freeze([17.5,42.5]),parkingRows:Object.freeze([11,24,36,49])});
+   const stalls=[];
+   for(let row=0;row<layout.parkingRows.length;row++){
+    const z=layout.parkingRows[row],aisle=layout.parkingAisles[row<2?0:1];
+    for(let x=-27;x<=27;x+=3){
+     if(Math.abs(x)<=6||layout.driveways.some(d=>Math.abs(d-x)<=5))continue;
+     const drive=x<0?-22:22,local=Object.freeze({x,z,row,aisle,drive,accessible:Math.abs(x)<10});
+     const p=world(x,z);
+     stalls.push(Object.freeze({id:s.id+':'+row+':'+x,x:p.x,z:p.z,local,aisle:world(x,aisle),drive:world(drive,0)}));
+    }
+   }
+   return Object.freeze({...common,layout,stalls:Object.freeze(stalls),capacity:stalls.length,pedestrianAccess:world(0,0)});
+  }));
  }
 
  return {create,MAX_TILE_KEYS};

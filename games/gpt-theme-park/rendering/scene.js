@@ -79,7 +79,8 @@ const ParkScene=(()=>{
  const {gate}=ParkRoadModels.create(geo,ParkModel,grandEntrance);
  const {parking}=ParkParkingModels.create(geo,ParkModel,lamp);
  const {arrivalGround}=ParkWaterfrontModels.create(geo,ParkModel);
- const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,()=>gate(false),parking,perimeter);
+ const transportSiteModels=ParkTransportSiteModels.create(geo,ParkModel,lamp,ParkParkingModels.create);
+ const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,()=>gate(false),()=>{parking();transportSiteModels.drawPreview()},perimeter);
  const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
  const titleDiorama=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
@@ -164,7 +165,7 @@ const ParkScene=(()=>{
   replace,upload,releaseBuffer,
   staticContact:(builds,parcels,high)=>shadowGeometry.staticContact(builds,parcels,high,perimeter),
   guestContact:(guests,high)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest),
-  boundary:parcels=>{gate(false);perimeter(ParkModel.boundary({parcels}))}
+  boundary:parcels=>{gate(false);perimeter(ParkModel.boundary({parcels}));transportSiteModels.drawPreviewShadows()}
  });
  const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh,vertexCount});
  const wasteRenderer=ParkGroundMessRenderer.create({upload,release:releaseMesh,models:ParkGroundMessModels.create(geo),model:ParkModel});
