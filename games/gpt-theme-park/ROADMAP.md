@@ -378,6 +378,8 @@ Focused lifecycle, offline, and deterministic wear checks passed locally. Live d
 
 LITTER-00 — v0.5.302: `simulation/maintenance/cleanliness.js` owns the incremental source registry, stable source keys, capped per-tile contributions and cached 0–100 score normalized by connected public-path tiles. Registered sources can expose clean facility counts and affected counts; no actual waste source is registered yet. Local tile and bounded area queries are read-only; topology changes reconcile removed paths, new/load parks start fresh and owners will rebuild sources from their durable state in later phases. `ui/hud/cleanliness-panel.js` uses the existing insight toolbar and HUD cadence, shows actual employed janitors and marks unavailable mechanics as not yet active. The broom is hidden during placement. No save fields, rating effects, visitor logic, litter rendering or janitor jobs. Focused logic/mock checks passed; full CI and live desktop/mobile checks pending.
 
+LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and BFS reachability count; skip unchanged graph snapshots, validate canonical map tile keys, and never mutate graph-owned arrays/sets on reset. The panel refreshes on paused recruitment changes and rejects opening during placement. Source counts and score remain derived, not saved. Focused source, lifecycle, graph-isolation and panel checks passed; live desktop/mobile verification remains outstanding. CI reported 67 Theme Park failures both before and after LITTER-00; the new cleanliness and offline tests passed. No unrelated gameplay changes.
+
 #### LITTER-01 — Takeaway consumption
 
 **Planned** · `litter-01`

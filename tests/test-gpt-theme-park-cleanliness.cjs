@@ -7,6 +7,11 @@ model.tilePosition=k=>({x:k%5,z:Math.floor(k/5)});model.inside=(x,z)=>x>=0&&z>=0
 const check=(v,msg)=>assert(v,msg);
 const net=(paths,connected=paths)=>({paths:new Set(paths),distance:Array.from({length:25},(_,i)=>connected.includes(i)?0:-1)});
 function runChecks(){
+ const actualGraph=net([0,1,2]);actualGraph.reachable=[0,1,2];
+ const isolated=core.create(model);isolated.syncCoverage(actualGraph);const stable=isolated.snapshot();isolated.syncCoverage(actualGraph);check(isolated.snapshot()===stable,'same graph cache');isolated.reset();check(actualGraph.paths.size===3&&actualGraph.distance[0]===0&&actualGraph.reachable.length===3,'reset does not mutate navigation');
+ const aliases={...model,KEY_COUNT:26,tilePosition:k=>k===25?{x:0,z:0}:model.tilePosition(k),MAP:{validKey:k=>k<25}};
+ const canonical=core.create(aliases);canonical.syncCoverage(net([0,25]));canonical.register({id:'test'});check(!canonical.upsert('test','alias',25,1)&&canonical.tileScore(25)===null&&canonical.areaScore(25)===null,'reject legacy aliases');
+
  const c=core.create(model);check(c.snapshot().score===100,'empty');c.syncCoverage(net([0,1,2,3]));check(c.snapshot().usableTiles===4,'coverage');
  c.register({id:'ground-litter'});c.register({id:'bin',weight:.5});c.register({id:'dirty-toilet'});
  check(c.upsert('ground-litter',0,0,1),'litter insert');check(c.snapshot().score===75&&c.tileScore(0)===0&&c.areaScore(0,1)===50,'initial score');
@@ -23,5 +28,5 @@ function runChecks(){
 }
 runChecks();
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8'),sw=fs.readFileSync(path.join(dir,'park-sw.js'),'utf8');
-for(const asset of ['simulation/maintenance/cleanliness.js?v=1','ui/hud/cleanliness-panel.js?v=1','app.js?v=166']){assert(html.includes(asset));assert(sw.includes(asset));}
-assert(html.includes('aria-controls="cleanliness-window"'));assert(html.includes('id="cleanliness-window"'));assert(app.includes("'staff','cleanliness'"));assert(app.includes("if(scope.graph)placementStage('cleanliness'"));assert(app.includes("$('cleanliness-toggle').hidden=active"));assert(app.includes('parkCleanliness=ParkCleanliness.create(M)'));console.log('LITTER-00 cached cleanliness, coverage, source lifecycle, read-only queries, panel and offline wiring passed.');
+for(const file of ['simulation/maintenance/cleanliness.js','ui/hud/cleanliness-panel.js','app.js']){const url=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).find(u=>u.startsWith(file+'?v='));assert(url,file);assert(sw.includes(url),url);}
+assert(html.includes('aria-controls="cleanliness-window"'));assert(html.includes('id="cleanliness-window"'));assert(app.includes("'staff','cleanliness'"));assert(app.includes("if(scope.graph)placementStage('cleanliness'"));assert(app.includes("$('cleanliness-toggle').hidden=active"));assert(app.includes('parkCleanliness=ParkCleanliness.create(M)'));assert(app.includes("if(next==='cleanliness'&&placementActive())return;"));assert(app.includes("if(insight==='cleanliness'){cleanlinessPanel.paint();return;}"));console.log('LITTER-00 cached cleanliness, coverage, source lifecycle, read-only queries, panel and offline wiring passed.');

@@ -22,8 +22,9 @@ assert(staff.includes('payroll.advance(Calendar.toParkMinutes(dt))'));
 assert(read('ui/guide/visitor-guide.js').includes('Math.round(Calendar.toParkMinutes(s))'));
 assert(read('ui/hud/guest-insights-panel.js').includes('Math.round(Calendar.toParkMinutes(seconds))'));
 const html=read('index.html'),sw=read('park-sw.js');
-for(const url of ['simulation/time-climate/calendar.js?v=2','app.js?v=165','simulation/staff/staff.js?v=24','ui/guide/visitor-guide.js?v=5','ui/guide/park-guide.js?v=24','ui/hud/guest-insights-panel.js?v=2']){
- assert(html.includes(url)&&sw.includes(url),url);
+for(const file of ['simulation/time-climate/calendar.js','app.js','simulation/staff/staff.js','ui/guide/visitor-guide.js','ui/guide/park-guide.js','ui/hud/guest-insights-panel.js']){
+ const url=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).find(u=>u.startsWith(file+'?v='));
+ assert(url&&sw.includes(url),file);
 }
 assert(html.indexOf('simulation/time-climate/calendar.js?v=2')<html.indexOf('model.js?v='));
 console.log('TIME-01A: one minute per simulation second, pause/speeds, rollover, save clock, shared runtime conversions and cache versions passed.');

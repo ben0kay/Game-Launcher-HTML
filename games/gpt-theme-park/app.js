@@ -219,6 +219,7 @@
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
  function showInsight(next,focus=false){
+  if(next==='cleanliness'&&placementActive())return;
   const previous=insight;
   insight=next;
   if(next!=='staff'){staffScope=null;staffRole='all';staffRestOnly=false;staffRows.clear();$('staff-roster').replaceChildren()}
@@ -250,6 +251,7 @@
   invalidate();
  }
  function paintStaffRoster(){
+  if(insight==='cleanliness'){cleanlinessPanel.paint();return;}
   if(insight!=='staff')return;
   if(staffScope&&!state.builds.includes(staffScope))staffScope=null;
   const data=ParkStaff.roster(crew.workers,staffScope,staffRole,staffRestOnly);

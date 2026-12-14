@@ -12,7 +12,7 @@ const ParkCleanlinessPanel=(function panelModule(){
    if(nodes.meter.value!==score)nodes.meter.value=score;
    set(nodes.ground,counts['ground-litter']?.affected??inactive);
    const bins=counts.bin;
-   set(nodes.bins,bins?bins.total+' / '+bins.affected+' full':inactive);
+   set(nodes.bins,bins?bins.total+' / '+bins.affected:inactive);
    set(nodes.toilets,counts['dirty-toilet']?.affected??inactive);
    let janitors=0;for(const worker of getWorkers())if(worker.roleId==='janitor'&&!worker.pendingDismissal)janitors++;
    set(nodes.janitors,janitors);
