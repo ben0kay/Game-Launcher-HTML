@@ -136,3 +136,14 @@ assert.equal(life.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,1);life
 console.log('FOUND-02 stable GPU membership, replaced identity, flat instance pairs and exact upload reuse passed.');
 
 assert.equal(G.BUDGET,256*1048576,'default atlas budget');
+
+// Appearance replacement retires just its own GPU entry; other visible/offscreen slots remain valid.
+const wardrobe=G.create(fake,buffers,B),pair=[g(9001),g(9002)],pairMeshes=[t(1),t(2)],pairIds=new Map(pair.map(p=>[p.id,p]));
+assert.equal(wardrobe.prepare(pair,pairMeshes,pairIds,true,prof).size,2);
+const wardrobeBytes=wardrobe.atlasBytes,wardrobeUploads=textureUploads.length;
+assert(wardrobe.retireTemplate(pairMeshes[0]));assert(!wardrobe.retireTemplate(pairMeshes[0]));
+assert.equal(wardrobe.atlasBytes,wardrobeBytes);
+pairMeshes[0]=t(3);assert.equal(wardrobe.prepare(pair,pairMeshes,pairIds,true,prof,false).size,2);
+assert.equal(textureUploads.length,wardrobeUploads+1,'only replacement uploaded');
+assert(wardrobe.retireTemplate(pairMeshes[0]));assert(wardrobe.retireTemplate(pairMeshes[1]));assert.equal(wardrobe.atlasBytes,0);wardrobe.clear();
+console.log('MERCH-01 targeted atlas retirement, slot reuse and empty-page cleanup passed.');

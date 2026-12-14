@@ -107,6 +107,16 @@ const ParkGpuCrowd=(()=>{
     if(!g.pages.length){buffers.releaseBuffer(g.index);groups.delete(n)}
    }
   }
+  // A changed appearance retires only its obsolete templates, not the atlas
+  // or population. Called before prepare(), so no live batch references the slot.
+  function retireTemplate(template){
+   const n=template.length/vertexStride,group=groups.get(n),entry=group?.entries.get(template);
+   if(!entry)return false;
+   const page=entry.page;group.entries.delete(template);page.free.push(entry.slot);page.used--;
+   if(!page.used){releasePage(page);group.pages.splice(group.pages.indexOf(page),1)}
+   if(!group.pages.length){buffers.releaseBuffer(group.index);groups.delete(n)}
+   return true;
+  }
   function groupFor(n){
    let group=groups.get(n);if(group)return group;
    const index=buffers.createBuffer();if(!index)return null;
@@ -299,7 +309,7 @@ const ParkGpuCrowd=(()=>{
    if(next!==pageSize||!!pack!==packing){clear();pageSize=next;packing=!!pack}
    consolidated=!!singleUpload;
   }
-  return {prepare,draw,clear,configure,setBudget,setBatchOptions,get atlasBytes(){return atlasBytes},get budget(){return budget}};
+  return {prepare,draw,clear,configure,setBudget,setBatchOptions,retireTemplate,get atlasBytes(){return atlasBytes},get budget(){return budget}};
  }
  return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET,BUDGET_OPTIONS_MIB,budgetFromMiB,PAGE_OPTIONS,DESKTOP_PAGE_SIZE,pageSizeOption,PAGE_CAPACITIES};
 })();

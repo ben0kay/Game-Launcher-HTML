@@ -6,7 +6,7 @@ assert(M.placePaths(s,'garden',p(19,38),p(19,39)).ok);
 const a=M.place(s,'burger',16,35).build,b=M.place(s,'burger',20,35).build;
 assert(a&&b);assert.equal(M.guestPrice(a),5);assert(M.setGuestPrice(a,9));assert.equal(M.guestPrice(b),5);
 assert(M.setGuestPrice(b,0));assert.equal(M.guestPrice(b),0);
-assert.equal(M.defaultGuestPrice({id:'balloon_shop'}),0);assert.equal(M.guestPrice({id:'tree'}),null);assert(!M.setGuestPrice({id:'tree'},1));
+assert.equal(M.defaultGuestPrice({id:'balloon_shop'}),3); // MERCH-01 intentional retail defaultassert.equal(M.guestPrice({id:'tree'}),null);assert(!M.setGuestPrice({id:'tree'},1));
 assert(!M.setGuestPrice(a,NaN));assert.equal(M.guestPrice(a),9);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);
 const moved=M.structureMovePlan(s,a,p(27,27));assert(moved.ok,moved.reason);assert.equal(moved.build.price,9);

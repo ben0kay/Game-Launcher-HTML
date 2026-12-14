@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.298';
+const CACHE = PREFIX + 'v0.5.299';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -92,7 +92,7 @@ const assets = new Set([
   'simulation/rides/rides.js?v=56',
   'simulation/transport/arrival-demand.js?v=2',
   'simulation/transport/transport.js?v=19',
-  'simulation/facilities/shops.js?v=44',
+  'simulation/facilities/shops.js?v=45',
   'simulation/facilities/carnival.js?v=11',
   'simulation/facilities/registry.js?v=3',
   'simulation/facilities/demand.js?v=2',
@@ -142,7 +142,7 @@ const assets = new Set([
   'assets/models/characters/equipment.js?v=3',
   'assets/models/characters/staff.js?v=1',
   'assets/models/characters/body.js?v=4',
-  'assets/models/characters/templates.js?v=6',
+  'assets/models/characters/templates.js?v=7',
   'rendering/camera.js?v=9',
   'rendering/pov/perspective-camera.js?v=6',
   'rendering/shaders.js?v=6',
@@ -150,8 +150,8 @@ const assets = new Set([
   'rendering/shadows.js?v=3',
   'rendering/mesh-buffers.js?v=3',
   'rendering/static-chunks.js?v=3',
-  'rendering/crowd.js?v=9',
-  'rendering/gpu-crowd.js?v=7',
+  'rendering/crowd.js?v=10',
+  'rendering/gpu-crowd.js?v=8',
   'rendering/upgrade-visuals.js?v=2',
   'rendering/placed-models.js?v=3',
   'rendering/overlays.js?v=6',

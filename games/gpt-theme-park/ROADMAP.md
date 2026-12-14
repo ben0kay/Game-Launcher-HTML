@@ -487,10 +487,10 @@ Buildable walk-in souvenir shop with stable tags, shared path-facing placement, 
 
 ### MERCH-01 — Visitor merchandise, carried items & wearable foundation
 
-**Implemented in v0.5.298 — verification pending** · `merch-01`
+**Implemented in v0.5.298; review fixes v0.5.299 — live verification pending** · `merch-01`
 
 - Shared item catalogue, stable carry/top slots, deterministic appearance, successful shop completion grants and existing price quotes. First product: $3 balloon; future T-shirt definition ready but no clothing shop yet. No duplicate slot purchases, no persistent visitor inventory across park reloads.
-- Reuse cached CPU/GPU character templates at existing LODs; static balloon and string above the guest, unchanged body rig. Hide carry props during rides/seated/indoor activities to preserve operating envelopes. Wearable tops overlay base garment appearance. No separate draw pass or per-tick item scan. Focused checks, browser and full-suite verification outstanding.
+- Reuse cached CPU/GPU character templates at existing LODs; static balloon and string above the guest, unchanged body rig. Hide carry props during rides/seated/indoor activities to preserve operating envelopes. Wearable tops overlay base garment appearance. No separate draw pass or per-tick item scan. Review retains unadorned pose caches on carry purchase, retires obsolete GPU entries on appearance changes, and stows props through shop entry/exit. Original focused merchandise, character and crowd regressions passed CI; review regressions, full suite and live device verification remain outstanding.
 
 ### Indoor facility visits
 

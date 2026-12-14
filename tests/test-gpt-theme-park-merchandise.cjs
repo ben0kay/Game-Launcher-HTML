@@ -17,18 +17,21 @@ M.setGuestPrice(b,5);let paid=0;
 for(let i=0;i<300&&g.stage!=='wandering';i++)shops.tick(.1,n=>paid+=n);
 assert.equal(g.stage,'wandering');assert.equal(g.money,7);assert.equal(paid,3);assert.equal(g.merchandise.carry.id,'balloon');
 assert(!shops.canEnter(g,shop));assert(!Items.acquire(g,'balloon'));
-const after=templates.guestTemplate(g);assert(after.length>before.length);assert.equal(templates.guestTemplate(g),after);
+const retired=[];const retire=t=>retired.push(t);
+const after=templates.guestTemplate(g,'high',retire);assert(after.length>before.length);assert.equal(templates.guestTemplate(g),after);assert.equal(retired.length,0,'carry purchase preserves base templates');
+for(const stage of ['shopEntry','shopInside','shopExit','shopLine','carnivalPlay']){g.stage=stage;assert.equal(templates.guestTemplate(g),before,'stowed in '+stage)}
+g.stage='wandering';assert.equal(templates.guestTemplate(g),after);
 for(const detail of ['high','medium','low']){
  const mesh=templates.guestTemplate(g,detail);assert(mesh.every(Number.isFinite));
  for(let i=0;i<mesh.length;i+=10)assert(Math.hypot(mesh[i],mesh[i+1],mesh[i+2])+.055<2.5,'carry fits conservative crowd bound');
 }
 g.stage='riding';const stowed=templates.guestTemplate(g);const without={...g,id:3,merchandise:undefined};assert.deepEqual(stowed,templates.guestTemplate(without));
 g.stage='wandering';assert.equal(templates.guestTemplate(g),after);
-assert(Items.acquire(g,'park_tshirt'));assert.equal(g.merchandise.top.top,'tee');assert.equal(g.appearance.topColor,'#3a9cc2');assert.notEqual(templates.guestTemplate(g),after);
+assert(Items.acquire(g,'park_tshirt'));assert.equal(g.merchandise.top.top,'tee');assert.equal(g.appearance.topColor,'#3a9cc2');assert.notEqual(templates.guestTemplate(g,'high',retire),after);assert(retired.includes(before)&&retired.includes(after),'obsolete garment templates retired');
 assert(!Items.acquire(g,'park_tshirt'));assert(!Items.acquire(g,'unknown'));
 assert(!Items.acquire({...g,role:'mechanic',merchandise:undefined},'balloon'));
 const broke=customer(4,10);assert(shops.join(broke,shop));broke.money=0;
 for(let i=0;i<300&&broke.stage!=='wandering';i++)shops.tick(.1,n=>paid+=n);
-assert(!broke.merchandise);assert.equal(broke.money,0);assert.equal(paid,3);
+assert(!broke.merchandise);assert.equal(broke.money,0);assert.equal(paid,3);assert.equal(broke.lastIndoorShop,undefined);assert.equal(shop.served,1);assert(!shops.canEnter(customer(5,NaN),shop));
 const html=read('index.html'),sw=read('park-sw.js');assert(html.indexOf('assets/visitor-items.js?v=1')<html.indexOf('assets/registry.js?'));assert(sw.includes('assets/visitor-items.js?v=1'));
 console.log('MERCH-01: purchase quote, affordability, slot limits, template invalidation, wearable overlay, stowing and culling bounds passed.');

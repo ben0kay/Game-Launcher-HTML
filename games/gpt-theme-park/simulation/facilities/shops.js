@@ -45,7 +45,7 @@ const ParkShops=(()=>{
  const available=shop=>!!shop&&M.operationalAvailable(shop.build,!!shop.access);
  function canEnter(g,shop,early=g.earlyService===true){
   if(!available(shop)||g.money<price(shop)||!eligible(g,shop.def))return false;
-  if(shop.def.merchandise&&!Merchandise.canAcquire(g,shop.def.merchandise))return false;
+  if(shop.def.merchandise&&(!Number.isFinite(g.money)||!Merchandise.canAcquire(g,shop.def.merchandise)))return false;
   if(shop.def.indoor){
    if(needDriven(shop.def)?!wantsEffect(g,shop.def,early):g.lastIndoorShop===shop.id)return false;
    return (!shop.line.length&&shop.indoorGuests.length<capacity(shop))||shop.line.length<queueCapacity(shop);
@@ -61,7 +61,7 @@ const ParkShops=(()=>{
   delete g.shopQuote;
   // The accepted quote is authoritative; grant only when the paid service completes.
   if(shop.def.merchandise){
-   if(!Number.isFinite(g.money)||g.money<fee||!Merchandise.acquire(g,shop.def.merchandise))return false;
+   if(!Number.isFinite(g.money)||g.money<fee||!Merchandise.acquire(g,shop.def.merchandise)){g.shopCooldown=6;return false;}
   }
   g.money-=fee;
   for(const [need,effect] of Object.entries(effects))Needs.relieve(g,need,effect.relief);
@@ -69,6 +69,7 @@ const ParkShops=(()=>{
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
   shop.served++;shop.revenue+=fee;
   if(fee)pay(fee);
+  return true;
  }
  // Queue slots occupy the facility's recessed frontage, not the public graph.
  function waitingPosition(shop,i){const {x,z,dx,dz,edge}=shop.front,side=(i%2?1:-1)*.95,depth=edge-.23-Math.floor(i/2)*.38;return {x:x+dx*depth+dz*side,z:z+dz*depth-dx*side}}
@@ -226,8 +227,7 @@ const ParkShops=(()=>{
      }
      g.serviceTime-=dt;
      if(g.serviceTime>1e-6)continue;
-     if(!needDriven(shop.def))g.lastIndoorShop=shop.id;
-     completeService(shop,g,pay);
+     if(completeService(shop,g,pay)&&!needDriven(shop.def))g.lastIndoorShop=shop.id;
      shop.indoorGuests.splice(i--,1);
      delete g.shopSeat;delete g.shopActivity;delete g.shopApproach;
      Object.assign(g,shop.door,{y:0});
