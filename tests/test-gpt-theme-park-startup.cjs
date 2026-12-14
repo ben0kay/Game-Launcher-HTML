@@ -24,6 +24,11 @@ const names=scripts.map(url=>url.split('?')[0]);
 const before=(a,b)=>assert(names.indexOf(a)>=0&&names.indexOf(a)<names.indexOf(b),a+' must precede '+b);
 for(const target of ['simulation/tracks/profiles.js','simulation/tracks/coaster-construction.js','model.js'])before('simulation/tracks/track-core.js',target);
 before('simulation/tracks/coaster-construction.js','model.js');
+const exterior='assets/models/environment/transport/';
+for(const family of ['parking','coach','port','bridge','roads'])before(exterior+family+'/definition.js',exterior+'definitions.js');
+before(exterior+'definitions.js','maps/configuration.js');
+for(const family of ['coach','port','bridge'])before(exterior+family+'/mesh.js','assets/models/environment/transport-sites.js');
+before('assets/models/environment/transport-sites.js','rendering/scene.js');
 const context=vm.createContext({console});
 for(const name of names){
  vm.runInContext(read(name),context,{filename:name});

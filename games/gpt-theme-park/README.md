@@ -1,4 +1,8 @@
-# GPT Theme Park — v0.5.346
+# GPT Theme Park — v0.5.348
+
+GATE-06B.1 — v0.5.348: separated exterior physical asset recipes and mesh builders, preserving existing site IDs, compiled coordinates and preview geometry. `assets/models/environment/transport/` owns parking, coach, port, bridge and road definitions plus coach/port/bridge meshes; existing `environment/parking.js` and `roads.js` remain the shared art entry points. The map compiler validates locations and dispatches to the registered asset definitions. Parking recipe selection drives both stall metadata and shared paint. No purchase state, transport activation or save changes.
+
+Verification: compared actual pre/post map compilation (identical serialized data) and 23 actual mesh generator outputs, including road, starter lot, all sites, bridges, reserved markers, combined preview and shadows. All 1,335,720 numeric vertex values matched exactly. Focused definition/recipe and classic-script order regressions added. Full CI and live browser/device checks pending.
 
 FURN-01 — Seated takeaway dining (v0.5.347): age-based seating preference (40/20/50/80% for the four existing groups, +15 points from age 75), one bounded eight-step local search using a facility access index, shared rest reservations and four functional picnic seats. Takeaway relief is delivered over actual consumption in one-second increments, with up to 10% extra relief and two happiness points for seated consumption; existing prices, purchase mood, waste capacity, disposal and saves remain. Lost seats fall back to walking without resetting consumption. Wheelchair users retain the existing ordinary-bench eligibility restriction. No food-in-hand meshes or new save fields. Focused isolated lifecycle checks passed; full CI and live device checks remain required.
 

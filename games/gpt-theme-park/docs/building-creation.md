@@ -2,6 +2,10 @@
 
 Applies to all GPT Theme Park placeables: rides, attractions, shops, facilities, scenery, paths and land tools. This is the single authoritative building/asset creation standard, including the definition reference, examples, unlocking, model registration, operations, construction and acceptance checks. Read [AGENTS.md](../AGENTS.md) first for repository-wide workflow; keep asset-specific instructions here rather than creating a competing standard. The running registry and simulation are the source of truth for implemented fields. Update this document whenever their asset contract changes.
 
+## Map-owned exterior transport assets
+
+These are not ordinary placeables. See [map configuration](map-configuration.md) and the `assets/models/environment/transport/` family definitions. Use `maps/sunshine-meadows.js` for instance placement and prices, the family definition for layout/capacity/connection dimensions, and the mesh builder for cosmetic changes. Parking and roads retain the existing shared `environment/parking.js` and `roads.js` entry points; coach, port and pedestrian bridge art lives in its own family `mesh.js`. Use the same compiled asset for previews and future built sites. Never duplicate stall locations or physical sockets in gameplay or art. Keep the static terrain/shadow batching, stable IDs and existing placement validation. Cosmetic changes need no save migration; physical changes must be checked for clearance and route compatibility.
+
 ## 1. Define the asset once
 
 For fixed ride operating-box development verification, run `node games/gpt-theme-park/tools/audit-ride-boxes.cjs --asset ASSET_ID --json`. Report actual mesh escapes separately from conservative envelope review. Do not load the audit in gameplay or modify dimensions automatically. Custom-track stations are checked separately from route-section clearance.

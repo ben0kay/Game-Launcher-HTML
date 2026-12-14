@@ -915,13 +915,19 @@ Fixed authored transport sites supersede freeform exterior land painting: GATE-0
 
 #### GATE-06 — Authored transport sites & construction unlocks
 
-**GATE-06A implemented in v0.5.342 (art review); GATE-06B planned** · `gate-06`
+**GATE-06A and GATE-06B.1 implemented; GATE-06B.2–3 planned** · `gate-06`
 
 GATE-06A — v0.5.342: three fixed parking expansion lots, four coach lay-bys and one west passenger port are compiled from immutable map descriptors. Full static art is temporarily visible for owner review; the preview adds no live stalls, coach stops, berths, purchases or saved state. GATE-06B replaces the map art-preview flag with shared construction/ownership state; later phases activate transport.
 
 GATE-06A refinement — v0.5.344: continuous 24-unit light-grey tiled interior promenade, four expansion coach lay-bys rotated onto the park side, and three pedestrian-only stair overpasses linked to the expansion parking lots. The starter crossing, existing transport routes, capacity and saves are unchanged. Bridges are preview art and compiled landing metadata only; walking routes are deferred.
 
-**GATE-06B — Purchase and construction:** replace temporary preview with reserved/locked, purchased/building and built presentation; use saved site IDs, finance/inspector/construction contracts, no live destinations until later phases.
+**GATE-06B.1 — Asset foundation: implemented in v0.5.348.** GATE-06B.1 — v0.5.348: separated exterior physical asset recipes and mesh builders, preserving existing site IDs, compiled coordinates and preview geometry. `assets/models/environment/transport/` owns parking, coach, port, bridge and road definitions plus coach/port/bridge meshes; existing `environment/parking.js` and `roads.js` remain the shared art entry points. The map compiler validates locations and dispatches to the registered asset definitions. Parking recipe selection drives both stall metadata and shared paint. No purchase state, transport activation or save changes.
+
+**GATE-06B.2 — Purchase and ownership (planned):** recommended Codex for shared state, validation, finance, stable saved site IDs and purchase/selection hooks. Legacy saves retain starter infrastructure; no duplicate payments or live destinations.
+
+**GATE-06B.3 — Construction and rendering (planned):** recommended ChatGPT after 06B.2 verification. Reuse existing construction presentation, transition reserved/building/built art through the same asset mesh registry, reveal linked bridges with their parking sites, invalidate terrain and shadows only on actual state revisions. GATE-10/11/15 still own operational activation.
+
+- GATE-06B.1 implemented in v0.5.348: separated physical transport asset recipes and mesh families; parking uses a named shared recipe, road/map validation consumes definitions, and the preview/built mesh dispatch stays shared. Existing map layout, site IDs, parking count and art are unchanged. GATE-06B.2 (recommended Codex) integrates shared purchase/ownership, finance, saved site IDs and selection; GATE-06B.3 (recommended ChatGPT after verification) integrates construction presentation and revision-based terrain/shadow updates. Later phases activate transport.
 
 - GATE-06A (v0.5.342): three 24-stall expansion lots, four one-coach lay-bys and one western port are authored and visible for visual review only. GATE-06B remains the purchase, construction and save-state integration; GATE-10/11/15 activate actual transport capacity. Replace the temporary art preview flag with reserved/built presentation in GATE-06B.
 

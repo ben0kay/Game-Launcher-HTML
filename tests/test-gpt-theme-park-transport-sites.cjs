@@ -2,7 +2,25 @@
 const assert=require('node:assert/strict');
 const Maps=require('../games/gpt-theme-park/maps/configuration.js'),def=require('../games/gpt-theme-park/maps/sunshine-meadows.js');
 const M=require('../games/gpt-theme-park/model.js'),Geo=require('../games/gpt-theme-park/assets/models/geometry.js'),Parking=require('../games/gpt-theme-park/assets/models/environment/parking.js'),Art=require('../games/gpt-theme-park/assets/models/environment/transport-sites.js');
+const Exterior=require('../games/gpt-theme-park/assets/models/environment/transport/definitions.js');
 const sites=M.MAP.transportSites;
+// Instance selection and physical recipe compilation are independent of art.
+assert(Object.isFrozen(Exterior.types)&&Object.isFrozen(Exterior.parking.recipes.standard));
+assert.equal(Exterior.parking.recipes.standard.width,64);
+for(const site of sites.filter(s=>s.type==='parking')){
+ assert.equal(site.capacity,24);
+ assert.equal(site.width,Exterior.parking.recipes.standard.width);
+ assert.equal(site.depth,Exterior.parking.recipes.standard.depth);
+}
+const explicit=structuredClone(def);
+for(const site of explicit.transportSites.filter(s=>s.type==='parking')){
+ delete site.recipe;site.width=64;site.depth=52;
+}
+assert.deepEqual(Maps.create(explicit).transportSites,Maps.create(def).transportSites,'legacy dimensions and named recipe produce the same compiled sites');
+const wrongRecipe=structuredClone(def);wrongRecipe.transportSites[0].recipe='missing';
+assert.throws(()=>Maps.create(wrongRecipe),/parking recipe/);
+const wrongSize=structuredClone(def);wrongSize.transportSites[0].width=65;
+assert.throws(()=>Maps.create(wrongSize),/parking recipe dimensions/);
 assert.equal(sites.length,8);assert.equal(M.PARKING_SLOTS.length,72);assert.equal(M.KEY_COUNT,72554);
 assert.equal(sites.filter(s=>s.type==='parking').length,3);assert.equal(sites.filter(s=>s.type==='coach').length,4);assert.equal(sites.filter(s=>s.type==='port').length,1);
 assert(Object.isFrozen(sites));
@@ -54,5 +72,9 @@ const original=JSON.stringify(M.defaults());assert.equal(JSON.stringify(M.normal
 for(const mutate of [d=>d.transportSites[1].id=d.transportSites[0].id,d=>d.transportSites[1].along=130,d=>d.transportSites[0].along=40,d=>d.transportSites[7].quayX=-100,d=>d.transportSites[0].roadId='missing',d=>d.pedestrianBridges[0].parkingSiteId='missing',d=>d.pedestrianBridges[1].parkingSiteId=d.pedestrianBridges[0].parkingSiteId,d=>d.frontage.interiorPromenadeWidth=50]){
  const d=structuredClone(def);mutate(d);assert.throws(()=>Maps.create(d),/Invalid park map/);
 }
+const moved=structuredClone(def);moved.transportSites[0].along+=2;
+const relocated=Maps.create(moved).transportSites[0],originalSite=sites[0];
+assert.deepEqual(relocated.stalls.map(p=>p.id),originalSite.stalls.map(p=>p.id));
+assert(relocated.stalls.every((p,i)=>p.x===originalSite.stalls[i].x+2&&p.z===originalSite.stalls[i].z));
 const legacy=structuredClone(def);delete legacy.transportSites;delete legacy.transportSitePreview;delete legacy.pedestrianBridges;delete legacy.frontage.interiorPromenadeWidth;assert.deepEqual(Maps.create(legacy).transportSites,[]);assert.deepEqual(Maps.create(legacy).pedestrianBridges,[]);
 console.log('GATE-06A: fixed sites, no active capacity, frozen destinations, valid static art, overlap/shore guards and legacy defaults passed ('+triangles+' triangles).');

@@ -19,9 +19,9 @@ const ParkSunshineMeadows={
  // GATE-06A art review only. GATE-06B replaces this preview with saved construction state.
  transportSitePreview:true,
  transportSites:[
-  {id:'parking-south-a',type:'parking',label:'South parking A',roadId:'south',along:130,width:64,depth:52,price:6000},
-  {id:'parking-south-b',type:'parking',label:'South parking B',roadId:'south',along:207,width:64,depth:52,price:6000},
-  {id:'parking-east-a',type:'parking',label:'East parking A',roadId:'east',along:-170,width:64,depth:52,price:6000},
+  {id:'parking-south-a',type:'parking',label:'South parking A',roadId:'south',along:130,recipe:'standard',price:6000},
+  {id:'parking-south-b',type:'parking',label:'South parking B',roadId:'south',along:207,recipe:'standard',price:6000},
+  {id:'parking-east-a',type:'parking',label:'East parking A',roadId:'east',along:-170,recipe:'standard',price:6000},
   {id:'coach-west',type:'coach',label:'West coach lay-by',roadId:'south',side:'interior',along:-80,width:32,depth:10,price:1800},
   {id:'coach-south-east',type:'coach',label:'South-east coach lay-by',roadId:'south',side:'interior',along:266,width:32,depth:10,price:1800},
   {id:'coach-east-a',type:'coach',label:'East coach lay-by A',roadId:'east',side:'interior',along:-60,width:32,depth:10,price:1800},

@@ -1,6 +1,8 @@
 'use strict';
 const ParkParkingModels=(()=>{
  function create(geo,ParkModel,lamp){
+ const D=(typeof ParkExteriorParkingDefinition!=='undefined'?ParkExteriorParkingDefinition:require('./transport/parking/definition.js')).dimensions;
+ const sw=D.stallWidth,sd=D.stallDepth;
  const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface}=geo;
  function parking(){
   const F=ParkModel.FRONTAGE,x=F.parkingX,z=F.parkingZ,w=F.parkingWidth,d=F.parkingDepth,road='#596778',asphalt='#697687';
@@ -14,9 +16,9 @@ const ParkParkingModels=(()=>{
   }
   for(const s of ParkModel.PARKING_SLOTS){
    const col=s.accessible?'#dbeaf2':'#dce2de';
-   if(s.accessible)box(s.x,.099,s.z,2.9,.012,5.2,'#5187b0');
-   for(const side of [-1,1])box(s.x+side*1.5,.119,s.z,.075,.012,5.2,col);
-   const rear=s.z+(s.aisle>s.z?-2.6:2.6);box(s.x,.119,rear,3,.012,.08,col);
+   if(s.accessible)box(s.x,.099,s.z,sw-.1,.012,sd,'#5187b0');
+   for(const side of [-1,1])box(s.x+side*sw/2,.119,s.z,.075,.012,sd,col);
+   const rear=s.z+(s.aisle>s.z?-sd/2:sd/2);box(s.x,.119,rear,sw,.012,.08,col);
    if(s.accessible){disk(s.x,s.z+.2,.65,.65,'#e0edf5',.135);disk(s.x,s.z+.2,.48,.48,'#5187b0',.139);box(s.x-.15,.142,s.z-.70,.13,.01,1.20,'#e0edf5');box(s.x+.15,.142,s.z-.30,.7,.01,.13,'#e0edf5');disk(s.x-.15,s.z-1.0,.18,.18,'#e0edf5',.14)}
   }
   // Central pedestrian route is continuous, with crossings across the two driving aisles.
