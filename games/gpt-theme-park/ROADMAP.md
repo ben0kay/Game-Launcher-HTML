@@ -982,38 +982,42 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ### Idea 28 — TIME-01: Unified park time & simulation balance
 
-**A implemented in v0.5.293; B–D planned** · `gpt-park-extra-28`
+**A/B implemented; C partial; D implemented in code, verification outstanding** · `gpt-park-extra-28`
 
 - At 1×, one real second equals one simulation second and one park minute. Preserve the 0×/1×/2×/4× playback controls, physical motion, decision scheduling and existing saved park-minute values.
-- Implement in order; keep the temporary A-only visitor duration change visible until B restores intended park-hour balance.
+- TIME-01B–D implementation landed in [8bc43ee](https://github.com/ben0kay/Nexus/commit/8bc43eeb7af1c23ebf1ff79e161281ef7089a021). The temporary A-only outing balance is superseded. The push workflow reported failure; full-suite and browser/device verification are not established.
 
 #### TIME-01A — Shared clock conversion (implemented)
 
 **Implemented foundation; browser/device verification pending** · `time-01a`
 
-- Reuse calendar.js as the sole time conversion authority, 1 park minute per simulation second. Convert the app clock, research and staff payroll/work consistently; use the same API for displayed visit durations.
-- Keep physical simulation seconds, pause/speed, construction deadlines and saved absolute minutes unchanged. Verify 1×/2×/4× and old saves.
+- Calendar.js is the sole time conversion authority, 1 park minute per simulation second. App clock, research, staff payroll/work and displayed visit durations reuse the conversion.
+- Physical simulation seconds, pause/speed, construction deadlines and saved absolute minutes are preserved. Regression coverage includes 1×/2×/4×, pause, rollover and saved clock values; live verification remains outstanding.
 
 #### TIME-01B — Visitor outings, needs & arrivals
 
-**Planned** · `time-01b`
+**Implemented; population balance verification pending** · `time-01b`
 
-- Restore 6/8/8/6 park-hour age baselines, ±2-hour variation, up to 2-hour happiness extension and 12-hour cap using Calendar.toSimulationSeconds. Expand Visitor Lab bounds and preserve legacy preset semantics explicitly.
-- Review needs accumulation, stamina/recovery, discomfort/boredom and critical grace against longer visits; balance shared rates and arrivals per park hour without slowing walking, ride motion or decision cadence. Preserve FOUND-04 modes and CORE-15. Compare needs, departures, revenue and occupancy; do not blindly halve every physical timer.
+- Restored 6/8/8/6 park-hour age baselines, ±2-hour variation, up to 2-hour happiness extension and 12-hour cap via Calendar.toSimulationSeconds. Expanded Lab outing bounds and preserved legacy preset simulation-second values.
+- Halved hunger, thirst, toilet and shared visitor/staff walking stamina rates; boredom accumulation and its happiness penalty coefficient are each halved. Existing comfort, queue, departure thresholds and physical movement/decision cadence are retained. Scenery still reduces only the boredom-related mood penalty, not accumulation.
+- Arrival requests use 20 park minutes, coach interval 52 park minutes and walk-ins 5.2 park minutes. Existing admission probabilities and shared arrival architecture are retained.
+- Remaining verification: compare representative full visits, departure causes, needs, occupancy, revenue and service demand. The Lab forecasts are not a substitute for full-visit simulation.
 
 #### TIME-01C — Park operations & time-domain audit
 
-**Planned** · `time-01c`
+**Partial — conversions implemented; wider audit pending** · `time-01c`
 
-- Audit payroll, repair/retrofit work, construction, research, deterioration, weather/daylight, rating, operating samples, transport and future shifts. A synchronizes the existing clock/research/staff conversion; preserve authored park-minute durations, daily wages, paid progress and saved deadlines. Remove remaining implicit 2:1 conversions only where they truly convert time.
-- Balance arrival and service throughput against park-hour economy with B; distinguish simulation-second motion/ride/service timers, park-minute operations and real-time cosmetic/UI effects. No new scheduler or save migration unless justified.
+- TIME-01A covers clock/research/staff work and payroll; the follow-up fixes construction ETA conversion and aligns arrival scheduling and mechanic repair/retrofit timing fixtures with the shared clock.
+- Complete the remaining time-domain audit of deterioration, weather/daylight, rating, operating samples, service throughput, daily economy and future shifts. Preserve authored park-minute durations, daily wages, paid progress and saved deadlines. Remove implicit 2:1 conversions only where they truly convert time.
+- Distinguish simulation-second motion/ride/service timers, park-minute operations and real-time cosmetic/UI effects. No new scheduler or save migration unless justified.
 
 #### TIME-01D — Guide, Lab, saves & integrated verification
 
-**Planned** · `time-01d`
+**Implemented in code; full verification pending** · `time-01d`
 
-- Reconcile all displayed durations, guide/Lab ranges, legacy balance presets, forecasts and release notes with final time units. Test pause/speed, calendar rollover, old saves and paid progress, wage/research/repair timing, daily economy, visitor lifecycle and all staggered needs modes.
-- Run focused regressions and node core/check.cjs; distinguish intentional balance changes from defects without rewriting historical parity fixtures. Compare warmed device captures and play balance at 1×/2×/4×.
+- Guide planned-stay charts use park minutes. Lab reports/presets include the clock ratio, updated outing bounds and explicit legacy simulation-second semantics; construction countdown and script/offline cache references were updated.
+- Regression source covers pause/speed conversions, calendar rollover, saved clock, all four routine-needs modes, stamina/recovery, arrival requests, legacy Lab presets and revised repair/retrofit timings. The presence of these tests does not establish that the full suite passes.
+- Outstanding: resolve or separate existing CI failures, run focused/full regressions and live browser/device checks, verify daily economy and full visitor lifecycle, and compare warmed performance and balance at 1×/2×/4×.
 
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
