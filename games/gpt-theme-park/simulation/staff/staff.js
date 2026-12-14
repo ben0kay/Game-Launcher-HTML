@@ -4,6 +4,7 @@ const ParkStaff=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const V=typeof ParkVisitors!=='undefined'?ParkVisitors:require('../visitors/visitors.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const PersonRoute=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('../visitors/route-preview.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./research-posts.js');
  const DispatchChoice=typeof ParkStaffDispatchChoice!=='undefined'?ParkStaffDispatchChoice:require('./dispatch-choice.js');
@@ -33,7 +34,7 @@ const ParkStaff=(()=>{
    return ({approach:'Heading to ',waiting:'Waiting for clearance at ',enter:'Walking through access to ',
     work:w.job.provider.label+' ',exit:'Leaving '})[w.job.phase]+name+(w.welfareWarning?' · '+w.welfareWarning:'');
   }
-  if(w.rest){const name=M.items[w.rest.build.id].name;return ({approach:'Heading to '+name,enter:'Entering '+name,resting:(w.rest.kind==='leisure'?'Taking a leisure break at ':'Resting in ')+name,serving:(w.rest.kind==='training'?'Training at ':'On a break at ')+name,exit:'Leaving '+name})[w.rest.phase];}
+  if(w.rest){const name=M.items[w.rest.build.id].name;return ({approach:'Heading to '+name+(w.rest.kind==='leisure'?' · Recreation':w.rest.kind==='training'?' · Training':' · Welfare break'),enter:'Entering '+name,resting:(w.rest.kind==='leisure'?'Taking a leisure break at ':'Resting in ')+name,serving:(w.rest.kind==='training'?'Training at ':'On a break at ')+name,exit:'Leaving '+name})[w.rest.phase];}
   if(w.wasteWarning)return w.wasteWarning;
   if(w.welfareWarning)return w.welfareWarning;
   return w.routes?'Patrolling':w.record.patrol?'Patrol disconnected':w.target===null&&w.node===null?'Waiting for paving':'Walking the paths';
@@ -691,7 +692,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,requestExit,registerCourse:life.registerCourse,trainingCourses:life.courses,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  function moodFactors(worker,minutes){
   if(worker.rest?.site.def.leisure&&(worker.rest.phase==='resting'||worker.rest.kind==='leisure'&&onBreak(worker)))return 'Recreation is relieving boredom';

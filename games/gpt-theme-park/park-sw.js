@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.351';
+const CACHE = PREFIX + 'v0.5.352';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -12,7 +12,7 @@ const assets = new Set([
   'ui/styles/style.css?v=27',
   'debug/visitor-lab.css?v=4',
   'ui/pov/walking-view.css?v=3',
-  'ui/styles/navy.css?v=64',
+  'ui/styles/navy.css?v=65',
   'ui/placement/build-shortcuts.css?v=1',
   'ui/hud/guest-insights.css?v=1',
   'ui/guide/guide.css?v=3',
@@ -95,7 +95,7 @@ const assets = new Set([
   'simulation/visitors/activity-planner.js?v=3',
   'simulation/visitors/recreation-channels.js?v=2',
   'simulation/visitors/built-in-activities.js?v=14',
-  'simulation/visitors/route-preview.js?v=3',
+  'simulation/visitors/route-preview.js?v=4',
   'simulation/visitors/walking-waypoints.js?v=1',
   'simulation/visitors/scenery-influence.js?v=1',
   'simulation/visitors/memories.js?v=3',
@@ -127,7 +127,7 @@ const assets = new Set([
   'simulation/staff/local-jobs.js?v=3',
   'simulation/staff/ground-cleaning.js?v=2',
   'simulation/staff/waste-service.js?v=3',
-  'simulation/staff/staff.js?v=28',
+  'simulation/staff/staff.js?v=29',
   'assets/models/model-detail.js?v=2',
   'assets/models/detail-primitives.js?v=1',
   'assets/models/geometry.js?v=5',
@@ -233,7 +233,7 @@ const assets = new Set([
   'runtime/frame-loop.js?v=1',
   'ui/staff/assignment-selection.js?v=2',
   'ui/inspectors/gate-inspector.js?v=2',
-  'app.js?v=183',
+  'app.js?v=184',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

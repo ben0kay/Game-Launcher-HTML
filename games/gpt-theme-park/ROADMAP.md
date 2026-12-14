@@ -525,6 +525,8 @@ LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and
 - Use the existing Staff Lounge as the live end-to-end leisure pilot: preserve its capacity and rest behavior, add modest actual-occupancy boredom relief and permit optional boredom-driven visits with finite completion/cooldown. No new public buildings or bespoke meshes in A. Demonstrate a second synthetic registered leisure facility without changing engine code. Keep the current canteen/restroom behavior and visitor services unchanged.
 - Deliver concise module ownership, metadata schema, extension-hook examples and a short handoff recipe in the staff standards. Add focused tests for visitor parity, old saves, essential-versus-leisure priority, capacity/release, safe interrupted work and waste delivery, payroll, training payment/qualification and exit cleanup. Verify startup/cache order; defer expensive device/scale runs to I. Update README, roadmap and release notes. Foundation must work before D/F/G; no speculative framework or unrelated refactor.
 
+- OPS-06A inspection follow-up (v0.5.352): share the visitor need-bar presentation and single selected-person route overlay with staff. Read committed public, local job, service, welfare and patrol routes only; no new navigation, save fields or all-staff refresh. Focused route fixtures added; browser/device verification pending.
+
 #### OPS-06D — Recreation facilities & social relief (ChatGPT)
 
 **Planned** · `ops-06d`

@@ -34,6 +34,42 @@ const ParkVisitorRoute=(()=>{
   if(g.stage==='wandering'&&!valid(g.target))label='Exploring · choosing direction';
   return {label,points};
  }
- return {read};
+ function readStaff(w,net,center){
+  if(!w||w.hidden||!Number.isFinite(w.x)||!Number.isFinite(w.z))return [];
+  const points=[{x:w.x,z:w.z}];
+  const append=q=>{if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.z))return;const last=points.at(-1);if(Math.hypot(q.x-last.x,q.z-last.z)>.001)points.push({x:q.x,z:q.z});};
+  const valid=k=>Number.isInteger(k)&&k>=0&&net.paths.has(k);
+  const publicLeg=(route,entry,ordered=null,index=0)=>{
+   let k=w.node;if(!valid(k))return false;
+   const seen=new Set([k]);
+   const hop=n=>{if(!valid(n)||seen.has(n)||!net.neighbors(k).includes(n))return false;append(center(n));seen.add(n);k=n;return true;};
+   if(w.target!==null&&w.target!==undefined&&!hop(w.target))return false;
+   if(entry===null||entry===undefined)return false;
+   if(ordered){for(let i=index;i<ordered.length&&k!==entry;i++)if(!hop(ordered[i]))return false;}
+   else while(k!==entry&&route&&seen.size<=net.paths.size){if(!hop(route[k]))break;}
+   return k===entry;
+  };
+  const job=w.job,visit=w.rest;
+  if(job){
+   const t=job.target;
+   if(job.phase==='approach'){
+    if(publicLeg(t.route,t.entry,job.local?job.route:null,job.index??0)&&!job.local)for(const q of t.waypoints??[])append(q);
+   }else if(!job.local&&job.phase==='enter'){
+    for(let i=Math.max(0,job.index??0);i<(t.waypoints?.length??0);i++)append(t.waypoints[i]);
+   }else if(!job.local&&job.phase==='exit'){
+    for(let i=Math.min(job.index??-1,(t.waypoints?.length??0)-1);i>=0;i--)append(t.waypoints[i]);
+    if(t.exitPoint)append(t.exitPoint);else if(valid(t.entry))append(center(t.entry));
+   }
+  }else if(visit){
+   if(visit.phase==='approach'){if(publicLeg(visit.site.route,visit.entry))append(visit.site.door);}
+   else if(visit.phase==='enter')append(visit.site.door);
+   else if(visit.phase==='exit'&&valid(visit.entry))append(center(visit.entry));
+  }else if(!w.payrollPaused&&!w.pendingDismissal){
+   const goal=w.record?.patrol?.[w.goal];
+   publicLeg(w.routes?.[w.goal],goal);
+  }
+  return points.length>1?points:[];
+ }
+ return {read,readStaff};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorRoute;
