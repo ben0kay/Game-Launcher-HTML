@@ -229,17 +229,17 @@ const ParkVisitorActivities=(()=>{
      const shop=shops.shops.get(g.shopId);
      shops.releaseBrowse(g);g.browseTrip=false;delete g.earlyService;
      if(shop)shops.cancel(g,shop,6);
-    },tickPriority:10,tick:dt=>shops.tick(dt,onPayment)},
+    },tickPriority:10,tick:(dt,open)=>shops.tick(dt,onPayment,open)},
    {id:'rest',priority:priority.rest,
     tryStart:()=>false,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick},
    {id:'carnival',priority:priority.carnival,leavesWhileHeading:true,
     tryStart:()=>false,advance:carnival.advance,
-    tickPriority:30,tick:dt=>carnival.tick(dt,onPayment)},
+    tickPriority:30,tick:(dt,open)=>carnival.tick(dt,onPayment,open)},
    {id:'rides',priority:priority.rides,retryAtNode:true,leavesWhileHeading:true,
     // An abandoned ride previously resumed at the rest/carnival tier.
     skipPrioritiesThrough:priority.services,
     tryStart:()=>false,advance:advanceRide,
-    tickPriority:20,tick:dt=>rides.tick(dt,onPayment)}
+    tickPriority:20,tick:(dt,open)=>rides.tick(dt,onPayment,open)}
   ]){
    const view=views[provider.id];
    activities.register({...provider,spreadPublicPath:true,headingStage:view.headingStage,managedStages:view.managedStages,needsProfile:profileFor,

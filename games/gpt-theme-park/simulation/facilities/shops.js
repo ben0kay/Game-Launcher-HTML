@@ -213,7 +213,7 @@ const ParkShops=(()=>{
    leaveShop(shop,g,[]);
    return true;
   }
-  function tick(dt,pay) {
+  function tick(dt,pay,parkOpen=true) {
    for(const [g,claim] of browseClaims)if(g.stage!=='headingShop'||g.shopId!==claim.shop.id||g.departureReason||g.visitTime>=claim.until||!claim.shop.access||M.isDown(claim.shop.build))releaseBrowse(g);
    for(const shop of shops.values()){
     for(let i=shop.departing.length-1;i>=0;i--){
@@ -248,10 +248,19 @@ const ParkShops=(()=>{
     }
     if(shop.def.indoor){
      // Cancel waiting guests safely; admitted guests finish their accepted service.
-     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||!available(shop))cancelWaiting(g,shop,g.departureReason?6:2)}
+     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(!parkOpen||g.departureReason||!available(shop))cancelWaiting(g,shop,g.departureReason?6:2)}
      while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift(),random);
      for(let i=0;i<shop.line.length;i++){const g=shop.line[i];walk(g,waitingPosition(shop,i),dt);g.heading=Math.atan2(-shop.front.dx,-shop.front.dz)}
      continue;
+    }
+    if(!parkOpen){
+     // Only the counter guest whose service started has an occupied service.
+     const active=shop.line[0]?.serviceTime>0?1:0;
+     while(shop.line.length>active){
+      const g=shop.line.pop();
+      delete g.shopQuote;
+      leaveShop(shop,g,[]);
+     }
     }
     for(let i=0;i<shop.line.length;i++){
      const g=shop.line[i],side=-.2-i*1.2;

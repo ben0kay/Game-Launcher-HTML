@@ -3,7 +3,6 @@ const ParkEntranceModels=(()=>{
  function create(geo,ParkModel,lamp,flower,contactPatch){
  const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface}=geo;
  // Each leaf is authored in hinge-local coordinates. 0 = shut, 1 = folded open.
- // Today the entrance is always open; a future gate controller can supply a pose.
  function gateLeafPose(x,z,side,open=1,width=4.05){
   const angle=Math.PI*Math.max(0,Math.min(1,open)),c=Math.cos(angle),s=Math.sin(angle);
   return {width,point:(u,y,v=0)=>[x+side*u*c+v*s,y,z-u*s+side*v*c]};
@@ -49,7 +48,7 @@ const ParkEntranceModels=(()=>{
    for(const r of [-.32,.32])quad(point(a,r,front),point(a,r,back),point(b,r,back),point(b,r,front),r>0?teal:stone);
   }
  }
- function grandEntrance(x,z){
+ function grandEntrance(x,z,includeLeaves=true){
   const stone='#ebd9b5',base='#ae9476',teal='#397b83',gold='#d4ac61',roofColor='#d85f54';
   for(const side of [-1,1]){
    const X=x+side*5.45;
@@ -73,7 +72,7 @@ const ParkEntranceModels=(()=>{
    // Pennants are real geometry on the tower poles.
    tri([X,10.53,z],[X+side*.83,10.30,z],[X,10.04,z],side===-1?palette.red:palette.teal);
    tri([X,10.53,z],[X,10.04,z],[X+side*.83,10.30,z],side===-1?palette.red:palette.teal);
-   gateLeaf(x+side*4.05,z+1.36,-side,1);
+   if(includeLeaves)gateLeaf(x+side*4.05,z+1.36,-side,1);
   }
   entranceArch(x,z,5.45,2.95,4.90);
   // Suspended marquee and central sun crest, clear of the pedestrian route.

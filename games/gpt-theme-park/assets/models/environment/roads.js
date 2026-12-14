@@ -3,7 +3,7 @@ const ParkRoadModels=(()=>{
  function create(geo,ParkModel,grandEntrance){
   const {palette,tri,quad,box}=geo;
 
-  function gate(){
+  function gate(includeMainLeaves=true){
    const {LAND:L,FRONTAGE:F,MAP}=ParkModel;
    const {roadZ,roadNear,roadFar,bayX,bayZ,bayNear,bayFar,bayDepth,bayLeft,bayRight,
     taperLeft,taperRight,parkingNear}=F;
@@ -50,7 +50,7 @@ const ParkRoadModels=(()=>{
     const width=g.crossingWidth/9;
     box(g.x,.055,(g.z+bayNear)/2,9.8*width,.075,bayNear-g.z,'#f5d9a3');
     for(let i=0;i<6;i++)box(g.x+(-3.9+i*1.55)*width,.095,(bayNear+roadFar)/2,.8*width,.014,roadFar-bayNear-.2,'#f4ecdd');
-    grandEntrance(g.x,g.z);
+    grandEntrance(g.x,g.z,includeMainLeaves||g!==MAP.entrances[0]);
    }
   }
   return {gate};

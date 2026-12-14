@@ -145,11 +145,11 @@ const ParkCarnival=(()=>{
     return {person,slot,rate:rates[slot]/fastest,progress:0,settled:false};
    });
   }
-  function tick(dt,pay){
+  function tick(dt,pay,parkOpen=true){
    for(const game of games.values()){
     const {def,front}=game;
     game.flash=Math.max(0,game.flash-dt);
-    const accepts=available(game);
+    const accepts=parkOpen&&available(game);
     for(let i=game.waiting.length-1;i>=0;i--){
      const entry=game.waiting[i],person=entry.person;
      entry.remaining-=dt;

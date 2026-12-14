@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.337
+# GPT Theme Park — v0.5.338
+
+GATE-03 — v0.5.338: open and close the park from the main entrance Overview. Closing turns away arrivals, releases waiting guests, lets active rides and services finish, and sends visitors toward connected exits in batches before shutting the doors. Opening completes the door animation before admissions resume. Saves store the requested operating intent and restore Open or Closed because live visitors and animations are session state.
 
 GATE-04 — v0.5.337: map entrance descriptors support cardinal boundaries, stable IDs, per-entrance admission availability, arrival districts and checkpoint metadata. ParkGate caches access on the shared public path topology. Existing car and coach routes use the permanent main entrance and all ticket transactions share the park ledger.
 

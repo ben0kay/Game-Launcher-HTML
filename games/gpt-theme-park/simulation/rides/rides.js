@@ -274,10 +274,10 @@ const ParkRides=(()=>{
    const wait=r.evacuating||(!r.queue.length&&!occupied)?.65:w.dwellSeconds/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
    if(occupied===2||r.wheelDwell>=wait){r.phase='running';r.time=0;r.wheelDwell=0}
   }
-  function tick(dt,onPayment){
+  function tick(dt,onPayment,parkOpen=true){
    for(const r of rides.values()){
     if(!r.ready)continue;
-    if(M.isDown(r.build)&&hasGuests(r))r.evacuating=true;
+    if((!parkOpen||M.isDown(r.build))&&hasGuests(r))r.evacuating=true;
     advanceIndividualExits(r,dt);
     if(r.def.wheel){tickWheel(r,dt,onPayment);continue}
     if(r.phase==='running'){
@@ -300,7 +300,7 @@ const ParkRides=(()=>{
      if(!hasGuests(r))r.evacuating=false;
      continue;
     }
-    if(!open(r))continue;
+    if(!parkOpen||!open(r))continue;
     advanceQueue(r,dt);
     if(r.phase!=='loading')continue;
     const ridersBefore=r.riders.length;

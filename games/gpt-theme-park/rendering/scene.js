@@ -75,11 +75,11 @@ const ParkScene=(()=>{
  const {wheelRim}=ferrisModels;
  const shadowGeometry=ParkShadows.geometry(()=>verts,ParkModel);
  const {contactPatch}=shadowGeometry;
- const {grandEntrance,perimeter}=ParkEntranceModels.create(geo,ParkModel,lamp,flower,contactPatch);
+ const {grandEntrance,gateLeaf,perimeter}=ParkEntranceModels.create(geo,ParkModel,lamp,flower,contactPatch);
  const {gate}=ParkRoadModels.create(geo,ParkModel,grandEntrance);
  const {parking}=ParkParkingModels.create(geo,ParkModel,lamp);
  const {arrivalGround}=ParkWaterfrontModels.create(geo,ParkModel);
- const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,gate,parking,perimeter);
+ const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,()=>gate(false),parking,perimeter);
  const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
  const titleDiorama=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
@@ -164,13 +164,22 @@ const ParkScene=(()=>{
   replace,upload,releaseBuffer,
   staticContact:(builds,parcels,high)=>shadowGeometry.staticContact(builds,parcels,high,perimeter),
   guestContact:(guests,high)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest),
-  boundary:parcels=>{gate();perimeter(ParkModel.boundary({parcels}))}
+  boundary:parcels=>{gate(false);perimeter(ParkModel.boundary({parcels}))}
  });
  const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh,vertexCount});
  const wasteRenderer=ParkGroundMessRenderer.create({upload,release:releaseMesh,models:ParkGroundMessModels.create(geo),model:ParkModel});
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null){
+ const mainGate=ParkModel.MAP.entrances[0];
+ let doorLeaves=null;
+ function drawLeaves(mesh,opening){
+  doorLeaves??=[-1,1].map(side=>{
+   const x=mainGate.x+side*4.05,z=mainGate.z+1.36;
+   return {side,pivot:[x,z],mesh:upload(()=>gateLeaf(x,z,-side))};
+  });
+  for(const leaf of doorLeaves)mesh(leaf.mesh,0,-1,-leaf.side*(1-opening)*Math.PI,leaf.pivot);
+ }
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
@@ -385,6 +394,7 @@ const ParkScene=(()=>{
  }
 
  mesh(landMesh);
+ drawLeaves(mesh,gateDoor);
  if(landTool)mesh(plotMesh);
  for(const v of vehicles){
   const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);
@@ -397,7 +407,7 @@ const ParkScene=(()=>{
  mesh(selectedMesh,0,-1,0,[0,0],.20);
  growthMeshes.draw(growth,mesh,selection,hover);
  const shadowMark=prof?.mark();
- const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,()=>{drawStatic();mesh(coasterDraftMesh);drawCoasterAssembly(mesh)},selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
+ const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,()=>{drawStatic();drawLeaves(mesh,gateDoor);mesh(coasterDraftMesh);drawCoasterAssembly(mesh)},selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
  shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh);prof?.end('shadows',shadowMark);
  if(wasteRenderer.size)wasteRenderer.draw(mesh,(perspective||view).sphereVisibility(size.w,size.h));
  if(lighting.night>0)groundLights.draw(builds,revision,lighting.night,(perspective||view).sphereVisibility(size.w,size.h),mesh);
