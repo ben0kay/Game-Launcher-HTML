@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.376
+# GPT Theme Park — v0.5.377
+
+TRACK-EDIT-02 — v0.5.377: select paid pillar heads or spans directly; compact pose/tangent controls and projected diamond drag edit a draft, then Apply commits through rides.coasterEditing. Overlay uses authoritative samples; green certified, red first fault (including second overlap location), grey unchecked. Explicit repair draft is available on previously train-invalid routes; geometry, costs, occupancy and operational certification remain enforced. Desktop/touch gesture integration and focused fixtures added; live browser/device and drag performance verification pending.
 
 TRACK-EDIT-01 foundation — commit `8173078` (between v0.5.375 and v0.5.376): stable pillar/section selection, validated pose and independent cubic tangent adjustments, localized first-blocker construction/train diagnostics, guarded paid commit/undo and optional saved `sectionHandles`. Focused CI passed; full suite and live verification pending. TRACK-EDIT-02 owns the interactive UI/overlay and complete diagnostic visualization. See [ride motion](docs/ride-motion.md#track-edit-01--custom-track-editing).
 

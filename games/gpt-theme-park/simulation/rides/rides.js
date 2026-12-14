@@ -212,6 +212,24 @@ const ParkRides=(()=>{
   // paid route on undo.
   const coasterEditing={
    select:M.coaster.select,
+   inspect(layout,build,world){
+    const ready=M.coaster.readiness(layout,build,world);
+    if(!ready.valid)return {ok:false,diagnostics:ready.diagnostics,reason:ready.reason};
+    const diagnostic=certifyAdjustment(build,build.coasterRoute);
+    return {ok:!diagnostic,diagnostics:diagnostic?[diagnostic]:[],reason:diagnostic?.reason??''};
+   },
+   repair(layout,build,target,patch){
+    const reason=adjustmentBlocked(layout,build);
+    if(reason)return blockedAdjustment(reason);
+    // A deliberately saved repair draft may still fail the train sweep.
+    // Never waive geometry/land/collision/cash checks or the operational certificate.
+    if(!certifyAdjustment(build,build.coasterRoute))return blockedAdjustment('Only an already uncertified train route can be saved as a repair draft');
+    const previous=build.coasterRoute;
+    let remaining=null;
+    const result=M.coaster.adjust(layout,build,target,patch,(b,route)=>{remaining=certifyAdjustment(b,route);return null});
+    if(result.ok&&build.coasterRoute!==previous&&net)sync(layout.builds,net,layout,build);
+    return result.ok?{...result,remainingDiagnostic:remaining}:result;
+   },
    preview(layout,build,target,patch,world){
     const reason=adjustmentBlocked(layout,build);
     return reason?blockedAdjustment(reason):M.coaster.previewAdjustment(layout,build,target,patch,certifyAdjustment,world);

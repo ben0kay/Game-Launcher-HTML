@@ -28,7 +28,7 @@ const ParkInput=(()=>{
    const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch,holdHover};
    pointers.set(e.pointerId,record);try{canvas.setPointerCapture(e.pointerId)}catch{}
     if(touch)input.touchSeen=true;else if(!touchLocked)input.mobileTile=null;
-    if(pointers.size>1){gesture=true;touchLocked=true;input.pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);input.lastPointer=null;updateGhost();invalidate();return}
+    if(pointers.size>1){gesture=true;touchLocked=true;if(input.pathDrag?.tool.directDrag)input.pathDrag.tool.dragCancel?.(input.pathDrag);input.pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);input.lastPointer=null;updateGhost();invalidate();return}
     if(!touch&&e.button===1&&placementActive()){
      // Reserve middle-drag for rotation throughout placement, including non-rotatable tools.
      record.middlePlacement=true;record.turnX=p.x;
@@ -36,10 +36,15 @@ const ParkInput=(()=>{
      input.lastPointer=p;updateGhost();invalidate();return;
     }
     if(touch&&input.mobilePan&&placementActive()){gesture=true;input.lastPointer=null;updateGhost();invalidate();return}
+    // Direct editor handles take precedence over pinned touch placement.
+    if(!gesture&&e.button===0&&!input.patrolDraft){
+     const tool=currentTool(),drag=tool?.directDrag&&tool.dragStart?.(p,touch);
+     if(drag){input.pathDrag={...drag,tool,pointerId:e.pointerId};input.lastPointer=null;updateGhost();invalidate();return}
+    }
     // Record the starting tile and ground contact; never jump the preview under a finger.
     if(touch&&mobilePreview()){startMobileDrag(record,p);input.lastPointer=null;updateGhost();invalidate();return}
     if(!gesture&&e.button===0&&!input.patrolDraft){
-     const tool=currentTool(),drag=tool?.dragStart?.(p);
+     const tool=currentTool(),drag=!tool?.directDrag&&tool?.dragStart?.(p);
      if(drag)input.pathDrag={...drag,tool,pointerId:e.pointerId};
     }
    input.lastPointer=gesture?null:p;updateGhost();invalidate()
@@ -66,6 +71,10 @@ const ParkInput=(()=>{
      return;
     }
     if(old?.touch&&input.mobilePan&&placementActive()){pointers.set(e.pointerId,{...old,...p,moved:true});S.pan(p.x-old.x,p.y-old.y);input.lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return}
+    if(old&&input.pathDrag?.tool.directDrag&&input.pathDrag.pointerId===e.pointerId){
+     const moved=old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>3;pointers.set(e.pointerId,{...old,...p,moved});
+     if(moved)input.pathDrag.tool.dragMove?.(input.pathDrag,tileAt(p),p);invalidate();return;
+    }
     if(old?.touch&&mobilePreview()){const moved=old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>8;pointers.set(e.pointerId,{...old,...p,moved});if(moved)positionMobile(p,old.previewDrag);return}
     if(e.pointerType!=='touch'){input.mobileTile=null;if(isQueue()&&input.pathAnchor)input.pathAnchor.touchQueue=false;}
     input.lastPointer=p;
@@ -86,7 +95,8 @@ const ParkInput=(()=>{
    const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);
     if(touchLocked){input.pathDrag=null;input.lastPointer=null;if(!pointers.size)resetPointerGesture();else if(pointers.size===2){const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}updateGhost();invalidate();return}
     if(old.middlePlacement){if(!pointers.size)resetPointerGesture();input.lastPointer=!cancel&&active()?point(e):null;updateGhost();invalidate();return}
-    if(old.touch&&(input.mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!input.mobilePan&&mobilePreview()&&(old.moved||Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>8))positionMobile(point(e),old.previewDrag);if(!pointers.size)resetPointerGesture();input.lastPointer=null;updateGhost();invalidate();return}
+    if(input.pathDrag?.tool.directDrag&&input.pathDrag.pointerId===e.pointerId){const drag=input.pathDrag;input.pathDrag=null;if(cancel)drag.tool.dragCancel?.(drag);else drag.tool.dragCommit(point(e),old.touch,drag,old.moved);if(!pointers.size)resetPointerGesture();input.lastPointer=null;updateGhost();invalidate();return}
+    if(old.touch&&(input.mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!input.mobilePan&&mobilePreview()){if(old.moved||Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>8)positionMobile(point(e),old.previewDrag);else if(currentTool()?.directDrag)currentTool().commit(point(e),true,tileAt(point(e)));}if(!pointers.size)resetPointerGesture();input.lastPointer=null;updateGhost();invalidate();return}
     const tool=currentTool();
     if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(tool||input.patrolDraft)){
      gesture=true;input.pathDrag=null;input.lastPointer=null;

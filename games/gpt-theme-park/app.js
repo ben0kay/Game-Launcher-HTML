@@ -143,7 +143,11 @@
    rotate:()=>M.items[moving.build.id].cat!=='paths',middleRotation:()=>moving.build.id,pinnedTouch:()=>true,
    doneLabel:'× Cancel move',doneTitle:'Cancel move'},
   {id:'pillar-track',matches:()=>coasterEditor.active,preview:()=>coasterEditor.move(coasterTarget()),
-   commit:(p,touch,tile)=>{if(tile)coasterEditor.commit(tile)},cancel:source=>source==='done'?clearTool():coasterEditor.cancelEdit(),
+   commit:(p,touch,tile)=>coasterEditor.worldClick(p,touch,tile),
+   directDrag:true,dragStart:(p,touch)=>coasterEditor.directStart(p,touch),
+   dragMove:(drag,tile,p)=>coasterEditor.directMove(drag,p),
+   dragCommit:()=>invalidate(),dragCancel:drag=>coasterEditor.directCancel(drag),
+   cancel:source=>source==='done'?clearTool():coasterEditor.cancelEdit(),
    pinnedTouch:()=>true,doneLabel:'Finish Editing',doneTitle:'Finish editing and keep paid track',ownConfirm:true},
   {id:'custom-track',matches:()=>!!trackEdit,preview:()=>trackGhost(tileAt(lastPointer)),commit:commitTrack,undo:undoPoint,controls:['track-undo']},
   {id:'eyedropper',matches:()=>eyedropper,preview:previewEyedropper,commit:pickEyedropper,doneLabel:'× Cancel pick',doneTitle:'Cancel eyedropper'},
@@ -501,7 +505,8 @@
  function tileAt(p){if(!p)return null;const w=S.pick(p.x,p.y);return w?{x:Math.floor(w.x/M.TILE),z:Math.floor(w.z/M.TILE)}:null}
  function coasterTarget(){return mobilePreview()?mobileTile:tileAt(lastPointer)}
  const coasterEditor=ParkCoasterEditor.create({
-  root:$('coaster-editor'),model:M,getPark:()=>state,target:coasterTarget,
+  root:$('coaster-editor'),model:M,getPark:()=>state,target:coasterTarget,getRuntime:()=>visitors.rides,
+  overlay:{svg:$('coaster-validation-overlay'),scene:S,canvas},
   refresh(point){
    if(point)lastPointer=null;
    if(point&&mobilePreview())mobileTile={x:Math.floor(point.x/M.TILE),z:Math.floor(point.z/M.TILE)};
@@ -529,7 +534,7 @@
   coasterEditor.open(b);
   canvas.classList.add('building');
   $('pan-mode').setAttribute('aria-pressed','false');
-  syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();statusText(mobilePreview()?'Drag to position · Use two fingers to move the camera':'Move to position · Right-click or Esc to cancel');
+  syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();statusText(mobilePreview()?'Tap a pillar · Drag a diamond · Two fingers move camera':'Click a pillar or track · Drag a diamond · Apply to save');
   invalidate();
  }
  function resumeTrack(b){if(!inPark||!b||!state.builds.includes(b)||!T.resumeTile(b,M.items[b.id])||trackEdit||coasterEditor.active||moving||removing||patrolDraft||(selected&&!isPath()))return false;setCategory(null);beginTrack(b);toast(M.items[b.id].name+' · Continue your track');return true}
@@ -1402,7 +1407,7 @@
  if(walkingPOV?.active){if(walkingPOV.step(dt))frames.dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){assetHover.clear();frames.dirty=true}
  assetHover.validate();cursorHint.refresh();
- if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions,visitors,gateAdmission?.door,framePose)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(insight==='staff'||patrolDraft?.plan){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions,visitors,gateAdmission?.door,framePose)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(insight==='staff'||patrolDraft?.plan){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(framePose&&prof)prof.count('interpolationAttempts',poseSamples);

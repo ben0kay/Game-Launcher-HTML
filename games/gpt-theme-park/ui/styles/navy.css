@@ -567,3 +567,9 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 /* Retention warnings reuse the existing compact staff card/roster. */
 #staff-retention-summary,#staff-retention-status[data-retention-warning],.staff-roster-row[data-retention-warning] .staff-roster-info{color:#ffd38b}
 .staff-roster-row[data-retention-warning]{border-left:2px solid #e7ad62}
+
+#coaster-validation-overlay{position:fixed;z-index:1;pointer-events:none;overflow:hidden}
+#coaster-validation-overlay[hidden],.coaster-fields[hidden]{display:none!important}
+.coaster-validation-legend{grid-column:1/-1;color:#b8d0e5;font-size:10px}
+.coaster-editor .coaster-actions button{background:#203b57;border:1px solid #52779c;color:#e7f4ff;border-radius:5px}
+.coaster-editor .coaster-actions button:disabled{opacity:.45}

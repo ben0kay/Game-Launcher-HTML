@@ -2,7 +2,7 @@
 (function(root){
  function create(definitions, fallback){
   const tools=new Map();
-  const callbacks=['matches','preview','commit','cancel','undo','rotate','middleRotation','pinnedTouch','dragStart','dragMove','dragCommit'];
+  const callbacks=['matches','preview','commit','cancel','undo','rotate','middleRotation','pinnedTouch','dragStart','dragMove','dragCommit','dragCancel'];
   function register(definition){
    const {id}=definition;
    if(typeof id!=='string'||!/^[a-z][a-z0-9-]*$/.test(id)||tools.has(id)){
