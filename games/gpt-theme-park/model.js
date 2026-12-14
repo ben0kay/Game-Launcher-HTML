@@ -4,6 +4,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./simulation/tracks/track.js');
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
+ const WasteBins=typeof ParkWasteBins!=='undefined'?ParkWasteBins:require('./simulation/waste/bins.js');
  const {items,catalogue}=AssetRegistry.create(additionalAssets.length?[...definitions,...additionalAssets]:definitions,undefined,undefined,constructionProfiles);
  const layouts=typeof ParkAssetLayouts!=='undefined'?ParkAssetLayouts:require('./assets/layouts.js');
  const Migrations=typeof ParkSaveMigrations!=='undefined'?ParkSaveMigrations:require('./persistence/migrations.js');
@@ -528,6 +529,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   if(!checkResult.ok)return {...checkResult,f,rot};
   const build=newBuild(s,id,x,z,rot);
   setSceneryVariation(build,b.sceneryVariant);
+  WasteBins.copyFill(build,b,item.wasteDisposal);
   for(const key of Object.keys(visitLimits))setVisitSetting(build,key,b[key]);
   setGuestPrice(build,b.price);
   setRideMaxAge(build,b.maxRideAge);
@@ -564,6 +566,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   if(!b||!validateFootprint(out,b.id,b.x,b.z,b.rot,map,true).ok)return null;
   const entry=stamp({id:b.id,x:b.x,z:b.z,rot:b.rot}),item=items[b.id];
   setSceneryVariation(entry,b.sceneryVariant);
+  WasteBins.copyFill(entry,b,item.wasteDisposal);
   if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));
   if(item.track)routes.push([entry,b.route]);
   if(item.coasterProfile){

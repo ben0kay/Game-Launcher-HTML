@@ -56,6 +56,7 @@ Before authoring a placeable, decide its identity, physical dimensions, menu loc
 | `track` | Conditional | Player-built track configuration, not a preset-track animation selector. |
 | `carnival` | Conditional | Walk-up game session, waiting capacity, prizes and wear configuration. |
 | `amenity` | Conditional | Shared scenery activity, e.g. bench stamina recovery and seat slots. |
+| `wasteDisposal` | Optional for `waste-disposal`-tagged assets | Defaults to {capacity:100,emptyingThreshold:1}; capacity is a positive safe integer in waste units, threshold is a fraction (0,1]. All connected cardinal perimeter path tiles provide access, independent of facing. Runtime `wasteFill` is not asset metadata. |
 | `staffRest` | Conditional | Staff lounge behavior, e.g. `{capacity:10}`. |
 | `recruitment` | Conditional | `true` for existing recruitment facility capability. Keep recruitment available at start. |
 | `researchPosts` | Conditional | Integer 1–8 scientist posts; requires `capabilities.access:'publicFrontage'`. Keep the starter Research Centre available. |

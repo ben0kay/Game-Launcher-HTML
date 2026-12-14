@@ -40,3 +40,6 @@ CORE-17B: each historical ID in `assets/layouts.js` has its current layout owner
 
 
 CORE-17C regression coverage: `node tests/test-gpt-theme-park-legacy-relocation.cjs` exercises the actual model transaction for all four legacy layouts and rotations, rejected occupied/access/outside moves, free successful conversions, queue removal, assignment remapping, lifecycle and price preservation, completed upgrades and blocked paid retrofit work, and save round trips. No runtime schema changes.
+
+
+LITTER-02A: optional per-building `wasteFill` is an integer waste-unit count on registered waste-disposal assets. Missing or noninteger values mean empty, integer values clamp to [0,capacity], zero is omitted, and other assets discard the field. Normalization does not mutate input; relocation copies fill into the replacement build. Access indexes and visitor/worker claims are derived/transient. No layout or payload version bump; older builds do not preserve this new field.

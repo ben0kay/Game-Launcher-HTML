@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.314
+# GPT Theme Park — v0.5.315
+
+LITTER-02A — v0.5.315 (implemented foundation): `simulation/waste/bins.js` resolves the existing waste-disposal tag to default 100-unit capacity and a 100% emptying threshold, with optional validated asset overrides. `visitors.bins` indexes all connected cardinal footprint access tiles on graph/facility edits and exposes immutable access lists, live inspection and atomic all-or-nothing deposits against one shared building fill. Optional `wasteFill` survives normalization and relocation; absent/invalid fill defaults to zero, integer values clamp to capacity. No visitor routing, disposal obligations, ground mess, cleanliness penalties, bin visuals or janitor behaviour yet. Remaining LITTER-02 work stays planned.
 
 FOUND-04F (planned): experimental Debug visitor walking rate Original / 30 / 20 / 15 Hz and independent render-only interpolation toggle, without lowering the main simulation or graphics frequency. Preserve Original as default, independent needs controls, authoritative route/admission transitions, pause and mode-switch behavior; benchmark net cost and visual continuity at 1,000–5,000 guests before changing defaults. Mirrored in Major Plan 9 Arcade Ideas; no gameplay implementation yet.
 

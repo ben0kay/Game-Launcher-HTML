@@ -1,5 +1,6 @@
 'use strict';
 const ParkAssetRegistry=(()=>{
+ const WasteBins=typeof ParkWasteBins!=='undefined'?ParkWasteBins:require('../simulation/waste/bins.js');
  const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('../simulation/maintenance/condition.js');
  const UpgradeVisuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('./models/upgrade-visuals.js');
  const categories={
@@ -234,6 +235,8 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
+   const wasteDisposal=WasteBins.resolveDefinition(item);
+   if(wasteDisposal)items[id]={...items[id],wasteDisposal};
    if(coasterStation)items[id]={...items[id],coasterStation,coasterTrackProfile:trackProfile,ports:coasterStation.ports};
    else if(trackProfile)items[id]={...items[id],trackProfile};
    if(item.mechanicBase!==undefined){

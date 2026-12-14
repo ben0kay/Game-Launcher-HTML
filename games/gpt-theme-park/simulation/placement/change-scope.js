@@ -12,7 +12,7 @@ const ParkPlacementChanges=(()=>{
  });
  function scenery(item){
   if(item?.cat!=='scenery'||item.ride||item.shop||item.carnival||item.ports||item.track||item.staffRest||item.recruitment||item.construction)return 'full';
-  return item.amenity||item.capabilities?.maintenance?'sceneryFacility':'decoration';
+  return item.amenity||item.wasteDisposal||item.capabilities?.maintenance?'sceneryFacility':'decoration';
  }
  function resolve(kind){return Object.hasOwn(scopes,kind)?scopes[kind]:full}
  function create(){
