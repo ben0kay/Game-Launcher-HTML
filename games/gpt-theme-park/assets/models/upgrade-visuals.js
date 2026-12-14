@@ -97,7 +97,7 @@ const ParkUpgradeVisuals=(()=>{
  }
  function pose(x,y,z,a){
   const c=Math.cos(a),s=Math.sin(a);
-  return {clearanceAttachments,x,y,z,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
+  return {x,y,z,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
  }
  function validate(entry,items){
   for(const id of entry.effects.visuals){
@@ -112,6 +112,6 @@ const ParkUpgradeVisuals=(()=>{
  function supported(item,ids){
   return ids.filter(id=>Object.hasOwn(definitions,id)&&definitions[id].supports(item));
  }
- return Object.freeze({definitions,normalizeAsset,validate,supported,pose});
+ return Object.freeze({definitions,normalizeAsset,validate,supported,pose,clearanceAttachments});
 })();
 if(typeof module!=='undefined')module.exports=ParkUpgradeVisuals;

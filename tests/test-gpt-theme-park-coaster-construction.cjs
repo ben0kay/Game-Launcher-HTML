@@ -80,12 +80,14 @@ const variant={...steel,id:'test_coaster_profile',sockets:['test_socket'],anchor
  limits:{...steel.limits,height:{min:1,max:8,step:.25}}};
 const profiles=Profiles.create([steel,variant]);
 const asset={id:design.id,name:'Test station',cat:'rides',w:6,h:4,height:5,cost:200,
- coasterProfile:variant.id,coasterStation:design,ports:design.ports,ride:{kind:'coaster',operational:false}};
+ coasterProfile:variant.id,coasterStation:design,ports:design.ports,ride:{kind:'coaster',operational:false},visualAttachments:{roof:{x:0,y:5,z:0}}};
 const invalid={...asset,coasterStation:{...design,track:{...design.track,gauge:.86}}};
 assert.throws(()=>registry.create([invalid],undefined,undefined,profiles),/Invalid construction-only coaster station/);
 const synthetic=M.createForMap(undefined,{additionalAssets:[asset],constructionProfiles:profiles});
 const secondPark=synthetic.defaults(),second=synthetic.place(secondPark,asset.id,30,20,1).build;
 assert(second);
+const attachment=synthetic.fixedClearance(second,{protectedAccess:true}).find(v=>v.minY===5&&Math.abs(v.maxY-5.42)<1e-8);
+assert(attachment,'supported roof attachment must reserve its clearance before installation');
 assert.equal(synthetic.coaster.profile(second).limits.height.max,8);
 const secondExit=synthetic.coaster.sockets(second).exit;
 assert.deepEqual([secondExit.x,secondExit.y,secondExit.z],[64,1.5,52]);
