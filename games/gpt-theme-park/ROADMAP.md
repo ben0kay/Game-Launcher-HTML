@@ -1325,7 +1325,11 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 ##### TRACK-EDIT-02 — Interactive custom-track editor (ChatGPT)
 
-**Implemented · focused verification pending; browser/device checks outstanding** · `track-edit-02`
+**Implemented · focused overlay check passed; browser/device checks outstanding** · `track-edit-02`
+
+- Implemented in v0.5.377: in-world selection, compact pose/tangent controls, midpoint diamond drag, explicit apply and repair draft, and cached first-fault overlay. Focused overlay check passed; full browser/device and long-circuit drag performance verification pending.
+
+- TRACK-EDIT-02 integration detail: unchanged selections retain the paid first-fault diagnostic, repeated drags retain the draft, and selecting a curve never persists implicit handle defaults. Touch add mode still requires Place Pillar; no tap-to-pay.
 
 - TRACK-EDIT-02 — v0.5.377: select paid pillar heads or spans directly; compact pose/tangent controls and projected diamond drag edit a draft, then Apply commits through rides.coasterEditing. Overlay uses authoritative samples; green certified, red first fault (including second overlap location), grey unchecked. Explicit repair draft is available on previously train-invalid routes; geometry, costs, occupancy and operational certification remain enforced. Desktop/touch gesture integration and focused fixtures added; live browser/device and drag performance verification pending.
 

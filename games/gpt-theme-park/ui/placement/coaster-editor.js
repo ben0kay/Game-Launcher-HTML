@@ -178,7 +178,10 @@ const ParkCoasterEditor=(()=>{
    justCommitted=false;position={x,z};dirty=true;
   }
   function patch(){
-   if(selection?.kind==='section')return curveValues;
+   if(selection?.kind==='section'){
+    const delta={};for(const key of ['start','end'])if(curveValues[key]===null||curveValues[key]!==selection.handles[key])delta[key]=curveValues[key];
+    return delta;
+   }
    const point=proposal()?.point;
    return point&&{x:point.x,y:point.y,z:point.z,yaw:point.yaw,pitch:point.pitch,bank:point.bank};
   }
@@ -187,7 +190,8 @@ const ParkCoasterEditor=(()=>{
    if(!overlay)return;
    let candidate=plan?.route??r,records;
    try{records=api.geometry(build,candidate)}catch{candidate=r;records=api.geometry(build,r)}
-   const diagnostics=plan?.diagnostics?.length?plan.diagnostics:plan?.ok?[]:paidCheck?.diagnostics??[];
+   const changed=!!plan?.sections?.length;
+   const diagnostics=plan?.diagnostics?.length?plan.diagnostics:changed&&plan?.ok?[]:paidCheck?.diagnostics??[];
    const certified=!!(plan?plan.ok&&paidCheck?.ok:paidCheck?.ok);
    overlayData={sections:[{id:null,samples:[ends.entry,ends.exit]},...records.map(record=>({id:record.section.id,samples:record.section.samples}))],
     pillars:candidate.pillars,diagnostics,certified,selectedPillar:selection?.kind==='pillar'?selection.id:null,selectedSection:selection?.kind==='section'?selection.id:null};
@@ -197,7 +201,7 @@ const ParkCoasterEditor=(()=>{
   function directStart(p,touch){
    if(moveMode)return null;
    const hit=pick(p,touch);if(!hit)return null;
-   if(!selectHit(hit))return null;
+   if(!(selection?.id===hit.id&&selection.kind===hit.kind)&&!selectHit(hit))return null;
    if(hit.kind!=='section'||!hit.handle)return {hit};
    const record=api.geometry(build).find(x=>x.section.id===hit.id);
    if(!record)return {hit};
@@ -226,10 +230,10 @@ const ParkCoasterEditor=(()=>{
   function worldClick(p,touch,tile){
    if(moveMode){if(tile){move(tile);moveMode=false;syncActions();invalidate()}return}
    const hit=pick(p,touch);if(hit&&selectHit(hit))return;
-   if(!selection&&tile)commit(tile);
+   if(!selection&&tile&&!touch)commit(tile);
   }
   function applyAdjustment(repair=false){
-   const ed=runtime(),delta=patch();if(!ed||!selection||!delta)return;
+   const ed=runtime(),delta=patch();if(!ed||!selection||!delta||selection.kind==='section'&&!Object.keys(delta).length)return;
    const id=selection.id,kind=selection.kind;
    const result=repair?ed.repair(getPark(),build,selection,delta):ed.commit(getPark(),build,selection,delta);
    if(!result.ok){notify(result.reason);return}
@@ -270,7 +274,7 @@ const ParkCoasterEditor=(()=>{
    const pose=point?' · '+point.y.toFixed(2)+' wu · '+[point.pitch,point.yaw,point.bank].map(angle=>Math.round(angle*degrees)+'°').join(' / '):'';
    const status=plan?.reason??(plan?(available?(plan.groundRepair?'Existing paid span needs ground-clearance repair':'Ready to build'):'Not enough cash'):'Position a pillar from the highlighted endpoint');
    readout.value=[status,price].filter(Boolean).join(' · ')+pose+(circuitWarning?' · Paid track needs repair: '+circuitWarning:'');
-   buttons.place.disabled=closing||!available;
+   buttons.place.disabled=closing||!available||!!selection&&!plan?.sections?.length;
    if(buttons.repair)buttons.repair.hidden=!(selection&&paidCheck&&!paidCheck.ok&&paidCheck.diagnostics?.[0]?.code?.startsWith('train-')&&plan?.diagnostics?.[0]?.code?.startsWith('train-'));
    buttons.close.textContent=closing?'Confirm Circuit':'Complete Circuit';
    buttons.close.disabled=r.pillars.length<2||(closing&&!available);
