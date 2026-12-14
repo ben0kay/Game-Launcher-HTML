@@ -37,3 +37,6 @@ GATE-02: optional `entrancePrice` is a whole dollar 1–1000, missing/invalid or
 
 
 CORE-17B: each historical ID in `assets/layouts.js` has its current layout owner as its explicit-move replacement. `ParkSaveMigrations.create` validates layout references and compiles `relocationId(id)` once. Duplicate ownership by different current IDs, current IDs used as legacy IDs, malformed version keys and public legacy catalogue targets are rejected. Loading still restores the original footprint; only the existing validated move transaction can convert a legacy asset. No new saved fields, version bump, automatic relocation or changes to installed/paid upgrade protection.
+
+
+CORE-17C regression coverage: `node tests/test-gpt-theme-park-legacy-relocation.cjs` exercises the actual model transaction for all four legacy layouts and rotations, rejected occupied/access/outside moves, free successful conversions, queue removal, assignment remapping, lifecycle and price preservation, completed upgrades and blocked paid retrofit work, and save round trips. No runtime schema changes.

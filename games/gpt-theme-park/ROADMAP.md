@@ -1203,9 +1203,11 @@ CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.
 
 **CORE-17B — Legacy replacement metadata:** Implemented foundation.
 
-**CORE-17C — Save and relocation regression verification:** Planned; focused registry checks added, full behavioral parity remains to be verified.
+**CORE-17C — Save and relocation regression verification:** Regression coverage implemented; full-model CI and browser verification outstanding.
 
 CORE-17A/B — v0.5.286: `assets/registry.js` checks model key syntax; `assets/models/registry.js` resolves actual registered builders and rejects missing or duplicate models when the families are available. `assets/layouts.js` remains the single source of historical layout ownership; `persistence/migrations.js` validates and compiles the reverse relocation map once (including ambiguity, invalid versions and chained targets). `model.js` delegates explicit moves to `relocationId`; existing footprint, progression, pricing, configuration and paid-upgrade safeguards are unchanged. No new scripts, runtime tick work, save schema or asset changes. Focused isolated registry and migration checks; CORE-17C full integration regression and browser/device verification remain outstanding.
+
+CORE-17C — v0.5.288: Added `tests/test-gpt-theme-park-legacy-relocation.cjs` with the real ParkModel transaction across the four historical assets and all four rotations. It checks nonmutating previews, blocked footprint/access/outside moves, free relocation, legacy/current save round trips, preserved prices/condition/closure flags, attached queue removal, attendant assignment remapping and compatible/paid/incompatible upgrade handling. CORE-17A/B registry, original save-migration and upgrade-state regressions passed in the previous CI run. New full-model fixture is added; its CI result and browser/device verification remain outstanding. Existing unrelated CI failures remain separate. No production engine or layout data change.
 
 ### CORE-18 — Foundation regression & extensibility verification
 

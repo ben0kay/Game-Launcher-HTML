@@ -240,3 +240,6 @@ CODEX-06A/B — v0.5.282: retain static codex thumbnails and research visibility
 
 
 CORE-17A/B: declare `capabilities.model` as a valid model key and register its real builder in the existing visual family. Do not extend a second alias whitelist. Historical layout declarations in `assets/layouts.js` own both save restoration and explicit relocation replacement lookup, compiled by `persistence/migrations.js`; never introduce per-ID relocation branches or resize on load. Keep the existing move transaction and paid-work safeguards.
+
+
+CORE-17C: extend `tests/test-gpt-theme-park-legacy-relocation.cjs` when adding a historical layout. Exercise real move previews and commits, failure atomicity, rotation and save round trips; preserve queue/attendant ownership and paid-upgrade safeguards. Keep new regression fixtures development-only.

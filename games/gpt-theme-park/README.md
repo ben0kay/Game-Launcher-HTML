@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.287
+# GPT Theme Park — v0.5.288
+
+CORE-17C — v0.5.288: Added `tests/test-gpt-theme-park-legacy-relocation.cjs` with the real ParkModel transaction across the four historical assets and all four rotations. It checks nonmutating previews, blocked footprint/access/outside moves, free relocation, legacy/current save round trips, preserved prices/condition/closure flags, attached queue removal, attendant assignment remapping and compatible/paid/incompatible upgrade handling. CORE-17A/B registry, original save-migration and upgrade-state regressions passed in the previous CI run. New full-model fixture is added; its CI result and browser/device verification remain outstanding. Existing unrelated CI failures remain separate. No production engine or layout data change.
 
 Asset hover (v0.5.287): retain the existing cyan mesh tint during an ordinary left-button press and transfer to the selected mesh on release. Cancel the tooltip dwell separately; clear hover for camera drags, other buttons, touch, placement and cancellation. Existing static vertex-range tint, selection outline, geometry and simulation are unchanged. Focused pointer lifecycle regression; browser/device verification pending.
 
