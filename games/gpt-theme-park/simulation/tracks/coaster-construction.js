@@ -17,14 +17,15 @@ const ParkCoasterConstruction=(()=>{
   function sockets(b){
    const p=profile(b);
    if(!p)return null;
-   if(socketCache.has(b))return socketCache.get(b);
+   const cached=socketCache.get(b);
+   if(cached&&cached.x===b.x&&cached.z===b.z&&cached.rot===b.rot&&cached.profile===p)return cached.ends;
    const f=footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*tile,z=(f.z+f.h/2)*tile;
    const angle=b.rot*Math.PI/2,c=Math.round(Math.cos(angle)),s=Math.round(Math.sin(angle));
    const transform=a=>freeze({...a,x:x+a.x*c-a.z*s,z:z+a.x*s+a.z*c,
     yaw:((a.yaw-angle+3*Math.PI)%TAU)-Math.PI,bank:a.bank??0});
    const {entry,exit}=items[b.id].coasterStation.track.anchors;
    const result=freeze({entry:transform(entry),exit:transform(exit)});
-   socketCache.set(b,result);
+   socketCache.set(b,{x:b.x,z:b.z,rot:b.rot,profile:p,ends:result});
    return result;
   }
   function normalize(b,raw){
@@ -49,11 +50,11 @@ const ParkCoasterConstruction=(()=>{
    return freeze({version:VERSION,closed:raw.closed,pillars:freeze(pillars)});
   }
   function compile(b,route){
-   const cached=routeCache.get(route);
-   if(cached?.build===b)return cached;
-   const p=profile(b),ends=sockets(b),points=[ends.exit,...route.pillars],atEntry=route.closed;
+   const p=profile(b),ends=sockets(b),cached=routeCache.get(route);
+   if(cached?.build===b&&cached.ends===ends)return cached;
+   const points=[ends.exit,...route.pillars],atEntry=route.closed;
    if(atEntry)points.push(ends.entry);
-   const prior=routeCache.get(b.coasterRoute),index={coverage},segments=[];
+   const candidate=routeCache.get(b.coasterRoute),prior=candidate?.build===b&&candidate.ends===ends?candidate:null,index={coverage},segments=[];
    let cost=route.pillars.length*p.supportCost;
    if(p.supportHeightCost)for(const pillar of route.pillars)cost+=pillar.y*p.supportHeightCost;
    for(let i=1;i<points.length;i++){
@@ -73,7 +74,7 @@ const ParkCoasterConstruction=(()=>{
     segments.push({section,a,end,cost:sectionCost,issue,groundClear:minY>=-1e-8});
     cost+=sectionCost;
    }
-   const result={build:b,index,segments,byId:new Map(segments.map(record=>[record.section.id,record])),cost:Math.ceil(cost)};
+   const result={build:b,ends,index,segments,byId:new Map(segments.map(record=>[record.section.id,record])),cost:Math.ceil(cost)};
    routeCache.set(route,result);
    return result;
   }
@@ -104,7 +105,8 @@ const ParkCoasterConstruction=(()=>{
     if(!b.coasterRoute?.pillars.length)continue;
     active.add(b);
     const previous=routes.get(b),route=b.coasterRoute;
-    if(previous?.route===route)continue;
+    const ends=sockets(b);
+    if(previous?.route===route&&previous.compiled.ends===ends)continue;
     const compiled=compile(b,route),vertical=!!profile(b).constructionClearance;
     for(const id of previous?.compiled.byId.keys()??[])if(!compiled.byId.has(id))index.remove(b,id);
     for(const {section} of compiled.segments)index.set(b,section,{vertical});

@@ -40,7 +40,11 @@ const cross=(height)=>({...lower.coasterRoute,pillars:[
  point('leave',exit.x,height,exit.z+40,0)
 ]});
 const snapshot=JSON.stringify(park);
-assert(!M.coaster.edit(park,lower,cross(4)).ok,'overlapping reserved clearance must reject');
+// With the precision envelope a level 4 wu crossing is separated;
+// 5.25 wu overlaps the upper span's reserved bottom at about 7.25 wu.
+const separated=M.coaster.preview(park,lower,cross(4));
+assert(separated.ok,separated.reason);
+assert(!M.coaster.edit(park,lower,cross(5.25)).ok,'overlapping precision clearance must reject');
 assert.equal(JSON.stringify(park),snapshot);
 const cash=park.cash;
 park.cash=0;

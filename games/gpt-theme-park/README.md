@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.333
+# GPT Theme Park — v0.5.334
+
+COASTER-06A/B — v0.5.334: reconcile precision crossing regression with measured separated/overlapping intervals; verify 32 certified circuits, 256 sections and 57,600 car-pose samples with unchanged circuit/geometry identities, local index ownership, failed edit atomicity, undo and route reconstruction. Socket, route and motion caches now also invalidate on station transform changes, preventing stale coordinates. No new simulation work, physics, clearance policy or ride mechanics. Synthetic CPU checks only; integrated browser/GPU/crowd/device profiling and full regression review remain COASTER-06C.
 
 OPS-06 roadmap expansion (planned only): nine ordered subphases OPS-06A–I cover shared person needs, staff boredom/preferences, welfare and leisure breaks, recreation facilities, long-term job satisfaction, training, retention, inspector/demand views and scale verification. Preserve the shared ParkNeeds engine and existing dispatcher/payroll; staff shifts remain OPS-09. No gameplay or version changes.
 

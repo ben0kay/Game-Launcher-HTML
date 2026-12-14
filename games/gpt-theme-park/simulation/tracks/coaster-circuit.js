@@ -140,11 +140,11 @@ const ParkCustomCoasterCircuit=(()=>{
   function get(build){
    const route=build?.coasterRoute;
    if(!route?.closed)return null;
-   const profile=construction.profile(build);
+   const profile=construction.profile(build),ends=construction.sockets(build);
    const prior=cache.get(build);
-   if(prior?.route===route&&prior.profile===profile)return prior.circuit;
-   const circuit=compile(profile,construction.sockets(build),construction.geometry(build),construction.stationLane(build));
-   cache.set(build,{route,profile,circuit});return circuit;
+   if(prior?.route===route&&prior.profile===profile&&prior.ends===ends)return prior.circuit;
+   const circuit=compile(profile,ends,construction.geometry(build),construction.stationLane(build));
+   cache.set(build,{route,profile,ends,circuit});return circuit;
   }
   return {get};
  }
