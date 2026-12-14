@@ -51,7 +51,7 @@ const ParkTrackProfiles=(()=>{
      const p=anchors[role];
      return p&&sockets.includes(p.socket)&&[p.x,p.y,p.z,p.yaw,p.pitch].every(Number.isFinite);
     }))||
-    !Array.isArray(editor)||editor.some(parameter=>!['position','height','pitch','yaw','bank'].includes(parameter)))
+    !Array.isArray(editor)||editor.some(parameter=>!['position','height','pitch','yaw','bank','autoHeading','autoGrade','reset'].includes(parameter)))
     throw new Error('Invalid track profile: '+id);
    // Legacy minimal profiles remain accepted. Detailed draft profiles opt into
    // the shared validated editor/rail/train contract.
@@ -67,12 +67,11 @@ const ParkTrackProfiles=(()=>{
  // the authored cross-section and measured carrier/passenger sweep.
  const builtins=create([{id:'splash_channel',mode:'flat-channel',sockets:['channel'],span:{min:2,max:32},
   cost:0,editor:['position'],placementRadius:.79,envelope:{radius:2,below:2,above:2.34}}]);
- // Drafts use the same registry compiler but cannot be resolved by live asset
- // registration. Move to builtins only after the B.6 activation gate.
+ // Construction profiles are registered without enabling ride operation.
  const degrees=n=>n*Math.PI/180;
  const draftSlots=Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}));
  const drafts=create([{id:'custom_steel_coaster',mode:'pillar',sockets:['steel_standard'],
-  anchors:stationDesign.track.anchors,editor:['position','height','pitch','yaw','bank'],
+  anchors:stationDesign.track.anchors,editor:['position','height','pitch','yaw','bank','autoHeading','autoGrade','reset'],
   rail:{gauge:stationDesign.track.gauge,radius:stationDesign.track.railRadius},
   span:{min:3,max:18},placementRadius:.65,
   support:{width:1.2,depth:1.2,columnRadius:.20},cost:110,supportCost:65,
@@ -83,6 +82,36 @@ const ParkTrackProfiles=(()=>{
   // passenger allowance. Station-lane and production carrier art still require
   // independent certification; this is not a clearance approval.
   envelope:{radius:2.7,below:2.7,above:2.7}}]);
+ function straightLoadingLane({entry,exit},profile,item){
+  const dx=exit.x-entry.x,dz=exit.z-entry.z,heading=Math.atan2(dx,dz);
+  const level=p=>p.pitch===0&&(p.bank??0)===0&&Math.cos(p.yaw-heading)>1-1e-8;
+  const halfWidth=Math.max(profile.train.halfWidth,profile.rail.gauge/2+profile.rail.radius);
+  return level(entry)&&level(exit)&&(dx===0?Math.abs(entry.x)+halfWidth<=item.w:dz===0&&Math.abs(entry.z)+halfWidth<=item.h);
+ }
+ function resolveStation(item,profile){
+  const design=item.coasterStation,track=design?.track;
+  if(!design||design.id!==item.id||item.cat!=='rides'||item.track||item.ride?.operational!==false||
+   !profile?.limits||profile.mode!=='pillar'||!track||
+   item.w!==design.w||item.h!==design.h||item.height!==design.height||
+   !Array.isArray(design.ports)||!Array.isArray(item.ports)||design.ports.length!==item.ports.length||
+   !design.ports.every((port,i)=>port&&['role','x','z','dx','dz','apron'].every(key=>port[key]===item.ports[i]?.[key]))||
+   track.gauge!==profile.rail.gauge||track.railRadius!==profile.rail.radius||
+   !['entry','exit'].every(role=>{
+    const anchor=track.anchors?.[role],expected=profile.anchors[role];
+    const outward=role==='exit'?1:-1;
+    const dx=Math.sin(anchor?.yaw)*outward,dz=Math.cos(anchor?.yaw)*outward;
+    return validPose(profile,anchor)&&anchor.socket===expected.socket&&
+     anchor.y===track.railY&&anchor.y+profile.train.above<=item.height&&anchor.y>=profile.train.below&&
+     (Math.abs(anchor.x)===item.w&&anchor.x*dx>0.999||Math.abs(anchor.z)===item.h&&anchor.z*dz>0.999)&&
+     Math.abs(anchor.x)<=item.w&&Math.abs(anchor.z)<=item.h&&
+     (Math.abs(anchor.x)===item.w||Math.abs(anchor.z)===item.h);
+   })||!straightLoadingLane(track.anchors,profile,item)||
+   Math.hypot(track.anchors.entry.x-track.anchors.exit.x,track.anchors.entry.z-track.anchors.exit.z)<
+    (profile.train.cars-1)*profile.train.carSpacing+2*profile.train.halfLength)
+   throw new Error('Invalid construction-only coaster station: '+item.id);
+  return freeze({...design,ports:freeze(design.ports.map(port=>freeze({...port}))),
+   track:freeze({...track,anchors:freeze({entry:freeze({...track.anchors.entry}),exit:freeze({...track.anchors.exit})})})});
+ }
  function compatible(a,b){return a.profile.sockets.includes(a.socket)&&b.profile.sockets.includes(b.socket)&&
   a.socket===b.socket&&[a.x,a.y,a.z].every(Number.isFinite)&&a.x===b.x&&a.y===b.y&&a.z===b.z;}
  function section(profile,id,geometry,supports=[]){
@@ -107,6 +136,6 @@ const ParkTrackProfiles=(()=>{
   });
   return section(profile,id,geometry,bases);
  }
- return {create,builtins,drafts,stationDesign,validPose,compatible,section,pillarSection};
+ return {create,builtins,drafts,stationDesign,resolveStation,validPose,compatible,section,pillarSection};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackProfiles;

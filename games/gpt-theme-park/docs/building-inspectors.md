@@ -25,3 +25,5 @@ OPS-03G/H — v0.5.267: `ui/staff/assignment-selection.js` owns the temporary pa
 
 
 OPS-04 uses the existing condition section for asset engineering status and the configuration section for policy overrides. The Depot inspector caches its engineering snapshot by park minute and reuses row nodes. Its availability denominator is sampled scheduled, ready ride minutes, excluding manual closure, hazards, retrofits and pending configuration.
+
+COASTER-02 uses the registered custom coaster profile to show Build Track, Continue Track or Edit Track. The inspector opens the shared world placement mode. The editor holds transient inputs in its own module and calls the same model transaction for pillar edits, circuit closure and undo.

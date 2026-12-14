@@ -43,7 +43,44 @@ const ParkOverlays=(()=>{
   for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2])
    box(X,bottom,Z,t,top-bottom+t,t,col);
  }
+ function coasterTrack(sections,color){
+  for(const section of sections){
+   const {samples,supports}=section;
+   for(let i=1;i<samples.length;i++){
+    const a=samples[i-1],b=samples[i],length=Math.hypot(b.x-a.x,b.z-a.z)||1;
+    const x=(b.z-a.z)*.14/length,z=(a.x-b.x)*.14/length;
+    quad([a.x-x,a.y,a.z-z],[b.x-x,b.y,b.z-z],[b.x+x,b.y,b.z+z],[a.x+x,a.y,a.z+z],color);
+   }
+   for(const p of supports)box((p.minX+p.maxX)/2,(p.minY+p.maxY)/2,(p.minZ+p.maxZ)/2,.18,p.maxY-p.minY,.18,color);
+  }
+ }
+ function coasterGhost(g){
+  const tile=ParkModel.TILE,color=g.ok?'#45ed93':'#ff655f';
+  const cells=new Map();
+  for(const p of g.tiles){
+   const key=p.x+':'+p.z;
+   if(!cells.has(key)||p.support)cells.set(key,p);
+  }
+  for(const p of cells.values())box((p.x+.5)*tile,.09,(p.z+.5)*tile,
+   p.support?tile*.86:tile*.94,.04,p.support?tile*.86:tile*.94,p.support?'#d8bd68':color);
+  coasterTrack(g.sections,color);
+  for(const [p,marker] of [[g.socket,'#64ddff'],[g.returnSocket,'#ffca65'],[g.point,color]]){
+   if(!p)continue;
+   box(p.x,p.y,p.z,.45,.32,.45,marker);
+   const x=Math.sin(p.yaw),z=Math.cos(p.yaw),slope=Math.sin(p.pitch),run=Math.cos(p.pitch);
+   const roll=Math.sin(p.bank??0)*.48,wing=Math.cos(p.bank??0)*.48;
+   tri([p.x+z*wing,p.y+.25+roll,p.z-x*wing],
+    [p.x+x*1.3*run,p.y+.25+1.3*slope,p.z+z*1.3*run],
+    [p.x-z*wing,p.y+.25-roll,p.z+x*wing],marker);
+  }
+  if(g.point){
+   const {x,y,z}=g.point;
+   box(x,y/2,z,.22,y,.22,color);
+   box(x,.13,z,g.support.width,.10,g.support.depth,color);
+  }
+ }
  function makeGhost(g){
+  if(g?.coaster){coasterGhost(g.coaster);return}
   if(g?.assignmentFootprints){for(const f of g.assignmentFootprints)assignmentOutline(f);return}
   if(g?.demolition&&g.f){
    const f=g.f;
@@ -85,7 +122,7 @@ const ParkOverlays=(()=>{
   }
   if(g.facing)facingArrow(g.facing);
  }
- return {accessArrow,facingArrow,selectOutline,makeGhost};
+ return {accessArrow,facingArrow,selectOutline,makeGhost,coasterTrack};
  }
  return {create};
 })();

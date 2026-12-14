@@ -57,7 +57,7 @@ const ParkAssetRegistry=(()=>{
   maintenance:value=>value==='condition',
   // The renderer resolves these keys against its actual model families at startup.
   model:value=>typeof value==='string'&&/^[a-zA-Z][a-zA-Z0-9_]*$/.test(value)&&!['constructor','prototype'].includes(value),
-  catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_]*$/.test(value)
+  catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_-]*$/.test(value)
  };
  // Resolve once at registration. Explicit overrides win; rule order is priority.
  const placementDefaults=Object.freeze({tags:Object.freeze({nature:'grow'}),categories:Object.freeze({scenery:'drop'})});
@@ -183,7 +183,7 @@ const ParkAssetRegistry=(()=>{
   return Object.freeze({...ride,slots});
  }
  const Configuration=typeof ParkAssetConfiguration!=='undefined'?ParkAssetConfiguration:require('./configuration.js');
- function create(definitions,configuration=Configuration.builtins,trackProfiles){
+ function create(definitions,configuration=Configuration.builtins,trackProfiles,constructionProfiles){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
    const {id,cat,w,h,catalogueOrder,catalogueGroup,catalogueCategory=cat,capabilities={}}=item;
@@ -205,13 +205,11 @@ const ParkAssetRegistry=(()=>{
    }
    if(item.clearancePadding!==undefined&&(!Number.isFinite(item.clearancePadding)||item.clearancePadding<0))
     throw new Error('Invalid horizontal clearance padding for '+id);
-   let trackProfile;
+   let trackProfile,coasterStation;
    if(item.coasterProfile!==undefined){
     const Profiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../simulation/tracks/profiles.js');
-    const station=Profiles.stationDesign,profile=Profiles.drafts.get(item.coasterProfile);
-    if(!profile||profile.mode!=='pillar'||item.track||item.ride?.operational!==false||
-     item.w!==station.w||item.h!==station.h||item.height!==station.height||item.ports!==station.ports)
-     throw new Error('Invalid construction-only coaster station: '+id);
+    trackProfile=(constructionProfiles??Profiles.drafts).get(item.coasterProfile);
+    coasterStation=Profiles.resolveStation(item,trackProfile);
    }
    if(item.track){
     const TrackProfiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../simulation/tracks/profiles.js');
@@ -236,7 +234,8 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
-   if(trackProfile)items[id]={...items[id],trackProfile};
+   if(coasterStation)items[id]={...items[id],coasterStation,coasterTrackProfile:trackProfile,ports:coasterStation.ports};
+   else if(trackProfile)items[id]={...items[id],trackProfile};
    if(item.mechanicBase!==undefined){
     const positions=item.mechanicBase?.positions;
     if(capabilities.access!=='publicFrontage'||!Array.isArray(positions)||!positions.length||positions.length>16||

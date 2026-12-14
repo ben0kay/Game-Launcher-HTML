@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.305
+# GPT Theme Park — v0.5.306
+
+COASTER-01B.7 and COASTER-02 — v0.5.306: Place Steel Viper under Rides → Thrill, select its station and choose Build Track. Position a pillar and adjust its height or angles in the placement HUD. The preview shows track coverage and price. Select a paid pillar to edit it, use Undo to reverse the last transaction, or choose Finish Editing to resume later. Complete Circuit previews and connects to the return socket. Closed routes remain unavailable to guests until train operation is implemented.
 
 EXPORT-01 — v0.5.305: `ui/standalone-export.js` packages the authored menu shell, ordered classic scripts, CSS, icons and registered soundtrack media on demand. The main-menu Export HTML button downloads readable standalone HTML without the PWA registration, portal link, export control or live save data. No per-frame work, bundler or new dependency. Browser file-origin storage and external editor size limits may vary; browser smoke verification remains pending.
 

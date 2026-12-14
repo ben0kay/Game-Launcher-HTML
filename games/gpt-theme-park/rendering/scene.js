@@ -14,6 +14,7 @@ const ParkScene=(()=>{
  function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes:buffers.bufferBytes}}
  const loc={};
  let size={w:0,h:0},triangles=0;
+ let coasterDraftMesh,coasterDraftRevision;
  let titleMeshes,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null,detailsKey=null,fxKey=null,detailsRevision=null,detailsPending=false;
@@ -71,7 +72,7 @@ const ParkScene=(()=>{
  );
  const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);
  const upgradeVisuals=ParkUpgradeVisualRenderer.create(geo,ParkModel,{upload,release:releaseMesh});
- const {accessArrow,selectOutline,makeGhost}=ParkOverlays.create(geo,ParkModel,visuals,{object,trackGhost,plotOutline});
+ const {accessArrow,selectOutline,makeGhost,coasterTrack}=ParkOverlays.create(geo,ParkModel,visuals,{object,trackGhost,plotOutline});
  function captureVertices(make){
   const saved=verts;
   try{verts=[];make();return verts}finally{verts=saved}
@@ -176,7 +177,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
+ if(menu){construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -308,8 +309,19 @@ const ParkScene=(()=>{
   carnivalKey=nextCarnivalKey;
   carnivalMesh=replace(carnivalMesh,()=>{for(const game of animated)visuals[game.build?.id]?.effect?.(game,animate)});
  }
- const key=ghost?JSON.stringify(ghost):'';
- if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
+ const draftRevision=changes?.coaster??revision;
+ if(coasterDraftRevision!==draftRevision){
+  coasterDraftRevision=draftRevision;
+  coasterDraftMesh=upload(()=>{
+   for(const b of builds)if(b.coasterRoute?.pillars.length)
+    coasterTrack(ParkModel.coaster.geometry(b).map(record=>record.section),'#8ba59b');
+  },coasterDraftMesh);
+ }
+ const key=ghost?.coaster?ghost:ghost?JSON.stringify(ghost):'';
+ if(ghostKey!==key){
+  if(ghostMesh?.delayBuffer){releaseMesh(ghostMesh);ghostMesh=null}
+  ghostMesh=upload(()=>makeGhost(ghost),ghostMesh,gl.DYNAMIC_DRAW);ghostKey=key;
+ }
 
  mesh(landMesh);
  if(landTool)mesh(plotMesh);
@@ -352,6 +364,7 @@ const ParkScene=(()=>{
  upgradeVisuals.draw(mesh,minutes,animate,selection,hover);
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
+ mesh(coasterDraftMesh);
  if(ghost)overlay(ghostMesh);
  gpuCrowd?.setBudget(ParkGpuCrowd.budgetFromMiB(graphics?.gpuAtlasBudgetMiB));
  const gpu=diag?.gpuCrowd!==false&&guests.length&&diag?.crowd!==false?gpuCrowd:null;

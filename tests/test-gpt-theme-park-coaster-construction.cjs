@@ -67,3 +67,50 @@ const visitors=V.create({random:()=>.5});
 visitors.updateNetwork(loaded.builds);
 assert.equal(visitors.rides.rides.has(M.ownerKey(loadedStation)),false);
 console.log('Custom coaster station rotation, blocked placement, payment, saves, undo, demolition and admission gate passed.');
+
+const registry=require(root+'assets/registry.js');
+const steel=Profiles.drafts.get('custom_steel_coaster');
+const anchors={entry:{...steel.anchors.entry,x:-6,y:1.5,z:0,socket:'test_socket'},
+ exit:{...steel.anchors.exit,x:6,y:1.5,z:0,socket:'test_socket'}};
+const design={...station,id:'test_coaster_station',w:6,h:4,height:5,
+ ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}],
+ track:{...station.track,gauge:1,railY:1.5,centerZ:0,anchors}};
+const variant={...steel,id:'test_coaster_profile',sockets:['test_socket'],anchors,rail:{...steel.rail,gauge:1},
+ train:{...steel.train,cars:1},slots:steel.slots.filter(slot=>slot.car===0),span:{min:4,max:12},cost:40,supportCost:20,
+ limits:{...steel.limits,height:{min:1,max:8,step:.25}}};
+const profiles=Profiles.create([steel,variant]);
+const asset={id:design.id,name:'Test station',cat:'rides',w:6,h:4,height:5,cost:200,
+ coasterProfile:variant.id,coasterStation:design,ports:design.ports,ride:{kind:'coaster',operational:false}};
+const invalid={...asset,coasterStation:{...design,track:{...design.track,gauge:.86}}};
+assert.throws(()=>registry.create([invalid],undefined,undefined,profiles),/Invalid construction-only coaster station/);
+const synthetic=M.createForMap(undefined,{additionalAssets:[asset],constructionProfiles:profiles});
+const secondPark=synthetic.defaults(),second=synthetic.place(secondPark,asset.id,30,20,1).build;
+assert(second);
+assert.equal(synthetic.coaster.profile(second).limits.height.max,8);
+const secondExit=synthetic.coaster.sockets(second).exit;
+assert.deepEqual([secondExit.x,secondExit.y,secondExit.z],[64,1.5,52]);
+const secondRoute={...second.coasterRoute,pillars:[{id:'test',x:64,y:1.5,z:60,pitch:0,yaw:0,bank:0}]};
+const secondPreview=synthetic.coaster.preview(secondPark,second,secondRoute);
+assert(secondPreview.ok,secondPreview.reason);
+assert.equal(secondPreview.change,340);
+assert(secondPreview.tiles.some(cell=>cell.support));
+assert.equal(second.coasterRoute.pillars.length,0);
+assert(synthetic.coaster.edit(secondPark,second,secondRoute).ok);
+assert.deepEqual(synthetic.normalize(JSON.parse(JSON.stringify(secondPark))).builds.at(-1).coasterRoute,second.coasterRoute);
+assert(!synthetic.place(secondPark,'tree',32,30).ok);
+
+const loopPark=M.defaults(),loop=M.place(loopPark,id,10,22).build;
+const positions=[[45,47,90],[51,39,180],[45,31,-90],[31,31,-90],[17,31,-90],[9,37,0],[11,47,90]];
+const pillars=positions.map(([x,z,yaw],i)=>({id:'p'+i,x,y:1.05,z,yaw:yaw*Math.PI/180,pitch:0,bank:0}));
+assert(M.coaster.edit(loopPark,loop,{...loop.coasterRoute,pillars}).ok);
+const previousSegments=M.coaster.geometry(loop);
+const moved=pillars.map((pillar,i)=>i===3?{...pillar,y:2}:pillar);
+const editPreview=M.coaster.preview(loopPark,loop,{...loop.coasterRoute,pillars:moved});
+assert(editPreview.ok,editPreview.reason);
+assert.equal(editPreview.sections.length,2);
+assert.strictEqual(M.coaster.geometry(loop),previousSegments);
+assert(M.coaster.edit(loopPark,loop,{...loop.coasterRoute,closed:true}).ok);
+assert(M.normalize(JSON.parse(JSON.stringify(loopPark))).builds.at(-1).coasterRoute.closed);
+assert(M.coaster.undo(loopPark,loop).ok);
+assert(!loop.coasterRoute.closed);
+console.log('Second station registration, rotated paid preview and saves, adjacent edits and circuit closure passed.');
