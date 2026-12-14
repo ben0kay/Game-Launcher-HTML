@@ -1,9 +1,9 @@
 'use strict';
 (function(){
  const M=NexusDealsModel,P=NexusDealsProviders,S=NexusDealsStorage,$=id=>document.getElementById(id),personal=S.read(window);let rows=[],loadedAt=0,lastAttempt=0,loading=false;
- function el(tag,value,cls){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n}
+ const el=NexusUI.element;
  function link(text,url){const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
- function button(text,fn,pressed){const b=el('button',text);b.type='button';if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));b.addEventListener('click',fn);return b}
+ function button(text,fn,pressed){const b=NexusUI.button(text,fn);if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
  function note(msg){$('deals-notice').textContent=msg}
  function persist(){note(S.save(window,personal)?'Saved on this device.':'Browser storage unavailable; changes are temporary.')}
  function list(id,items,make,empty){$(id).replaceChildren(...(items.length?items.map(make):[el('p',empty)]))}

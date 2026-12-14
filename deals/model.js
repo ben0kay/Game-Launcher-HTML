@@ -8,9 +8,9 @@
  const expiresAt=raw.expiresAt==null?null:raw.expiresAt;if(expiresAt!==null&&(!Number.isFinite(expiresAt)||expiresAt<0||expiresAt>8640000000000000))return null;
  return {id:provider+':'+sourceId,provider,sourceId,title,url,currency,region,price,regular,savings:regular?Math.round((regular-price)*100/regular):0,fetchedAt,expiresAt,category:str(raw.category,60),retailer:str(raw.retailer,100)};
  }
- function active(rows,now=Date.now()){const map=new Map();for(const row of rows){const d=normalize(row);if(d&&(d.expiresAt===null||d.expiresAt>now)&&(!map.has(d.id)||map.get(d.id).fetchedAt<d.fetchedAt))map.set(d.id,d)}return [...map.values()]}
+ function active(rows,now=Date.now()){const map=new Map();for(const row of rows){const d=normalize(row);if(d&&(!map.has(d.id)||map.get(d.id).fetchedAt<=d.fetchedAt))map.set(d.id,d)}return [...map.values()].filter(d=>d.expiresAt===null||d.expiresAt>now)}
  function search(rows,q,sort='savings'){q=str(q).toLowerCase();return rows.filter(d=>[d.title,d.retailer,d.category].join(' ').toLowerCase().includes(q)).sort((a,b)=>sort==='price'?a.price-b.price:sort==='title'?a.title.localeCompare(b.title):b.savings-a.savings)}
- function coupon(raw){const retailer=str(raw?.retailer,100),code=str(raw?.code,100),expiry=str(raw?.expiry,10);if(!retailer||!code||expiry&&!/^\d{4}-\d{2}-\d{2}$/.test(expiry))return null;return {id:JSON.stringify([retailer.toLowerCase(),code]),retailer,code,expiry}}
+ function coupon(raw){const retailer=str(raw?.retailer,100),code=str(raw?.code,100),expiry=str(raw?.expiry,10);if(!retailer||!code)return null;if(expiry){if(!/^\d{4}-\d{2}-\d{2}$/.test(expiry))return null;const date=new Date(expiry+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==expiry)return null;}return {id:JSON.stringify([retailer.toLowerCase(),code]),retailer,code,expiry}}
  function expired(c,today){return !!c.expiry&&c.expiry<today}
  return Object.freeze({normalize,active,search,coupon,expired,https})
 });
