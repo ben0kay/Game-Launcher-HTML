@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.284-core16';
+const CACHE = PREFIX + 'v0.5.285';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -65,7 +65,7 @@ const assets = new Set([
   'simulation/placement/scenery-line.js?v=1',
   'simulation/placement/change-scope.js?v=1',
   'rendering/path-fx.js?v=12',
-  'rendering/scenery-growth.js?v=5',
+  'rendering/scenery-growth.js?v=6',
   'simulation/tracks/track-core.js?v=3',
   'assets/tracks/coaster.js?v=13',
   'assets/tracks/presets.js?v=1',
@@ -143,16 +143,16 @@ const assets = new Set([
   'rendering/lighting.js?v=2',
   'rendering/shadows.js?v=3',
   'rendering/mesh-buffers.js?v=3',
-  'rendering/static-chunks.js?v=2',
+  'rendering/static-chunks.js?v=3',
   'rendering/crowd.js?v=9',
   'rendering/gpu-crowd.js?v=7',
-  'rendering/upgrade-visuals.js?v=1',
+  'rendering/upgrade-visuals.js?v=2',
   'rendering/placed-models.js?v=3',
   'rendering/overlays.js?v=6',
   'rendering/preview.js?v=3',
   'rendering/construction.js?v=6',
   'rendering/ground-lights.js?v=1',
-  'rendering/scene.js?v=111',
+  'rendering/scene.js?v=112',
   'audio/audio.js?v=11',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
@@ -177,7 +177,7 @@ const assets = new Set([
   'ui/inspectors/structure-inspector.js?v=9',
   'ui/progression/milestones.js?v=2',
   'ui/progression/research-panel.js?v=8',
-  'ui/inspectors/asset-hover.js?v=1',
+  'ui/inspectors/asset-hover.js?v=2',
    'debug/performance.js?v=22',
    'debug/visitor-population.js?v=3',
    'debug/visitor-lab.js?v=7',
@@ -195,7 +195,7 @@ const assets = new Set([
   'runtime/frame-loop.js?v=1',
   'ui/staff/assignment-selection.js?v=2',
   'ui/inspectors/gate-inspector.js?v=1',
-  'app.js?v=159',
+  'app.js?v=160',
   'park-install.js?v=2',
   'park.webmanifest',
   'icon-192.png',

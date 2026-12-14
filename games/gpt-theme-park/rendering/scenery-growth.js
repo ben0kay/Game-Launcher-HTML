@@ -52,11 +52,11 @@ const ParkSceneryGrowth=(()=>{
    for(const [b,m] of cache)if(!active.has(b)){release(m);cache.delete(b)}
    for(const b of active)if(!cache.has(b))cache.set(b,upload(()=>buildPlaced(b)));
   }
-  function draw(frame,mesh,selection=null){
+  function draw(frame,mesh,selection=null,hover=null){
    for(const {build:b,scale,offset=0} of frame?.entries||[]){
     if(scale<=0)continue;
     const f=footprint(b.id,b.x,b.z,b.rot);
-    if(f)mesh(cache.get(b),0,-1,0,[0,0],b===selection?.20:0,poseAt((f.x+f.w/2)*2,(f.z+f.h/2)*2,scale,offset));
+    if(f)mesh(cache.get(b),0,-1,0,[0,0],(b===selection||b===hover)?.20:0,poseAt((f.x+f.w/2)*2,(f.z+f.h/2)*2,scale,offset));
    }
   }
   return {sync,draw,clear};

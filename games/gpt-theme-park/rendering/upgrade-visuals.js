@@ -48,11 +48,11 @@ const ParkUpgradeVisualRenderer=(()=>{
    for(const id of needed)if(!meshes.has(id))meshes.set(id,upload(()=>V.definitions[id].motion(geo)));
    instances=next;revision=nextRevision;
   }
-  function draw(mesh,minutes,animate,selection){
+  function draw(mesh,minutes,animate,selection,hover=null){
    for(const p of instances){
     // Time is park minutes; reduced motion keeps the attachment at its rest pose.
     const a=p.yaw+(animate?(minutes*p.speed)%(Math.PI*2):0);
-    mesh(meshes.get(p.id),0,-1,0,[0,0],p.b===selection?.20:0,V.pose(p.x,p.y,p.z,a));
+    mesh(meshes.get(p.id),0,-1,0,[0,0],(p.b===selection||p.b===hover)?.20:0,V.pose(p.x,p.y,p.z,a));
    }
   }
   return {sync,draw,clear,animating:()=>instances.length>0};

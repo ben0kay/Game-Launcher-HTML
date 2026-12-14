@@ -2,22 +2,24 @@
 // Pointer dwell is independent of park time, selection and the simulation.
 const ParkAssetHover=(()=>{
  const DELAY=500,SLOP=6;
- function create({resolve,allowed,overWorld=()=>true,change=()=>{},schedule=setTimeout,cancel=clearTimeout}){
-  let point=null,origin=null,target=null,timer=null;
+ function create({resolve,allowed,overWorld=()=>true,change=()=>{},highlightChange=()=>{},schedule=setTimeout,cancel=clearTimeout}){
+  let point=null,origin=null,target=null,highlight=null,timer=null;
   function stopTimer(){if(timer!==null){cancel(timer);timer=null}}
   function setTarget(next){if(target!==next){target=next;change(target)}}
-  function clear(){stopTimer();point=origin=null;setTarget(null)}
+  function setHighlight(next){if(highlight!==next){highlight=next;highlightChange(highlight)}}
+  function clear(){stopTimer();point=origin=null;setTarget(null);setHighlight(null)}
   function move(p){
-   if(!allowed()){clear();return}
+   if(!allowed()||!overWorld(p)){clear();return}
    point=p;
    if(origin&&Math.hypot(p.x-origin.x,p.y-origin.y)<=SLOP)return;
    origin=p;
-   if(target&&resolve(p)===target)return;
+   const next=resolve(p)||null;setHighlight(next);
+   if(target&&next===target)return;
    setTarget(null);stopTimer();
-   timer=schedule(()=>{timer=null;if(!point||!allowed()||!overWorld(point)){clear();return}setTarget(resolve(point)||null)},DELAY);
+   if(next)timer=schedule(()=>{timer=null;if(!point||!allowed()||!overWorld(point)){clear();return}const resolved=resolve(point)||null;setHighlight(resolved);setTarget(resolved)},DELAY);
   }
   function validate(){if((point||target)&&!allowed())clear()}
-  return {move,clear,validate,get target(){return target}};
+  return {move,clear,validate,get target(){return target},get highlight(){return highlight}};
  }
  function paint(node,build,model,scene,bounds){
   const item=build&&model.items[build.id],f=item&&model.footprint(build.id,build.x,build.z,build.rot);

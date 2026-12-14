@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.284
+# GPT Theme Park — v0.5.285
+
+Asset hover (v0.5.285): immediate pointer-movement cyan mesh tint replaces the hover footprint outline. Static chunks retain per-object vertex ranges at upload and split only the hovered batch into at most three draw ranges; no hover-driven geometry upload, chunk rebuild or shadow rebuild. Moving parts and temporary scenery reuse the selected tint; click selection and delayed 500 ms name tooltip remain unchanged. No gameplay or saves changed. Browser/device verification outstanding.
 
 **Roadmap planning only — Wild Ideas:** added eight optional end-game concepts to Major Plan 10 in the Arcade Ideas menu and roadmap. No gameplay, priority or save changes.
 

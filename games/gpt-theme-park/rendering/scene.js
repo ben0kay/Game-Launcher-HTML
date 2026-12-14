@@ -15,7 +15,6 @@ const ParkScene=(()=>{
  const loc={};
  let size={w:0,h:0},triangles=0;
  let titleMeshes,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
- let hoverOutline=null,hoverKey=null;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null,detailsKey=null,fxKey=null,detailsRevision=null,detailsPending=false;
  const {makeProgram,vertex:worldVertex,fragment:worldFragment}=ParkShaders.create(gl,ParkGeometry.materials);
@@ -134,7 +133,7 @@ const ParkScene=(()=>{
   guestContact:(guests,high)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest),
   boundary:parcels=>{gate();perimeter(ParkModel.boundary({parcels}))}
  });
- const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh});
+ const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh,vertexCount});
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
  function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null){
@@ -146,8 +145,8 @@ const ParkScene=(()=>{
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if(perspective&&!menu)perspective.applyProjection(gl,loc,size.w,size.h);
  else view.applyProjection(gl,loc,menu,size.w,size.h,menu&&animate?angle:0);
- function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1,wallClear=-1){
-  if(!m||!m.count)return;
+ function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1,wallClear=-1,first=0,count=m?.count){
+  if(!m||!count)return;
   gl.uniform1f(loc.uWallClear,wallClear);
   gl.uniform1f(loc.uTrain,pose?1:0);
   if(pose){
@@ -159,12 +158,12 @@ const ParkScene=(()=>{
   gl.uniform1f(loc.uSelected,tint);
   gl.uniform1f(loc.uRideAngle,spin);
   gl.uniform2f(loc.uRidePivot,pivot[0],pivot[1]);
-  triangles+=m.count/3;
+  triangles+=count/3;
   gl.uniform1f(loc.uAngle,angle);
   gl.uniform1f(loc.uBuildProgress,progress);
   gl.uniform1f(loc.uBuildMotion,motion);
   buffers.bindAttributes(m,loc,lightingSupported);
-  gl.drawArrays(gl.TRIANGLES,0,m.count);
+  gl.drawArrays(gl.TRIANGLES,first,count);
   drawCalls++;
  }
  function overlay(m){
@@ -176,7 +175,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){construction.clearCelebrations();groundLights.clear();if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
+ if(menu){construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -289,8 +288,6 @@ const ParkScene=(()=>{
   });rebuildEnd('water',mark);
  }
  const hover=hovered!==selection?hovered:null;
- const hk=hover?hover.id+':'+ParkModel.ownerKey(hover)+':'+hover.rot:null;
- if(hoverKey!==hk){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hover?upload(()=>selectOutline(hover,true)):null;hoverKey=hk}
  const sk=revision+':'+growthKey+':'+selectedKey;
  if(selectionKey!==sk){
   selectedMesh=replace(selectedMesh,()=>{
@@ -322,9 +319,9 @@ const ParkScene=(()=>{
  }
  if(showGrid)overlay(gridMesh);
  const drawStatic=()=>{staticChunks.draw(mesh);mesh(detailsMesh)};
- drawStatic();
+ if(hover){staticChunks.draw(mesh,hover,(m,first,count,tint)=>mesh(m,0,-1,0,[0,0],tint,null,1,-1,first,count));mesh(detailsMesh)}else drawStatic();
  mesh(selectedMesh,0,-1,0,[0,0],.20);
- growthMeshes.draw(growth,mesh,selection);
+ growthMeshes.draw(growth,mesh,selection,hover);
  const shadowMark=prof?.mark();
  const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,drawStatic,selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
  shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh);prof?.end('shadows',shadowMark);
@@ -337,22 +334,21 @@ const ParkScene=(()=>{
  }
  construction.drawBarriers(mesh);
  mesh(carnivalMesh);
- if(hoverOutline)overlay(hoverOutline);
  if(selection)overlay(selectionOutline);
  let cosmeticVisibility;
  for(const b of builds){
   if(ParkModel.constructing(b)){
-   construction.drawBuilding(mesh,b,park,selection,minutes,placementMotion);
+   construction.drawBuilding(mesh,b,park,b===hover?hover:selection,minutes,placementMotion);
    continue;
   }
   const motion=visuals[b.id]?.motion;
   if(diag?.rides!==false&&motion&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
    const visible=motion.cosmetic&&diag?.offscreenCulling!==false?(cosmeticVisibility??=(perspective||view).sphereVisibility(size.w,size.h)):null;
-   motion.draw(mesh,b,rides.get(key),b===selection?.20:0,motion.build?rideMeshes.get(key):null,animate,visible);
+   motion.draw(mesh,b,rides.get(key),(b===selection||b===hover)?.20:0,motion.build?rideMeshes.get(key):null,animate,visible);
   }
  }
- upgradeVisuals.draw(mesh,minutes,animate,selection);
+ upgradeVisuals.draw(mesh,minutes,animate,selection,hover);
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);

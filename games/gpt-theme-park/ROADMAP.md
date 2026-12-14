@@ -1594,7 +1594,9 @@ Locked asset catalogue polish (v0.5.147): shared locked-card presentation and ho
 
 ### UI — Delayed asset hover (v0.5.150)
 
-Implemented: 500 ms desktop mouse dwell, projected asset name and cached subtle footprint outline using shared inspection picking. No hover effects during placement, gestures or touch; actual browser verification outstanding.
+Implemented: 500 ms desktop mouse dwell and projected asset name using shared inspection picking. No hover effects during placement, gestures or touch.
+
+Asset hover (v0.5.285): immediate pointer-movement cyan mesh tint replaces the hover footprint outline. Static chunks retain per-object vertex ranges at upload and split only the hovered batch into at most three draw ranges; no hover-driven geometry upload, chunk rebuild or shadow rebuild. Moving parts and temporary scenery reuse the selected tint; click selection and delayed 500 ms name tooltip remain unchanged. No gameplay or saves changed. Browser/device verification outstanding.
 
 Building creation standard consolidation (v0.5.154): documented the current asset definition fields, capability/group values, automatic profiles, progression gates and authoring examples in the existing single standard. No new feature or gameplay changes.
 
