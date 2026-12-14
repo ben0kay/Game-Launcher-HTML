@@ -108,7 +108,7 @@ const ParkStructureInspector=(()=>{
    if(i.coasterProfile){
     if(construction)return 'Station under construction · '+constructionETA(construction);
     if(operational.down)return 'Station closed';
-    if(!b.coasterRoute?.closed)return 'Station built · Track editor coming in COASTER-02';
+    if(!b.coasterRoute?.closed)return b.coasterRoute?.pillars.length?'Circuit incomplete · Continue Track':'Station built · Build Track to design the circuit';
     const exit=M.buildingPorts(b).find(port=>port.role==='exit');
     const queue=M.queueInfo(state,M.ownerKey(b));
     const exitConnected=exit&&visitors.network?.distance?.[M.tileKey(exit)]>=0;

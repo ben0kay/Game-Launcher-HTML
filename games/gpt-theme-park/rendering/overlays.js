@@ -51,7 +51,7 @@ const ParkOverlays=(()=>{
     const x=(b.z-a.z)*.14/length,z=(a.x-b.x)*.14/length;
     quad([a.x-x,a.y,a.z-z],[b.x-x,b.y,b.z-z],[b.x+x,b.y,b.z+z],[a.x+x,a.y,a.z+z],color);
    }
-   for(const p of supports)box((p.minX+p.maxX)/2,(p.minY+p.maxY)/2,(p.minZ+p.maxZ)/2,.18,p.maxY-p.minY,.18,color);
+   for(const p of supports)box((p.minX+p.maxX)/2,p.minY,(p.minZ+p.maxZ)/2,.18,p.maxY-p.minY,.18,color);
   }
  }
  function coasterGhost(g){
@@ -75,7 +75,7 @@ const ParkOverlays=(()=>{
   }
   if(g.point){
    const {x,y,z}=g.point;
-   box(x,y/2,z,.22,y,.22,color);
+   box(x,0,z,.22,y,.22,color);
    box(x,.13,z,g.support.width,.10,g.support.depth,color);
   }
  }

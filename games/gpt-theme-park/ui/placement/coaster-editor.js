@@ -8,7 +8,7 @@ const ParkCoasterEditor=(()=>{
  }
  function create({root,model,getPark,target,changed,notify,finish,refresh}){
   let build,profile,ends,position,values,editing,fields,autoHeading,autoGrade,buttons,list,readout,closing;
-  let world,worldRevision,lastKey,ghost,dirty;
+  let world,worldRevision,previewPlan,ghost,dirty;
   const api=model.coaster;
   const document=root.ownerDocument;
   const route=()=>build.coasterRoute??api.empty;
@@ -76,7 +76,7 @@ const ParkCoasterEditor=(()=>{
     input.type='range';
     for(const bound of ['min','max','step'])input[bound]=profile.limits[key][bound]*scale;
     input.oninput=()=>{
-     values[key]=Number(input.value)/scale;
+     values[key]=stepped(Number(input.value)/scale,profile.limits[key]);
      if(key==='yaw'&&autoHeading)autoHeading.checked=false;
      if(key==='pitch'&&autoGrade)autoGrade.checked=false;
      invalidate();
@@ -110,7 +110,7 @@ const ParkCoasterEditor=(()=>{
   }
   function clear(){
    build=profile=ends=world=ghost=null;
-   lastKey=worldRevision=null;
+   previewPlan=worldRevision=null;
    root.hidden=true;
   }
   function cancelEdit(){
@@ -140,7 +140,7 @@ const ParkCoasterEditor=(()=>{
    return {raw:{...r,pillars},point};
   }
   function move(tile){
-   if(!tile||!profile.editor.includes('position'))return;
+   if(closing||!tile||!profile.editor.includes('position'))return;
    const x=(tile.x+.5)*model.TILE,z=(tile.z+.5)*model.TILE;
    if(position?.x===x&&position?.z===z)return;
    position={x,z};dirty=true;
@@ -148,20 +148,34 @@ const ParkCoasterEditor=(()=>{
   function paint(revision){
    if(!build)return null;
    const park=getPark(),r=route();
-   if(worldRevision!==revision){world=api.environment(park,build);worldRevision=revision;lastKey=null}
-   if(!dirty&&lastKey===park.cash)return ghost;
-   dirty=false;lastKey=park.cash;
-   const proposed=closing?{raw:{...r,closed:true}}:proposal();
-   const plan=proposed&&api.preview(park,build,proposed.raw,world);
-   const socket=previous(),point=proposed?.point;
+   if(worldRevision!==revision){world=api.environment(park,build);worldRevision=revision;dirty=true}
+   const geometryDirty=dirty||!ghost;
+   if(geometryDirty){
+    dirty=false;
+    const proposed=closing?{raw:{...r,closed:true}}:proposal();
+    previewPlan=proposed&&api.preview(park,build,proposed.raw,world,{geometryOnly:true});
+    const point=proposed?.point;
+    if(point){
+     if(autoHeading?.checked){values.yaw=point.yaw;if(fields.has('yaw'))fields.get('yaw').value=point.yaw*degrees}
+     if(autoGrade?.checked){values.pitch=point.pitch;if(fields.has('pitch'))fields.get('pitch').value=point.pitch*degrees}
+    }
+    ghost={coaster:{ok:true,point,socket:previous(),returnSocket:r.closed?null:ends.entry,
+     sections:previewPlan?.sections??[],tiles:previewPlan?.tiles??[],support:profile.support}};
+   }
+   // Cash changes do not change geometry or collision candidates. Only
+   // repaint if affordability crosses the quoted price.
+   const plan=previewPlan,available=!!plan?.ok&&plan.change<=park.cash;
+   const ok=plan?available:true;
+   if(!geometryDirty&&ghost.coaster.ok===ok)return ghost;
+   if(ghost.coaster.ok!==ok)ghost={coaster:{...ghost.coaster,ok}};
+   const point=ghost.coaster.point;
    const price=plan?.change==null?'':plan.change<0?'Refund $'+(-plan.change).toLocaleString():'$'+plan.change.toLocaleString();
    const pose=point?' · '+point.y.toFixed(2)+' wu · '+[point.pitch,point.yaw,point.bank].map(angle=>Math.round(angle*degrees)+'°').join(' / '):'';
-   const status=plan?.reason??(plan?'Ready to build':'Position a pillar from the highlighted endpoint');
+   const status=plan?.reason??(plan?(available?(plan.groundRepair?'Existing paid span needs ground-clearance repair':'Ready to build'):'Not enough cash'):'Position a pillar from the highlighted endpoint');
    readout.value=[status,price].filter(Boolean).join(' · ')+pose;
-   buttons.place.disabled=closing||!plan?.ok;
+   buttons.place.disabled=closing||!available;
    buttons.close.textContent=closing?'Confirm Circuit':'Complete Circuit';
-   buttons.close.disabled=r.pillars.length<2||(closing&&!plan?.ok);
-   ghost={coaster:{ok:plan?.ok??true,point,socket,returnSocket:r.closed?null:ends.entry,sections:plan?.sections??[],tiles:plan?.tiles??[],support:profile.support}};
+   buttons.close.disabled=r.pillars.length<2||(closing&&!available);
    return ghost;
   }
   function save(raw){

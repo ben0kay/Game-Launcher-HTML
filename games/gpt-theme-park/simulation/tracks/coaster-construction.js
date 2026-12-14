@@ -63,7 +63,9 @@ const ParkCoasterConstruction=(()=>{
      const left=section.samples[j-1],right=section.samples[j];
      sectionCost+=p.cost*Math.hypot(right.x-left.x,right.y-left.y,right.z-left.z);
     }
-    segments.push({section,a,end,cost:sectionCost});
+    // Conservative curve bound includes inter-sample deviation and rail radius.
+    const minRailY=Math.min(...section.samples.map(point=>point.y))-section.deviation-p.rail.radius;
+    segments.push({section,a,end,cost:sectionCost,groundClear:minRailY>=-1e-8});
     cost+=sectionCost;
    }
    const result={build:b,index,segments,byId:new Map(segments.map(record=>[record.section.id,record])),cost:Math.ceil(cost)};
@@ -122,7 +124,7 @@ const ParkCoasterConstruction=(()=>{
    }
    return {volumes,flat:legacyTracks(s.builds),strict:strictTiles(s.builds.filter(other=>other!==b))};
   }
-  function validate(s,b,route,world){
+  function validate(s,b,route,world,{restorePaid=false}={}){
    let compiled;
    try{compiled=compile(b,route);}catch(error){
     if(error instanceof RangeError)return reject(error.message);
@@ -130,9 +132,15 @@ const ParkCoasterConstruction=(()=>{
    }
    if(!compiled.segments.length)return {ok:true,route,cost:0};
    const p=profile(b),tiles=new Map(),station=fixed(b)[0];
+   const paid=routeCache.get(b.coasterRoute);
+   const completing=route.closed&&!b.coasterRoute?.closed;
    const {volumes,flat,strict}=world??environment(s,b);
    for(const record of compiled.segments){
     const {section,a,end}=record,joinRadius=p.envelope.radius+section.deviation;
+    // Keep paid v1 drafts loadable/removable and exactly undoable, but
+    // never sell a new bad span or close a circuit with underground rail.
+    if(!record.groundClear&&!restorePaid&&(completing||paid?.byId.get(section.id)!==record))
+     return reject('Track dips below ground; raise the pillar or adjust its pitch');
     if(section.samples.some(point=>point.x>station.minX+1e-8&&point.x<station.maxX-1e-8&&
      point.z>station.minZ+1e-8&&point.z<station.maxZ-1e-8))return reject('Route the track outside the station');
     for(const cell of compiled.index.coverage(section)){
@@ -159,17 +167,20 @@ const ParkCoasterConstruction=(()=>{
    }
    return {ok:true,route,cost:compiled.cost};
   }
-  function plan(s,b,raw,world){
+  function planGeometry(s,b,raw,world,options){
    if(!s.builds.includes(b)||!profile(b))return reject('Select a custom coaster station');
    const route=normalize(b,raw);
    if(!route)return reject('Invalid coaster route');
-   const result=validate(s,b,route,world);
+   const result=validate(s,b,route,world,options);
    const compiled=routeCache.get(route);
    const previous=b.coasterRoute?compile(b,b.coasterRoute).cost:0;
    const change=compiled?compiled.cost-previous:null;
    if(!result.ok)return {...result,route,change};
-   if(change>s.cash)return {...result,ok:false,reason:'Not enough cash',change};
-   return {...result,change};
+   return {...result,change,groundRepair:compiled.segments.some(record=>!record.groundClear)};
+  }
+  const affordability=(s,result)=>result.ok&&result.change>s.cash?{...result,ok:false,reason:'Not enough cash'}:result;
+  function plan(s,b,raw,world){
+   return affordability(s,planGeometry(s,b,raw,world));
   }
   function apply(s,b,result){
    s.cash-=result.change;
@@ -185,7 +196,7 @@ const ParkCoasterConstruction=(()=>{
   function undo(s,b){
    const entry=history.get(b);
    if(entry?.park!==s||entry.current!==b.coasterRoute)return reject('No coaster edit to undo');
-   const result=plan(s,b,entry.previous);
+   const result=affordability(s,planGeometry(s,b,entry.previous,undefined,{restorePaid:true}));
    if(!result.ok)return result;
    history.delete(b);
    return apply(s,b,result);
@@ -193,8 +204,9 @@ const ParkCoasterConstruction=(()=>{
   function geometry(b,route=b.coasterRoute){
    return route?.pillars.length?compile(b,route).segments:[];
   }
-  function preview(s,b,raw,world){
-   const result=plan(s,b,raw,world);
+  function preview(s,b,raw,world,{geometryOnly=false}={}){
+   const geometry=planGeometry(s,b,raw,world);
+   const result=geometryOnly?geometry:affordability(s,geometry);
    const current=routeCache.get(b.coasterRoute);
    const compiled=routeCache.get(result.route);
    const changed=compiled?.segments.filter(record=>current?.byId.get(record.section.id)!==record)??[];

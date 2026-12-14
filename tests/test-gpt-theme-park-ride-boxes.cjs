@@ -12,6 +12,11 @@ for(const r of rows){
  assert(r.static?.max.every(Number.isFinite),r.id+' static mesh');
  assert(!['unsupported-motion','unverified-stationary'].includes(r.status),r.id+' lacks an audit profile');
  if(r.mode==='custom-track'){assert(r.routeProfile.routeRadius>0);assert(!r.continuousEnvelope)}
+ else if(r.mode==='station'){
+  assert.equal(M.items[r.id].ride.operational,false,r.id+' must remain construction-only');
+  assert.equal(r.status,'station-only',JSON.stringify(r));assert.deepEqual(r.meshExceeds,[]);
+  assert(!r.continuousEnvelope,r.id+' must not claim train certification');
+ }
  else {assert(r.poses>0&&r.continuousEnvelope.max.every(Number.isFinite),r.id+' operating envelope')}
  // A3 reports pre-existing escapes; A4 resolves them. Strict CLI makes
  // any unresolved fixed envelope a failing authoring gate when requested.

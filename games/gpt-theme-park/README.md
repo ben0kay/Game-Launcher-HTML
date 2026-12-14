@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.307
+# GPT Theme Park — v0.5.308
+
+COASTER-02R — Correction pass (v0.5.308): reject newly built or changed underground rail using the cached curve deviation bound and rail radius; preserve already-paid v1 drafts for repair/removal and exact undo, but block completing an underground circuit. Ground preview/committed supports, separate affordability from cached geometry and collision checks, and invalidate the draft mesh only on paid route identity changes. Restore construction grid and update inspector/Guide. Focused module regression passed; live desktop/mobile and long-circuit incremental validation remain outstanding. COASTER-03/04/05 remain planned. The focused `tests/test-gpt-theme-park-coaster-review.cjs` fixture exercises the actual construction, geometry, editor and route-invalidation modules with an isolated park and minimal DOM; no browser/FPS claim. Full CI and device checks pending. No new save schema or navigation rebuild.
 
 Major Plan 5, Idea 29 — Quality of life & management experience: QOL-01–09 consolidate the remaining construction, building management, notification, overlay, camera, bulk operations, save, accessibility and presentation ideas. QOL-01's existing shortcut dock remains partial; all new scope is planned. Mirrored in Arcade Ideas. No gameplay changes.
 

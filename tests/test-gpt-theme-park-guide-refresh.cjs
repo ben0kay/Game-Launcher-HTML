@@ -50,7 +50,7 @@ for(const chart of Object.values(charts)){
  }
 }
 const data=G.content({limits:{maximum:()=>64},catalogue:{},buildingTagGuide:()=>[]},V);
-for(const title of ['Ride attendants','Park entrance & tickets','Park rating','Park finances','Seated shows','Custom roller coaster','Asset settings','Cleanliness & waste'])assert(data.mechanics.some(a=>a.title===title),title);
+for(const title of ['Ride attendants','Park entrance & tickets','Park rating','Park finances','Seated shows','Steel Viper','Asset settings','Cleanliness & waste'])assert(data.mechanics.some(a=>a.title===title),title);
 assert.equal(data.subcategories.thoughts.flatMap(a=>a.charts??[]).length,10);
 assert(!JSON.stringify(data.subcategories).includes('will be rebalanced in TIME-01B'));
 const html=read('index.html'),sw=read('park-sw.js');

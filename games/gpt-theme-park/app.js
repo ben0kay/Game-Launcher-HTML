@@ -43,7 +43,7 @@
  function landModeUI(){$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
  function extendLandStroke(d,t){if(!d?.plots)return;if(!t||!M.inside(t.x,t.z)){d.last=null;return}M.landStroke(d.plots,d.last||t,t);d.last=t}
  const baseStatus=()=>phone.matches?'Drag to pan · Pinch to zoom · Twist to orbit':'Middle-drag to pan · Right-drag to orbit · Scroll to zoom';
- function editMode(){return assignmentSelection.active||!!trackEdit||!!moving||!!selected||removing||['paths','rides','play','shops','attractions','scenery','facilities'].includes(category)}
+ function editMode(){return assignmentSelection.active||coasterEditor.active||!!trackEdit||!!moving||!!selected||removing||['paths','rides','play','shops','attractions','scenery','facilities'].includes(category)}
  function isLand(){return selected==='land'}
  function isPath(){return !!selected&&M.items[selected].cat==='paths'}
  function isQueue(){return selected==='queue'}
@@ -141,7 +141,7 @@
    rotate:()=>M.items[moving.build.id].cat!=='paths',middleRotation:()=>moving.build.id,pinnedTouch:()=>true,
    doneLabel:'× Cancel move',doneTitle:'Cancel move'},
   {id:'pillar-track',matches:()=>coasterEditor.active,preview:()=>coasterEditor.move(coasterTarget()),
-   commit:(p,touch,tile)=>coasterEditor.commit(tile),cancel:source=>source==='done'?clearTool():coasterEditor.cancelEdit(),
+   commit:(p,touch,tile)=>{if(tile)coasterEditor.commit(tile)},cancel:source=>source==='done'?clearTool():coasterEditor.cancelEdit(),
    pinnedTouch:()=>true,doneLabel:'Finish Editing',doneTitle:'Finish editing and keep paid track',ownConfirm:true},
   {id:'custom-track',matches:()=>!!trackEdit,preview:()=>trackGhost(tileAt(lastPointer)),commit:commitTrack,undo:undoPoint,controls:['track-undo']},
   {id:'eyedropper',matches:()=>eyedropper,preview:previewEyedropper,commit:pickEyedropper,doneLabel:'× Cancel pick',doneTitle:'Cancel eyedropper'},
@@ -349,12 +349,22 @@
  }
  const placementChanges=ParkPlacementChanges.create();
  placementChanges.revisions.coaster=0;
+ // Compare paid immutable route identities only on committed changes.
+ // Collision environment revision remains independent of mesh revision.
+ let coasterDrafts=new Map();
+ function syncCoasterRevision(){
+  const next=new Map();
+  for(const b of state.builds)if(b.coasterRoute?.pillars.length)next.set(b,b.coasterRoute);
+  if(next.size!==coasterDrafts.size||[...next].some(([b,route])=>coasterDrafts.get(b)!==route)){
+   coasterDrafts=next;placementChanges.revisions.coaster++;
+  }
+ }
  function placementEvent(kind,fn){const prof=debug?.profiler;return prof?prof.measurePlacement(kind,fn):fn()}
  function placementStage(kind,fn){const prof=debug?.profiler;return prof?prof.placementStage(kind,fn):fn()}
  function rebuild(kind='full'){
   assetHover.clear();
   const scope=placementChanges.advance(kind);
-  placementChanges.revisions.coaster++;
+  syncCoasterRevision();
   if(scope.rides)buildingProjects=state.builds.filter(M.constructing);
   visitors.updateNetwork(state.builds,scope,placementStage);
   if(scope.graph)placementStage('cleanliness',()=>parkCleanliness.syncCoverage(visitors.network));
@@ -393,7 +403,7 @@
  function showTitle(){assignmentPrompt.reset();walkingPOV?.stop(false);debug?.reset();researchNotice.clear();assetHover.clear();S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;soundtrack.setScreen('menu');closeStaff();closeStructure();pathFX.clear();fx=null;growthFX.clear();growthFrame=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
  function clearTool(){assignmentSelection.reset();scenerySeed=null;mobileTile=null;mobilePan=false;demolition.reset();coasterEditor.clear();trackEdit=null;moving=null;$('access-legend').hidden=true;selected=null;removing=false;eyedropper=false;document.body.classList.remove('eyedropper-active');$('eyedropper-tool').setAttribute('aria-pressed','false');rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
- function choose(id){if(!M.assetAvailability(state,id).available){if(researchView.assetHidden(state,id))openResearch();else researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit||eyedropper)clearTool();if(buildShortcuts.remember(id)&&category==='recent')renderCategory();selected=id;scenerySeed=null;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
+ function choose(id){if(!M.assetAvailability(state,id).available){if(researchView.assetHidden(state,id))openResearch();else researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit||coasterEditor.active||eyedropper)clearTool();if(buildShortcuts.remember(id)&&category==='recent')renderCategory();selected=id;scenerySeed=null;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=ParkAssetThumbnails.create({model:M,preview:S.preview,document}),groupSelections=new Map();
  const lockedCards=ParkLockedCards.create(document);
  let favorites=M.normalizeFavorites(M.read(store,M.FAVORITES));
@@ -469,7 +479,7 @@
    if(point&&mobilePreview())mobileTile={x:Math.floor(point.x/M.TILE),z:Math.floor(point.z/M.TILE)};
    invalidate();
   },
-  changed(){placementChanges.revisions.coaster++;paintClock();invalidate()},notify:toast,finish:clearTool
+  changed(){syncCoasterRevision();paintClock();invalidate()},notify:toast,finish:clearTool
  });
  function beginCoaster(b){
   setCategory(null);lastPointer=null;
