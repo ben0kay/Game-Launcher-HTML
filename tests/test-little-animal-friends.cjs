@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'../games/little-animal-friends');
+const animals=require(path.join(dir,'animals.js'));
+const {createAudio}=require(path.join(dir,'audio.js'));
+assert.equal(animals.length,6);
+assert.equal(new Set(animals.map(a=>a.id)).size,animals.length);
+for(const a of animals){assert.ok(a.name&&a.call&&a.art.startsWith('<svg'));assert.match(a.color,/^#[0-9a-f]{6}$/i);assert.ok(a.voice.length);for(const p of a.voice){if(p.gap){assert.ok(p.gap>0);continue;}assert.ok(p.f>0&&p.to>0&&p.d>0&&p.d<=1&&p.n>=0&&p.n<=1);}}
+const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+for(const name of ['animals.js','audio.js','game.js'])assert.ok(html.includes('src="'+name+'"'));
+assert.ok(html.indexOf('animals.js')<html.indexOf('game.js')&&html.indexOf('audio.js')<html.indexOf('game.js'));
+let utterances=[],cancels=0,timers=new Map(),serial=0;
+const speech={cancel(){cancels++;},speak(x){utterances.push(x);},getVoices(){return [];}};
+const audio=createAudio({speechSynthesis:speech,SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},setTimeout(fn){timers.set(++serial,fn);return serial;},clearTimeout(id){timers.delete(id);}});
+audio.play(animals[0]);assert.equal(utterances[0].text,'Dog');
+audio.play(animals[1]);assert.equal(utterances[1].text,'Cat');assert.equal(timers.size,1);
+utterances[0].onend();assert.equal(timers.size,1);
+utterances[1].onend();assert.equal(timers.size,0);
+audio.setMuted(true);audio.play(animals[2]);assert.equal(utterances.length,2);assert.ok(cancels>=3);
+audio.setMuted(false);audio.play(animals[2]);assert.equal(utterances[2].text,'Cow');audio.stop();assert.equal(timers.size,0);
+assert.doesNotThrow(()=>createAudio({}).play(animals[0]));
+console.log('Little Animal Friends catalogue, script order and audio cancellation checks passed.');
