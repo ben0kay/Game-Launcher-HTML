@@ -60,10 +60,11 @@ const ParkTrackClearance=(()=>{
  }
 
  function raster(section,tile=2){
-  const {id,samples,radius,below,above,deviation=0,supports=[]}=section;
+  const {id,samples,supports=[]}=section;
+  const {radius,below,above,axial=0,deviation=section.deviation??0}=section.precision??section;
   if(typeof id!=='string'||!id||!Array.isArray(samples)||samples.length<2||
    !samples.every(p=>p&&[p.x,p.y,p.z].every(Number.isFinite))||
-   ![radius,below,above,deviation].every(v=>Number.isFinite(v)&&v>=0)||!Number.isFinite(tile)||tile<=0)
+   ![radius,below,above,axial,deviation].every(v=>Number.isFinite(v)&&v>=0)||!Number.isFinite(tile)||tile<=0)
    throw new Error('Invalid track clearance section');
   const cells=new Map(),margin=radius+deviation+EPSILON;
   function add(x,z,minY,maxY,support=false){
@@ -84,10 +85,15 @@ const ParkTrackClearance=(()=>{
   }
   for(let i=1;i<samples.length;i++){
    const a=samples[i-1],b=samples[i],dy=b.y-a.y;
-   tiles(Math.min(a.x,b.x)-margin,Math.max(a.x,b.x)+margin,Math.min(a.z,b.z)-margin,Math.max(a.z,b.z)+margin,(x,z)=>{
+   // Longitudinal extension is only declared for straight level spans.
+   // A capsule around the extended line conservatively contains the car box.
+   const length=Math.hypot(b.x-a.x,b.z-a.z),dx=axial&&length?axial*(b.x-a.x)/length:0,dz=axial&&length?axial*(b.z-a.z)/length:0;
+   const left=axial?{x:a.x-dx,z:a.z-dz}:a,right=axial?{x:b.x+dx,z:b.z+dz}:b;
+   tiles(Math.min(left.x,right.x)-margin,Math.max(left.x,right.x)+margin,Math.min(left.z,right.z)-margin,Math.max(left.z,right.z)+margin,(x,z)=>{
     const X=x*tile,Z=z*tile;
-    if(!capsuleTouches(a,b,X,Z,tile,margin))return;
-    const [lo,hi]=clip(a,b,X-margin,X+tile+margin,Z-margin,Z+tile+margin);
+    if(!capsuleTouches(left,right,X,Z,tile,margin))return;
+    const broad=margin+axial;
+    const [lo,hi]=clip(a,b,X-broad,X+tile+broad,Z-broad,Z+tile+broad);
     const y0=a.y+lo*dy,y1=a.y+hi*dy;
     add(x,z,Math.min(y0,y1)-below-deviation,Math.max(y0,y1)+above+deviation);
    });

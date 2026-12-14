@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.327
+# GPT Theme Park — v0.5.328
+
+COASTER-04A — v0.5.328: precision clearance for certified pillar profiles uses the same sampled pose basis as the train. Straight level spans use certified transverse width plus the existing margin, separate longitudinal overhang and asymmetric vertical clearance; curved, sloped and banked spans use corner extents plus bounded inter-pose orientation variation, retaining the original sphere as fallback. Keep cached tile intervals, separate support volumes, original join handling, protected ports, legacy profiles and saves. This pass still reserves every touched tile and does not add within-tile narrow-phase checks. Focused isolated regression checked 13,496 interpolated train corners; full CI and visual/device verification pending.
 
 TIER-01F — v0.5.327: player-facing Prestige I–V uses the existing optional tier metadata, with compact Roman numerals in the build catalogue and full classification in the structure inspector and Asset Codex. Unranked assets omit the label; undiscovered assets remain concealed. Prestige is independent of park stars, maintenance condition and future building ranks. No gameplay, research or save changes.
 

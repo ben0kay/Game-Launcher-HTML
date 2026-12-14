@@ -144,6 +144,43 @@ const ParkTrackProfiles=(()=>{
  }
  function compatible(a,b){return a.profile.sockets.includes(a.socket)&&b.profile.sockets.includes(b.socket)&&
   a.socket===b.socket&&[a.x,a.y,a.z].every(Number.isFinite)&&a.x===b.x&&a.y===b.y&&a.z===b.z;}
+ // Refine the broad spherical fallback using the actual train pose basis.
+ // Keep the original envelope on section for compatible-join handling.
+ function precisionEnvelope(profile,geometry,start,end,Core){
+  if(!profile.constructionClearance||!profile.trainClearance)return null;
+  const body=profile.trainClearance,margin=profile.constructionClearance.margin,staticRadius=profile.constructionClearance.staticRadius;
+  const samples=geometry.samples,tangent=p=>[Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),Math.cos(p.yaw)*Math.cos(p.pitch)];
+  const frames=samples.map((p,i)=>Core.sampleFrame({...p,...(i===0?{tangentHint:tangent(start)}:i===samples.length-1?{tangentHint:tangent(end)}:{})},samples[Math.max(0,i-1)],samples[Math.min(samples.length-1,i+1)]));
+  if(frames.some(f=>[f.tangent,f.side,f.up].some(v=>!v.every(Number.isFinite)||Math.abs(Math.hypot(...v)-1)>1e-7)))return null;
+  const flat=frames.every(f=>Math.abs(f.y-start.y)<1e-8&&Math.abs(f.tangent[1])<1e-8&&Math.abs(f.side[1])<1e-8&&f.up[1]>1-1e-8);
+  const first=frames[0].tangent;
+  // A straight, level span has an exact transverse half-width. Keep the
+  // longitudinal car overhang separately, including at either endpoint.
+  if(flat&&frames.every(f=>Math.hypot(...f.tangent.map((v,i)=>v-first[i]))<1e-8&&Math.abs((f.x-start.x)*first[2]-(f.z-start.z)*first[0])<1e-8)){
+   const radius=Math.max(staticRadius,body.halfWidth)+margin+1e-6,axial=body.halfLength;
+   if(radius+axial<=profile.envelope.radius+margin)
+    return freeze({radius,axial,deviation:1e-6,below:Math.min(profile.envelope.below,Math.max(staticRadius,body.below))+margin+1e-6,above:Math.min(profile.envelope.above,Math.max(staticRadius,body.above))+margin+1e-6});
+  }
+  const extents=frames.map(f=>{
+   let radius=staticRadius,below=staticRadius,above=staticRadius;
+   for(const w of [-body.halfWidth,body.halfWidth])for(const l of [-body.halfLength,body.halfLength])for(const h of [-body.below,body.above]){
+    const v=f.side.map((n,i)=>n*w+f.tangent[i]*l+f.up[i]*h);
+    radius=Math.max(radius,Math.hypot(v[0],v[2]));below=Math.max(below,-v[1]);above=Math.max(above,v[1]);
+   }
+   return {radius,below,above};
+  });
+  const result={radius:staticRadius,below:staticRadius,above:staticRadius};
+  for(let i=1;i<frames.length;i++){
+   // Every interpolated pose is within half the interval's orientation
+   // variation of one endpoint; the raster separately encloses position.
+   const variation=Core.frameSweepBound(frames[i-1],frames[i],body);
+   if(!Number.isFinite(variation))return null;
+   const pad=flat?0:variation/2;
+   for(const key of ['radius','below','above'])result[key]=Math.max(result[key],extents[i-1][key]+pad,extents[i][key]+pad);
+  }
+  for(const key of ['radius','below','above'])result[key]=Math.min(profile.envelope[key],result[key]+1e-6)+margin;
+  return freeze(result);
+ }
  function section(profile,id,geometry,supports=[]){
   const margin=profile.constructionClearance?.margin??0;
   const {radius,below,above}=profile.envelope;
@@ -166,7 +203,8 @@ const ParkTrackProfiles=(()=>{
    const {width,depth}=profile.support;
    return {minX:x-width/2,maxX:x+width/2,minZ:z-depth/2,maxZ:z+depth/2,minY:ground,maxY:y};
   });
-  return section(profile,id,geometry,bases);
+  const result=section(profile,id,geometry,bases),precision=precisionEnvelope(profile,geometry,start,end,Core);
+  return precision?{...result,precision}:result;
  }
  return {create,builtins,drafts,stationDesign,resolveStation,validPose,compatible,section,pillarSection};
 })();

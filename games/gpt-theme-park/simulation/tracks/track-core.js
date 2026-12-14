@@ -90,6 +90,16 @@ const ParkTrackCore=(()=>{
   if(closed)points.pop();
   return points;
  }
+ function sampleFrame(p,a,b){const t=p.tangentHint??[b.x-a.x,b.y-a.y,b.z-a.z],l=Math.hypot(...t)||1;const tangent=t.map(v=>v/l);let side=p.sideHint?p.sideHint.slice():[-tangent[2],0,tangent[0]];const dot=side.reduce((sum,v,j)=>sum+v*tangent[j],0);side=side.map((v,j)=>v-dot*tangent[j]);if(Math.hypot(...side)<1e-8){const axis=Math.abs(tangent[0])<.8?[1,0,0]:[0,0,1],d=axis.reduce((sum,v,j)=>sum+v*tangent[j],0);side=axis.map((v,j)=>v-d*tangent[j])}const s=Math.hypot(...side)||1;side=side.map(v=>v/s);let up=[side[1]*tangent[2]-side[2]*tangent[1],side[2]*tangent[0]-side[0]*tangent[2],side[0]*tangent[1]-side[1]*tangent[0]];if(p.bank){const c=Math.cos(p.bank),s=Math.sin(p.bank);side=side.map((v,j)=>v*c+up[j]*s);up=[side[1]*tangent[2]-side[2]*tangent[1],side[2]*tangent[0]-side[0]*tangent[2],side[0]*tangent[1]-side[1]*tangent[0]]}return {...p,tangent,side,up}}
+ // Bound orientation changes along the same normalized frame interpolation
+ // used by createCircuit.sample. Infinity means retain the original sphere.
+ function frameSweepBound(a,b,body){
+  const df=Math.hypot(...a.tangent.map((v,i)=>v-b.tangent[i])),ds=Math.hypot(...a.side.map((v,i)=>v-b.side[i]));
+  const nf=Math.sqrt(1-df*df/4),ns=Math.sqrt(1-ds*ds/4),skew=Math.min(1,(df+ds)*.5/(nf*ns));
+  if(!Number.isFinite(skew)||skew>=.7)return Infinity;
+  const f=df/nf,s=(2*ds/ns+(1+skew)*f)/Math.sqrt(1-skew*skew);
+  return body.halfLength*f+body.halfWidth*s+Math.max(body.above,body.below)*(s+f);
+ }
  // Compile once per circuit or edit; share cached samples, arc-length and
  // time tables between procedural track rendering, train and passenger poses.
  function createCircuit({points,station=0,carSpacing=2.65,cars=1,width=24,depth=width,tileSize=2,speeds={},stationZone=null}){
@@ -97,7 +107,7 @@ const ParkTrackCore=(()=>{
  points=points.map(p=>{if(!p||!finite3(xyz(p))||!Number.isFinite(p.bank??0)||(p.sideHint&&!finite3(p.sideHint))||(p.tangentHint&&(!finite3(p.tangentHint)||Math.hypot(...p.tangentHint)<1e-8)))throw TypeError('Invalid track sample');return {...p,...(p.sideHint?{sideHint:p.sideHint.slice()}:{})}});
  for(let i=0;i<points.length;i++){const prev=points[(i+points.length-1)%points.length],next=points[(i+1)%points.length];if(gap(points[i],next)<1e-7||gap(prev,next)<1e-8)throw RangeError('Degenerate circuit samples; omit repeated closing point')}
  count(cars,128);positive(carSpacing,'Car spacing');positive(width,'Footprint width');positive(depth,'Footprint depth');positive(tileSize,'Tile size');
- const samples=points.map((p,i)=>{const a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length],t=p.tangentHint??[b.x-a.x,b.y-a.y,b.z-a.z],l=Math.hypot(...t)||1;const tangent=t.map(v=>v/l);let side=p.sideHint?p.sideHint.slice():[-tangent[2],0,tangent[0]];const dot=side.reduce((sum,v,j)=>sum+v*tangent[j],0);side=side.map((v,j)=>v-dot*tangent[j]);if(Math.hypot(...side)<1e-8){const axis=Math.abs(tangent[0])<.8?[1,0,0]:[0,0,1],d=axis.reduce((sum,v,j)=>sum+v*tangent[j],0);side=axis.map((v,j)=>v-d*tangent[j])}const s=Math.hypot(...side)||1;side=side.map(v=>v/s);let up=[side[1]*tangent[2]-side[2]*tangent[1],side[2]*tangent[0]-side[0]*tangent[2],side[0]*tangent[1]-side[1]*tangent[0]];if(p.bank){const c=Math.cos(p.bank),s=Math.sin(p.bank);side=side.map((v,j)=>v*c+up[j]*s);up=[side[1]*tangent[2]-side[2]*tangent[1],side[2]*tangent[0]-side[0]*tangent[2],side[0]*tangent[1]-side[1]*tangent[0]]}return {...p,tangent,side,up}});
+ const samples=points.map((p,i)=>sampleFrame(p,points[(i+points.length-1)%points.length],points[(i+1)%points.length]));
  const distances=[0];for(let i=0;i<samples.length;i++){const a=samples[i],b=samples[(i+1)%samples.length];distances.push(distances[i]+Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z))}
  const length=distances.at(-1);if(stationZone&&(![stationZone.before,stationZone.after,stationZone.speed].every(Number.isFinite)||stationZone.before<0||stationZone.after<0||stationZone.speed<=0||stationZone.before+stationZone.after>=length))throw RangeError('Invalid station speed zone');if(!Number.isFinite(station)||station<0||station>=length||(cars-1)*carSpacing>=length)throw RangeError('Station or train outside circuit');
  const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
@@ -164,6 +174,6 @@ const ParkTrackCore=(()=>{
   for(const r of sorted)delays.fill(timeline.delay(indices.get(r.order)),r.from,r.to);
   return {delays,duration,cues:timeline.cues};
  }
- return {cubic,pillarSegment,pillarClearance,pillarIssue,stationJoin,pillarPath,createCircuit,placementTimeline,placementProgress,meshPlacement};
+ return {cubic,pillarSegment,pillarClearance,sampleFrame,frameSweepBound,pillarIssue,stationJoin,pillarPath,createCircuit,placementTimeline,placementProgress,meshPlacement};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackCore;
