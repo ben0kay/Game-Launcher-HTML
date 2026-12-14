@@ -33,7 +33,7 @@ const ParkStaffWelfare=(()=>{
     const previous=sites.get(build);
     const site=previous?.entry===entry?previous:{build,entry,def,claims:new Set(),
      door:{x:front.x+front.dx*(front.edge-.55),z:front.z+front.dz*(front.edge-.55)}};
-    site.route=entry===null?null:RouteChoice.routeMap(net,entry);
+    site.route=entry===null?null:RouteChoice.routeMap(net,entry,site.route);
     next.set(build,site);
    }
    sites=next;

@@ -113,9 +113,9 @@ const ParkStaff=(()=>{
    const points=worker.record.patrol;
    const start=worker.target??worker.node;
    if(!points||start===null||!points.every(k=>net.paths.has(k)))return null;
-   const first=RouteChoice.routeMap(net,points[0]);
+   const first=RouteChoice.routeMap(net,points[0],worker.routes?.[0]);
    if((start!==points[0]&&first[start]<0)||first[points[1]]<0)return null;
-   return [first,RouteChoice.routeMap(net,points[1])];
+   return [first,RouteChoice.routeMap(net,points[1],worker.routes?.[1])];
   }
 
   const welfare=Welfare.create(M,{frontagePath,walkTo,placeAtEntrance});

@@ -28,12 +28,17 @@ const ParkRides=(()=>{
  function create({random=Math.random,getQueueSettings=()=>Patience.balance}={}){
   let rides=new Map(),net=null,park=null;
   const editing=new WeakSet();
-  function sync(builds,network,layout,only=null){
-   net=network;park={builds};const map=M.occupancy(park),next=only?rides:new Map();
+  function sync(builds,network,layout,only=null,scope=null){
+   const sameTopology=net?.distance===network.distance&&net?.neighbors===network.neighbors;
+   net=network;park={builds};let map;const next=only?rides:new Map();
    const geometryPark=layout??park;
    let world;
    for(const b of only?[only]:builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
-    const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),exitKey=exit?key(exit):-1;
+    const id=M.ownerKey(b),previous=rides.get(id);
+    // Append-only non-ride placement cannot alter paths, ports or queues. Custom
+    // coaster readiness still checks the changed occupancy/clearance environment.
+    if(!only&&sameTopology&&scope?.reuseFixedRides&&previous?.build===b&&def.motion!=='pillar-coaster'){next.set(id,previous);continue;}
+    const q=M.queueInfo(park,id,map??=M.occupancy(park)),exit=M.buildingPorts(b).find(p=>p.role==='exit'),exitKey=exit?key(exit):-1;
     if(q?.complete)q.connection=q.connections.find(p=>net.distance[key(p)]>=0)||q.connection;
     const entryKey=def.walkUp?exitKey:q?.connection?key(q.connection):-1;
     const track=b.route?.complete?M.trackLine(b,net.paths):null;
@@ -52,11 +57,10 @@ const ParkRides=(()=>{
     }
     if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:def.walkUp?'Connect a public path to the gate':'Connect the exit to the gate'});
     const ready=!!(!M.constructing(b)&&!circuitIssue&&(!M.items[b.id].track||track)&&(def.walkUp?entryKey>=0:q?.complete)&&!warnings.length);
-    const previous=rides.get(id);
     const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],exiting:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
-    Object.assign(r,{build:b,def,tierProfile:M.assetTier(b.id),motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
+    Object.assign(r,{build:b,def,tierProfile:M.assetTier(b.id),motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey,r.route):null,queueCapacity});
     if(r.motion.stationary){
      const cached=r.stationarySeats;
      r.stationarySeats=Motion.stationarySeats(b,def,cached,r.riders);

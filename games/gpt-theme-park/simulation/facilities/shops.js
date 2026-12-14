@@ -131,7 +131,7 @@ const ParkShops=(()=>{
     const id=M.ownerKey(build),point=access(build,net);
     const previous=shops.get(id);
     const shop=previous?.build===build?previous:{id,line:[],indoorGuests:[],departing:[],served:0,revenue:0,browseClaims:new Set()};
-    Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?RouteChoice.routeMap(net,point.entry):null});
+    Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?RouteChoice.routeMap(net,point.entry,shop.route):null});
     if(def.indoor){
      const {x,z,dx,dz,edge}=shop.front;
      const inset=def.doorInset??.55;

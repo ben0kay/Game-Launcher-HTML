@@ -13,7 +13,7 @@ const ParkFacilities=(()=>{
   const publicFacility=facility=>!facility.assetId&&!facility.build||Audience.allows(M.items[facility.assetId??facility.build?.id],'visitor');
   const registry=Registry.create({eligible:publicFacility,resolveOperational:M.operationalState});
   const providers=[
-   {id:'ride',records:()=>rides.rides.values(),find:id=>rides.rides.get(id),sync:rides.sync,admit:rides.join,cancel:rides.cancelApproach,
+   {id:'ride',records:()=>rides.rides.values(),find:id=>rides.rides.get(id),sync:(builds,net,park,scope)=>rides.sync(builds,net,park,null,scope),admit:rides.join,cancel:rides.cancelApproach,
     protects:(build,net,context)=>context?.builds&&build?rides.protects(context.builds,build):false,
     protectsBatch:rides.protectsBatch,
     operational:r=>({ready:!!r.ready,connected:r.ready?true:null,evacuating:r.evacuating,broken:r.broken,queue:r.queue,riders:r.riders}),
@@ -37,7 +37,7 @@ const ParkFacilities=(()=>{
     available:amenities.open(a),busy:a.claims.size>=a.def.slots.length,eligible:Amenities.admits})}
   ];
   for(const provider of providers)registry.register(provider);
-  return {...registry,sync:(builds,net,park)=>registry.sync(builds.filter(build=>Audience.allows(M.items[build.id],'visitor')),net,park),amenities,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
+  return {...registry,sync:(builds,net,park,scope)=>registry.sync(builds.filter(build=>Audience.allows(M.items[build.id],'visitor')),net,park,scope),amenities,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
  }
  return {create,seatPose:Amenities.seatPose,createDemand:Demand.create};
 })();

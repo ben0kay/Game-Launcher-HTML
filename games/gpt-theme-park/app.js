@@ -349,6 +349,9 @@
  }
  const placementChanges=ParkPlacementChanges.create();
  placementChanges.revisions.coaster=0;
+ // Only a park replacement invalidates every static chunk; ordinary revisions
+ // trigger dependency comparison rather than a forced geometry regeneration.
+ placementChanges.revisions.layout=0;
  // Compare paid immutable route identities only on committed changes.
  // Collision environment revision remains independent of mesh revision.
  let coasterDrafts=new Map();
@@ -365,7 +368,7 @@
   assetHover.clear();
   const scope=placementChanges.advance(kind);
   syncCoasterRevision();
-  if(scope.rides)buildingProjects=state.builds.filter(M.constructing);
+  if(scope.rides||kind==='building')buildingProjects=state.builds.filter(M.constructing);
   visitors.updateNetwork(state.builds,scope,placementStage,state);
   placementStage('statistics',refreshOperatingStatistics);
   if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides,{shops:visitors.shops.shops,carnival:visitors.carnival.games}));paintGuests()}
@@ -378,7 +381,7 @@
   const park=M.normalize(s);
   if(!park){toast('This saved park could not be loaded');return}
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
-  state=park;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
+  state=park;placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
   gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
   parkRating=ParkRating.create(state);
@@ -641,7 +644,7 @@
   if(item.cat!=='scenery')clearTool();
   else if(scenerySeed!==null)M.setSceneryVariation(r.build,M.sceneryVariation(selected,scenerySeed,r.build.x,r.build.z));
   growthFX.add(r.build,item,performance.now(),settings.pathMotion);
-  rebuild(ParkPlacementChanges.scenery(item));
+  rebuild(ParkPlacementChanges.building(item));
   const message=item.name+(M.constructing(r.build)?' construction started':' built');
   const next=item.track?' · Tap the track marker to build the circuit':
    item.ports?.some(p=>p.role==='entrance')?' · Tap the entrance marker to build a queue':'';
@@ -1308,7 +1311,7 @@
  function frame(now,dt){const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
   if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues(buildingProjects,M,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}
-  if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics();lastMinute=m;paintClock();frames.dirty=true}}
+  if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild('construction');paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics();lastMinute=m;paintClock();frames.dirty=true}}
  if(inPark&&!run)debug?.tick(0);
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}

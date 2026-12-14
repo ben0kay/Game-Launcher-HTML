@@ -71,6 +71,9 @@ const ParkScene=(()=>{
  const {kiosk,models:shopModels}=ParkShopModels.create(geo,ParkModel);
  const {models:facilityModels}=ParkFacilityModels.create(geo,ParkModel);
  const rideMeshes=new Map();
+ function clearRideMeshes(){for(const record of rideMeshes.values())releaseBuffer(record.mesh.buffer);rideMeshes.clear();rideKey=null;}
+ // Geometry-only fields; changing condition, queues, payments or clocks must not upload meshes.
+ const geometrySignature=b=>[b.id,b.x,b.z,b.rot,b.sceneryVariant?.yaw,b.sceneryVariant?.height,b.installedUpgrades,b.configuration,b.route,b.coasterRoute];
  const ferrisModels=ParkFerrisModels.create(geo,ParkModel,ParkRides);
  const {wheelRim}=ferrisModels;
  const shadowGeometry=ParkShadows.geometry(()=>verts,ParkModel);
@@ -219,7 +222,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
+ if(menu){if(rideMeshes.size)clearRideMeshes();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  wasteRenderer.sync(waste?.groundMess,waste?.bins);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
@@ -233,17 +236,23 @@ const ParkScene=(()=>{
   plotKey=availableKey;
   plotMesh=replace(plotMesh,()=>{if(landTool)for(const p of ParkModel.availableLand({parcels}))plotOutline(p,'#83cbb0')});
  }
- const rideRevision=changes?.rides??revision,waterRevision=changes?.water??revision,queueRevision=changes?.queues??revision,accessRevision=changes?.access??revision;
+ const layoutRevision=changes?.layout??0;
+ const rideRevision=(changes?.rides??revision)+':'+layoutRevision,waterRevision=changes?.water??revision,queueRevision=changes?.queues??revision,accessRevision=changes?.access??revision;
  const rebuildEnd=(key,start)=>{if(prof){prof.count(key+'Rebuilds',1);prof.count(key+'RebuildMs',Math.max(0,prof.mark()-start))}};
  if(rideKey!==rideRevision){
   const mark=prof?.mark();
-  for(const m of rideMeshes.values())releaseBuffer(m.buffer);
-  rideMeshes.clear();
+  const live=new Set();let changed=false;
   for(const b of builds){
    const build=visuals[b.id]?.motion?.build;
-   if(build&&ParkModel.items[b.id].ride?.operational!==false)rideMeshes.set(ParkModel.ownerKey(b),upload(()=>build(b)));
+   if(!build||ParkModel.items[b.id].ride?.operational===false)continue;
+   const key=ParkModel.ownerKey(b),signature=JSON.stringify(geometrySignature(b)),old=rideMeshes.get(key);live.add(key);
+   if(old?.build===b&&old.signature===signature)continue;
+   const mesh=upload(()=>build(b));
+   if(old)releaseBuffer(old.mesh.buffer);
+   rideMeshes.set(key,{build:b,signature,mesh});changed=true;
   }
-  rideKey=rideRevision;rebuildEnd('ride',mark);
+  for(const [key,record] of rideMeshes)if(!live.has(key)){releaseBuffer(record.mesh.buffer);rideMeshes.delete(key);changed=true;}
+  rideKey=rideRevision;if(changed)rebuildEnd('ride',mark);
  }
  construction.prune(builds);
  upgradeVisuals.sync(builds,revision);
@@ -262,7 +271,8 @@ const ParkScene=(()=>{
   });accessKey=accessRevision;rebuildEnd('access',mark);
  }
  // The global layout/FX key schedules lightweight dependency inspection only.
- // Full/unknown mutations remain synchronous; camera profile-only changes are budgeted.
+ // Real dependency changes are synchronous; only park replacement forces all chunks.
+ // Camera profile-only changes retain the existing one-chunk budget.
  const profile=geo.getModelProfile().key;
  let layoutMap;
  const occupancy=()=>layoutMap??=ParkModel.occupancy(park);
@@ -274,10 +284,10 @@ const ParkScene=(()=>{
    if(pending.has(b)||growing.has(b)||b===selection||ParkModel.constructing(b))continue;
    const paving=ParkModel.shopPaving(park,b,map),sceneryBase=ParkModel.sceneryPaving(park,b,map);
    // Geometry dependencies are snapshots, not mutable references to a prior build.
-   const signature=JSON.stringify([b.id,b.x,b.z,b.rot,b.sceneryVariant?.yaw,b.sceneryVariant?.height,b.installedUpgrades,paving,sceneryBase,b.id==='queue'?queueSignature(b):null]);
+   const signature=JSON.stringify([...geometrySignature(b),paving,sceneryBase,b.id==='queue'?queueSignature(b):null]);
    entries.push({b,paving,sceneryBase,signature});
   }
-  chunkResult=staticChunks.sync(entries,profile,buildEntry,{layout:rideRevision,limit:ParkStaticChunks.PROFILE_LIMIT});
+  chunkResult=staticChunks.sync(entries,profile,buildEntry,{layout:layoutRevision,limit:ParkStaticChunks.PROFILE_LIMIT});
   buildKey=keyBuild;
  }else if(staticChunks.pending){
   chunkMark=prof?.mark();chunkResult=staticChunks.step(buildEntry);
@@ -431,7 +441,7 @@ const ParkScene=(()=>{
   if(diag?.rides!==false&&motion&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
    const visible=motion.cosmetic&&diag?.offscreenCulling!==false?(cosmeticVisibility??=(perspective||view).sphereVisibility(size.w,size.h)):null;
-   motion.draw(mesh,b,rides.get(key),(b===selection||b===hover)?.20:0,motion.build?rideMeshes.get(key):null,animate,visible);
+   motion.draw(mesh,b,rides.get(key),(b===selection||b===hover)?.20:0,motion.build?rideMeshes.get(key)?.mesh:null,animate,visible);
   }
  }
  upgradeVisuals.draw(mesh,minutes,animate,selection,hover);
@@ -467,6 +477,6 @@ const ParkScene=(()=>{
  return Math.round(triangles);
 
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

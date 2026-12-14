@@ -49,7 +49,7 @@ const ParkAmenities=(()=>{
     if(variation||def.allSides)for(const [x,z] of rotation)if(x!==dx||z!==dz)points.push({x:build.x+x,z:build.z+z});
     const access=points.filter(p=>M.inside(p.x,p.z)).map(M.tileKey).find(key=>net.distance[key]>=0);
     const ready=access!==undefined,site=old?.build===build&&old.entry===access?old:{id,build,def,claims:new Map()};
-    if(ready&&!routes.has(access))routes.set(access,RouteChoice.routeMap(net,access));
+    if(ready&&!routes.has(access))routes.set(access,RouteChoice.routeMap(net,access,site.route));
     Object.assign(site,{entry:access,ready,route:routes.get(access)});
     next.set(id,site);
     if(ready&&def.diningPreference>0){if(!accessIndex.has(access))accessIndex.set(access,[]);accessIndex.get(access).push(site);}

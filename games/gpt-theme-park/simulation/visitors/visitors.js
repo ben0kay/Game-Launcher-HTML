@@ -216,7 +216,7 @@ const ParkVisitors=(()=>{
    if(scope?.graph!==false){net=measure('graph',()=>graph(builds));wasteRevision++;groundMess.sync(net);if(cleanliness)measure('cleanliness',()=>cleanliness.syncCoverage(net));gateAdmission?.syncAccess(net);}
    else if(scope?.facilities!==false)net={...net}; // refresh walking waypoint cache identity on facility changes
    if(scope?.scenery!==false)measure('scenery',()=>sceneryInfluence.rebuild(builds));
-   if(scope?.facilities!==false)measure('facilities',()=>{facilities.sync(builds,net,park);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())});
+   if(scope?.facilities!==false)measure('facilities',()=>{facilities.sync(builds,net,park,scope);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())});
    if(scope?.graph!==false||scope?.facilities!==false)measure('binAccess',()=>bins.sync(builds,net));
   }
   function canRemove(builds,b){
