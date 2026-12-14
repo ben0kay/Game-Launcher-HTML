@@ -144,15 +144,16 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park}={}){
+ function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park,cleanliness}={}){
   parkOpen??=gateAdmission?.isOpen??(()=>true);
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
   function setTuning(raw){tuning=Balance.normalizeTuning(raw);return tuning}
   let lastDeparture=null,departureMood=0,visitDurationSum=0,visitDurationSamples=0;
-  const demand=Facilities.createDemand(),bins=WasteBins.create(M),groundMess=GroundMess.create(M,park);
+  const sources=cleanliness?.connectWaste();
+  const demand=Facilities.createDemand(),bins=WasteBins.create(M,sources?.bin),groundMess=GroundMess.create(M,park,sources?.ground);
   const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent:g=>parkOpen()&&tryUrgent(g)});
-  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand,waste),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand}):null;
+  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand,waste,sources?.toilet),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
@@ -211,7 +212,7 @@ const ParkVisitors=(()=>{
   function updateNetwork(builds,scope=null,measure=(_key,fn)=>fn(),park=null){
    pendingConfiguration.clear();
    for(const build of builds)if(build.pendingConfiguration)configuration.watch(build);
-   if(scope?.graph!==false){net=measure('graph',()=>graph(builds));wasteRevision++;groundMess.sync(net);gateAdmission?.syncAccess(net);}
+   if(scope?.graph!==false){net=measure('graph',()=>graph(builds));wasteRevision++;groundMess.sync(net);if(cleanliness)measure('cleanliness',()=>cleanliness.syncCoverage(net));gateAdmission?.syncAccess(net);}
    else if(scope?.facilities!==false)net={...net}; // refresh walking waypoint cache identity on facility changes
    if(scope?.scenery!==false)measure('scenery',()=>sceneryInfluence.rebuild(builds));
    if(scope?.facilities!==false)measure('facilities',()=>{facilities.sync(builds,net,park);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())});
@@ -412,14 +413,25 @@ const ParkVisitors=(()=>{
     const needsProfile=activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
     const scenery=needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0;
+    let environmentLoss=0;
+    const drain=cleanliness?.visitorDrain(g,needsProfile)??0;
+    if(drain>0){
+     const minutes=Calendar.toParkMinutes(dt);
+     environmentLoss=drain*minutes;
+     g.dirtyExposure=(g.dirtyExposure??0)+minutes;
+     if(g.dirtyExposure>=2){
+      Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
+      g.dirtyExposure=0;
+     }
+    }else if(g.dirtyExposure)g.dirtyExposure=0;
     if(routineHz&&needsProfile!==null){
      // Critical need timing remains per-step near the departure threshold.
      const threshold=balance.criticalThreshold-2;
      const urgent=!open||!!g.departureReason||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold;
-     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics,needsProfile);
+     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics,needsProfile,environmentLoss);
     }else{
      if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
-     if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery);if(prof)routineMetrics.calls++}
+     if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery,environmentLoss);if(prof)routineMetrics.calls++}
     }
     detail?.end('visitorNeeds',detailMark);detailMark=detail?.mark();
     if(!open&&gateAdmission&&g.stage==='arriving'){

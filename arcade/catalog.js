@@ -9225,6 +9225,7 @@ const GAMES = [
               {
                 "id": "litter-05",
                 "title": "LITTER-05 — Park cleanliness & visitor reaction",
+                "progress": 100,
                 "items": [
                   "Reuse LITTER-00 ParkCleanliness, the shared ParkNeeds mood system, existing waste/sanitation owners and ParkRating. Happiness (mood) remains the only visitor emotional outcome; do not add a separate comfort need or emotion. LITTER-05A–C are ordered implementation steps; no changes to disposal, janitor dispatch, arrival demand or asset meshes.",
                   "Local effects are environmental exposure, not a park-wide happiness penalty. Initial configurable defaults: ground litter 2-tile circular radius and 0.15 additional happiness points lost per park minute per source; full bins 2 tiles and 0.10; future registered vomit 2 tiles and 0.40 (no vomiting behaviour in this phase). Add overlapping rates and clamp the combined environmental drain to 0.60 points per park minute. No automatic positive mood bonus for clean paths. Balance values are provisional for LITTER-06 playtesting."
@@ -9233,6 +9234,7 @@ const GAMES = [
                   {
                     "id": "litter-05a",
                     "title": "LITTER-05A — Incremental cleanliness & influence field",
+                    "progress": 100,
                     "items": [
                       "Extend the existing ParkCleanliness source registry and per-tile cache in simulation/maintenance/cleanliness.js. Register each ground-mess type from its existing metadata, each bin once per placed building, and each public toilet with sanitation metadata once per building. Use owner-provided create/remove/fill/cleaning events and topology/placement reconciliation; no duplicate authoritative state or per-frame/per-guest source scans. Count actual ground deposits, total/full bins, dirty/closed toilets and active janitor cleaning/delivery jobs in the existing broom panel. Keep clean/new/empty parks neutral at 100% and derive all scores and counts on load.",
                       "Cache a separate unrounded environmental mood-drain rate alongside normalized cleanliness contributions. For ground litter, use Euclidean distance between tile centres (dx²+dz² ≤ 4: 13 tiles including the source, clipped to map and usable public paths; no diagonal corner outside the circle). For full bins use the same two-tile radius from the asset footprint (deduplicate influenced tiles and count each bin once, irrespective of number of access sides). Reuse bounded offsets and update only the affected tiles on placement, pickup, fill-to-full, emptying, move, demolition or relevant topology change. Dirty toilets contribute actual cleanliness deficit to the global score/local access indicator; count dirty toilets by their registered cleaning threshold. Do not add a separate proximity mood drain for toilets yet.",
@@ -9242,6 +9244,7 @@ const GAMES = [
                   {
                     "id": "litter-05b",
                     "title": "LITTER-05B — Local visitor happiness & memory",
+                    "progress": 100,
                     "items": [
                       "Read the cached unrounded environmental drain for each visitor's actual current public tile during the existing needs simulation; no guest-to-litter searches or new decision loop. Apply it additively to the existing mood rate, converting simulation dt to park minutes exactly once using the shared calendar. Subtract only exposure time within the affected area; leaving the radius, bin emptying or ground cleaning stops future drain immediately. Clamp mood using the existing 0–100 contract. A single litter source costs 0.75 points over 5 park minutes; three cost 2.25; four or more cap at 3.0 over 5 minutes. Full bins add 0.10 per park minute within radius, not simply because a visitor is in a dirty park.",
                       "Preserve Original/20/10/5 Hz needs modes: accumulate rate × exposure duration alongside the existing routineNeeds batch and settle at existing profile/decision/event boundaries; never charge the current tile's rate retroactively for the whole accumulated interval. Use actual physical position or a correctly maintained current tile key rather than destination/next-node intent; exclude visitors outside the park, inside buildings/on rides and staff. For public walking, waiting or seating where an existing needs profile runs, apply the same read-only environmental lookup. Respect pause and accelerated time; no duplicate event penalty, no changes to other needs, RNG, routing or staff welfare.",
@@ -9251,6 +9254,7 @@ const GAMES = [
                   {
                     "id": "litter-05c",
                     "title": "LITTER-05C — Rating integration & focused balancing",
+                    "progress": 100,
                     "items": [
                       "Expose live cleanliness to the existing ParkRating component registry on park creation/load using the cached normalized score. Retain the current provisional/New Park evidence gate and 20-park-minute rating cadence. Use a modest configurable direct cleanliness weight (initial proposal 0.10 relative to satisfaction 1.0); keep this distinct from actual visitor mood and do not add another satisfaction penalty or separate rating/demand logic. Coordinate final weighting with Idea 24; do not change arrivals/reputation here.",
                       "Focused verification: single source radius boundary (including diagonals and distance three), overlapping sources and cap/unclamp on removal, full-bin transition and duplicate access, dirty toilet score/count and cleaning, demolition/relocation/topology/reset/load, no-source baseline, correct exposure time and equivalent Original/20/10/5 Hz park-time integration, no effect outside radius/indoors/on staff, bounded memory and rating evidence gate. Verify existing HUD and startup/offline script order. Defer comprehensive 1,000–5,000 visitor performance and broader tuning to LITTER-06; do not claim FPS without measurement."

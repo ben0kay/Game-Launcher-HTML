@@ -1186,3 +1186,6 @@ LITTER-01 and LITTER-02B–E: Takeaway purchases create transient waste after th
 
 
 LITTER-04B/C (v0.5.336): Janitors remember local waste, deliver bin contents to a reachable Recycling Centre and respond to dirty toilet requests. Toilet cleanliness, cumulative deliveries and in-transit loads survive saving.
+
+
+LITTER-05A–C (v0.5.345): Live cleanliness comes from ground mess, full bins and toilet sanitation. The cached circular two-tile field drains nearby visitor mood at a capped rate, including duration-weighted batched needs. Cleanliness contributes 0.10 relative to satisfaction 1.0 after the existing park-rating evidence gate.

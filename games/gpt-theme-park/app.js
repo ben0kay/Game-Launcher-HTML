@@ -219,7 +219,7 @@
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
  const insightNames=['facility','happiness','staff','cleanliness'];
- const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers});
+ const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers,getCleaningJobs:()=>crew.workers.filter(w=>w.roleId==='janitor'&&w.job&&!w.pendingDismissal).length});
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
  function showInsight(next,focus=false){
@@ -367,7 +367,6 @@
   syncCoasterRevision();
   if(scope.rides)buildingProjects=state.builds.filter(M.constructing);
   visitors.updateNetwork(state.builds,scope,placementStage,state);
-  if(scope.graph)placementStage('cleanliness',()=>parkCleanliness.syncCoverage(visitors.network));
   placementStage('statistics',refreshOperatingStatistics);
   if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides,{shops:visitors.shops.shops,carnival:visitors.carnival.games}));paintGuests()}
   else if(insight==='cleanliness')cleanlinessPanel.paint();
@@ -384,10 +383,11 @@
   gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
   parkRating=ParkRating.create(state);
   parkCleanliness=ParkCleanliness.create(M);
+  parkRating.register({id:'cleanliness',label:'Park cleanliness',weight:parkCleanliness.ratingWeight,read:()=>parkCleanliness.snapshot().score});
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);
   closeStaff();S.clearCoasterAnimation?.();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
   visitors=V.create({
-   park:state,vehicleArrivals:true,vehicleLimit:phone.matches?5:8,
+   park:state,cleanliness:parkCleanliness,vehicleArrivals:true,vehicleLimit:phone.matches?5:8,
    arrivalDemand:{starterPending:state.introCoachPending===true,onStarterComplete:()=>{delete state.introCoachPending}},
    onThoughtChange:thoughtBubbles.changed,onVisitorRemoved:thoughtBubbles.removed,
    onVisitorDeparture:mood=>parkRating.recordDeparture(mood),

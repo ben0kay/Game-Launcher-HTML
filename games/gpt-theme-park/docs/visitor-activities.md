@@ -48,3 +48,6 @@ Waste disposal uses the existing activity planner and begins at a safe public-pa
 
 
 LITTER-02 review: the waste provider retains a bounded short path, validates it once on actual graph revision changes, and checks the current bin access record. Unrelated facility edits do not invalidate routes. Invalidated or urgent-diverted approaches count against the same three-instance budget. No deposit after expiry. The existing age tuning exposes radius (1–12 tiles) and retry tendency (0–1). Existing paid need relief remains immediate; the authored timer controls waste readiness only.
+
+
+Cleanliness exposure reads the visitor’s physical public tile. In batched modes, accumulate mood loss by duration before flushing through ParkNeeds. MEM observations for local rubbish and used dirty toilets share a per-kind cooldown and never change mood.

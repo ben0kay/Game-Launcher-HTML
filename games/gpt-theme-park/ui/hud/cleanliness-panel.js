@@ -10,7 +10,8 @@ const ParkCleanlinessPanel=(function panelModule(){
    const {score,counts}=service.snapshot();
    set(nodes.score,score+'%');
    if(nodes.meter.value!==score)nodes.meter.value=score;
-   set(nodes.ground,counts['ground-litter']?.affected??inactive);
+   let ground=0;for(const id in counts)if(id.startsWith('ground-'))ground+=counts[id].total;
+   set(nodes.ground,counts['ground-litter']?ground:inactive);
    const bins=counts.bin;
    set(nodes.bins,bins?bins.total+' / '+bins.affected:inactive);
    set(nodes.toilets,counts['dirty-toilet']?.affected??inactive);

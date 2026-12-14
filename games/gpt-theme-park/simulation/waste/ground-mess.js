@@ -7,6 +7,7 @@ const ParkGroundMess=(()=>{
   if(typeof id!=='string'||!/^[a-z][a-z0-9-]*$/.test(id)||types.has(id)||
    ![name,model,source].every(value=>typeof value==='string'&&value.length)||
    (presentation!==undefined&&(typeof presentation!=='string'||!presentation.length))||!['quarter','none'].includes(rotation)||
+   (definition.moodDrain!==undefined&&(!Number.isFinite(definition.moodDrain)||definition.moodDrain<0))||
    !Number.isFinite(cleaningMinutes)||cleaningMinutes<=0||!Number.isFinite(cleanliness)||cleanliness<0||cleanliness>1)
    throw new TypeError('Invalid ground mess definition: '+id);
   types.set(id,Object.freeze({...definition,rotation,source}));
@@ -25,7 +26,7 @@ const ParkGroundMess=(()=>{
   if(records.length)park.groundMess=records;
  }
  const offsets=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
- function create(model,park={}){
+ function create(model,park={},onChange){
   let network,revision=0,serial=0,records=park.groundMess??[];
   const validKey=model.validKey??model.MAP?.validKey;
   const byTile=new Map(),byId=new Map(),positions=new Map(),counts=new Map(),chunks=new Map(),chunkRows=new Map();
@@ -35,6 +36,7 @@ const ParkGroundMess=(()=>{
    byTile.set(row.tile,row);byId.set(row.id,row);
    const key=chunk(row.tile);let bucket=chunkRows.get(key);if(!bucket)chunkRows.set(key,bucket=new Set());bucket.add(row);
    counts.set(row.type,(counts.get(row.type)??0)+1);serial=Math.max(serial,row.id);
+   onChange?.(row,types.get(row.type),true);
   }
   records=records.map(row=>Object.freeze({...row}));
   if(records.length)park.groundMess=records;
@@ -49,7 +51,7 @@ const ParkGroundMess=(()=>{
    positions.delete(id);
    if(last!==row){records[index]=last;positions.set(last.id,index);}
    if(!records.length)delete park.groundMess;
-   changed(row.tile);
+   changed(row.tile);onChange?.(row,types.get(row.type),false);
    return true;
   }
   function sync(net){

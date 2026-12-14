@@ -28,7 +28,7 @@ const ParkWasteBins=(()=>{
   if(amount>0)build.wasteFill=amount;else delete build.wasteFill;
  }
  const empty=Object.freeze([]);
- function create(model){
+ function create(model,onChange){
   let sites=new Map(),byAccess=new Map(),revision=0;
   const fullChunks=new Map();
   const chunkKey=b=>Math.floor(b.x/16)+':'+Math.floor(b.z/16);
@@ -78,6 +78,10 @@ const ParkWasteBins=(()=>{
     const old=byAccess.get(key);
     index.set(key,old&&old.length===list.length&&old.every((site,i)=>site===list[i])?old:Object.freeze(list));
    }
+   if(onChange){
+    for(const build of sites.keys())if(!next.has(build))onChange(build,false,false);
+    for(const {build,def} of next.values())onChange(build,fill(build,def)===def.capacity,true);
+   }
    sites=next;byAccess=index;syncFull(full);
   }
   const siteFor=build=>sites.get(build)??null;
@@ -100,6 +104,7 @@ const ParkWasteBins=(()=>{
    if(site.build.wasteFill===site.def.capacity){
     const key=chunkKey(site.build),rows=fullChunks.get(key)?.rows??empty;
     setChunk(key,[...rows.filter(row=>row.build!==site.build),marker(site.build)]);
+    onChange?.(site.build,true,true);
    }
    return 'accepted';
   }
@@ -108,6 +113,7 @@ const ParkWasteBins=(()=>{
    const amount=fill(site.build,site.def);
    if(amount<Math.ceil(site.def.capacity*site.def.emptyingThreshold)||!accept(amount))return false;
    delete site.build.wasteFill;
+   onChange?.(site.build,false,true);
    if(amount===site.def.capacity){
     const key=chunkKey(site.build),rows=fullChunks.get(key)?.rows??empty;
     setChunk(key,rows.filter(row=>row.build!==site.build));

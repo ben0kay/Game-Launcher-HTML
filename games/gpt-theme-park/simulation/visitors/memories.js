@@ -2,12 +2,15 @@
 // Last five significant outcomes, newest first. Observational only: never
 // modifies needs, happiness, departure timing, prices or activity selection.
 const ParkVisitorMemories=(()=>{
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
+ const cooldown=Calendar.toSimulationSeconds(30),last=new WeakMap();
  const LIMIT=5,empty=Object.freeze([]);
  const types=Object.freeze({
   ride:['Enjoyed','positive'],queueAbandoned:['Left a long queue at','negative'],
   queueFull:['Queue full at','negative'],service:['Enjoyed','positive'],
   toilet:['Used','positive'],rest:['Rested on','positive'],
   carnival:['Played','positive'],carnivalWin:['Won at','positive'],
+  dirtySurroundings:['Noticed','negative'],dirtyToilet:['Used a dirty','negative'],
   serviceUnavailable:['Could not get service','negative'],needMiss:['Unmet need','negative']
  });
  function record(guest,{kind,subject='',detail='',delta=null,thoughtId=null}={}){
@@ -22,6 +25,14 @@ const ParkVisitorMemories=(()=>{
   return true;
  }
  function recent(guest){return guest?.experiences??empty}
- return {LIMIT,record,recent};
+ function recordWithCooldown(guest,event){
+  const previous=last.get(guest);
+  if(guest.visitTime-(previous?.[event.kind]??-Infinity)<cooldown||!record(guest,event))return false;
+  const times=previous??Object.create(null);
+  times[event.kind]=guest.visitTime;
+  if(!previous)last.set(guest,times);
+  return true;
+ }
+ return {LIMIT,record,recordWithCooldown,recent};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorMemories;

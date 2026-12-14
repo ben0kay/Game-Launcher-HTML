@@ -50,7 +50,7 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0){
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0){
   const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const profile=guest.personality,needRate=activity.needRate*(guest.needPace??1);
@@ -74,7 +74,7 @@ const ParkNeeds=(()=>{
    ?Math.max(0,Math.min(1,sceneryInfluence))*Math.max(0,Math.min(.4,guest.sceneryAppreciation)):0;
   const moodRate=recovery+(activity.moodRecovery||0)-above(discomfort,balance.uncomfortable)*balance.discomfort
    -boredomPenalty*(1-sceneryRelief)-waitPenalty;
-  guest.mood=clamp(guest.mood+moodRate*dt);
+  guest.mood=clamp(guest.mood+moodRate*dt-environmentLoss);
  }
 
  // Experiment: accumulate elapsed time using the visitor's actual needs profile.
@@ -82,13 +82,13 @@ const ParkNeeds=(()=>{
  function flushRoutine(guest){
   const pending=guest.routineNeeds;
   if(!pending||pending.elapsed<=0)return false;
-  const dt=pending.elapsed,scenery=pending.scenery/dt;
-  pending.elapsed=0;pending.scenery=0;
-  tick(guest,dt,pending.profileId,scenery);
+  const dt=pending.elapsed,scenery=pending.scenery/dt,loss=pending.environmentLoss??0;
+  pending.elapsed=0;pending.scenery=0;pending.environmentLoss=0;
+  tick(guest,dt,pending.profileId,scenery,loss);
   pending.metrics.calls++;pending.metrics.flushes++;
   return true;
  }
- function accumulateRoutine(guest,dt,hz,scenery,force,metrics,profileId='walking'){
+ function accumulateRoutine(guest,dt,hz,scenery,force,metrics,profileId='walking',environmentLoss=0){
   let pending=guest.routineNeeds;
   if(!pending){
    // Stable, evenly distributed initial phases, independent of rendering and RNG.
@@ -97,11 +97,11 @@ const ParkNeeds=(()=>{
   }
   // Settle the old profile before accumulating time at the new rates.
   if(pending.profileId!==profileId){flushRoutine(guest);pending.profileId=profileId;}
-  pending.elapsed+=dt;pending.scenery+=scenery*dt;pending.remaining-=dt;
+  pending.elapsed+=dt;pending.scenery+=scenery*dt;pending.environmentLoss=(pending.environmentLoss??0)+environmentLoss;pending.remaining-=dt;
   const due=pending.remaining<=1e-9;
   if(due){const period=1/hz;pending.remaining+=period*Math.max(1,Math.floor(-pending.remaining/period)+1);}
   if(force||due)flushRoutine(guest);else metrics.deferred++;
  }
- return {applyEvent,remember:Memories.record,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
+ return {applyEvent,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

@@ -108,7 +108,7 @@ const ParkShops=(()=>{
   const slot=slots[i],{x,z,dx,dz}=shop.front;
   Object.assign(g,{shopSeat:i,x:x+dz*slot.x+dx*slot.z,z:z-dx*slot.x+dz*slot.z,y:g.mobility==='wheelchair'?.15:slot.y,heading:slot.heading+Math.atan2(dx,dz),walk:0});
  }
- function create(random=Math.random,demand=null,waste=null) {
+ function create(random=Math.random,demand=null,waste=null,onSanitation) {
   const toiletRequests=new Set();
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
   const browseClaims=new Map();
@@ -140,6 +140,10 @@ const ParkShops=(()=>{
    for(const [g,claim] of browseClaims)if(next.get(claim.shop.id)!==claim.shop||!claim.shop.access)releaseBrowse(g);
    toiletRequests.clear();
    for(const shop of next.values())if(shop.build.sanitationClosed&&M.items[shop.build.id].sanitation)toiletRequests.add(shop);
+   if(onSanitation){
+    for(const shop of shops.values())if(M.items[shop.build.id].sanitation&&next.get(shop.id)!==shop)onSanitation(shop,false);
+    for(const shop of next.values())if(M.items[shop.build.id].sanitation)onSanitation(shop,true);
+   }
    shops=next;
    activeServices=[...offered];
    indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
@@ -237,7 +241,10 @@ const ParkShops=(()=>{
       if(!needDriven(shop.def))g.lastIndoorShop=shop.id;
       const sanitation=M.items[shop.build.id].sanitation;
       if(sanitation){
+       if(Sanitation.cleanliness(shop.build)<=70)
+        Needs.rememberWithCooldown(g,{kind:'dirtyToilet',subject:M.items[shop.build.id].name});
        Sanitation.recordUse(shop.build,sanitation);
+       onSanitation?.(shop,true);
        if(shop.build.sanitationClosed)toiletRequests.add(shop);
       }
      }
@@ -284,7 +291,11 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {toiletRequests,sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  function cleanToilet(shop,quality){
+   Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
+   toiletRequests.delete(shop);onSanitation?.(shop,true);
+  }
+  return {toiletRequests,cleanToilet,sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

@@ -117,7 +117,7 @@ const ParkStaffWasteService=(()=>{
     ready:()=>!site.indoorGuests.length&&!site.line.length&&!site.departing.length,
     advance(w,minutes){elapsed+=minutes;return elapsed>=def.minutes*qualification(w).duration;},
     complete(w){
-     State.setCleanliness(build,def,toiletQuality[w.stars-1]??85);requests.delete(site);
+     getWaste().shops.cleanToilet(site,toiletQuality[w.stars-1]??85);
     }}};
   }
   let recoveryCursor=0,recoveryField=null;
