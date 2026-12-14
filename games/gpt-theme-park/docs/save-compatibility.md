@@ -34,3 +34,6 @@ RATING-01: optional `ratingFeedback` is an array of up to 32 recent completed-vi
 
 
 GATE-02: optional `entrancePrice` is a whole dollar 1–1000, missing/invalid or zero is free. Optional `statistics.ticketRevenue` and `ticketTurnaways` normalize to nonnegative bounded values; ticket income is a subset of gross sales, not additional income. Quotes and decisions are transient with visitors. No payload version bump.
+
+
+CORE-17B: each historical ID in `assets/layouts.js` has its current layout owner as its explicit-move replacement. `ParkSaveMigrations.create` validates layout references and compiles `relocationId(id)` once. Duplicate ownership by different current IDs, current IDs used as legacy IDs, malformed version keys and public legacy catalogue targets are rejected. Loading still restores the original footprint; only the existing validated move transaction can convert a legacy asset. No new saved fields, version bump, automatic relocation or changes to installed/paid upgrade protection.

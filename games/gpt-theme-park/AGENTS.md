@@ -237,3 +237,6 @@ SHOW-01–03 review — v0.5.281: stationary shows reserve authored wheelchair s
 
 
 CODEX-06A/B — v0.5.282: retain static codex thumbnails and research visibility. `ParkScene.preview.capture` reuses the registered rest-pose geometry and restores shared scratch/profile. `rendering/asset-orbit-renderer.js` owns a single isolated demand-drawn WebGL viewport; `ui/codex/asset-viewer.js` owns the temporary full-screen modal, input and cleanup. Generate one mesh only after an explicit known physical asset click; no animation, persistent viewer, idle render loop, additional park entities or saved state. Preserve CODEX-04/05 IDs and future animation scope.
+
+
+CORE-17A/B: declare `capabilities.model` as a valid model key and register its real builder in the existing visual family. Do not extend a second alias whitelist. Historical layout declarations in `assets/layouts.js` own both save restoration and explicit relocation replacement lookup, compiled by `persistence/migrations.js`; never introduce per-ID relocation branches or resize on load. Keep the existing move transaction and paid-work safeguards.

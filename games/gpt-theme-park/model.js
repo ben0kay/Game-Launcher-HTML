@@ -8,7 +8,7 @@ const ParkModel=(function createForMap(definition){
  const layouts=typeof ParkAssetLayouts!=='undefined'?ParkAssetLayouts:require('./assets/layouts.js');
  const Migrations=typeof ParkSaveMigrations!=='undefined'?ParkSaveMigrations:require('./persistence/migrations.js');
  const MapSlots=typeof ParkMapSlots!=='undefined'?ParkMapSlots:require('./persistence/map-slots.js');
- const {stamp,restoreBuilding}=Migrations.create(items,layouts);
+ const {stamp,restoreBuilding,relocationId}=Migrations.create(items,layouts);
  const Progression=typeof ParkProgression!=='undefined'?ParkProgression:require('./simulation/progression/state.js');
  const progressionDefinitions=typeof ParkProgressionDefinitions!=='undefined'?ParkProgressionDefinitions:require('./assets/progression/definitions.js');
  const progression=Progression.create(items,progressionDefinitions);
@@ -481,7 +481,7 @@ const ParkModel=(function createForMap(definition){
   if(!edit?.ok)return edit||{ok:false,reason:'Select a placed object'};
   const prepared=moveEdits.get(edit);
   if(prepared?.park!==s||prepared.build!==b||prepared.source!==s.builds)return {ok:false,reason:'Select a placed object'};
-  const id=b.id==='recruitment_legacy'?'recruitment':b.id==='staff_lounge_legacy'?'staff_lounge':b.id==='ferris_wheel_legacy'?'ferris_wheel':b.id==='kraken_legacy'?'kraken':b.id,item=items[id];
+  const id=relocationId(b.id),item=items[id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
   const work={...s,builds:prepared.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
   const target=usesFrontage(id)?findShopPlacement(work,id,t,rot,map,lockRotation,validateFootprint):

@@ -25,7 +25,7 @@ const core=g.ideas.find(p=>p.id==='gpt-park-core-foundations');
 assert(core);
 assert.equal(core.phases.map(p=>p.id).join(','),Array.from({length:18},(_,i)=>'core-'+String(i+1).padStart(2,'0')).join(','));
 for(const p of core.phases.slice(10)){
- assert(roadmap.includes('### '+p.title+'\n\n**Planned** · `'+p.id+'`'),p.id+' heading and planned status');
+ assert(roadmap.includes('### '+p.title+'\n\n'+(p.id==='core-17'?'**Implemented foundation**':'**Planned**')+' · `'+p.id+'`'),p.id+' heading and status');
  for(const item of p.items)assert(roadmap.includes('- '+item),p.id+' prompt parity');
 }
 

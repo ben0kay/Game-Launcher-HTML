@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.285
+# GPT Theme Park — v0.5.286
+
+CORE-17A/B — v0.5.286: `assets/registry.js` checks model key syntax; `assets/models/registry.js` resolves actual registered builders and rejects missing or duplicate models when the families are available. `assets/layouts.js` remains the single source of historical layout ownership; `persistence/migrations.js` validates and compiles the reverse relocation map once (including ambiguity, invalid versions and chained targets). `model.js` delegates explicit moves to `relocationId`; existing footprint, progression, pricing, configuration and paid-upgrade safeguards are unchanged. No new scripts, runtime tick work, save schema or asset changes. Focused isolated registry and migration checks; CORE-17C full integration regression and browser/device verification remain outstanding.
 
 Asset hover (v0.5.285): immediate pointer-movement cyan mesh tint replaces the hover footprint outline. Static chunks retain per-object vertex ranges at upload and split only the hovered batch into at most three draw ranges; no hover-driven geometry upload, chunk rebuild or shadow rebuild. Moving parts and temporary scenery reuse the selected tint; click selection and delayed 500 ms name tooltip remain unchanged. No gameplay or saves changed. Browser/device verification outstanding.
 

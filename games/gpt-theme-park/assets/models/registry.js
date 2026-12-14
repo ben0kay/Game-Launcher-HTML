@@ -3,7 +3,8 @@ const ParkVisualRegistry=(()=>{
  function create(items,...families){
   const builders=Object.create(null);
   for(const family of families)for(const [key,visual] of Object.entries(family)){
-   if(builders[key])throw new Error('Duplicate park visual: '+key);
+   if(!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key)||['constructor','prototype'].includes(key))throw new Error('Invalid park visual key: '+key);
+   if(Object.hasOwn(builders,key))throw new Error('Duplicate park visual: '+key);
    if(typeof visual?.build!=='function'||
       ['preview','ghost','effect'].some(name=>visual[name]!==undefined&&typeof visual[name]!=='function')||
       (visual.motion&&(typeof visual.motion.draw!=='function'||
@@ -15,7 +16,7 @@ const ParkVisualRegistry=(()=>{
   const visuals=Object.create(null);
   for(const item of Object.values(items)){
    const key=item.capabilities?.model??item.id;
-   if(builders[key])visuals[item.id]=builders[key];
+   if(Object.hasOwn(builders,key))visuals[item.id]=builders[key];
    else if(item.capabilities?.model!==undefined||item.capabilities?.placement!=='landPurchase'){
     throw new Error('Missing park visual "'+key+'" for '+item.id);
    }

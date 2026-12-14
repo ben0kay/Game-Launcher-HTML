@@ -1193,11 +1193,19 @@ CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.
 
 ### CORE-17 — Registry validation & legacy asset metadata
 
-**Planned** · `core-17`
+**Implemented foundation** · `core-17`
 
 - Replace the fixed five-model alias whitelist in assets/registry.js with structural validation plus authoritative cross-reference validation by the existing visual registry when its builders are available. Preserve script initialization order and fail on unknown/missing builders; do not create a parallel model registry.
 - Replace the four explicit legacy relocation ID conversions in model.js with validated replacement metadata in the existing asset layout/migration foundation. Preserve all original IDs, footprints, relocation targets, prices, upgrade compatibility and saved records; never resize on load or silently discard paid work.
 - Test known/unknown and duplicate model registrations, legacy recruitment/lounge/Ferris/Kraken relocation, failed moves and saved-layout round trips; demonstrate a synthetic alias/replacement without adding new central branches.
+
+**CORE-17A — Model alias validation:** Implemented foundation.
+
+**CORE-17B — Legacy replacement metadata:** Implemented foundation.
+
+**CORE-17C — Save and relocation regression verification:** Planned; focused registry checks added, full behavioral parity remains to be verified.
+
+CORE-17A/B — v0.5.286: `assets/registry.js` checks model key syntax; `assets/models/registry.js` resolves actual registered builders and rejects missing or duplicate models when the families are available. `assets/layouts.js` remains the single source of historical layout ownership; `persistence/migrations.js` validates and compiles the reverse relocation map once (including ambiguity, invalid versions and chained targets). `model.js` delegates explicit moves to `relocationId`; existing footprint, progression, pricing, configuration and paid-upgrade safeguards are unchanged. No new scripts, runtime tick work, save schema or asset changes. Focused isolated registry and migration checks; CORE-17C full integration regression and browser/device verification remain outstanding.
 
 ### CORE-18 — Foundation regression & extensibility verification
 

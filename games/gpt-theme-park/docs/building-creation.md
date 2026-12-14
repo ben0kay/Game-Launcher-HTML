@@ -70,7 +70,7 @@ Do not store runtime state in definitions (condition, construction deadline, cur
 | `paving` | `plaza` only, where appropriate for public paving. |
 | `access` | `publicFrontage` or `plazaFrontage`; omit if neither applies (e.g. ride with explicit ports). |
 | `maintenance` | `condition`; omit for no shared condition/repair lifecycle. |
-| `model` | Existing registered alias: `parkBench`, `shadeTree`, `flowerBed`, `lemonadeKiosk`, `universalToilet`. Omit for a new model registered under the asset ID. Extend the alias validator and model registry together only when necessary. |
+| `model` | Registered builder key matching `[a-zA-Z][a-zA-Z0-9_]*` (excluding `constructor` and `prototype`). Existing examples: `parkBench`, `shadeTree`, `flowerBed`, `lemonadeKiosk`, `universalToilet`. Omit for a model registered under the asset ID. The asset registry validates syntax; the existing visual registry validates actual builder availability at startup. No separate alias whitelist. |
 | `catalogueArt` | Registered SVG symbol matching `art-[a-z][a-z0-9_]*`; omit for shared category icon. Model thumbnails are automatic. |
 
 | Menu category | Registered groups (use exact keys) |
@@ -307,7 +307,7 @@ lights:[
 
 ## 2. Model and art
 
-Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. If a family needs a new script, load it before `rendering/scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.
+Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. Missing builders and duplicate builder keys fail registration; only an unaliased land-purchase tool is exempt from a physical model. Asset metadata can be validated before model scripts are initialized. If a family needs a new script, load it before `rendering/scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.
 
 | Descriptor | Contract |
 | --- | --- |

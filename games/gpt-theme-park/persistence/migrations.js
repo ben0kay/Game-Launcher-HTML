@@ -6,15 +6,24 @@ const ParkSaveMigrations=(()=>{
   [2,Object.freeze({queue:'plaza'})]
  ]);
  function create(items,layouts){
-  for(const [id,{current,legacy}] of Object.entries(layouts)){
-   if(!Object.hasOwn(items,id)||!Number.isSafeInteger(current)||current<2)throw Error('Invalid asset layout: '+id);
+  // Reuse layout ownership as the single source of legacy move replacements.
+  // A historical ID cannot belong to two current assets, or form a chain.
+  const replacements=new Map();
+  for(const [id,rule] of Object.entries(layouts)){
+   if(!rule||typeof rule!=='object'||Array.isArray(rule))throw Error('Invalid asset layout: '+id);
+   const {current,legacy}=rule;
+   if(!Object.hasOwn(items,id)||!Number.isSafeInteger(current)||current<2||!legacy||typeof legacy!=='object'||Array.isArray(legacy))throw Error('Invalid asset layout: '+id);
    for(const [version,target] of Object.entries(legacy)){
-    if(!Number.isSafeInteger(Number(version))||Number(version)<1||Number(version)>=current||
-       !Object.hasOwn(items,target)||Object.hasOwn(layouts,target)||items[target].catalogueOrder!==undefined){
+    if(!Number.isSafeInteger(Number(version))||String(Number(version))!==version||Number(version)<1||Number(version)>=current||
+       typeof target!=='string'||!Object.hasOwn(items,target)||Object.hasOwn(layouts,target)||items[target].catalogueOrder!==undefined||items[target].catalogueGroup!==undefined||
+       (replacements.has(target)&&replacements.get(target)!==id)){
      throw Error('Invalid legacy asset layout: '+id+'@'+version);
     }
+    replacements.set(target,id);
    }
   }
+  // No replacement for ordinary assets. This is used only for explicit moves.
+  const relocationId=id=>replacements.get(id)??id;
   function stamp(build){
    if(Object.hasOwn(layouts,build.id))build.layout=layouts[build.id].current;
    return build;
@@ -35,7 +44,7 @@ const ParkSaveMigrations=(()=>{
    }
    return id===raw.id?raw:{...raw,id};
   }
-  return {stamp,restoreBuilding};
+  return {stamp,restoreBuilding,relocationId};
  }
  const supports=version=>Number.isInteger(version)&&version>=1&&version<=currentVersion;
  return {currentVersion,supports,create};

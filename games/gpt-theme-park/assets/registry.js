@@ -55,7 +55,8 @@ const ParkAssetRegistry=(()=>{
   paving:value=>value==='plaza',
   access:value=>['publicFrontage','plazaFrontage'].includes(value),
   maintenance:value=>value==='condition',
-  model:value=>['parkBench','shadeTree','flowerBed','lemonadeKiosk','universalToilet'].includes(value),
+  // The renderer resolves these keys against its actual model families at startup.
+  model:value=>typeof value==='string'&&/^[a-zA-Z][a-zA-Z0-9_]*$/.test(value)&&!['constructor','prototype'].includes(value),
   catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_]*$/.test(value)
  };
  // Resolve once at registration. Explicit overrides win; rule order is priority.
