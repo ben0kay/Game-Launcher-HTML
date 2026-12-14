@@ -1633,6 +1633,57 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 - TIER-01F — v0.5.327: player-facing Prestige I–V uses the existing optional tier metadata, with compact Roman numerals in the build catalogue and full classification in the structure inspector and Asset Codex. Unranked assets omit the label; undiscovered assets remain concealed. Prestige is independent of park stars, maintenance condition and future building ranks. No gameplay, research or save changes. TIER-01F refinement — v0.5.330: Park Guide Asset Codex cards replace the Prestige text row with a compact top-right Roman-numeral shield, steel/teal/blue/purple/gold for I–V. Native title and accessible name retain full classification. Reserve header space on narrow cards, hide emblems on secret and unranked assets, and keep build catalogue, inspector, gameplay and saves unchanged.
 
 
+### Idea 32 — Utilities, Energy & Infrastructure
+
+**Planned** · `gpt-park-extra-32`
+
+- Planned only. Build upon the existing game rather than recreating it. Introduce metered electricity and water, initially with unlimited automatic municipal supply; keep bills separate from wages, maintenance and guest prices. Make physical infrastructure an optional later management layer.
+- Reuse CORE-01 asset registry, CORE-03 facility providers, CORE-05 modular inspectors, shared operational state, park clock, finance, save migrations and the existing Utilities catalogue category. UTIL-01 is one substantial Codex foundation pass; subsequent content, visuals and tuning should use its documented hooks. Do not implement later phases automatically.
+
+#### UTIL-01 — Shared utility consumption, supply contracts & billing (Codex)
+
+**Planned** · `util-01`
+
+- Implement this entire phase in one coherent pass. Read latest main, root/local AGENTS.md, lessons learned.md, building creation, inspector, facility provider, finance/time and save contracts. Reuse existing engines; no parallel simulation, finance, scheduler or UI framework. Preserve all existing asset IDs, behavior and save compatibility.
+- Create a lightweight shared utility module with stable electricity and water resource IDs, validated immutable consumer profiles, supplier/provider registry, and a virtual municipal provider with unlimited supply. Separate requested demand, delivered supply, metered consumption and billable imports; expose read-only per-building and park snapshots and a generic availability contract for future physical networks. Allow future provider capacity, connection points, storage and generation without implementing network topology now. Keep units explicit: kW demand, kWh energy, L/h flow, litres consumed; centralize configurable tariffs, units and tuning.
+- Register data-driven idle, active, standby and optional per-event consumption for all existing operational asset families (including legacy IDs, custom tracks, shops, toilets, rides, attractions, staff facilities and relevant powered scenery). Zero-use assets such as benches, unpowered sports and paths must remain valid and hidden in the inspector. Resolve profiles through the asset registry; no runtime asset-name switches. Provide finite nonnegative validated values, conservative provisional defaults, and clear precedence between base loads and incremental usage to prevent double counting. Meter toilets/food/drinks and ride dispatch or activity through existing committed service/ride events, with explicit exact-once semantics; no scans of visitors or individual passengers.
+- Use authoritative operational/construction/closure/ride-cycle state and existing simulation time. Running rides draw active power, idle buildings draw less, closed buildings draw configured standby only, and construction/removal draw zero; an occupied ride safely draining retains the necessary operating load. Water rides use makeup water, not total recirculated water. Cache consumer membership and rates on existing lifecycle/state revisions; bounded coarse updates (target ~1 Hz of simulation time) or existing events, with duration-weighted accounting and bounded catch-up. No per-frame scans, per-guest searches, network rebuilds or new renderer work. Paused/offline time does not accrue; account correctly across speed changes, day boundaries, rollover, move, demolition and load.
+- Integrate separate electricity/water expenses with existing authoritative finance transactions and park calendar: accumulate unbilled usage and charges, settle once per in-game day (including skipped/multiple day boundaries) without duplicate debits, expose current accrued liability, daily totals and bounded history through existing financial stats. Use existing money/rounding and insufficient-funds policy; avoid silent free supply or duplicate upkeep. Persist only durable counters, outstanding charges, billing period and configuration; migrate old saves with zero prior debt, rebuild derived caches, and ensure save/load at a billing boundary cannot double-charge. No offline billing.
+- Deliver a compact shared inspector section immediately below the existing structure preview, showing relevant current/max or baseline demand, accumulated usage, accrued utility cost and supplied status. Hide irrelevant rows/zero-use sections. Reuse existing inspector registration, selection and refresh cadence; expose park totals through existing finance/management hooks, with minimal functional summary if no existing panel fits. No new major HUD, overlays, underground mode, art or redesign. Existing buildings operate normally under unlimited supply; no shortages, service denial, forced closures or physical connectivity in UTIL-01.
+- Prove an end-to-end working pilot using existing toilet/restaurant, an ordinary ride and a custom-track ride, and a zero-use asset. Document public registration/query/event hooks, units, save schema, state transition invariants, provider contract, module ownership and an asset-authoring recipe so regular ChatGPT can add profiles, suppliers, UI consumers and models without changing core logic. Keep source files focused, classic script startup order and service-worker precache synchronized; no dependencies or mandatory build step.
+- Focused regressions: profile validation and all current asset coverage; unit math and event exact-once; idle/active/standby/closure/drain/construction transitions; zero-use assets; tariffs, midnight and calendar rollover, pause/speed, removal, legacy/current save round trips and duplicate billing prevention; supplier interface synthetic fixture; inspector registration and classic browser startup. Check representative large park counters/profiler overhead and existing lifecycle parity; run relevant tests and core/check.cjs, report actual results and outstanding browser/device verification. Update game docs, roadmap status, Ideas mirror and release notes, verify and push to main. Do not start UTIL-02.
+
+#### UTIL-02 — Consumption balancing & management presentation (ChatGPT)
+
+**Planned** · `util-02`
+
+- Requires UTIL-01. Tune existing asset profiles using actual in-game usage and the park economy; add missing asset profiles through the authoring recipe, improve compact inspector and finance summaries, and add optional utility cost visibility and efficiency comparisons. Reuse existing data, accounting and settings; no new simulation loops, supplier restrictions or network mechanics. Test registry coverage, totals and mobile inspector layout.
+
+#### UTIL-03 — Municipal supply, capacity & connectivity foundation (Codex if cross-system work is needed)
+
+**Planned** · `util-03`
+
+- Requires UTIL-01. Extend its supplier and availability contracts with finite configurable supply, deterministic allocation, required connections and a cached tile/network graph shared by electricity and water. Add Basic (unlimited automatic), Management (limited automatic) and Advanced (physical connections) modes; keep Basic default and old saves operational. Implement safe closure/drain/recovery through existing operational reasons, no abrupt occupied-ride stops; separate demand, actual delivery, imports and outages. Recalculate only on topology/capacity changes, with bounded work and synthetic fixtures; document hooks for placement, suppliers, overlays and visual assets. Do not add decorative infrastructure meshes or a full underground editor in this phase.
+
+#### UTIL-04 — Underground water pipes & mains (ChatGPT after UTIL-03)
+
+**Planned** · `util-04`
+
+- Add a compact underground construction view, reusable pipe placement/preview/undo, municipal water connection and junction assets, building connection indicators and water overlay using the shared topology contracts. Reuse land ownership, placement transactions and existing renderer; cache overlay geometry, no fluid physics or per-frame graph traversal. Verify disconnect/reconnect, capacity, demolition, save/load and mobile controls. Add water pumps/towers as separate registered consumers or suppliers only when the underlying contracts support them.
+
+#### UTIL-05 — Electricity poles, cables & substations (ChatGPT after UTIL-03)
+
+**Planned** · `util-05`
+
+- Add power poles, overhead cable spans, substations and optional underground cable assets via the same network/placement foundation. Register models and connection metadata independently of utility simulation; reuse cached geometry and shared overlays. Verify line placement, connection, removal, supply limits and save compatibility. No duplicate graph, electrical-current physics or per-building logic.
+
+#### UTIL-06 — Generation, storage, research & integration (ChatGPT; Codex only for missing shared architecture)
+
+**Planned** · `util-06`
+
+- Introduce registered wind turbines, solar panels, generators, batteries and water production/storage assets in isolated content passes. Use existing weather/time, maintenance, research/upgrade and supplier hooks; generation offsets actual municipal imports, storage conserves energy/volume, and costs stay separate. Extend management overlays and efficiency upgrades without new parallel systems. Verify mixed suppliers, capacity, safe recovery, billing conservation, save/load, and integrated large-park performance before marking complete.
+
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`
