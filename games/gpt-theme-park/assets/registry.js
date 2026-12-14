@@ -1,5 +1,6 @@
 'use strict';
 const ParkAssetRegistry=(()=>{
+ const Utilities=typeof ParkUtilities!=='undefined'?ParkUtilities:require('../simulation/utilities/manager.js');
  const WasteBins=typeof ParkWasteBins!=='undefined'?ParkWasteBins:require('../simulation/waste/bins.js');
  const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('../simulation/maintenance/condition.js');
  const UpgradeVisuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('./models/upgrade-visuals.js');
@@ -247,6 +248,7 @@ const ParkAssetRegistry=(()=>{
    if(typeof id!=='string'||!/^[a-z][a-z0-9_]*$/.test(id))throw new Error('Invalid asset ID: '+id);
    if(Object.hasOwn(items,id))throw new Error('Duplicate asset ID: '+id);
    tierProfile(item); // Validate metadata once; no per-instance tier state.
+   const utilities=Utilities.resolveProfile(item);
    if(![w,h].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('Invalid footprint for '+id);
    if(item.description!==undefined&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
    if((item.height!==undefined||capabilities.placement!=='landPurchase')&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
@@ -309,6 +311,7 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
+   if(utilities!==undefined)items[id]={...items[id],utilities};
    const pairedPlay=resolvePairedPlay(item);
    if(pairedPlay)items[id]={...items[id],service:Object.freeze({...items[id].service,pairedPlay})};
    const walkthrough=resolveWalkthrough(item);

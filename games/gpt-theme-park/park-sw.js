@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.390';
+const CACHE = PREFIX + 'v0.5.391';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -26,14 +26,15 @@ const assets = new Set([
   'simulation/tracks/clearance.js?v=4',
   'simulation/tracks/track.js?v=15',
   'assets/visitor-items.js?v=1',
-  'assets/definitions.js?v=62',
+  'assets/definitions.js?v=63',
   'assets/models/upgrade-visuals.js?v=3',
   'simulation/maintenance/condition.js?v=5',
   'assets/configuration.js?v=4',
   'simulation/waste/bins.js?v=4',
   'simulation/waste/ground-mess.js?v=5',
   'simulation/waste/facility-state.js?v=1',
-  'assets/registry.js?v=36',
+  'simulation/utilities/manager.js?v=1',
+  'assets/registry.js?v=37',
   'assets/progression/milestones.js?v=1',
   'assets/progression/research.js?v=5',
   'assets/progression/definitions.js?v=3',
@@ -85,7 +86,7 @@ const assets = new Set([
   'simulation/configuration/settings.js?v=2',
   'simulation/tracks/coaster-construction.js?v=8',
   'simulation/placement/linked-buildings.js?v=1',
-  'model.js?v=125',
+  'model.js?v=126',
   'simulation/placement/scenery-line.js?v=2',
   'simulation/placement/change-scope.js?v=3',
   'rendering/path-fx.js?v=12',
@@ -242,7 +243,7 @@ const assets = new Set([
   'ui/staff/assignment-selection.js?v=2',
   'ui/staff/patrol-overlay.js?v=2',
   'ui/inspectors/gate-inspector.js?v=2',
-  'app.js?v=195',
+  'app.js?v=196',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

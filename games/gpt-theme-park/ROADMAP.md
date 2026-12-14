@@ -1640,23 +1640,48 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ### Idea 32 — Utilities, Energy & Infrastructure
 
-**Planned** · `gpt-park-extra-32`
+**Partial — basic demand foundation implemented** · `gpt-park-extra-32`
 
-- Planned only. Build upon the existing game rather than recreating it. Introduce metered electricity and water, initially with unlimited automatic municipal supply; keep bills separate from wages, maintenance and guest prices. Make physical infrastructure an optional later management layer.
-- Reuse CORE-01 asset registry, CORE-03 facility providers, CORE-05 modular inspectors, shared operational state, park clock, finance, save migrations and the existing Utilities catalogue category. UTIL-01 is one substantial Codex foundation pass; subsequent content, visuals and tuning should use its documented hooks. Do not implement later phases automatically.
+- Build upon the existing game rather than recreating it. Introduce metered electricity and water in small independently testable passes, initially with unlimited automatic municipal supply. Keep bills separate from wages, maintenance and guest prices; physical infrastructure is an optional later layer.
+- Reuse CORE-01 asset registry, CORE-03 facility providers, CORE-05 modular inspectors, shared operational state, park clock, finance, save migrations and the existing Utilities catalogue category. UTIL-01A–E are regular ChatGPT assignments; reserve Codex for UTIL-03 or other genuine cross-system complexity. Do not implement later phases automatically.
 
-#### UTIL-01 — Shared utility consumption, supply contracts & billing (Codex)
+#### UTIL-01 — Basic utility demand, metering & billing (ChatGPT)
 
-**Planned** · `util-01`
+**Partial — UTIL-01A implemented; UTIL-01B–E planned** · `util-01`
 
-- Implement this entire phase in one coherent pass. Read latest main, root/local AGENTS.md, lessons learned.md, building creation, inspector, facility provider, finance/time and save contracts. Reuse existing engines; no parallel simulation, finance, scheduler or UI framework. Preserve all existing asset IDs, behavior and save compatibility.
-- Create a lightweight shared utility module with stable electricity and water resource IDs, validated immutable consumer profiles, supplier/provider registry, and a virtual municipal provider with unlimited supply. Separate requested demand, delivered supply, metered consumption and billable imports; expose read-only per-building and park snapshots and a generic availability contract for future physical networks. Allow future provider capacity, connection points, storage and generation without implementing network topology now. Keep units explicit: kW demand, kWh energy, L/h flow, litres consumed; centralize configurable tariffs, units and tuning.
-- Register data-driven idle, active, standby and optional per-event consumption for all existing operational asset families (including legacy IDs, custom tracks, shops, toilets, rides, attractions, staff facilities and relevant powered scenery). Zero-use assets such as benches, unpowered sports and paths must remain valid and hidden in the inspector. Resolve profiles through the asset registry; no runtime asset-name switches. Provide finite nonnegative validated values, conservative provisional defaults, and clear precedence between base loads and incremental usage to prevent double counting. Meter toilets/food/drinks and ride dispatch or activity through existing committed service/ride events, with explicit exact-once semantics; no scans of visitors or individual passengers.
-- Use authoritative operational/construction/closure/ride-cycle state and existing simulation time. Running rides draw active power, idle buildings draw less, closed buildings draw configured standby only, and construction/removal draw zero; an occupied ride safely draining retains the necessary operating load. Water rides use makeup water, not total recirculated water. Cache consumer membership and rates on existing lifecycle/state revisions; bounded coarse updates (target ~1 Hz of simulation time) or existing events, with duration-weighted accounting and bounded catch-up. No per-frame scans, per-guest searches, network rebuilds or new renderer work. Paused/offline time does not accrue; account correctly across speed changes, day boundaries, rollover, move, demolition and load.
-- Integrate separate electricity/water expenses with existing authoritative finance transactions and park calendar: accumulate unbilled usage and charges, settle once per in-game day (including skipped/multiple day boundaries) without duplicate debits, expose current accrued liability, daily totals and bounded history through existing financial stats. Use existing money/rounding and insufficient-funds policy; avoid silent free supply or duplicate upkeep. Persist only durable counters, outstanding charges, billing period and configuration; migrate old saves with zero prior debt, rebuild derived caches, and ensure save/load at a billing boundary cannot double-charge. No offline billing.
-- Deliver a compact shared inspector section immediately below the existing structure preview, showing relevant current/max or baseline demand, accumulated usage, accrued utility cost and supplied status. Hide irrelevant rows/zero-use sections. Reuse existing inspector registration, selection and refresh cadence; expose park totals through existing finance/management hooks, with minimal functional summary if no existing panel fits. No new major HUD, overlays, underground mode, art or redesign. Existing buildings operate normally under unlimited supply; no shortages, service denial, forced closures or physical connectivity in UTIL-01.
-- Prove an end-to-end working pilot using existing toilet/restaurant, an ordinary ride and a custom-track ride, and a zero-use asset. Document public registration/query/event hooks, units, save schema, state transition invariants, provider contract, module ownership and an asset-authoring recipe so regular ChatGPT can add profiles, suppliers, UI consumers and models without changing core logic. Keep source files focused, classic script startup order and service-worker precache synchronized; no dependencies or mandatory build step.
-- Focused regressions: profile validation and all current asset coverage; unit math and event exact-once; idle/active/standby/closure/drain/construction transitions; zero-use assets; tariffs, midnight and calendar rollover, pause/speed, removal, legacy/current save round trips and duplicate billing prevention; supplier interface synthetic fixture; inspector registration and classic browser startup. Check representative large park counters/profiler overhead and existing lifecycle parity; run relevant tests and core/check.cjs, report actual results and outstanding browser/device verification. Update game docs, roadmap status, Ideas mirror and release notes, verify and push to main. Do not start UTIL-02.
+- Split the former consolidated UTIL-01 into five ordered, isolated subphases. Preserve the stable parent ID. Initially demand is a static baseline for completed, open and non-down buildings; actual activity, occupancy, metering, bills and physical networks are separate work. No shortages or gameplay restrictions until UTIL-03.
+
+##### UTIL-01A — Shared utility manager & asset metadata (ChatGPT)
+
+**Implemented foundation in v0.5.391 — live verification pending** · `util-01a`
+
+- Implemented in v0.5.391: simulation/utilities/manager.js validates optional immutable asset profiles with electricityKw and waterLitresPerHour, defaults absent resources to zero and exposes stable electricity/water resource IDs. ParkModel.utilities exposes profileFor(assetId), demandFor(building), sync(builds), sample() and snapshot().
+- Pilots: Garden Restaurant 18 kW / 500 L/h, Universal toilet 1.5 kW / 250 L/h, Merry-go-round 8 kW / 0 L/h, Splash Ride 45 kW / 800 L/h. Unprofiled assets and zero-use scenery are neutral. These are provisional baseline loads, not measured per-visit consumption; completed non-down buildings count even if idle or not connected to access. Construction and down states draw zero using existing operational availability.
+- Existing app rebuild refreshes consumer membership; existing operating statistics cadence samples only consumers. No independent timer, per-frame visitor scans, financial charges, durable fields, utility UI, capacity or physical network. Focused regression covers validation, immutable profiles, zero defaults, state changes, placement/removal and classic script/precache registration. Live/device verification pending.
+
+##### UTIL-01B — Populate building utility profiles (ChatGPT)
+
+**Planned** · `util-01b`
+
+- Requires UTIL-01A. Assign conservative data-driven loads across existing rides (including legacy and custom tracks), restaurants, food/drink vendors, toilets, staff facilities and relevant powered scenery. Leave passive assets at zero. Use the shared profile fields and authoring recipe; verify coverage, units and balance. No new engine, billing or activity tracking.
+
+##### UTIL-01C — Building inspector & park utility statistics (ChatGPT)
+
+**Planned** · `util-01c`
+
+- Requires UTIL-01A; use available profiles from UTIL-01B as they arrive. Add a compact registered inspector section below the structure preview showing electricity kW, water L/h and baseline/current demand; hide zero-use rows. Reuse existing management/finance panel and refresh cadence for park totals. No new scheduler, major HUD redesign or physical network. Test selection, closure, placement, removal and mobile layout.
+
+##### UTIL-01D — Metering, tariffs, daily bills & persistence (ChatGPT)
+
+**Planned** · `util-01d`
+
+- Requires UTIL-01A. Accumulate demand over authoritative park time (kWh and litres), keep duration-weighted state transitions, configurable tariffs and separate electricity/water liabilities. Use the existing ParkFinance ledger, finance transactions, calendar and money policy; settle once per day, including rollover and skipped boundaries, with no duplicate debits. Persist only durable meter/billing state; migrate legacy saves with no debt, no paused/offline accrual. Expose totals via existing hooks; verify units, speed, pause, midnight, load, removal and exact-once billing. No supply limits or physical networks.
+
+##### UTIL-01E — Activity-dependent consumption (ChatGPT)
+
+**Planned** · `util-01e`
+
+- Requires UTIL-01A and UTIL-01D. Extend validated profiles with idle, active, standby and optional incremental per-service/dispatch demand using existing operation and committed event hooks; never scan visitors. Distinguish fixed loads from incremental events, treat Splash water as makeup losses, preserve necessary load while occupied rides safely drain, and use duration-weighted meters without double counting. Supply remains unlimited. Document hooks, test state/usage transitions and representative large-park overhead.
 
 #### UTIL-02 — Consumption balancing & management presentation (ChatGPT)
 

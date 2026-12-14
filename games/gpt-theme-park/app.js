@@ -381,7 +381,8 @@
   toast(earned.map(goal=>goal.title+(goal.funding?' · +$'+goal.funding.toLocaleString('en-US'):'')).join(' · '));
   paintClock();
  }
- function refreshOperatingStatistics(){
+ function refreshOperatingStatistics(utilitySampled=false){
+  if(utilitySampled!==true)M.utilities.sample();
   parkStatistics.refreshFacilities(visitors.facilities.all());
   lastOperatingSample=state.minutes;
   evaluateMilestones();
@@ -410,7 +411,7 @@
   syncCoasterRevision();
   if(scope.rides||kind==='building')buildingProjects=state.builds.filter(M.constructing);
   visitors.updateNetwork(state.builds,scope,placementStage,state);
-  placementStage('statistics',refreshOperatingStatistics);
+  placementStage('statistics',()=>{M.utilities.sync(state.builds);refreshOperatingStatistics(true)});
   if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides,{shops:visitors.shops.shops,carnival:visitors.carnival.games}));paintGuests()}
   else if(insight==='cleanliness')cleanlinessPanel.paint();
   occupied=placementStage('occupancy',()=>M.occupancy(state));revision++;

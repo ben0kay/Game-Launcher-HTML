@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.390
+# GPT Theme Park — v0.5.391
+
+UTIL-01A — v0.5.391: Initial shared electricity and water demand manager with pilot profiles for Garden Restaurant, Universal toilet, Merry-go-round and Splash Ride. No bills, utility UI, supply limits or gameplay restrictions yet. `ParkModel.utilities` reads immutable asset metadata, samples registered consumers on existing operating-statistics refresh and rebuilds membership on placement/map changes. Construction and down states draw zero; access/occupancy/dispatch-dependent loads, full asset coverage, inspector, billing, persistence and infrastructure remain deferred. See [utility authoring contract](docs/utilities.md). Focused regression added; live/device verification pending.
 
 CODEX-04 partial — v0.5.390: developer-oriented Assets organization offers default Categories, name A–Z, triangle count and footprint area (width × depth), both numeric directions, alphabetical ties and unavailable counts last. Alternate modes use one flat grid; restoring Categories preserves group expansion. Explicit triangle sorting measures only uncached disclosed geometry without rendering thumbnails, and keeps scalar counts for the session. Hidden research stays anonymous; no gameplay/save changes. Future player-facing unlock codex remains a separate design; search/filter and cost sorting remain planned. Browser/device verification pending.
 
