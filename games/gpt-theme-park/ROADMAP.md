@@ -12,6 +12,8 @@ GUIDE-01C — implemented v0.5.310: Mechanics and Controls use the existing nest
 
 GUIDE-01C layout correction — v0.5.317: the Park Guide uses one viewport-relative fixed-size flex shell, with the existing Done button in a non-scrolling header, fixed main tabs and a single flexible vertical content scroller. Reserve the scrollbar gutter regardless of content length; sticky topic tabs and horizontal chart tables remain supported. Keep other dialogs and guide content unchanged.
 
+Startup repair — v0.5.323: load Track Core before profiles, coaster construction and ParkModel in the classic browser script list and aligned offline precache. The previous order invoked the CommonJS-only require fallback in browsers and prevented scene/app startup. Extend startup regression to execute the authoritative initial script sequence without require, check model creation, and test New Park in the existing browser smoke. Existing coaster, tier, waste, shader and save mechanics unchanged. Browser/device verification pending.
+
 ## Shared instructions for every development phase
 
 Before making any changes, read and follow the repository-root AGENTS.md and games/gpt-theme-park/AGENTS.md. Read any relevant standards and scoped AGENTS.md files referenced by those instructions, inspect the latest existing code, and follow their requirements throughout implementation and verification.
