@@ -38,6 +38,46 @@ const ParkTrackCore=(()=>{
   const deviation=.75*Math.max(secondDifference(p,q,r),secondDifference(q,r,s))/(steps*steps);
   return {samples,deviation};
  }
+ // An intentional station join stays on the outward side of its socket
+ // plane. The cubic is inside the convex hull of its four controls.
+ function stationJoin(a,b){
+  const socket=!a.id?a:!b.id?b:null;
+  if(!socket)return true;
+  const sign=socket===a?1:-1,dx=sign*Math.sin(socket.yaw),dz=sign*Math.cos(socket.yaw);
+  return pillarControls(a,b).every(([x,,z])=>(x-socket.x)*dx+(z-socket.z)*dz>=-1e-8);
+ }
+ // Bound the complete cubic using derivative control hulls. Subdivision
+ // tightens ambiguous bounds without allowing unchecked gaps between samples.
+ function pillarIssue(a,b,limits){
+  const controls=pillarControls(a,b);
+  const dx=b.x-a.x,dz=b.z-a.z,distance=Math.hypot(dx,dz);
+  if(distance<1e-8)return 'Track needs a forward horizontal direction';
+  const midpoint=(u,v)=>u.map((n,i)=>(n+v[i])/2);
+  const diff=(u,v,k)=>u.map((n,i)=>k*(v[i]-n));
+  function check([p,q,r,s],bank,depth){
+   const velocity=[diff(p,q,3),diff(q,r,3),diff(r,s,3)];
+   const acceleration=[diff(velocity[0],velocity[1],2),diff(velocity[1],velocity[2],2)];
+   const forward=v=>(v[0]*dx+v[2]*dz)/distance;
+   const projection=Math.min(...velocity.map(forward));
+   const [x,y,z]=velocity[0].map((v,i)=>v+2*velocity[1][i]+velocity[2][i]);
+   const length=Math.hypot(x,y,z)||1,horizontal=Math.hypot(x,z)||1;
+   const speed=Math.min(...velocity.map(v=>(v[0]*x+v[1]*y+v[2]*z)/length));
+   const run=Math.min(...velocity.map(v=>(v[0]*x+v[2]*z)/horizontal));
+   const grade=Math.max(...velocity.map(v=>Math.abs(v[1])));
+   let curvature=0;
+   for(const [x,y,z] of velocity)for(const [X,Y,Z] of acceleration)
+    curvature=Math.max(curvature,Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X));
+   const issue=projection<=1e-10||speed<=1e-10||run<=1e-10?'Track reverses or has a degenerate tangent':
+    grade>limits.maxGrade*run+1e-8?'Track gradient exceeds the permitted limit':
+    curvature*limits.minRadius>speed**3+1e-12?'Turn is too sharp':
+    bank>limits.maxBankRate*speed+1e-8?'Banking changes too quickly':'';
+   if(!issue||depth===0)return issue;
+   const pq=midpoint(p,q),qr=midpoint(q,r),rs=midpoint(r,s);
+   const left=midpoint(pq,qr),right=midpoint(qr,rs),center=midpoint(left,right);
+   return check([p,pq,left,center],bank/2,depth-1)||check([center,right,rs,s],bank/2,depth-1);
+  }
+  return check(controls,Math.abs((b.bank??0)-(a.bank??0)),8);
+ }
  function pillarPath(pillars,{closed=false,steps=24}={}){
   if(!Array.isArray(pillars)||pillars.length<(closed?3:2))throw RangeError('Not enough pillars');
   count(steps,4096);
@@ -124,6 +164,6 @@ const ParkTrackCore=(()=>{
   for(const r of sorted)delays.fill(timeline.delay(indices.get(r.order)),r.from,r.to);
   return {delays,duration,cues:timeline.cues};
  }
- return {cubic,pillarSegment,pillarClearance,pillarPath,createCircuit,placementTimeline,placementProgress,meshPlacement};
+ return {cubic,pillarSegment,pillarClearance,pillarIssue,stationJoin,pillarPath,createCircuit,placementTimeline,placementProgress,meshPlacement};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackCore;

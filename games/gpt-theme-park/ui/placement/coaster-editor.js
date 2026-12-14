@@ -8,7 +8,7 @@ const ParkCoasterEditor=(()=>{
  }
  function create({root,model,getPark,target,changed,notify,finish,refresh}){
   let build,profile,ends,position,values,editing,fields,autoHeading,autoGrade,buttons,list,readout,closing;
-  let world,worldRevision,previewPlan,ghost,dirty,justCommitted=false;
+  let circuitWarning,warningRoute,world,worldRevision,previewPlan,ghost,dirty,justCommitted=false;
   const api=model.coaster;
   const document=root.ownerDocument;
   const route=()=>build.coasterRoute??api.empty;
@@ -149,10 +149,11 @@ const ParkCoasterEditor=(()=>{
    if(!build)return null;
    const park=getPark(),r=route();
    if(justCommitted)return null;
-   if(worldRevision!==revision){world=api.environment(park,build);worldRevision=revision;dirty=true}
+   if(worldRevision!==revision){world=api.environment(park);worldRevision=revision;warningRoute=null;dirty=true}
    const geometryDirty=dirty||!ghost;
    if(geometryDirty){
     dirty=false;
+    if(warningRoute!==r){circuitWarning=api.readiness(park,build,world).warning;warningRoute=r}
     const proposed=closing?{raw:{...r,closed:true}}:proposal();
     previewPlan=proposed&&api.preview(park,build,proposed.raw,world,{geometryOnly:true});
     const point=proposed?.point;
@@ -173,7 +174,7 @@ const ParkCoasterEditor=(()=>{
    const price=plan?.change==null?'':plan.change<0?'Refund $'+(-plan.change).toLocaleString():'$'+plan.change.toLocaleString();
    const pose=point?' · '+point.y.toFixed(2)+' wu · '+[point.pitch,point.yaw,point.bank].map(angle=>Math.round(angle*degrees)+'°').join(' / '):'';
    const status=plan?.reason??(plan?(available?(plan.groundRepair?'Existing paid span needs ground-clearance repair':'Ready to build'):'Not enough cash'):'Position a pillar from the highlighted endpoint');
-   readout.value=[status,price].filter(Boolean).join(' · ')+pose;
+   readout.value=[status,price].filter(Boolean).join(' · ')+pose+(circuitWarning?' · Paid track needs repair: '+circuitWarning:'');
    buttons.place.disabled=closing||!available;
    buttons.close.textContent=closing?'Confirm Circuit':'Complete Circuit';
    buttons.close.disabled=r.pillars.length<2||(closing&&!available);

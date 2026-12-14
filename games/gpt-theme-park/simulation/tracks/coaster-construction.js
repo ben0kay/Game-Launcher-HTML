@@ -2,6 +2,7 @@
 
 const ParkCoasterConstruction=(()=>{
  const Profiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('./profiles.js');
+ const Core=typeof ParkTrackCore!=='undefined'?ParkTrackCore:require('./track-core.js');
  const Clearance=typeof ParkTrackClearance!=='undefined'?ParkTrackClearance:require('./clearance.js');
  const VERSION=1;
  const empty=Object.freeze({version:VERSION,pillars:Object.freeze([]),closed:false});
@@ -11,6 +12,7 @@ const ParkCoasterConstruction=(()=>{
  const TAU=2*Math.PI;
  function create({items,tile,inside,owned,reserved,tileKey,legacyTracks,fixed,footprint,sceneryRandomizable}){
   const profile=b=>items[b.id]?.coasterTrackProfile??null;
+  const coverage=Clearance.create(tile).coverage;
   const history=new WeakMap(),routeCache=new WeakMap(),socketCache=new WeakMap();
   function sockets(b){
    const p=profile(b);
@@ -51,8 +53,9 @@ const ParkCoasterConstruction=(()=>{
    if(cached?.build===b)return cached;
    const p=profile(b),ends=sockets(b),points=[ends.exit,...route.pillars],atEntry=route.closed;
    if(atEntry)points.push(ends.entry);
-   const prior=routeCache.get(b.coasterRoute),index=prior?.index??Clearance.create(tile),segments=[];
+   const prior=routeCache.get(b.coasterRoute),index={coverage},segments=[];
    let cost=route.pillars.length*p.supportCost;
+   if(p.supportHeightCost)for(const pillar of route.pillars)cost+=pillar.y*p.supportHeightCost;
    for(let i=1;i<points.length;i++){
     const a=points[i-1],end=points[i],id=(a.id??'@exit')+':'+(end.id??'@entry'),supports=end.id?[end]:[];
     const previous=prior?.byId.get(id);
@@ -63,9 +66,11 @@ const ParkCoasterConstruction=(()=>{
      const left=section.samples[j-1],right=section.samples[j];
      sectionCost+=p.cost*Math.hypot(right.x-left.x,right.y-left.y,right.z-left.z);
     }
-    // Conservative curve bound includes inter-sample deviation and rail radius.
-    const minRailY=Math.min(...section.samples.map(point=>point.y))-section.deviation-p.rail.radius;
-    segments.push({section,a,end,cost:sectionCost,groundClear:minRailY>=-1e-8});
+    const limits=p.constructionClearance;
+    const minY=Math.min(...section.samples.map(point=>point.y))-section.deviation-(limits?.staticRadius??p.rail.radius);
+    const issue=minY< -1e-8?'Track dips below ground; raise the pillar or adjust its pitch':
+     limits?(!Core.stationJoin(a,end)?'Station connection is misaligned':Core.pillarIssue(a,end,limits)):'';
+    segments.push({section,a,end,cost:sectionCost,issue,groundClear:minY>=-1e-8});
     cost+=sectionCost;
    }
    const result={build:b,index,segments,byId:new Map(segments.map(record=>[record.section.id,record])),cost:Math.ceil(cost)};
@@ -90,39 +95,64 @@ const ParkCoasterConstruction=(()=>{
    }
    return result;
   }
-  function footprintBlocked(build,strict){
-   if(!strict.size)return false;
-   const volumes=fixed(build,{protectedAccess:true});
-   if(!volumes)return false;
-   if(sceneryRandomizable(build.id)){
-    const f=footprint(build.id,build.x,build.z,build.rot),padding=items[build.id].clearancePadding??0;
-    const radius=Math.hypot(f.w*tile/2+padding,f.h*tile/2+padding);
-    volumes.push(Clearance.box((f.x+f.w/2)*tile-radius,(f.z+f.h/2)*tile-radius,radius*2,radius*2,0,Infinity));
+  const parks=new WeakMap();
+  function spatial(s){
+   let cache=parks.get(s);
+   if(!cache){cache={index:Clearance.create(tile,coverage),routes:new Map()};parks.set(s,cache)}
+   const {index,routes}=cache,active=new Set();
+   for(const b of s.builds){
+    if(!b.coasterRoute?.pillars.length)continue;
+    active.add(b);
+    const previous=routes.get(b),route=b.coasterRoute;
+    if(previous?.route===route)continue;
+    const compiled=compile(b,route),vertical=!!profile(b).constructionClearance;
+    for(const id of previous?.compiled.byId.keys()??[])if(!compiled.byId.has(id))index.remove(b,id);
+    for(const {section} of compiled.segments)index.set(b,section,{vertical});
+    routes.set(b,{route,compiled});
    }
-   return volumes.some(volume=>{
-    for(let z=Math.floor(volume.minZ/tile);z<Math.ceil(volume.maxZ/tile);z++)
-     for(let x=Math.floor(volume.minX/tile);x<Math.ceil(volume.maxX/tile);x++)
-      if(inside(x,z)&&strict.has(tileKey({x,z})))return true;
-    return false;
-   });
+   for(const [b,{compiled}] of routes)if(!active.has(b)){
+    for(const id of compiled.byId.keys())index.remove(b,id);
+    routes.delete(b);
+   }
+   return index;
+  }
+  function eachTile(volume,visit){
+   for(let z=Math.floor(volume.minZ/tile);z<Math.ceil(volume.maxZ/tile);z++)
+    for(let x=Math.floor(volume.minX/tile);x<Math.ceil(volume.maxX/tile);x++)
+     if(inside(x,z)&&visit(x,z))return true;
+   return false;
+  }
+  function volumesFor(build,placement=false){
+   const item=items[build.id],scenery=item.cat==='scenery';
+   const volumes=fixed(build,{protectedAccess:true,headroom:2.5,paved:scenery});
+   if(!volumes)return [];
+   if(placement&&sceneryRandomizable(build.id)){
+    const f=footprint(build.id,build.x,build.z,build.rot),padding=item.clearancePadding??0;
+    const radius=Math.hypot(f.w*tile/2+padding,f.h*tile/2+padding);
+    volumes.push(Clearance.box((f.x+f.w/2)*tile-radius,(f.z+f.h/2)*tile-radius,radius*2,radius*2,0,item.height*1.1+.14));
+   }
+   return volumes;
+  }
+  function footprintBlocked(build,index){
+   return index.size>0&&volumesFor(build,true).some(volume=>eachTile(volume,(x,z)=>index.any(x,z,record=>
+    !record.vertical||record.support||Clearance.overlaps(record,volume))));
   }
   function near(cell,point,radius){
    const dx=Math.max(cell.x*tile-point.x,0,point.x-(cell.x+1)*tile);
    const dz=Math.max(cell.z*tile-point.z,0,point.z-(cell.z+1)*tile);
    return Math.hypot(dx,dz)<=radius+1e-8;
   }
-  function environment(s,b){
+  function environment(s){
    const volumes=new Map();
-   for(const other of s.builds)for(const volume of fixed(other,{protectedAccess:true})??[]){
-    for(let z=Math.floor(volume.minZ/tile);z<Math.ceil(volume.maxZ/tile);z++)
-     for(let x=Math.floor(volume.minX/tile);x<Math.ceil(volume.maxX/tile);x++){
-      if(!inside(x,z))continue;
-      const key=tileKey({x,z});
-      if(!volumes.has(key))volumes.set(key,[]);
-      volumes.get(key).push({other,volume});
-     }
+   for(const other of s.builds)for(const volume of volumesFor(other)){
+    eachTile(volume,(x,z)=>{
+     const key=tileKey({x,z});
+     if(!volumes.has(key))volumes.set(key,[]);
+     volumes.get(key).push({other,volume});
+     return false;
+    });
    }
-   return {volumes,flat:legacyTracks(s.builds),strict:strictTiles(s.builds.filter(other=>other!==b))};
+   return {volumes,flat:legacyTracks(s.builds),index:spatial(s)};
   }
   function validate(s,b,route,world,{restorePaid=false}={}){
    let compiled;
@@ -131,46 +161,60 @@ const ParkCoasterConstruction=(()=>{
     throw error;
    }
    if(!compiled.segments.length)return {ok:true,route,cost:0};
-   const p=profile(b),tiles=new Map(),station=fixed(b)[0];
+   const p=profile(b),tiles=new Map(),station=fixed(b)[0],vertical=!!p.constructionClearance;
    const paid=routeCache.get(b.coasterRoute);
    const completing=route.closed&&!b.coasterRoute?.closed;
-   const {volumes,flat,strict}=world??environment(s,b);
+   const {volumes,flat,index}=world??environment(s);
+   let warning='';
    for(const record of compiled.segments){
-    const {section,a,end}=record,joinRadius=p.envelope.radius+section.deviation;
-    // Keep paid v1 drafts loadable/removable and exactly undoable, but
-    // never sell a new bad span or close a circuit with underground rail.
-    if(!record.groundClear&&!restorePaid&&(completing||paid?.byId.get(section.id)!==record))
-     return reject('Track dips below ground; raise the pillar or adjust its pitch');
+    const {section,a,end}=record,joinRadius=section.radius+section.deviation;
+    const unchanged=!completing&&paid?.byId.get(section.id)===record;
+    if(record.issue){
+     if(!restorePaid&&!unchanged)return reject(record.issue);
+     warning ||= record.issue;
+    }
     if(section.samples.some(point=>point.x>station.minX+1e-8&&point.x<station.maxX-1e-8&&
      point.z>station.minZ+1e-8&&point.z<station.maxZ-1e-8))return reject('Route the track outside the station');
     for(const cell of compiled.index.coverage(section)){
      const {x,z}=cell;
      if(!inside(x,z)||!owned(s,x,z)||reserved(x,z))return reject('Outside owned land or inside the gate at '+x+', '+z);
      const key=tileKey(cell);
-     if(flat.has(key)||strict.has(key))return reject('Track cannot cross another ride at '+x+', '+z);
+     if(flat.has(key)||index.any(x,z,other=>other.owner!==b&&(!vertical||!other.vertical||Clearance.overlaps(cell,other)))){
+      const issue='Track or support intersects another ride at '+x+', '+z;
+      if(!unchanged||restorePaid)return reject(issue);
+      warning ||= issue;
+     }
      for(const {other,volume} of volumes.get(key)??[]){
       const socket=!a.id?a:!end.id?end:null;
       if(other===b&&volume.minX===station.minX&&volume.maxX===station.maxX&&
        volume.minZ===station.minZ&&volume.maxZ===station.maxZ&&!cell.support&&socket&&near(cell,socket,joinRadius))continue;
-      return reject('Track or support intersects '+items[other.id].name+' or its access at '+x+', '+z);
+      if(vertical&&!cell.support&&!Clearance.overlaps(cell,volume))continue;
+      const issue='Insufficient clearance above '+items[other.id].name+' or its access at '+x+', '+z;
+      if(!unchanged||restorePaid)return reject(issue);
+      warning ||= issue;
      }
      const existing=tiles.get(key)??[];
      for(const prior of existing){
       if(prior.record===record)continue;
       const joint=prior.record.end===a?a:null;
       // Only consecutive spans may share the tiles surrounding their common pillar.
-      if(!joint||cell.support||!near(cell,joint,joinRadius))return reject('Track sections overlap outside a compatible join');
+      if(joint&&!cell.support&&near(cell,joint,joinRadius))continue;
+      if(vertical&&!Clearance.overlaps(cell,prior.cell))continue;
+      const issue='Track or support overlaps another section outside a compatible join';
+      if(!unchanged||restorePaid||paid?.byId.get(prior.record.section.id)!==prior.record)return reject(issue);
+      warning ||= issue;
      }
      existing.push({record,cell});
      tiles.set(key,existing);
     }
    }
-   return {ok:true,route,cost:compiled.cost};
+   return {ok:true,route,cost:compiled.cost,warning};
   }
   function planGeometry(s,b,raw,world,options){
    if(!s.builds.includes(b)||!profile(b))return reject('Select a custom coaster station');
    const route=normalize(b,raw);
    if(!route)return reject('Invalid coaster route');
+   if(b.coasterRoute)compile(b,b.coasterRoute);
    const result=validate(s,b,route,world,options);
    const compiled=routeCache.get(route);
    const previous=b.coasterRoute?compile(b,b.coasterRoute).cost:0;
@@ -213,8 +257,16 @@ const ParkCoasterConstruction=(()=>{
    return {...result,sections:changed.map(record=>record.section),
     tiles:changed.flatMap(record=>compiled.index.coverage(record.section))};
   }
+  function readiness(s,b,world){
+   const route=b.coasterRoute;
+   if(!route?.pillars.length)return {closed:false,valid:false,operational:false,reason:'Build the circuit'};
+   const result=validate(s,b,route,world,{restorePaid:true});
+   const warning=result.warning||result.reason;
+   return {closed:route.closed,valid:result.ok&&!warning,operational:false,
+    warning,reason:warning||(route.closed?'Production train clearance has not been certified':'Complete the circuit')};
+  }
   const canUndo=(s,b)=>history.get(b)?.park===s&&history.get(b)?.current===b.coasterRoute;
-  return {empty,profile,sockets,restore,strictTiles,footprintBlocked,validate,plan,edit,undo,canUndo,environment,geometry,preview};
+  return {empty,profile,sockets,restore,strictTiles,spatial,footprintBlocked,validate,plan,edit,undo,canUndo,environment,geometry,preview,readiness};
  }
  return {create};
 })();

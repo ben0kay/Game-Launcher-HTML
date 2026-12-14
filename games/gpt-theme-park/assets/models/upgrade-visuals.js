@@ -51,6 +51,7 @@ const ParkUpgradeVisuals=(()=>{
   }),
   reinforced_supports:define({
    supports:a=>!!anchor(a,'machinery'),
+   clearance:{anchor:'machinery',radius:.49,height:.67},
    build({geo,item,x,z}){
     const p=anchor(item,'machinery');
     geo.appendPose(()=>{
@@ -76,6 +77,7 @@ const ParkUpgradeVisuals=(()=>{
   roof_beacon:define({
    supports:a=>!!anchor(a,'roof'),
    attachment:'roof',
+   clearance:{anchor:'roof',radius:.24,height:.42},
    build({geo,item,x,z}){
     const p=anchor(item,'roof');
     geo.cylinder(x+p.x,p.y,z+p.z,.24,.22,.18,geo.surface('#43566a','paintedMetal'),8);
@@ -87,9 +89,15 @@ const ParkUpgradeVisuals=(()=>{
    speed:.65
   })
  });
+ function clearanceAttachments(item){
+  return Object.values(definitions).flatMap(({clearance})=>{
+   const point=clearance&&anchor(item,clearance.anchor);
+   return point?[{...clearance,anchor:point}]:[];
+  });
+ }
  function pose(x,y,z,a){
   const c=Math.cos(a),s=Math.sin(a);
-  return {x,y,z,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
+  return {clearanceAttachments,x,y,z,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
  }
  function validate(entry,items){
   for(const id of entry.effects.visuals){

@@ -58,7 +58,15 @@ const ParkTrackProfiles=(()=>{
    if(source.limits!==undefined||source.rail!==undefined||source.train!==undefined)validatePillarMetadata(source);
    if(source.visual!==undefined&&(!source.visual||typeof source.visual!=='object'||!['rail','spine','tie','column','collar','foot'].every(key=>/^#[0-9a-fA-F]{6}$/.test(source.visual[key]))))throw new Error('Invalid track visual palette: '+id);
    if(source.visual?.assemblyLength!==undefined&&(!Number.isFinite(source.visual.assemblyLength)||source.visual.assemblyLength<0))throw new Error('Invalid track assembly length: '+id);
-   profiles.set(id,Object.freeze({...source,...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
+   const c=source.constructionClearance;
+   if(c!==undefined&&(!c||mode!=='pillar'||!source.train||
+    !['staticRadius','margin','minRadius','maxGrade','maxBankRate'].every(key=>finitePositive(c[key]))||
+    c.staticRadius<Math.max(.385,Math.hypot(source.rail.gauge/2+.04,.085)+.072,source.rail.gauge/2+source.rail.radius)||
+    c.staticRadius>Math.min(envelope.radius,envelope.below,envelope.above)))
+    throw new Error('Invalid track construction clearance: '+id);
+   if(source.supportHeightCost!==undefined&&(!Number.isFinite(source.supportHeightCost)||source.supportHeightCost<0))
+    throw new Error('Invalid height-related support cost: '+id);
+   profiles.set(id,Object.freeze({...source,...(c?{constructionClearance:freeze({...c})}:{}),...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
     span:Object.freeze({...span}),anchors:anchors?Object.freeze({entry:Object.freeze({...anchors.entry}),exit:Object.freeze({...anchors.exit})}):null,support:support?Object.freeze({...support}):null,
     slots:slots?Object.freeze(slots.map(slot=>Object.freeze({...slot}))):null,editor:Object.freeze([...editor])}));
   }
@@ -84,6 +92,9 @@ const ParkTrackProfiles=(()=>{
   // Provisional enclosing sphere for arbitrary pose orientations, including
   // passenger allowance. Station-lane and production carrier art still require
   // independent certification; this is not a clearance approval.
+  // Construction-only clearance uses a conservative carrier reservation.
+  // Static rail/spine/tie bound covers every orientation and detail level.
+  constructionClearance:{staticRadius:.60,margin:.15,minRadius:1.5,maxGrade:Math.tan(degrees(60)),maxBankRate:degrees(30)},
   envelope:{radius:2.7,below:2.7,above:2.7}}]);
  function straightLoadingLane({entry,exit},profile,item){
   const dx=exit.x-entry.x,dz=exit.z-entry.z,heading=Math.atan2(dx,dz);
@@ -118,7 +129,9 @@ const ParkTrackProfiles=(()=>{
  function compatible(a,b){return a.profile.sockets.includes(a.socket)&&b.profile.sockets.includes(b.socket)&&
   a.socket===b.socket&&[a.x,a.y,a.z].every(Number.isFinite)&&a.x===b.x&&a.y===b.y&&a.z===b.z;}
  function section(profile,id,geometry,supports=[]){
-  return {...profile.envelope,id,samples:geometry.samples,deviation:geometry.deviation??0,supports};
+  const margin=profile.constructionClearance?.margin??0;
+  const {radius,below,above}=profile.envelope;
+  return {radius:radius+margin,below:below+margin,above:above+margin,id,samples:geometry.samples,deviation:geometry.deviation??0,supports};
  }
  function pillarSection(profile,id,start,end,{steps=24,supports=[]}={}){
   if(profile.mode!=='pillar')throw new Error('Expected a pillar track profile');

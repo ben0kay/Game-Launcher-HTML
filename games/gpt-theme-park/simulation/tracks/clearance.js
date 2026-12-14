@@ -2,6 +2,7 @@
 
 const ParkTrackClearance=(()=>{
  const EPSILON=1e-8;
+ const overlaps=(a,b)=>a.minY<=b.maxY+EPSILON&&b.minY<=a.maxY+EPSILON;
 
  function box(x,z,width,depth,minY,maxY){
   return {minX:x,minZ:z,maxX:x+width,maxZ:z+depth,minY,maxY};
@@ -101,12 +102,12 @@ const ParkTrackClearance=(()=>{
  }
 
  // Callers replace immutable section objects only when their authored inputs change.
- function create(tile=2){
+ function create(tile=2,sharedCoverage){
   const cache=new WeakMap(),cells=new Map(),placed=new Map();
-  const coverage=section=>{
+  const coverage=sharedCoverage??(section=>{
    if(!cache.has(section))cache.set(section,raster(section,tile));
    return cache.get(section);
-  };
+  });
   const key=cell=>cell.x+':'+cell.z;
   function remove(owner,id){
    const sections=placed.get(owner),records=sections?.get(id)?.records;
@@ -120,19 +121,19 @@ const ParkTrackClearance=(()=>{
    if(!sections.size)placed.delete(owner);
    return true;
   }
-  function set(owner,section){
-   if(placed.get(owner)?.get(section.id)?.source===section)return;
-   const records=coverage(section).map(cell=>Object.freeze({...cell,owner}));
+  function set(owner,section,{vertical=false}={}){
+   if(placed.get(owner)?.get(section.id)?.source===section&&placed.get(owner).get(section.id).vertical===vertical)return;
+   const records=coverage(section).map(cell=>Object.freeze({...cell,owner,vertical}));
    remove(owner,section.id);
    if(!placed.has(owner))placed.set(owner,new Map());
-   placed.get(owner).set(section.id,{source:section,records});
+   placed.get(owner).set(section.id,{source:section,records,vertical});
    for(const cell of records){
     const k=key(cell);
     if(!cells.has(k))cells.set(k,new Set());
     cells.get(k).add(cell);
    }
   }
-  function conflict(owner,section,{blocked,compatibleJoin}={}){
+  function conflict(owner,section,{blocked,compatibleJoin,vertical=false}={}){
    for(const cell of coverage(section)){
     if(blocked?.(cell))return cell;
     const occupants=cells.get(key(cell));
@@ -140,6 +141,7 @@ const ParkTrackClearance=(()=>{
     for(const other of occupants){
      if(other.owner===owner&&other.section===section.id)continue;
      if(!cell.support&&!other.support&&compatibleJoin?.(cell,other))continue;
+     if(vertical&&other.vertical&&overlaps(cell,other)===false)continue;
      return other;
     }
    }
@@ -148,13 +150,14 @@ const ParkTrackClearance=(()=>{
   function place(owner,section,options){
    const blocker=conflict(owner,section,options);
    if(blocker)return {ok:false,blocker};
-   set(owner,section);
+   set(owner,section,options);
    return {ok:true};
   }
-  return {coverage,set,place,remove,conflict,occupied:(x,z)=>cells.has(x+':'+z),
-   at:(x,z)=>[...(cells.get(x+':'+z)??[])]};
+  return {coverage,set,place,remove,conflict,get size(){return cells.size},occupied:(x,z)=>cells.has(x+':'+z),
+   at:(x,z)=>[...(cells.get(x+':'+z)??[])],
+   any:(x,z,predicate)=>{for(const record of cells.get(x+':'+z)??[])if(predicate(record))return true;return false}};
  }
 
- return {box,fixed,raster,create};
+ return {box,fixed,raster,create,overlaps};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackClearance;

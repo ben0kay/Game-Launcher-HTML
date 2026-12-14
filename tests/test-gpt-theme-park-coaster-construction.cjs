@@ -76,7 +76,7 @@ const design={...station,id:'test_coaster_station',w:6,h:4,height:5,
  ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}],
  track:{...station.track,gauge:1,railY:1.5,centerZ:0,anchors}};
 const variant={...steel,id:'test_coaster_profile',sockets:['test_socket'],anchors,rail:{...steel.rail,gauge:1},
- train:{...steel.train,cars:1},slots:steel.slots.filter(slot=>slot.car===0),span:{min:4,max:12},cost:40,supportCost:20,
+ constructionClearance:{...steel.constructionClearance,staticRadius:.65},train:{...steel.train,cars:1},slots:steel.slots.filter(slot=>slot.car===0),span:{min:4,max:12},cost:40,supportCost:20,
  limits:{...steel.limits,height:{min:1,max:8,step:.25}}};
 const profiles=Profiles.create([steel,variant]);
 const asset={id:design.id,name:'Test station',cat:'rides',w:6,h:4,height:5,cost:200,
@@ -102,7 +102,8 @@ assert(!synthetic.place(secondPark,'tree',32,30).ok);
 const loopPark=M.defaults(),loop=M.place(loopPark,id,10,22).build;
 const positions=[[45,47,90],[51,39,180],[45,31,-90],[31,31,-90],[17,31,-90],[9,37,0],[11,47,90]];
 const pillars=positions.map(([x,z,yaw],i)=>({id:'p'+i,x,y:1.05,z,yaw:yaw*Math.PI/180,pitch:0,bank:0}));
-assert(M.coaster.edit(loopPark,loop,{...loop.coasterRoute,pillars}).ok);
+const loopEdit=M.coaster.edit(loopPark,loop,{...loop.coasterRoute,pillars});
+assert(loopEdit.ok,loopEdit.reason);
 const previousSegments=M.coaster.geometry(loop);
 const moved=pillars.map((pillar,i)=>i===3?{...pillar,y:2}:pillar);
 const editPreview=M.coaster.preview(loopPark,loop,{...loop.coasterRoute,pillars:moved});

@@ -255,9 +255,21 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   return candidates.sort((a,b)=>a.score-b.score)[0]?.b||fallback;
  }
  const Clearance=typeof ParkTrackClearance!=='undefined'?ParkTrackClearance:require('./simulation/tracks/clearance.js');
+ const UpgradeVisuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('./assets/models/upgrade-visuals.js');
  function fixedClearance(build,options){
   const volumes=Clearance.fixed({items,footprint,TILE,sceneryAppearance,ports},build,options);
   const item=items[build?.id];
+  // Reserve the supported attachment volumes from placement onward, so
+  // completing a paid retrofit can never grow into an overhead track.
+  if(volumes&&options?.protectedAccess&&item?.visualAttachments){
+   const f=footprint(build.id,build.x,build.z,build.rot);
+   const cx=(f.x+f.w/2)*TILE,cz=(f.z+f.h/2)*TILE;
+   const a=build.rot*Math.PI/2,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));
+   for(const {anchor,radius,height} of UpgradeVisuals.clearanceAttachments(item)){
+    const x=cx+anchor.x*c-anchor.z*s,z=cz+anchor.x*s+anchor.z*c;
+    volumes.push(Clearance.box(x-radius,z-radius,2*radius,2*radius,anchor.y,anchor.y+height));
+   }
+  }
   if(volumes&&options?.protectedAccess&&item?.track){
    const {launch,return:arrival}=T.anchors(build,item);
    for(const socket of [launch,arrival])volumes.push(Clearance.box(socket.x*TILE,socket.z*TILE,TILE,TILE,0,Infinity));
@@ -279,19 +291,19 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   }
   return tiles;
  }
- function trackPlan(s,b,p) {
+ function trackPlan(s,b,p,restoring=false) {
   if(!b?.route||!s.builds.includes(b))return {ok:false,reason:'Select an unfinished ride'};
-  const map=occupancy(s),access=accessMap(s),other=tracks(s.builds,b),strict=coaster.strictTiles(s.builds);
+  const map=occupancy(s),access=accessMap(s),other=tracks(s.builds,b),strict=restoring?null:coaster.strictTiles(s.builds);
   return T.plan(b,items[b.id],p,tile=>{
    const k=tileKey(tile);
    if(!owned(s,tile.x,tile.z)||reserved(tile.x,tile.z))return 'Keep track within owned land and clear of the gate';
-   if(other.has(k)||strict.has(k))return 'Tracks cannot intersect each other';
+   if(other.has(k)||strict?.has(k))return 'Tracks cannot intersect each other';
    if(map.has(k)||access.has(k))return 'Track needs clear ground';
    return '';
   });
  }
- function addTrack(s,b,p) {
-  const plan=trackPlan(s,b,p);
+ function addTrack(s,b,p,restoring=false) {
+  const plan=trackPlan(s,b,p,restoring);
   if(plan.ok)b.route=plan.route;
   return plan;
  }
@@ -398,10 +410,10 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   const locked=placementLock(s,id);if(locked)return {...fail(locked.reason),...locked};
   if(!inside(f.x,f.z)||!inside(f.x+f.w-1,f.z+f.h-1))return fail('Outside park boundary');
   if(!Limits.check('pathSelectionSide',Math.max(f.w,f.h)).ok)return fail('Maximum '+PATH_LIMIT+' × '+PATH_LIMIT+' tiles per selection');
-  const tiles=[],access=accessMap(s),drafts=tracks(s.builds.filter(b=>b.route&&!b.route.complete)),strict=coaster.strictTiles(s.builds);
+  const tiles=[],access=accessMap(s),drafts=tracks(s.builds.filter(b=>b.route&&!b.route.complete)),clearance=coaster.spatial(s);
   for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++){
    const k=tileKey({x,z});
-   if(!owned(s,x,z)||map.has(k)||drafts.has(k)||strict.has(k)||access.get(k)?.role==='entrance')continue;
+   if(!owned(s,x,z)||map.has(k)||drafts.has(k)||coaster.footprintBlocked({id,x,z,rot:0},clearance)||access.get(k)?.role==='entrance')continue;
    tiles.push({id,x,z,rot:0});
   }
   const count=tiles.length,cost=count*items[id].cost;
@@ -444,14 +456,14 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   // An existing public connection is provisional: only the final chain tile connects.
   const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),len=Math.abs(b.x-a.x)+Math.abs(b.z-a.z);
   // Calculate the full proposed total, even when it exceeds the cap.
-  const tiles=[],access=accessMap(s),channels=tracks(s.builds),strict=coaster.strictTiles(s.builds),start=q.chain.length?1:0,owner=ownerKey(q.ride);
+  const tiles=[],access=accessMap(s),channels=tracks(s.builds),clearance=coaster.spatial(s),start=q.chain.length?1:0,owner=ownerKey(q.ride);
   const additional=Math.max(0,len+1-start-(publicPath(at(s,map,b.x,b.z)?.id)?1:0));
   limit=queueLimit(q.chain.length,additional);
   if(limit.over&&additional>0)return fail(limit.reason+' · '+limit.remaining+' tiles remaining');
   for(let n=start;n<=len;n++){
    const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(tileKey({x,z}));
    if(existing){if(n===len&&publicPath(existing.id)&&tiles.length)break;return fail('Queue cannot intersect existing construction')}
-   if(channels.has(tileKey({x,z}))||coaster.footprintBlocked({id:'queue',x,z,rot:0},strict))return fail('Queue cannot cross a ride track');
+   if(channels.has(tileKey({x,z}))||coaster.footprintBlocked({id:'queue',x,z,rot:0},clearance))return fail('Queue cannot cross a ride track');
    if(!owned(s,x,z)||reserved(x,z)||p&&(p.role!=='entrance'||p.owner!==owner))return fail('Keep entrances and exits clear');
    
    tiles.push({id:'queue',x,z,rot:0,owner,order:q.chain.length+tiles.length});
@@ -597,11 +609,11 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   const sockets=T.anchors(b,items[b.id]),used=occupancy(validation),access=accessMap(out),other=tracks(validation.builds);
   for(const p of [sockets.launch,sockets.return])if(!owned(out,p.x,p.z)||reserved(p.x,p.z)||used.has(tileKey(p))||access.has(tileKey(p))||other.has(tileKey(p)))return null;
   b.route={points:[],complete:false};
-  for(const p of raw.points)if(!addTrack(validation,b,p).ok)return null;
+  for(const p of raw.points)if(!addTrack(validation,b,p,true).ok)return null;
   if(b.route.complete!==raw.complete)return null;
   if(!b.route.complete){const draft=tracks([b]);if(out.builds.some(p=>publicPath(p.id)&&draft.has(tileKey(p))))return null;}
  }
- for(const b of out.builds)if(b.coasterRoute&&!coaster.validate(out,b,b.coasterRoute).ok)return null;
+ // Saved paid coaster routes retain their geometry; readiness revalidates it for repair.
  for(const owner of new Set(out.builds.filter(b=>b.id==='queue').map(b=>b.owner))){const q=queueInfo(out,owner,map);if(!q||!same(q.entry,q.chain[0]))return null;for(let i=0;i<q.chain.length;i++){const b=q.chain[i];if(b.order!==i||i>0&&!adjacent(b,q.chain[i-1]))return null}}
  if(Array.isArray(s.staff)){
   const staff=[],seen=new Set(),claimed=new Set();
