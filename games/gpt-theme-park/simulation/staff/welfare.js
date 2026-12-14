@@ -194,7 +194,8 @@ const ParkStaffWelfare=(()=>{
    const occupants=[...site.claims].filter(w=>['resting','serving'].includes(w.rest.phase));
    return {capacity:site.capacity,connected:site.entry!==null,available:available(site),occupants,reserved:site.claims.size-occupants.length};
   }
-  return {sync,evaluate,approach,step,release,cancel,eject,info,essentialAvailable,
+  function overview(){return [...sites.values()].map(site=>{const data=info(site.build);return {build:site.build,key:M.ownerKey(site.build),capacity:data.capacity,occupied:data.occupants.length,reserved:data.reserved,available:data.available,connected:data.connected&&!!site.route}})}
+  return {sync,evaluate,approach,step,release,cancel,eject,info,overview,essentialAvailable,
    trainingAvailable:(worker,id)=>[...sites.values()].some(site=>site.def.courses?.includes(id)&&canReserve(site,worker.target??worker.node))};
  }
  return {create,checkSeconds};

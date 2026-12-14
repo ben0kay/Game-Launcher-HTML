@@ -747,7 +747,29 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,retentionStatus:worker=>life.retentionStatus(worker),setPatrol,clearPatrol,previewPatrol,patrolOverview,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  function operationsInfo(){
+   const rows=[],seen=new Set();
+   for(const job of jobs){
+    if(job.completed)continue;
+    const {provider,target,worker,phase,key}=job,build=target.build??(key&&typeof key==='object'&&typeof key.id==='string'?key:null);
+    const id=provider.id+':'+(build?M.ownerKey(build):String(key));
+    const category=provider.id===Retrofit.id?'retrofits':provider.engineeringPriority?'maintenance':provider.roleIds.includes('janitor')?'cleaning':provider.stationary?'posts':'other';
+    const status=worker?({approach:'On the way',waiting:'Waiting for clearance',enter:'Entering',work:'In progress',exit:'Leaving'})[phase]??'Assigned':target.route?'Waiting for staff':'Access unavailable';
+    rows.push({id,category,build,worker,entry:target.entry,label:provider.label,name:target.label??M.items[build?.id]?.name??'Public path',status,waitingSince:job.waitingSince,stationary:!!provider.stationary});seen.add(id);
+   }
+   // Paid retrofits can remain pending while disconnected or blocked by a breakdown.
+   for(const build of retrofit.pending){
+    const id=Retrofit.id+':'+M.ownerKey(build);if(seen.has(id))continue;
+    const info=retrofitInfo(build);if(info)rows.push({id,category:'retrofits',build,label:'Retrofitting',status:info.status,entry:info.entry});
+   }
+   // A broken building without a currently registered site is still a real repair need.
+   for(const build of engineeringAssets){
+    const id=repairs.provider.id+':'+M.ownerKey(build);
+    if(!M.constructing(build)&&M.hasBreakdown(build)&&!seen.has(id))rows.push({id,category:'maintenance',build,label:repairs.provider.label,status:'Access unavailable'});
+   }
+   return {jobs:rows,welfare:welfare.overview()};
+  }
+  return {workers,operationsInfo,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,retentionStatus:worker=>life.retentionStatus(worker),setPatrol,clearPatrol,previewPatrol,patrolOverview,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  function moodFactors(worker,minutes){
   if(worker.rest?.site.def.leisure&&(worker.rest.phase==='resting'||worker.rest.kind==='leisure'&&onBreak(worker)))return 'Recreation is relieving boredom';

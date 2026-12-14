@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.391';
+const CACHE = PREFIX + 'v0.5.392';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -15,6 +15,7 @@ const assets = new Set([
   'ui/styles/navy.css?v=70',
   'ui/placement/build-shortcuts.css?v=1',
   'ui/hud/guest-insights.css?v=1',
+  'ui/staff/operations.css?v=1',
   'ui/guide/guide.css?v=3',
   'ui/codex/codex.css?v=6',
   'ui/progression/research.css?v=7',
@@ -131,11 +132,11 @@ const assets = new Set([
   'simulation/staff/job-registry.js?v=2',
   'simulation/staff/ride-repairs.js?v=6',
   'simulation/progression/retrofit.js?v=4',
-  'simulation/staff/welfare.js?v=5',
+  'simulation/staff/welfare.js?v=6',
   'simulation/staff/local-jobs.js?v=3',
   'simulation/staff/ground-cleaning.js?v=2',
   'simulation/staff/waste-service.js?v=3',
-  'simulation/staff/staff.js?v=35',
+  'simulation/staff/staff.js?v=36',
   'assets/models/model-detail.js?v=2',
   'assets/models/detail-primitives.js?v=1',
   'assets/models/geometry.js?v=5',
@@ -242,8 +243,10 @@ const assets = new Set([
   'runtime/frame-loop.js?v=1',
   'ui/staff/assignment-selection.js?v=2',
   'ui/staff/patrol-overlay.js?v=2',
+  'simulation/staff/operations.js?v=1',
+  'ui/staff/operations-panel.js?v=1',
   'ui/inspectors/gate-inspector.js?v=2',
-  'app.js?v=196',
+  'app.js?v=197',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

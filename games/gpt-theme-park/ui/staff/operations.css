@@ -1,0 +1,21 @@
+/* OPS-08B: compact views within the existing staff insight window. */
+#staff-dashboard-tabs{display:flex;gap:4px;margin:8px 0}
+#staff-dashboard-tabs button{flex:1;min-width:0;min-height:34px;padding:4px;border:1px solid #405b72;border-radius:6px;background:#14283d;color:#c7dfed;font-size:11px}
+#staff-dashboard-tabs button[aria-pressed="true"]{background:#294b64;border-color:#82c5e8;color:#fff}
+#staff-window [hidden]{display:none!important}
+.staff-dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+.staff-dashboard-grid>div{background:#14283d;border:1px solid #405b72;border-radius:6px;padding:6px 3px;display:grid;gap:3px;text-align:center;min-width:0}
+.staff-dashboard-grid b{font-size:14px;color:#9fe6d5;overflow-wrap:anywhere}
+.staff-dashboard-grid small,.staff-dashboard-row small,.staff-dashboard-role small{font-size:10px;color:#b9cfdf;display:block;line-height:1.35}
+.staff-dashboard-heading{font-size:12px;margin:10px 0 4px;color:#e8f4ff}
+.staff-dashboard-role,.staff-dashboard-row{padding:6px;background:#172c40;border:1px solid #405b72;border-radius:6px;margin-bottom:4px}
+.staff-dashboard-line,.staff-dashboard-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px}
+.staff-dashboard-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.staff-dashboard-row strong{display:block;font-size:11px;margin-bottom:2px}
+.staff-dashboard-row[data-warning]{border-left:2px solid #e7ad62}
+.staff-dashboard-bar{height:5px;display:flex;background:#405065;border-radius:3px;overflow:hidden;margin:5px 0}
+.staff-dashboard-assigned{background:#70b0e6}.staff-dashboard-roaming{background:#61c5a6}.staff-dashboard-breaks{background:#d9b975}
+#staff-overview-alerts{color:#ffd38b;font-size:11px;line-height:1.4}
+.staff-dashboard-locate,#staff-cleaning-link{background:#29475f;color:#eff8ff;border:1px solid #59758c;border-radius:5px;font-size:11px;min-height:32px;padding:4px 7px}
+#staff-work-filter{background:#14283d;color:#eff8ff;border:1px solid #59758c;border-radius:5px;padding:5px;max-width:100%}
+@media(max-width:760px){#staff-dashboard-tabs button,.staff-dashboard-locate,#staff-cleaning-link{min-height:40px}.staff-dashboard-grid b{font-size:13px}}

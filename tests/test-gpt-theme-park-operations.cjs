@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),O=require('../games/gpt-theme-park/simulation/staff/operations.js');
+const b={id:'lounge',x:1,z:2},r={id:'ride',x:2,z:3},c={id:'build',x:4,z:5};
+const M={items:{lounge:{name:'Lounge'},ride:{name:'Ride'},build:{name:'Building'}},ownerKey:b=>b.x+':'+b.z,staffDailyWage:()=>50,constructionStatus:()=>({remaining:10})};
+const a={roleId:'mechanic',role:'Mechanic',record:{id:'a'},stars:3,mood:20,boredom:40,job:{},node:1},w={roleId:'mechanic',role:'Mechanic',record:{id:'w',patrol:[1,2]},stars:3,mood:80,boredom:20,rest:{},node:2,welfareWarning:'No seat'};
+const crew={workers:[a,w],retentionInfo:x=>({warning:x===a,low:25}),trainingInfo:x=>x===w?{}:null,payrollInfo:()=>({daily:100,suspended:false}),operationsInfo:()=>({welfare:[{build:b,key:'1:2',capacity:2,occupied:1,reserved:1,available:true,connected:true}],jobs:[{id:'repair:2:3',category:'maintenance',build:r,status:'Waiting for staff',waitingSince:30},{id:'post:2:3',category:'posts',build:r,status:'Waiting for staff',stationary:true,waitingSince:1}]})};
+const d=O.summarize({M,crew,construction:[c],cleanliness:{counts:{'ground-litter':{total:4},bin:{affected:1},'dirty-toilet':{affected:2}}},minutes:100});
+assert.equal(d.total,2);assert.equal(d.mood,50);assert.equal(d.boredom,30);assert.equal(d.risk,1);assert.equal(d.low,1);assert.equal(d.training,1);assert.equal(d.disconnected,1);assert.equal(d.welfareDemand,1);assert.equal(d.roles[0].assigned,1);assert.equal(d.roles[0].breaks,1);assert.equal(d.longWait,1);assert.equal(d.rows[0].id,'repair:2:3');assert.equal(d.cleaning.ground,4);assert.equal(d.welfare[0].occupied,1);assert.equal(d.rows.length,3);assert(!d.rows.find(x=>x.stationary).longWait);assert.equal(a.mood,20);
+crew.workers=[];crew.operationsInfo=()=>({jobs:[],welfare:[]});const empty=O.summarize({M,crew,minutes:0});assert.equal(empty.mood,null);assert.equal(empty.rows.length,0);assert.equal(empty.cleaning.fullBins,0);
+console.log('OPS-08B staff coverage, welfare, actual work, long waits, stationary posts, cleanliness and empty park passed.');

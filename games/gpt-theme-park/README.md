@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.391
+# GPT Theme Park — v0.5.392
+
+OPS-08B — Staff Management now has Overview, Employees and Work tabs in the existing insight rail. `simulation/staff/operations.js` aggregates live provider data; `ui/staff/operations-panel.js` and `operations.css` render compact role coverage, wages, morale, welfare, job queues, wait alerts and location shortcuts. Existing staffing, patrols, pay and utility behavior are unchanged. Focused aggregation fixtures passed; full CI and browser/device verification pending. See [finance contract](docs/finance.md).
 
 UTIL-01A — v0.5.391: Initial shared electricity and water demand manager with pilot profiles for Garden Restaurant, Universal toilet, Merry-go-round and Splash Ride. No bills, utility UI, supply limits or gameplay restrictions yet. `ParkModel.utilities` reads immutable asset metadata, samples registered consumers on existing operating-statistics refresh and rebuilds membership on placement/map changes. Construction and down states draw zero; access/occupancy/dispatch-dependent loads, full asset coverage, inspector, billing, persistence and infrastructure remain deferred. See [utility authoring contract](docs/utilities.md). Focused regression added; live/device verification pending.
 

@@ -242,11 +242,12 @@
  const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers,getCleaningJobs:()=>crew.workers.filter(w=>w.roleId==='janitor'&&w.job&&!w.pendingDismissal).length});
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
+ const staffDashboard=ParkOperationsPanel.create({$,doc:document,getData:()=>parkOperations?.snapshot().staff,onTab:()=>paintStaffRoster(),onCleanliness:()=>showInsight('cleanliness'),onLocate:row=>{if(row.build&&state.builds.includes(row.build)){const f=M.footprint(row.build.id,row.build.x,row.build.z,row.build.rot);showInsight(null);closeGuest();closeStaff();selectStructure(row.build);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate()}else if(row.worker&&crew.workers.includes(row.worker))locateStaff(row.worker,true);else if(Number.isInteger(row.entry)&&visitors.network.paths.has(row.entry)){const pt=M.tilePosition(row.entry);S.focusAt((pt.x+.5)*M.TILE,(pt.z+.5)*M.TILE,settings.motion&&!reduced);invalidate()}}});
  function showInsight(next,focus=false){
   if(next==='cleanliness'&&placementActive())return;
   const previous=insight;
   insight=next;
-  if(next!=='staff'){staffScope=null;staffRole='all';staffRestOnly=false;staffRows.clear();$('staff-roster').replaceChildren()}
+  if(next!=='staff'){staffDashboard.reset();staffScope=null;staffRole='all';staffRestOnly=false;staffRows.clear();$('staff-roster').replaceChildren()}
   for(const name of insightNames){
    $(name+'-window').hidden=name!==next;
    $(name+'-toggle').setAttribute('aria-expanded',String(name===next));
@@ -266,6 +267,7 @@
   if(!inPark)return;
   staffScope=scope;staffRole='all';staffRestOnly=false;
   $('staff-rest-only').checked=false;
+  staffDashboard.select(scope?'employees':'overview',false);
   showInsight('staff');
  }
  function locateStaff(worker,center=false){
@@ -283,6 +285,7 @@
   if(insight==='cleanliness'){cleanlinessPanel.paint();return;}
   if(insight!=='staff')return;
   if(staffScope&&!state.builds.includes(staffScope))staffScope=null;
+  if(staffDashboard.tab!=='employees'){staffDashboard.paint();return;}
   const data=ParkStaff.roster(crew.workers,staffScope,staffRole,staffRestOnly);
   const roles=data.roles.join('|');
   if(staffRoleKey!==roles){
@@ -339,8 +342,8 @@
  maintenancePolicyField.onchange=()=>{if(crew.setMaintenancePolicy(maintenancePolicyField.value)){paintStaffRoster();paintStructure();invalidate();}};
  $('staff-role').onchange=()=>{staffRole=$('staff-role').value;paintStaffRoster()};
  $('staff-rest-only').onchange=()=>{staffRestOnly=$('staff-rest-only').checked;paintStaffRoster()};
- $('staff-all').onclick=()=>openStaffRoster();
- $('recruitment-roster').onclick=()=>{recruitmentDialog.close();openStaffRoster()};
+ $('staff-all').onclick=()=>{openStaffRoster();staffDashboard.select('employees')};
+ $('recruitment-roster').onclick=()=>{recruitmentDialog.close();openStaffRoster();staffDashboard.select('employees')};
  function paintInsights(stats){
   if(insight==='staff')paintStaffRoster();
   if(insight==='cleanliness')cleanlinessPanel.paint();
@@ -424,7 +427,7 @@
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
   state=park;ParkFinance.enable(state);placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
-   parkOperations=ParkFinance.createMetrics();parkOperations.register('statistics',()=>parkStatistics.snapshot());parkOperations.register('payroll',()=>crew.payrollInfo());parkOperations.register('staff',()=>({total:crew.workers.length}));
+   parkOperations=ParkFinance.createMetrics();parkOperations.register('statistics',()=>parkStatistics.snapshot());parkOperations.register('payroll',()=>crew.payrollInfo());parkOperations.register('staff',()=>ParkOperations.summarize({M,crew,construction:buildingProjects,cleanliness:parkCleanliness.snapshot(),minutes:state.minutes}));
   gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
   parkRating=ParkRating.create(state);
   parkCleanliness=ParkCleanliness.create(M);
