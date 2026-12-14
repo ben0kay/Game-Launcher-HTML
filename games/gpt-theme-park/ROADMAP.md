@@ -971,7 +971,9 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 #### COASTER-03 — Procedural rails, supports & cached geometry
 
-**Core visual mesh implemented · construction cues and certification pending** · `coaster-03`
+**Core visual mesh and sequential assembly implemented · audio and certification pending** · `coaster-03`
+
+- COASTER-03 sequential assembly: paid pillar/return-span edits now drop the support and physical rail assembly groups in quick succession using the shared Track Core timeline and GPU drop shader. Steel Viper uses approximately 2.4 wu groups; future continuous meshes can use one group. Explicit successful edits only; no replay on load/undo, no collision, navigation, save, audio or geometry certification changes. Existing placement-motion and reduced-motion settings are respected. Temporary meshes are released on settle/removal/menu and reused during animation.
 
 - COASTER-03 visual pass (v0.5.309): Steel Viper now renders banked lime twin rails, a charcoal spine, spaced ties, braced tubular supports, concrete footings and steel collars from its existing paid section samples and support boxes. Committed art is separate from lightweight editing previews, cached by immutable section/profile/detail and batched into the existing route mesh. Normal simulation, saves, costs, clearance and Splash/Skyloop unchanged. Inspector distinguishes incomplete circuits and pending train operation. Production train and advanced curve/clearance certification remain COASTER-04/05; device and integrated construction/audio verification pending.
 

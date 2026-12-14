@@ -102,6 +102,28 @@ const ParkTrackCore=(()=>{
   function appendDelays(target,from,to,value){for(let i=from;i<to;i++)target.push(value)}
   return Object.freeze({delay,appendDelays,progress:finish=>placementProgress(finish,duration),duration,cues:Object.freeze(cues)});
  }
- return {cubic,pillarSegment,pillarClearance,pillarPath,createCircuit,placementTimeline,placementProgress};
+ // Mesh builders return triangle-aligned vertex ranges. Repeated orders
+ // combine disconnected geometry into one physical piece. Omitted ranges
+ // mean a continuous section that drops as one unit.
+ function meshPlacement(vertexCount,ranges=[],fallback={x:0,y:0,z:0},{stagger=.13}={}){
+  if(!Number.isSafeInteger(vertexCount)||vertexCount<=0||vertexCount%3)throw new RangeError('Invalid assembly vertex count');
+  if(!ranges.length)ranges=[{order:0,from:0,to:vertexCount,point:fallback}];
+  const points=new Map(),sorted=[...ranges].sort((a,b)=>a.from-b.from);
+  let cursor=0;
+  for(const r of sorted){
+   if(!Number.isSafeInteger(r.order)||r.order<0||!Number.isSafeInteger(r.from)||!Number.isSafeInteger(r.to)||
+    r.from!==cursor||r.from%3||r.to%3||r.to<=r.from||r.to>vertexCount||!r.point||!finite3(xyz(r.point)))
+    throw new RangeError('Invalid mesh assembly range');
+   cursor=r.to;if(!points.has(r.order))points.set(r.order,r.point);
+  }
+  if(cursor!==vertexCount||points.size>128)throw new RangeError('Incomplete mesh assembly ranges');
+  const orders=[...points.keys()].sort((a,b)=>a-b),indices=new Map(orders.map((order,i)=>[order,i]));
+  const duration=(orders.length-1)*stagger+PLACEMENT_DROP;
+  const timeline=placementTimeline(orders.map(order=>points.get(order)),{groups:orders.length,stagger,duration});
+  const delays=new Float32Array(vertexCount);
+  for(const r of sorted)delays.fill(timeline.delay(indices.get(r.order)),r.from,r.to);
+  return {delays,duration,cues:timeline.cues};
+ }
+ return {cubic,pillarSegment,pillarClearance,pillarPath,createCircuit,placementTimeline,placementProgress,meshPlacement};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackCore;

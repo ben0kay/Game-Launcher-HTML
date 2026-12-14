@@ -184,7 +184,7 @@ const ParkCoasterEditor=(()=>{
    dirty=true;closing=false;
    if(route().closed&&editing<0)setEditing(route().pillars.length-1);
    else syncActions();
-   changed();
+   changed(true);
   }
   function complete(){
    if(closing){save({...route(),closed:true});return}

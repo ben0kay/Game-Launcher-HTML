@@ -86,7 +86,9 @@ const ParkCustomTrackModels=(()=>{
  // samples and endpoint poses. Preview, collision, payments and saves stay separate.
  function coasterSection(record,profile,level=1){
   const {section,a,end}=record,{samples,supports}=section;
-  if(samples.length<2)return;
+  if(samples.length<2)return [];
+  const groups=[],vertexCount=geo.vertexCount,origin=vertexCount();
+  const mark=(order,from,point)=>{const to=vertexCount();if(to>from)groups.push({order,from:from-origin,to:to-origin,point});};
   const style=profile.visual??{},metal=(color)=>geo.surface(color,'paintedMetal');
   const rail=metal(style.rail??'#a5da37'),spine=metal(style.spine??'#39464c'),
    tie=metal(style.tie??'#839344'),column=metal(style.column??'#38454e'),
@@ -106,6 +108,11 @@ const ParkCustomTrackModels=(()=>{
     normalize([right.x-left.x,right.y-left.y,right.z-left.z])??[0,0,1];
    return frame(p,t);
   });
+  const lengths=[0];
+  for(let i=1;i<samples.length;i++)lengths.push(lengths[i-1]+Math.hypot(samples[i].x-samples[i-1].x,samples[i].y-samples[i-1].y,samples[i].z-samples[i-1].z));
+  const assemblyLength=style.assemblyLength??2.4;
+  // Physical assembly grouping is independent of visual tessellation and LOD.
+  const groupAt=distance=>1+(assemblyLength>0?Math.min(126,Math.floor(distance/assemblyLength)):0);
   const at=(f,l=0,h=0)=>[f.p.x+f.side[0]*l+f.up[0]*h,f.p.y+f.side[1]*l+f.up[1]*h,f.p.z+f.side[2]*l+f.up[2]*h];
   // Shared cross-section rings at every sample keep the banked tube seams
   // continuous; authored endpoint tangents make adjacent paid spans meet.
@@ -113,8 +120,9 @@ const ParkCustomTrackModels=(()=>{
    const ring=f=>Array.from({length:n},(_,j)=>{const angle=j*2*Math.PI/n;return at(f,l+r*Math.cos(angle),h+r*Math.sin(angle))});
    let previous=ring(frames[0]);
    for(let i=1;i<frames.length;i++){
-    const next=ring(frames[i]);
+    const next=ring(frames[i]),from=vertexCount();
     for(let j=0;j<n;j++){const k=(j+1)%n;quad(previous[j],next[j],next[k],previous[k],color)}
+    mark(groupAt((lengths[i-1]+lengths[i])/2),from,frames[i].p);
     previous=next;
    }
   }
@@ -131,8 +139,10 @@ const ParkCustomTrackModels=(()=>{
     const u=(nextTie-distance)/len,lerp=(x,y)=>x+(y-x)*u;
     const p={x:lerp(A.p.x,B.p.x),y:lerp(A.p.y,B.p.y),z:lerp(A.p.z,B.p.z),bank:lerp(A.p.bank??0,B.p.bank??0)};
     const t=normalize(A.t.map((v,k)=>lerp(v,B.t[k])))??B.t,f=frame(p,t);
+    const from=vertexCount();
     rod(at(f,-half-.04,-.085),at(f,half+.04,-.085),.072,tie,level===0?4:6);
     if(level!==0)for(const side of [-1,1])rod(at(f,side*half,-.08),at(f,0,-.25),.045,spine,4);
+    mark(groupAt(nextTie),from,p);
     nextTie+=spacing;
    }
    distance+=len;
@@ -142,6 +152,7 @@ const ParkCustomTrackModels=(()=>{
   for(const p of supports){
    const x=(p.minX+p.maxX)/2,z=(p.minZ+p.maxZ)/2,w=p.maxX-p.minX,d=p.maxZ-p.minZ,H=p.maxY-p.minY;
    if(H<=0)continue;
+   const from=vertexCount();
    const base=Math.min(.24,H*.25),cap=Math.min(.20,H*.15),r=Math.min(profile.support.columnRadius,w*.24,d*.24);
    box(x,p.minY,z,w*.92,base,d*.92,foot);
    box(x,p.minY+base,z,w*.65,Math.min(.12,H*.12),d*.65,collar);
@@ -158,7 +169,9 @@ const ParkCustomTrackModels=(()=>{
     for(const y of [p.minY+base+.12,p.maxY-cap-.24])cylinder(x,y,z,r*1.22,r*1.22,.10,collar,sides);
     for(const X of [-1,1])for(const Z of [-1,1])cylinder(x+X*w*.32,p.minY+base,z+Z*d*.32,.045,.045,.07,collar,6);
    }
+   mark(0,from,{x,y:p.maxY,z});
   }
+  return groups;
  }
  return {channel,waterFlow,trackGhost,coasterSection};
  }

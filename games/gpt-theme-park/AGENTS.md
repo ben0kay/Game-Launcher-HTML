@@ -282,3 +282,6 @@ COASTER-02R: new/changed draft sections must clear ground using conservative cub
 
 
 COASTER-03: `assets/models/rides/custom-track.js` owns committed steel-track art from shared section samples, bank and exact endpoint poses. `rendering/scene.js` caches section vertices by identity/profile/detail, reuses the paid-route batch and keeps the editor ghost lightweight. Use validated profile palettes, preserve rail gauge and support boxes; no visual LOD or material changes to occupancy, costs, saves or simulation. Do not enable trains before COASTER-04/05 certification.
+
+
+COASTER-03 assembly: custom track art returns triangle-aligned `{order,from,to,point}` ranges (vertex indices, not floats); order can repeat for disconnected vertex ranges forming one physical piece. `ParkTrackCore.meshPlacement` validates full coverage and compiles the existing drop timeline. Omit ranges for one continuous piece. `visual.assemblyLength` controls Steel Viper group length (0 = one rail group). Successful editor transactions request transient section animation, not load/rebuild/undo. Keep occupancy and route data unchanged; no per-frame vertex uploads.

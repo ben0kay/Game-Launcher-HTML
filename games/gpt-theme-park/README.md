@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.311
+# GPT Theme Park — v0.5.312
+
+COASTER-03 sequential assembly: paid pillar/return-span edits now drop the support and physical rail assembly groups in quick succession using the shared Track Core timeline and GPU drop shader. Steel Viper uses approximately 2.4 wu groups; future continuous meshes can use one group. Explicit successful edits only; no replay on load/undo, no collision, navigation, save, audio or geometry certification changes. Existing placement-motion and reduced-motion settings are respected. Temporary meshes are released on settle/removal/menu and reused during animation.
 
 Demolition fix — v0.5.311: remove the misplaced relocation-only staff assignment call from the shared demolition commit callback and restore it in commitMove before the existing rebuild. Confirmed single/area demolition and immediate path removal use the existing safety checks and atomic plan; moves retain assignment intent. Focused callback regression covers cancel, confirm, blocked/stale selection, immediate path removal and move remapping. Live browser verification pending.
 
