@@ -1,7 +1,7 @@
 'use strict';
 // Authoritative generation and art defaults.
 (function(root){const config={
-  "version": "0.2.2",
+  "version": "0.2.3",
   "defaultSeed": "424242",
   "width": 384,
   "height": 240,
@@ -131,13 +131,13 @@
     }
   },
   "vegetation": {
-    "spacing": 2.25,
-    "maxTrees": 4200,
+    "spacing": 1.9,
+    "maxTrees": 6000,
     "minElevation": 0.145,
     "maxElevation": 0.72,
     "maxSlope": 0.48,
-    "heightMin": 1.05,
-    "heightMax": 2.05,
+    "heightMin": 0.55,
+    "heightMax": 1.05,
     "palettes": {"verdant": [42, 83, 47], "xenon": [26, 79, 69]}
   },
   "terrain": {
@@ -146,13 +146,14 @@
     "mountain": "Mountains",
     "coastal": "Coastal plains"
   },
-  "generationVersion": 3,
+  "generationVersion": 4,
   "defaultTheme": "xenon",
   "seaLevel": 0.12,
   "snowline": 0.82,
+  "continent": {"rangeCount": 28, "rangeMinSpacing": 19, "lakeCount": 8, "lakeMinSpacing": 23},
   "relief": {
     "pitch": 34.4,
-    "heightScale": 24,
+    "heightScale": 18,
     "rasterScale": 6,
     "desktopRasterScale": 8,
     "maxElevation": 1.02

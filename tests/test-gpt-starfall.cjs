@@ -18,7 +18,7 @@ assert.equal(R.hash('abc'),R.hash('abc'));
 console.log('GPT Starfall generation, adjacency, selection and camera checks passed.');
 
 const T=require('../games/gpt-starfall/world/terrain.js'), M=require('../games/gpt-starfall/rendering/terrain-mesh.js'), P=require('../games/gpt-starfall/rendering/terrain-style.js');
-const w=W.generate({seed:C.defaultSeed,count:100});assert.equal(w.theme,'xenon');assert.equal(w.generationVersion,3);
+const w=W.generate({seed:C.defaultSeed,count:100});assert.equal(w.theme,'xenon');assert.equal(w.generationVersion,4);
 assert.ok(w.water.some(x=>x===2),'inland lake');assert.ok(w.water.some(x=>x===1),'ocean');assert.ok(w.elevation.some(h=>h>C.snowline),'snow elevations');assert.ok(w.ravines.some(x=>x>.6),'ravines');
 for(let i=0;i<w.grid.length;i++)assert.equal(w.grid[i]<0,w.water[i]>0);
 const inland=T.classifyWater(new Float32Array([0,0,0,0,0,0,1,1,1,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,0]),5,5,.12);assert.equal(inland[12],2);assert.equal(inland[0],1);
@@ -48,3 +48,22 @@ assert.equal(forest.length,mesh.rw*mesh.rh*4);assert.ok(forest.some((v,i)=>i%4==
 assert.ok(Number.isFinite(mesh.project(10.5,10.5).depth));assert.ok(Number.isFinite(palette.detail(0,1.4,2.2)));
 assert.ok(C.relief.rasterScale>=6&&C.relief.desktopRasterScale>=C.relief.rasterScale);
 console.log('STAR-02C deterministic pine groves, raster depth isolation and surface detail checks passed.');
+
+function componentSizes(values,match,width){
+ const seen=new Uint8Array(values.length),sizes=[];
+ for(let i=0;i<values.length;i++){
+  if(seen[i]||!match(values[i]))continue;
+  const queue=[i];seen[i]=1;
+  for(let k=0;k<queue.length;k++){const z=queue[k],x=z%width;for(const j of [x?z-1:-1,x<width-1?z+1:-1,z-width,z+width])if(j>=0&&j<values.length&&!seen[j]&&match(values[j])){seen[j]=1;queue.push(j);}}
+  sizes.push(queue.length);
+ }
+ return sizes;
+}
+for(const seed of [C.defaultSeed,'starfall-test','different','large','xenon-77','42']){
+ const terrain=T.generate(seed),mountains=componentSizes(terrain.elevation,h=>h>.58,C.width),lakes=componentSizes(terrain.water,v=>v===2,C.width);
+ assert.ok(mountains.filter(n=>n>=12).length>=10,seed+' separate mountain areas');
+ assert.ok(Math.max(...mountains)<1000,seed+' no giant massif');
+ assert.ok(lakes.filter(n=>n>=8).length>=6,seed+' separate lakes');
+}
+assert.ok(C.vegetation.heightMax<=1.1,'miniature conifers');
+console.log('STAR-02D continental relief, multiple enclosed lakes and scenery scale checks passed.');
