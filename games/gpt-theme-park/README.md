@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.381
+# GPT Theme Park — v0.5.382
+
+Litter visual polish — v0.5.382: replace litter’s 30-triangle raised mesh with six flat ground-decal triangles (80% fewer), using deterministic centre, intermediate and edge offsets plus varied rotations within each path tile. Reuse the existing revision-keyed chunk renderer; no new textures, draw passes, save fields, simulation randomness or gameplay changes. Bin fullness markers are unchanged. Browser/device appearance verification pending.
 
 v0.5.381 — Queue shortcuts and clean POV: double-click an existing queue’s public endpoint to extend its existing chain (normal busy-ride, cost and placement checks apply); clicking the exit tile or warning immediately anchors plaza paving. Free walking hides management UI on desktop (Escape restores it); coarse-pointer devices retain only movement and Exit controls. Person POV and spawn selection remain unchanged. Browser/device verification pending.
 

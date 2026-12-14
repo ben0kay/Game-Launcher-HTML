@@ -13,6 +13,26 @@ const park={},mess=Ground.create(model,park),bins=Bins.create(model),bin={id:'fu
 mess.sync(network);bins.sync([bin],network);
 let verts=[],uploads=0,releases=0,draws=0;
 const geo=Geometry.create(()=>verts),art=Art.create(geo);
+// Flat art: exactly six triangles, upward normals, stable positions, tile-contained scatter.
+const litterDef=Ground.type('litter'),sampleArt=row=>{verts=[];art.ground(litterDef,row,model);return verts.slice();};
+const firstArt=sampleArt({id:1,tile:key(8,8)});
+assert.equal(firstArt.length,6*3*10);
+assert.deepEqual(firstArt,sampleArt({id:1,tile:key(8,8)}));
+let centre=0,edge=0,mid=0;const rotations=new Set();
+// Probe the actual baked pose separately to classify offsets without shape bias.
+const probe=Art.create({quad(){},box(){},appendPose(_build,pose){const dx=Math.abs(pose.x-17),dz=Math.abs(pose.z-17),max=Math.max(dx,dz);if(max<=.11+1e-8)centre++;else if(max>=.56-1e-8)edge++;else mid++;rotations.add(pose.side[0]);}});
+for(let id=1;id<=500;id++){
+ const row={id,tile:key(8,8)},data=sampleArt(row);
+ assert.equal(data.length,180);
+ for(let j=0;j<data.length;j+=10){
+  assert(data[j]>16&&data[j]<18&&data[j+2]>16&&data[j+2]<18,'decal stays on its tile');
+  assert.equal(data[j+1],.17);
+  assert(Math.abs(data[j+7]-1)<1e-8,'upward normal');
+ }
+ probe.ground(litterDef,row,model);
+}
+assert(centre>50&&mid>150&&edge>70&&rotations.size>450,'centre, intermediate, edge and rotation diversity');
+verts=[];
 const renderer=Renderer.create({model,models:art,upload:make=>{verts=[];make();assert(verts.length>0);assert(verts.every(Number.isFinite));uploads++;return {count:verts.length/10}},release:()=>releases++});
 renderer.sync(mess,bins);assert.equal(uploads,0);
 const first=mess.place('litter',key(1,1)),other=mess.place('litter',key(20,20));assert(first&&other);
