@@ -6,7 +6,8 @@ const ParkExteriorDefinitions=(()=>{
  const port=typeof ParkExteriorPortDefinition!=='undefined'?ParkExteriorPortDefinition:require('./port/definition.js');
  const bridge=typeof ParkExteriorBridgeDefinition!=='undefined'?ParkExteriorBridgeDefinition:require('./bridge/definition.js');
  const roads=typeof ParkExteriorRoadDefinition!=='undefined'?ParkExteriorRoadDefinition:require('./roads/definition.js');
+ const security=typeof ParkExteriorSecurityDefinition!=='undefined'?ParkExteriorSecurityDefinition:require('./security/definition.js');
  const types=Object.freeze({parking,coach,port});
- return Object.freeze({types,parking,coach,port,bridge,roads});
+ return Object.freeze({types,parking,coach,port,bridge,roads,security});
 })();
 if(typeof module!=='undefined')module.exports=ParkExteriorDefinitions;

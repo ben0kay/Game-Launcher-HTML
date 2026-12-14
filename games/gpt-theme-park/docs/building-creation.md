@@ -6,6 +6,8 @@ Applies to all GPT Theme Park placeables: rides, attractions, shops, facilities,
 
 These are not ordinary placeables. See [map configuration](map-configuration.md) and the `assets/models/environment/transport/` family definitions. Use `maps/sunshine-meadows.js` for instance placement and prices, the family definition for layout/capacity/connection dimensions, and the mesh builder for cosmetic changes. Parking and roads retain the existing shared `environment/parking.js` and `roads.js` entry points; coach, port and pedestrian bridge art lives in its own family `mesh.js`. Use the same compiled asset for previews and future built sites. Never duplicate stall locations or physical sockets in gameplay or art. Keep the static terrain/shadow batching, stable IDs and existing placement validation. Cosmetic changes need no save migration; physical changes must be checked for clearance and route compatibility.
 
+The security checkpoint family lives in `assets/models/environment/transport/security/definition.js` and `mesh.js`. Edit cosmetic models independently from the lane envelope, passage clearance and sockets. The map owns plaza placement. The reusable virtual waiting zone is transient simulation state, not mesh or save metadata.
+
 ## 1. Define the asset once
 
 For fixed ride operating-box development verification, run `node games/gpt-theme-park/tools/audit-ride-boxes.cjs --asset ASSET_ID --json`. Report actual mesh escapes separately from conservative envelope review. Do not load the audit in gameplay or modify dimensions automatically. Custom-track stations are checked separately from route-section clearance.

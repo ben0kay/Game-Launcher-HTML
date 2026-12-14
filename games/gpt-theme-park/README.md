@@ -1,4 +1,8 @@
-# GPT Theme Park — v0.5.350
+# GPT Theme Park — v0.5.351
+
+GATE-07 + GATE-08A — v0.5.351: combined security foundation. Two starter scanner models, six future slot markers, two free-standing waiting sections sharing one virtual FIFO, a clear central passage and an outbound bypass. Compiled lane sockets and 240 spaced standing positions; reusable transient random-slot reservations and event-driven FIFO in order of arrival at the waiting spot. Existing visitors still use the original gate; no live screening, payment, movement, staffing, purchase or save changes. GATE-08B integrates the complete normal passenger lifecycle in one pass.
+
+Verification: 5,760 isolated reservation/service cycles passed with full capacity, FIFO order and no leaked spots; 637 additional compiled-layout, socket, two-server, cancellation and mesh-primitive checks passed. Script/cache alignment checked. Full CI and live browser checks pending.
 
 OPS-06A — v0.5.350: staff accumulate boredom by activity and use the Staff Lounge for optional leisure. Happiness reflects high boredom, occupied recreation and completed jobs. Staff inspectors and the roster show current factors. `simulation/staff/life.js` owns saved enrolment, qualifications and retention observations. See the [staff life authoring contract](docs/staff-jobs.md#ops-06a-staff-life-authoring) for D/F/G/I.
 

@@ -29,6 +29,9 @@ for(const family of ['parking','coach','port','bridge','roads'])before(exterior+
 before(exterior+'definitions.js','maps/configuration.js');
 for(const family of ['coach','port','bridge'])before(exterior+family+'/mesh.js','assets/models/environment/transport-sites.js');
 before('assets/models/environment/transport-sites.js','rendering/scene.js');
+before('assets/models/environment/transport/security/definition.js','assets/models/environment/transport/definitions.js');
+before('assets/models/environment/transport/security/mesh.js','assets/models/environment/transport-sites.js');
+before('simulation/visitors/virtual-waiting-zone.js','simulation/transport/gate.js');
 const context=vm.createContext({console});
 for(const name of names){
  vm.runInContext(read(name),context,{filename:name});

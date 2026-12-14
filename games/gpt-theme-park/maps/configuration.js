@@ -85,8 +85,9 @@ const ParkMapConfiguration=(()=>{
   }
   const transportSites=compileTransportSites(def.transportSites,land,bounds,tile,frontage,arrival,arrivalShoreX);
   const pedestrianBridges=compilePedestrianBridges(def.pedestrianBridges,transportSites,frontage,land,bounds,tile);
+  const securityPlazas=Exterior.security.compile(def.securityPlazas,entrances,frontage,land,{finite,integer,requireMap,rectangle,encloses});
   requireMap(def.transportSitePreview===undefined||typeof def.transportSitePreview==='boolean','transport site preview');
-  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,transportSites,pedestrianBridges,transportSitePreview:def.transportSitePreview===true,
+  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,transportSites,pedestrianBridges,securityPlazas,transportSitePreview:def.transportSitePreview===true,
    keyCount,inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved,entranceEdge,arrivalShoreX});
  }
 

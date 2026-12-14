@@ -16,6 +16,11 @@ const ParkSunshineMeadows={
   parkingAisles:[135.5,160.5],stalls:{firstX:-2.5,count:28,spacing:3},
   eastReserve:{minX:384,maxX:436,minZ:-306,maxZ:92}
  },
+ // Keep the existing centre crossing clear until live screening is integrated.
+ securityPlazas:[{id:'main-security',entranceId:'main',rowOffset:10,slots:8,starterSlots:[2,5],screenSeconds:4,spacing:1.2,
+  area:{minU:-26,maxU:32,minV:3,maxV:25},
+  waiting:[{minU:-24,maxU:-6,minV:14,maxV:24},{minU:6,maxU:24,minV:14,maxV:24}],
+  bypass:{minU:26,maxU:32,minV:3,maxV:25}}],
  // GATE-06A art review only. GATE-06B replaces this preview with saved construction state.
  transportSitePreview:true,
  transportSites:[

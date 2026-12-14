@@ -6,6 +6,7 @@ const ParkTransportSiteModels=(()=>{
   const Coach=typeof ParkExteriorCoachMesh!=='undefined'?ParkExteriorCoachMesh:require('./transport/coach/mesh.js');
   const Port=typeof ParkExteriorPortMesh!=='undefined'?ParkExteriorPortMesh:require('./transport/port/mesh.js');
   const Bridge=typeof ParkExteriorBridgeMesh!=='undefined'?ParkExteriorBridgeMesh:require('./transport/bridge/mesh.js');
+  const Security=typeof ParkExteriorSecurityMesh!=='undefined'?ParkExteriorSecurityMesh:require('./transport/security/mesh.js');
   let shadowsOnly=false;
   const box=(x,y,z,w,h,d,c)=>{if(!shadowsOnly||y+h>.45)geo.box(x,y,z,w,h,d,c)};
   const cylinder=(x,y,z,r1,r2,h,c,n)=>{if(!shadowsOnly||y+h>.45)geo.cylinder(x,y,z,r1,r2,h,c,n)};
@@ -26,6 +27,7 @@ const ParkTransportSiteModels=(()=>{
   }
   const context={geo,basis,box,cylinder,lamp,isShadowsOnly:()=>shadowsOnly};
   const builders=Object.freeze({parking,coach:Coach.create(context),port:Port.create(context),pedestrian_bridge:Bridge.create(context)});
+  const security=Security.create(context);
   function drawSite(site){const fn=builders[site.type];if(fn)fn(site)}
   function drawReserved(site){
    const f=site.footprint,w=f.maxX-f.minX,d=f.maxZ-f.minZ,x=(f.minX+f.maxX)/2,z=(f.minZ+f.maxZ)/2;
@@ -37,9 +39,10 @@ const ParkTransportSiteModels=(()=>{
   function drawPreview(){
    for(const s of model.MAP.transportSites??[])if(model.MAP.transportSitePreview)drawSite(s);else drawReserved(s);
    if(model.MAP.transportSitePreview)for(const b of model.MAP.pedestrianBridges??[])drawSite(b);
+   for(const s of model.MAP.securityPlazas??[])security.plaza(s);
   }
   function drawPreviewShadows(){
-   if(!model.MAP.transportSitePreview)return;
+   if(!model.MAP.transportSitePreview&&!model.MAP.securityPlazas?.length)return;
    shadowsOnly=true;try{drawPreview()}finally{shadowsOnly=false}
   }
   return {drawSite,drawReserved,drawPreview,drawPreviewShadows};

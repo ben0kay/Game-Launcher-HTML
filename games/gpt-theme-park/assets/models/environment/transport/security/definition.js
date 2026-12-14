@@ -1,0 +1,53 @@
+'use strict';
+const ParkExteriorSecurityDefinition=(()=>{
+ // Physical scanner envelope, independent of art and queue runtime.
+ const dimensions=Object.freeze({width:2.8,depth:2.6,height:3.2,passageWidth:1.6,pitch:3.6,approach:2.3,departure:2.3});
+ function compile(raw,entrances,f,land,{finite,integer,requireMap,rectangle,encloses}){
+  if(raw===undefined)return Object.freeze([]);
+  requireMap(Array.isArray(raw)&&raw.length<=16,'security plazas');
+  const ids=new Set(),used=new Set(),occupied=[],d=dimensions;
+  const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
+  return Object.freeze(raw.map(s=>{
+   const g=entrances.find(g=>g.id===s?.entranceId);
+   requireMap(s&&typeof s.id==='string'&&/^[a-z0-9-]+$/.test(s.id)&&!ids.has(s.id)&&g&&!used.has(g.id)&&
+    finite(s.rowOffset)&&s.rowOffset>0&&integer(s.slots)&&s.slots>=2&&s.slots<=16&&Array.isArray(s.starterSlots)&&s.starterSlots.length>0&&
+    new Set(s.starterSlots).size===s.starterSlots.length&&s.starterSlots.every(i=>integer(i)&&i>=0&&i<s.slots)&&
+    finite(s.screenSeconds)&&s.screenSeconds>0&&finite(s.spacing)&&s.spacing>=.85&&s.spacing<=3,'security plaza identity');
+   ids.add(s.id);used.add(g.id);
+   const point=(u,v)=>Object.freeze({x:g.x+g.dz*u+g.dx*v,z:g.z-g.dx*u+g.dz*v});
+   const rect=(u0,u1,v0,v1,label)=>{
+    requireMap([u0,u1,v0,v1].every(finite)&&u1>u0&&v1>v0&&v0>=0,'security '+label);
+    const a=point(u0,v0),b=point(u1,v1);
+    return rectangle({minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)},finite,'security '+label);
+   };
+   const boxFor=(r,label)=>{requireMap(r,'security '+label);return rect(r.minU,r.maxU,r.minV,r.maxV,label)};
+   const area=boxFor(s.area,'area'),bypass=boxFor(s.bypass,'exit bypass');
+   requireMap(encloses(land,area)&&!occupied.some(b=>overlaps(b,area))&&encloses(area,bypass),'security plaza bounds');
+   // Other frontage orientations need their own authored exterior road before activation.
+   if(g.side==='south')requireMap(area.maxZ<=f.bayNear&&area.minZ>=g.z&&area.minX>=g.x-(f.plazaWidth??g.crossingWidth)/2&&area.maxX<=g.x+(f.plazaWidth??g.crossingWidth)/2,'security plaza frontage');
+   occupied.push(area);
+   const slots=Object.freeze(Array.from({length:s.slots},(_,i)=>{
+    const u=(i-(s.slots-1)/2)*d.pitch,v=s.rowOffset,p=point(u,v);
+    const footprint=rect(u-d.width/2,u+d.width/2,v-d.depth/2,v+d.depth/2,'checkpoint footprint');
+    requireMap(encloses(area,footprint)&&!overlaps(bypass,footprint)&&v-d.departure>=s.area.minV&&v+d.approach<=s.area.maxV,'security checkpoint placement');
+    return Object.freeze({id:s.id+':lane-'+(i+1),type:'security_checkpoint',entranceId:g.id,index:i,installed:s.starterSlots.includes(i),
+     axis:g.dx===0?'x':'z',sign:g.dx===0?g.dz:g.dx,along:g.dx===0?p.x:p.z,edge:g.dx===0?p.z:p.x,footprint,
+     entry:point(u,v+d.approach),scan:p,exit:point(u,v-d.departure),dimensions:d,screenSeconds:s.screenSeconds});
+   }));
+   requireMap(Array.isArray(s.waiting)&&s.waiting.length>0&&s.waiting.length<=8,'security waiting sections');
+   const sections=[],positions=[];
+   for(const r of s.waiting){
+    const bounds=boxFor(r,'waiting section');
+    requireMap(encloses(area,bounds)&&!overlaps(bypass,bounds)&&!sections.some(b=>overlaps(b,bounds))&&r.minV>=s.rowOffset+d.approach+1,'security waiting placement');
+    sections.push(bounds);
+    const cols=Math.floor((r.maxU-r.minU)/s.spacing),rows=Math.floor((r.maxV-r.minV)/s.spacing);
+    requireMap(cols>0&&rows>0&&positions.length+cols*rows<=4096,'security waiting capacity');
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)positions.push(Object.freeze({id:s.id+':standing-'+positions.length,...point(r.minU+(i+.5)*s.spacing,r.minV+(j+.5)*s.spacing)}));
+   }
+   return Object.freeze({id:s.id,entranceId:g.id,area,bypass,slots,waitingSections:Object.freeze(sections),waitingPositions:Object.freeze(positions),
+    capacity:positions.length,starterCount:s.starterSlots.length,exitBypass:Object.freeze([point((s.bypass.minU+s.bypass.maxU)/2,s.bypass.minV),point((s.bypass.minU+s.bypass.maxU)/2,s.bypass.maxV)])});
+  }));
+ }
+ return {dimensions,compile};
+})();
+if(typeof module!=='undefined')module.exports=ParkExteriorSecurityDefinition;
