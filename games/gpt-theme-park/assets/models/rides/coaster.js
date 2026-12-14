@@ -8,13 +8,13 @@ const ParkCoasterModels=(()=>{
   const steel='#cc8e38',deck='#ead194';
   box(x,.05,z+10,22,.12,3.8,'#a59b84');
   for(const X of [-10.9,-5.45,0,5.45,10.9]){
-   for(const Z of [8.25,11.9]){
+   for(const Z of [8.25,11.65]){
     box(x+X,.03,z+Z,.43,.13,.43,'#555966');
     rod([x+X,.16,z+Z],[x+X,5.55,z+Z],.071,steel,5);
    }
    for(const h of [1.65,3.35,5.05])rod([x+X,h,z+8.25],[x+X,h,z+11.9],.057,steel,5);
   }
-  for(const Z of [8.25,11.9])for(let i=0;i<4;i++){
+  for(const Z of [8.25,11.65])for(let i=0;i<4;i++){
    const X=x-10.9+i*5.45;
    for(const h of [1.65,3.35,5.05])rod([X,h,z+Z],[X+5.45,h,z+Z],.055,steel,5);
    for(const h of [.20,1.85,3.50])rod([X,h,z+Z],[X+5.45,h+1.45,z+Z],.045,'#a86b3a',5);
@@ -72,8 +72,8 @@ const ParkCoasterModels=(()=>{
    for(const side of [-1,1]){sphere(x+X+side*.61,2.87,z+11.90,.075,.075,.075,'#fff2bc',6,4)}
   }
   // Barrel roof with longitudinal ridge and alternating narrow standing seams.
-  const left=x-8.2,right=x+8.2,roofZ=z+10.28,half=1.64,base=3.68;
-  box(x,base-.10,roofZ,17.0,.18,3.40,navy);
+  const left=x-8.2,right=x+8.2,roofZ=z+10.28,half=1.60,base=3.68;
+  box(x,base-.10,roofZ,17.0,.18,3.32,navy);
   for(let j=0;j<10;j++){
    const a=Math.PI*j/10,b=Math.PI*(j+1)/10,Z1=roofZ+half*Math.cos(a),Z2=roofZ+half*Math.cos(b),Y1=base+.12+.91*Math.sin(a),Y2=base+.12+.91*Math.sin(b);
    quad([left,Y1,Z1],[left,Y2,Z2],[right,Y2,Z2],[right,Y1,Z1],j%2?'#3f819a':'#397991');
@@ -82,7 +82,7 @@ const ParkCoasterModels=(()=>{
   }
   for(const Z of [roofZ-half,roofZ+half]){box(x,base-.02,Z,17.0,.17,.18,gold);box(x,base+.16,Z,17.0,.10,.12,navy)}
   // Sculpted aviation-style marquee. Letter strokes are geometry, not pixel blocks.
-  const signZ=z+11.74;
+  const signZ=z+11.57;
   box(x,3.80,signZ,10.5,1.58,.37,navy);box(x,3.89,signZ+.19,10.15,1.40,.10,gold);box(x,3.98,signZ+.255,9.87,1.22,.06,'#204b68');
   const letters={S:[[.82,1],[.18,1],[0,.82],[0,.61],[.18,.50],[.64,.50],[.82,.36],[.82,.17],[.64,0],[0,0]],K:[[0,0],[0,1],null,[.82,1],[0,.47],[.84,0]],Y:[[0,1],[.42,.53],[.84,1],null,[.42,.53],[.42,0]],L:[[0,1],[0,0],[.84,0]],O:[[.19,0],[0,.18],[0,.82],[.19,1],[.65,1],[.84,.82],[.84,.18],[.65,0],[.19,0]],P:[[0,0],[0,1],[.66,1],[.84,.83],[.84,.65],[.66,.49],[0,.49]]};
   for(const [i,ch] of [...'SKYLOOP'].entries()){let prev=null;for(const pt of letters[ch]){if(!pt){prev=null;continue}const v=[x+(i-3)*1.12+(pt[0]-.42)*.94,4.19+pt[1]*.84,signZ+.296];if(prev)rod(prev,v,.065,'#fff3cf',6);prev=v}}

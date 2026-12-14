@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.290
+# GPT Theme Park — v0.5.291
+
+COASTER-01A.3 corrections: inset Merry-go-round base/finial and Skyloop station/site geometry. Original 4 × 4 and 12 × 12 footprints, track and motion unchanged. Refine developer-only continuous track envelope with interval bounds; declare Skyloop height 15.3 wu for conservative passenger clearance. Focused source geometry tests show no XYZ exceedance; full CI/live checks pending. A.4 static metadata enforcement is still outstanding.
 
 **Visitor Life 13A/B — Guest Insights:** `simulation/visitors/guest-insights.js` aggregates observed guests inside during the existing requested HUD stats pass; `ui/hud/guest-insights-panel.js` and `guest-insights.css` own compact Happiness/Demographics/Activities/Departures views. Current age groups come from runtime profiles; age activity filter, access counts, mood and activity shares use inside denominators. Session completed-visit durations use two running counters, not histories or new save fields. Park-wide feedback uses observed stamina (≤30%) and existing missed-service demand (≥5), with demand/rating shortcuts. No new tick work, RNG, routing, provider queries per guest or visitor decision changes. Focused helper regression; full CI and device verification pending.
 

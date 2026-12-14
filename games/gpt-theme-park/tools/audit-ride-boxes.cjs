@@ -46,6 +46,48 @@ function passengerCorners(scale,accessible){
 }
 function seatLocal(slot,c){return [c[0]+(slot.lateral??slot.x),c[1]+slot.y,c[2]+(slot.forward??slot.z)]}
 function radiusBounds(out,r,lo,hi){include(out,-r,lo,-r);include(out,r,hi,r)}
+// Authoring-only interval arithmetic follows Track Core's normalized linear
+// tangent/side interpolation and Gram-Schmidt frame. Enclose each full
+// parameter subinterval, not just endpoints. Near a degenerate frame use
+// the orthonormal sphere for that subinterval only.
+const iv=(a,b=a)=>[Math.min(a,b),Math.max(a,b)];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],neg=a=>[-a[1],-a[0]],sub=(a,b)=>add(a,neg(b));
+const mul=(a,b)=>{const v=[a[0]*b[0],a[0]*b[1],a[1]*b[0],a[1]*b[1]];return [Math.min(...v),Math.max(...v)]};
+const sq=a=>[a[0]<=0&&a[1]>=0?0:Math.min(a[0]**2,a[1]**2),Math.max(a[0]**2,a[1]**2)];
+const dot=(a,b)=>a.reduce((sum,v,i)=>add(sum,mul(v,b[i])),[0,0]);
+function normal(v){
+ const q=v.map(sq).reduce(add,[0,0]),lo=Math.sqrt(q[0]),hi=Math.sqrt(q[1]);
+ if(lo<=1e-8)return null;
+ return v.map(c=>{const r=mul(c,[1/hi,1/lo]);return [Math.max(-1,r[0]),Math.min(1,r[1])]});
+}
+const cross=(a,b)=>[sub(mul(a[1],b[2]),mul(a[2],b[1])),sub(mul(a[2],b[0]),mul(a[0],b[2])),sub(mul(a[0],b[1]),mul(a[1],b[0]))].map(v=>[Math.max(-1,v[0]),Math.min(1,v[1])]);
+function circuitEnvelope(samples,localPoints,subdivisions=32){
+ if(!samples.length||!localPoints.length||!Number.isInteger(subdivisions)||subdivisions<1)throw Error('Missing circuit envelope input');
+ const out=bounds(),localBox=bounds();let radius=0;
+ for(const p of localPoints){include(localBox,...p);radius=Math.max(radius,Math.hypot(...p))}
+ const coeff=localBox.min.map((v,i)=>iv(v,localBox.max[i]));
+ for(let j=0;j<samples.length;j++){
+  const a=samples[j],b=samples[(j+1)%samples.length];
+  for(let k=0;k<subdivisions;k++){
+   const lo=k/subdivisions,hi=(k+1)/subdivisions;
+   const span=(a,b)=>iv(a+(b-a)*lo,a+(b-a)*hi);
+   const centre=['x','y','z'].map(key=>span(a[key],b[key]));
+   const forward=normal(a.tangent.map((v,i)=>span(v,b.tangent[i])));
+   const rawSide=normal(a.side.map((v,i)=>span(v,b.side[i])));
+   const projection=forward&&rawSide?dot(rawSide,forward):null;
+   const side=projection?normal(rawSide.map((v,i)=>sub(v,mul(projection,forward[i])))):null;
+   const up=side?cross(side,forward):null;
+   const intervals=centre.map((v,i)=>{
+    if(!up)return add(v,[-radius,radius]);
+    const delta=add(add(mul(coeff[0],side[i]),mul(coeff[1],up[i])),mul(coeff[2],forward[i]));
+    return add(v,[Math.max(-radius,delta[0]),Math.min(radius,delta[1])]);
+   });
+   include(out,...intervals.map(v=>v[0]-1e-9));include(out,...intervals.map(v=>v[1]+1e-9));
+  }
+ }
+ return out;
+}
+
 function analyticParts(item,parts,coaster,scale){
  const out=bounds(),def=item.ride,mode=def.motion;
  const passengers=def.slots.map(slot=>({slot,points:passengerCorners(scale,!!slot.accessible)}));
@@ -90,7 +132,7 @@ function analyticParts(item,parts,coaster,scale){
   for(const part of parts)for(const p of part.localPoints)radius=Math.max(radius,Math.hypot(...p));
   for(const {slot,points:ps} of passengers)for(const p of ps)radius=Math.max(radius,Math.hypot(...seatLocal(slot,p)));
   if(mode==='custom-track')return {routeRadius:round(radius),centerYOffset:.34};
-  for(const p of coaster.samples){include(out,p.x-radius,p.y-radius,p.z-radius);include(out,p.x+radius,p.y+radius,p.z+radius)}
+  return circuitEnvelope(coaster.samples,[...parts.flatMap(part=>part.localPoints),...passengers.flatMap(({slot,points:ps})=>ps.map(p=>seatLocal(slot,p)))]);
  }else throw Error('Unsupported motion '+mode);
  return out;
 }
@@ -206,5 +248,5 @@ function main(args=process.argv.slice(2)){
  else console.table(rows.map(r=>({id:r.id,status:r.status,declaredY:r.box.max[1],meshY:r.sampledMesh?.max[1]??r.static?.max[1],boundY:r.continuousEnvelope?.max[1],axes:r.conservativeExceeds?.map(x=>x.axis+x.side+':'+x.amount).join(', ')})));
  if(strict&&rows.some(r=>!['contained','station-only'].includes(r.status)))process.exitCode=1;
 }
-module.exports={audit,createRideProbe,analyticParts,declaredBox,passengerCorners,range,bounds,include,exceed,main};
+module.exports={audit,createRideProbe,analyticParts,circuitEnvelope,declaredBox,passengerCorners,range,bounds,include,exceed,main};
 if(require.main===module){try{main()}catch(error){console.error(error.stack);process.exitCode=1}}
