@@ -19,10 +19,13 @@ const ParkInput=(()=>{
   }
   canvas.addEventListener('wheel',placementWheel,{passive:false});
   canvas.addEventListener('pointerdown',e=>{
-   assetHover.clear();
+   // Keep hover visible until the same click can become a selected structure.
+   // Other buttons, touch, tools and multi-pointer gestures cancel it immediately.
+   const holdHover=active()&&e.pointerType==='mouse'&&e.button===0&&!e.altKey&&!pointers.size&&!placementActive()&&!input.patrolDraft;
+   if(holdHover)assetHover.hold();else assetHover.clear();
    if(!active()||e.button>2)return;e.preventDefault();
    if(!pointers.size){gesture=e.button!==0||e.altKey;pinchDistance=0;touchLocked=false;input.pathDrag=null}
-   const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch};
+   const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch,holdHover};
    pointers.set(e.pointerId,record);try{canvas.setPointerCapture(e.pointerId)}catch{}
     if(touch)input.touchSeen=true;else if(!touchLocked)input.mobileTile=null;
     if(pointers.size>1){gesture=true;touchLocked=true;input.pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);input.lastPointer=null;updateGhost();invalidate();return}
@@ -43,7 +46,8 @@ const ParkInput=(()=>{
   });
   canvas.addEventListener('pointermove',e=>{
    if(!active()){assetHover.clear();return}const p=point(e),old=pointers.get(e.pointerId);
-   if(e.pointerType==='mouse'&&!e.buttons&&!pointers.size)assetHover.move(p);else assetHover.clear();
+   if(e.pointerType==='mouse'&&!e.buttons&&!pointers.size)assetHover.move(p);
+   else if(!(old?.holdHover&&!gesture&&!old.moved&&!e.altKey&&pointers.size===1&&Math.hypot(p.x-old.startX,p.y-old.startY)<=5))assetHover.clear();
     if(e.pointerType==='touch'&&!old)return;
     if(touchLocked&&old){
      const before=[...pointers.values()];pointers.set(e.pointerId,{...old,...p,moved:true});
@@ -96,6 +100,9 @@ const ParkInput=(()=>{
     if(!cancel&&!gesture&&!pointers.size&&active()&&drag.tool===tool)tool.dragCommit(point(e),old.touch,drag,old.moved);
     else{updateGhost();invalidate()}
    }else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5))build(point(e),old.touch);
+   // build()/inspectStructure() has synchronously committed selection above.
+   // Clearing now cannot expose an untinted frame during the press-to-click handoff.
+   if(old.holdHover)assetHover.clear();
    if(!pointers.size)resetPointerGesture()
    if(e.pointerType==='touch'){input.lastPointer=null;updateGhost();invalidate()}
   }

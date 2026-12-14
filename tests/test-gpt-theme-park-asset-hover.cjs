@@ -25,3 +25,26 @@ chunks.sync(entries,'low',()=>{count+=3},{layout:'high',limit:1});
 draws.length=0;chunks.draw(plain,b,range);assert(draws.some(x=>x[2]===.20&&x[1]===3));assert.equal(uploads,3);
 chunks.clear();
 console.log('Asset hover: immediate tint, delayed label, cancellation, cached vertex ranges and profile changes passed.');
+
+
+// Actual pointer controller: a press may span frames before selection commits.
+const Input=require('../games/gpt-theme-park/ui/input/gestures.js');
+const listeners=new Map(),pointers=new Map(),events=[];
+let selection=null,placement=false,active=true;
+const input={pathDrag:null,patrolDraft:null};
+const canvas={addEventListener:(name,fn)=>listeners.set(name,fn),setPointerCapture(){},classList:{remove(){},toggle(){}}};
+const live=H.create({resolve:()=>A,allowed:()=>active&&!placement,highlightChange:b=>events.push(['hover',b]),schedule(fn){return 1},cancel(){}});
+Input.connectPointer({canvas,S:{pan(){},rotate(){}},pointers,input,isInPark:()=>true,active:()=>active,assetHover:live,cameraChange(){},placementActive:()=>placement,activeRotationAsset:()=>null,mobilePreview:()=>false,startMobileDrag(){},currentTool:()=>null,updateGhost(){},invalidate(){},rotateBuild(){},positionMobile(){},isQueue:()=>false,isPath:()=>false,tileAt(){},paintStaff(){},cancelPlacement(){},equipRideAccess:()=>false,build(){selection=A;events.push(['selected',A])}});
+const fire=(type,extra={})=>listeners.get(type)({clientX:10,clientY:10,pointerId:1,pointerType:'mouse',button:0,buttons:type==='pointerup'?0:1,altKey:false,preventDefault(){},...extra});
+const moveIdle=()=>fire('pointermove',{buttons:0});
+moveIdle();assert.equal(live.highlight,A);
+fire('pointerdown');live.validate();assert.equal(live.highlight,A);assert.equal(live.target,null);
+fire('pointermove',{clientX:13});live.validate();assert.equal(live.highlight,A);
+fire('pointerup',{clientX:13});assert.equal(selection,A);assert.equal(live.highlight,null);
+assert.deepEqual(events,[['hover',A],['selected',A],['hover',null]],'selection precedes hover removal');
+selection=null;moveIdle();fire('pointerdown');fire('pointermove',{clientX:20});assert.equal(live.highlight,null);fire('pointerup',{clientX:20});assert.equal(selection,null,'drag is not a click');
+moveIdle();fire('pointerdown');fire('pointercancel');assert.equal(live.highlight,null);assert.equal(selection,null);
+moveIdle();fire('pointerdown',{button:2,buttons:2});assert.equal(live.highlight,null);fire('pointerup',{button:2});
+moveIdle();placement=true;fire('pointerdown');assert.equal(live.highlight,null);fire('pointercancel');placement=false;
+moveIdle();fire('pointerdown');active=false;live.validate();assert.equal(live.highlight,null);fire('pointercancel');active=true;
+console.log('Hover tint remains through press, click jitter and selection handoff; drag, cancel, right click, placement and blocked-state clearing passed.');

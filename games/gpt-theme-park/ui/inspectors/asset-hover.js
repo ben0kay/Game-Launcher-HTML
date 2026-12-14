@@ -7,7 +7,9 @@ const ParkAssetHover=(()=>{
   function stopTimer(){if(timer!==null){cancel(timer);timer=null}}
   function setTarget(next){if(target!==next){target=next;change(target)}}
   function setHighlight(next){if(highlight!==next){highlight=next;highlightChange(highlight)}}
-  function clear(){stopTimer();point=origin=null;setTarget(null);setHighlight(null)}
+  // A potential click retains the mesh tint but cancels the independent tooltip dwell.
+  function hold(){stopTimer();point=origin=null;setTarget(null)}
+  function clear(){hold();setHighlight(null)}
   function move(p){
    if(!allowed()||!overWorld(p)){clear();return}
    point=p;
@@ -18,8 +20,8 @@ const ParkAssetHover=(()=>{
    setTarget(null);stopTimer();
    if(next)timer=schedule(()=>{timer=null;if(!point||!allowed()||!overWorld(point)){clear();return}const resolved=resolve(point)||null;setHighlight(resolved);setTarget(resolved)},DELAY);
   }
-  function validate(){if((point||target)&&!allowed())clear()}
-  return {move,clear,validate,get target(){return target},get highlight(){return highlight}};
+  function validate(){if((point||target||highlight)&&!allowed())clear()}
+  return {move,hold,clear,validate,get target(){return target},get highlight(){return highlight}};
  }
  function paint(node,build,model,scene,bounds){
   const item=build&&model.items[build.id],f=item&&model.footprint(build.id,build.x,build.z,build.rot);
