@@ -387,7 +387,7 @@
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);
   closeStaff();S.clearCoasterAnimation?.();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
   visitors=V.create({
-   vehicleArrivals:true,vehicleLimit:phone.matches?5:8,
+   park:state,vehicleArrivals:true,vehicleLimit:phone.matches?5:8,
    arrivalDemand:{starterPending:state.introCoachPending===true,onStarterComplete:()=>{delete state.introCoachPending}},
    onThoughtChange:thoughtBubbles.changed,onVisitorRemoved:thoughtBubbles.removed,
    onVisitorDeparture:mood=>parkRating.recordDeparture(mood),

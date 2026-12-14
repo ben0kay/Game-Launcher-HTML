@@ -56,13 +56,14 @@ const ParkShops=(()=>{
   g.stage='shopExit';g.shopStep=0;g.shopWalk=[...waypoints,center(g.shopExit)];
   shop.departing.push(g);
  }
- function completeService(shop,g,pay){
+ function completeService(shop,g,pay,waste){
   const {effects,servedThought}=shop.def,fee=g.shopQuote??price(shop);
   delete g.shopQuote;
   // The accepted quote is authoritative; grant only when the paid service completes.
   if(shop.def.merchandise){
    if(!Number.isFinite(g.money)||g.money<fee||!Merchandise.acquire(g,shop.def.merchandise)){g.shopCooldown=6;return false;}
   }
+  if(shop.def.takeaway&&waste&&!waste.purchase(g,shop.def.takeaway))return false;
   g.money-=fee;
   for(const [need,effect] of Object.entries(effects))Needs.relieve(g,need,effect.relief);
   Needs.applyEvent(g,shop.def,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
@@ -106,7 +107,7 @@ const ParkShops=(()=>{
   const slot=slots[i],{x,z,dx,dz}=shop.front;
   Object.assign(g,{shopSeat:i,x:x+dz*slot.x+dx*slot.z,z:z-dx*slot.x+dz*slot.z,y:g.mobility==='wheelchair'?.15:slot.y,heading:slot.heading+Math.atan2(dx,dz),walk:0});
  }
- function create(random=Math.random,demand=null) {
+ function create(random=Math.random,demand=null,waste=null) {
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
@@ -140,10 +141,10 @@ const ParkShops=(()=>{
    indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
   }
   // The same candidate/weight computation drives live selection and lab previews.
-  function serviceChoices(g,indoor=false,early=g.earlyService===true){
+  function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null){
    if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
-   const choices=candidates.filter(shop=>canEnter(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
+   const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g))&&canEnter(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
    if(together)return [{shop:together,weight:1}];
    const quickPreference=indoor?0:Math.max(0,(g.personality?.activity??1)-1);
@@ -185,6 +186,7 @@ const ParkShops=(()=>{
    }
   }
   function join(g,shop) {
+   if(shop?.def.takeaway&&waste&&!waste.canCarry(g))return false;
    if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnter(g,shop)||g.node!==shop.access.entry)return false;
    releaseBrowse(g);delete g.earlyService;g.shopQuote=price(shop);
    if(shop.def.indoor){
@@ -222,12 +224,12 @@ const ParkShops=(()=>{
      const g=shop.indoorGuests[i];
      if(g.stage==='shopEntry'){
       if(g.shopApproach){if(walk(g,shop.apron,dt))g.shopApproach=false;continue}
-      if(walk(g,shop.door,dt)){g.stage='shopInside';g.shopActivity=shop.def.activity;seatGuest(shop,g)}
+      if(walk(g,shop.door,dt)){if(Object.hasOwn(shop.def.effects,'toilet'))waste?.toilet(g,g.visitTime+dt);g.stage='shopInside';g.shopActivity=shop.def.activity;seatGuest(shop,g)}
       continue;
      }
      g.serviceTime-=dt;
      if(g.serviceTime>1e-6)continue;
-     if(completeService(shop,g,pay)&&!needDriven(shop.def))g.lastIndoorShop=shop.id;
+     if(completeService(shop,g,pay,waste)&&!needDriven(shop.def))g.lastIndoorShop=shop.id;
      shop.indoorGuests.splice(i--,1);
      delete g.shopSeat;delete g.shopActivity;delete g.shopApproach;
      Object.assign(g,shop.door,{y:0});
@@ -246,7 +248,7 @@ const ParkShops=(()=>{
      g.heading=Math.atan2(-shop.front.dx,-shop.front.dz);
      g.serviceTime+=dt;
      if(g.serviceTime<shop.def.seconds/serviceSpeed(shop))continue;
-     completeService(shop,g,pay);
+     completeService(shop,g,pay,waste);
      leaveShop(shop,g,[position(shop,1.35)]);
      shop.line.shift();
      break;

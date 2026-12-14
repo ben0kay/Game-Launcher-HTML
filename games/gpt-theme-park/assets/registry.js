@@ -232,6 +232,10 @@ const ParkAssetRegistry=(()=>{
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
    const visualMetadata=UpgradeVisuals.normalizeAsset(item),lights=resolveLights(item),attendantPost=resolveAttendantPost(item);
    const registered=Object.keys(visualMetadata).length||lights!==undefined||attendantPost!==undefined||stationaryRide!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights}),...(attendantPost===undefined?{}:{attendantPost}),...(stationaryRide===undefined?{}:{ride:stationaryRide})}:resolved;
+   const takeaway=item.service?.takeaway;
+   if(takeaway!==undefined&&(!takeaway||item.service.indoor||!Number.isFinite(takeaway.minutes)||takeaway.minutes<=0||
+    !Number.isSafeInteger(takeaway.units)||takeaway.units<1))
+    throw new Error('Invalid takeaway definition for '+id);
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};

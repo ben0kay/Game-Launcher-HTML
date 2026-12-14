@@ -635,6 +635,8 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   }
   if(staff.length)out.staff=staff;
  }
+ const GroundMess=typeof ParkGroundMess!=='undefined'?ParkGroundMess:require('./simulation/waste/ground-mess.js');
+ GroundMess.restore(out,s,{publicPath,tileKey});
  return out}
  const {read,write}=MapSlots;
  const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});

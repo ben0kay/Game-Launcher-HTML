@@ -197,6 +197,23 @@ const ParkVisitorActivities=(()=>{
    return recreationPolicy.start(chosen.channel,g,offers,settings);
   }
 
+  function tryUrgent(g){
+   if(g.departureReason)return null;
+   const need=g.toilet>=85?'toilet':g.thirst>=85?'thirst':g.hunger>=85?'hunger':null;
+   if(need){
+    const target=shops.serviceChoices(g,false,true,need)[0]?.shop;
+    if(target){
+     g.earlyService=true;
+     if(headToShop(g,target))return true;
+     delete g.earlyService;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
+    }
+   }
+   if(g.stamina<=15){
+    const seat=rest.restOffer(g,true)?.best;
+    return !!seat&&rest.reserve(g,seat,true);
+   }
+   return need?false:null;
+  }
   const priority={services:10,rest:20,recreation:30,carnival:40,rides:50};
   activities.register({id:'recreation',priority:priority.recreation,tryStart:startRecreation});
   for(const provider of [
@@ -230,7 +247,7 @@ const ParkVisitorActivities=(()=>{
     route:(g,context)=>view.route(g,context,facilities,Model.items),
     publicRoute:g=>view.route(g,{},facilities,Model.items).next});
   }
-  return {setRideOpen,previewDecision,recreationPolicy};
+  return {setRideOpen,previewDecision,recreationPolicy,tryUrgent};
  }
  return {install,legacyRoute,profileFor};
 })();

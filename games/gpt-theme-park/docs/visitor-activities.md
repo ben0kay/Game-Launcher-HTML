@@ -42,3 +42,6 @@ OPS-03H.1 / walking balance — v0.5.271: `ui/staff/assignment-selection.js` own
 
 
 Walking balance — v0.5.272: visitor walking, shop exit and staff walking now derive their base stamina consumption from one `walkingStaminaRate` constant in `simulation/visitors/behaviour-settings.js` (-0.13 points per simulation second). Staff and visitor hunger/thirst/toilet rates, personality multipliers, pace rules, rest, queue and work profiles remain independent. No new settings, save fields or runtime processing.
+
+
+Waste disposal uses the existing activity planner and begins at a safe public-path decision boundary. Its route belongs to the obligation, uses cardinal indexed bin access and is invalidated by topology changes. Toilet disposal happens only upon entry; expiry wins an exact tie.

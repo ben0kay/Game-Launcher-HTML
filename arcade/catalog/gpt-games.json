@@ -672,6 +672,7 @@
               {
                 "id": "litter-01",
                 "title": "LITTER-01 — Takeaway consumption",
+                "progress": 100,
                 "items": [
                   "Declare reusable takeaway consumption duration, waste quantity (initial default one waste unit per completed takeaway) and need-relief behavior in food/drink service metadata. On successful paid service, guests carry and consume purchases while continuing their ordinary walking; no eating/drinking animation, extra mesh or stationary queue. Restaurants and other seated dining retain their existing service and create no visitor-carried waste.",
                   "Use elapsed simulation time and existing needs/service completion hooks; apply purchased relief exactly once, preserve urgent needs and safe departure, and create exactly one disposal obligation per finished item. Keep simultaneous food/drink and interrupted consumption bounded. Visitors are transient on park reload: do not add persistent visitor inventories or invent discarded waste on reload.",
@@ -681,6 +682,7 @@
               {
                 "id": "litter-02",
                 "title": "LITTER-02 — Functional bins, capacity & disposal",
+                "progress": 100,
                 "items": [
                   "LITTER-02A — v0.5.315 (implemented foundation): `simulation/waste/bins.js` resolves the existing waste-disposal tag to default 100-unit capacity and a 100% emptying threshold, with optional validated asset overrides. `visitors.bins` indexes all connected cardinal footprint access tiles on graph/facility edits and exposes immutable access lists, live inspection and atomic all-or-nothing deposits against one shared building fill. Optional `wasteFill` survives normalization and relocation; absent/invalid fill defaults to zero, integer values clamp to capacity. No visitor routing, disposal obligations, ground mess, cleanliness penalties, bin visuals or janitor behaviour yet. Remaining LITTER-02 work stays planned.",
                   "Declare reusable bin capacity, fill and disposal/service thresholds in waste-disposal asset metadata and authoritative per-instance state; activate existing Park Bin without changing its ID, cost or footprint. Initial capacity 100 waste units, emptying request at 100% (both configurable). A visitor does not know the current fill until reaching the bin: do not reserve capacity or filter candidates by fill while walking. At arrival atomically accept the entire disposal amount only if it fits, update fill and consume the obligation once; otherwise reject without changing either. Never exceed capacity, partially deposit or automatically spawn litter from fullness. Persist fill; derive transient approach/access state.",
