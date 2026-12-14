@@ -266,7 +266,7 @@ const ParkCoasterConstruction=(()=>{
     warning,reason:warning||(route.closed?'Production train clearance has not been certified':'Complete the circuit')};
   }
   const canUndo=(s,b)=>history.get(b)?.park===s&&history.get(b)?.current===b.coasterRoute;
-  return {empty,profile,sockets,restore,strictTiles,spatial,footprintBlocked,validate,plan,edit,undo,canUndo,environment,geometry,preview,readiness};
+  return {empty,profile,stationLane:b=>items[b.id]?.coasterStation?.runningLane,sockets,restore,strictTiles,spatial,footprintBlocked,validate,plan,edit,undo,canUndo,environment,geometry,preview,readiness};
  }
  return {create};
 })();

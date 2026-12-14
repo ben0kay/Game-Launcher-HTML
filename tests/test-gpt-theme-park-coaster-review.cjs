@@ -69,7 +69,7 @@ editor.move({x:25,z:23});assert(editor.paint(2),'new target restores preview');
 // Actual callback must deliver the committed section even if revisions already synced.
 const appSource=read('app.js'),callback=appSource.match(/changed\(sections=\[\]\)\{[\s\S]*?\n  \},notify:toast/)[0].replace(/,notify:toast$/,'');
 const delivered=[];let synced=0;const prefs={pathMotion:true};
-const changed=new Function('settings','S','syncCoasterRevision','paintClock','invalidate','return ({'+callback+'}).changed')(prefs,{animateCoasterSections:sections=>delivered.push(sections)},()=>synced++,()=>{},()=>{});
+const changed=new Function('settings','S','syncCoasterRevision','syncEditedCoaster','paintClock','invalidate','return ({'+callback+'}).changed')(prefs,{animateCoasterSections:sections=>delivered.push(sections)},()=>synced++,()=>{},()=>{},()=>{});
 changed(assembly);assert.equal(synced,1);assert.strictEqual(delivered[0],assembly);
 prefs.pathMotion=false;changed(assembly);assert.equal(delivered.length,1);
 prefs.pathMotion=true;changed();assert.equal(delivered.length,1);

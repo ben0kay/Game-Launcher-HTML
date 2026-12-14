@@ -105,8 +105,7 @@ const ParkCustomCoasterStation=(()=>{
    }
 
   }
-  // Prepared only when the asset becomes operational in COASTER-05B.
-  // Current construction-only stations allocate no train GPU buffer.
+  // A reusable car mesh is uploaded once for the enabled station model.
   let trainMesh;
   return {build,motion:{
    prepare(upload,item){if(item.ride?.operational===false)return;trainMesh=upload(()=>ParkSteelViperCar.build(geo,item.coasterTrackProfile))},

@@ -196,13 +196,13 @@ const ParkVisitors=(()=>{
     return null;
    }
   };
-  function updateNetwork(builds,scope=null,measure=(_key,fn)=>fn()){
+  function updateNetwork(builds,scope=null,measure=(_key,fn)=>fn(),park=null){
    pendingConfiguration.clear();
    for(const build of builds)if(build.pendingConfiguration)configuration.watch(build);
    if(scope?.graph!==false){net=measure('graph',()=>graph(builds));wasteRevision++;groundMess.sync(net);}
    else if(scope?.facilities!==false)net={...net}; // refresh walking waypoint cache identity on facility changes
    if(scope?.scenery!==false)measure('scenery',()=>sceneryInfluence.rebuild(builds));
-   if(scope?.facilities!==false)measure('facilities',()=>{facilities.sync(builds,net);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())});
+   if(scope?.facilities!==false)measure('facilities',()=>{facilities.sync(builds,net,park);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())});
    if(scope?.graph!==false||scope?.facilities!==false)measure('binAccess',()=>bins.sync(builds,net));
   }
   function canRemove(builds,b){

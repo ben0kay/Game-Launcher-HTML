@@ -30,7 +30,7 @@ const ParkStructureInspector=(()=>{
   registerContext('construction',({b,state})=>M.constructionStatus(b,state.minutes));
   registerContext('operational',ctx=>{
    const {b,i,r,game,research,welfare}=ctx,attraction=r||game;
-   const ready=i.coasterProfile?false:attraction?!!attraction.ready:research?research.status==='Operational':
+   const ready=attraction?!!attraction.ready:research?research.status==='Operational':
     i.service&&ctx.facility?ctx.facility.available:welfare?welfare.connected:undefined;
    return research?.operational??M.operationalState(b,{ready,evacuating:attraction?.evacuating,broken:attraction?.broken,
     queue:attraction?.queue,riders:attraction?.riders});
@@ -106,16 +106,14 @@ const ParkStructureInspector=(()=>{
    });
    list.hidden=!labels.length;
   }
-  function defaultSummary({b,i,construction,operational,visitors,state}){
+  function defaultSummary({b,i,construction,operational,r}){
    if(i.coasterProfile){
     if(construction)return 'Station under construction · '+constructionETA(construction);
     if(operational.down)return 'Station closed';
     if(!b.coasterRoute?.closed)return b.coasterRoute?.pillars.length?'Circuit incomplete · Continue Track':'Station built · Build Track to design the circuit';
-    const exit=M.buildingPorts(b).find(port=>port.role==='exit');
-    const queue=M.queueInfo(state,M.ownerKey(b));
-    const exitConnected=exit&&visitors.network?.distance?.[M.tileKey(exit)]>=0;
-    if(!exitConnected||!queue?.connections.some(port=>visitors.network?.distance?.[M.tileKey(port)]>=0))return 'Circuit laid · Connect the queue and exit';
-    return 'Circuit laid · Train and track clearance certification pending';
+    if(r?.circuitIssue)return r.circuitIssue;
+    if(!r?.ready)return 'Circuit cleared · Connect the queue and exit';
+    return 'Circuit ready · '+Math.ceil(r.duration)+' seconds · '+r.def.slots.length+' seats';
    }
    const price=i.cost.toLocaleString('en-US');
    return i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+price:

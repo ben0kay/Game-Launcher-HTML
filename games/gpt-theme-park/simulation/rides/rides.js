@@ -27,14 +27,22 @@ const ParkRides=(()=>{
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
  function create({random=Math.random,getQueueSettings=()=>Patience.balance}={}){
   let rides=new Map(),net=null,park=null;
-  function sync(builds,network){
-   net=network;park={builds};const map=M.occupancy(park),next=new Map();
-   for(const b of builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
+  const editing=new WeakSet();
+  function sync(builds,network,layout,only=null){
+   net=network;park={builds};const map=M.occupancy(park),next=only?rides:new Map();
+   const geometryPark=layout??park;
+   let world;
+   for(const b of only?[only]:builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
     const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),exitKey=exit?key(exit):-1;
     if(q?.complete)q.connection=q.connections.find(p=>net.distance[key(p)]>=0)||q.connection;
     const entryKey=def.walkUp?exitKey:q?.connection?key(q.connection):-1;
     const track=b.route?.complete?M.trackLine(b,net.paths):null;
-    const duration=track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration;
+    const compiled=def.motion==='pillar-coaster'?Motion.compileCustomCoaster(b):null;
+    const validation=compiled&&!compiled.clearanceIssue?M.coaster.readiness(geometryPark,b,world??=M.coaster.environment(geometryPark)):null;
+    const circuit=validation?.valid?compiled:null;
+    const circuitIssue=def.motion==='pillar-coaster'&&!circuit?(compiled?.clearanceIssue||validation?.warning||
+     (b.coasterRoute?.closed?'Circuit failed geometry validation':'Complete the custom circuit')):null;
+    const duration=circuit?.duration??(track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration);
     const warnings=[];
     const resume=T.resumeTile(b,M.items[b.id]);
     if(resume)warnings.push({...resume,kind:'track',label:'Complete the custom track'});
@@ -43,12 +51,12 @@ const ParkRides=(()=>{
      warnings.push({...q.tail,kind:'queue',label:'Connect the queue end to the gate'});
     }
     if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:def.walkUp?'Connect a public path to the gate':'Connect the exit to the gate'});
-    const ready=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&(def.walkUp?entryKey>=0:q?.complete)&&!warnings.length);
+    const ready=!!(!M.constructing(b)&&!circuitIssue&&(!M.items[b.id].track||track)&&(def.walkUp?entryKey>=0:q?.complete)&&!warnings.length);
     const previous=rides.get(id);
     const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],exiting:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
-    Object.assign(r,{build:b,def,motion:Motion.resolve(b),ready,track,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
+    Object.assign(r,{build:b,def,motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
     if(r.motion.stationary){
      const cached=r.stationarySeats;
      r.stationarySeats=Motion.stationarySeats(b,def,cached,r.riders);
@@ -67,8 +75,17 @@ const ParkRides=(()=>{
     guest.mobility!=='wheelchair'||ride.def.slots.some(slot=>slot.accessible));
   };
   const hasGuests=r=>!!(r.queue?.length||r.riders?.length||r.exiting?.length);
-  const open=r=>M.operationalAvailable(r.build,!r.evacuating,true);
+  const open=r=>!editing.has(r.build)&&M.operationalAvailable(r.build,!r.evacuating,true);
   const available=r=>!!r?.ready&&open(r);
+  function editBlocked(build){
+   const r=rides.get(M.ownerKey(build));
+   return !!(build.upgradeWork||r?.build===build&&(hasGuests(r)||r.phase==='running'||r.evacuating));
+  }
+  function beginTrackEdit(build){
+   if(editBlocked(build))return false;
+   editing.add(build);return true;
+  }
+  const endTrackEdit=build=>editing.delete(build);
   function setOpen(r,value){
    M.setDownReason(r.build,'manual',!value);
    if(M.isDown(r.build)&&hasGuests(r)){
@@ -327,7 +344,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,editBlocked,beginTrackEdit,endTrackEdit,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();

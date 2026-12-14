@@ -150,7 +150,9 @@ const ParkCustomTrackModels=(()=>{
   // Each support uses ONLY its registered support box. Footing, column,
   // collars and diagonal braces never borrow neighbouring ground tiles.
   for(const p of supports){
-   const x=(p.minX+p.maxX)/2,z=(p.minZ+p.maxZ)/2,w=p.maxX-p.minX,d=p.maxZ-p.minZ,H=p.maxY-p.minY;
+   const x=(p.minX+p.maxX)/2,z=(p.minZ+p.maxZ)/2,w=p.maxX-p.minX,d=p.maxZ-p.minZ;
+   // The column terminates at the spine, below the car's running gear.
+   const top=p.maxY-(profile.trainClearance?.supportGap??0),H=top-p.minY;
    if(H<=0)continue;
    const from=vertexCount();
    const base=Math.min(.24,H*.25),cap=Math.min(.20,H*.15),r=Math.min(profile.support.columnRadius,w*.24,d*.24);
@@ -158,18 +160,18 @@ const ParkCustomTrackModels=(()=>{
    box(x,p.minY+base,z,w*.65,Math.min(.12,H*.12),d*.65,collar);
    cylinder(x,p.minY+base,z,r*1.16,r*.86,H-base,column,sides);
    if(H>1.1){
-    box(x,p.maxY-cap,z,w*.62,cap,d*.62,collar);
+    box(x,top-cap,z,w*.62,cap,d*.62,collar);
     for(const sign of [-1,1]){
      const h=Math.min(1.7,H*.42);
-     rod([x+sign*w*.31,p.maxY-h,z],[x,p.maxY-cap,z],r*.37,column,level===0?4:6);
-     if(level!==0)rod([x,p.maxY-h,z+sign*d*.31],[x,p.maxY-cap,z],r*.30,column,4);
+     rod([x+sign*w*.31,top-h,z],[x,top-cap,z],r*.37,column,level===0?4:6);
+     if(level!==0)rod([x,top-h,z+sign*d*.31],[x,top-cap,z],r*.30,column,4);
     }
    }
    if(level!==0&&H>2.2){
-    for(const y of [p.minY+base+.12,p.maxY-cap-.24])cylinder(x,y,z,r*1.22,r*1.22,.10,collar,sides);
+    for(const y of [p.minY+base+.12,top-cap-.24])cylinder(x,y,z,r*1.22,r*1.22,.10,collar,sides);
     for(const X of [-1,1])for(const Z of [-1,1])cylinder(x+X*w*.32,p.minY+base,z+Z*d*.32,.045,.045,.07,collar,6);
    }
-   mark(0,from,{x,y:p.maxY,z});
+   mark(0,from,{x,y:top,z});
   }
   return groups;
  }

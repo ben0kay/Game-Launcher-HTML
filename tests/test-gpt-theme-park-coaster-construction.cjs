@@ -65,7 +65,7 @@ const loadedStation=loaded.builds.find(b=>b.id===id);
 M.finishConstruction(loaded.builds,loadedStation.completesAt);
 const visitors=V.create({random:()=>.5});
 visitors.updateNetwork(loaded.builds);
-assert.equal(visitors.rides.rides.has(M.ownerKey(loadedStation)),false);
+assert.equal(visitors.rides.available(visitors.rides.rides.get(M.ownerKey(loadedStation))),false);
 console.log('Custom coaster station rotation, blocked placement, payment, saves, undo, demolition and admission gate passed.');
 
 const registry=require(root+'assets/registry.js');

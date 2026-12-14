@@ -59,7 +59,7 @@ const ParkFacilityRegistry=(()=>{
    const match=lookup(id,providerId);
    return !!match&&match.provider.cancel(guest,match.record);
   }
-  function sync(builds,net){for(const provider of providers.values())provider.sync(builds,net);}
+  function sync(builds,net,park){for(const provider of providers.values())provider.sync(builds,net,park);}
   function protects(build,net,context){
    for(const provider of providers.values())if(provider.protects(build,net,context))return true;
    return false;

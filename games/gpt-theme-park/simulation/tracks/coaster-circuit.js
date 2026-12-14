@@ -7,7 +7,92 @@ const ParkCustomCoasterCircuit=(()=>{
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
  const tangent=p=>[Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),Math.cos(p.yaw)*Math.cos(p.pitch)];
  const same=(a,b)=>a&&b&&gap(a,b)<1e-7;
- function compile(profile,ends,records){
+ // Audit the actual interpolated pose path once, at synchronization. A
+ // bound on normalized tangent/side interpolation encloses motion between
+ // checks. Split at both cars' sample boundaries before checking separation.
+ const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+ const difference=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const position=p=>[p.x,p.y,p.z];
+ const wrap=(n,length)=>((n%length)+length)%length;
+ function certify(c,profile,lane,ends,records){
+  const body=profile.trainClearance;
+  if(!body||!lane)return 'Train and station geometry need a registered clearance contract';
+  const {halfWidth:w,halfLength:l,above,below}=body;
+  const segment=c.samples.map((a,i)=>{
+   const b=c.samples[(i+1)%c.samples.length],length=c.distances[i+1]-c.distances[i];
+   const df=difference(a.tangent,b.tangent),ds=difference(a.side,b.side);
+   // Unit-vector interpolation has norm >= sqrt(1-delta²/4).
+   // Orthogonalizing the side introduces the additional tangent terms.
+   const nf=Math.sqrt(1-df*df/4),ns=Math.sqrt(1-ds*ds/4);
+   const skew=Math.min(1,(df+ds)*.5/(nf*ns));
+   if(!Number.isFinite(skew)||skew>=.7)return Infinity;
+   const f=df/nf,s=(2*ds/ns+(1+skew)*f)/Math.sqrt(1-skew*skew);
+   return 1+(l*f+w*s+Math.max(above,below)*(s+f))/length;
+  });
+  if(segment.some(rate=>!Number.isFinite(rate)))return 'Track turns too abruptly for a train';
+  const range=(pose,axis,pad)=>{
+   const r=dot(position(pose),axis),h=dot(pose.up,axis);
+   const extent=w*Math.abs(dot(pose.side,axis))+l*Math.abs(dot(pose.forward,axis))+pad;
+   return [r+Math.min(-below*h,above*h)-extent,r+Math.max(-below*h,above*h)+extent];
+  };
+  const x=[1,0,0],y=[0,1,0],z=[0,0,1],origin=position(ends.entry);
+  const stationLength=gap(ends.entry,ends.exit);
+  const forward=position(ends.exit).map((v,i)=>(v-origin[i])/stationLength);
+  const side=[-forward[2],0,forward[0]],start=dot(origin,forward),center=dot(origin,side);
+  const finish=dot(position(ends.exit),forward);
+  const supports=new Map(),cell=(x,z)=>x+':'+z;
+  for(const {section} of records)for(const base of section.supports??[]){
+   const volume={...base,maxY:base.maxY-body.supportGap};
+   for(let Z=Math.floor(base.minZ/2);Z<=Math.floor(base.maxZ/2);Z++)for(let X=Math.floor(base.minX/2);X<=Math.floor(base.maxX/2);X++){
+    const key=cell(X,Z);if(!supports.has(key))supports.set(key,[]);supports.get(key).push(volume);
+   }
+  }
+  const disjoint=(r,min,max)=>r[0]>max||r[1]<min;
+  function trackIssue(p,pad){
+   const height=range(p,y,pad);
+   if(height[0]<0)return 'Train dips below ground';
+   const axial=range(p,forward,pad);
+   const lateral=range(p,side,pad);
+   if(!disjoint(axial,start,finish)&&!disjoint(lateral,center-lane.left,center+lane.right)&&!disjoint(height,0,lane.roof)){
+    if(lateral[0]<center-lane.halfWidth||lateral[1]>center+lane.halfWidth||
+       height[0]<lane.floor||height[1]>lane.ceiling)return 'Train does not clear the station platforms or portal';
+   }
+   const across=range(p,x,pad),depth=range(p,z,pad);
+   for(let Z=Math.floor(depth[0]/2);Z<=Math.floor(depth[1]/2);Z++)for(let X=Math.floor(across[0]/2);X<=Math.floor(across[1]/2);X++){
+    for(const v of supports.get(cell(X,Z))??[])if(!disjoint(height,v.minY,v.maxY)&&
+     !disjoint(across,v.minX,v.maxX)&&!disjoint(depth,v.minZ,v.maxZ))return 'Train does not clear a support pillar';
+   }
+   return '';
+  }
+  const find=d=>{
+   d=wrap(d,c.length);
+   let lo=0,hi=segment.length;
+   while(lo+1<hi){const mid=(lo+hi)>>1;if(c.distances[mid]<=d)lo=mid;else hi=mid}
+   return segment[lo];
+  };
+  function check(a,b,rate,otherRate,depth){
+   const mid=(a+b)/2,p=c.sample(mid),pad=(b-a)*rate/2+.005;
+   let issue=trackIssue(p,pad);
+   if(!issue&&c.cars>1){
+    const q=c.sample(mid-c.carSpacing),qp=(b-a)*otherRate/2+.005;
+    if(![p.forward,q.forward,p.side,q.side,p.up,q.up].some(axis=>{
+     const r=range(p,axis,pad),s=range(q,axis,qp);
+     return disjoint(r,...s);
+    }))issue='Train cars are too close on a curve';
+   }
+   if(!issue||!depth)return issue;
+   return check(a,mid,rate,otherRate,depth-1)||check(mid,b,rate,otherRate,depth-1);
+  }
+  const breaks=[...c.distances,...c.distances.slice(0,-1).map(d=>wrap(d+c.carSpacing,c.length))].sort((a,b)=>a-b);
+  for(let i=1;i<breaks.length;i++){
+   const a=breaks[i-1],b=breaks[i],mid=(a+b)/2;
+   if(b-a<1e-8)continue;
+   const issue=check(a,b,find(mid),find(mid-c.carSpacing),6);
+   if(issue)return issue;
+  }
+  return '';
+ }
+ function compile(profile,ends,records,stationLane){
   const train=profile?.train,motion=profile?.trainMotion;
   if(!train||!motion||!ends?.entry||!ends?.exit||!records?.length)return null;
   const {entry,exit}=ends,lane=gap(entry,exit),tail=(train.cars-1)*train.carSpacing;
@@ -42,7 +127,8 @@ const ParkCustomCoasterCircuit=(()=>{
   const speeds={...motion,steps:Math.min(8192,Math.max(512,Math.ceil(length*4)))};
   try{
    const c=Core.createCircuit({points,station:stop,cars:train.cars,carSpacing:train.carSpacing,speeds,stationZone:zone});
-   return Object.freeze({length:c.length,duration:c.nominalDuration,cars:c.cars,carSpacing:c.carSpacing,station:stop,stationLength:lane,
+   const clearanceIssue=certify(c,profile,stationLane,ends,records);
+   return Object.freeze({clearanceIssue,length:c.length,duration:c.nominalDuration,cars:c.cars,carSpacing:c.carSpacing,station:stop,stationLength:lane,
     // localPose is already world-space for this compiler. Do not apply
     // the fixed-preset station rotation/translation a second time.
     pose:(car,phase=0)=>Number.isInteger(car)&&car>=0&&car<c.cars&&Number.isFinite(phase)?c.localPose(car,phase):null,
@@ -57,7 +143,7 @@ const ParkCustomCoasterCircuit=(()=>{
    const profile=construction.profile(build);
    const prior=cache.get(build);
    if(prior?.route===route&&prior.profile===profile)return prior.circuit;
-   const circuit=compile(profile,construction.sockets(build),construction.geometry(build));
+   const circuit=compile(profile,construction.sockets(build),construction.geometry(build),construction.stationLane(build));
    cache.set(build,{route,profile,circuit});return circuit;
   }
   return {get};

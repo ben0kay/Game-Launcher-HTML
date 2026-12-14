@@ -37,7 +37,7 @@ const ParkFacilities=(()=>{
     available:amenities.open(a),busy:a.claims.size>=a.def.slots.length,eligible:Amenities.admits})}
   ];
   for(const provider of providers)registry.register(provider);
-  return {...registry,sync:(builds,net)=>registry.sync(builds.filter(build=>Audience.allows(M.items[build.id],'visitor')),net),amenities,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
+  return {...registry,sync:(builds,net,park)=>registry.sync(builds.filter(build=>Audience.allows(M.items[build.id],'visitor')),net,park),amenities,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
  }
  return {create,seatPose:Amenities.seatPose,createDemand:Demand.create};
 })();

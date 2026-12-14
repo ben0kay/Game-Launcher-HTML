@@ -256,7 +256,8 @@ const ParkAssetRegistry=(()=>{
     ...(construction===undefined?{}:{construction}),conditionProfile};
    const wasteDisposal=WasteBins.resolveDefinition(item);
    if(wasteDisposal)items[id]={...items[id],wasteDisposal};
-   if(coasterStation)items[id]={...items[id],coasterStation,coasterTrackProfile:trackProfile,ports:coasterStation.ports};
+   if(coasterStation)items[id]={...items[id],coasterStation,coasterTrackProfile:trackProfile,ports:coasterStation.ports,
+    ...(item.ride.motion==='pillar-coaster'?{ride:{...item.ride,slots:trackProfile.slots}}:{})};
    else if(trackProfile)items[id]={...items[id],trackProfile};
    if(item.mechanicBase!==undefined){
     const positions=item.mechanicBase?.positions;

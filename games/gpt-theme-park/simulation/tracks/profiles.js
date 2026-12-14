@@ -4,6 +4,7 @@ const ParkTrackProfiles=(()=>{
  const freeze=Object.freeze;
  const stationDesign=freeze({id:'custom_coaster_station',w:8,h:5,height:5.3,
   ports:freeze([freeze({role:'entrance',x:1,z:5,dx:0,dz:1,apron:2}),freeze({role:'exit',x:6,z:5,dx:0,dz:1,apron:2})]),
+  runningLane:freeze({halfWidth:1.12,left:3.7,right:6.3,floor:.31,ceiling:3.38,roof:5.3}),
   track:freeze({gauge:.86,railRadius:.105,railY:1.05,centerZ:-1.3,
    anchors:freeze({entry:freeze({socket:'steel_standard',x:-8,y:1.05,z:-1.3,yaw:Math.PI/2,pitch:0}),exit:freeze({socket:'steel_standard',x:8,y:1.05,z:-1.3,yaw:Math.PI/2,pitch:0})})})});
  const finitePositive=n=>Number.isFinite(n)&&n>0;
@@ -68,6 +69,13 @@ const ParkTrackProfiles=(()=>{
     throw new Error('Invalid height-related support cost: '+id);
    const motion=source.trainMotion;
    if(motion!==undefined&&(!motion||mode!=='pillar'||!source.train||!['uphill','downhill','flat','min','departure','arrival','stationSpeed'].every(k=>finitePositive(motion[k]))||!Number.isFinite(motion.upGrade)||!Number.isFinite(motion.downGrade)||motion.upGrade<=motion.downGrade||motion.min>Math.min(motion.uphill,motion.downhill,motion.flat,motion.stationSpeed)))throw new Error('Invalid train motion profile: '+id);
+   const trainClearance=source.trainClearance;
+   if(trainClearance!==undefined&&(!c||!source.trainMotion||
+    !['halfWidth','halfLength','below','above','supportGap'].every(key=>finitePositive(trainClearance[key]))||
+    trainClearance.halfWidth>source.train.halfWidth||trainClearance.halfLength>source.train.halfLength||
+    trainClearance.below>source.train.below||trainClearance.above>source.train.above||
+    Math.hypot(trainClearance.halfWidth,trainClearance.halfLength,trainClearance.above)>Math.min(envelope.radius,envelope.above,envelope.below)))
+    throw new Error('Invalid train clearance contract: '+id);
    profiles.set(id,Object.freeze({...source,...(motion?{trainMotion:freeze({...motion})}:{}),...(c?{constructionClearance:freeze({...c})}:{}),...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
     span:Object.freeze({...span}),anchors:anchors?Object.freeze({entry:Object.freeze({...anchors.entry}),exit:Object.freeze({...anchors.exit})}):null,support:support?Object.freeze({...support}):null,
     slots:slots?Object.freeze(slots.map(slot=>Object.freeze({...slot}))):null,editor:Object.freeze([...editor])}));
@@ -97,6 +105,7 @@ const ParkTrackProfiles=(()=>{
   // independent certification; this is not a clearance approval.
   // Construction-only clearance uses a conservative carrier reservation.
   // Static rail/spine/tie bound covers every orientation and detail level.
+  trainClearance:{halfWidth:.84,halfLength:1.13,below:.19,above:2.02,supportGap:.32},
   constructionClearance:{staticRadius:.60,margin:.15,minRadius:1.5,maxGrade:Math.tan(degrees(60)),maxBankRate:degrees(30)},
   envelope:{radius:2.7,below:2.7,above:2.7}}]);
  function straightLoadingLane({entry,exit},profile,item){
@@ -105,9 +114,13 @@ const ParkTrackProfiles=(()=>{
   const halfWidth=Math.max(profile.train.halfWidth,profile.rail.gauge/2+profile.rail.radius);
   return level(entry)&&level(exit)&&(dx===0?Math.abs(entry.x)+halfWidth<=item.w:dz===0&&Math.abs(entry.z)+halfWidth<=item.h);
  }
+ function validRunningLane(lane){
+  return !!lane&&['halfWidth','left','right','floor','ceiling','roof'].every(key=>Number.isFinite(lane[key])&&lane[key]>0)&&
+   lane.left>=lane.halfWidth&&lane.right>=lane.halfWidth&&lane.ceiling>lane.floor&&lane.roof>=lane.ceiling;
+ }
  function resolveStation(item,profile){
   const design=item.coasterStation,track=design?.track;
-  if(!design||design.id!==item.id||item.cat!=='rides'||item.track||item.ride?.operational!==false||
+  if(!design||design.id!==item.id||item.cat!=='rides'||item.track||(!item.ride||item.ride.operational!==false&&(!profile?.trainClearance||item.ride.motion!=='pillar-coaster'||!validRunningLane(design.runningLane)))||
    !profile?.limits||profile.mode!=='pillar'||!track||
    item.w!==design.w||item.h!==design.h||item.height!==design.height||
    !Array.isArray(design.ports)||!Array.isArray(item.ports)||design.ports.length!==item.ports.length||
@@ -126,7 +139,7 @@ const ParkTrackProfiles=(()=>{
    Math.hypot(track.anchors.entry.x-track.anchors.exit.x,track.anchors.entry.z-track.anchors.exit.z)<
     (profile.train.cars-1)*profile.train.carSpacing+2*profile.train.halfLength)
    throw new Error('Invalid construction-only coaster station: '+item.id);
-  return freeze({...design,ports:freeze(design.ports.map(port=>freeze({...port}))),
+  return freeze({...design,...(design.runningLane?{runningLane:freeze({...design.runningLane})}:{}),ports:freeze(design.ports.map(port=>freeze({...port}))),
    track:freeze({...track,anchors:freeze({entry:freeze({...track.anchors.entry}),exit:freeze({...track.anchors.exit})})})});
  }
  function compatible(a,b){return a.profile.sockets.includes(a.socket)&&b.profile.sockets.includes(b.socket)&&

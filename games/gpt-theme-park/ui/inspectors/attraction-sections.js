@@ -14,6 +14,7 @@ const ParkInspectorRides=(()=>{
     return stage+' · '+constructionETA(construction);
    }
    if(b.route&&!b.route.complete)return 'Track incomplete';
+   if(r.circuitIssue)return r.circuitIssue;
    if(!r.ready)return r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access';
    if(r.def.motion==='stationary')return r.phase==='running'?'Show in progress · '+Math.max(0,Math.ceil(r.duration-r.time))+'s left':r.riders.length?'Seating audience · '+Math.max(0,Math.ceil((r.def.dispatchDelay??10)/M.upgradeEffects.factor(b,'boardingSpeedMultiplier')-r.sinceBoarding))+'s to start':'Waiting for audience';
    if(r.def.wheel)return r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola';
