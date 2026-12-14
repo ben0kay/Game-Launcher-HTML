@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.331
+# GPT Theme Park — v0.5.332
+
+COASTER-04 roadmap refinement: 04A implemented in v0.5.328; optional 04B within-tile collision precision, 04C local slope/bank clearance and 04D obstruction visualization are planned as nested subphases in Major Plan 5, Idea 25. Existing COASTER-05/06 scope and statuses remain unchanged. Documentation and Arcade Ideas only; no simulation changes.
 
 LITTER-04A — implemented in v0.5.329: `simulation/staff/local-jobs.js` provides a shared staggered cardinal BFS (eight path steps, three park minutes, maximum two searches per funded staff tick; at most 145 visited tiles per default search). `simulation/staff/ground-cleaning.js` registers a janitor-only finite provider with exclusive occurrence claims, retained short routes and five park-minute base work adjusted by existing qualifications (7.5/6.25/5/4.25/3.5 minutes for stars 1–5). The shared dispatcher checks safety, defers ordinary welfare during work, removes the original mess on successful completion and schedules one budgeted rescan after welfare reevaluation. No recycling load, saved claims, graph rebuild or separate dispatcher. Bin and toilet providers, live cleanliness contributions and new cleaning animations remain deferred.
 

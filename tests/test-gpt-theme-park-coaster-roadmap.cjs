@@ -18,6 +18,10 @@ function verifyPhase(p){
 verifyPhase(idea);
 const b7=idea.subphases.find(p=>p.id==='coaster-01b').subphases.find(p=>p.id==='coaster-01b7');
 assert(b7&&b7.items.some(x=>x.includes('custom_coaster_station'))&&b7.items.some(x=>x.includes('synthetic second named asset')));
+const refinements=idea.subphases.find(p=>p.id==='coaster-04').subphases;
+assert.deepEqual(refinements.map(p=>p.id),['coaster-04a','coaster-04b','coaster-04c','coaster-04d']);
+assert(refinements[0].items.some(x=>x.includes('Implemented in v0.5.328')));
+assert(refinements.slice(1).every(p=>section.includes('**Planned · optional refinement after 04A** · `'+p.id+'`')));
 const text=JSON.stringify(idea);
 for(const key of ['CORE-12','CORE-13C/D','PERF-07A.4','revision','no graph rebuild','Skyloop','Splash','portrait mobile','1,000','docs/building-creation.md','authoring/test-time','COASTER-01B','both directions','adjacent spans'])assert(text.includes(key),key);
 assert.equal(new Set(plan.phases.map(p=>p.id)).size,plan.phases.length);
