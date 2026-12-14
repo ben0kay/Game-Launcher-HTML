@@ -56,7 +56,7 @@ const ParkRides=(()=>{
     const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],exiting:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
-    Object.assign(r,{build:b,def,motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
+    Object.assign(r,{build:b,def,tierProfile:M.assetTier(b.id),motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
     if(r.motion.stationary){
      const cached=r.stationarySeats;
      r.stationarySeats=Motion.stationarySeats(b,def,cached,r.riders);
@@ -102,7 +102,9 @@ const ParkRides=(()=>{
    for(const r of pool)appeal=Math.max(appeal,Patience.appeal(g,r.def));
    return appeal>0?{pool,appeal}:null;
   }
-  const recreationWeight=(g,r,settings=Balance.decisions)=>Patience.appeal(g,r.def)**settings.appealPower*(g.lastRide===r.id?settings.repeatRide:1);
+  const tierFor=r=>r.tierProfile??M.assetTier(r.build?.id);
+  const attractionWeight=(g,r,power)=>Patience.appeal(g,r.def)**power*tierFor(r).attractionMultiplier;
+  const recreationWeight=(g,r,settings=Balance.decisions)=>attractionWeight(g,r,settings.appealPower)*(g.lastRide===r.id?settings.repeatRide:1);
   function chooseRecreation(g,offer,random,settings=Balance.decisions){return Policy.weighted(offer.pool,r=>recreationWeight(g,r,settings),random)}
   // A real ride decision has two outcomes: opt in, then select among suitable interests,
   // or opt out and keep exploring. Use one random draw for both steps.
@@ -110,13 +112,13 @@ const ParkRides=(()=>{
    const pool=eligible(g);
    if(!pool.length)return null;
    const profile=g.personality;
-   if(!profile)return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+   if(!profile)return Policy.weighted(pool,r=>tierFor(r).attractionMultiplier,random);
    let best=0,total=0;
    const weights=pool.map(r=>{
     const appeal=Patience.appeal(g,r.def);
     best=Math.max(best,appeal);
     const repeat=r.id===g.lastRide ? .35 : 1;
-    const weight=repeat*appeal**3;
+    const weight=repeat*attractionWeight(g,r,3);
     total+=weight;
     return weight;
    });
@@ -145,10 +147,10 @@ const ParkRides=(()=>{
     return true;
    }
    if(r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
-   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
+   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
-   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
+   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
   }
   function leaveWithoutRide(g,node,thought='rideClosed'){
    Patience.clear(g);

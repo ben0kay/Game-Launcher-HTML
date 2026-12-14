@@ -11,10 +11,10 @@ const ParkQueuePatience=(()=>{
   for(const tag of def.appeal??[])if(Number.isFinite(profile[tag])){sum+=profile[tag];count++}
   return count?clamp(sum/count,0,1):0;
  }
- function tolerance(guest,def,settings=balance){
+ function tolerance(guest,def,settings=balance,tierMultiplier=1){
   // guest.patience already includes the age-adjusted personality multiplier.
   const base=clamp(Number.isFinite(guest.patience)?guest.patience:settings.defaultPatience,settings.minPatience,settings.maxPatience);
-  return base*(.5+appeal(guest,def))*settings.toleranceMultiplier;
+  return base*(.5+appeal(guest,def))*settings.toleranceMultiplier*(Number.isFinite(tierMultiplier)&&tierMultiplier>0?tierMultiplier:1);
  }
  const chances=Balance.queueChances;
  function probability(wait,limit){
@@ -26,10 +26,10 @@ const ParkQueuePatience=(()=>{
   }
   return .95;
  }
- function enter(guest,def,settings=balance,serviceMultiplier=1){
+ function enter(guest,def,settings=balance,serviceMultiplier=1,tierMultiplier=1){
   guest.rideQueueSeconds=0;
-  // Snapshot the service modifier for this visit; later staffing changes never reroll it.
-  guest.rideQueueTolerance=tolerance(guest,def,settings)*(Number.isFinite(serviceMultiplier)&&serviceMultiplier>0?serviceMultiplier:1);
+  // Snapshot tier and service modifiers for this visit; later changes never reroll it.
+  guest.rideQueueTolerance=tolerance(guest,def,settings,tierMultiplier)*(Number.isFinite(serviceMultiplier)&&serviceMultiplier>0?serviceMultiplier:1);
   guest.rideQueueNextCheck=guest.rideQueueTolerance;
   guest.queueAbandoned=false;
  }

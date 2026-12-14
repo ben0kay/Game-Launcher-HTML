@@ -1271,7 +1271,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ### Idea 31 — Universal building tiers
 
-**TIER-01A implemented foundation; TIER-01B initial assignments implemented; TIER-01C–F planned** · `gpt-park-extra-31`
+**TIER-01A–E implemented; TIER-01F planned** · `gpt-park-extra-31`
 
 - Build upon the existing game rather than recreating it. Optional top-level tier metadata applies to any asset category; unranked assets stay neutral. Keep tier separate from ride type, condition, research and save state. Roll out ride effects independently; other categories opt in later.
 
@@ -1284,27 +1284,27 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### TIER-01B — Existing ride assignments
 
-**Implemented — initial owner-selected assignments** · `tier-01b`
+**Implemented** · `tier-01b`
 
-- TIER-01B — v0.5.322: owner-selected initial tiers: Merry-go-round and Ferris wheel (including the legacy layout) T1; Abyss Drop and Splash Ride T2; Skyloop T3; Steel Viper T4. All other assets remain unchanged and unranked where no tier is declared. Tier 5 is unassigned. No gameplay modifiers, research locks, prices, operational readiness, UI or save changes. Remaining ride assignments can be made later.
+- Implemented: Merry-go-round, Ferris wheel and Mini Swing Roundabout T1; Abyss Drop, Splash Ride and Kraken T2; Skyloop T3; Steel Viper T4. Matching legacy layouts inherit the same tiers. Tier 5 unassigned; other assets unchanged.
 
 #### TIER-01C — Ride attraction weighting
 
-**Planned** · `tier-01c`
+**Implemented** · `tier-01c`
 
-- Planned; use shared visitor choice weighting with existing suitability and personality checks.
+- Implemented: multiply personality-weighted ride selection by 1.2^(tier−1). Retain existing eligibility, zero-interest exclusion, repeat weighting and overall recreation channel odds; preview uses the same weight.
 
 #### TIER-01D — Queue patience
 
-**Planned** · `tier-01d`
+**Implemented** · `tier-01d`
 
-- Planned; use the existing admission-time patience snapshot, without bypassing needs, capacity or closure.
+- Implemented: snapshot queue tolerance multiplied by 1 + 0.5×(tier−1), together with existing attendant modifier. Full-queue retries, capacity and abandonment rules remain unchanged.
 
 #### TIER-01E — Ride happiness reward
 
-**Planned** · `tier-01e`
+**Implemented** · `tier-01e`
 
-- Planned; combine shared tier and condition modifiers on actual completion. Agree reward balance first.
+- Implemented: multiply the shared 28-point completion reward by condition and 1.2^(tier−1). Existing mood cap and completion rules remain unchanged.
 
 #### TIER-01F — Tier presentation
 

@@ -10069,28 +10069,28 @@ const GAMES = [
                 "id": "tier-01b",
                 "title": "TIER-01B — Existing ride assignments",
                 "items": [
-                  "TIER-01B — v0.5.322: owner-selected initial tiers: Merry-go-round and Ferris wheel (including the legacy layout) T1; Abyss Drop and Splash Ride T2; Skyloop T3; Steel Viper T4. All other assets remain unchanged and unranked where no tier is declared. Tier 5 is unassigned. No gameplay modifiers, research locks, prices, operational readiness, UI or save changes. Remaining ride assignments can be made later."
+                  "Implemented: Merry-go-round, Ferris wheel and Mini Swing Roundabout T1; Abyss Drop, Splash Ride and Kraken T2; Skyloop T3; Steel Viper T4. Matching legacy layouts inherit the same tiers. Tier 5 unassigned; other assets unchanged."
                 ]
               },
               {
                 "id": "tier-01c",
                 "title": "TIER-01C — Ride attraction weighting",
                 "items": [
-                  "Planned; use shared visitor choice weighting with existing suitability and personality checks."
+                  "Implemented: multiply personality-weighted ride selection by 1.2^(tier−1). Retain existing eligibility, zero-interest exclusion, repeat weighting and overall recreation channel odds; preview uses the same weight."
                 ]
               },
               {
                 "id": "tier-01d",
                 "title": "TIER-01D — Queue patience",
                 "items": [
-                  "Planned; use the existing admission-time patience snapshot, without bypassing needs, capacity or closure."
+                  "Implemented: snapshot queue tolerance multiplied by 1 + 0.5×(tier−1), together with existing attendant modifier. Full-queue retries, capacity and abandonment rules remain unchanged."
                 ]
               },
               {
                 "id": "tier-01e",
                 "title": "TIER-01E — Ride happiness reward",
                 "items": [
-                  "Planned; combine shared tier and condition modifiers on actual completion. Agree reward balance first."
+                  "Implemented: multiply the shared 28-point completion reward by condition and 1.2^(tier−1). Existing mood cap and completion rules remain unchanged."
                 ]
               },
               {

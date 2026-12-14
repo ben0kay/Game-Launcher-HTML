@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.324
+# GPT Theme Park — v0.5.325
+
+TIER-01B–E — v0.5.325: Mini Swing Roundabout T1, Kraken T2 (including legacy layout). Attraction selection weight and ride completion happiness compound by 20% per tier (1, 1.2, 1.44, 1.728, 2.0736); queue patience adds 0.5 of the Tier 1 baseline per tier (1, 1.5, 2, 2.5, 3). Unranked and T1 remain neutral. Cached ride profiles affect existing personality-weighted destination selection, queue-entry tolerance and actual completion mood with the condition multiplier. Overall recreation-channel odds, full-queue retries, eligibility, needs, prices, research and other categories remain unchanged. TIER-01F and destination goals remain planned.
 
 COASTER-05B — implemented in v0.5.323; startup repaired in v0.5.324. Steel Viper uses the shared pillar-coaster adapter and ordinary ride lifecycle with one 12-seat train, compiled duration, cached car poses, $9 fare, mechanical maintenance and optional attendant. Registered trainClearance and station runningLane contracts gate admission through bounded sweep checks and construction readiness. Occupied/active rides cannot enter track editing; invalid paid circuits remain repairable. No continuous clearance calculations. Focused operation, startup, motion, geometry and existing stress fixtures passed in CI run 49308539631; full repository CI failed and live device/POV playtesting remains outstanding.
 

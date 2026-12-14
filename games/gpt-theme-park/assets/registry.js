@@ -4,12 +4,12 @@ const ParkAssetRegistry=(()=>{
  const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('../simulation/maintenance/condition.js');
  const UpgradeVisuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('./models/upgrade-visuals.js');
  // Optional asset tiers are independent of categories, condition and research.
- // Neutral profiles are intentionally not consumed by gameplay until later phases.
+ // Attraction and happiness compound by 20%; patience adds 50% of the T1 baseline.
  const tierProfiles=Object.freeze(Object.fromEntries([
   ['unranked',null,'Unranked'],[1,1,'Basic'],[2,2,'Established'],
   [3,3,'Major'],[4,4,'Signature'],[5,5,'Landmark']
  ].map(([key,tier,label])=>[key,Object.freeze({
-  tier,label,attractionMultiplier:1,queuePatienceMultiplier:1,happinessMultiplier:1
+  tier,label,attractionMultiplier:1.2**((tier??1)-1),queuePatienceMultiplier:1+.5*((tier??1)-1),happinessMultiplier:1.2**((tier??1)-1)
  })])));
  function tierProfile(item){
   const tier=item?.tier;
