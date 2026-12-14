@@ -23,3 +23,10 @@ assert.equal(plan.phases.length,10);assert(plan.phases[2].items.some(x=>x.includ
 
 assert.equal(headings[2][2],'Implemented','OPS-03A–H implemented');
 assert.equal(plan.phases[2].items.length,8);
+
+const maintenance=plan.phases.find(p=>p.id==='gpt-park-staff-construction');
+assert.equal(maintenance.subphases.length,8);
+assert.deepEqual(Array.from(maintenance.subphases,p=>p.id),['ops-04a','ops-04b','ops-04c','ops-04d','ops-04e','ops-04f','ops-04g','ops-04h']);
+for(const p of maintenance.subphases){assert(section.includes('#### '+p.title+'\n\n**Planned** · `'+p.id+'`'));for(const item of p.items)assert(section.includes('- '+item));}
+assert(maintenance.items.some(x=>x.includes('no mechanic-led construction')));assert(!maintenance.subphases.some(p=>p.items.some(x=>x.includes('mechanic-led staged construction'))));
+console.log('OPS-04 nested maintenance roadmap parity, scope exclusion and stable subphase IDs passed.');
