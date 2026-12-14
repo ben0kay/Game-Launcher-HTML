@@ -74,7 +74,7 @@ const ParkVisitors=(()=>{
   personality.shopping=preference(profile.shopping,random);personality.carnival=preference(profile.carnival,random);
   // Independent age-tuned interests; preserve legacy RNG order for existing content.
   personality.exhibition=profile.exhibition;personality.experience=profile.experience;
-  return {ageGroup:profile.label,scale:profile.scale,pace:paceRoll*profile.pace*mobilityPace,
+  return {ageGroup:profile.label,scale:profile.scale,boredomSeconds:profile.boredomSeconds??Balance.needs.defaultBoredomSeconds,pace:paceRoll*profile.pace*mobilityPace,
    personality,sceneryAppreciation:profile.sceneryAppreciation,visitLength};
  }
  // Cosmetic choices use a private deterministic stream, not simulation RNG.

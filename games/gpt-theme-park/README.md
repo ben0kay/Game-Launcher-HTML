@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.364
+# GPT Theme Park — v0.5.365
+
+Visitor boredom balance — v0.5.365: age profiles now declare independent `boredomSeconds` (child 190, teen 205, adult 220, older adult 260). Spawned guests copy the age baseline; the shared needs engine uses elapsed exploration divided by that duration. Queue tolerance, waiting mood penalties, existing activity relief, staff boredom, RNG order and save format are unchanged. The existing visitor lab exposes the age field. Exterior walking still accrues boredom without reset at admission. Focused baseline and queue-independence regression added; full CI and device testing pending.
 
 SHOW-02 visual scale — v0.5.364: new Open-air Stage footprint 10 × 8 (80 tiles instead of 120), canopy height 4.64, chair cushion .60 × .56 and seat top .432 world units. Same 80 positions including two wheelchair spaces, price, timing and normal-sized performers. Static geometry, audience anchors, lights and front openings use the compact layout; pre-resize saved stages retain the original 12 × 10 layout through the existing asset-layout migration registry and become compact on relocation. Browser visual checks and integrated CI pending.
 

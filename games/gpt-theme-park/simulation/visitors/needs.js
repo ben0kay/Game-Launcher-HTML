@@ -61,7 +61,9 @@ const ParkNeeds=(()=>{
   guest.stamina=clamp(guest.stamina+activity.staminaRate*effort*dt);
   if(activity.exploring){
    guest.elapsed+=dt;
-   guest.boredom=clamp(guest.elapsed/guest.patience*100*balance.boredomAccumulation);
+   // Age-specific uninterrupted exploration duration; queue patience is independent.
+   const boredomSeconds=guest.boredomSeconds>0&&Number.isFinite(guest.boredomSeconds)?guest.boredomSeconds:balance.defaultBoredomSeconds;
+   guest.boredom=clamp(guest.elapsed/boredomSeconds*100);
   }
   guest.needWait=activity.waiting?(guest.needWait||0)+dt:0;
   const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina);
