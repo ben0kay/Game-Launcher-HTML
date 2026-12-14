@@ -61,14 +61,39 @@ const ParkRideFleet=(()=>{
    return lo<intervals.length&&intervals[lo][0]<=to+1e-7;
   }
   const safe=(from,to)=>from>duration||!intersects(blocked,from,to)&&!intersects(station,from,to);
-  // The pilot admits two boats only if an entire loading window can fit
-  // while the first boat is still away. The dock also reserves its approach.
+  // Each launch reserves a full loading window against every active departure.
+  // Prove feasible multi-carrier headways at configuration time, not per tick.
   let cursor=0,window=0;
+  const gaps=[],epsilon=1e-5;
   for(const [begin,end] of merge([...blocked.map(span=>span.slice()),...station.map(span=>span.slice()),[duration,duration]])){
-   window=Math.max(window,begin-cursor);
+   const stop=Math.min(duration,begin);
+   if(stop>cursor){gaps.push([cursor,stop]);window=Math.max(window,stop-cursor);}
    cursor=Math.max(cursor,end);
   }
-  return {safe,window};
+  const capacities=new Map();
+  function capacity(delay,maxCount=4){
+   const key=delay+':'+maxCount;
+   if(capacities.has(key))return capacities.get(key);
+   let count=1,possible=[[0,duration]];
+   // Uniform end-of-window departures are a conservative existence proof:
+   // each pair k headways apart must leave the whole boarding window clear.
+   for(let k=1;k<maxCount;k++){
+    const allowed=gaps.map(([a,b])=>[(a+delay+epsilon)/k,(b-epsilon)/k]).filter(([a,b])=>b>=a);
+    const next=[];
+    let i=0,j=0;
+    while(i<possible.length&&j<allowed.length){
+     const [a,b]=possible[i],[c,d]=allowed[j],lo=Math.max(a,c),hi=Math.min(b,d);
+     if(lo<=hi)next.push([lo,hi]);
+     if(b<d)i++;else j++;
+    }
+    if(!next.length)break;
+    possible=next;
+    count=k+1;
+   }
+   capacities.set(key,count);
+   return count;
+  }
+  return {safe,window,capacity};
  }
 
  function create(count,schedule){

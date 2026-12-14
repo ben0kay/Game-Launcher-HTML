@@ -146,7 +146,7 @@ const ParkConditionMaintenance=(()=>{
     if(activity){
      if(operation?.phase==='running'){
       const count=operation.riders?.length??0;
-      const capacity=Math.max(1,operation.def?.slots?.length??items[b.id].ride?.slots.length??1);
+      const capacity=Math.max(1,operation.capacity??operation.def?.slots?.length??items[b.id].ride?.slots.length??1);
       rate=count>0?activity.runningBase+activity.passengerLoad*Math.min(1,count/capacity):activity.runningEmpty;
      }else if(!down&&rideOperations)rate=operation?.riders?.length?activity.loadingOccupied:activity.idle;
     }

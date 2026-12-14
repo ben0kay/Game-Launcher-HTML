@@ -45,31 +45,77 @@ const ParkRides=(()=>{
     if(!variants.has(spacing))variants.set(spacing,Fleet.compile(r.track,r.duration,spacing));
     schedule=variants.get(spacing);
    }
-   return {requested,count:schedule?.window>dispatch+1e-6?requested:1,passengers,dispatch,spacing,schedule};
+   return {requested,count:Math.min(requested,schedule?.capacity(dispatch,profile.maxCount)??1),passengers,dispatch,spacing,schedule};
   }
   function applyFleet(r){
    if(!r.def.fleet)return;
    const plan=fleetPlan(r),previous=r.fleetPlan;
-   if(previous&&previous.count===plan.count&&previous.dispatch===plan.dispatch&&
-    previous.passengers===plan.passengers&&previous.schedule===plan.schedule)return;
+   if(previous&&previous.requested===plan.requested&&previous.count===plan.count&&previous.dispatch===plan.dispatch&&
+    previous.passengers===plan.passengers&&previous.spacing===plan.spacing&&previous.schedule===plan.schedule)return;
    r.fleetPlan=plan;
    r.slots=Fleet.seats(r.def.slots,plan.passengers);
+   r.capacity=plan.count*r.slots.length;
+   r.physicalCapacity=plan.count*r.def.slots.length;
    r.fleet=plan.count>1?Fleet.create(plan.count,plan.schedule):null;
+  }
+  function trainPlan(build,def,overrideId,overrideValue){
+   const profile=def.trainConfiguration;
+   if(!profile)return {circuit:Motion.compileCustomCoaster(build)};
+   const setting=(id,key)=>(id===overrideId?overrideValue:build.configuration?.[id])??profile[key];
+   const cars=setting('trainCars','cars'),passengers=setting('trainPassengers','passengers');
+   const dispatch=setting('fleetDispatch','dispatch');
+   const circuit=cars===profile.cars&&passengers===profile.passengers?
+    Motion.compileCustomCoaster(build):Motion.compileCustomCoaster(build,{cars,passengersPerCar:passengers});
+   return {cars,passengers,dispatch,circuit};
+  }
+  function certifiedTrain(build,def){
+   const plan=trainPlan(build,def);
+   if(plan.circuit&&!plan.circuit.clearanceIssue||!def.trainConfiguration)return plan;
+   // Retain saved requests after a track edit; use a certified default or close.
+   const fallback=Motion.compileCustomCoaster(build),p=def.trainConfiguration;
+   if(fallback&&!fallback.clearanceIssue)return {...plan,circuit:fallback,cars:p.cars,passengers:p.passengers};
+   return plan;
+  }
+  function applyTrain(r,plan){
+   r.trainPlan=plan;
+   r.circuit=r.coasterValid&&plan.circuit&&!plan.circuit.clearanceIssue?plan.circuit:null;
+   r.circuitIssue=r.circuit?null:plan.circuit?.clearanceIssue||r.coasterWarning||
+    (r.build.coasterRoute?.closed?'Train does not fit the certified circuit or station':'Complete the custom circuit');
+   r.slots=r.circuit?.slots??r.def.slots;
+   r.capacity=r.circuit?r.slots.length:0;
+   r.physicalCapacity=r.circuit?.physicalSlots.length??0;
+   r.duration=r.circuit?.duration??r.def.duration;
+   r.ready=r.accessReady&&!!r.circuit;
+   if(r.ready&&!r.route)r.route=routeMap(net,r.entryKey,r.route);
+   if(!r.ready)r.route=null;
   }
   function configurationIssue(build,id,value){
    const r=rides.get(M.ownerKey(build));
-   if(r?.build!==build||!r.def.fleet||!id.startsWith('fleet'))return null;
+   if(r?.build!==build)return null;
+   if(r.def.trainConfiguration&&(id==='trainCars'||id==='trainPassengers')){
+    if(!r.coasterValid)return 'Complete and validate the circuit before changing the train';
+    const plan=trainPlan(build,r.def,id,value);
+    if(!plan.circuit||plan.circuit.clearanceIssue)return plan.circuit?.clearanceIssue||'The requested train does not fit the station or route';
+    return null;
+   }
+   if(!r.def.fleet||!id.startsWith('fleet'))return null;
    const plan=fleetPlan(r,id,value);
    if(plan.requested>plan.count)return 'The route needs more clear space for this fleet and dispatch timeout';
    return null;
   }
   function refreshFleet(build){
    const r=rides.get(M.ownerKey(build));
-   if(r?.build===build)applyFleet(r);
+   if(r?.build===build){
+    if(r.def.trainConfiguration)applyTrain(r,certifiedTrain(build,r.def));
+    else applyFleet(r);
+   }
   }
   function effectiveFleetSetting(build,id){
    const r=rides.get(M.ownerKey(build));
-   if(id==='fleetCount'&&r?.build===build)return r.fleetPlan?.count;
+   if(r?.build!==build)return undefined;
+   if(id==='fleetCount')return r.fleetPlan?.count;
+   if(id==='trainCars')return r.circuit?.cars??(r.def.trainConfiguration?0:undefined);
+   if(id==='trainPassengers')return r.circuit?r.circuit.slots.length/r.circuit.cars:(r.def.trainConfiguration?0:undefined);
   }
   function sync(builds,network,layout,only=null,scope=null){
    const sameTopology=net?.distance===network.distance&&net?.neighbors===network.neighbors;
@@ -85,9 +131,9 @@ const ParkRides=(()=>{
     if(q?.complete)q.connection=q.connections.find(p=>net.distance[key(p)]>=0)||q.connection;
     const entryKey=def.walkUp?exitKey:q?.connection?key(q.connection):-1;
     const track=b.route?.complete?M.trackLine(b,net.paths):null;
-    const compiled=def.motion==='pillar-coaster'?Motion.compileCustomCoaster(b):null;
-    const validation=compiled&&!compiled.clearanceIssue?M.coaster.readiness(geometryPark,b,world??=M.coaster.environment(geometryPark)):null;
-    const circuit=validation?.valid?compiled:null;
+    const train=def.motion==='pillar-coaster'?certifiedTrain(b,def):null,compiled=train?.circuit??null;
+    const validation=def.motion==='pillar-coaster'&&b.coasterRoute?.closed?M.coaster.readiness(geometryPark,b,world??=M.coaster.environment(geometryPark)):null;
+    const circuit=validation?.valid&&compiled&&!compiled.clearanceIssue?compiled:null;
     const circuitIssue=def.motion==='pillar-coaster'&&!circuit?(compiled?.clearanceIssue||validation?.warning||
      (b.coasterRoute?.closed?'Circuit failed geometry validation':'Complete the custom circuit')):null;
     const duration=circuit?.duration??(track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration);
@@ -99,11 +145,16 @@ const ParkRides=(()=>{
      warnings.push({...q.tail,kind:'queue',label:'Connect the queue end to the gate'});
     }
     if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:def.walkUp?'Connect a public path to the gate':'Connect the exit to the gate'});
-    const ready=!!(!M.constructing(b)&&!circuitIssue&&(!M.items[b.id].track||track)&&(def.walkUp?entryKey>=0:q?.complete)&&!warnings.length);
+    const accessReady=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&(def.walkUp?entryKey>=0:q?.complete)&&!warnings.length);
+    const ready=accessReady&&!circuitIssue;
     const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],exiting:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
     Object.assign(r,{build:b,def,tierProfile:M.assetTier(b.id),motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey,r.route):null,queueCapacity});
+    if(train){
+     Object.assign(r,{coasterValid:!!validation?.valid,coasterWarning:validation?.warning,accessReady});
+     applyTrain(r,train);
+    }
     if(!previous||!hasGuests(r)&&r.phase!=='running')applyFleet(r);
     if(r.motion.stationary){
      const cached=r.stationarySeats;
@@ -409,7 +460,7 @@ const ParkRides=(()=>{
     // Each successful boarding resets the shared dispatch timer.
     if(!r.riders.length||r.riders.length>ridersBefore)r.sinceBoarding=0;
     else r.sinceBoarding+=dt;
-    const delay=(r.fleetPlan?.dispatch??r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY)/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
+    const delay=(r.fleetPlan?.dispatch??r.trainPlan?.dispatch??r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY)/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
     const early=!r.stationarySeats&&!r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty');
     if(r.riders.length&&(r.riders.length===(r.slots??r.def.slots).length||early||r.sinceBoarding>=delay-1e-6)){
      r.phase='running';r.time=0;

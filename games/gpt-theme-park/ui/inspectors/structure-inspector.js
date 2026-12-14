@@ -116,7 +116,7 @@ const ParkStructureInspector=(()=>{
     if(!b.coasterRoute?.closed)return b.coasterRoute?.pillars.length?'Circuit incomplete · Continue Track':'Station built · Build Track to design the circuit';
     if(r?.circuitIssue)return r.circuitIssue;
     if(!r?.ready)return 'Circuit cleared · Connect the queue and exit';
-    return 'Circuit ready · '+Math.ceil(r.duration)+' seconds · '+r.def.slots.length+' seats';
+    return 'Circuit ready · '+Math.ceil(r.duration)+' seconds · '+(r.capacity??r.def.slots.length)+' seats';
    }
    const price=i.cost.toLocaleString('en-US');
    return i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+price:

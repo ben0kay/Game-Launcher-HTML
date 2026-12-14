@@ -30,7 +30,7 @@ assert(r.ready);
 assert.equal(r.fleetPlan.count,1);
 assert.equal(r.slots.length,4);
 assert.equal(r.fleetPlan.dispatch,10);
-assert.equal(request('fleetCount',3).ok,false);
+assert.equal(request('fleetCount',5).ok,false);
 assert(request('fleetPassengers',2).ok);
 assert(request('fleetCount',2).ok);
 const reservations=r.fleet.schedule;
@@ -111,4 +111,18 @@ const crossing=Fleet.compile({points,length},length,4);
 assert.equal(crossing.safe(20+Math.sqrt(800),20+Math.sqrt(800)),false);
 assert(crossing.safe(15,16));
 assert(Fleet.compile({points,length},length,4).window>0);
-console.log('Fleet: two live carriers, independent seats, cached motion, station and crossing reservations, safe drain, refund and saves passed.');
+const square=[[0,0],[100,0],[100,100],[0,100],[0,0]];
+const longTrack={length:400,points:square.map(([x,z],i)=>({x,z,s:i*100}))};
+const schedule=Fleet.compile(longTrack,400/2.7,4);
+assert.equal(schedule.capacity(10,4),4);
+const short=Fleet.compile({length:24,points:[[0,0],[6,0],[6,6],[0,6],[0,0]].map(([x,z],i)=>({x,z,s:i*6}))},24/2.7,4);
+assert.equal(short.capacity(10,4),1);
+const fleet=Fleet.create(4,schedule);
+for(const time of [0,35,70,105]){
+ fleet.clock=time;
+ const c=Fleet.reserve(fleet,10);
+ assert(c,'certified route admits each of four carriers');
+ Fleet.dispatch(fleet,c);
+}
+assert.equal(fleet.carriers.filter(c=>c.state==='travelling').length,4);
+console.log('Fleet: two live carriers, four-carrier schedule, short-route limits, cached motion, station and crossing reservations, safe drain, refund and saves passed.');

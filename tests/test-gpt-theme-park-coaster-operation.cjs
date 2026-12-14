@@ -73,6 +73,23 @@ assert(M.coaster.edit(legacy,tight,{...tight.coasterRoute,closed:true,pillars:pi
 assert.match(Motion.compileCustomCoaster(tight).clearanceIssue,/cars|station/);
 assert(M.normalize(JSON.parse(JSON.stringify(legacy))).builds[0].coasterRoute.closed);
 
+const config=M.configuration, runtime={idle:()=>true,configurationIssue:api.configurationIssue,
+ refreshFleet:api.refreshFleet,effectiveSetting:api.effectiveFleetSetting};
+assert(config.request(b,'trainCars',4,runtime).ok);
+assert(config.request(b,'trainPassengers',2,runtime).ok);
+assert.equal(ride.circuit.cars,4);
+assert.equal(ride.capacity,8);
+assert.equal(ride.physicalCapacity,16);
+assert.equal(ride.slots.at(-1).car,3);
+assert(config.request(b,'fleetDispatch',15,runtime).ok);
+assert.equal(ride.trainPlan.dispatch,15);
+assert(!config.request(b,'trainCars',5,runtime).ok);
+const savedConfig=M.normalize(JSON.parse(JSON.stringify(park))).builds.find(x=>x.id===id);
+assert.deepEqual(savedConfig.configuration,{trainCars:4,trainPassengers:2,fleetDispatch:15});
+assert(config.request(b,'trainCars',undefined,runtime).ok);
+assert(config.request(b,'trainPassengers',undefined,runtime).ok);
+assert.equal(ride.circuit.cars,3);
+assert.equal(ride.capacity,12);
 const compose=cars=>Motion.compileCustomCoaster(b,{cars,passengersPerCar:2});
 for(const count of [1,2,4]){
  const composed=compose(count);

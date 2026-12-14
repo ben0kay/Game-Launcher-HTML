@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.357
+# GPT Theme Park — v0.5.358
+
+FLEET-03 (Splash Ride and Steel Viper only) — v0.5.358: shared route schedules certify up to four independent boats, with conservative route-dependent limits; Steel Viper opts into validated 1–4 connected cars, 1–4 passengers per car and dispatch settings through the existing configuration transaction. Physical seats and effective capacity remain separate. Skyloop and FLEET-05 remain planned; integrated CI/device verification pending.
 
 OPS-06D.1 — v0.5.357: `simulation/placement/linked-buildings.js` owns stable physical add-on groups. The shared Upgrades controls authorize placement, construction activates parent effects, and groups support shared highlighting, parent inspection, move and demolition. Development fixtures provide coverage for D.2 authoring.
 

@@ -36,10 +36,12 @@ const ParkInspectorRides=(()=>{
     }
     $('track-resume').hidden=!b.route||b.route.complete;
     text('ride-status',rideStatus(ctx));
-    text('ride-capacity',r.riders.length+' / '+r.def.slots.length);
+    const capacity=r.capacity??r.slots?.length??r.def.slots.length,physical=r.physicalCapacity??capacity;
+    const composition=r.fleetPlan?' · '+r.fleetPlan.count+' vehicles':r.def.trainConfiguration&&r.circuit?' · '+r.circuit.cars+' cars':'';
+    text('ride-capacity',r.riders.length+' / '+capacity+(physical!==capacity?' · '+physical+' physical':'')+composition);
     text('ride-queue',r.def.walkUp?'Walk-up':r.queue.length+' / '+r.queueCapacity);
     $('ride-queue').closest('.ride-field').hidden=!!r.def.walkUp;
-    $('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';
+    $('seat-meter').style.width=(100*r.riders.length/Math.max(1,capacity))+'%';
     $('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';
     $('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;
     const supportsPost=!!ctx.i.attendantPost,staffing=r.attendantState?.read();

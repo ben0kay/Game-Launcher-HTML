@@ -275,7 +275,7 @@ const ParkAssetRegistry=(()=>{
    if(fleet!==undefined){
     const slots=item.ride.slots;
     if(!fleet||item.ride.motion!=='custom-track'||!item.track||!Number.isFinite(item.track.speed)||item.track.speed<=0||
-     fleet.count!==1||![1,2].includes(fleet.maxCount)||!Number.isInteger(fleet.passengers)||
+     fleet.count!==1||!Number.isInteger(fleet.maxCount)||fleet.maxCount<1||fleet.maxCount>4||!Number.isInteger(fleet.passengers)||
      !Array.isArray(slots)||slots.length>32||fleet.passengers<1||fleet.passengers>slots.length||
      !Number.isInteger(fleet.dispatch)||fleet.dispatch<5||fleet.dispatch>30||
      !Number.isInteger(fleet.spacing)||fleet.spacing<4||fleet.spacing>10||
@@ -283,6 +283,16 @@ const ParkAssetRegistry=(()=>{
      throw new Error('Invalid ride fleet for '+id);
     items[id]={...items[id],ride:Object.freeze({...item.ride,fleet:Object.freeze({...fleet}),
      slots:Object.freeze(slots.map(slot=>Object.freeze({...slot})))})};
+   }
+   const trainConfiguration=item.ride?.trainConfiguration;
+   if(trainConfiguration!==undefined){
+    const profile=items[id].coasterTrackProfile,train=profile?.train,slots=profile?.slots?.filter(s=>s.car===0);
+    const t=trainConfiguration;
+    if(!t||item.ride.motion!=='pillar-coaster'||!train||!slots?.length||t.cars!==train.cars||
+     !Number.isInteger(t.maxCars)||t.maxCars<t.cars||t.maxCars>16||
+     !Number.isInteger(t.passengers)||t.passengers<1||t.passengers!==slots.length||t.maxPassengers!==slots.length||
+     !Number.isInteger(t.dispatch)||t.dispatch<5||t.dispatch>30)throw new Error('Invalid train configuration for '+id);
+    items[id]={...items[id],ride:Object.freeze({...items[id].ride,trainConfiguration:Object.freeze({...t})})};
    }
    const settings=configuration===Configuration.builtins&&conditionProfile?.mechanic?
     [...new Set([...(item.settings??[]),'maintenancePolicy'])]:item.settings;
