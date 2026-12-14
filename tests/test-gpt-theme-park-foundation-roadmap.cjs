@@ -33,10 +33,10 @@ const configs=get('gpt-park-core-foundations','core-16');
 assert.deepEqual(Array.from(configs.subphases,p=>p.id),['core-16a','core-16b','core-16c']);
 for(const p of configs.subphases){assert(roadmap.includes('#### '+p.title+'\n\n**Planned** · `'+p.id+'`'));for(const item of p.items)assert(roadmap.includes('- '+item),p.id+' prompt parity');}
 const fleet=get('gpt-park-extras-v1','gpt-park-extra-26');
-assert(fleet);assert.deepEqual(Array.from(fleet.subphases,p=>p.id),['fleet-01','fleet-02','fleet-03','fleet-04','fleet-05']);
+assert(fleet);assert.deepEqual(Array.from(fleet.subphases,p=>p.id),['fleet-01','fleet-03','fleet-05']);
 const source=JSON.parse(read('arcade/catalog/gpt-games.json')).find(g=>g.id==='gpt-theme-park');
 for(const [plan,p] of [['gpt-park-core-foundations',configs],['gpt-park-extras-v1',fleet]]){assert.equal(JSON.stringify(p),JSON.stringify(source.ideas.find(x=>x.id===plan).phases.find(x=>x.id===p.id)));for(const q of [p,...p.subphases]){assert(roadmap.includes(q.title));assert(roadmap.includes('**Planned** · `'+q.id+'`'));for(const item of q.items)assert(roadmap.includes('- '+item));}}
-for(const k of ['CORE-16A–C','CORE-13','1–4 boats','1–4 passengers','conflict zones','four existing physical seats','no extra public navigation rebuild','portrait mobile'])assert(JSON.stringify(fleet).includes(k),k);
+for(const k of ['CORE-16A–C','CORE-13','1–4 boats','1–4 passengers','conflict zones','four existing physical seats','no extra public navigation rebuild','portrait mobile','cars per train','physical seat','FLEET-02','FLEET-04','Codex','ChatGPT','Steel Viper','Skyloop'])assert(JSON.stringify(fleet).includes(k),k);
 assert(get('gpt-park-extras-v1','gpt-park-extra-25').subphases.find(p=>p.id==='coaster-05').items.some(x=>x.includes('FLEET-01')&&x.includes('one train')));
 console.log('Shared configuration and fleet roadmap parity, ordering and dependencies verified.');
 
