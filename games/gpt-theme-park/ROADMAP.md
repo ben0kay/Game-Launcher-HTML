@@ -911,13 +911,19 @@ Southern road, coach bay, parking and coastline shifted 24 world units; 108-unit
 
 GATE-05 compatibility refinement — v0.5.341: explicit debug spawns and non-vehicle synthetic walk-ins use a map-authored 7.5-unit offset from the main gate, restoring the original 87.5 world-Z anchor for arrivals, departures and route previews. Real vehicle arrivals/returns use the current road layout. The zoom helper supports minimal camera models without world bounds. No layout, transport balance or save changes.
 
-#### GATE-06 — Transport land ownership & construction zones
+Fixed authored transport sites supersede freeform exterior land painting: GATE-06 owns the complete site art and purchase/construction foundation; GATE-10/11/15 activate their parking, coach and port operations.
+
+#### GATE-06 — Authored transport sites & construction unlocks
 
 **Planned** · `gate-06`
 
-- Introduce separately owned exterior transport-development zones, initially map-authored expandable parcels along the southern/eastern roads and waterfront. Keep ordinary park land purchases and placeable rules unchanged. Declare permitted capabilities (parking, coach stops, pedestrian plazas, admission infrastructure, dock) and safe access constraints through map/placement metadata. Reserve road corridors and future gate connections; don't permit ordinary buildings or parking to obstruct public egress.
+- Use fixed map-authored expansion sites instead of freeform transport land painting. On Sunshine Meadows, design several parking expansions with preset stall layouts, three or four additional coach/bus lay-bys in total (not per frontage), and one preset waterfront passenger port with terminal and ship berth. Place sites along the southern/eastern roads and western coast as appropriate; exact parking count, coordinates, costs and capacities remain map data for owner visual review. Preserve existing starter parking, coach bay, main gate and ordinary park land purchases.
 
-- Reuse CORE-09 registered placement, validation, cost and atomic purchase/save transactions. Support future flexible zone painting without requiring it now. Add explicit legacy defaults, previews and bounded topology invalidation on actual construction/removal; no new per-frame world scans.
+- Register immutable site definitions with stable IDs, type/capability, footprint, orientation, road and pedestrian access sockets, reserved corridors, art recipe, intended capacity, purchase price and optional unlock prerequisites. Validate bounds, non-overlap, safe road/crossing access and shore compatibility at map compilation. Keep fixed locations in the map definition, reusable logic and art in shared modules; no site-ID-specific simulation branches, ordinary building placement on public roads, or changes to existing tile-key grids.
+
+- Author complete static built graphics now: parking stall paint/aisles/driveways, lay-by kerbs and signs, and terminal/dock/berth geometry. Show unbuilt sites as unobtrusive reserved ground/markers or optional purchase previews, not fully constructed operating facilities. Use the same geometry for the preview and built site. Reuse existing inspector, finance, construction and persistence contracts for locked/reserved → purchased/under construction → built; select/click a preset site to buy it, with atomic payment and stable saved IDs, no separate land painting or movable footprint. Keep legacy saves on starter infrastructure only.
+
+- Built is distinct from operational: GATE-06 can purchase, construct and show the finished site, but new parking spaces, coach stops, ship routes and passengers remain inactive until GATE-10, GATE-11 and GATE-15 enable their respective providers. No live destinations, reservations, capacity bonuses or per-site tick loops while locked/unbuilt. Bake static meshes into existing batches, cache site lookup and update only on purchase/construction completion or access revisions. Test old saves, duplicate purchase rejection, state transitions, road protection, preview/built art parity and no early activation.
 
 #### GATE-07 — Security checkpoint models & expansion slots
 
@@ -943,21 +949,21 @@ GATE-05 compatibility refinement — v0.5.341: explicit debug spawns and non-veh
 
 - Persist durable installed lanes/settings; derive transient queue and service claims on load. Change throughput without rebuilding paths unless geometry or connectivity actually changes.
 
-#### GATE-10 — Buildable parking lots
+#### GATE-10 — Activate preset parking expansions
 
 **Planned** · `gate-10`
 
-- Allow the player to add parking lots/rows in owned roadside transport zones on either frontage, using the shared placement tools. Pilot an expandable rectangular lot/row recipe that generates stalls, aisles, markings, driveway links and pedestrian connections from one authoritative geometry. Retain the existing starter parking and legacy destinations.
+- Activate completed GATE-06 parking expansion sites, using their already-authored stall layouts, aisles, markings, driveways and pedestrian sockets. Purchase/construction use the shared site contract; do not introduce freeform parking drawing or a second building mesh. Retain the existing starter parking and legacy destinations.
 
-- Give each real stall a stable ID and exclusive vehicle reservation/occupancy; allocate only reachable spaces and release claims on departure/cancellation. Parking expansion increases physical vehicle capacity, not a hard guest cap; avoid global per-vehicle searches, invalid overlapping stalls and route rebuilds on occupancy changes. Handle safe closure/removal, occupied stalls and legacy saves.
+- Give each real stall a stable ID and exclusive reservation/occupancy; allocate only reachable built/operational spaces and release claims on departure/cancellation. Parking expansion increases physical vehicle capacity, not a hard guest cap. Cache available destinations and avoid global per-vehicle searches or route rebuilds on occupancy changes; handle closure, occupied stalls and legacy saves.
 
-#### GATE-11 — Buildable coach & bus zones
+#### GATE-11 — Activate preset coach & bus lay-bys
 
 **Planned** · `gate-11`
 
-- Allow additional bus/coach arrival, unloading and pickup bays in owned transport zones, including the new eastern road. Register reusable stop dimensions, vehicle type eligibility, approach/exit waypoints, waiting/boarding areas and pedestrian links; preserve the starter coach bay. Keep occupancy and reservations per bay, with bounded unloading and safe group handling.
+- Activate the three or four additional fixed coach/bus lay-by sites authored in GATE-06; reuse their completed visuals, access sockets, vehicle eligibility, approach/exit waypoints, waiting and pickup areas. Preserve the starter coach bay. Only completed enabled sites supply stops, with exclusive bay reservations and bounded unloading.
 
-- Allow multiple bays to operate where the road and physical space permit; do not retain a hardcoded single active stop as the final architecture. Reuse existing group and transport lifecycle; detailed yielding/pickup scheduling remains Idea 22. No parallel demand scheduler.
+- Allow multiple bays to operate where the road and physical space permit; do not retain a hardcoded single active stop as the final architecture. Reuse existing group and transport lifecycle; detailed yielding/pickup scheduling remains Idea 22. No parallel demand scheduler or arbitrary bus-stop placement.
 
 #### GATE-12 — Additional operational park entrances
 
@@ -983,13 +989,13 @@ GATE-05 compatibility refinement — v0.5.341: explicit debug spawns and non-veh
 
 - Expose bounded deferred/dropped demand and bottleneck reasons; no fixed normal population limit, unlimited request backlog, second scheduler or instant unloading into the park. Preserve starter coach semantics, deterministic tests, pause/speed and saved tuning. Ship mode is activated by GATE-15, not required earlier.
 
-#### GATE-15 — Passenger port & ship arrivals
+#### GATE-15 — Activate preset passenger port & ship arrivals
 
 **Planned** · `gate-15`
 
-- Use the existing western coastal inlet and reserved waterfront district to permit player-built passenger terminal/dock/berth infrastructure, with validated shore access, pedestrian links and compatible entrance allocation. Pilot one large passenger ship route with a reusable vessel mesh, water waypoints and finite docking/unloading/boarding; later vessel sizes and extra berths use the same transport provider metadata.
+- Activate the preset waterfront terminal, dock and berth authored in GATE-06 after purchase/construction and safe connectivity. Reuse the existing visual model and site state; add one large passenger ship route with reusable vessel mesh, water waypoints and finite docking/unloading/boarding. Later vessel sizes and optional authored berth expansions share the same provider metadata.
 
-- Reserve berths and passenger staging capacity, unload in bounded groups and route them through normal screening/admission; implement safe return/pickup and closure without stranded guests. Vessel capacities/schedules remain configurable and measured, not hardcoded promises. Reuse transport demand, group, finance, movement, rendering and reservation foundations; avoid individual ship-specific guest loops.
+- Reserve berths and passenger staging capacity, unload in bounded groups and route through normal screening/admission; implement safe return/pickup and closure without stranded guests. Capacities and schedules remain configurable and measured. Reuse transport demand, group, finance, movement, rendering and reservations; no site-specific guest loops or freeform dock placement.
 
 #### GATE-16 — Transport & admissions management interface
 
