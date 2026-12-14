@@ -30,3 +30,13 @@ assert.deepEqual(Array.from(maintenance.subphases,p=>p.id),['ops-04a','ops-04b',
 for(const p of maintenance.subphases){assert(new RegExp('\\n\\*\\*(?:Planned|Implemented in v[\\d.]+)\\*\\* · `'+p.id+'`').test(section.slice(section.indexOf('#### '+p.title),section.indexOf('#### '+p.title)+p.title.length+100)));for(const item of p.items)assert(section.includes('- '+item));}
 assert(maintenance.items.some(x=>x.includes('no mechanic-led construction')));assert(!maintenance.subphases.some(p=>p.items.some(x=>x.includes('mechanic-led staged construction'))));
 console.log('OPS-04 nested maintenance roadmap parity, scope exclusion and stable subphase IDs passed.');
+
+const litter=plan.phases.find(p=>p.id==='gpt-park-staff-06');
+assert.deepEqual(Array.from(litter.subphases,p=>p.id),['litter-00','litter-01','litter-02','litter-03','litter-04','litter-05','litter-06']);
+assert(!g.ideas.find(p=>p.id==='gpt-park-extras-v1').phases.some(p=>p.id==='gpt-park-extra-01'),'Former Idea 01 retired from active Ideas');
+const cleaning=litter.subphases.find(p=>p.id==='litter-04');
+assert.deepEqual(Array.from(cleaning.subphases,p=>p.id),['litter-04a','litter-04b','litter-04c']);
+function verifyLitter(p,depth){assert(section.includes('#'.repeat(depth)+' '+p.title+'\n\n**Planned** · `'+p.id+'`'));for(const item of p.items)assert(section.includes('- '+item));for(const child of p.subphases||[])verifyLitter(child,depth+1);}
+verifyLitter(litter,3);
+assert(cleaning.subphases[2].items.some(s=>s.includes('toilet cleaning')));
+console.log('OPS-05 consolidated waste roadmap, nested cleaning jobs and retired Idea 01 parity passed.');
