@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.300
+# GPT Theme Park — v0.5.301
+
+GUIDE-01A/B — v0.5.301: refreshed non-Assets Park Guide text for Guest Insights, ticketing, rating, finances, merchandise, ride attendants, shows, custom coaster development and maintenance. Six new static source-driven charts explain starting needs, hourly needs, stamina profiles, age modifiers, queue tolerance and accessibility. Shared accessibility metadata preserves spawn thresholds, pace and RNG order; existing SVG renderer supports signed values. No gameplay balance, Assets tab, milestone activation or navigation changes. GUIDE-01C navigation polish remains deferred.
 
 Queue balance — v0.5.300: shared default queue tolerance multiplier increases from 1.5 to 1.875 (+25%) for every queued ride and age. Base patience, boredom, needs, appeal, abandonment odds/cadence, full-queue retries and attendant bonuses are unchanged. Existing queue visits retain their admission-time snapshot; newly admitted guests use the active tuning. Visitor Lab retains explicit overrides and now uses a 0.025 multiplier slider step for the exact default.
 
