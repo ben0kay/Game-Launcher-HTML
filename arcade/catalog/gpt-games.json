@@ -1579,6 +1579,58 @@
               "Record the goal as fulfilled only after completing the target ride; use existing thoughts, memories and guest inspector to show anticipation, success or genuine disappointment if the visit ends without it. Handle closure, breakdown, demolition and unreachable targets without stale references or repeated penalties.",
               "Reuse the shared tier catalogue, arrival and visitor activity foundations; cache eligible landmark rides on relevant facility/network changes and sample only on admission or existing decision cadence. No per-frame scans, new navigation rebuilds or parallel scheduler. Test no eligible rides, mixed personalities, full queues, urgent needs, closure/removal and successful completion. This idea is planned only; tier assignment, general tier balancing and additional food shops are separate work."
             ]
+          },
+          {
+            "id": "gpt-park-extra-31",
+            "title": "Idea 31 — Universal building tiers",
+            "items": [
+              "Build upon the existing game rather than recreating it. Optional top-level tier metadata applies to any asset category; unranked assets stay neutral. Keep tier separate from ride type, condition, research and save state. Roll out ride effects independently; other categories opt in later."
+            ],
+            "subphases": [
+              {
+                "id": "tier-01a",
+                "title": "TIER-01A — Universal tier foundation",
+                "items": [
+                  "TIER-01A — v0.5.321: the asset registry validates optional integer `tier` (1–5) for any asset category and exposes immutable shared profiles. `ParkModel.assetTier(assetId)` resolves a profile; omitted tiers use Unranked (`tier:null`). All three effect multipliers are neutral at 1. No existing asset assignments, gameplay consumers, UI, research gates or save fields were added. TIER-01B–F are deferred.",
+                  "Validate declarations at registry initialization, resolve through the existing model and share immutable profiles. Focused tests cover all tiers, invalid values, unranked and different categories; live verification remains outstanding."
+                ]
+              },
+              {
+                "id": "tier-01b",
+                "title": "TIER-01B — Existing ride assignments",
+                "items": [
+                  "Planned; agree individual ride tiers first. Preserve existing research availability and legacy IDs."
+                ]
+              },
+              {
+                "id": "tier-01c",
+                "title": "TIER-01C — Ride attraction weighting",
+                "items": [
+                  "Planned; use shared visitor choice weighting with existing suitability and personality checks."
+                ]
+              },
+              {
+                "id": "tier-01d",
+                "title": "TIER-01D — Queue patience",
+                "items": [
+                  "Planned; use the existing admission-time patience snapshot, without bypassing needs, capacity or closure."
+                ]
+              },
+              {
+                "id": "tier-01e",
+                "title": "TIER-01E — Ride happiness reward",
+                "items": [
+                  "Planned; combine shared tier and condition modifiers on actual completion. Agree reward balance first."
+                ]
+              },
+              {
+                "id": "tier-01f",
+                "title": "TIER-01F — Tier presentation",
+                "items": [
+                  "Planned; expose declared tiers in the existing catalogue, inspectors and codex; respect research concealment."
+                ]
+              }
+            ]
           }
         ]
       },

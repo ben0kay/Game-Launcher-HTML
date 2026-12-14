@@ -43,6 +43,7 @@ Before authoring a placeable, decide its identity, physical dimensions, menu loc
 | `catalogueOrder` | Required for public assets | Nonnegative safe integer, choose unused order within intended group. |
 | `catalogueGroup` | Required for grouped menus | Registered group key; omit for ungrouped Paths/Manage. |
 | `catalogueCategory` | Conditional | Menu category override when different from gameplay cat (e.g. staff to facilities). |
+| `tier` | Optional | Integer 1–5; omit for unranked. Any category may opt in. Independent of tags, condition and research. Resolve through `ParkModel.assetTier(assetId)`; profiles are immutable and neutral until gameplay phases consume them. Never store tier on a placed instance. |
 | `tags` | Optional | Array of recognized tag IDs, not display labels. Include `nature` deliberately for natural scenery; avoid duplicating automatically derived tags. |
 | `capabilities` | Conditional | Declare only implemented placement/access/maintenance/model/art keys; see 1B. Omit for no special capability. |
 | `facing` | Optional | `true` for directional props, using shared placement orientation. |

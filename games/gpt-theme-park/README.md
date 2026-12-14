@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.320
+# GPT Theme Park — v0.5.321
+
+TIER-01A — v0.5.321: the asset registry validates optional integer `tier` (1–5) for any asset category and exposes immutable shared profiles. `ParkModel.assetTier(assetId)` resolves a profile; omitted tiers use Unranked (`tier:null`). All three effect multipliers are neutral at 1. No existing asset assignments, gameplay consumers, UI, research gates or save fields were added. TIER-01B–F are deferred.
 
 LITTER-01 / LITTER-02B–E review — v0.5.320: paid takeaway service retains existing immediate need relief; a separate 12-park-minute drink or 20-park-minute burger timer generates one waste unit, with at most two transient carried items. Bounded BFS uses one 313-node scratch buffer (12 cardinal steps maximum), indexed access and short routes. Unrelated facility edits retain valid routes; graph edits validate remaining hops, and invalidated or urgency-abandoned approaches consume one of three instance attempts. Expired waste cannot deposit; actual toilet entry before expiry resolves it. Age radius and retry tendency use existing Lab tuning. Sparse typed mess persists on existing disconnected public paths until demolition or cleaning. No waste-related graph rebuild, per-bin route field, physical litter mesh, fullness UI, cleanliness penalty or janitor cleaning yet; LITTER-03/04/05 remain planned.
 

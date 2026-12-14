@@ -3,6 +3,20 @@ const ParkAssetRegistry=(()=>{
  const WasteBins=typeof ParkWasteBins!=='undefined'?ParkWasteBins:require('../simulation/waste/bins.js');
  const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('../simulation/maintenance/condition.js');
  const UpgradeVisuals=typeof ParkUpgradeVisuals!=='undefined'?ParkUpgradeVisuals:require('./models/upgrade-visuals.js');
+ // Optional asset tiers are independent of categories, condition and research.
+ // Neutral profiles are intentionally not consumed by gameplay until later phases.
+ const tierProfiles=Object.freeze(Object.fromEntries([
+  ['unranked',null,'Unranked'],[1,1,'Basic'],[2,2,'Established'],
+  [3,3,'Major'],[4,4,'Signature'],[5,5,'Landmark']
+ ].map(([key,tier,label])=>[key,Object.freeze({
+  tier,label,attractionMultiplier:1,queuePatienceMultiplier:1,happinessMultiplier:1
+ })])));
+ function tierProfile(item){
+  const tier=item?.tier;
+  if(tier===undefined)return tierProfiles.unranked;
+  if(!Number.isInteger(tier)||tier<1||tier>5)throw new Error('Invalid asset tier for '+item.id);
+  return tierProfiles[tier];
+ }
  const categories={
   paths:{title:'Paths',icon:'path'},
   rides:{title:'Rides',icon:'wheel',defaultGroup:'gentle',groups:[
@@ -190,6 +204,7 @@ const ParkAssetRegistry=(()=>{
    const {id,cat,w,h,catalogueOrder,catalogueGroup,catalogueCategory=cat,capabilities={}}=item;
    if(typeof id!=='string'||!/^[a-z][a-z0-9_]*$/.test(id))throw new Error('Invalid asset ID: '+id);
    if(Object.hasOwn(items,id))throw new Error('Duplicate asset ID: '+id);
+   tierProfile(item); // Validate metadata once; no per-instance tier state.
    if(![w,h].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('Invalid footprint for '+id);
    if(item.description!==undefined&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
    if((item.height!==undefined||capabilities.placement!=='landPurchase')&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
@@ -277,6 +292,6 @@ const ParkAssetRegistry=(()=>{
   }
   return {items,catalogue};
  }
- return {create,constructionProfiles};
+ return {create,constructionProfiles,tierProfiles,tierProfile};
 })();
 if(typeof module!=='undefined')module.exports=ParkAssetRegistry;

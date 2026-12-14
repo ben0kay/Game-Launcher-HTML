@@ -1265,6 +1265,50 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 - Reuse the shared tier catalogue, arrival and visitor activity foundations; cache eligible landmark rides on relevant facility/network changes and sample only on admission or existing decision cadence. No per-frame scans, new navigation rebuilds or parallel scheduler. Test no eligible rides, mixed personalities, full queues, urgent needs, closure/removal and successful completion. This idea is planned only; tier assignment, general tier balancing and additional food shops are separate work.
 
 
+### Idea 31 — Universal building tiers
+
+**TIER-01A implemented foundation; TIER-01B–F planned** · `gpt-park-extra-31`
+
+- Build upon the existing game rather than recreating it. Optional top-level tier metadata applies to any asset category; unranked assets stay neutral. Keep tier separate from ride type, condition, research and save state. Roll out ride effects independently; other categories opt in later.
+
+#### TIER-01A — Universal tier foundation
+
+**Implemented foundation** · `tier-01a`
+
+- TIER-01A — v0.5.321: the asset registry validates optional integer `tier` (1–5) for any asset category and exposes immutable shared profiles. `ParkModel.assetTier(assetId)` resolves a profile; omitted tiers use Unranked (`tier:null`). All three effect multipliers are neutral at 1. No existing asset assignments, gameplay consumers, UI, research gates or save fields were added. TIER-01B–F are deferred.
+- Validate declarations at registry initialization, resolve through the existing model and share immutable profiles. Focused tests cover all tiers, invalid values, unranked and different categories; live verification remains outstanding.
+
+#### TIER-01B — Existing ride assignments
+
+**Planned** · `tier-01b`
+
+- Planned; agree individual ride tiers first. Preserve existing research availability and legacy IDs.
+
+#### TIER-01C — Ride attraction weighting
+
+**Planned** · `tier-01c`
+
+- Planned; use shared visitor choice weighting with existing suitability and personality checks.
+
+#### TIER-01D — Queue patience
+
+**Planned** · `tier-01d`
+
+- Planned; use the existing admission-time patience snapshot, without bypassing needs, capacity or closure.
+
+#### TIER-01E — Ride happiness reward
+
+**Planned** · `tier-01e`
+
+- Planned; combine shared tier and condition modifiers on actual completion. Agree reward balance first.
+
+#### TIER-01F — Tier presentation
+
+**Planned** · `tier-01f`
+
+- Planned; expose declared tiers in the existing catalogue, inspectors and codex; respect research concealment.
+
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`
