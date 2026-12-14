@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15242a"><title>Frostwild GPT</title><link rel="stylesheet" href="ui/style.css?v=0.4.0"></head>
 <body><canvas id="world" tabindex="0" aria-label="First-person forest view"></canvas>
-<main id="menu"><a class="back" href="../../arcade.html">← Nexus Arcade</a><section><p class="eyebrow">NORTHERN WILDERNESS · EXPLORATION PROTOTYPE</p><h1>FROSTWILD<span>GPT</span></h1><p class="subtitle">Beyond the last road, the forest waits.</p><button id="start" class="primary">Start exploration</button><label><input type="checkbox" id="invert" checked> Invert vertical mouse look</label><label><input type="checkbox" id="shake" checked> Combat camera shake</label><label><input type="checkbox" id="head-bob" checked> Walking camera head bob</label><label>Render quality <select id="quality"><option value="1">Balanced</option><option value="1.5">High</option><option value=".7">Performance</option></select></label><p class="hint">Desktop only · Arrow keys / WASD · LShift run · RShift sprint · Mouse look · M map · Esc pause · LMB slash · MMB overhead · 1–8 hotbar</p><details><summary>What's new · <span id="release-version">v0.4.2</span></summary><div id="release-history"></div></details><p id="defeat-note" hidden>You fell in combat. Retry from the starting trail.</p><p id="loading" role="status"></p><p id="error" role="alert"></p></section></main>
+<main id="menu"><a class="back" href="../../arcade.html">← Nexus Arcade</a><section><p class="eyebrow">NORTHERN WILDERNESS · EXPLORATION PROTOTYPE</p><h1>FROSTWILD<span>GPT</span></h1><p class="subtitle">Beyond the last road, the forest waits.</p><button id="start" class="primary">Start exploration</button><label><input type="checkbox" id="invert" checked> Invert vertical mouse look</label><label><input type="checkbox" id="shake" checked> Combat camera shake</label><label><input type="checkbox" id="head-bob" checked> Walking camera head bob</label><label>Render quality <select id="quality"><option value="1">Balanced</option><option value="1.5">High</option><option value=".7">Performance</option></select></label><p class="hint">Desktop only · Arrow keys / WASD · LShift run · RShift sprint · Mouse look · M map · Esc pause · LMB slash · MMB overhead · 1–8 hotbar</p><details><summary>What's new · <span id="release-version">v0.4.3</span></summary><div id="release-history"></div></details><p id="defeat-note" hidden>You fell in combat. Retry from the starting trail.</p><p id="loading" role="status"></p><p id="error" role="alert"></p></section></main>
 <div id="hud" hidden><div id="damage-flash" aria-hidden="true"></div><div id="player-panel"><div class="health-caption"><span>HEALTH</span><span id="player-health-value">100 / 100</span></div><progress class="health-meter" id="player-health" max="100" value="100" aria-label="Player health"></progress></div><div id="enemy-panel" hidden><div class="health-caption"><span id="enemy-name">Skeleton</span><span id="enemy-health-value"></span></div><progress class="health-meter" id="enemy-health" max="65" value="65" aria-label="Enemy health"></progress></div><span class="location">FROSTWILD <small>THE NORTHERN WOODS</small></span><span id="fps"></span><button id="map-button" title="World map (M)">Map [M]</button><button id="pause">Pause</button><i class="crosshair"></i><div class="equipment-hud"><div id="equipped-name"></div><div id="hotbar" role="group" aria-label="Equipment hotbar"></div><div class="attack-hint">LMB Slash · MMB Overhead</div></div><span id="hint" class="playhint">Click to capture mouse · drag to look if unavailable</span></div>
 <section id="map-panel" hidden aria-label="World map"><div class="map-card"><header><div><p class="eyebrow">NORTHERN WILDERNESS</p><h2>World map</h2></div><button id="map-close">Return [M]</button></header><div class="map-north">N ↑</div><canvas id="map-canvas" aria-label="Terrain overview and player location"></canvas><footer><span id="map-position"></span><span>2.048 km × 2.048 km · North up</span></footer><p class="hint">Gold arrow: player and facing · Pale line: forest trail</p></div></section>
 <script defer src="core/config.js?v=0.4.1"></script>
@@ -19,21 +19,21 @@
 <script defer src="rendering/shaders.js?v=0.3.0"></script>
 <script defer src="rendering/webgl.js?v=0.3.0"></script>
 <script defer src="rendering/stream.js?v=0.3.0"></script>
-<script defer src="content/items.js?v=0.4.0"></script>
-<script defer src="content/enemies.js?v=0.4.2"></script>
+<script defer src="content/items.js?v=0.4.3"></script>
+<script defer src="content/enemies.js?v=0.4.3"></script>
 <script defer src="simulation/equipment.js?v=0.4.0"></script>
-<script defer src="simulation/combat.js?v=0.4.2"></script>
+<script defer src="simulation/combat.js?v=0.4.3"></script>
 <script defer src="rendering/weapon-mesh.js?v=0.3.1"></script>
 <script defer src="rendering/weapon-view.js?v=0.3.1"></script>
 <script defer src="rendering/skeleton-mesh.js?v=0.4.0"></script>
 <script defer src="rendering/skeleton-rig.js?v=0.4.1"></script>
-<script defer src="rendering/skeleton-death.js?v=0.4.2"></script>
-<script defer src="rendering/enemy-view.js?v=0.4.2"></script>
+<script defer src="rendering/skeleton-death.js?v=0.4.3"></script>
+<script defer src="rendering/enemy-view.js?v=0.4.3"></script>
 <script defer src="rendering/camera-shake.js?v=0.4.1"></script>
 <script defer src="rendering/renderer.js?v=0.4.1"></script>
 <script defer src="simulation/player.js?v=0.4.1"></script>
 <script defer src="input/controls.js?v=0.3.0"></script>
-<script defer src="content/releases.js?v=0.4.2"></script>
+<script defer src="content/releases.js?v=0.4.3"></script>
 <script defer src="ui/interface.js?v=0.4.1"></script>
 <script defer src="ui/world-map.js?v=0.3.0"></script>
 <script defer src="ui/hotbar.js?v=0.3.0"></script>

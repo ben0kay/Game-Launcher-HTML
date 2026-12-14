@@ -12,7 +12,7 @@ function create(gl){
   function draw(actors,camera,time,stats){
    if(!actors?.length)return;gl.useProgram(program);gl.uniform3f(u.uEye,camera.x,camera.y,camera.z);gl.uniform3fv(u.uRight,camera.right);gl.uniform3fv(u.uUp,camera.up);gl.uniform3fv(u.uForward,camera.forward);gl.uniform1f(u.uAspect,camera.aspect);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
    for(const a of attrs){gl.enableVertexAttribArray(a.loc);gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,C.stride*4,a.offset);}
-   for(const e of actors){if(e.def.rig!=='skeleton')continue;const coverage=F.skeletonDeath.coverage(e);if(coverage<=0){death.forget(e);continue;}stats.totalTriangles+=count/3;bounds.x=e.x;bounds.y=e.y+.9;bounds.z=e.z;bounds.r=e.hp>0?2.4:3.2;if(!F.camera.visible(camera,bounds))continue;
+   for(const e of actors){if(e.def.rig!=='skeleton')continue;const coverage=F.skeletonDeath.coverage(e);if(coverage<=0){death.forget(e);continue;}stats.totalTriangles+=count/3;bounds.x=e.x;bounds.y=e.y+.9;bounds.z=e.z;bounds.r=e.hp>0?2.4:5;if(!F.camera.visible(camera,bounds))continue;
     gl.uniformMatrix4fv(u['uBones[0]'],false,e.hp>0?F.skeletonRig.pose(rig,e,time):death.pose(e));gl.uniform1f(u.uFlash,e.hp>0?e.flash/.18:0);gl.uniform1f(u.uCoverage,coverage);gl.drawArrays(gl.TRIANGLES,0,count);stats.triangles+=count/3;stats.drawCalls++;
    }
    for(const a of attrs)gl.disableVertexAttribArray(a.loc);

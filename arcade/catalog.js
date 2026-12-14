@@ -10876,7 +10876,7 @@ const GAMES = [
     "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
     "guidePath": "games/frostwild-gpt/AGENTS.md",
     "theme": "frostwild-gpt",
-    "updatedAt": "2026-12-14T02:52:00Z",
+    "updatedAt": "2026-12-14T13:07:00Z",
     "summary": "Explore a deterministic 2.048 × 2.048 kilometre wilderness with rolling hills, rare mountains and trails. Fight six sword-wielding skeletons using two timed sword attacks, sprint and an eight-slot hotbar. Nearby chunks stream with three scenery LODs. Desktop only.",
     "infoStats": [
       {
@@ -10914,7 +10914,7 @@ const GAMES = [
           "Melee — Range, facing and obstruction checks, timed damage, player/enemy health, death and retry.",
           "Feedback — Independent optional swing and hit camera shake, plus optional movement head bob.",
           "Movement — Left Shift runs at 6.5 m/s; Right Shift sprints at 8.6 m/s.",
-          "Death — Skeletons break apart into bones and a dropped sword, settle on the terrain and dissolve after 4.5 seconds."
+          "Death — Skeleton bones and sword scatter with randomized directional impulses, gravity, tumbling and terrain bounces, then dissolve after 4.5 seconds."
         ]
       },
       {

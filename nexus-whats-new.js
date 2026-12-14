@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-frostwild-scatter-physics","date":"2026-12-14","area":"Arcade","summary":"Frostwild GPT v0.4.3 makes skeleton deaths varied with randomized bone impulses, gravity, tumbling, terrain bounces and friction.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-14-service-monitor-foundation","date":"2026-12-14","area":"Service Monitor","summary":"Added a Home shortcut, Global Service Monitor dashboard, ten official source links, reusable status engine and twelve-phase roadmap. Live data integration is planned next.","href":"service-monitor/index.html"},
   {"id":"2026-12-14-deals-foundation","date":"2026-12-14","area":"Deals & Savings","summary":"Added a Canada-first Deals category, retailer directory, coupon notebook, saved deals, CheapShark offer adapter and eleven-phase roadmap; live verification and additional licensed feeds pending.","href":"deals/index.html"},
   {"id":"2026-12-14-market-widget-frame","date":"2026-12-14","area":"Stock Market","summary":"Replaced the blank nested TradingView chart integration with direct provider-hosted frames, visible fallback links and a hide-chart control; live rendering verification remains pending.","href":"stock-market.html"},

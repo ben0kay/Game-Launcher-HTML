@@ -11,4 +11,5 @@
 - FROST-05A — First combat foundation: timed player melee, health, one sword-wielding skeleton, pursuit, wind-up/strike/recovery, death, retry and optional camera shake. Implemented; browser/device acceptance pending.
 - FROST-05A.1 — Multiple skeleton encounters, separation, improved rig gait and timed attack keyframes, independent camera shake, walking head bob and RShift sprint. Implemented; browser/device acceptance pending.
 - FROST-05A.2 — Skeleton death presentation: detached bone pieces and sword, terrain-aware landing, short rest and dissolve, then render/HUD retirement. Implemented; browser/device acceptance pending.
+- FROST-05A.3 — Physics-like randomized bone scatter: seeded per-kill velocity/spin, weapon-direction bias, fixed-step gravity and terrain bounce/friction with bounded settling. Implemented; browser/device acceptance pending.
 - FROST-05 — RPG expansion: define next steps for additional enemies, advanced navigation, loot, blocking, quests and progression.

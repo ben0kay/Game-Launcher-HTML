@@ -16,7 +16,7 @@ function canHit(a,b,reach,arc,yaw,pitch,collision,ay,by){
  if(Math.abs(Math.atan2(dy,Math.max(.001,d))-pitch)>Math.PI*.29)return false;
  return lineClear(a,b,collision,ay,by);
 }
-function create(collision){
+function create(collision,visualRandom=Math.random){
  const actors=F.enemies.encounters.map(r=>{const def=F.enemies.records[r.type],z=r.trailZ,x=F.terrain.trail(z);return {id:r.id,def,x,z,y:F.terrain.ground(x,z),homeX:x,homeZ:z,yaw:0,hp:def.maxHp,maxHp:def.maxHp,state:'idle',elapsed:0,cooldown:0,walk:0,gait:0,phase:r.trailZ*.17,flash:0};});
  function strike(player,id){
   const profile=F.items.attacks[id];if(!profile||player.hp<=0)return null;
@@ -25,7 +25,8 @@ function create(collision){
    if(canHit(player,e,profile.reach,profile.arc,player.yaw,player.pitch,collision,player.y,e.y+1.05)){target=e;nearest=d;}}
   if(!target)return null;
   damage(target,profile.damage);target.flash=.18;
-  if(!target.hp){target.deathPose={...target,hp:1};target.state='dead';target.elapsed=0;}else if(target.state!=='attack'){target.state='chase';}
+  if(!target.hp){target.deathPose={...target,hp:1};const impulse=profile.deathImpulse||{forward:.5,side:0,lift:0},sy=Math.sin(player.yaw),cy=Math.cos(player.yaw);
+   target.deathMotion={seed:Math.floor(visualRandom()*4294967296)>>>0,x:sy*impulse.forward+cy*impulse.side,z:-cy*impulse.forward+sy*impulse.side,lift:impulse.lift};target.state='dead';target.elapsed=0;}else if(target.state!=='attack'){target.state='chase';}
   return target;
  }
  function walkToward(e,x,z,dt,stop=0){
@@ -39,7 +40,7 @@ function create(collision){
  }
  function tick(player,dt){
   let playerHit=false;for(const e of actors){
-   if(e.hp<=0){const duration=e.def.death.duration;if(e.elapsed<duration){e.elapsed=Math.min(duration,e.elapsed+dt);if(e.elapsed>=duration)delete e.deathPose;}continue;}
+   if(e.hp<=0){const duration=e.def.death.duration;if(e.elapsed<duration){e.elapsed=Math.min(duration,e.elapsed+dt);if(e.elapsed>=duration){delete e.deathPose;delete e.deathMotion;}}continue;}
    e.gait+=(Number(e.state==='walk')-e.gait)*(1-Math.exp(-dt*12));
    e.flash=Math.max(0,e.flash-dt);e.cooldown=Math.max(0,e.cooldown-dt);
    if(player.hp<=0)continue;

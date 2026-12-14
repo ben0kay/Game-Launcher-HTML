@@ -69,10 +69,10 @@ function enemySword(t){model.elapsed=t;const m=F.skeletonRig.pose(anim,model,0),
 const raised=enemySword(model.def.windup),contact=enemySword(model.def.impact),follow=enemySword(.75);
 assert(contact.direction[2]>.8);assert(raised.tip[1]>contact.tip[1]&&follow.tip[1]<contact.tip[1]);
 // A lethal strike detaches the current pose, settles the pieces and retires the corpse.
-const scatterFight=F.combat.create(F.collision.create()),corpse=scatterFight.actors[0],attacker=F.player.create();
+const scatterFight=F.combat.create(F.collision.create(),()=>42/4294967296),corpse=scatterFight.actors[0],attacker=F.player.create();
 attacker.x=corpse.x;attacker.z=corpse.z+1.4;attacker.y=F.terrain.ground(attacker.x,attacker.z)+C.eye;attacker.pitch=Math.atan2(corpse.y+1.05-attacker.y,1.4);
 corpse.state='attack';corpse.elapsed=corpse.def.windup;
-assert(scatterFight.strike(attacker,'overhead'));assert(scatterFight.strike(attacker,'overhead'));assert.equal(corpse.hp,0);assert.equal(corpse.deathPose.state,'attack');
+assert(scatterFight.strike(attacker,'overhead'));assert(scatterFight.strike(attacker,'overhead'));assert.equal(corpse.hp,0);assert.equal(corpse.deathPose.state,'attack');assert.equal(corpse.deathMotion.seed,42);
 const scatter=F.skeletonDeath.create(bones),lethal=Array.from(F.skeletonRig.pose(F.skeletonRig.create(),corpse.deathPose,0));
 assert(scatter.pose(corpse).every((v,i)=>Math.abs(v-lethal[i])<1e-5));
 for(const t of [.1,.3,.6,.95,1.2,3.2,4]){
@@ -80,5 +80,23 @@ for(const t of [.1,.3,.6,.95,1.2,3.2,4]){
  for(let i=0;i<bones.length;i+=C.stride){const o=bones[i+9]*16,a=bones[i],b=bones[i+1],c=bones[i+2],x=m[o]*a+m[o+4]*b+m[o+8]*c+m[o+12],y=m[o+1]*a+m[o+5]*b+m[o+9]*c+m[o+13],z=m[o+2]*a+m[o+6]*b+m[o+10]*c+m[o+14];assert(y>=F.terrain.ground(x,z)-.04);}
 }
 const resting=scatter.pose(corpse);corpse.elapsed=4.2;assert.equal(scatter.pose(corpse),resting);assert(F.skeletonDeath.coverage(corpse)>0&&F.skeletonDeath.coverage(corpse)<1);
-const survivingHp=attacker.hp;scatterFight.tick(attacker,1);assert.equal(corpse.elapsed,corpse.def.death.duration);assert.equal(F.skeletonDeath.coverage(corpse),0);assert.equal(corpse.deathPose,undefined);assert.notEqual(scatterFight.nearby(attacker),corpse);assert.equal(attacker.hp,survivingHp);
+const survivingHp=attacker.hp;scatterFight.tick(attacker,1);assert.equal(corpse.elapsed,corpse.def.death.duration);assert.equal(F.skeletonDeath.coverage(corpse),0);assert.equal(corpse.deathPose,undefined);assert.equal(corpse.deathMotion,undefined);assert.notEqual(scatterFight.nearby(attacker),corpse);assert.equal(attacker.hp,survivingHp);
+// Visual seeds and attack directions change the scatter without changing game state.
+// A late first draw reconstructs exactly the same result as sequential frames.
+function scatterSample(seed,action='overhead'){
+ const fight=F.combat.create(F.collision.create(),()=>seed/4294967296),e=fight.actors[0],p=F.player.create();
+ p.x=e.x;p.z=e.z+1.4;p.y=F.terrain.ground(p.x,p.z)+C.eye;p.pitch=Math.atan2(e.y+1.05-p.y,1.4);
+ e.state='attack';e.elapsed=e.def.windup;
+ while(e.hp>0)assert(fight.strike(p,action));
+ return e;
+}
+const seedA=scatterSample(42),seedB=scatterSample(43),slashDeath=scatterSample(42,'slash');
+const directEffect=F.skeletonDeath.create(bones),stepEffect=F.skeletonDeath.create(bones);
+seedA.elapsed=seedA.def.death.scatter;const direct=Array.from(directEffect.pose(seedA));
+for(let i=0;i<=Math.round(seedA.def.death.scatter*60);i++){seedA.elapsed=i/60;stepEffect.pose(seedA);}
+assert.deepEqual(Array.from(stepEffect.pose(seedA)),direct);
+for(const sample of [seedB,slashDeath]){
+ sample.elapsed=sample.def.death.scatter;const other=Array.from(directEffect.pose(sample));
+ assert(other.some((v,i)=>Math.abs(v-direct[i])>.01));
+}
 console.log('Frostwild world/LOD/seams/collision/stream checks passed: '+ids.size+' local objects; LOD triangles '+meshes.map(m=>m.count/3).join('/')+'; spawn resident MiB '+(firstBytes/1048576).toFixed(1));
