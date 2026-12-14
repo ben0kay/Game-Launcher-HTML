@@ -18,6 +18,7 @@ assert.equal(s.access.reduce((n,a)=>n+a.count,0),3);
 assert.equal(I.feedback(s,[{label:'Food',missed:4,reason:'Full'}]).length,1);
 assert.match(I.feedback(s,[{label:'Food',missed:5,reason:'No reachable entrance'}])[1],/paths and facility entrances/);
 assert.deepEqual(I.feedback(I.create([]).snapshot()),[]);
+assert.match(I.feedback(I.create([]).snapshot(),[{label:'Rest',missed:0,waiting:3,capacity:4,occupied:4}])[0],/3 waiting/);
 const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'../games/gpt-theme-park');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 for(const url of ['simulation/visitors/guest-insights.js?v=1','ui/hud/guest-insights-panel.js?v=1','ui/hud/guest-insights.css?v=1']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
