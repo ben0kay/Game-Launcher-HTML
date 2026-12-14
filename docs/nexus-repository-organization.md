@@ -308,6 +308,10 @@ Review corrections:
 
 ORG-03 remains partial until corrected independent browser verification passes. No gameplay edits, application moves or storage changes were made in this review.
 
+#### ORG-03D closeout — 2026-12-14
+
+2026-12-14 ORG-03D closeout: [baseline CI](https://github.com/ben0kay/Nexus/actions/runs/49368249396) passed focused Node generator/registry checks, strict desktop/mobile Chromium back-forward restoration and dual-prefix offline checks, but failed the Kitchen v15-to-v18 header screenshot after the approved Deals menu addition and the URL guard on a historical Arcade commit citation. The closeout isolates the approved menu addition for strict historical screenshot parity, compares fresh/upgraded/offline current headers, and permits only matching full-SHA Markdown citations in catalogue phase items; generated catalogue parity remains required. No production code, data, routes or storage changed. Corrected CI and remaining assertions must pass before ORG-03 is marked implemented.
+
 ### ORG-04 — Compatibility, baseline & migration tooling
 Establish safe relocation machinery before moving features.
 

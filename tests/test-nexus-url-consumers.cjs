@@ -24,10 +24,46 @@ for(const [f,expected] of Object.entries({'nexus-dashboard.js':"NexusURLs.data('
  const escape=s=>s.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&');
  const owner=escape(config.owner),names=[config.repository,'Game-Launcher-HTML','Nexus'].map(escape).join('|');
  const literal=new RegExp('(?:github\\.com/'+owner+'/|raw\\.githubusercontent\\.com/'+owner+'/|'+owner+'\\.github\\.io/)(?:'+names+')(?=[/\\s"\\x27]|$)','i');
+ // Historical commit citations in authored roadmap prose are not runtime dependencies.
+ const citation=new RegExp('\\[([a-f0-9]{7,40})\\]\\(https://github\\.com/'+owner+'/(?:'+names+')/commit/([a-f0-9]{40})\\)','gi');
+ function stripCitations(value){
+  return value.replace(citation,(match,label,sha)=>sha.toLowerCase().startsWith(label.toLowerCase())?label:match);
+ }
+ function sanitizeCatalogue(games){
+  function phase(p){
+   if(!p||typeof p!=='object')return;
+   if(Array.isArray(p.items))p.items=p.items.map(item=>typeof item==='string'?stripCitations(item):item);
+   if(Array.isArray(p.subphases))p.subphases.forEach(phase);
+  }
+  for(const game of games)if(Array.isArray(game.ideas))for(const plan of game.ideas){
+   if(Array.isArray(plan.phases))plan.phases.forEach(phase);
+   else phase(plan);
+  }
+  return games;
+ }
+ const sampleSha='1234567890abcdef1234567890abcdef12345678';
+ const historical='[1234567](https://github.com/'+config.owner+'/'+config.repository+'/commit/'+sampleSha+')';
+ const wrong=historical.replace('[1234567]','[7654321]');
+ const operational='https://github.com/'+config.owner+'/'+config.repository+'/blob/main/index.html';
+ const sample=sanitizeCatalogue([{file:historical,ideas:[{phases:[{items:[historical,wrong,operational],subphases:[{items:[historical]}]}]}]}])[0];
+ assert.equal(sample.file,historical,'A functional field must not be exempt');
+ assert.deepEqual(sample.ideas[0].phases[0].items,['1234567',wrong,operational]);
+ assert.deepEqual(sample.ideas[0].phases[0].subphases[0].items,['1234567']);
+ assert(literal.test(sample.file)&&literal.test(wrong)&&literal.test(operational));
  const files=execFileSync('git',['ls-files','-z'],{cwd:root,maxBuffer:32*1024*1024}).toString().split('\0').filter(Boolean);
  for(const file of files){
   if(excluded.has(file)||/^(?:tests|docs|games|\.github)\//.test(file)||!/\.html$|\.js$|\.cjs$|\.css$|\.json$|\.webmanifest$/i.test(file))continue;
   let source=read(file);
+  if(/^arcade\/catalog\/(?:gpt|perchance|unclassified)-games\.json$/.test(file)){
+   source=JSON.stringify(sanitizeCatalogue(JSON.parse(source)));
+  }else if(file==='arcade/catalog.js'){
+   // Verify generated bundle parity and inspect GAMES with the same narrow rules.
+   // DEVELOPMENT and all other bytes remain guarded.
+   assert.equal(source,require('../arcade/sync-catalog.cjs').compile(),'Arcade catalogue drift');
+   const games=source.match(/const GAMES = (\[[\s\S]*?\]);\n\/\/ Public owner-supplied/);
+   assert(games,'Expected generated catalogue JSON');
+   source=source.replace(games[1],()=>JSON.stringify(sanitizeCatalogue(JSON.parse(games[1]))));
+  }
   if(file.endsWith('.html')){
    source=source.replace(/<a data-nexus-url="(?:commits|contributor-guide)" href="[^"]*"/g,'<a');
    source=[...source.matchAll(/(?:href|src|action)\s*=\s*["']([^"']+)["']/gi)].map(x=>x[1]).join('\n')+'\n'+[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).join('\n');

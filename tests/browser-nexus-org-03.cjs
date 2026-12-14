@@ -12,6 +12,27 @@ const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg'
  '.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
 let upgraded=false;
 const misses=[];
+const approvedKitchenLinks=[{href:'deals/index.html',label:'Deals',current:null}];
+const kitchenLinks=page=>page.locator('.portal-nav a').evaluateAll(links=>links.map(a=>({
+ href:a.getAttribute('href'),label:a.textContent.trim(),current:a.getAttribute('aria-current')
+})));
+async function headerScreenshot(page){
+ await page.evaluate(async()=>{await document.fonts.ready});
+ return page.locator('.portal-header').screenshot({animations:'disabled',caret:'hide'});
+}
+async function withoutApprovedKitchenLinks(page,fn){
+ // Temporarily remove only approved additions in this disposable fixture, restoring actual nodes.
+ const removed=await page.evaluateHandle(links=>links.map(({href})=>{
+  const matches=[...document.querySelectorAll('.portal-nav a')].filter(a=>a.getAttribute('href')===href);
+  if(matches.length!==1)throw Error('Expected one approved navigation addition: '+href);
+  const node=matches[0],parent=node.parentNode,next=node.nextSibling;
+  node.remove();return {node,parent,next};
+ }),approvedKitchenLinks);
+ try{return await fn()}finally{
+  await removed.evaluate(entries=>{for(const {node,parent,next} of entries)parent.insertBefore(node,next)});
+  await removed.dispose();
+ }
+}
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1');
  try{
@@ -117,7 +138,9 @@ const server=http.createServer((req,res)=>{
   await kitchen.goto(entry);
   await kitchen.waitForFunction(()=>!!navigator.serviceWorker.controller);
   console.log('Kitchen v15 worker installed');
-  const before=await kitchen.locator('.portal-header').screenshot();
+  const oldLinks=await kitchenLinks(kitchen);
+  for(const {href} of approvedKitchenLinks)assert(!oldLinks.some(link=>link.href===href),'Approved addition must not exist in v15');
+  const before=await headerScreenshot(kitchen);
   await context.setOffline(true);
   await kitchen.reload();
   assert(await kitchen.locator('#recipeTab').isVisible());
@@ -132,11 +155,26 @@ const server=http.createServer((req,res)=>{
   console.log('Kitchen v18 worker activated');
   await kitchen.reload();
   await kitchen.waitForFunction(()=>typeof NexusApps?.byLocation==='function');
-  assert((await kitchen.locator('.portal-header').screenshot()).equals(before),'Kitchen header screenshot parity');
+  const newLinks=await kitchenLinks(kitchen);
+  assert.deepEqual(newLinks,[...oldLinks,...approvedKitchenLinks],'Only reviewed navigation additions may differ from Kitchen v15');
+  const normalized=await withoutApprovedKitchenLinks(kitchen,()=>headerScreenshot(kitchen));
+  assert(normalized.equals(before),'Kitchen v15 header screenshot parity after isolating approved additions');
+  const upgradedHeader=await headerScreenshot(kitchen);
+  const freshContext=await browser.newContext({viewport:kitchen.viewportSize(),serviceWorkers:'block'});
+  try{
+   const fresh=await freshContext.newPage();
+   await fresh.goto(entry);
+   await fresh.waitForFunction(()=>typeof NexusApps?.byLocation==='function');
+   assert.deepEqual(await kitchenLinks(fresh),newLinks,'Fresh and upgraded Kitchen navigation');
+   assert((await headerScreenshot(fresh)).equals(upgradedHeader),'Fresh and upgraded Kitchen header screenshot parity');
+  }finally{await freshContext.close()}
+  console.log('Kitchen historical and fresh header parity passed');
   await context.setOffline(true);
   await kitchen.reload();
   assert(await kitchen.locator('#recipeTab').isVisible());
   assert.equal(await kitchen.evaluate(()=>NexusApps.byLocation(location.href).id),'recipes');
+  assert.deepEqual(await kitchenLinks(kitchen),newLinks,'Offline upgraded Kitchen navigation');
+  assert((await headerScreenshot(kitchen)).equals(upgradedHeader),'Online and offline upgraded Kitchen header screenshot parity');
   const legacyResponse=await kitchen.evaluate(async()=>{const response=await fetch('core/applications.js?v=2');return [response.status,(await response.text()).includes('byLocation')]});
   assert.deepEqual(legacyResponse,[200,true]);
   await context.setOffline(false);
