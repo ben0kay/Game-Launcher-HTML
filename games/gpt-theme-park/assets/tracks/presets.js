@@ -28,7 +28,7 @@ const ParkTrackPresets=(()=>{
   function validate(items){for(const item of Object.values(items))timelineFor(item.construction)}
   return Object.freeze({get,timelineFor,progress,validate});
  }
- const registry=create({skyloop:C});
+ const registry=create({skyloop:C,miniature_railway:C.miniatureRailway});
  if(typeof ParkModel!=='undefined')registry.validate(ParkModel.items);
  return Object.freeze({...registry,create});
 })();

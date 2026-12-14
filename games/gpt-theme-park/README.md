@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.385
+# GPT Theme Park — v0.5.386
+
+RAILWAY-01 — Little Meadow Railway (10 × 8 tiles, $2,800, eight seats, $3 fare, 26-second circuit) uses shared preset track construction, motion and queue/maintenance lifecycle. Ground-level oval, covered platform, locomotive, two open carriages and catalogue art. Shared Track Core drives seat and model transforms. Fixed layout, no track editor or fleet controls; no new save fields. Focused regression added; full CI and browser verification pending.
 
 Roadmap planning only — Major Plan 5 Idea 33 (SAVE-01/02) adds complete simulation snapshots, modular capture/restore hooks, visitor/staff/ride/transport continuity and IndexedDB migration, with integrated recovery and scale tests. QOL-07 retains convenience and portable save UX. Ideas mirror regenerated; no runtime, save schema or game version changes.
 

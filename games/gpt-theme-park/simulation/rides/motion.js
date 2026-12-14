@@ -160,7 +160,11 @@ const ParkRideMotion=(()=>{
    seat(b,r,slot){const p=this.pose(b,r,'car',slot.car);return p?seated(p,slot):null}
   },
   coaster:{
-   pose:(b,r,_part,index)=>C.pose(b,index,runningProgress(r,r?.def?.duration??M.items[b.id].ride.duration)),
+   pose:(b,r,_part,index)=>{
+    const item=M.items[b.id],key=item.construction?.trackPreset??'skyloop';
+    const preset=typeof ParkTrackPresets!=='undefined'?ParkTrackPresets.get(key):key==='skyloop'?C:C.miniatureRailway;
+    return preset.pose(b,index,runningProgress(r,r?.def?.duration??item.ride.duration));
+   },
    seat(b,r,slot){return seated(this.pose(b,r,'car',slot.car),slot)}
   }
  };

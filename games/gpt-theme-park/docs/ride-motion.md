@@ -64,3 +64,6 @@ TRACK-EDIT-02 integration detail: unchanged selections retain the paid first-fau
 
 
 Coaster clearance playtest relaxation — v0.5.383: per owner request, Steel Viper temporarily sets its existing train clearance profile's station and adjacent-car checks to nonblocking (`checkStation:false`, `checkAdjacentCars:false`). Both editor and operating compiler use the same policy. No new phase, UI, geometry, save fields or simulation loops. Visual clipping is acceptable for this playtest; green means valid under the relaxed policy, not physically collision-free. Ground, support, abrupt tangent, station fit/length, construction and ownership checks remain. Other profiles default to strict checks; restore the two flags to true (or remove them) to re-enable.
+
+
+RAILWAY-01: fixed preset rides using `ride.motion:'coaster'` resolve their circuit from `construction.trackPreset`. Little Meadow Railway registers its level circuit alongside Skyloop; locomotive and carriage builders use the same shared part poses as passengers. Car zero is the locomotive; seats belong to cars 1 and 2. Use the preset's placement.delay and appendDelays for track stage geometry. No separate ride clock or pathfinding.
