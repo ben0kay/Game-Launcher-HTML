@@ -447,6 +447,29 @@ const records=[
   "parent": "stock-market",
   "roadmap": null,
   "recent": true
+},
+{
+  "id": "deals",
+  "href": "deals/index.html",
+  "name": "Deals & Savings",
+  "icon": "◇",
+  "category": "Shopping",
+  "description": "Canadian savings sources, coupon notebook and live game deals.",
+  "parent": "home",
+  "roadmap": "deals/roadmap.html",
+  "recent": true,
+  "roadmapOrder": 12
+},
+{
+  "id": "deals-roadmap",
+  "href": "deals/roadmap.html",
+  "name": "Deals & Savings Roadmap",
+  "icon": "◇",
+  "category": "Shopping",
+  "description": "Deals and savings development phases.",
+  "parent": "deals",
+  "roadmap": null,
+  "recent": true
 }
 ];
 // Group membership and intentional context-specific display labels.
@@ -477,8 +500,10 @@ const menus={
       "GPS"
     ],
     ["utility-toolbox"],
-    ["stock-market"]
+    ["stock-market"],
+    ["deals","Deals"]
   ],
+  "deals": [["deals","Overview"],["deals-roadmap","Development roadmap"]],
   "markets": [
     ["stock-market","Overview"],
     ["stock-market-roadmap","Development roadmap"]

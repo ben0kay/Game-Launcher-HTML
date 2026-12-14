@@ -98,3 +98,7 @@ The read-only validator rejects unsafe/traversal/Windows-reserved paths, case-fo
 Concurrent Theme Park work changed 15 existing paths during review. Their exact current blob hashes are reconciled in the target manifest; ownership and route counts are unchanged. Dependency scan findings remain pinned to the earlier revision; recheck affected paths before migration.
 
 At delivery, concurrent Theme Park work advanced main to `09dac0e84080376627dcad11b5aed657b58ec50d` (tree `07ef716cc95aa7aa4fee706327af334fbe061709`), including one new test. The target manifest was rebuilt and validated against that exact tree; all concurrent work remains intact. Earlier CI figures refer to the earlier revision.
+
+## Post-baseline addition — Deals & Savings
+
+The new `deals/` category owns its entry point, roadmap, CSS, models, providers, storage and UI. Stable `deals` and `deals-roadmap` IDs use native nested routes from inception; no previous public route to alias. Reconcile it in the next live ORG inventory, without rewriting the pinned historical manifest or authorizing unrelated moves.
