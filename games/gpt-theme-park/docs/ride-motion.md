@@ -67,3 +67,6 @@ Coaster clearance playtest relaxation — v0.5.383: per owner request, Steel Vip
 
 
 RAILWAY-01: fixed preset rides using `ride.motion:'coaster'` resolve their circuit from `construction.trackPreset`. Little Meadow Railway registers its level circuit alongside Skyloop; locomotive and carriage builders use the same shared part poses as passengers. Car zero is the locomotive; seats belong to cars 1 and 2. Use the preset's placement.delay and appendDelays for track stage geometry. No separate ride clock or pathfinding.
+
+
+Coaster support playtest — v0.5.395: Steel Viper now also sets `trainClearance.checkSupports:false`, temporarily ignoring the moving train's swept envelope against its own support pillars. Station and adjacent-car checks remain disabled from v0.5.383. Support placement, track/structure collision, ground, land, tangent and train length checks remain unchanged. Visual clipping is accepted for playtesting, not a physical clearance certification. Restore all three profile flags to true (or remove them) to reinstate strict checking. No new phase, UI or save changes.

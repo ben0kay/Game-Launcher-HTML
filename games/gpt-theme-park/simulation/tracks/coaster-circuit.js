@@ -51,7 +51,7 @@ const ParkCustomCoasterCircuit=(()=>{
   const side=[-forward[2],0,forward[0]],start=dot(origin,forward),center=dot(origin,side);
   const finish=dot(position(ends.exit),forward);
   const supports=new Map(),cell=(x,z)=>x+':'+z;
-  for(const {section,end} of records)for(const base of section.supports??[]){
+  if(body.checkSupports!==false)for(const {section,end} of records)for(const base of section.supports??[]){
    const volume={...base,maxY:base.maxY-body.supportGap,pillarId:end.id};
    for(let Z=Math.floor(base.minZ/2);Z<=Math.floor(base.maxZ/2);Z++)for(let X=Math.floor(base.minX/2);X<=Math.floor(base.maxX/2);X++){
     const key=cell(X,Z);if(!supports.has(key))supports.set(key,[]);supports.get(key).push(volume);
@@ -67,6 +67,7 @@ const ParkCustomCoasterCircuit=(()=>{
     if(lateral[0]<center-lane.halfWidth||lateral[1]>center+lane.halfWidth||
        height[0]<lane.floor||height[1]>lane.ceiling)return {code:'train-station',reason:'Train does not clear the station platforms or portal'};
    }
+   if(body.checkSupports===false)return null;
    const across=range(p,x,pad),depth=range(p,z,pad);
    for(let Z=Math.floor(depth[0]/2);Z<=Math.floor(depth[1]/2);Z++)for(let X=Math.floor(across[0]/2);X<=Math.floor(across[1]/2);X++){
     for(const v of supports.get(cell(X,Z))??[])if(!disjoint(height,v.minY,v.maxY)&&

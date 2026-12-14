@@ -72,7 +72,7 @@ const ParkTrackProfiles=(()=>{
    const trainClearance=source.trainClearance;
    if(trainClearance!==undefined&&(!c||!source.trainMotion||
     !['halfWidth','halfLength','below','above','supportGap'].every(key=>finitePositive(trainClearance[key]))||
-    (['checkStation','checkAdjacentCars'].some(key=>trainClearance[key]!==undefined&&typeof trainClearance[key]!=='boolean'))||
+    (['checkStation','checkAdjacentCars','checkSupports'].some(key=>trainClearance[key]!==undefined&&typeof trainClearance[key]!=='boolean'))||
     (trainClearance.adjacentOverlap!==undefined&&(!Number.isFinite(trainClearance.adjacentOverlap)||trainClearance.adjacentOverlap<0||trainClearance.adjacentOverlap>.35))||
     trainClearance.halfWidth>source.train.halfWidth||trainClearance.halfLength>source.train.halfLength||
     trainClearance.below>source.train.below||trainClearance.above>source.train.above||
@@ -107,8 +107,8 @@ const ParkTrackProfiles=(()=>{
   // independent certification; this is not a clearance approval.
   // Construction-only clearance uses a conservative carrier reservation.
   // Static rail/spine/tie bound covers every orientation and detail level.
-  // Temporary owner-approved playtest: station and adjacent-car checks do not block this profile.
-   trainClearance:{halfWidth:.84,halfLength:1.13,below:.19,above:2.02,supportGap:.32,adjacentOverlap:.35,checkStation:false,checkAdjacentCars:false},
+  // Temporary owner-approved playtest: station, adjacent-car and train-to-support checks do not block this profile.
+   trainClearance:{halfWidth:.84,halfLength:1.13,below:.19,above:2.02,supportGap:.32,adjacentOverlap:.35,checkStation:false,checkAdjacentCars:false,checkSupports:false},
   constructionClearance:{staticRadius:.60,margin:.15,minRadius:1.5,maxGrade:Math.tan(degrees(60)),maxBankRate:degrees(30)},
   envelope:{radius:2.7,below:2.7,above:2.7}}]);
  function straightLoadingLane({entry,exit},profile,item){

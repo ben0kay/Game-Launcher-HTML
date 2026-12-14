@@ -108,14 +108,12 @@ for(const closed of [true,false]){
   assert.equal(M.owned(park,land.tile.x,land.tile.z),false);
   interval(land);
  }
- const rejected=editor.commit(park,build,editor.select(build,'pillar','p1'),{y:3.05});
- assert.equal(rejected.ok,false);
- // Strict diagnostics remain available for future tuning; the live Steel Viper
- // ignores adjacent-car overlap but still rejects this fixture's support clash.
- assert.equal(rejected.diagnostics[0].code,'train-support');
+ const preview=editor.preview(park,build,editor.select(build,'pillar','p1'),{y:3.05});
+ assert(preview.ok,preview.reason);
+ // Preserve strict diagnostic coverage without enabling the playtest blockers.
  const profile=M.coaster.profile(build);
- const strict={...profile,trainClearance:{...profile.trainClearance,checkStation:true,checkAdjacentCars:true}};
- const strictResult=Circuit.compile(strict,M.coaster.sockets(build),M.coaster.geometry(build,rejected.route),M.coaster.stationLane(build),undefined,{open:!closed,clearanceOnly:true});
+ const strict={...profile,trainClearance:{...profile.trainClearance,checkStation:true,checkAdjacentCars:true,checkSupports:true}};
+ const strictResult=Circuit.compile(strict,M.coaster.sockets(build),M.coaster.geometry(build,preview.route),M.coaster.stationLane(build),undefined,{open:!closed,clearanceOnly:true});
  const overlap=strictResult.diagnostic;
  assert.equal(overlap.code,'train-car-overlap');
  assert.equal(overlap.sectionId,'p0:p1');
@@ -123,7 +121,9 @@ for(const closed of [true,false]){
  assert.equal(overlap.other.sectionId,'@exit:p0');
  interval(overlap);
  interval(overlap.other);
- const support=editor.preview(park,build,editor.select(build,'pillar','p0'),{y:2.05}).diagnostics[0];
+ const supportPreview=editor.preview(park,build,editor.select(build,'pillar','p0'),{y:2.05});
+ assert(supportPreview.ok,supportPreview.reason);
+ const support=Circuit.compile(strict,M.coaster.sockets(build),M.coaster.geometry(build,supportPreview.route),M.coaster.stationLane(build),undefined,{open:!closed,clearanceOnly:true}).diagnostic;
  assert.equal(support.code,'train-support');
  assert.equal(support.supportPillarId,'p0');
  interval(support);

@@ -3,14 +3,15 @@ const assert=require('node:assert/strict');
 const root='../games/gpt-theme-park/simulation/tracks/';
 const Profiles=require(root+'profiles.js'),Circuit=require(root+'coaster-circuit.js');
 const relaxed=Profiles.drafts.get('custom_steel_coaster');
-const strict={...relaxed,trainClearance:{...relaxed.trainClearance,checkStation:true,checkAdjacentCars:true}};
+const strict={...relaxed,trainClearance:{...relaxed.trainClearance,checkStation:true,checkAdjacentCars:true,checkSupports:true}};
 const ends=Profiles.stationDesign.track.anchors,lane=Profiles.stationDesign.runningLane;
 const make=(profile,points,withSupports=false,closed=false)=>{
  const all=[ends.exit,...points,...(closed?[ends.entry]:[])];
  return all.slice(1).map((end,i)=>{const a=all[i];return {a,end,section:Profiles.pillarSection(profile,(a.id??'@exit')+':'+(end.id??'@entry'),a,end,{supports:withSupports&&end.id?[end]:[]}),groundClear:true}});
 };
 const check=(profile,points,withSupports=false,closed=false)=>Circuit.compile(profile,ends,make(profile,points,withSupports,closed),lane,undefined,{open:!closed,clearanceOnly:true});
-assert.equal(relaxed.trainClearance.checkStation,false);assert.equal(relaxed.trainClearance.checkAdjacentCars,false);
+assert.equal(relaxed.trainClearance.checkStation,false);assert.equal(relaxed.trainClearance.checkAdjacentCars,false);assert.equal(relaxed.trainClearance.checkSupports,false);
+const supportOnly={...relaxed,trainClearance:{...relaxed.trainClearance,checkSupports:true}};
 for(const d of [3,5,8,12]){
  const points=[{id:'p1',x:ends.exit.x+d,y:1.05,z:ends.exit.z+d/2,yaw:Math.PI/4,pitch:0,bank:0}];
  assert.equal(check(strict,points).diagnostic?.code,d===12?undefined:'train-station');
@@ -21,7 +22,8 @@ for(const closed of [false,true]){
  const points=closed?tight:tight.slice(0,3);
  assert.equal(check(strict,points,false,closed).diagnostic.code,'train-car-overlap');
  const result=check(relaxed,points,false,closed);assert(result);assert.equal(result.diagnostic,null);
- assert.equal(check(relaxed,points,true,closed).diagnostic.code,'train-support');
- if(closed){const operational=Circuit.compile(relaxed,ends,make(relaxed,points,false,true),lane);assert(operational);assert.equal(operational.clearanceIssue,'');assert(operational.duration>0);}
+ assert.equal(check(supportOnly,points,true,closed).diagnostic.code,'train-support');
+ assert.equal(check(relaxed,points,true,closed).diagnostic,null);
+ if(closed){const operational=Circuit.compile(relaxed,ends,make(relaxed,points,true,true),lane);assert(operational);assert.equal(operational.clearanceIssue,'');assert(operational.duration>0);}
 }
-console.log('Coaster playtest: 4 portal approaches, open/closed adjacent overlap, operational compilation and retained support rejection passed.');
+console.log('Coaster playtest: 4 portal approaches, open/closed adjacent overlap, operational compilation and optional support rejection passed.');

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.394
+# GPT Theme Park — v0.5.395
+
+Coaster support playtest — v0.5.395: Steel Viper now also sets `trainClearance.checkSupports:false`, temporarily ignoring the moving train's swept envelope against its own support pillars. Station and adjacent-car checks remain disabled from v0.5.383. Support placement, track/structure collision, ground, land, tangent and train length checks remain unchanged. Visual clipping is accepted for playtesting, not a physical clearance certification. Restore all three profile flags to true (or remove them) to reinstate strict checking. No new phase, UI or save changes.
 
 OPS-08C — Park Finances is now accessible from the right-hand cash icon and the main entrance's Finances tab. The compact responsive panel reads the OPS-08A ledger for Overview, Income, Expenses and Utilities; actual recorded daily, weekly, monthly and yearly graphs show cash flow, operating profit, capital spending and category totals. `ui/finance/finance-view.js` prepares read-only reports and `finance-panel.js` renders them only while visible. Utility baseline demand and recorded paid expenses are shown without inventing bills or consumption. Metering/settlement remains UTIL-01's responsibility. Focused report and simulated UI checks passed; full CI and device verification outstanding. See [finance contract](docs/finance.md).
 
