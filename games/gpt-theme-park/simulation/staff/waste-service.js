@@ -113,7 +113,7 @@ const ParkStaffWasteService=(()=>{
    let elapsed=0;
    const requests=getWaste().shops.toiletRequests;
    return {route:path.route,target:{key:build,entry:access.entry,label:M.items[build.id].name,
-    safe:()=>build.sanitationClosed&&requests.has(site)&&!!site.access,
+    safe:()=>build.sanitationClosed&&requests.has(site)&&site.access?.entry===access.entry,
     ready:()=>!site.indoorGuests.length&&!site.line.length&&!site.departing.length,
     advance(w,minutes){elapsed+=minutes;return elapsed>=def.minutes*qualification(w).duration;},
     complete(w){

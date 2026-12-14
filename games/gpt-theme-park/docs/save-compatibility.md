@@ -49,3 +49,5 @@ Ground mess saves in optional `groundMess` records with `tile`, `type` and `id`.
 
 
 LITTER-04B/C: Saved waste loads contain an ID, janitor owner if employed, amount and safe tile. Dismissal clears ownership so another janitor can recover the load. Toilet cleanliness and receiver totals are optional building state; cleaning requests, routes and local observations are derived.
+
+LITTER-04B/C implementation: optional `wasteLoads` rows have positive stable integer `id` and `amount`, valid `tile`, and one employed janitor `owner` or null for recovery. Normalize duplicate/invalid IDs and ownership; bound saved loads to 64 and preserve valid disconnected recovery tiles. `wasteLoadSerial` prevents ID reuse. `wasteReceived` is a nonnegative safe-integer cumulative receiver total; `toiletCleanliness` is independently normalized to 0–100, with missing state clean (100), and `sanitationClosed` is derived from the registered threshold. Manual closure remains independent. Relocation copies recognized building state. Never persist route arrays, discovered work, claims or toilet request sets.

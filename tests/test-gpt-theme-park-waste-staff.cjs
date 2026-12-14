@@ -4,6 +4,7 @@ const root='../games/gpt-theme-park/';
 const M=require(root+'model.js'),V=require(root+'simulation/visitors/visitors.js'),Staff=require(root+'simulation/staff/staff.js');
 const State=require(root+'simulation/waste/facility-state.js');
 const Local=require(root+'simulation/staff/local-jobs.js');
+const WasteService=require(root+'simulation/staff/waste-service.js');
 const park=M.defaults(),tile=(x,z)=>M.tileKey({x,z}),at=(id,x,z)=>({id,x,z,rot:0});
 const bin={...at('bin',20,35),wasteFill:100},receiver=at('recycling_centre',20,16),toilet=at('restroom',16,32);
 park.builds=[bin,receiver,toilet,...Array.from({length:16},(_,i)=>at('plaza',19,39-i)),
@@ -39,12 +40,29 @@ found.delete(tile(19,35));const before=pings;
 local.rescan(observer);
 assert.equal(local.discover(observer,visitors.network,()=>false)?.target.entry,tile(19,36));
 assert.equal(pings,before,'remembered routing does not query discovery providers again');
+// A burst of remembered work shares the observation budget.
+const observers=['memory-a','memory-b','memory-c'].map(id=>({id,roleId:'janitor',node:tile(19,35),target:null}));
+local.tick(0);for(const w of observers)local.discover(w,visitors.network,()=>false);
+local.tick(3);assert.equal(observers.filter(w=>local.discover(w,visitors.network,()=>false)).length,2);
+local.tick(.1);assert.equal(observers.filter(w=>local.discover(w,visitors.network,()=>false)).length,1);
+for(const w of observers)local.rescan(w);
+const burstPings=pings;local.tick(0);
+assert.equal(observers.filter(w=>local.discover(w,visitors.network,()=>false)).length,2);
+assert.equal(pings,burstPings,'remembered work does not repeat discovery');
+local.tick(.1);assert.equal(observers.filter(w=>local.discover(w,visitors.network,()=>false)).length,1);
+assert.equal(pings,burstPings);
 
 // Threshold crossing uses the same state transition as a completed toilet visit.
 for(let i=0;i<9;i++)State.recordUse(toilet,M.items.restroom.sanitation);
 assert(!M.operationalAvailable(toilet));
 const toiletSite=visitors.shops.shops.get(M.ownerKey(toilet));
 visitors.shops.toiletRequests.add(toiletSite);
+const service=WasteService.create(M,park,()=>visitors);service.sync(park.builds,visitors.network);
+const request=service.toiletRequest(toiletSite,near.target??near.node);assert(request?.target.safe());
+const priorAccess=toiletSite.access;toiletSite.access={...priorAccess,entry:tile(19,35)};
+assert.notEqual(toiletSite.access.entry,priorAccess.entry);
+assert(!request.target.safe(),'a changed frontage cannot clean from the old access node');
+toiletSite.access=priorAccess;
 until(()=>near.job?.provider.id==='requested-toilet');
 assert.notEqual(near.job,startedBin);
 assert.equal(bin.wasteFill,100,'preemption does not empty the bin');

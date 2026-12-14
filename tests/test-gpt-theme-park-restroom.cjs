@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),Shops=require('../games/gpt-theme-park/simulation/facilities/shops.js');
+const Sanitation=require('../games/gpt-theme-park/simulation/waste/facility-state.js');
 const s=M.defaults(),p=(x,z)=>({x,z}),id='restroom';
 assert(M.catalogue.facilities.groups.find(g=>g.key==='hygiene').ids.includes(id));
 assert(M.placePaths(s,'plaza',p(16,37),p(22,37)).ok);
@@ -22,8 +23,20 @@ assert.equal(a.toilet,0);assert.equal(a.money,10);assert.equal(paid,0);assert.eq
 for(let i=0;i<700;i++)shops.tick(.1,pay);
 assert.equal(shop.served,7);assert.equal(shop.line.length,0);assert(!shops.protects(b));
 a.toilet=90;assert(shops.join(a,shop),'repeat need-driven visit');M.setGuestPrice(b,3);const q=guest(22);assert(shops.join(q,shop));M.setGuestPrice(b,8);
+const blocked=guest(23);assert(shops.join(blocked,shop));
 for(let i=0;i<200;i++)shops.tick(.1,pay);
 assert.equal(a.money,10);assert.equal(q.money,7);assert.equal(paid,3);
+// Nine completed uses (8 dirt each) cross the 35% sanitation threshold.
+assert.equal(b.toiletCleanliness,28);assert.equal(b.sanitationClosed,true);
+assert.equal(shops.toiletRequests.size,1);assert(shops.toiletRequests.has(shop));
+assert.equal(blocked.toilet,90);assert.equal(blocked.money,10);assert.equal(blocked.stage,'wandering');
+assert(!shops.join(guest(24),shop));
+const dirtySave=M.normalize(structuredClone(s));
+const dirtyToilet=dirtySave.builds.find(build=>build.id===id);
+assert.equal(dirtyToilet.toiletCleanliness,28);assert(dirtyToilet.sanitationClosed);
+// Restore a cleaned fixture before independently exercising manual closure.
+Sanitation.setCleanliness(b,M.items[id].sanitation,85);shops.toiletRequests.delete(shop);
+assert(!b.sanitationClosed);
 const c=guest(30),d=guest(31);assert(shops.join(c,shop));assert(shops.join(d,shop));b.open=false;
 for(let i=0;i<200;i++)shops.tick(.1,pay);
 assert.equal(d.toilet,90);assert.equal(d.money,10);assert.equal(d.stage,'wandering');assert(!shops.protects(b));b.open=true;

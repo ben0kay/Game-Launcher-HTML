@@ -64,7 +64,7 @@ const ParkStaffLocalJobs=(()=>{
      else add(observations);
     }
    }
-   return {entries,tiles,origin:start,retry:now};
+   return {entries,tiles,origin:start,retry:now,count};
   }
   function reconnect(net,start,origin){
    if(net.distance[origin]<0)return null;
@@ -83,12 +83,13 @@ const ParkStaffLocalJobs=(()=>{
    }
    return null;
   }
-  function select(worker,net,start,batch,claimed){
+  function select(worker,net,start,batch,claimed,observedCount=null){
    if(batch.retry>now)return null;
    batch.retry=now+intervalMinutes;
    const inside=batch.tiles.has(start),connector=inside?[]:reconnect(net,start,batch.origin);
    if(!connector)return null;
-   const count=scan(net,inside?start:batch.origin,batch.tiles),indexes=new Map();
+   // Fresh observations already own the BFS buffers; do not traverse twice.
+   const count=observedCount??scan(net,inside?start:batch.origin,batch.tiles),indexes=new Map();
    for(let i=0;i<count;i++)indexes.set(nodes[i],i);
    const choices=[];
    batch.entries=batch.entries.filter(row=>{
@@ -120,15 +121,18 @@ const ParkStaffLocalJobs=(()=>{
    if(!providers||start===null||!net.paths.has(start)||net.distance[start]<0)return null;
    if(!due.has(worker))due.set(worker,now+firstDelay(worker.id));
    const known=memory.get(worker);
-   if(known?.entries.length){
+   if(known?.entries.length&&known.retry<=now){
+    // Remembered-target routing also traverses the graph. Share the budget.
+    if(!budget)return null;
+    budget--;
     const match=select(worker,net,start,known,claimed);
-    if(match)return match;
+    if(match){due.set(worker,now+intervalMinutes);return match;}
    }
    if(!budget||now<due.get(worker)||!providers.some(hasWork))return null;
    budget--;due.set(worker,now+intervalMinutes);
    const batch=observe(net,start,providers);
    memory.set(worker,batch);
-   return select(worker,net,start,batch,claimed);
+   return select(worker,net,start,batch,claimed,batch.count);
   }
   function rescan(worker){
    const batch=memory.get(worker);
