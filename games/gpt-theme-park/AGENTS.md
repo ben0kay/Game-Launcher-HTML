@@ -22,6 +22,10 @@ Performance matters: cache meshes and routes, rebuild on relevant revisions, avo
 
 Keep stable IDs, save compatibility, construction/closure safety and independent guest prices. Add focused regressions and update the game README, roadmap and in-game release notes. Use the game’s release notes for Theme Park-only updates. Keep script and CSS query versions aligned with the service-worker cache. Read current main before committing; preserve concurrent updates. Run node core/check.cjs and browser/device checks when possible; report actual checks and blockers.
 
+## Specialized agent roles
+
+For dedicated documentation or testing work, use the platform-neutral [agent directory](agents/README.md) and its [documentation](agents/documentation.md) or [testing](agents/testing.md) role. These files supplement this guide; they do not grant write or execution permission. Keep role instructions reusable across AI providers, audit-only by default and scoped to the assigned task.
+
 ## Foundation-first planning
 
 Follow the root [Codex and ChatGPT planning standard](../../AGENTS.md#foundation-first-development-plans--codex-and-chatgpt). Prefer one working shared engine/registry/hook pass for Codex and subsequent isolated asset/model, content, UI and balance passes for ChatGPT. Include a proven existing-asset pilot, authoring contract and focused tests in the foundation. Keep new assets and decorative meshes out of the architectural pass unless required to prove it. Use additional Codex work only where genuine cross-system complexity remains; preserve existing gameplay and phase IDs.

@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.352
 
+Agent instructions — documentation and testing: [agents/README.md](agents/README.md) indexes reusable provider-neutral roles for scoped documentation audits and regression verification. Both defer to the existing contributor standards and default to reporting without production edits. No gameplay, save or runtime version changes.
+
 OPS-06A inspection follow-up — v0.5.352: staff share the guest needs-meter presentation and selected-person route overlay. The read-only staff route adapter in `simulation/visitors/route-preview.js` follows committed public hops, local jobs, service access, welfare visits and patrols without new route searches or save changes. Focused fixtures added; full CI and browser/device verification pending.
 
 GATE-07 + GATE-08A — v0.5.351: combined security foundation. Two starter scanner models, six future slot markers, two free-standing waiting sections sharing one virtual FIFO, a clear central passage and an outbound bypass. Compiled lane sockets and 240 spaced standing positions; reusable transient random-slot reservations and event-driven FIFO in order of arrival at the waiting spot. Existing visitors still use the original gate; no live screening, payment, movement, staffing, purchase or save changes. GATE-08B integrates the complete normal passenger lifecycle in one pass.
