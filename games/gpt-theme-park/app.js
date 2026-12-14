@@ -198,6 +198,8 @@
   // Move the actual controls, retaining handlers, IDs, pressed state and live validation.
   (active?hud:footer).append(camera,legend,status);
   document.body.classList.toggle('placement-active',active);
+  $('cleanliness-toggle').hidden=active;
+  if(active&&insight==='cleanliness')showInsight(null);
   if(active&&selectedGuest!==null)closeGuest();
   lastPointer=null;pathDrag=null;
   syncViewport();
@@ -212,7 +214,8 @@
  function invalidate(){frames.invalidate()}
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
- const insightNames=['facility','happiness','staff'];
+ const insightNames=['facility','happiness','staff','cleanliness'];
+ const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers});
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
  function showInsight(next,focus=false){
@@ -224,7 +227,8 @@
    $(name+'-toggle').setAttribute('aria-expanded',String(name===next));
   }
   if(next==='happiness'&&previous!=='happiness')guestInsights.reset();
-  if(next)paintInsights(visitors.stats(false,next==='happiness'));
+  if(next==='cleanliness')cleanlinessPanel.paint();
+  else if(next)paintInsights(visitors.stats(false,next==='happiness'));
   else if(focus&&previous)$(previous+'-toggle').focus({preventScroll:true});
  }
  for(const name of insightNames){
@@ -294,6 +298,7 @@
  $('recruitment-roster').onclick=()=>{recruitmentDialog.close();openStaffRoster()};
  function paintInsights(stats){
   if(insight==='staff')paintStaffRoster();
+  if(insight==='cleanliness')cleanlinessPanel.paint();
   if(insight==='happiness'){
    $('guest-rating').textContent=stats.mood===null?'—':stats.mood+'%';
    $('departure-rating').textContent=stats.finalMood===null?'—':stats.finalMood+'%';
@@ -319,6 +324,7 @@
  const {paintGuests,paintClock}=ParkHudDisplay.create({$,M,S,document,getPark:()=>state,getVisitors:()=>visitors,getRating:()=>parkRating,
   animate:()=>inPark&&!reduced&&settings.motion,paintInsights,includeInsights:()=>insight==='happiness'});
  let parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,gateAdmission=null,lastOperatingSample=0;
+ let parkCleanliness=ParkCleanliness.create(M);
  const gateTarget=ParkGate.target(M);
  const gateInspector=ParkGateInspector.create({$,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),connected:!!visitors.network.roots.length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onLayout:()=>{syncViewport();invalidate()}});
  $('park-rating').addEventListener('click',()=>{if(active()&&!placementActive())openGate('rating')});
@@ -343,8 +349,10 @@
   const scope=placementChanges.advance(kind);
   if(scope.rides)buildingProjects=state.builds.filter(M.constructing);
   visitors.updateNetwork(state.builds,scope,placementStage);
+  if(scope.graph)placementStage('cleanliness',()=>parkCleanliness.syncCoverage(visitors.network));
   placementStage('statistics',refreshOperatingStatistics);
   if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides,{shops:visitors.shops.shops,carnival:visitors.carnival.games}));paintGuests()}
+  else if(insight==='cleanliness')cleanlinessPanel.paint();
   occupied=placementStage('occupancy',()=>M.occupancy(state));revision++;
   placementStage('ui',()=>{paintClock();updateGhost();invalidate()});
  }
@@ -357,6 +365,7 @@
   parkStatistics=ParkStatistics.create(state,M.items);
   gateAdmission=ParkGate.create(state,{onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
   parkRating=ParkRating.create(state);
+  parkCleanliness=ParkCleanliness.create(M);
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);
   closeStaff();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
   visitors=V.create({

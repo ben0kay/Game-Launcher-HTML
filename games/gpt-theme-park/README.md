@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.301
+# GPT Theme Park — v0.5.302
+
+LITTER-00 — v0.5.302: `simulation/maintenance/cleanliness.js` owns the incremental source registry, stable source keys, capped per-tile contributions and cached 0–100 score normalized by connected public-path tiles. Registered sources can expose clean facility counts and affected counts; no actual waste source is registered yet. Local tile and bounded area queries are read-only; topology changes reconcile removed paths, new/load parks start fresh and owners will rebuild sources from their durable state in later phases. `ui/hud/cleanliness-panel.js` uses the existing insight toolbar and HUD cadence, shows actual employed janitors and marks unavailable mechanics as not yet active. The broom is hidden during placement. No save fields, rating effects, visitor logic, litter rendering or janitor jobs. Focused logic/mock checks passed; full CI and live desktop/mobile checks pending.
 
 GUIDE-01A/B — v0.5.301: refreshed non-Assets Park Guide text for Guest Insights, ticketing, rating, finances, merchandise, ride attendants, shows, custom coaster development and maintenance. Six new static source-driven charts explain starting needs, hourly needs, stamina profiles, age modifiers, queue tolerance and accessibility. Shared accessibility metadata preserves spawn thresholds, pace and RNG order; existing SVG renderer supports signed values. No gameplay balance, Assets tab, milestone activation or navigation changes. GUIDE-01C navigation polish remains deferred.
 

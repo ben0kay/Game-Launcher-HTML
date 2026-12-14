@@ -36,7 +36,7 @@ assert.deepEqual(Array.from(litter.subphases,p=>p.id),['litter-00','litter-01','
 assert(!g.ideas.find(p=>p.id==='gpt-park-extras-v1').phases.some(p=>p.id==='gpt-park-extra-01'),'Former Idea 01 retired from active Ideas');
 const cleaning=litter.subphases.find(p=>p.id==='litter-04');
 assert.deepEqual(Array.from(cleaning.subphases,p=>p.id),['litter-04a','litter-04b','litter-04c']);
-function verifyLitter(p,depth){assert(section.includes('#'.repeat(depth)+' '+p.title+'\n\n**Planned** · `'+p.id+'`'));for(const item of p.items)assert(section.includes('- '+item));for(const child of p.subphases||[])verifyLitter(child,depth+1);}
+function verifyLitter(p,depth){const status=p.id==='litter-00'?'Implemented in v0.5.302':'Planned';assert(section.includes('#'.repeat(depth)+' '+p.title+'\n\n**'+status+'** · `'+p.id+'`'));for(const item of p.items)assert(section.includes('- '+item));for(const child of p.subphases||[])verifyLitter(child,depth+1);}
 verifyLitter(litter,3);
 assert(cleaning.subphases[2].items.some(s=>s.includes('toilet cleaning')));
 console.log('OPS-05 consolidated waste roadmap, nested cleaning jobs and retired Idea 01 parity passed.');
