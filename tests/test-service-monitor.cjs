@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('../service-monitor/model.js'),A=require('../service-monitor/adapters.js'),P=require('../service-monitor/providers.js'),E=require('../service-monitor/engine.js');
+const {app,quick}=require('../core/application-registry.cjs'),{planEntry}=require('../core/organization-plan.cjs');
+assert.equal(P.services.length,10);assert.equal(new Set(P.services.map(p=>p.id)).size,P.services.length);
+assert.equal(app('service-monitor').file,'service-monitor/index.html');assert.equal(app('service-monitor').roadmap,'service-monitor/roadmap.html');assert(quick().some(p=>p.id==='service-monitor'));assert.equal(planEntry({path:'service-monitor/model.js'}).owner,'service-monitor');
+assert.equal(P.createRegistry(P.services).services.length,P.services.length);assert.throws(()=>P.createRegistry([P.services[0],P.services[0]]));assert.throws(()=>P.createRegistry([{...P.services[1],endpoint:'https://evil.example/api/v2/summary.json'}]));
+const e=E.create(P,{staleAfter:100}),payload=indicator=>({page:{updated_at:'2026-12-14T00:00:00Z'},status:{indicator,description:'Example fixture'}});
+const state=t=>e.snapshot(t).rows.find(r=>r.id==='github');
+assert.equal(e.snapshot(1000).counts.unknown,10);assert.equal(state(1000).reason,'not-connected');
+assert(e.ingest('github',payload('none'),1000));assert.equal(state(1000).status,'operational');assert.equal(state(1101).reason,'stale');assert.equal(state(1101).status,'unknown');
+assert(!e.ingest('github',payload('critical'),999));assert(e.fail('github',1100));assert.equal(state(1100).reason,'unavailable');assert.equal(state(1100).lastKnown.status,'operational');
+assert(!e.ingest('github',payload('none'),1099));assert(e.ingest('github',payload('major'),1200));assert.equal(state(1200).status,'partial-outage');assert.equal(e.snapshot(1200).counts['partial-outage'],1);
+assert(!e.ingest('github',{},1201));assert.equal(state(1201).reason,'unavailable');assert(e.ingest('github',payload('unrecognized'),1202));assert.equal(state(1202).status,'unknown');
+assert(e.ingest('github',payload('maintenance'),1203));assert.equal(state(1203).status,'maintenance');assert(e.ingest('github',payload('critical'),1204));assert.equal(state(1204).status,'major-outage');assert(e.ingest('github',payload('minor'),1205));assert.equal(state(1205).status,'degraded');
+assert(!e.ingest('openai',payload('none'),1205));assert(!e.ingest('missing',payload('none'),1205));assert.equal(M.reading({serviceId:'github',adapterId:'statuspage-summary',status:'fake',observedAt:1}),null);
+assert.equal(A.byId('statuspage-summary').normalize(P.byId('github'),payload('none'),5).sourceUpdatedAt,Date.parse('2026-12-14T00:00:00Z'));
+console.log('Service Monitor registry, route ownership, normalization, failure isolation, stale readings, recovery and counts passed');

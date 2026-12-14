@@ -5,6 +5,7 @@ const applications=require('./application-registry.cjs');
 function createNavigation({app,links,menus}=applications){
  const groups={
   main:{className:'portal-nav',label:'Main navigation',links:links('main')},
+  serviceMonitor:{className:'portal-subnav',label:'Service Monitor sections',links:links('serviceMonitor')},
   deals:{className:'portal-subnav',label:'Deals & Savings sections',links:links('deals')},
   markets:{className:'portal-subnav',label:'Stock Market sections',links:links('markets')},
   utilities:{className:'portal-subnav',label:'Utility Toolbox sections',links:links('utilities')},
@@ -50,6 +51,8 @@ function createNavigation({app,links,menus}=applications){
  add('stock-market-roadmap','stock-market',[['markets','stock-market-roadmap']],'true');
  add('deals','deals',[['deals','deals']]);
  add('deals-roadmap','deals',[['deals','deals-roadmap']],'true');
+ add('service-monitor','home',[['serviceMonitor','service-monitor']],'true');
+ add('service-monitor-roadmap','home',[['serviceMonitor','service-monitor-roadmap']],'true');
  const brand={name:"BEN'S NEXUS",home:app('home').file,icon:'nexus-icon.svg',width:34,height:34};
  return {groups,routes,brand};
 }

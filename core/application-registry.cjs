@@ -470,6 +470,31 @@ const records=[
   "parent": "deals",
   "roadmap": null,
   "recent": true
+},
+{
+  "id": "service-monitor",
+  "href": "service-monitor/index.html",
+  "name": "Global Service Monitor",
+  "icon": "◎",
+  "category": "Nexus",
+  "description": "Official service-status directory and internet infrastructure monitor.",
+  "parent": "home",
+  "roadmap": "service-monitor/roadmap.html",
+  "recent": true,
+  "quickOrder": 7,
+  "quickLabel": "Service Monitor",
+  "roadmapOrder": 13
+},
+{
+  "id": "service-monitor-roadmap",
+  "href": "service-monitor/roadmap.html",
+  "name": "Service Monitor Roadmap",
+  "icon": "◎",
+  "category": "Nexus",
+  "description": "Service status monitoring development phases.",
+  "parent": "service-monitor",
+  "roadmap": null,
+  "recent": true
 }
 ];
 // Group membership and intentional context-specific display labels.
@@ -503,6 +528,7 @@ const menus={
     ["stock-market"],
     ["deals","Deals"]
   ],
+  "serviceMonitor": [["service-monitor","Overview"],["service-monitor-roadmap","Development roadmap"]],
   "deals": [["deals","Overview"],["deals-roadmap","Development roadmap"]],
   "markets": [
     ["stock-market","Overview"],

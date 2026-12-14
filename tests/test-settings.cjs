@@ -30,5 +30,5 @@ const blocked={get localStorage(){throw Error('blocked')}};assert.deepEqual(S.re
 const {relativeLink}=require('../core/portal-paths.cjs');
 for(const page of Object.keys(routes)){const h=read(page),s=h.indexOf('src="'+relativeLink(page,'core/settings.js?v=1')+'"'),a=h.indexOf('src="'+relativeLink(page,'core/appearance.js?v=2')+'"');assert(s>=0&&s<a,page+' settings load order')}
 for(const f of ['core/settings.js','core/appearance.js','core/dev-options.js','arcade/app.js','gps/app.js'])new vm.Script(read(f),{filename:f});
-const sw=read('kitchen-sw.js');assert(sw.includes('"core/settings.js?v=1"')&&sw.includes('"core/appearance.js?v=2"')&&sw.includes('bens-kitchen-offline-v17'));
+const sw=read('kitchen-sw.js');assert(sw.includes('"core/settings.js?v=1"')&&sw.includes('"core/appearance.js?v=2"')&&sw.includes('bens-kitchen-offline-v18'));
 console.log('Eight settings schemas, legacy codecs, no read writes, allowlisted backup, selective restore/reset, invalid inputs, rollback, blocked storage and bootstrap order verified');

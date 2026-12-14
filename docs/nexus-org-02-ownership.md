@@ -102,3 +102,7 @@ At delivery, concurrent Theme Park work advanced main to `09dac0e84080376627dcad
 ## Post-baseline addition — Deals & Savings
 
 The new `deals/` category owns its entry point, roadmap, CSS, models, providers, storage and UI. Stable `deals` and `deals-roadmap` IDs use native nested routes from inception; no previous public route to alias. Reconcile it in the next live ORG inventory, without rewriting the pinned historical manifest or authorizing unrelated moves.
+
+## Post-baseline addition — Global Service Monitor
+
+`service-monitor/` is its permanent feature owner, with native nested entry and roadmap routes registered under Home. Model, adapters, provider records, transport-independent engine, UI and styles stay feature-local. Reconcile the new files in the next live ORG inventory; the pinned manifest and existing migration batches remain unchanged.

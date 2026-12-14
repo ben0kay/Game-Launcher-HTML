@@ -5,7 +5,7 @@ const owners=Object.freeze({
  home:['home/'],games:['games/arcade/','games/prompt-toolbox/','games/templates/'], 'creation-studio':['games/creation-studio/'],
  recipes:['recipes/'],news:['news/'],entertainment:['entertainment/'],
  'life-planner':['life-planner/'],gps:['gps/'],'utility-toolbox':['utility-toolbox/'],
- 'stock-market':['stock-market/'],deals:['deals/'],core:['core/','assets/branding/'],
+ 'stock-market':['stock-market/'],deals:['deals/'],'service-monitor':['service-monitor/'],core:['core/','assets/branding/'],
  'shared-public-data':[], 'shared-assets':['assets/'],tooling:['scripts/'],
  tests:['tests/'],docs:['docs/'],automation:['.github/'],repository:[],
  'standalone-games':['games/']
