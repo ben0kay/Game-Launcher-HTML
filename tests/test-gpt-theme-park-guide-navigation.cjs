@@ -49,3 +49,14 @@ const html=read('index.html'),sw=read('park-sw.js'),css=read('ui/guide/guide.css
 for(const file of ['ui/guide/park-guide.js','ui/guide/guide.css']){const url=html.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=\\d+'))?.[0];assert(url&&sw.includes("'"+url+"'"),file)}
 assert(css.includes('overflow-x:auto'));assert(css.includes('position:sticky'));
 console.log('GUIDE-01C: grouped cards, original mounts and icons, maintenance legend, keyboard/scroll navigation, retained selection and offline versions passed.');
+
+// Single-scroll shell and accessible close control, independent of topic content length.
+const guideMarkup=html.match(/<dialog id="guide-dialog"[\s\S]*?<\/dialog>/)[0];
+assert.equal((guideMarkup.match(/id="guide-done"/g)||[]).length,1);
+assert(/<header class="guide-header">[\s\S]*id="guide-done"[\s\S]*<\/header>/.test(guideMarkup));
+assert(guideMarkup.indexOf('id="guide-done"')<guideMarkup.indexOf('class="park-dialog-content guide-content"'));
+assert(/#guide-dialog\.park-tab-dialog\{[^}]*height:min\(880px,90dvh\)[^}]*overflow:clip/.test(css));
+assert(/#guide-dialog\[open\]\{display:flex;flex-direction:column\}/.test(css));
+assert(/#guide-dialog>\.guide-content\{[^}]*min-height:0[^}]*max-height:none[^}]*overflow-y:scroll[^}]*scrollbar-gutter:stable/.test(css));
+assert(!css.includes('#guide-dialog .park-dialog-content{max-height:'));
+console.log('Guide fixed shell, header Done and single content scroller contract passed.');
