@@ -19,13 +19,16 @@ function createMeshProbe(model){
 }
 function meshBounds(verts){
  if(!verts.length||verts.length%(STRIDE*3)!==0)throw Error('Missing or incomplete triangle mesh');
- let minY=Infinity,maxY=-Infinity;
+ const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
  for(let i=0;i<verts.length;i+=STRIDE){
-  if(!Number.isFinite(verts[i])||!Number.isFinite(verts[i+1])||!Number.isFinite(verts[i+2]))throw Error('Nonfinite mesh position');
-  minY=Math.min(minY,verts[i+1]);maxY=Math.max(maxY,verts[i+1]);
+  for(let axis=0;axis<3;axis++){
+   const value=verts[i+axis];
+   if(!Number.isFinite(value))throw Error('Nonfinite mesh position');
+   min[axis]=Math.min(min[axis],value);max[axis]=Math.max(max[axis],value);
+  }
  }
- if(maxY<=0)throw Error('No positive physical height');
- return {minY,maxY};
+ if(max[1]<=0)throw Error('No positive physical height');
+ return {minX:min[0],minY:min[1],minZ:min[2],maxX:max[0],maxY:max[1],maxZ:max[2]};
 }
 const round=n=>Math.round(n*1e6)/1e6;
 const directions=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -43,8 +46,22 @@ function audit(options={}){
   if(item.capabilities?.placement==='landPurchase'){rows.push({...base,status:'exempt',reason:'Nonphysical land purchase'});continue}
   if(item.ride){rows.push({...base,status:'deferred-motion',reason:'Full operating envelope requires separate motion audit'});continue}
   let highest=-Infinity,lowest=Infinity,placedHighest=-Infinity,archHighest=-Infinity,railHighest=-Infinity,cases=0;
+  const bounds=[];
   function sample(b,level,smooth,options={}){
-   try{const bound=meshBounds(probe({b,level,smooth,...options}));cases++;return bound}
+   try{
+    const bound=meshBounds(probe({b,level,smooth,...options})),f=model.footprint(b.id,b.x,b.z,b.rot),tile=model.TILE??2;
+    const x=(f.x+f.w/2)*tile,z=(f.z+f.h/2)*tile;
+    const label=options.queueLink?JSON.stringify(options.queueLink):options.base?'paved-max-scale':'base';
+    const existing=bounds.find(row=>row.rotation===b.rot&&row.variant===label);
+    const min=[bound.minX-x,bound.minY,bound.minZ-z],max=[bound.maxX-x,bound.maxY,bound.maxZ-z];
+    if(existing){
+     for(let axis=0;axis<3;axis++){
+      existing.min[axis]=Math.min(existing.min[axis],min[axis]);
+      existing.max[axis]=Math.max(existing.max[axis],max[axis]);
+     }
+    }else bounds.push({rotation:b.rot,variant:label,min,max,width:f.w*tile,depth:f.h*tile});
+    cases++;return bound;
+   }
    catch(error){throw Error(item.id+' profile '+level+':'+smooth+' rotation '+b.rot+': '+error.message)}
   }
   for(const level of [0,1,2])for(const smooth of [false,true]){
@@ -70,12 +87,12 @@ function audit(options={}){
    }
   }
   if(item.capabilities?.placement==='queuePath'){
-   rows.push({...base,status:'contextual-path',measured:round(Math.max(railHighest,archHighest)),railHeight:round(railHighest),archHeight:round(archHighest),minY:round(lowest),cases,reason:'Queue rails and arch measured; surface/headroom contract pending'});continue;
+   rows.push({...base,status:'contextual-path',measured:round(Math.max(railHighest,archHighest)),railHeight:round(railHighest),archHeight:round(archHighest),bounds,minY:round(lowest),cases,reason:'Queue rails and arch measured; surface/headroom contract pending'});continue;
   }
   const status=declared===null?'missing':Math.abs(declared-highest)<=EPSILON?'match':declared<highest?'below-mesh':'above-mesh';
   rows.push({...base,status,measured:round(highest),minY:round(lowest),delta:declared===null?null:round(highest-declared),
    ...(Number.isFinite(placedHighest)?{pavedMaxScaleHeight:round(placedHighest)}:{}),
-   ...(item.carnival?{note:'Static booth only; operating effects not certified'}:{}),cases});
+   ...(item.carnival?{note:'Static booth only; operating effects not certified'}:{}),bounds,cases});
  }
  return rows;
 }

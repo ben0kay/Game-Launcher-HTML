@@ -15,14 +15,28 @@ const ParkTrackCore=(()=>{
  }
  // A pillar is a track endpoint pose, not a mesh. Reusing it in adjacent
  // spans shares heading, grade and bank; optional handle controls curvature.
- function pillarSegment(a,b,steps=24){
+ function pillarControls(a,b){
   for(const p of [a,b])if(!p||![p.x,p.y,p.z,p.yaw,p.pitch,p.bank??0].every(Number.isFinite))throw TypeError('Invalid pillar pose');
   const span=positive(gap(a,b),'Pillar separation');
   const tangent=p=>[Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),Math.cos(p.yaw)*Math.cos(p.pitch)];
   const pa=xyz(a),pb=xyz(b),ta=tangent(a),tb=tangent(b);
   const ha=positive(a.handle??span/3,'Start handle'),hb=positive(b.handle??span/3,'End handle');
-  const pts=cubic(pa,pa.map((v,i)=>v+ta[i]*ha),pb.map((v,i)=>v-tb[i]*hb),pb,steps);
+  return [pa,pa.map((v,i)=>v+ta[i]*ha),pb.map((v,i)=>v-tb[i]*hb),pb];
+ }
+ function samplePillar(a,b,controls,steps){
+  const pts=cubic(...controls,steps);
   return pts.map(([x,y,z],i)=>({x,y,z,bank:(a.bank??0)+((b.bank??0)-(a.bank??0))*i/steps}));
+ }
+ function pillarSegment(a,b,steps=24){
+  return samplePillar(a,b,pillarControls(a,b),steps);
+ }
+ function pillarClearance(a,b,steps=24){
+  const controls=pillarControls(a,b),[p,q,r,s]=controls;
+  const samples=samplePillar(a,b,controls,steps);
+  // Linear interpolation error is at most max |P''| times the squared parameter span / 8.
+  const secondDifference=(u,v,w)=>Math.hypot(...u.map((n,i)=>n-2*v[i]+w[i]));
+  const deviation=.75*Math.max(secondDifference(p,q,r),secondDifference(q,r,s))/(steps*steps);
+  return {samples,deviation};
  }
  function pillarPath(pillars,{closed=false,steps=24}={}){
   if(!Array.isArray(pillars)||pillars.length<(closed?3:2))throw RangeError('Not enough pillars');
@@ -88,6 +102,6 @@ const ParkTrackCore=(()=>{
   function appendDelays(target,from,to,value){for(let i=from;i<to;i++)target.push(value)}
   return Object.freeze({delay,appendDelays,progress:finish=>placementProgress(finish,duration),duration,cues:Object.freeze(cues)});
  }
- return {cubic,pillarSegment,pillarPath,createCircuit,placementTimeline,placementProgress};
+ return {cubic,pillarSegment,pillarClearance,pillarPath,createCircuit,placementTimeline,placementProgress};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackCore;

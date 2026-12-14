@@ -423,3 +423,9 @@ SHOW-02/03 pilot: `open_air_stage` uses 80 positions from the definition (78 phy
 
 
 SHOW review: use ordinary structural condition maintenance on the stage so the shared shutdown API can close/reopen it. Stationary accessible slots are wheelchair-only, ordinary chairs serve other guests; the original timeout still dispatches a partial audience. Cache each requested visible cosmetic pose once, rather than uploading an entire animation bank at first dispatch.
+
+### Physical clearance
+
+Every physical definition, including legacy layouts and paths, requires a positive finite `height` in world units. Two world units equal one tile. Land purchase is exempt. Measure finished CPU geometry with `tools/audit-asset-heights.cjs` across rotations, detail levels and applicable variants. Use `tools/audit-ride-boxes.cjs --strict` to verify fixed ride motion and passenger envelopes. Include permanent accessories. Treat temporary construction effects, visual glow and nonphysical particles separately.
+
+The fixed box uses the rotated footprint and declared height. Add `clearancePadding` in world units on each horizontal side for measured overhang on ordinary assets. Preserve the tile footprint and verify padding against model vertices. The model resolver applies saved scenery yaw and height scale, paved elevation and optional pedestrian headroom and protected access. A custom-track station uses its own footprint. Its route uses individual section envelopes with separate support footprints and height intervals. See [the audit inventory](coaster-height-inventory.md) for measurements and exceptions.

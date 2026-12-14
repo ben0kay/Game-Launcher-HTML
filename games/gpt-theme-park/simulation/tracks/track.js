@@ -1,6 +1,9 @@
 'use strict';
 // Flat, point-authored routes. The same sampled centreline drives the channel and vehicles.
 const ParkTrack = (() => {
+ const Profiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('./profiles.js');
+ const legacy=Profiles.builtins.get('splash_channel');
+ const profile=item=>item?.trackProfile??Profiles.builtins.get(item?.track?.profile)??legacy;
  const mix = (a,b,t) => ({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
  const distance = (a,b) => Math.hypot(b.x-a.x,b.z-a.z);
  const dot = (a,b,c) => (b.x-a.x)*(c.x-b.x)+(b.z-a.z)*(c.z-b.z);
@@ -70,9 +73,9 @@ const ParkTrack = (() => {
   push(nodes.at(-1));
   return {points,length};
  }
- function covered(line) {
+ function covered(line,placementProfile=legacy) {
   const tiles=new Map();
-  const radius=.79;
+  const radius=placementProfile.placementRadius;
   for(let i=1;i<line.points.length;i++){
    const a=line.points[i-1],b=line.points[i];
    const steps=Math.ceil(distance(a,b)/.2);
@@ -106,7 +109,8 @@ const ParkTrack = (() => {
   const a=anchors(b,item),nodes=[a.dock,a.launch,...b.route.points],tail=nodes.at(-1);
   const closing=same(p,a.return);
   if(b.route.points.length>=64&&!closing)return reject('Track limit reached · connect to the return');
-  if(distance(tail,p)<1||distance(tail,p)>16)return reject('Choose a point 1–16 tiles away');
+  const {span}=profile(item),length=distance(tail,p)*2;
+  if(length<span.min||length>span.max)return reject('Choose a point 1–16 tiles away');
   if(closing&&b.route.points.length<2)return reject('Add at least two turns before returning');
   const previous=nodes.at(-2);
   if(dot(previous,tail,p)<-.13*distance(previous,tail)*distance(tail,p))return reject('Turn more gradually');
@@ -132,7 +136,7 @@ const ParkTrack = (() => {
   // Check the curved span as well as the straight chord. The latter reserves room for a future bend.
   const prior=nodes.slice(2);
   const external=sampleLine([a.launch,...prior,p].map(center));
-  for(const tile of [...covered(external),...covered(sampleLine([tail,p].map(center)))]){
+  for(const tile of [...covered(external,profile(item)),...covered(sampleLine([tail,p].map(center)),profile(item))]){
    const reason=blocked(tile);
    if(reason)return reject(reason);
   }
@@ -210,6 +214,6 @@ const ParkTrack = (() => {
   const y=.34+(a.y||0)*(1-t)+(b.y||0)*t;
   return {...p,y,forward:[dx*scale,grade*scale,dz*scale],side:[dz,0,-dx],up:[-dx*grade*scale,scale,-dz*grade*scale]};
  }
- return {anchors,resumeTile,bankSpans,bridge,center,covered,mix,plan,pose,route,same};
+ return {profile,anchors,resumeTile,bankSpans,bridge,center,covered,mix,plan,pose,route,same};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrack;

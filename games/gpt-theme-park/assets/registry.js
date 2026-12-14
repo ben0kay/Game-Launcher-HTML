@@ -183,7 +183,7 @@ const ParkAssetRegistry=(()=>{
   return Object.freeze({...ride,slots});
  }
  const Configuration=typeof ParkAssetConfiguration!=='undefined'?ParkAssetConfiguration:require('./configuration.js');
- function create(definitions,configuration=Configuration.builtins){
+ function create(definitions,configuration=Configuration.builtins,trackProfiles){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
    const {id,cat,w,h,catalogueOrder,catalogueGroup,catalogueCategory=cat,capabilities={}}=item;
@@ -191,7 +191,7 @@ const ParkAssetRegistry=(()=>{
    if(Object.hasOwn(items,id))throw new Error('Duplicate asset ID: '+id);
    if(![w,h].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('Invalid footprint for '+id);
    if(item.description!==undefined&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
-   if(item.height!==undefined&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
+   if((item.height!==undefined||capabilities.placement!=='landPurchase')&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
    if(!assetCategories.has(cat))throw new Error('Unknown category for '+id+': '+cat);
    for(const [name,value] of Object.entries(capabilities)){
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
@@ -203,6 +203,18 @@ const ParkAssetRegistry=(()=>{
     if(cat!=='scenery'||!s||typeof s!=='object'||Array.isArray(s)||!Number.isInteger(s.radius)||s.radius<1||s.radius>16||!Number.isFinite(s.strength)||s.strength<=0||s.strength>1)
      throw new Error('Invalid scenery influence for '+id);
    }
+   if(item.clearancePadding!==undefined&&(!Number.isFinite(item.clearancePadding)||item.clearancePadding<0))
+    throw new Error('Invalid horizontal clearance padding for '+id);
+   let trackProfile;
+   if(item.track){
+    const TrackProfiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../simulation/tracks/profiles.js');
+    const profile=(trackProfiles??TrackProfiles.builtins).get(item.track.profile);
+    trackProfile=profile;
+    if(!profile||profile.mode==='flat-channel'&&(![item.track.launch,item.track.return,item.track.dock].every(Number.isInteger)||
+     item.track.launch<0||item.track.return<0||item.track.launch>=w||item.track.return>=w||
+     item.track.launch===item.track.return||item.track.dock<0||item.track.dock+1>=h))
+     throw new Error('Invalid track profile or station anchors for '+id);
+   }
    const stationaryRide=resolveStationaryRide(item);
    const placementEffect=resolvePlacementEffect(item);
    const construction=resolveConstruction(item);
@@ -212,6 +224,7 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
+   if(trackProfile)items[id]={...items[id],trackProfile};
    if(item.settings!==undefined)items[id]={...items[id],settings:configuration.resolve(item)};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);

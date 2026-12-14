@@ -142,3 +142,26 @@ Audit commit `795cf17043e6b88d72e73559cba3ef9234d271d6`; production ride model b
 ### Targeted fixed-box corrections (v0.5.291)
 
 The earlier exception measurements above are historical. Carousel's decorative lawn was shifted inward from +0.30/+0.25 to +0.10/+0.15; its finial was lowered 0.06 wu. Its resulting conservative local envelope is X [-3.8,3.95], Y [0.043,5.49], Z [-3.8,3.85] within 4 × 5.5 × 4 half-width/height/half-depth bounds. Skyloop's marquee was inset 0.17 wu, roof edging narrowed, and temporary site front supports moved inward. Its completed static extents are ±11.98 X/Z; site front maximum Z is 11.93. Track geometry, seat offsets and timing are unchanged. The new interval audit encloses normalized interpolated tangent/side frames over every segment subinterval, using a local sphere fallback near degeneracy. Focused source checks (six detail profiles, four static rotations, 32 motion subdivisions) give Skyloop combined X/Z ±11.98 and max Y 15.257484 (sampled passenger cuboid max 15.07537, sampled car mesh max 14.135633). Increase the authoritative height from 15 to 15.3 wu (0.042516 margin); no visual scaling. The previous global sphere was overly broad horizontally and below ground. Both base operating boxes now fit; strict regression requires no exceedance and tests all construction parts plus 8192 interpolated track samples. Full Node/CI and browser checks pending. Installed upgrade variants and unrelated assets still require A.4 review. No runtime audit or collision engine changes.
+
+### COASTER-01A.4 measurements and COASTER-01B foundation (v0.5.292)
+
+The current registry contains 53 assets, including 52 physical definitions and one land tool. Physical height coverage moved from 46/52 to 52/52. The positive finite requirement now applies at registration. These values describe base geometry before saved scenery scaling or the paved offset.
+
+| Asset | Old height | New height (wu) |
+|---|---:|---:|
+| Garden path | — | 0.150 |
+| Plaza paving | — | 0.165 |
+| Queue path (highest entrance arch) | — | 2.220 |
+| Shade tree | — | 2.420 |
+| Flower bed | — | 0.525 |
+| Park bench | — | 0.810 |
+| Birch | 3.600 | 3.640 |
+| Maple | 2.900 | 2.960 |
+| Roses | 0.680 | 0.710 |
+| Tulips | 0.650 | 0.660 |
+| Flower island | 0.900 | 1.180 |
+| Garden gazebo | 3.400 | 3.620 |
+
+The observed horizontal overhang of the queue, restaurant, shade tree, maple and palm is 0.035, 0.10, 0.05, 0.03 and 0.18 wu respectively. Their authored clearance padding rounds upward to 0.04, 0.11, 0.06, 0.04 and 0.19 wu per side. Fixed ride footprints remain unchanged. The current strict audit reports nine contained fixed rides and a contained Splash station at 5.7275 wu against 5.8 wu. Splash route motion is represented separately by the conservative 2 wu carrier radius and the existing 0.34 wu vertical origin offset. Installation-specific upgrade art and any future profile-specific geometry remain a separate clearance check before enabling strict placement for a playable profile.
+
+`simulation/tracks/profiles.js` supplies validated metadata and the existing Splash compatibility profile. `track-core.js` supplies sampled pillar geometry with a conservative cubic inter-sample error bound. `clearance.js` resolves fixed volumes and indexes immutable track sections by tile with support records and disjoint height intervals. Validation can reject a draft without changing committed coverage. Legacy flat placement uses the same 0.79 wu channel radius and existing save representation. The foundation does not yet attach a playable custom-coaster station or strict occupancy to live placement, relocation and load. A profile must supply confirmed station sockets, support and train envelopes and its authoring adapters before activation.
