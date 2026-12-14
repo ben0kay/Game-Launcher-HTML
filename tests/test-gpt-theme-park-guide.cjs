@@ -112,7 +112,7 @@ assert(Math.abs(graphs.preferences.series[0].values[2]-B.ageProfiles[2].thrill*1
 assert.equal(graphs.queue.series[0].values.at(-1),Q.probability(3,1)*100);
 assert.equal(graphs.duration.series[2].values.at(-1),B.ageProfiles[2].outing+B.visit.plannedExtension);
 assert(html.includes('>Visitors</button>'));
-for(const [name,version] of [['ui/guide/guide-charts.js',2],['ui/guide/visitor-guide.js',6],['ui/guide/guide.css',1]]){assert(html.includes(name+'?v='+version));assert(sw.includes("'"+name+"?v="+version+"'"))}
+for(const [name,version] of [['ui/guide/guide-charts.js',2],['ui/guide/visitor-guide.js',6],['ui/guide/guide.css',2]]){assert(html.includes(name+'?v='+version));assert(sw.includes("'"+name+"?v="+version+"'"))}
 // Minimal DOM supports arbitrary groups and reuses externally owned content mounts.
 class Node{
  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attrs={};this.events={};this.style={};this.id='';this.hidden=false}
