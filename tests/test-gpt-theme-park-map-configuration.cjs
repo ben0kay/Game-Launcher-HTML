@@ -54,6 +54,7 @@ Roads.create(roadGeo,M,()=>{}).gate();
 assert(roadBoxes.some(([x,y,z,w,h,d,c])=>x===374&&z===-114&&w===8&&d===448&&c==='#596778'));
 assert(roadBoxes.some(([x,y,z,w,h,d,c])=>x===56&&z===114&&w===644&&d===8&&c==='#596778'));
 assert(roadBoxes.every(b=>b.slice(0,6).every(Number.isFinite)&&b[3]>0&&b[4]>0&&b[5]>0));
+for(const p of F.interiorPromenade)assert(roadBoxes.some(([x,y,z,w,h,d,c])=>c==='#c6c7bd'&&x===(p.minX+p.maxX)/2&&z===(p.minZ+p.maxZ)/2&&w===p.maxX-p.minX&&d===p.maxZ-p.minZ));
 const inRoad=p=>p.z>=F.roadNear-1e-7&&p.z<=F.roadFar+1e-7&&p.x<=F.roadEastEnd+1e-7||
  Math.abs(p.x-F.eastRoadX)<=F.roadWidth/2+1e-7&&p.z<=F.roadFar+1e-7;
 for(const p of Transport.route(Transport.coachIn(53)).filter(p=>p.x>100))assert(inRoad(p),'coach bend stays on asphalt');

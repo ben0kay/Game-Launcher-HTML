@@ -1,4 +1,8 @@
-# GPT Theme Park — v0.5.343
+# GPT Theme Park — v0.5.344
+
+GATE-06A refinement — v0.5.344: continuous 24-unit light-grey tiled interior promenade, four expansion coach lay-bys rotated onto the park side, and three pedestrian-only stair overpasses linked to the expansion parking lots. The starter crossing, existing transport routes, capacity and saves are unchanged. Bridges are preview art and compiled landing metadata only; walking routes are deferred.
+
+Mesh review: three overpasses add 4,932 static triangles; the road/promenade mesh is 5,268 triangles without the unchanged grand entrance. All site/bridge meshes are finite, nondegenerate and within their authored footprint tolerance. Full CI and live WebGL verification remain pending.
 
 LITTER-05 roadmap refinement (planned only): 05A connects authoritative waste and sanitation sources to the existing cleanliness cache and broom panel; 05B adds localized existing-mood drain (two-tile circular radius, litter 0.15/full bin 0.10/future vomit 0.40 points per park minute, combined cap 0.60), duration-weighted across existing needs modes and bounded witnessed memories; 05C exposes a modest configurable cleanliness component to existing ParkRating. No separate comfort emotion, global guest penalty, new source scans, runtime mechanics or save changes. Defaults are provisional for LITTER-06.
 

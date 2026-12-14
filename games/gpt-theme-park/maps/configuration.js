@@ -71,7 +71,7 @@ const ParkMapConfiguration=(()=>{
   const gateKeys=Object.freeze(entrances.flatMap(g=>g.keys));
   const reserved=(x,z)=>inside(x,z)&&reservedTiles.has(tileKey({x,z}));
   const entranceEdge=(x,z,alongX,side)=>reservedEdges.get(tileKey({x,z}))===(alongX?(side===1?'south':'north'):(side===1?'east':'west'));
-  const {frontage,parkingSlots}=compileFrontage(def.frontage,land,entrances[0],bounds.maxX*tile);
+  const {frontage,parkingSlots}=compileFrontage(def.frontage,land,entrances[0],bounds.maxX*tile,bounds.maxZ*tile);
   const arrival=compileArrival(def.arrival,land,frontage);
   function arrivalShoreX(z){
    const points=arrival.shore;
@@ -83,12 +83,13 @@ const ParkMapConfiguration=(()=>{
    return points.at(-1).x;
   }
   const transportSites=compileTransportSites(def.transportSites,land,bounds,tile,frontage,arrival,arrivalShoreX);
+  const pedestrianBridges=compilePedestrianBridges(def.pedestrianBridges,transportSites,frontage,land,bounds,tile);
   requireMap(def.transportSitePreview===undefined||typeof def.transportSitePreview==='boolean','transport site preview');
-  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,transportSites,transportSitePreview:def.transportSitePreview===true,
+  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,transportSites,pedestrianBridges,transportSitePreview:def.transportSitePreview===true,
    keyCount,inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved,entranceEdge,arrivalShoreX});
  }
 
- function compileFrontage(f,land,gate,buildEast){
+ function compileFrontage(f,land,gate,buildEast,buildSouth){
   requireMap(f&&['roadZ','roadWidth','bayX','bayZ','bayWidth','bayDepth','parkingX','parkingZ','parkingWidth','parkingDepth']
    .every(key=>finite(f[key]))&&[f.roadWidth,f.bayWidth,f.bayDepth,f.parkingWidth,f.parkingDepth].every(n=>n>0),'frontage');
   const roadNear=f.roadZ-f.roadWidth/2,roadFar=f.roadZ+f.roadWidth/2,parkingNear=f.parkingZ-f.parkingDepth/2;
@@ -128,13 +129,24 @@ const ParkMapConfiguration=(()=>{
    gate.x-plazaWidth/2>=land.minX&&gate.x+plazaWidth/2<=eastEnd&&bayNear>gate.z+4,'arrival plaza');
   const roadSegments=[Object.freeze({id:'south',axis:'x',from:land.minX,to:eastEnd,center:f.roadZ,width:f.roadWidth})];
   if(east!==undefined)roadSegments.push(Object.freeze({id:'east',axis:'z',from:land.minZ,to:roadNear,center:east,width:f.roadWidth}));
+  const promenadeWidth=f.interiorPromenadeWidth;
+  let interiorPromenade;
+  if(promenadeWidth!==undefined){
+   requireMap(finite(promenadeWidth)&&promenadeWidth>=12&&promenadeWidth<=roadNear-buildSouth&&
+    (east===undefined||east-half-promenadeWidth>=buildEast)&&land.minZ<roadNear-promenadeWidth,'interior promenade');
+   const innerEnd=east===undefined?eastEnd:east-half;
+   const south=rectangle({minX:land.minX,maxX:innerEnd,minZ:roadNear-promenadeWidth,maxZ:roadNear},finite,'south promenade');
+   const strips=[south];
+   if(east!==undefined)strips.push(rectangle({minX:innerEnd-promenadeWidth,maxX:innerEnd,minZ:land.minZ,maxZ:south.minZ},finite,'east promenade'));
+   interiorPromenade=Object.freeze(strips);
+  }
   let eastReserve;
   if(f.eastReserve!==undefined){
    eastReserve=rectangle(f.eastReserve,finite,'east transport reserve');
    requireMap(east!==undefined&&encloses(land,eastReserve)&&eastReserve.minX>=east+half+5&&eastReserve.maxZ<=roadNear,'east transport reserve');
   }
   const {stalls:_,eastReserve:_reserve,...layout}=f;
-  const frontage=Object.freeze({...layout,debugWalkInOffset,debugWalkInZ,eastReserve,roadSegments:Object.freeze(roadSegments),roadEastEnd:eastEnd,roadNorthZ:land.minZ,gateX:gate.x,gateZ:gate.z,crossingWidth:gate.crossingWidth,
+  const frontage=Object.freeze({...layout,debugWalkInOffset,debugWalkInZ,eastReserve,interiorPromenade,roadSegments:Object.freeze(roadSegments),roadEastEnd:eastEnd,roadNorthZ:land.minZ,gateX:gate.x,gateZ:gate.z,crossingWidth:gate.crossingWidth,
    roadNear,roadFar,bayNear,bayFar,bayLeft,bayRight,taperLeft,taperRight,parkingNear,
    driveways:Object.freeze([...f.driveways]),coachStops:Object.freeze([...f.coachStops]),
    parkingAisles:Object.freeze([...f.parkingAisles]),parkingRows:Object.freeze(f.parkingRows.map(r=>r.z))});
@@ -165,7 +177,8 @@ const ParkMapConfiguration=(()=>{
   const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
   const build={minX:bounds.minX*tile,maxX:bounds.maxX*tile,minZ:bounds.minZ*tile,maxZ:bounds.maxZ*tile};
   const starterLot={minX:f.parkingX-f.parkingWidth/2-.5,maxX:f.parkingX+f.parkingWidth/2+.5,minZ:f.roadFar,maxZ:f.parkingZ+f.parkingDepth/2+.5};
-  const protectedAreas=[build,starterLot];
+  const starterBay={minX:f.taperLeft,maxX:f.taperRight,minZ:f.bayNear,maxZ:f.roadNear};
+  const protectedAreas=[build,starterLot,starterBay];
   for(const r of f.roadSegments)protectedAreas.push(r.axis==='x'?
    {minX:r.from,maxX:r.to,minZ:r.center-r.width/2,maxZ:r.center+r.width/2}:
    {minX:r.center-r.width/2,maxX:r.center+r.width/2,minZ:r.from,maxZ:r.to});
@@ -184,8 +197,11 @@ const ParkMapConfiguration=(()=>{
    ids.add(s.id);
    const r=f.roadSegments.find(r=>r.id===s.roadId);
    requireMap(r&&finite(s.along),'transport site road '+s.id);
-   const edge=r.center+r.width/2,axis=r.axis;
-   const world=(u,v)=>axis==='x'?point(s.along+u,edge+v):point(edge+v,s.along-u);
+   const side=s.side??'exterior';
+   requireMap(side==='exterior'||(side==='interior'&&s.type==='coach'),'transport site side '+s.id);
+   const sign=side==='interior'?-1:1,edge=r.center+sign*r.width/2,axis=r.axis;
+   // Rotate both axes together to preserve mesh winding on the inside frontage.
+   const world=(u,v)=>axis==='x'?point(s.along+sign*u,edge+sign*v):point(edge+sign*v,s.along-sign*u);
    const rect=(u0,u1,v0,v1)=>{
     const a=world(u0,v0),b=world(u1,v1);
     return Object.freeze({minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)});
@@ -209,10 +225,11 @@ const ParkMapConfiguration=(()=>{
     s.along-s.width/2>=r.from&&s.along+s.width/2<=r.to,'transport site dimensions '+s.id);
    const footprint=rect(-s.width/2,s.width/2,0,s.depth);
    claim(footprint,s.id);
-   const common={id:s.id,type:s.type,label:s.label,price:s.price,roadId:r.id,axis,along:s.along,edge,width:s.width,depth:s.depth,footprint,roadAccess};
+   const common={id:s.id,type:s.type,label:s.label,price:s.price,roadId:r.id,axis,side,sign,along:s.along,edge,width:s.width,depth:s.depth,footprint,roadAccess};
    if(s.type==='coach'){
     requireMap(s.width>=30&&s.depth>=10,'coach layout');
-    return Object.freeze({...common,capacity:1,stop:world(0,3),entry:world(s.width/2-2,0),exit:world(-s.width/2+2,0),pedestrianAccess:world(0,s.depth-1)});
+    if(side==='interior'&&f.interiorPromenade)requireMap(f.interiorPromenade.some(p=>encloses(p,footprint)),'coach promenade access');
+    return Object.freeze({...common,capacity:1,stop:world(0,3),entry:world(sign*(s.width/2-2),0),exit:world(-sign*(s.width/2-2),0),pedestrianAccess:world(0,s.depth-1)});
    }
    requireMap(s.width===64&&s.depth===52,'parking recipe dimensions');
    // Reuse the starter parking art recipe in local site coordinates.
@@ -229,6 +246,36 @@ const ParkMapConfiguration=(()=>{
     }
    }
    return Object.freeze({...common,layout,stalls:Object.freeze(stalls),capacity:stalls.length,pedestrianAccess:world(0,0)});
+  }));
+ }
+
+ // A bridge is a fixed, non-operating pedestrian crossing linked to a parking
+ // site's central walkway. All spans and landing sockets are compiled once.
+ function compilePedestrianBridges(raw,sites,f,land,bounds,tile){
+  if(raw===undefined)return Object.freeze([]);
+  requireMap(Array.isArray(raw)&&raw.length<=32,'pedestrian bridges');
+  const ids=new Set(),used=new Set(),occupied=[];
+  const build={minX:bounds.minX*tile,maxX:bounds.maxX*tile,minZ:bounds.minZ*tile,maxZ:bounds.maxZ*tile};
+  const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
+  return Object.freeze(raw.map(b=>{
+   const site=sites.find(s=>s.id===b?.parkingSiteId&&s.type==='parking');
+   requireMap(b&&typeof b.id==='string'&&/^[a-z0-9-]+$/.test(b.id)&&!ids.has(b.id)&&!used.has(b.parkingSiteId)&&site,'pedestrian bridge identity');
+   ids.add(b.id);used.add(site.id);
+   const r=f.roadSegments.find(r=>r.id===site.roadId);
+   const width=3.6,clearance=5.3,deckThickness=.25,deckHalf=r.width/2+1,steps=20,stepRun=.55,reach=deckHalf+steps*stepRun;
+   const point=(u,v)=>Object.freeze(r.axis==='x'?{x:site.along+u,z:r.center+v}:{x:r.center+v,z:site.along-u});
+   const rect=(a,c)=>Object.freeze({minX:Math.min(a.x,c.x),maxX:Math.max(a.x,c.x),minZ:Math.min(a.z,c.z),maxZ:Math.max(a.z,c.z)});
+   const footprint=rect(point(-width/2,-reach),point(width/2,reach));
+   const inner=rect(point(-width/2,-reach),point(width/2,-r.width/2));
+   const outer=rect(point(-width/2,r.width/2),point(width/2,reach));
+   requireMap(encloses(land,footprint)&&!overlaps(build,footprint)&&
+    site.along-width/2>=r.from&&site.along+width/2<=r.to&&encloses(site.footprint,outer)&&
+    f.interiorPromenade?.some(p=>encloses(p,inner))&&
+    !sites.some(s=>s!==site&&(overlaps(s.footprint,footprint)||(s.approach&&overlaps(s.approach,footprint))))&&
+    !occupied.some(p=>overlaps(p,footprint)),'pedestrian bridge landing '+b.id);
+   occupied.push(footprint);
+   return Object.freeze({id:b.id,type:'pedestrian_bridge',parkingSiteId:site.id,roadId:r.id,axis:r.axis,along:site.along,edge:r.center,
+    width,clearance,deckThickness,deckHalf,steps,stepRun,reach,footprint,innerLanding:point(0,-reach),outerLanding:point(0,reach),pedestrianOnly:true});
   }));
  }
 

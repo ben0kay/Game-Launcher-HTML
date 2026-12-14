@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.343';
+const CACHE = PREFIX + 'v0.5.344';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -55,8 +55,8 @@ const assets = new Set([
   'persistence/migrations.js?v=2',
   'persistence/map-slots.js?v=1',
   'simulation/progression/research-view.js?v=4',
-  'maps/sunshine-meadows.js?v=4',
-  'maps/configuration.js?v=5',
+  'maps/sunshine-meadows.js?v=5',
+  'maps/configuration.js?v=6',
   'simulation/progression/upgrade-state.js?v=2',
   'simulation/limits.js?v=1',
   'simulation/staff/payroll.js?v=1',
@@ -139,9 +139,9 @@ const assets = new Set([
   'assets/models/rides/splash.js?v=2',
   'assets/models/carnival.js?v=1',
   'assets/models/environment/entrance.js?v=3',
-  'assets/models/environment/roads.js?v=5',
+  'assets/models/environment/roads.js?v=6',
   'assets/models/environment/parking.js?v=2',
-  'assets/models/environment/transport-sites.js?v=1',
+  'assets/models/environment/transport-sites.js?v=2',
   'assets/models/environment/waterfront.js?v=2',
   'assets/models/environment/terrain.js?v=5',
   'assets/models/environment/paths.js?v=4',

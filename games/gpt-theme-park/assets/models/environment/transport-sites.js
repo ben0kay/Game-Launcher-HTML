@@ -8,7 +8,8 @@ const ParkTransportSiteModels=(()=>{
   const box=(x,y,z,w,h,d,c)=>{if(!shadowsOnly||y+h>.45)geo.box(x,y,z,w,h,d,c)};
   const cylinder=(x,y,z,r1,r2,h,c,n)=>{if(!shadowsOnly||y+h>.45)geo.cylinder(x,y,z,r1,r2,h,c,n)};
   function basis(s){
-   const point=(u,v)=>s.axis==='x'?[s.along+u,s.edge+v]:[s.edge+v,s.along-u];
+   const sign=s.sign??1;
+   const point=(u,v)=>s.axis==='x'?[s.along+sign*u,s.edge+sign*v]:[s.edge+sign*v,s.along-sign*u];
    const p=a=>{const [x,z]=point(a[0],a[2]);return [x,a[1],z]};
    return {point,box(u,y,v,w,h,d,c){const [x,z]=point(u,v);box(x,y,z,s.axis==='x'?w:d,h,s.axis==='x'?d:w,c)},
     quad(a,b,c,d,color){if(!shadowsOnly)geo.quad(p(a),p(b),p(c),p(d),color)},
@@ -88,7 +89,45 @@ const ParkTransportSiteModels=(()=>{
    for(const Z of [f.minZ+5,f.maxZ-5]){lamp(q+5,Z);lamp(f.maxX-5,Z)}
    for(const Z of [z-15,z+15])box(f.maxX-5,.17,Z,4,.24,3,'#88a66a');
   }
-  const builders={parking,coach,port};
+  function bridge(s){
+   const g=basis(s),w=s.width,h=s.clearance+s.deckThickness,rail=1.05;
+   const slab='#b8c2c6',steel='#344e68',tread='#d6d8d3',stripe='#a4adb0';
+   const rod=(u,y,v,U,Y,V,r,c)=>{
+    const a=g.point(u,v),b=g.point(U,V);
+    geo.rod([a[0],y,a[1]],[b[0],Y,b[1]],r,c,6);
+   };
+   // Deck underside stays above the whole carriageway. All columns and steps
+   // are outside the road edges; the central span has no median obstruction.
+   g.box(0,s.clearance,0,w,s.deckThickness,s.deckHalf*2,slab);
+   for(const u of [-w/2+.10,w/2-.10]){
+    g.box(u,s.clearance-.12,0,.16,.12,s.deckHalf*2,steel);
+    for(let i=0;i<=4;i++)g.box(u,h,-s.deckHalf+i*s.deckHalf/2,.12,rail,.12,steel);
+    rod(u,h+rail,-s.deckHalf,u,h+rail,s.deckHalf,.065,steel);
+    rod(u,h+.48,-s.deckHalf,u,h+.48,s.deckHalf,.045,steel);
+   }
+   for(const sign of [-1,1]){
+    const support=sign*(s.deckHalf-.35);
+    for(const u of [-w/2+.32,w/2-.32])g.box(u,.15,support,.48,s.clearance-.15,.48,steel);
+    // Each tread is a separate small static box, leaving the space under the
+    // stair open instead of creating a solid wall across the promenade.
+    const base=.15,rise=(h-base)/s.steps;
+    for(let i=0;i<s.steps;i++){
+     const y=h-i*rise,v=sign*(s.deckHalf+(i+.5)*s.stepRun);
+     g.box(0,y-.16,v,w,.16,s.stepRun,tread);
+     if(!shadowsOnly)g.box(0,y+.004,v+sign*(s.stepRun/2-.045),w-.18,.008,.06,stripe);
+    }
+    for(const u of [-w/2+.10,w/2-.10]){
+     rod(u,h-.24,sign*s.deckHalf,u,base+rise-.24,sign*s.reach,.095,steel);
+     for(let i=0;i<=s.steps;i+=4){
+      const y=h-i*rise,v=sign*(s.deckHalf+i*s.stepRun);
+      g.box(u,y,v,.12,rail,.12,steel);
+     }
+     rod(u,h+rail,sign*s.deckHalf,u,base+rail,sign*s.reach,.065,steel);
+     rod(u,h+.48,sign*s.deckHalf,u,base+.48,sign*s.reach,.045,steel);
+    }
+   }
+  }
+  const builders={parking,coach,port,pedestrian_bridge:bridge};
   function drawSite(site){const fn=builders[site.type];if(fn)fn(site)}
   function drawReserved(site){
    const f=site.footprint,w=f.maxX-f.minX,d=f.maxZ-f.minZ,x=(f.minX+f.maxX)/2,z=(f.minZ+f.maxZ)/2;
@@ -97,7 +136,10 @@ const ParkTransportSiteModels=(()=>{
    for(const Z of [f.minZ+.3,f.maxZ-.3])box(xx,.065,Z,ww,.02,.18,'#b6a775');
    for(const X of [min,f.maxX-.3])box(X,.065,z,.18,.02,d-.6,'#b6a775');
   }
-  function drawPreview(){for(const s of model.MAP.transportSites??[])if(model.MAP.transportSitePreview)drawSite(s);else drawReserved(s)}
+  function drawPreview(){
+   for(const s of model.MAP.transportSites??[])if(model.MAP.transportSitePreview)drawSite(s);else drawReserved(s);
+   if(model.MAP.transportSitePreview)for(const b of model.MAP.pedestrianBridges??[])drawSite(b);
+  }
   function drawPreviewShadows(){
    if(!model.MAP.transportSitePreview)return;
    shadowsOnly=true;try{drawPreview()}finally{shadowsOnly=false}

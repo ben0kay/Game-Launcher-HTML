@@ -8,7 +8,19 @@ const ParkRoadModels=(()=>{
    const {roadZ,roadNear,roadFar,bayX,bayZ,bayNear,bayFar,bayDepth,bayLeft,bayRight,
     taperLeft,taperRight,parkingNear}=F;
    const end=F.roadEastEnd??L.maxX,w=end-L.minX,x=(L.minX+end)/2,road='#596778',walk='#dfd5ba',east=F.eastRoadX,half=F.roadWidth/2;
-   if(F.plazaWidth){
+   if(F.interiorPromenade){
+    // Match the original tiled forecourt. Non-overlapping rectangles meet at
+    // the inside corner; the original gate apron fills the short remaining gap.
+    const tiled=(minX,maxX,minZ,maxZ)=>{
+     if(maxX<=minX||maxZ<=minZ)return;
+     const mx=(minX+maxX)/2,mz=(minZ+maxZ)/2;
+     box(mx,-.125,mz,maxX-minX,.18,maxZ-minZ,'#c6c7bd');
+     for(let Z=minZ+6;Z<maxZ-.1;Z+=6)box(mx,.055,Z,maxX-minX-.1,.004,.045,'#b0b3a9');
+     for(let X=minX+6;X<maxX-.1;X+=6)box(X,.055,mz,.045,.004,maxZ-minZ-.1,'#b0b3a9');
+    };
+    for(const p of F.interiorPromenade)tiled(p.minX,p.maxX,p.minZ,p.maxZ);
+    if(F.plazaWidth)tiled(F.gateX-F.plazaWidth/2,F.gateX+F.plazaWidth/2,F.gateZ,F.interiorPromenade[0].minZ);
+   }else if(F.plazaWidth){
     // Local plaza plus roadside walkway; leave the rest of the expanded meadow green.
     box(F.gateX,-.125,(F.gateZ+bayNear)/2,F.plazaWidth,.18,bayNear-F.gateZ,'#c6c7bd');
     const innerEnd=east===undefined?end:east-half;
@@ -25,7 +37,7 @@ const ParkRoadModels=(()=>{
    box(x,-.13,(roadFar+parkingNear)/2,w,.18,parkingNear-roadFar,walk);
    if(east!==undefined){
     const depth=bayNear-L.minZ,mid=(bayNear+L.minZ)/2;
-    box(east-half-2.5,-.13,mid,5,.18,depth,walk);
+    if(!F.interiorPromenade)box(east-half-2.5,-.13,mid,5,.18,depth,walk);
     box(east+half+2.5,-.13,(roadFar+L.minZ)/2,5,.18,roadFar-L.minZ,walk);
    }
    // Asphalt bay and triangular tapers share their edges with vehicle approaches.
@@ -42,10 +54,21 @@ const ParkRoadModels=(()=>{
    const centerEnd=east===undefined?end:east-3.4;
    for(let X=L.minX+2.5;X<centerEnd;X+=5)if(!crosses(X,1.5))box(X,.055,roadZ,2.65,.016,.13,'#fff4cc');
    const innerEnd=east===undefined?end:east-half+.16;
-   for(const [left,right] of [[L.minX,taperLeft],[taperRight,innerEnd]])line([left,roadNear+.16],[right,roadNear+.16],'#c5cdd2');
+   const edgeLines=(roadId,from,to,draw)=>{
+    let cursor=from;
+    const bays=MAP.transportSitePreview?(MAP.transportSites??[]).filter(s=>s.type==='coach'&&s.roadId===roadId&&s.side==='interior').sort((a,b)=>a.along-b.along):[];
+    for(const s of bays){
+     const lo=s.along-s.width/2,hi=s.along+s.width/2;
+     if(hi<=cursor||lo>=to)continue;
+     if(lo>cursor)draw(cursor,Math.min(lo,to));
+     cursor=Math.max(cursor,hi);
+    }
+    if(cursor<to)draw(cursor,to);
+   };
+   for(const [left,right] of [[L.minX,taperLeft],[taperRight,innerEnd]])edgeLines('south',left,right,(a,b)=>line([a,roadNear+.16],[b,roadNear+.16],'#c5cdd2'));
    if(east!==undefined){
     for(let Z=L.minZ+2.5;Z<roadZ-2;Z+=5)box(east,.055,Z,.13,.016,2.65,'#fff4cc');
-    line([east-half+.16,L.minZ],[east-half+.16,roadNear+.16],'#c5cdd2');
+    edgeLines('east',L.minZ,roadNear+.16,(a,b)=>line([east-half+.16,a],[east-half+.16,b],'#c5cdd2'));
     line([east+half-.16,L.minZ],[east+half-.16,roadFar-.16],'#c5cdd2');
    }
    line([taperLeft,bayFar],[a,bayNear+.10],'#d9ddce');

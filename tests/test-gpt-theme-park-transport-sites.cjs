@@ -6,6 +6,15 @@ const sites=M.MAP.transportSites;
 assert.equal(sites.length,8);assert.equal(M.PARKING_SLOTS.length,72);assert.equal(M.KEY_COUNT,72554);
 assert.equal(sites.filter(s=>s.type==='parking').length,3);assert.equal(sites.filter(s=>s.type==='coach').length,4);assert.equal(sites.filter(s=>s.type==='port').length,1);
 assert(Object.isFrozen(sites));
+const F=M.FRONTAGE,bridges=M.MAP.pedestrianBridges;
+assert.equal(bridges.length,3);assert(Object.isFrozen(bridges));
+assert.deepEqual(F.interiorPromenade,[{minX:-266,maxX:370,minZ:86,maxZ:110},{minX:346,maxX:370,minZ:-338,maxZ:86}]);
+for(const s of sites.filter(s=>s.type==='coach')){
+ assert.equal(s.side,'interior');
+ const r=F.roadSegments.find(r=>r.id===s.roadId),cross=p=>r.axis==='x'?p.z:p.x;
+ assert.equal(cross(s.roadAccess),r.center-r.width/2);
+ assert(cross(s.stop)<cross(s.roadAccess)&&cross(s.pedestrianAccess)<cross(s.stop));
+}
 let verts=[];const geo=Geo.create(()=>verts),lamp=(x,z)=>geo.cylinder(x,0,z,.1,.1,2.5,'#344e68',8);
 const art=Art.create(geo,M,lamp,Parking.create);let triangles=0;
 for(const s of sites){
@@ -19,11 +28,31 @@ for(const s of sites){
  for(let i=0;i<verts.length;i+=10){const x=verts[i],z=verts[i+2];assert(x>=Math.min(a.minX,b.minX)-.01&&x<=Math.max(a.maxX,b.maxX)+.01&&z>=Math.min(a.minZ,b.minZ)-.01&&z<=Math.max(a.maxZ,b.maxZ)+.01,s.id+' mesh extent')}
  verts=[];art.drawReserved(s);assert(verts.length>0&&verts.every(Number.isFinite));
 }
+const inside=(b,p)=>p.x>=b.minX&&p.x<=b.maxX&&p.z>=b.minZ&&p.z<=b.maxZ;
+for(const b of bridges){
+ assert(Object.isFrozen(b)&&b.pedestrianOnly);
+ const parking=sites.find(s=>s.id===b.parkingSiteId);
+ assert(inside(parking.footprint,b.outerLanding));
+ assert(F.interiorPromenade.some(p=>inside(p,b.innerLanding)));
+ verts=[];art.drawSite(b);assert(verts.length>0&&verts.length%30===0&&verts.every(Number.isFinite));
+ triangles+=verts.length/30;
+ const road=F.roadSegments.find(r=>r.id===b.roadId);
+ // Any triangle whose horizontal extent meets the carriageway must be
+ // entirely above it, including rails, beams, stair and support geometry.
+ for(let i=0;i<verts.length;i+=30){
+  assert(Math.hypot(verts[i+6],verts[i+7],verts[i+8])>.9,'nondegenerate bridge triangle');
+  const points=[i,i+10,i+20].map(j=>({x:verts[j],y:verts[j+1],z:verts[j+2]}));
+  for(const p of points)assert(p.x>=b.footprint.minX-.13&&p.x<=b.footprint.maxX+.13&&p.z>=b.footprint.minZ-.13&&p.z<=b.footprint.maxZ+.13,'bridge extent');
+  const cross=points.map(p=>road.axis==='x'?p.z:p.x);
+  if(Math.min(...cross)<=road.center+road.width/2&&Math.max(...cross)>=road.center-road.width/2)
+   assert(points.every(p=>p.y>=5.1),'vehicle clearance');
+ }
+}
 assert(triangles<25000,'static site art triangle budget');
-verts=[];art.drawPreviewShadows();assert(verts.length>0&&verts.length/30<triangles/3,'shadow casters exclude flat paving');
+verts=[];art.drawPreviewShadows();assert(verts.length>0&&verts.length/30<triangles*.45,'shadow casters exclude flat paving');
 const original=JSON.stringify(M.defaults());assert.equal(JSON.stringify(M.normalize(JSON.parse(original))),original);
-for(const mutate of [d=>d.transportSites[1].id=d.transportSites[0].id,d=>d.transportSites[1].along=130,d=>d.transportSites[0].along=40,d=>d.transportSites[7].quayX=-100,d=>d.transportSites[0].roadId='missing']){
+for(const mutate of [d=>d.transportSites[1].id=d.transportSites[0].id,d=>d.transportSites[1].along=130,d=>d.transportSites[0].along=40,d=>d.transportSites[7].quayX=-100,d=>d.transportSites[0].roadId='missing',d=>d.pedestrianBridges[0].parkingSiteId='missing',d=>d.pedestrianBridges[1].parkingSiteId=d.pedestrianBridges[0].parkingSiteId,d=>d.frontage.interiorPromenadeWidth=50]){
  const d=structuredClone(def);mutate(d);assert.throws(()=>Maps.create(d),/Invalid park map/);
 }
-const legacy=structuredClone(def);delete legacy.transportSites;delete legacy.transportSitePreview;assert.deepEqual(Maps.create(legacy).transportSites,[]);
+const legacy=structuredClone(def);delete legacy.transportSites;delete legacy.transportSitePreview;delete legacy.pedestrianBridges;delete legacy.frontage.interiorPromenadeWidth;assert.deepEqual(Maps.create(legacy).transportSites,[]);assert.deepEqual(Maps.create(legacy).pedestrianBridges,[]);
 console.log('GATE-06A: fixed sites, no active capacity, frozen destinations, valid static art, overlap/shore guards and legacy defaults passed ('+triangles+' triangles).');
