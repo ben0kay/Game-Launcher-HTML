@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.398';
+const CACHE = PREFIX + 'v0.5.399';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -29,7 +29,7 @@ const assets = new Set([
   'simulation/tracks/clearance.js?v=4',
   'simulation/tracks/track.js?v=15',
   'assets/visitor-items.js?v=2',
-  'assets/definitions.js?v=65',
+  'assets/definitions.js?v=66',
   'assets/models/upgrade-visuals.js?v=3',
   'simulation/maintenance/condition.js?v=5',
   'assets/configuration.js?v=4',
@@ -111,7 +111,7 @@ const assets = new Set([
   'simulation/movement.js?v=2',
   'simulation/visitors/route-choice.js?v=3',
   'simulation/visitors/queue-patience.js?v=6',
-  'simulation/rides/motion.js?v=10',
+  'simulation/rides/motion.js?v=11',
   'simulation/rides/fleet.js?v=2',
   'simulation/rides/rides.js?v=64',
   'simulation/transport/arrival-demand.js?v=2',
@@ -152,7 +152,7 @@ const assets = new Set([
   'assets/models/shops.js?v=11',
   'assets/models/facilities.js?v=10',
   'assets/models/registry.js?v=3',
-  'assets/models/rides/spinners.js?v=7',
+  'assets/models/rides/spinners.js?v=8',
   'assets/models/rides/drop-tower.js?v=1',
   'assets/models/rides/ferris.js?v=3',
   'assets/models/rides/coaster.js?v=7',

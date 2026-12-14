@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.398
+# GPT Theme Park — v0.5.399
+
+CYCLONE-01 — Cyclone, starter Tier I Thrill (4×4, $2,400, eight seats, $4 fare, 12-second cycle). Shared tilt-spinner motion raises and tilts a cached ring; seat bases follow the same pose. Existing queues, construction, maintenance, pricing and saves; provisional 25 kW utility demand. Dedicated catalogue art. Focused motion fixture added; browser and full CI verification pending.
 
 RAINWEAR-01/02 pilot — v0.5.398: buildable Umbrella Shop (Clothing, 2×2, $850, four guests, $5 default sale) reuses indoor retail and paid merchandise. A separate weatherCarry ownership slot and one visible carry selection prioritize umbrellas over balloons during rain. Provisional 5% of under-65 guests and 10% of 65+ prefer umbrellas until ponchos are authored; preference is sampled once via an independent deterministic hash, purchases use ordinary optional browsing and capacity/price/access checks. Colors are selected on rainy re-equipment, not saved permanently or rerolled per frame. Weather transitions synchronize owned items once; shop completion synchronizes newly purchased items; unsuitable poses stow both. The cached character templates retain base/balloon meshes and retire only obsolete umbrella color variants. No ponchos, intraday weather scheduler, full visitor persistence or new per-tick search/mesh pass. Browser/full CI verification pending.
 

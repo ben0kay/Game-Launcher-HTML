@@ -121,7 +121,38 @@ const ParkRideMotion=(()=>{
    reset(){occupied.fill(0);nextOrdinary=0;nextAccessible=0;}
   };
  }
- const motions={
+ // A lift-and-tilt spinner: whole turns, smooth start/end and one shared
+ // rigid frame for the ring, seats and rider camera. Lift precedes tilt as
+ // needed to keep the low edge above the loading platform.
+ const tiltPoseCache=new WeakMap();
+ function tiltSpinnerPose(b,r){
+  const def=M.items[b.id].ride,d=def.tiltSpinner,f=M.footprint(b.id,b.x,b.z,b.rot);
+  const t=Math.max(0,Math.min(1,runningTime(r)/def.duration));
+  const old=r&&tiltPoseCache.get(r);
+  if(old&&old.t===t&&old.x===b.x&&old.z===b.z&&old.rot===b.rot)return old.pose;
+  const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+  const envelope=smooth((t-d.tiltStart)/d.tiltRamp)*smooth((1-d.tiltStart-t)/d.tiltRamp);
+  const tilt=d.maxTilt*envelope,spin=t===1?0:2*Math.PI*d.turns*smooth(t);
+  const yaw=b.rot*Math.PI/2,c=Math.cos(yaw),s=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt),ca=Math.cos(spin),sa=Math.sin(spin);
+  const pose={x:(f.x+f.w/2)*M.TILE,y:d.load+d.lift*Math.sin(tilt),z:(f.z+f.h/2)*M.TILE,
+   side:[c*ca-s*ct*sa,st*sa,s*ca+c*ct*sa],
+   up:[s*st,ct,-c*st],
+   forward:[-c*sa-s*ct*ca,st*ca,-s*sa+c*ct*ca]};
+  if(r)tiltPoseCache.set(r,{t,x:b.x,z:b.z,rot:b.rot,pose});
+  return pose;
+ }
+ const motions={ 
+  'tilt-spinner':{
+   pose:tiltSpinnerPose,
+   seat(b,r,slot){
+    const p=tiltSpinnerPose(b,r),c=Math.cos(slot.yaw),s=Math.sin(slot.yaw);
+    const right=p.side.map((v,i)=>v*c+p.forward[i]*s),forward=p.side.map((v,i)=>-v*s+p.forward[i]*c);
+    return {x:p.x+p.side[0]*slot.x+p.up[0]*slot.y+p.forward[0]*slot.z,
+     y:p.y+p.side[1]*slot.x+p.up[1]*slot.y+p.forward[1]*slot.z,
+     z:p.z+p.side[2]*slot.x+p.up[2]*slot.y+p.forward[2]*slot.z,
+     heading:Math.atan2(forward[0],forward[2]),rideBasis:{right,up:p.up,forward}};
+   }
+  },
   stationary:{
    stationary:true,
    pose:stationaryPose,
@@ -179,6 +210,14 @@ const ParkRideMotion=(()=>{
  }
  for(const item of Object.values(M.items)){
   if(item.ride&&item.ride.operational!==false&&!Object.hasOwn(motions,item.ride.motion))throw new Error('Unknown ride motion for '+item.id);
+  if(item.ride?.motion==='tilt-spinner'){
+   const {tiltSpinner:d,duration,slots}=item.ride;
+   if(!d||![d.load,d.lift,d.radius,d.maxTilt,d.turns,d.tiltStart,d.tiltRamp,duration].every(Number.isFinite)||
+     d.load<=0||d.radius<=0||d.lift<d.radius||d.maxTilt<=0||d.maxTilt>=Math.PI/2||
+     !Number.isInteger(d.turns)||d.turns<1||d.tiltStart<0||d.tiltRamp<=0||d.tiltStart+d.tiltRamp>.5||duration<=0||
+     !Array.isArray(slots)||!slots.length||slots.some(s=>![s.x,s.y,s.z,s.yaw].every(Number.isFinite)||Math.hypot(s.x,s.z)>=d.radius||s.y<0))
+    throw new Error('Invalid tilt spinner motion for '+item.id);
+  }
   if(item.ride?.motion==='vertical-drop'){
    const {verticalDrop:d,duration,slots}=item.ride;
    if(!d||![d.load,d.peak,d.ascent,d.hold,d.fall,d.brake,d.settle,d.brakeHeight,duration].every(Number.isFinite)||

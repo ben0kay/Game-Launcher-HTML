@@ -70,3 +70,8 @@ RAILWAY-01: fixed preset rides using `ride.motion:'coaster'` resolve their circu
 
 
 Coaster support playtest — v0.5.395: Steel Viper now also sets `trainClearance.checkSupports:false`, temporarily ignoring the moving train's swept envelope against its own support pillars. Station and adjacent-car checks remain disabled from v0.5.383. Support placement, track/structure collision, ground, land, tangent and train length checks remain unchanged. Visual clipping is accepted for playtesting, not a physical clearance certification. Restore all three profile flags to true (or remove them) to reinstate strict checking. No new phase, UI or save changes.
+
+
+## Tilt spinner (CYCLONE-01)
+
+Use `ride.motion:'tilt-spinner'` and `tiltSpinner:{load,lift,radius,maxTilt,turns,tiltStart,tiltRamp}`. `load` is loading height; lift multiplies sin(tilt), at least the ring radius; tilt radians stay below 90 degrees. Integer turns and smooth normalized ramp/hold/return ensure the ring stops at its original pose. Seat slots are `{x,y,z,yaw,accessible}` in ring-local coordinates. The cached shared pose rotates and tilts the seat basis and ring mesh together; no new lifecycle or save state. Cyclone uses a narrow telescoping ram and independent cached ring mesh. Authoring must check the full swept envelope and boarding access; this motion validation is not collision certification.

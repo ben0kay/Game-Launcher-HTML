@@ -1354,6 +1354,10 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 - Show localized diagnostics on the actual sampled rail centerline, including both locations for train-car overlap. Green only for certified geometry, red for confirmed blocking intervals, neutral for unchecked/unknown sections; show the reason and relevant pillars. The current first-error API does not certify every remaining section on a failed route; extend the diagnostic query if a complete green/red map is needed. Address multi-defect repair workflow without relaxing operational safety.
 - Coalesce previews on geometry changes, reuse current world/revision snapshots and static meshes, reselect after paid edits, refresh scene/occupancy revisions and preserve undo, price, save, closure and operational certification. Do not add collision work to ordinary simulation or render ticks. Verify occupied guards, invalid edits, multiple defects, valid/invalid overlay, save/load, mobile and representative long-circuit drag performance. Steel Viper pilot; compatible profiles opt in, legacy Splash/Skyloop unchanged.
 
+### CYCLONE-01 — Cyclone
+
+**Implemented v0.5.399; device verification pending.** Tier I Thrill starter ring with eight seats, shared lift-and-tilt spinner motion, staged assembly and cached meshes. Existing queue, maintenance, staff and utility contracts reused.
+
 ### RAILWAY-01 — Little Meadow Railway
 
 **Implemented v0.5.386; browser verification pending.** Grounded children's/family preset railway, with dedicated station, rails and rolling stock meshes, eight seats and staged Track Core assembly. Existing queue, ride, maintenance and save foundations reused; no custom track or fleet editor.
