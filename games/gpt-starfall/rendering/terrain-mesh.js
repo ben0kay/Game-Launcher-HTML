@@ -7,7 +7,8 @@
   function vertexHeight(x,y){let sum=0,n=0;for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=0;dx++){const a=x+dx,b=y+dy;if(a>=0&&a<W&&b>=0&&b<H){sum+=Math.max(sea,e[b*W+a]);n++;}}return (sum/n-sea)*scale;}
   for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){const i=y*stride+x,z=vertexHeight(x,y);vy[i]=top+y*sy-z*cy;vz[i]=y*cy+z*sy;}
   function project(x,y){x=Math.min(W,Math.max(0,x));y=Math.min(H,Math.max(0,y));const ix=Math.min(W-1,Math.floor(x)),iy=Math.min(H-1,Math.floor(y)),u=x-ix,v=y-iy,i=iy*stride+ix;
-   return {x,y:u>=v?vy[i]*(1-u)+vy[i+1]*(u-v)+vy[i+stride+1]*v:vy[i]*(1-v)+vy[i+stride]*(v-u)+vy[i+stride+1]*u};}
+   const interp=a=>u>=v?a[i]*(1-u)+a[i+1]*(u-v)+a[i+stride+1]*v:a[i]*(1-v)+a[i+stride]*(v-u)+a[i+stride+1]*u;
+   return {x,y:interp(vy),depth:interp(vz)};}
   const cells=new Int32Array(rw*rh).fill(-1),depth=new Float32Array(cells.length).fill(-Infinity),surfaceY=new Float32Array(cells.length);
   function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,cell,ya,yb,yc){
    const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(det)<1e-7)return;
@@ -20,7 +21,7 @@
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=y*stride+x,b=a+1,c=a+stride,d=c+1,x0=x*quality,x1=(x+1)*quality,k=y*W+x;
    triangle(x0,vy[a]*quality,vz[a],x1,vy[b]*quality,vz[b],x1,vy[d]*quality,vz[d],k,y,y,y+1);triangle(x0,vy[a]*quality,vz[a],x1,vy[d]*quality,vz[d],x0,vy[c]*quality,vz[c],k,y,y+1,y+1);}
   function pick(x,y){const ix=Math.floor(x*quality),iy=Math.floor(y*quality);return !Number.isFinite(ix)||!Number.isFinite(iy)||ix<0||iy<0||ix>=rw||iy>=rh?-1:cells[iy*rw+ix];}
-  return {width,height,rw,rh,quality,cells,surfaceY,project,pick,ground:(x,y)=>({x,y:(y-top)/sy})};
+  return {width,height,rw,rh,quality,cells,surfaceY,depth,sy,cy,project,pick,ground:(x,y)=>({x,y:(y-top)/sy})};
  }
  return {create,bounds};
 });

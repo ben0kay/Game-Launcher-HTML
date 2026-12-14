@@ -38,3 +38,13 @@ assert.ok(w.water[0]===1&&w.water[w.width-1]===1,'ocean corners');
 console.log('STAR-02B proportion and surface interpolation checks passed.');
 
 for(const seed of ['starfall-test','different','large','xenon-77','42']){const w=W.generate({seed,count:100});const snow=w.elevation.filter(h=>h>C.snowline).length,land=w.water.filter(v=>v===0).length;assert.ok(snow>0&&snow/land<.25,seed+' snow coverage');}
+
+const V=require('../games/gpt-starfall/rendering/vegetation.js');
+const trees=V.generate(w);assert.ok(trees.length>0&&trees.length<=C.vegetation.maxTrees);
+assert.deepEqual(trees,V.generate(w));assert.notDeepEqual(trees,V.generate(c));
+for(const t of trees){assert.equal(w.water[t.cell],0);assert.ok(w.elevation[t.cell]>=C.vegetation.minElevation&&w.elevation[t.cell]<=C.vegetation.maxElevation);}
+const before=mesh.depth.slice(),forest=V.rasterize(w,mesh,trees);
+assert.equal(forest.length,mesh.rw*mesh.rh*4);assert.ok(forest.some((v,i)=>i%4===3&&v===255));assert.deepEqual(mesh.depth,before);
+assert.ok(Number.isFinite(mesh.project(10.5,10.5).depth));assert.ok(Number.isFinite(palette.detail(0,1.4,2.2)));
+assert.ok(C.relief.rasterScale>=6&&C.relief.desktopRasterScale>=C.relief.rasterScale);
+console.log('STAR-02C deterministic pine groves, raster depth isolation and surface detail checks passed.');

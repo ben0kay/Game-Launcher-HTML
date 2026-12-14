@@ -1,7 +1,7 @@
 'use strict';
 // Authoritative generation and art defaults.
 (function(root){const config={
-  "version": "0.2.1",
+  "version": "0.2.2",
   "defaultSeed": "424242",
   "width": 384,
   "height": 240,
@@ -130,6 +130,16 @@
       ]
     }
   },
+  "vegetation": {
+    "spacing": 2.25,
+    "maxTrees": 4200,
+    "minElevation": 0.145,
+    "maxElevation": 0.72,
+    "maxSlope": 0.48,
+    "heightMin": 1.05,
+    "heightMax": 2.05,
+    "palettes": {"verdant": [42, 83, 47], "xenon": [26, 79, 69]}
+  },
   "terrain": {
     "lowland": "Lowlands",
     "highland": "Highlands",
@@ -143,7 +153,8 @@
   "relief": {
     "pitch": 34.4,
     "heightScale": 24,
-    "rasterScale": 4,
+    "rasterScale": 6,
+    "desktopRasterScale": 8,
     "maxElevation": 1.02
   }
 };if(typeof module==='object'&&module.exports)module.exports=config;else root.StarfallConfig=config;})(globalThis);
