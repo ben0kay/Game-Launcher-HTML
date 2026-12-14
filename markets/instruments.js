@@ -13,8 +13,12 @@
  ['XNYS:KO','Coca-Cola','NYSE','USD','stock','NYSE:KO'],
  ['ARCX:SPY','SPDR S&P 500 ETF Trust','NYSE Arca','USD','etf','AMEX:SPY'],
  ['XNAS:QQQ','Invesco QQQ Trust','Nasdaq','USD','etf','NASDAQ:QQQ'],
- ['XTSE:TSX','S&P/TSX Composite','TSX','CAD','index','TSX:TSX']
+ ['XTSE:TSX','S&P/TSX Composite','TSX','CAD','index','TSX:TSX'],
+ ['INDX:SPX','S&P 500','S&P Dow Jones Indices','USD','index','SP:SPX'],
+ ['XNAS:IXIC','Nasdaq Composite','Nasdaq','USD','index','NASDAQ:IXIC'],
+ ['INDX:DJI','Dow Jones Industrial Average','S&P Dow Jones Indices','USD','index','DJ:DJI']
  ].map(([id,name,exchange,currency,kind,symbol])=>Object.freeze({id,name,exchange,currency,kind,symbol}));
  const byId=new Map(entries.map(i=>[i.id,i]));
- return Object.freeze({entries:Object.freeze(entries),get:id=>byId.get(id)||null});
+ const benchmarks=Object.freeze(['XTSE:TSX','INDX:SPX','XNAS:IXIC','INDX:DJI'].map(id=>byId.get(id)));
+ return Object.freeze({entries:Object.freeze(entries),benchmarks,get:id=>byId.get(id)||null});
 });

@@ -22,7 +22,13 @@ Official references:
 ## Architecture and limits
 - `markets/instruments.js`: stable listing IDs (exchange MIC and ticker), currency, instrument type, display-provider symbol. The sample list is educational, not an investment recommendation or exhaustive directory.
 - `markets/providers.js`: official Symbol Overview embed configuration and external links. The third-party script runs within a sandboxed frame without same-origin permission, not inside the Nexus document. No raw data extraction, caching or automatic quote collection.
-- `markets/app.js`: one selected frame, provider branding and source link; manual reload is throttled, offline status and no-JS fallback. Frame load is not confirmation that quote data is available. No timer polling from Nexus; the external widget controls its own updates.
+- `markets/app.js`: one selected frame (default benchmark overview or detailed listing), provider branding and source link; manual reload is throttled, offline status and no-JS fallback. Frame load is not confirmation that quote data is available. No timer polling from Nexus; the external widget controls its own updates.
 - `markets/quote-model.js`: future native quote validation, provider authorization flag, quote and receipt timestamps, ISO currency, delayed/EOD/realtime/unknown classification, bounded in-memory last-known cache. Authorization must be independently verified; setting a flag is not a licence. No native provider configured and no local or repository storage of quotes.
 
 MARKET-02 is partial: test live display/availability on published Pages, secure a permitted native data feed if needed for own charts, confirm delay and historical coverage and implement bounded native collection/retries only after licensing. Never put credentials in public code or publish restricted price data. Preserve the clearly separate fictional educational example. No automatic trade execution or investment advice.
+
+## MARKET-03 — Provider-hosted benchmark overview
+- Official legacy Market Overview widget configuration: https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview
+- The four stable benchmark records use TSX:TSX, SP:SPX, NASDAQ:IXIC and DJ:DJI, not ETF or CFD proxies. INDX is an internal namespace for non-exchange index providers. Direct symbol pages were confirmed; widget entitlement is not confirmed by symbol-page availability.
+- The overview and detailed chart share the same sandboxed frame lifecycle. The provider renders its own changes, trend, and available market status; no data extraction, quote polling or local storage. If quote time or session is not displayed it is unknown. Index levels are points, with CAD/USD reference markets.
+- MARKET-03 remains partial pending real browser verification and licensed native quote/session metadata for independent cards and analytics. No fake closed/open state is inferred from the local clock.

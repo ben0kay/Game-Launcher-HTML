@@ -16,7 +16,10 @@ assert(read('nexus-roadmap.html').includes('href="stock-market-roadmap.html"'));
 const I=require('../markets/instruments.js'),P=require('../markets/providers.js'),Q=require('../markets/quote-model.js');
 assert.equal(new Set(I.entries.map(i=>i.id)).size,I.entries.length);
 for(const i of I.entries){assert(/^[A-Z]{4}:[A-Z0-9.]+$/.test(i.id));assert(['CAD','USD'].includes(i.currency));assert.equal(P.config(i.id).symbols[0][1],i.symbol+'|12M');assert(P.frame(i.id,'dark').includes('by TradingView'));assert(P.symbolUrl(i.id).startsWith('https://www.tradingview.com/symbols/'))}
-assert.equal(P.source.rawAccess,false);assert.throws(()=>P.config('unknown'));assert.equal(P.config('XTSE:RY','light').colorTheme,'light');
+assert.deepEqual(I.benchmarks.map(i=>i.symbol),['TSX:TSX','SP:SPX','NASDAQ:IXIC','DJ:DJI']);
+assert(I.benchmarks.every(i=>i.kind==='index'&&I.get(i.id)===i));
+const overview=P.overviewConfig('light');assert.equal(overview.colorTheme,'light');assert.equal(overview.showChart,true);assert.deepEqual(overview.tabs[0].symbols.map(i=>i.s),I.benchmarks.map(i=>i.symbol));assert(P.overviewFrame('dark').includes('embed-widget-market-overview.js'));assert(P.overviewFrame('dark').includes('by TradingView'));assert(P.overviewUrl.startsWith('https://www.tradingview.com/'));
+assert(read('markets/app.js').includes("select.value='overview'"));assert.equal(P.source.rawAccess,false);assert.throws(()=>P.config('unknown'));assert.equal(P.config('XTSE:RY','light').colorTheme,'light');
 assert(page.includes('id="market-symbol"')&&page.includes('id="market-source-link"'));
 assert(read('markets/app.js').includes("allow-scripts allow-popups allow-popups-to-escape-sandbox")&&!read('markets/app.js').includes('allow-same-origin'));
 const now=Date.parse('2026-12-13T15:00:00Z'),provider={id:'fixture',mode:'native',redistributionAuthorized:true},record={version:1,id:'XTSE:RY',provider:'fixture',currency:'CAD',price:100,asOf:'2026-12-13T14:00:00Z',receivedAt:'2026-12-13T14:01:00Z',delay:'delayed'};
