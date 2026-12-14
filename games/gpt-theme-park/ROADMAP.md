@@ -10,6 +10,8 @@ GUIDE-01A/B — v0.5.301: refreshed non-Assets Park Guide text for Guest Insight
 
 GUIDE-01C — implemented v0.5.310: Mechanics and Controls use the existing nested guide tabs with stable topic keys, preserving all cards and mount IDs. Condition legend is in Maintenance; construction shortcut help is current. Guide-only tab changes reset content scroll; mobile tabs scroll horizontally and topic navigation stays visible. Assets and Milestones content, visitor charts, gameplay, saves and other dialogs are unchanged. Focused topic coverage/navigation fixtures added; live device validation pending.
 
+GUIDE-01C layout correction — v0.5.317: the Park Guide uses one viewport-relative fixed-size flex shell, with the existing Done button in a non-scrolling header, fixed main tabs and a single flexible vertical content scroller. Reserve the scrollbar gutter regardless of content length; sticky topic tabs and horizontal chart tables remain supported. Keep other dialogs and guide content unchanged.
+
 ## Shared instructions for every development phase
 
 Before making any changes, read and follow the repository-root AGENTS.md and games/gpt-theme-park/AGENTS.md. Read any relevant standards and scoped AGENTS.md files referenced by those instructions, inspect the latest existing code, and follow their requirements throughout implementation and verification.
