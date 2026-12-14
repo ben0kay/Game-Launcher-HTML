@@ -27,3 +27,28 @@ Run `node tests/test-gpt-theme-park-fleet.cjs`, `node tests/test-gpt-theme-park-
 For independent carriers, `ride.fleet.maxCount` supports 1–4. The shared compiler intersects safe launch headway intervals for every carrier pair, including complete boarding windows and dock conflicts. A short or conflicting route falls back to a smaller effective fleet; each actual launch still checks every active departure. Parked boats remain abstract off-route; no live collisions or per-tick geometry scans. Existing one-boat defaults remain unchanged.
 
 For a registered pillar coaster, declare `ride.trainConfiguration:{cars,maxCars,passengers,maxPassengers,dispatch}` with authored default train and car layout. Opt into `trainCars`, `trainPassengers`, `fleetDispatch`; shared close-drain-apply validates the composed circuit before committing. Steel Viper allows 1–4 cars only if certified, 1–4 riders per car, and 5–30-second dispatch. Default three cars, 12 seats. On a changed route an invalid saved train request falls back to the certified default, or remains unavailable if no default is certified. The actual circuit drives car art, enabled seats, POV and capacity. Skyloop and multi-train operation remain deferred.
+
+
+## TRACK-EDIT-01 — Custom track editing
+
+The live ride adapter is `visitors.rides.coasterEditing` (returned by `ParkRides.create`). Use this rather than calling the low-level construction transaction directly from the UI, because it checks the synchronized ride, occupancy and configured train. The existing `beginTrackEdit(build)` / `endTrackEdit(build)` lock prevents new admissions across the session; finish or drain guests before editing. The existing browser editor has not yet been switched to these hooks.
+
+```js
+const editor = visitors.rides.coasterEditing;
+const target = editor.select(build, 'pillar', pillarId);
+const world = ParkModel.coaster.environment(park);
+const preview = editor.preview(park, build, target, { y: 6, yaw: 0.5 }, world);
+if (preview.ok) {
+  const result = editor.commit(park, build, target, { y: 6, yaw: 0.5 });
+  // UI owns mesh/placement revision invalidation and animation of result.sections.
+}
+// Re-select against the new immutable route after a successful paid edit.
+```
+
+- Pillar patches are absolute `{x,y,z,yaw,pitch,bank}`; distances in world units, angles in radians. Section selection uses `editor.select(build, 'section', sectionId)` and returns current effective `handles.start/end`. Patch `{start,end}` to change tangent lengths along the existing endpoint directions; `null` restores an endpoint's legacy or automatic handle. These are not unrestricted intermediate control-point coordinates. Use profile span and pose limits. The optional route `sectionHandles` map is keyed by stable `a:b` IDs (`@exit` and `@entry` for station joins); older version-1 routes and pillar handles remain compatible.
+- `preview` returns the existing plan shape (`ok`, `reason`, `change`, `route`, affected `sections`/`tiles`, optional `diagnostics`). The preview world is valid only until the layout changes. `commit` revalidates live geometry and affordability; rejected edits preserve paid state/cash. `undo(park,build)` uses the existing last-edit history and synchronizes the ride. Refresh scene revisions and select again after commit or undo. Do not hold stale selections.
+- Diagnostics contain `code`, `reason`, and where available `sectionId`, `pillarIds`, `interval:[t0,t1]` normalized to the cubic sample parameter. `other` identifies the second interval for section collisions or adjacent car overlap. Optional `tile`, `support`, `supportPillarId` add context. A null section ID refers to the fixed station lane. Some general errors (occupancy, cash, unavailable train) have no specific location. Use actual section samples for mapping, not the station's bounding rectangle.
+- Construction validation reuses unchanged section records, cached tile/vertical intervals and affected-span checks. `ParkRideMotion.checkCustomCoaster(build,route,composition)` performs a clearance-only sweep of open drafts or closed proposals using the configured train; this is not an operational speed compile. `compileCustomCoaster` retains the existing `clearanceIssue` string and adds `diagnostic` for the first issue. The train sweep still covers the proposed route; do not run it every frame or claim incremental train certification. Preserve the existing admission gate.
+- **Handoff limitation:** certification stops at the first blocking issue. A failed preview cannot prove unreported spans green, and a pre-existing defect elsewhere can block a local adjustment. For TRACK-EDIT-02, use neutral unchecked intervals, cache validation by route/configuration/layout revisions and consider a diagnostic collection/repair-only policy before promising full-circuit coloring or incremental repair of multiple defects. Never permit invalid train operation. Existing dropdown editor still uses the legacy `coaster.preview/edit` path until wired to the live adapter.
+
+Verification: `node tests/test-gpt-theme-park-track-edit.cjs` passed in [CI run 49399946833](https://github.com/ben0kay/Nexus/actions/runs/49399946833), as did focused coaster operation, integration, construction, clearance, Track Core and startup. Fixtures cover open/closed train overlap, support/land/structure rejection, stale selection/world, occupancy guard, cash, unchanged section identity, undo and curvature save round-trip. Full CI reports 67 failing regression groups and browser jobs failed; live drag performance and device validation remain unverified.

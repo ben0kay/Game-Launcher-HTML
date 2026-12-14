@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.376
 
+TRACK-EDIT-01 foundation — commit `8173078` (between v0.5.375 and v0.5.376): stable pillar/section selection, validated pose and independent cubic tangent adjustments, localized first-blocker construction/train diagnostics, guarded paid commit/undo and optional saved `sectionHandles`. Focused CI passed; full suite and live verification pending. TRACK-EDIT-02 owns the interactive UI/overlay and complete diagnostic visualization. See [ride motion](docs/ride-motion.md#track-edit-01--custom-track-editing).
+
 EXP-MAZE-01 visual polish — v0.5.376: match Trimmed hedge and Long hedge foliage, use taller 1.74-world-unit crowns and 1.44-unit straight hedge widths, with connected 1.36-unit straight garden paths and grassy margins. Preserve the 9×9 footprint, authored corridor graph, entrance, movement, pricing and saves. Geometry-only change; live visual verification pending.
 
 Rubbish patience balance — v0.5.375: finished takeaway disposal retains the 30 park-minute baseline; clamp individual patience to 0.8–1.3 (24–39 park minutes). Existing early littering, bin search/retry, meal completion and other patience systems are unchanged.

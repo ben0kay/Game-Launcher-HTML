@@ -1315,6 +1315,22 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 - Regression gates: fixed ride extreme poses remain within the declared permanent operating box; no animation-triggered clearance rebuilds. A curved section grazing four/five cells reserves exactly the conservative touched cells (including partial contact), not free interior cells; validate shared cell intervals at multiple elevations, supports, adjacent section unions, rejected edits without mutation, undo/remove/reload ownership, and Splash legacy bridge parity. Keep coverage deterministic across LOD and save/load; report cache rebuild counts and no per-tick collision work.
 - Verify two distinct compatible named coaster definitions can coexist using the same editor, construction/geometry lifecycle and save contracts (a synthetic second definition is sufficient). Retain existing stable IDs and legacy Steel Viper draft data; no additional public coaster is required. Check independent profile limits, station rotations, costs, geometry and route revisions.
 
+##### TRACK-EDIT-01 — Shared track editing foundation (Codex)
+
+**Implemented foundation · focused CI passed; full/device verification pending** · `track-edit-01`
+
+- Implemented in commit 8173078: reusable live ride editing hooks select pillars or sections by stable ID, preview absolute pose/handle patches, commit with current-world validation and undo through existing paid transactions. Height, position, yaw, pitch and bank are adjustable; cubic start/end tangent lengths are independently persisted in optional sectionHandles without changing route version 1.
+- Localized construction and configured-train diagnostics report the first blocking issue, section/pillar IDs and normalized intervals where available; overlap supplies the other location and support errors identify the support pillar. Draft and closed routes are supported. Existing collision indexes and unchanged section records are reused; the train sweep still checks the proposed route, not only changed spans.
+- CI run 49399946833 passed the new track-edit fixture, coaster construction, clearance, operation, integration, Track Core and startup checks. Full CI failed with 67 regression groups; browser/device verification remains outstanding. See docs/ride-motion.md for the handoff. No UI overlay or drag controls delivered.
+
+##### TRACK-EDIT-02 — Interactive custom-track editor (ChatGPT)
+
+**Planned · ChatGPT UI integration** · `track-edit-02`
+
+- Integrate the existing editor with the live rides.coasterEditing selection, preview, commit and undo hooks under the current track-edit lock. Directly pick world-space pillars and segments; use the existing compact controls for height, position, yaw, pitch and banking and bounded drag handles for cubic tangent lengths. Support desktop and portrait touch without accidental paid edits or camera conflicts.
+- Show localized diagnostics on the actual sampled rail centerline, including both locations for train-car overlap. Green only for certified geometry, red for confirmed blocking intervals, neutral for unchecked/unknown sections; show the reason and relevant pillars. The current first-error API does not certify every remaining section on a failed route; extend the diagnostic query if a complete green/red map is needed. Address multi-defect repair workflow without relaxing operational safety.
+- Coalesce previews on geometry changes, reuse current world/revision snapshots and static meshes, reselect after paid edits, refresh scene/occupancy revisions and preserve undo, price, save, closure and operational certification. Do not add collision work to ordinary simulation or render ticks. Verify occupied guards, invalid edits, multiple defects, valid/invalid overlay, save/load, mobile and representative long-circuit drag performance. Steel Viper pilot; compatible profiles opt in, legacy Splash/Skyloop unchanged.
+
 ### Idea 26 — Multiple-vehicle rides & configurable operations
 
 **Planned** · `gpt-park-extra-26`
