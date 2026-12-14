@@ -50,7 +50,7 @@ function node(){
  return {attrs:{},style:{},childNodes:[],setAttribute(k,v){this.attrs[k]=String(v)},removeAttribute(k){delete this.attrs[k]},append(...n){this.childNodes.push(...n)},replaceChildren(...n){this.childNodes=n;this.replaced=(this.replaced??0)+1}};
 }
 const svg=node();let shift=0;
-const overlay=Overlay.create({doc:{createElementNS:node},svg,scene:{available:true,projector:()=> (x,y,z)=>({x:x*2+shift,y:z*3})},canvas:{getBoundingClientRect:()=>({left:0,top:0,width:600,height:400})},color:Patrol.color});
+const overlay=Overlay.create({doc:{createElementNS:node},svg,scene:{available:true,projector:()=> (x,y,z)=>({x:x*2+shift,y:z*3})},canvas:{getBoundingClientRect:()=>({left:0,top:0,width:600,height:400})},color:w=>Patrol.color(M.staffRoles[w.roleId])});
 const current=crew.patrolOverview(),ctx={overview:true,selected:null,draft:null,...current};
 overlay.paint(ctx);assert(!('hidden' in svg.attrs));
 const world=svg.childNodes[0],old=world.replaced;
@@ -59,3 +59,28 @@ overlay.paint({...ctx,overview:false});assert('hidden' in svg.attrs);
 overlay.paint({...ctx,overview:false,selected:worker,draft:current.plans.get(worker)});assert(!('hidden' in svg.attrs));
 overlay.hide();assert('hidden' in svg.attrs);
 console.log('PATROL-01: ordered path loops, saved intent, invalid edits, network recovery and cached overlay lifecycle passed.');
+
+const Input=require('../games/gpt-theme-park/ui/input/gestures.js');
+const roles=M.staffRoles;
+assert.equal(Patrol.color(roles.mechanic),'#61a9f1');
+assert.equal(Patrol.color(roles.janitor),'#57c77e');
+assert.equal(new Set(Object.values(roles).map(Patrol.color)).size,Object.keys(roles).length);
+const a={id:'cleaner-a',roleId:'janitor'},b={id:'cleaner-b',roleId:'janitor'},m={id:'mechanic',roleId:'mechanic'};
+const poly={keys:[0,1,2,3],d:'M 0 0 L 2 0 L 2 2 L 0 2 L 0 0',waypoints:[]},line={keys:[0,1],d:'M 0 0 L 2 0 L 0 0',waypoints:[]};
+overlay.paint({overview:true,selected:null,draft:null,plans:new Map([[a,poly],[b,poly],[m,line]]),revision:1});
+const [ga,gb,gm]=world.childNodes;
+assert.equal(ga.childNodes[0].attrs.fill,gb.childNodes[0].attrs.fill);
+assert.equal(ga.childNodes[0].attrs.fill,Patrol.color(roles.janitor));
+assert.equal(ga.childNodes[0].attrs['fill-rule'],'evenodd');
+assert(ga.childNodes[0].attrs.d.endsWith(' Z'));
+assert.equal(gm.childNodes.length,2,'two-point patrol has no fill');
+assert.equal(gm.childNodes[1].attrs.stroke,Patrol.color(roles.mechanic));
+const events={},noop=()=>{},input={patrolDraft:{points:[1,2,3]}},pointers=new Map();let undos=0,rotations=0,toolUndo=0;
+const canvas={addEventListener:(name,fn)=>events[name]=fn,setPointerCapture:noop,classList:{remove:noop,add:noop,toggle:noop}};
+Input.connectPointer({canvas,S:{rotate:()=>rotations++,pan:noop,zoom:noop},pointers,input,isInPark:()=>true,active:()=>true,assetHover:{clear:noop,hold:noop,move:noop},cameraChange:noop,placementActive:()=>false,activeRotationAsset:noop,mobilePreview:()=>false,startMobileDrag:noop,currentTool:()=>({undo:()=>toolUndo++}),updateGhost:noop,invalidate:noop,rotateBuild:noop,positionMobile:noop,isQueue:()=>false,isPath:()=>false,tileAt:noop,undoPatrolPoint:()=>{undos++;input.patrolDraft.points.pop()},cancelPlacement:noop,equipRideAccess:()=>false,build:noop});
+const ev=(x=10)=>({pointerId:1,pointerType:'mouse',button:2,buttons:2,clientX:x,clientY:10,preventDefault:noop});
+events.pointerdown(ev());events.pointerup(ev());assert.equal(undos,1);assert.deepEqual(input.patrolDraft.points,[1,2]);assert.equal(toolUndo,0);
+events.pointerdown(ev());events.pointermove(ev(30));events.pointerup(ev(30));assert.equal(undos,1);assert(rotations>0);
+events.pointerdown(ev());events.pointercancel(ev());assert.equal(undos,1);
+input.patrolDraft=null;events.pointerdown(ev());events.pointerup(ev());assert.equal(toolUndo,1);
+console.log('PATROL-01 refinement: shared role colours, closed fills, right-click undo and orbit preservation passed.');

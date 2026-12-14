@@ -5,7 +5,8 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
- const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:ParkStaffPatrol.color});
+ const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:patrolColor});
+ function patrolColor(worker){return ParkStaffPatrol.color(M.staffRoles[worker.roleId]);}
  const recruitmentDialog=$('recruitment-dialog');
  const assignmentSelection=ParkAssignmentSelection.create(()=>crew,(id,x,z,rot)=>({...M.footprint(id,x,z,rot),height:M.items[id]?.height}));
  const assignmentPromptDialog=$('assignment-prompt-dialog');
@@ -290,7 +291,7 @@
     item.append(name,info,meter,energy,gps);list.append(item);row={item,name,info,meter,energy,gps};staffRows.set(worker,row);
    }
    const patrol=worker.record.patrol;
-   row.name.toggleAttribute('data-patrol',!!patrol);row.name.style.setProperty('--patrol-color',ParkStaffPatrol.color(worker.id));
+   row.name.toggleAttribute('data-patrol',!!patrol);row.name.style.setProperty('--patrol-color',patrolColor(worker));
    row.name.title=patrol?patrol.length+' patrol points'+(worker.routes?'':' · disconnected'):'';
    const stamina=Math.max(0,Math.min(100,Math.round(worker.stamina)));
    row.info.textContent=worker.role+' · $'+M.staffDailyWage(worker.record.id,worker.stars)+'/day'+' · '+ParkStaff.activity(worker);
@@ -798,7 +799,7 @@
   paintPersonNeeds(worker,'staff-');
   $('staff-mood-factors').textContent=ParkStaff.moodFactors(worker,state.minutes);
   $('staff-mood-factors').hidden=!$('staff-mood-factors').textContent;
-  $('staff-task').textContent=patrolDraft?'Patrol points '+patrolDraft.points.length+'/'+ParkStaffPatrol.maxPoints+' · '+(patrolDraft.points.length>=ParkStaffPatrol.minPoints?'Add another point or press Done':'Tap a connected public path'):
+  $('staff-task').textContent=patrolDraft?'Patrol points '+patrolDraft.points.length+'/'+ParkStaffPatrol.maxPoints+' · '+(patrolDraft.points.length>=ParkStaffPatrol.minPoints?'Add point or Done · RMB undo':'Tap a connected public path · RMB undo'):
    ParkStaff.activity(worker);
   const training=crew.trainingInfo(worker);
   $('staff-training-status').hidden=!training;
@@ -1267,7 +1268,8 @@
  $('staff-clear-assignment').onclick=()=>{if(selectedStaff&&crew.clearAssignment(selectedStaff)){paintStaff();paintStructure(true);toast('Automatic assignment enabled');invalidate()}};
  $('staff-close').onclick=closeStaff;
  $('staff-patrol').onclick=()=>{if(selectedStaff){if(patrolDraft)patrolDraft=null;else{clearTool();patrolDraft={points:[],plan:null};}paintStaff();invalidate();}};
- $('staff-patrol-undo').onclick=()=>{if(!patrolDraft)return;const points=patrolDraft.points.slice(0,-1);patrolDraft={points,plan:points.length?crew.previewPatrol(selectedStaff,points,patrolDraft.plan):null};paintStaff();invalidate();};
+ function undoPatrolPoint(){if(!patrolDraft?.points.length)return false;const points=patrolDraft.points.slice(0,-1);patrolDraft={points,plan:points.length?crew.previewPatrol(selectedStaff,points,patrolDraft.plan):null};paintStaff();invalidate();return true;}
+ $('staff-patrol-undo').onclick=undoPatrolPoint;
  $('staff-patrol-done').onclick=()=>{if(!patrolDraft||!selectedStaff)return;if(crew.setPatrol(selectedStaff,patrolDraft.points)){patrolDraft=null;toast('Patrol loop assigned');paintStaff();paintStaffRoster();invalidate();}else toast('Patrol is no longer connected');};
  $('staff-clear-patrol').onclick=()=>{if(selectedStaff&&crew.clearPatrol(selectedStaff)){paintStaff();paintStaffRoster();invalidate();}};
  $('recruitment-close').onclick=()=>recruitmentDialog.close();
@@ -1339,7 +1341,7 @@
  ParkInput.connectPointer({
   canvas,S,pointers,isInPark:()=>inPark,active,assetHover,cameraChange,placementActive,activeRotationAsset,
   mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,isQueue,isPath,tileAt,
-  paintStaff,cancelPlacement,equipRideAccess,build,
+  undoPatrolPoint,cancelPlacement,equipRideAccess,build,
   input:{
    get pathDrag(){return pathDrag},set pathDrag(value){pathDrag=value},
    get lastPointer(){return lastPointer},set lastPointer(value){lastPointer=value},

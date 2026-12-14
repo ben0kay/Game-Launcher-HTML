@@ -16,9 +16,12 @@ const ParkPatrolOverlay=(()=>{
     world.replaceChildren();labels.replaceChildren();labelPoints=[];lastCamera='';
     const add=(worker,plan,preview=false)=>{
      if(!plan)return;
-     const active=worker===selected,col=color(worker.id);
+     const active=worker===selected,col=color(worker);
      const group=node('g',{opacity:overview&&selected&&!active&&!preview ? .26 : 1});
      if(plan.d){
+      // Fill the real closed circuit, not a waypoint hull. Even-odd cancels
+      // retraced spurs and leaves out-and-back routes with no invented area.
+      if(plan.keys.length>=3)group.append(node('path',{d:plan.d+' Z',fill:col,'fill-opacity':active||preview ? .30 : .23,'fill-rule':'evenodd',stroke:'none'}));
       group.append(node('path',{d:plan.d,stroke:'#10222c','stroke-width':active||preview?6:5,'vector-effect':'non-scaling-stroke'}));
       group.append(node('path',{d:plan.d,stroke:col,'stroke-width':active||preview?3.5:2.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':preview?'7 4':'none'}));
      }

@@ -37,10 +37,8 @@ const ParkStaffPatrol=(()=>{
  const reachable=(plan,start)=>!!plan&&start!==null&&start!==undefined&&
   (start===plan.keys[0]||plan.routes[0][start]>=0);
  const nextGoal=(goal,count)=>(goal+1)%count;
- function color(id){
-  let hash=2166136261;for(const ch of id)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
-  return 'hsl('+((hash>>>0)%360)+' 85% 72%)';
- }
+ // Presentation colour is role metadata, not employee identity.
+ const color=role=>role?.patrolColor??'#b5c4d4';
  return {minPoints,maxPoints,valid,compile,reachable,nextGoal,color};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaffPatrol;

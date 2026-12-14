@@ -3,7 +3,7 @@ const ParkInput=(()=>{
  function point(e){return {x:e.clientX,y:e.clientY}}
  function connectPointer({canvas,S,pointers,input,isInPark,active,assetHover,cameraChange,placementActive,
   activeRotationAsset,mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,
-  isQueue,isPath,tileAt,paintStaff,cancelPlacement,equipRideAccess,build}){
+  isQueue,isPath,tileAt,undoPatrolPoint,cancelPlacement,equipRideAccess,build}){
   let gesture=false,pinchDistance=0,touchLocked=false;
   function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false;canvas.classList.remove('dragging')}
   // Shortest signed twist across the ±π seam.
@@ -90,8 +90,8 @@ const ParkInput=(()=>{
     const tool=currentTool();
     if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(tool||input.patrolDraft)){
      gesture=true;input.pathDrag=null;input.lastPointer=null;
-     if(tool?.undo){tool.undo();updateGhost();invalidate()}
-     else if(input.patrolDraft){input.patrolDraft=null;paintStaff();invalidate()}
+     if(input.patrolDraft){undoPatrolPoint();updateGhost();invalidate()}
+     else if(tool?.undo){tool.undo();updateGhost();invalidate()}
      else cancelPlacement(tool,'right-click');
     }
    else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&(!isPath()||!input.pathAnchor)&&equipRideAccess(point(e),old.touch)){input.pathDrag=null;}

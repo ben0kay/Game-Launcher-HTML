@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.369
+# GPT Theme Park — v0.5.370
+
+PATROL-01 refinement — v0.5.370: right-click and the existing Undo button share the last-point removal action; right-drag retains orbit and Escape/Cancel retain cancellation. Staff Management shades enclosed, actual path-certified patrol circuits with translucent even-odd fills; retraced spurs and two-point routes do not invent coverage. Role catalogue `patrolColor` is shared by outlines, fills, selected markers and roster dots (mechanic blue, janitor green, security violet, medic red, scientist pale blue, attendant gold, entertainer pink). Cached geometry and existing projection retained. No navigation or save changes. Isolated input/overlay/role checks passed; live device and full CI verification pending.
 
 COASTER clearance playtest — v0.5.369: Steel Viper opts into `trainClearance.adjacentOverlap:0.35` world units, a bounded tolerance of adjacent-car projected overlap only (strict default 0 for other profiles). Full ground, support, station and construction envelopes remain unchanged. Minor clipping is permitted temporarily. Four rotated tight-curve synthetic fixtures passed with the allowance, rejected under strict mode, and still rejected excessive overlap and narrow station clearance; live ride/device checks pending. Revisit the allowance after playtesting.
 
