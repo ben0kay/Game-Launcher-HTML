@@ -14,12 +14,19 @@ const ParkCustomCoasterCircuit=(()=>{
  const difference=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
  const position=p=>[p.x,p.y,p.z];
  const wrap=(n,length)=>((n%length)+length)%length;
- function certify(c,profile,lane,ends,records){
+ function certify(c,profile,lane,ends,sections,records){
   const body=profile.trainClearance;
-  if(!body||!lane)return 'Train and station geometry need a registered clearance contract';
+  if(!body||!lane)return {code:'train-contract',reason:'Train and station geometry need a registered clearance contract'};
   const {halfWidth:w,halfLength:l,above,below}=body;
   const adjacentOverlap=body.adjacentOverlap??0;
-  const segment=c.samples.map((a,i)=>{
+  function locate(a,b,index){
+   const source=sections[index];
+   const lo=c.distances[index],length=c.distances[index+1]-lo;
+   const t=d=>(source.step+Math.max(0,Math.min(1,(d-lo)/length)))/source.steps;
+   return {sectionId:source.id,pillarIds:source.pillarIds,interval:[t(a),t(b)]};
+  }
+  const segment=sections.map((_,i)=>{
+   const a=c.samples[i];
    const b=c.samples[(i+1)%c.samples.length],length=c.distances[i+1]-c.distances[i];
    const df=difference(a.tangent,b.tangent),ds=difference(a.side,b.side);
    // Unit-vector interpolation has norm >= sqrt(1-delta²/4).
@@ -30,7 +37,9 @@ const ParkCustomCoasterCircuit=(()=>{
    const f=df/nf,s=(2*ds/ns+(1+skew)*f)/Math.sqrt(1-skew*skew);
    return 1+(l*f+w*s+Math.max(above,below)*(s+f))/length;
   });
-  if(segment.some(rate=>!Number.isFinite(rate)))return 'Track turns too abruptly for a train';
+  const abrupt=segment.findIndex(rate=>!Number.isFinite(rate));
+  if(abrupt>=0)return {code:'train-tangent',reason:'Track turns too abruptly for a train',
+   ...locate(c.distances[abrupt],c.distances[abrupt+1],abrupt)};
   const range=(pose,axis,pad)=>{
    const r=dot(position(pose),axis),h=dot(pose.up,axis);
    const extent=w*Math.abs(dot(pose.side,axis))+l*Math.abs(dot(pose.forward,axis))+pad;
@@ -42,8 +51,8 @@ const ParkCustomCoasterCircuit=(()=>{
   const side=[-forward[2],0,forward[0]],start=dot(origin,forward),center=dot(origin,side);
   const finish=dot(position(ends.exit),forward);
   const supports=new Map(),cell=(x,z)=>x+':'+z;
-  for(const {section} of records)for(const base of section.supports??[]){
-   const volume={...base,maxY:base.maxY-body.supportGap};
+  for(const {section,end} of records)for(const base of section.supports??[]){
+   const volume={...base,maxY:base.maxY-body.supportGap,pillarId:end.id};
    for(let Z=Math.floor(base.minZ/2);Z<=Math.floor(base.maxZ/2);Z++)for(let X=Math.floor(base.minX/2);X<=Math.floor(base.maxX/2);X++){
     const key=cell(X,Z);if(!supports.has(key))supports.set(key,[]);supports.get(key).push(volume);
    }
@@ -51,48 +60,53 @@ const ParkCustomCoasterCircuit=(()=>{
   const disjoint=(r,min,max)=>r[0]>max||r[1]<min;
   function trackIssue(p,pad){
    const height=range(p,y,pad);
-   if(height[0]<0)return 'Train dips below ground';
+   if(height[0]<0)return {code:'train-ground',reason:'Train dips below ground'};
    const axial=range(p,forward,pad);
    const lateral=range(p,side,pad);
    if(!disjoint(axial,start,finish)&&!disjoint(lateral,center-lane.left,center+lane.right)&&!disjoint(height,0,lane.roof)){
     if(lateral[0]<center-lane.halfWidth||lateral[1]>center+lane.halfWidth||
-       height[0]<lane.floor||height[1]>lane.ceiling)return 'Train does not clear the station platforms or portal';
+       height[0]<lane.floor||height[1]>lane.ceiling)return {code:'train-station',reason:'Train does not clear the station platforms or portal'};
    }
    const across=range(p,x,pad),depth=range(p,z,pad);
    for(let Z=Math.floor(depth[0]/2);Z<=Math.floor(depth[1]/2);Z++)for(let X=Math.floor(across[0]/2);X<=Math.floor(across[1]/2);X++){
     for(const v of supports.get(cell(X,Z))??[])if(!disjoint(height,v.minY,v.maxY)&&
-     !disjoint(across,v.minX,v.maxX)&&!disjoint(depth,v.minZ,v.maxZ))return 'Train does not clear a support pillar';
+     !disjoint(across,v.minX,v.maxX)&&!disjoint(depth,v.minZ,v.maxZ))return {code:'train-support',reason:'Train does not clear a support pillar',supportPillarId:v.pillarId};
    }
-   return '';
+   return null;
   }
   const find=d=>{
    d=wrap(d,c.length);
    let lo=0,hi=segment.length;
    while(lo+1<hi){const mid=(lo+hi)>>1;if(c.distances[mid]<=d)lo=mid;else hi=mid}
-   return segment[lo];
+   return lo;
   };
-  function check(a,b,rate,otherRate,depth){
-   const mid=(a+b)/2,p=c.sample(mid),pad=(b-a)*rate/2+.005;
+  function check(a,b,index,otherIndex,depth){
+   const mid=(a+b)/2,p=c.sample(mid),pad=(b-a)*segment[index]/2+.005;
    let issue=trackIssue(p,pad);
-   if(!issue&&c.cars>1){
-    const q=c.sample(mid-c.carSpacing),qp=(b-a)*otherRate/2+.005;
+   if(!issue&&c.cars>1&&(!c.open||mid>=c.carSpacing)){
+    const q=c.sample(mid-c.carSpacing),qp=(b-a)*segment[otherIndex]/2+.005;
     if(![p.forward,q.forward,p.side,q.side,p.up,q.up].some(axis=>{
      const r=range(p,axis,pad),s=range(q,axis,qp);
      // Allow limited projected overlap only between adjacent cars.
       return r[0]+adjacentOverlap>s[1]||s[0]+adjacentOverlap>r[1];
-    }))issue='Train cars are too close on a curve';
+    })){
+     const rear=wrap(mid-c.carSpacing,c.length),half=(b-a)/2;
+     issue={code:'train-car-overlap',reason:'Train cars are too close on a curve',other:locate(rear-half,rear+half,otherIndex)};
+    }
    }
-   if(!issue||!depth)return issue;
-   return check(a,mid,rate,otherRate,depth-1)||check(mid,b,rate,otherRate,depth-1);
+   if(!issue)return null;
+   if(!depth)return {...issue,...locate(a,b,index)};
+   return check(a,mid,index,otherIndex,depth-1)||check(mid,b,index,otherIndex,depth-1);
   }
-  const breaks=[...c.distances,...c.distances.slice(0,-1).map(d=>wrap(d+c.carSpacing,c.length))].sort((a,b)=>a-b);
+  const rearBreaks=c.distances.slice(0,-1).map(d=>c.open?d+c.carSpacing:wrap(d+c.carSpacing,c.length));
+  const breaks=[...c.distances,...rearBreaks.filter(d=>d<c.length)].sort((a,b)=>a-b);
   for(let i=1;i<breaks.length;i++){
    const a=breaks[i-1],b=breaks[i],mid=(a+b)/2;
    if(b-a<1e-8)continue;
    const issue=check(a,b,find(mid),find(mid-c.carSpacing),6);
    if(issue)return issue;
   }
-  return '';
+  return null;
  }
  // Connected cars share a single dispatch and a single certified circuit.
  // Build the requested physical layout before clearance and station checks.
@@ -110,21 +124,22 @@ const ParkCustomCoasterCircuit=(()=>{
   }
   return {train:Object.freeze({...profile.train,cars}),physicalSlots:Object.freeze(physicalSlots),slots:Object.freeze(slots)};
  }
- function compile(profile,ends,records,stationLane,composition){
+ function compile(profile,ends,records,stationLane,composition,{open=false,clearanceOnly=false}={}){
   const configured=composition&&profile?.train?compose(profile,composition.cars,composition.passengersPerCar):null;
   if(composition&&!configured)return null;
   const train=configured?.train??profile?.train,motion=profile?.trainMotion;
   if(!train||!motion||!ends?.entry||!ends?.exit||!records?.length)return null;
   const {entry,exit}=ends,lane=gap(entry,exit),tail=(train.cars-1)*train.carSpacing;
   if(!Number.isFinite(lane)||lane<tail+2*train.halfLength||Math.abs(entry.y-exit.y)>1e-7||
-     !same(records[0].a,exit)||!same(records.at(-1).end,entry))return null;
+     !same(records[0].a,exit)||!open&&!same(records.at(-1).end,entry))return null;
   const direction=[(exit.x-entry.x)/lane,0,(exit.z-entry.z)/lane];
   if([entry,exit].some(p=>Math.abs(p.pitch)>1e-7||Math.abs(p.bank??0)>1e-7||tangent(p).some((v,i)=>Math.abs(v-direction[i])>1e-7)))return null;
-  const points=[],steps=Math.max(2,Math.ceil(lane));
+  const points=[],sections=[],steps=Math.max(2,Math.ceil(lane));
   // Station path goes from returning socket to outgoing socket, just as
   // the fixed rail art does. Keep the first and last sample unique.
   for(let i=0;i<=steps;i++){
    const t=i/steps;
+   if(i<steps)sections.push({id:null,pillarIds:[],step:i,steps});
    points.push({x:entry.x+(exit.x-entry.x)*t,y:entry.y,z:entry.z+(exit.z-entry.z)*t,bank:0,tangentHint:direction});
   }
   for(let i=0;i<records.length;i++){
@@ -133,10 +148,19 @@ const ParkCustomCoasterCircuit=(()=>{
       i>0&&!same(records[i-1].end,r.a))return null;
    // Give joins the exact authored tangent. The remaining frames use
    // Track Core's existing bank interpolation over authoritative samples.
+   const pillarIds=[r.a.id,r.end.id].filter(Boolean);
    for(let j=1;j<samples.length;j++){
-    if(i===records.length-1&&j===samples.length-1)continue;
+    sections.push({id:r.section.id,pillarIds,step:j-1,steps:samples.length-1});
+    if(!open&&i===records.length-1&&j===samples.length-1)continue;
     points.push(j===samples.length-1?{...samples[j],tangentHint:tangent(r.end)}:samples[j]);
    }
+  }
+  if(clearanceOnly){
+   try{
+    const c=Core.circuitPath(points,{open,cars:train.cars,carSpacing:train.carSpacing});
+    const diagnostic=certify(c,profile,stationLane,ends,sections,records);
+    return {diagnostic};
+   }catch(error){if(error instanceof RangeError||error instanceof TypeError)return null;throw error}
   }
   let length=0;
   for(let i=0;i<points.length;i++)length+=gap(points[i],points[(i+1)%points.length]);
@@ -147,8 +171,8 @@ const ParkCustomCoasterCircuit=(()=>{
   const speeds={...motion,steps:Math.min(8192,Math.max(512,Math.ceil(length*4)))};
   try{
    const c=Core.createCircuit({points,station:stop,cars:train.cars,carSpacing:train.carSpacing,speeds,stationZone:zone});
-   const clearanceIssue=certify(c,profile,stationLane,ends,records);
-   return Object.freeze({clearanceIssue,slots:configured?.slots??profile.slots,physicalSlots:configured?.physicalSlots??profile.slots,length:c.length,duration:c.nominalDuration,cars:c.cars,carSpacing:c.carSpacing,station:stop,stationLength:lane,
+   const diagnostic=certify(c,profile,stationLane,ends,sections,records);
+   return Object.freeze({clearanceIssue:diagnostic?.reason??'',diagnostic,slots:configured?.slots??profile.slots,physicalSlots:configured?.physicalSlots??profile.slots,length:c.length,duration:c.nominalDuration,cars:c.cars,carSpacing:c.carSpacing,station:stop,stationLength:lane,
     // localPose is already world-space for this compiler. Do not apply
     // the fixed-preset station rotation/translation a second time.
     pose:(car,phase=0)=>Number.isInteger(car)&&car>=0&&car<c.cars&&Number.isFinite(phase)?c.localPose(car,phase):null,

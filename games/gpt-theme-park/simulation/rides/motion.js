@@ -9,6 +9,11 @@ const ParkRideMotion=(()=>{
  const customCircuits=Custom.create(M.coaster),customPoses=new WeakMap();
  // The lifecycle supplies the compiled circuit only after readiness checks.
  // One pose per car/phase is shared by art, seats and POV.
+ function checkCustomCoaster(build,route,composition){
+  const track=M.coaster;
+  return Custom.compile(track.profile(build),track.sockets(build),track.geometry(build,route),
+   track.stationLane(build),composition,{open:!route.closed,clearanceOnly:true});
+ }
  function customPose(r,car){
   if(!r?.circuit||!Number.isInteger(car)||car<0||car>=r.circuit.cars)return null;
   const phase=runningProgress(r,r.circuit.duration);
@@ -177,7 +182,7 @@ const ParkRideMotion=(()=>{
     throw new Error('Invalid vertical drop motion for '+item.id);
   }
  }
- return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose,dropHeight,stationarySeats,compileCustomCoaster:customCircuits.get};
+ return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose,dropHeight,stationarySeats,checkCustomCoaster,compileCustomCoaster:customCircuits.get};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkRideMotion;

@@ -48,13 +48,13 @@ const ParkTrackCore=(()=>{
  }
  // Bound the complete cubic using derivative control hulls. Subdivision
  // tightens ambiguous bounds without allowing unchecked gaps between samples.
- function pillarIssue(a,b,limits){
+ function pillarDiagnostic(a,b,limits){
   const controls=pillarControls(a,b);
   const dx=b.x-a.x,dz=b.z-a.z,distance=Math.hypot(dx,dz);
-  if(distance<1e-8)return 'Track needs a forward horizontal direction';
+  if(distance<1e-8)return {reason:'Track needs a forward horizontal direction',interval:[0,1]};
   const midpoint=(u,v)=>u.map((n,i)=>(n+v[i])/2);
   const diff=(u,v,k)=>u.map((n,i)=>k*(v[i]-n));
-  function check([p,q,r,s],bank,depth){
+  function check([p,q,r,s],bank,depth,lo,hi){
    const velocity=[diff(p,q,3),diff(q,r,3),diff(r,s,3)];
    const acceleration=[diff(velocity[0],velocity[1],2),diff(velocity[1],velocity[2],2)];
    const forward=v=>(v[0]*dx+v[2]*dz)/distance;
@@ -71,13 +71,16 @@ const ParkTrackCore=(()=>{
     grade>limits.maxGrade*run+1e-8?'Track gradient exceeds the permitted limit':
     curvature*limits.minRadius>speed**3+1e-12?'Turn is too sharp':
     bank>limits.maxBankRate*speed+1e-8?'Banking changes too quickly':'';
-   if(!issue||depth===0)return issue;
+   if(!issue)return null;
+   if(depth===0)return {reason:issue,interval:[lo,hi]};
    const pq=midpoint(p,q),qr=midpoint(q,r),rs=midpoint(r,s);
    const left=midpoint(pq,qr),right=midpoint(qr,rs),center=midpoint(left,right);
-   return check([p,pq,left,center],bank/2,depth-1)||check([center,right,rs,s],bank/2,depth-1);
+   const mid=(lo+hi)/2;
+   return check([p,pq,left,center],bank/2,depth-1,lo,mid)||check([center,right,rs,s],bank/2,depth-1,mid,hi);
   }
-  return check(controls,Math.abs((b.bank??0)-(a.bank??0)),8);
+  return check(controls,Math.abs((b.bank??0)-(a.bank??0)),8,0,1);
  }
+ const pillarIssue=(a,b,limits)=>pillarDiagnostic(a,b,limits)?.reason??'';
  function pillarPath(pillars,{closed=false,steps=24}={}){
   if(!Array.isArray(pillars)||pillars.length<(closed?3:2))throw RangeError('Not enough pillars');
   count(steps,4096);
@@ -100,23 +103,34 @@ const ParkTrackCore=(()=>{
   const f=df/nf,s=(2*ds/ns+(1+skew)*f)/Math.sqrt(1-skew*skew);
   return body.halfLength*f+body.halfWidth*s+Math.max(body.above,body.below)*(s+f);
  }
- // Compile once per circuit or edit; share cached samples, arc-length and
- // time tables between procedural track rendering, train and passenger poses.
- function createCircuit({points,station=0,carSpacing=2.65,cars=1,width=24,depth=width,tileSize=2,speeds={},stationZone=null}){
- if(!Array.isArray(points)||points.length<3||points.length>65536)throw RangeError('Expected 3–65536 circuit samples');
+ function circuitPath(points,{open=false,cars=1,carSpacing=2.65}={}){
+ if(!Array.isArray(points)||points.length<(open?2:3)||points.length>65536)throw RangeError('Expected 3–65536 circuit samples');
  points=points.map(p=>{if(!p||!finite3(xyz(p))||!Number.isFinite(p.bank??0)||(p.sideHint&&!finite3(p.sideHint))||(p.tangentHint&&(!finite3(p.tangentHint)||Math.hypot(...p.tangentHint)<1e-8)))throw TypeError('Invalid track sample');return {...p,...(p.sideHint?{sideHint:p.sideHint.slice()}:{})}});
- for(let i=0;i<points.length;i++){const prev=points[(i+points.length-1)%points.length],next=points[(i+1)%points.length];if(gap(points[i],next)<1e-7||gap(prev,next)<1e-8)throw RangeError('Degenerate circuit samples; omit repeated closing point')}
- count(cars,128);positive(carSpacing,'Car spacing');positive(width,'Footprint width');positive(depth,'Footprint depth');positive(tileSize,'Tile size');
- const samples=points.map((p,i)=>sampleFrame(p,points[(i+points.length-1)%points.length],points[(i+1)%points.length]));
- const distances=[0];for(let i=0;i<samples.length;i++){const a=samples[i],b=samples[(i+1)%samples.length];distances.push(distances[i]+Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z))}
- const length=distances.at(-1);if(stationZone&&(![stationZone.before,stationZone.after,stationZone.speed].every(Number.isFinite)||stationZone.before<0||stationZone.after<0||stationZone.speed<=0||stationZone.before+stationZone.after>=length))throw RangeError('Invalid station speed zone');if(!Number.isFinite(station)||station<0||station>=length||(cars-1)*carSpacing>=length)throw RangeError('Station or train outside circuit');
+ const last=points.length-1,edges=open?last:points.length;
+ const previous=i=>points[open?Math.max(0,i-1):(i+last)%points.length];
+ const next=i=>points[open?Math.min(last,i+1):(i+1)%points.length];
+ for(let i=0;i<edges;i++){
+  if(gap(points[i],next(i))<1e-7||gap(previous(i),next(i))<1e-8)throw RangeError('Degenerate circuit samples; omit repeated closing point');
+ }
+ count(cars,128);positive(carSpacing,'Car spacing');
+ const samples=points.map((p,i)=>sampleFrame(p,previous(i),next(i)));
+ const distances=[0];
+ for(let i=0;i<edges;i++)distances.push(distances[i]+gap(samples[i],samples[(i+1)%samples.length]));
+ const length=distances.at(-1);
  const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
- function sample(distance){const d=((distance%length)+length)%length;let lo=0,hi=samples.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(distances[mid]<=d)lo=mid;else hi=mid}
+ function sample(distance){const d=open?Math.max(0,Math.min(length,distance)):((distance%length)+length)%length;let lo=0,hi=edges;while(lo+1<hi){const mid=(lo+hi)>>1;if(distances[mid]<=d)lo=mid;else hi=mid}
   const a=samples[lo],b=samples[(lo+1)%samples.length],t=(d-distances[lo])/(distances[lo+1]-distances[lo]),lerp=(x,y)=>x+(y-x)*t;
   const forward=normalize(a.tangent.map((v,i)=>lerp(v,b.tangent[i])));let side=normalize(a.side.map((v,i)=>lerp(v,b.side[i])));const dot=side.reduce((sum,v,i)=>sum+v*forward[i],0);side=normalize(side.map((v,i)=>v-dot*forward[i]));if(Math.hypot(...forward)<1e-8)throw RangeError('Opposing track tangents');if(Math.hypot(...side)<1e-8){const axis=Math.abs(forward[0])<.8?[1,0,0]:[0,0,1],d=axis.reduce((sum,v,j)=>sum+v*forward[j],0);side=normalize(axis.map((v,j)=>v-d*forward[j]))}const up=cross(side,forward);
   return {x:lerp(a.x,b.x),y:lerp(a.y,b.y),z:lerp(a.z,b.z),forward,side,up}
  }
+ return {samples,distances,length,cars,carSpacing,sample,open};
+ }
+ // Compile the operational time table once for each certified circuit.
+ function createCircuit({points,station=0,carSpacing=2.65,cars=1,width=24,depth=width,tileSize=2,speeds={},stationZone=null}){
+ const {samples,distances,length,sample}=circuitPath(points,{cars,carSpacing});
+ positive(width,'Footprint width');positive(depth,'Footprint depth');positive(tileSize,'Tile size');
+ if(stationZone&&(![stationZone.before,stationZone.after,stationZone.speed].every(Number.isFinite)||stationZone.before<0||stationZone.after<0||stationZone.speed<=0||stationZone.before+stationZone.after>=length))throw RangeError('Invalid station speed zone');if(!Number.isFinite(station)||station<0||station>=length||(cars-1)*carSpacing>=length)throw RangeError('Station or train outside circuit');
  // Precompute a time-to-distance lookup: slower on the lift, faster after the crest, brake at station.
  const profile={uphill:2.3,downhill:7.5,flat:5.6,min:.85,upGrade:.18,downGrade:-.15,departure:4,arrival:5,steps:512,...speeds};for(const key of ['uphill','downhill','flat','min','departure','arrival'])positive(profile[key],key);if(!Number.isFinite(profile.upGrade)||!Number.isFinite(profile.downGrade)||profile.upGrade<profile.downGrade)throw RangeError('Invalid grade thresholds');const times=[0],travel=[0],steps=count(profile.steps,8192);
  for(let i=0;i<steps;i++){const d=length*(i+.5)/steps,p=sample(station+d),edge=Math.min(1,(d+.5)/profile.departure,(length-d+.5)/profile.arrival),base=p.forward[1]>profile.upGrade?profile.uphill:p.forward[1]<profile.downGrade?profile.downhill:profile.flat,cap=stationZone&&(d<=stationZone.after||length-d<=stationZone.before)?Math.min(base,stationZone.speed):base,speed=Math.max(profile.min,cap*(.28+.72*edge));travel.push(length*(i+1)/steps);times.push(times.at(-1)+length/steps/speed)}
@@ -174,6 +188,6 @@ const ParkTrackCore=(()=>{
   for(const r of sorted)delays.fill(timeline.delay(indices.get(r.order)),r.from,r.to);
   return {delays,duration,cues:timeline.cues};
  }
- return {cubic,pillarSegment,pillarClearance,sampleFrame,frameSweepBound,pillarIssue,stationJoin,pillarPath,createCircuit,placementTimeline,placementProgress,meshPlacement};
+ return {cubic,pillarSegment,pillarClearance,sampleFrame,frameSweepBound,pillarIssue,pillarDiagnostic,stationJoin,pillarPath,circuitPath,createCircuit,placementTimeline,placementProgress,meshPlacement};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackCore;

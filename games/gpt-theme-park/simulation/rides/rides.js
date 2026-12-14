@@ -185,6 +185,53 @@ const ParkRides=(()=>{
    editing.add(build);return true;
   }
   const endTrackEdit=build=>editing.delete(build);
+  function certifyAdjustment(build,route){
+   const config=M.items[build.id].ride.trainConfiguration;
+   const composition=config?{cars:build.configuration?.trainCars??config.cars,
+    passengersPerCar:build.configuration?.trainPassengers??config.passengers}:undefined;
+   const clearance=Motion.checkCustomCoaster(build,route,composition);
+   return clearance?clearance.diagnostic:{code:'train-route',reason:'The configured train does not fit the edited track'};
+  }
+  function adjustmentBlocked(layout,build){
+   if(!layout?.builds.includes(build)||!M.coaster.profile(build))return 'Select a custom coaster station';
+   if(!net||rides.get(M.ownerKey(build))?.build!==build)return 'Synchronize the ride before editing its track';
+   if(editBlocked(build))return 'Wait for guests to exit and active work to finish';
+   return '';
+  }
+  function blockedAdjustment(reason){
+   return {ok:false,reason,diagnostics:[{code:'edit-unavailable',reason}]};
+  }
+  // Use the live ride instance for paid edits. Hold the existing track-edit
+  // lock across an interactive session if guests should stop joining during
+  // previews. Select by stable pillar/section ID, then pass absolute patches
+  // {x,y,z,yaw,pitch,bank} or {start,end} to preview/commit. Re-select after
+  // any paid revision. Refresh an optional preview world after layout changes.
+  // Diagnostics use normalized cubic intervals; overlap includes a second
+  // location in other. The fixed station lane has a null section ID.
+  // Callers own render invalidation using sections on commit and the new
+  // paid route on undo.
+  const coasterEditing={
+   select:M.coaster.select,
+   preview(layout,build,target,patch,world){
+    const reason=adjustmentBlocked(layout,build);
+    return reason?blockedAdjustment(reason):M.coaster.previewAdjustment(layout,build,target,patch,certifyAdjustment,world);
+   },
+   commit(layout,build,target,patch){
+    const reason=adjustmentBlocked(layout,build);
+    if(reason)return blockedAdjustment(reason);
+    const previous=build.coasterRoute;
+    const result=M.coaster.adjust(layout,build,target,patch,certifyAdjustment);
+    if(result.ok&&build.coasterRoute!==previous&&net)sync(layout.builds,net,layout,build);
+    return result;
+   },
+   undo(layout,build){
+    const reason=adjustmentBlocked(layout,build);
+    if(reason)return blockedAdjustment(reason);
+    const result=M.coaster.undo(layout,build);
+    if(result.ok&&net)sync(layout.builds,net,layout,build);
+    return result;
+   }
+  };
   function setOpen(r,value){
    M.setDownReason(r.build,'manual',!value);
    if(M.isDown(r.build)&&hasGuests(r)){
@@ -498,7 +545,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,configurationIssue,refreshFleet,effectiveFleetSetting,editBlocked,beginTrackEdit,endTrackEdit,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,configurationIssue,refreshFleet,effectiveFleetSetting,editBlocked,beginTrackEdit,endTrackEdit,coasterEditing,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();

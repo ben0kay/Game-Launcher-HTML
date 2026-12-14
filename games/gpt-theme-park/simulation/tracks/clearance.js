@@ -67,7 +67,7 @@ const ParkTrackClearance=(()=>{
    ![radius,below,above,axial,deviation].every(v=>Number.isFinite(v)&&v>=0)||!Number.isFinite(tile)||tile<=0)
    throw new Error('Invalid track clearance section');
   const cells=new Map(),margin=radius+deviation+EPSILON;
-  function add(x,z,minY,maxY,support=false){
+  function add(x,z,minY,maxY,t0,t1,support=false){
    const key=x+':'+z;
    if(!cells.has(key))cells.set(key,[]);
    const intervals=cells.get(key);
@@ -75,9 +75,10 @@ const ParkTrackClearance=(()=>{
     const old=intervals[i];
     if(old.support!==support||old.maxY<minY||old.minY>maxY)continue;
     minY=Math.min(minY,old.minY);maxY=Math.max(maxY,old.maxY);
+    t0=Math.min(t0,old.t0);t1=Math.max(t1,old.t1);
     intervals.splice(i,1);
    }
-   intervals.push({section:id,x,z,minY,maxY,support});
+   intervals.push({section:id,x,z,minY,maxY,t0,t1,support});
   }
   function tiles(minX,maxX,minZ,maxZ,visit){
    for(let z=Math.floor((minZ-EPSILON)/tile);z<=Math.floor((maxZ+EPSILON)/tile);z++)
@@ -95,14 +96,14 @@ const ParkTrackClearance=(()=>{
     const broad=margin+axial;
     const [lo,hi]=clip(a,b,X-broad,X+tile+broad,Z-broad,Z+tile+broad);
     const y0=a.y+lo*dy,y1=a.y+hi*dy;
-    add(x,z,Math.min(y0,y1)-below-deviation,Math.max(y0,y1)+above+deviation);
+    add(x,z,Math.min(y0,y1)-below-deviation,Math.max(y0,y1)+above+deviation,(i-1+lo)/(samples.length-1),(i-1+hi)/(samples.length-1));
    });
   }
   for(const support of supports){
    const {minX,maxX,minZ,maxZ,minY,maxY}=support;
    if(![minX,maxX,minZ,maxZ,minY,maxY].every(Number.isFinite)||minX>maxX||minZ>maxZ||minY>maxY)
     throw new Error('Invalid track support volume');
-   tiles(minX,maxX,minZ,maxZ,(x,z)=>add(x,z,minY,maxY,true));
+   tiles(minX,maxX,minZ,maxZ,(x,z)=>add(x,z,minY,maxY,1,1,true));
   }
   return Object.freeze([...cells.values()].flat().map(Object.freeze));
  }

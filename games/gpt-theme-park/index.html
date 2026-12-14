@@ -301,9 +301,9 @@
 <dialog id="leave-dialog" aria-labelledby="leave-title"><h2 id="leave-title">Return to menu?</h2><p>Save your construction and clock before leaving, or return without saving.</p><div class="dialog-actions"><button id="cancel-leave" type="button">Cancel</button><button id="leave" type="button">Return</button><button id="save-leave" type="button" class="primary">Save &amp; return</button></div></dialog>
 <dialog id="guide-dialog" class="park-tab-dialog" aria-labelledby="guide-title"><header class="guide-header"><div class="guide-heading"><h2 id="guide-title">Park guide</h2><p>Learn how your park and its visitors work.</p></div><div class="dialog-actions"><button id="guide-done" type="button" class="primary">Done</button></div></header><div class="park-dialog-tabs" role="tablist" aria-label="Guide categories"><button type="button" role="tab" id="guide-tab-thoughts" aria-controls="guide-panel-thoughts" aria-selected="true" tabindex="0">Visitors</button><button type="button" role="tab" id="guide-tab-buildings" aria-controls="guide-panel-buildings" aria-selected="false" tabindex="-1">Buildings</button><button type="button" role="tab" id="guide-tab-tags" aria-controls="guide-panel-tags" aria-selected="false" tabindex="-1">Building tags</button><button type="button" role="tab" id="guide-tab-mechanics" aria-controls="guide-panel-mechanics" aria-selected="false" tabindex="-1">Mechanics</button><button type="button" role="tab" id="guide-tab-controls" aria-controls="guide-panel-controls" aria-selected="false" tabindex="-1">Controls</button><button type="button" role="tab" id="guide-tab-assets" aria-controls="guide-panel-assets" aria-selected="false" tabindex="-1">Assets</button><button type="button" role="tab" id="guide-tab-milestones" aria-controls="guide-panel-milestones" aria-selected="false" tabindex="-1">Milestones</button></div><div class="park-dialog-content guide-content"><section role="tabpanel" id="guide-panel-thoughts" aria-labelledby="guide-tab-thoughts"><div id="guide-thoughts" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-buildings" aria-labelledby="guide-tab-buildings" hidden><div id="guide-buildings" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-tags" aria-labelledby="guide-tab-tags" hidden><p>Tags describe a building’s category, purpose, audience and services. They appear on build cards and in building inspectors. Some describe planned content or visual features, not active gameplay effects.</p><div id="guide-tags" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-mechanics" aria-labelledby="guide-tab-mechanics" hidden><div id="guide-mechanics" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-controls" aria-labelledby="guide-tab-controls" hidden><div id="guide-controls" class="guide-grid"></div></section><section role="tabpanel" id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden><p>Browse the registered build catalogue. Sizes are footprints in park tiles; costs are base purchase prices.</p><div id="guide-assets" class="asset-codex"></div></section><section role="tabpanel" id="guide-panel-milestones" aria-labelledby="guide-tab-milestones" hidden><div id="guide-milestones"></div></section></div></dialog>
 <aside id="visitor-inspector" data-panel-enter="left" hidden aria-labelledby="visitor-name"><div class="visitor-card-head"><h2 id="visitor-name">Visitor</h2><button id="visitor-close" type="button" aria-label="Close visitor inspector" title="Close visitor inspector">×</button></div><p id="visitor-profile"></p><button id="visitor-pov" type="button" hidden title="Watch the park from this guest’s eye level">POV</button><div class="visitor-current" id="visitor-thought"></div><div class="visitor-destination"><span aria-hidden="true">➜</span> <span id="visitor-destination"></span></div><div class="visitor-needs"><label class="visitor-need"><span>Hunger</span><meter id="need-hunger" min="0" max="100" value="0"></meter><b id="value-hunger">0%</b></label><label class="visitor-need"><span>Thirst</span><meter id="need-thirst" min="0" max="100" value="0"></meter><b id="value-thirst">0%</b></label><label class="visitor-need"><span>Toilet need</span><meter id="need-toilet" min="0" max="100" value="0"></meter><b id="value-toilet">0%</b></label><label class="visitor-need"><span>Stamina</span><meter id="need-stamina" min="0" max="100" value="0"></meter><b id="value-stamina">0%</b></label><label class="visitor-need"><span>Mood</span><meter id="need-mood" min="0" max="100" value="0"></meter><b id="value-mood">0%</b></label><label class="visitor-need"><span>Boredom</span><meter id="need-boredom" min="0" max="100" value="0"></meter><b id="value-boredom">0%</b></label></div><section class="visitor-experiences" aria-labelledby="visitor-experiences-heading"><h3 id="visitor-experiences-heading">Recent experiences · last 5</h3><ul id="visitor-experience-list"></ul></section><p class="visitor-note">Higher hunger, thirst, toilet need and boredom indicate a greater need. Stamina and mood are better when high.</p></aside>
-<script src="simulation/tracks/track-core.js?v=9"></script>
+<script src="simulation/tracks/track-core.js?v=10"></script>
 <script src="simulation/tracks/profiles.js?v=10"></script>
-<script src="simulation/tracks/clearance.js?v=3"></script>
+<script src="simulation/tracks/clearance.js?v=4"></script>
 <script src="simulation/tracks/track.js?v=15"></script>
 <script src="assets/visitor-items.js?v=1"></script>
 <script src="assets/definitions.js?v=59"></script>
@@ -363,14 +363,14 @@
 <script src="simulation/transport/security-admission.js?v=4"></script>
 <script src="simulation/transport/gate.js?v=3"></script>
 <script src="simulation/configuration/settings.js?v=2"></script>
-<script src="simulation/tracks/coaster-construction.js?v=6"></script>
+<script src="simulation/tracks/coaster-construction.js?v=7"></script>
 <script src="simulation/placement/linked-buildings.js?v=1"></script>
 <script src="model.js?v=123"></script>
 <script src="simulation/placement/scenery-line.js?v=1"></script>
 <script src="simulation/placement/change-scope.js?v=3"></script>
 <script src="rendering/path-fx.js?v=12"></script>
  <script src="rendering/scenery-growth.js?v=6"></script>
-<script src="simulation/tracks/coaster-circuit.js?v=5"></script>
+<script src="simulation/tracks/coaster-circuit.js?v=6"></script>
 <script src="assets/tracks/coaster.js?v=13"></script>
 <script src="assets/tracks/presets.js?v=1"></script>
 <script src="simulation/visitors/behaviour-settings.js?v=18"></script>
@@ -387,9 +387,9 @@
 <script src="simulation/movement.js?v=2"></script>
 <script src="simulation/visitors/route-choice.js?v=3"></script>
 <script src="simulation/visitors/queue-patience.js?v=6"></script>
-<script src="simulation/rides/motion.js?v=7"></script>
+<script src="simulation/rides/motion.js?v=8"></script>
 <script src="simulation/rides/fleet.js?v=2"></script>
-<script src="simulation/rides/rides.js?v=62"></script>
+<script src="simulation/rides/rides.js?v=63"></script>
 <script src="simulation/transport/arrival-demand.js?v=2"></script>
 <script src="simulation/transport/transport.js?v=21"></script>
 <script src="simulation/facilities/shops.js?v=53"></script>

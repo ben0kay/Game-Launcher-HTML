@@ -6,7 +6,19 @@ const ParkCoasterConstruction=(()=>{
  const Clearance=typeof ParkTrackClearance!=='undefined'?ParkTrackClearance:require('./clearance.js');
  const VERSION=1;
  const empty=Object.freeze({version:VERSION,pillars:Object.freeze([]),closed:false});
- const reject=reason=>({ok:false,reason});
+ const reject=(reason,diagnostics=[])=>({ok:false,reason,diagnostics});
+ const sectionId=(a,b)=>(a.id??'@exit')+':'+(b.id??'@entry');
+ const location=(a,b,interval=[0,1])=>({
+  sectionId:sectionId(a,b),pillarIds:[a.id,b.id].filter(Boolean),interval
+ });
+ const failure=(code,reason,where,details)=>reject(reason,[{code,reason,...where,...details}]);
+ function pillarLocations(route,point){
+  const i=route.pillars.indexOf(point);
+  const a=route.pillars[i-1]??{},next=route.pillars[i+1]??(route.closed?{}:null);
+  return [location(a,point),...(next?[location(point,next)]:[])];
+ }
+ const pillarFailure=(route,point,code,reason)=>reject(reason,
+  pillarLocations(route,point).map(where=>({code,reason,...where})));
  const stable=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(id);
  const freeze=Object.freeze;
  const TAU=2*Math.PI;
@@ -28,7 +40,7 @@ const ParkCoasterConstruction=(()=>{
    socketCache.set(b,{x:b.x,z:b.z,rot:b.rot,profile:p,ends:result});
    return result;
   }
-  function normalize(b,raw){
+  function normalize(b,raw,invalid=()=>null){
    const p=profile(b);
    if(!p||!raw||raw.version!==VERSION||typeof raw.closed!=='boolean'||!Array.isArray(raw.pillars)||
     raw.pillars.length>p.limits.maxPillars||raw.closed&&raw.pillars.length<2)return null;
@@ -37,17 +49,33 @@ const ParkCoasterConstruction=(()=>{
    for(const point of raw.pillars){
     if(!stable(point?.id)||ids.has(point.id)||!Profiles.validPose(p,point)||
      !inside(Math.floor(point.x/tile),Math.floor(point.z/tile))||
-     point.handle!==undefined&&(!Number.isFinite(point.handle)||point.handle<=0||point.handle>p.span.max))return null;
+     point.handle!==undefined&&(!Number.isFinite(point.handle)||point.handle<=0||point.handle>p.span.max))return invalid(point);
     ids.add(point.id);
     const clean={id:point.id,x:point.x,y:point.y,z:point.z,yaw:point.yaw,pitch:point.pitch,bank:point.bank??0};
     if(point.handle!==undefined)clean.handle=point.handle;
     const old=prior.get(point.id);
     pillars.push(old&&Object.keys(clean).every(key=>clean[key]===old[key])&&clean.handle===old.handle?old:freeze(clean));
    }
-   const current=b.coasterRoute;
+   const handles=raw.sectionHandles;
+   if(handles!==undefined&&(!handles||typeof handles!=='object'||Array.isArray(handles)))return null;
+   const current=b.coasterRoute,sectionHandles={};
+   const points=[{},...pillars,...(raw.closed?[{}]:[])];
+   for(let i=1;i<points.length;i++){
+    const id=sectionId(points[i-1],points[i]),value=handles?.[id];
+    if(value===undefined)continue;
+    if(!value||typeof value!=='object'||![value.start,value.end].every(h=>
+     h===undefined||Number.isFinite(h)&&h>0&&h<=p.span.max))return null;
+    if(value.start===undefined&&value.end===undefined)continue;
+    const old=current?.sectionHandles?.[id];
+    sectionHandles[id]=old?.start===value.start&&old?.end===value.end?old:freeze({
+     ...(value.start===undefined?{}:{start:value.start}),...(value.end===undefined?{}:{end:value.end})
+    });
+   }
+   const keys=Object.keys(sectionHandles);
    if(current?.closed===raw.closed&&current.pillars.length===pillars.length&&
-    pillars.every((point,index)=>point===current.pillars[index]))return current;
-   return freeze({version:VERSION,closed:raw.closed,pillars:freeze(pillars)});
+    pillars.every((point,index)=>point===current.pillars[index])&&
+    keys.length===Object.keys(current.sectionHandles??{}).length&&keys.every(id=>sectionHandles[id]===current.sectionHandles[id]))return current;
+   return freeze({version:VERSION,closed:raw.closed,pillars:freeze(pillars),...(keys.length?{sectionHandles:freeze(sectionHandles)}:{})});
   }
   function compile(b,route){
    const p=profile(b),ends=sockets(b),cached=routeCache.get(route);
@@ -58,20 +86,33 @@ const ParkCoasterConstruction=(()=>{
    let cost=route.pillars.length*p.supportCost;
    if(p.supportHeightCost)for(const pillar of route.pillars)cost+=pillar.y*p.supportHeightCost;
    for(let i=1;i<points.length;i++){
-    const a=points[i-1],end=points[i],id=(a.id??'@exit')+':'+(end.id??'@entry'),supports=end.id?[end]:[];
+    const a=points[i-1],end=points[i],id=sectionId(a,end),supports=end.id?[end]:[];
+    const handles=route.sectionHandles?.[id];
     const previous=prior?.byId.get(id);
-    if(previous?.a===a&&previous.end===end){segments.push(previous);cost+=previous.cost;continue}
-    const section=freeze(Profiles.pillarSection(p,id,a,end,{supports}));
+    if(previous?.a===a&&previous.end===end&&previous.handles===handles){segments.push(previous);cost+=previous.cost;continue}
+    const startPose=handles?.start===undefined?a:{...a,handle:handles.start};
+    const endPose=handles?.end===undefined?end:{...end,handle:handles.end};
+    let section;
+    try{section=freeze(Profiles.pillarSection(p,id,startPose,endPose,{supports}));}
+    catch(error){
+     if(error instanceof RangeError)error.trackDiagnostic={code:'section-limits',reason:error.message,...location(a,end)};
+     throw error;
+    }
     let sectionCost=0;
     for(let j=1;j<section.samples.length;j++){
      const left=section.samples[j-1],right=section.samples[j];
      sectionCost+=p.cost*Math.hypot(right.x-left.x,right.y-left.y,right.z-left.z);
     }
     const limits=p.constructionClearance;
-    const minY=Math.min(...section.samples.map(point=>point.y))-section.deviation-(limits?.staticRadius??p.rail.radius);
-    const issue=minY< -1e-8?'Track dips below ground; raise the pillar or adjust its pitch':
-     limits?(!Core.stationJoin(a,end)?'Station connection is misaligned':Core.pillarIssue(a,end,limits)):'';
-    segments.push({section,a,end,cost:sectionCost,issue,groundClear:minY>=-1e-8});
+    const groundLimit=section.deviation+(limits?.staticRadius??p.rail.radius)-1e-8;
+    const low=section.samples.findIndex(point=>point.y<groundLimit),groundClear=low<0;
+    const steps=section.samples.length-1;
+    const diagnostic=!groundClear?{code:'ground',reason:'Track dips below ground; raise the pillar or adjust its pitch',
+     ...location(a,end,[Math.max(0,low-1)/steps,Math.min(steps,low+1)/steps])}:
+     limits&&!Core.stationJoin(startPose,endPose)?{code:'station-join',reason:'Station connection is misaligned',...location(a,end)}:null;
+    const shape=limits&&!diagnostic?Core.pillarDiagnostic(startPose,endPose,limits):null;
+    const issue=diagnostic??(shape?{code:'curve-limits',reason:shape.reason,...location(a,end,shape.interval)}:null);
+    segments.push({section,a,end,handles,cost:sectionCost,issue:issue?.reason??'',diagnostic:issue,groundClear});
     cost+=sectionCost;
    }
    const result={build:b,ends,index,segments,byId:new Map(segments.map(record=>[record.section.id,record])),cost:Math.ceil(cost)};
@@ -156,10 +197,10 @@ const ParkCoasterConstruction=(()=>{
    }
    return {volumes,flat:legacyTracks(s.builds),index:spatial(s)};
   }
-  function validate(s,b,route,world,{restorePaid=false}={}){
+  function validate(s,b,route,world,{restorePaid=false,affectedOnly=false}={}){
    let compiled;
    try{compiled=compile(b,route);}catch(error){
-    if(error instanceof RangeError)return reject(error.message);
+    if(error instanceof RangeError)return reject(error.message,error.trackDiagnostic?[error.trackDiagnostic]:[]);
     throw error;
    }
    if(!compiled.segments.length)return {ok:true,route,cost:0};
@@ -167,23 +208,38 @@ const ParkCoasterConstruction=(()=>{
    const paid=routeCache.get(b.coasterRoute);
    const completing=route.closed&&!b.coasterRoute?.closed;
    const {volumes,flat,index}=world??environment(s);
+   if(affectedOnly&&world)spatial(s);
    let warning='';
+   function overlapsSection(record,cell,other,otherCell){
+    if(record===other)return false;
+    // The later span's track can share a join with the earlier span's
+    // support. Its own support remains subject to the ordinary collision test.
+    if(other.end===record.a&&!cell.support&&near(cell,record.a,record.section.radius+record.section.deviation))return false;
+    if(record.end===other.a&&!otherCell.support&&near(otherCell,other.a,other.section.radius+other.section.deviation))return false;
+    return !vertical||Clearance.overlaps(cell,otherCell);
+   }
    for(const record of compiled.segments){
     const {section,a,end}=record,joinRadius=section.radius+section.deviation;
     const unchanged=!completing&&paid?.byId.get(section.id)===record;
+    if(affectedOnly&&unchanged)continue;
+    const at=cell=>location(a,end,[cell.t0,cell.t1]);
     if(record.issue){
-     if(!restorePaid&&!unchanged)return reject(record.issue);
+     if(!restorePaid&&!unchanged)return reject(record.issue,[record.diagnostic]);
      warning ||= record.issue;
     }
-    if(section.samples.some(point=>point.x>station.minX+1e-8&&point.x<station.maxX-1e-8&&
-     point.z>station.minZ+1e-8&&point.z<station.maxZ-1e-8))return reject('Route the track outside the station');
+    const stationSample=section.samples.findIndex(point=>point.x>station.minX+1e-8&&point.x<station.maxX-1e-8&&
+     point.z>station.minZ+1e-8&&point.z<station.maxZ-1e-8);
+    if(stationSample>=0){
+     const t=stationSample/(section.samples.length-1);
+     return failure('station-footprint','Route the track outside the station',location(a,end,[t,t]));
+    }
     for(const cell of compiled.index.coverage(section)){
      const {x,z}=cell;
-     if(!inside(x,z)||!owned(s,x,z)||reserved(x,z))return reject('Outside owned land or inside the gate at '+x+', '+z);
+     if(!inside(x,z)||!owned(s,x,z)||reserved(x,z))return failure('land','Outside owned land or inside the gate at '+x+', '+z,at(cell),{tile:{x,z}});
      const key=tileKey(cell);
      if(flat.has(key)||index.any(x,z,other=>other.owner!==b&&(!vertical||!other.vertical||Clearance.overlaps(cell,other)))){
       const issue='Track or support intersects another ride at '+x+', '+z;
-      if(!unchanged||restorePaid)return reject(issue);
+      if(!unchanged||restorePaid)return failure('ride-collision',issue,at(cell),{tile:{x,z},support:cell.support});
       warning ||= issue;
      }
      for(const {other,volume} of volumes.get(key)??[]){
@@ -192,18 +248,26 @@ const ParkCoasterConstruction=(()=>{
        volume.minZ===station.minZ&&volume.maxZ===station.maxZ&&!cell.support&&socket&&near(cell,socket,joinRadius))continue;
       if(vertical&&!cell.support&&!Clearance.overlaps(cell,volume))continue;
       const issue='Insufficient clearance above '+items[other.id].name+' or its access at '+x+', '+z;
-      if(!unchanged||restorePaid)return reject(issue);
+      if(!unchanged||restorePaid)return failure('structure-clearance',issue,at(cell),{tile:{x,z},support:cell.support});
       warning ||= issue;
      }
      const existing=tiles.get(key)??[];
-     for(const prior of existing){
-      if(prior.record===record)continue;
-      const joint=prior.record.end===a?a:null;
-      // Only consecutive spans may share the tiles surrounding their common pillar.
-      if(joint&&!cell.support&&near(cell,joint,joinRadius))continue;
-      if(vertical&&!Clearance.overlaps(cell,prior.cell))continue;
+     let blocker;
+     if(affectedOnly)index.any(x,z,other=>{
+      if(other.owner!==b)return false;
+      const preserved=paid?.byId.get(other.section);
+      if(!preserved||compiled.byId.get(other.section)!==preserved||!overlapsSection(record,cell,preserved,other))return false;
+      blocker={record:preserved,cell:other};
+      return true;
+     });
+     const conflicts=prior=>overlapsSection(record,cell,prior.record,prior.cell);
+     blocker??=existing.find(prior=>conflicts(prior)&&(!unchanged||restorePaid||paid?.byId.get(prior.record.section.id)!==prior.record));
+     if(!blocker&&unchanged&&existing.some(conflicts))warning ||= 'Track or support overlaps another section outside a compatible join';
+     if(blocker){
       const issue='Track or support overlaps another section outside a compatible join';
-      if(!unchanged||restorePaid||paid?.byId.get(prior.record.section.id)!==prior.record)return reject(issue);
+      if(!unchanged||restorePaid||paid?.byId.get(blocker.record.section.id)!==blocker.record)
+       return failure('section-collision',issue,at(cell),{tile:{x,z},support:cell.support,
+        other:location(blocker.record.a,blocker.record.end,[blocker.cell.t0,blocker.cell.t1])});
       warning ||= issue;
      }
      existing.push({record,cell});
@@ -214,8 +278,15 @@ const ParkCoasterConstruction=(()=>{
   }
   function planGeometry(s,b,raw,world,options){
    if(!s.builds.includes(b)||!profile(b))return reject('Select a custom coaster station');
-   const route=normalize(b,raw);
-   if(!route)return reject('Invalid coaster route');
+   let invalidPoint;
+   const route=normalize(b,raw,point=>{invalidPoint=point;return null});
+   if(!route){
+    if(!invalidPoint?.id)return reject('Invalid coaster route');
+    const outside=Number.isFinite(invalidPoint.x)&&Number.isFinite(invalidPoint.z)&&
+     !inside(Math.floor(invalidPoint.x/tile),Math.floor(invalidPoint.z/tile));
+    const reason=outside?'Pillar is outside the map':'Invalid coaster route';
+    return pillarFailure(raw,invalidPoint,outside?'land':'pillar-limits',reason);
+   }
    if(b.coasterRoute)compile(b,b.coasterRoute);
    const result=validate(s,b,route,world,options);
    const compiled=routeCache.get(route);
@@ -233,12 +304,12 @@ const ParkCoasterConstruction=(()=>{
    b.coasterRoute=result.route;
    return result;
   }
-  function edit(s,b,raw){
-   const result=plan(s,b,raw);
+  function commit(s,b,result){
    if(!result.ok||result.route===b.coasterRoute)return result;
    history.set(b,{park:s,previous:b.coasterRoute??empty,current:result.route});
    return apply(s,b,result);
   }
+  const edit=(s,b,raw)=>commit(s,b,plan(s,b,raw));
   function undo(s,b){
    const entry=history.get(b);
    if(entry?.park!==s||entry.current!==b.coasterRoute)return reject('No coaster edit to undo');
@@ -250,8 +321,8 @@ const ParkCoasterConstruction=(()=>{
   function geometry(b,route=b.coasterRoute){
    return route?.pillars.length?compile(b,route).segments:[];
   }
-  function preview(s,b,raw,world,{geometryOnly=false}={}){
-   const geometry=planGeometry(s,b,raw,world);
+  function preview(s,b,raw,world,{geometryOnly=false,affectedOnly=false}={}){
+   const geometry=planGeometry(s,b,raw,world,{affectedOnly});
    const result=geometryOnly?geometry:affordability(s,geometry);
    const current=routeCache.get(b.coasterRoute);
    const compiled=routeCache.get(result.route);
@@ -265,10 +336,71 @@ const ParkCoasterConstruction=(()=>{
    const result=validate(s,b,route,world,{restorePaid:true});
    const warning=result.warning||result.reason;
    return {closed:route.closed,valid:result.ok&&!warning,operational:false,
-    warning,reason:warning||(route.closed?'Production train clearance has not been certified':'Complete the circuit')};
+    warning,diagnostics:result.diagnostics??[],reason:warning||(route.closed?'Production train clearance has not been certified':'Complete the circuit')};
   }
+  // Selection is bound to an immutable paid revision. Coordinates and handle
+  // lengths use world units; angles use radians. A null handle resets that
+  // endpoint to its legacy pillar handle (or the original automatic length).
+  function select(b,kind,id){
+   const route=b?.coasterRoute;
+   if(!route)return null;
+   if(kind==='pillar'){
+    const pillar=route.pillars.find(point=>point.id===id);
+    return pillar?freeze({build:b,route,kind,id,pillar}):null;
+   }
+   if(kind!=='section')return null;
+   const record=compile(b,route).byId.get(id);
+   if(!record)return null;
+   const auto=Math.hypot(record.end.x-record.a.x,record.end.y-record.a.y,record.end.z-record.a.z)/3;
+   return freeze({build:b,route,kind,id,handles:freeze({
+    start:record.handles?.start??record.a.handle??auto,end:record.handles?.end??record.end.handle??auto
+   })});
+  }
+  function proposal(b,target,patch){
+   if(!target||target.build!==b||target.route!==b.coasterRoute||!patch||typeof patch!=='object')return null;
+   const {route,kind,id}=target;
+   if(kind==='pillar'){
+    const old=route.pillars.find(point=>point.id===id);
+    if(!old)return null;
+    const next={...old};
+    for(const key of ['x','y','z','yaw','pitch','bank'])if(Object.hasOwn(patch,key)){
+     if(!Number.isFinite(patch[key]))return {invalidPillar:old};
+     next[key]=patch[key];
+    }
+    return {...route,pillars:route.pillars.map(point=>point===old?next:point)};
+   }
+   if(kind!=='section'||!compile(b,route).byId.has(id))return null;
+   const handles={...route.sectionHandles?.[id]};
+   for(const key of ['start','end'])if(Object.hasOwn(patch,key)){
+    if(patch[key]===null)delete handles[key];
+    else handles[key]=patch[key];
+   }
+   return {...route,sectionHandles:{...route.sectionHandles,[id]:handles}};
+  }
+  // Runtime callers supply the configured train certificate and guard occupancy
+  // before calling. Preview may reuse a world snapshot; commit always reads live.
+  function previewAdjustment(s,b,target,patch,certify,world){
+   const raw=proposal(b,target,patch);
+   if(!raw)return reject('Select a pillar or section on the current track');
+   if(raw.invalidPillar)return pillarFailure(target.route,raw.invalidPillar,'pillar-limits','Pillar adjustment must be a finite number');
+   if(target.kind==='section'&&['start','end'].some(key=>Object.hasOwn(patch,key)&&patch[key]!==null&&
+    (!Number.isFinite(patch[key])||patch[key]<=0||patch[key]>profile(b).span.max))){
+    const {a,end}=compile(b,target.route).byId.get(target.id);
+    return failure('section-limits','Pillar handle outside span limits',location(a,end));
+   }
+   const result=preview(s,b,raw,world,{affectedOnly:true});
+   if(!result.ok||!result.sections.length)return result;
+   const diagnostic=certify(b,result.route);
+   if(!diagnostic)return result;
+   const diagnostics=diagnostic.sectionId!==undefined?[diagnostic]:result.sections.map(section=>{
+    const {a,end}=routeCache.get(result.route).byId.get(section.id);
+    return {...diagnostic,...location(a,end)};
+   });
+   return {...result,...reject(diagnostic.reason,diagnostics)};
+  }
+  const adjust=(s,b,target,patch,certify)=>commit(s,b,previewAdjustment(s,b,target,patch,certify));
   const canUndo=(s,b)=>history.get(b)?.park===s&&history.get(b)?.current===b.coasterRoute;
-  return {empty,profile,stationLane:b=>items[b.id]?.coasterStation?.runningLane,sockets,restore,strictTiles,spatial,footprintBlocked,validate,plan,edit,undo,canUndo,environment,geometry,preview,readiness};
+  return {empty,profile,stationLane:b=>items[b.id]?.coasterStation?.runningLane,sockets,restore,strictTiles,spatial,footprintBlocked,validate,plan,edit,undo,canUndo,environment,geometry,preview,readiness,select,previewAdjustment,adjust};
  }
  return {create};
 })();
