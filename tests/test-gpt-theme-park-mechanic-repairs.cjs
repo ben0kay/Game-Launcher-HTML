@@ -23,8 +23,8 @@ place(crew.workers[0],M.tileKey(point(19,38)));
 place(crew.workers[1],ride.entryKey);
 place(crew.workers[2],M.tileKey(point(19,39)));
 assert(Math.abs(Staff.repairMinutes(b,crew.workers[1])-42)<1e-8);
-assert.equal(Staff.repairMinutes(b,crew.workers[2]),90);
-assert.equal(Staff.repairMinutes({id:'coaster'},crew.workers[2]),180);
+assert.equal(Staff.repairMinutes(b,crew.workers[2]),60);
+assert.equal(Staff.repairMinutes({id:'coaster'},crew.workers[2]),120);
 
 b.condition=14;
 assert(M.setDownReason(b,'breakdown',true));
@@ -66,3 +66,88 @@ restored.updateNetwork(save.builds);
 resumed.sync(save.builds,restored.network,restored.rides.rides);
 assert(Math.abs(resumed.repairInfo(save.builds[0]).progress-10/21)<1e-8);
 console.log('Mechanic repairs: nearest reachable reservation, evacuation, queue travel, skill, severity, save progress and independent closures passed.');
+
+// OPS-04B uses the same connected ride, public route and staff dispatcher.
+const servicePark=M.normalize(structuredClone(park));
+const serviceRide=servicePark.builds.find(build=>build.id==='carousel');
+delete serviceRide.hazard;
+delete serviceRide.open;
+serviceRide.condition=75;
+const serviceVisitors=V.create(),serviceCrew=Staff.create(servicePark,()=>.5);
+serviceVisitors.updateNetwork(servicePark.builds);
+const operation=serviceVisitors.rides.rides.get(M.ownerKey(serviceRide));
+serviceCrew.sync(servicePark.builds,serviceVisitors.network,serviceVisitors.rides.rides);
+const mechanicOnDuty=serviceCrew.workers[1];
+for(const employee of serviceCrew.workers)place(employee,M.tileKey(point(19,39)));
+place(mechanicOnDuty,ride.entryKey);
+operation.evacuating=true;
+assert(!M.isDown(serviceRide),'a queued job leaves the ride open');
+serviceCrew.tick(.1);
+assert.deepEqual(M.downReasons(serviceRide),['maintenance']);
+assert.equal(serviceCrew.serviceInfo(serviceRide).phase,'waiting');
+assert.equal(serviceRide.serviceWork,undefined);
+assert(!M.repairBuilding(serviceRide,servicePark),'a paid repair cannot race a mechanic');
+operation.evacuating=false;
+function serviceUntil(predicate){
+ for(let i=0;i<1000&&!predicate();i++)serviceCrew.tick(.1);
+ assert(predicate(),'expected service state');
+}
+serviceUntil(()=>serviceCrew.serviceInfo(serviceRide)?.phase==='work');
+serviceCrew.tick(10);
+assert(Math.abs(serviceRide.serviceWork-10/21)<1e-8);
+const partial=M.normalize(structuredClone(servicePark)).builds.find(build=>build.id==='carousel');
+assert.equal(partial.serviceWork,serviceRide.serviceWork);
+assert.equal(partial.maintenance,undefined,'a reload never preserves an orphaned closure');
+assert(M.setDownReason(serviceRide,'manual',true));
+assert(serviceCrew.dismiss(mechanicOnDuty));
+serviceUntil(()=>!serviceRide.maintenance);
+assert.deepEqual(M.downReasons(serviceRide),['manual']);
+assert(serviceRide.serviceWork>=partial.serviceWork);
+serviceUntil(()=>serviceRide.maintenanceCounts?.services===1);
+assert.deepEqual(M.downReasons(serviceRide),['manual']);
+assert(serviceRide.condition>95&&serviceRide.condition<100);
+assert.equal(serviceRide.serviceWork,undefined);
+assert.equal(serviceRide.maintenanceCounts.maintenanceClosures,2);
+assert.equal(serviceCrew.serviceInfo(serviceRide),null);
+console.log('Preventative service: delayed closure, exclusive claim, saved progress, safe dismissal, resume and reopening passed.');
+
+// A facility adapter drains guests through the owning provider and shares the
+// same mechanic, park policy and persisted engineering ledger.
+const facilityPark=M.defaults();
+facilityPark.builds=park.builds.filter(build=>M.publicPath(build.id));
+const restaurant={id:'restaurant',x:8,z:28,rot:0,condition:72};
+const depot={id:'maintenance_depot',x:20,z:32,rot:0};
+facilityPark.builds.push(restaurant,depot);
+assert(M.placePaths(facilityPark,'plaza',point(20,36),point(25,36)).ok);
+facilityPark.staff=[{id:'sam'}];
+const facilityCrew=Staff.create(facilityPark,()=>.5),member=facilityCrew.workers[0],network=V.graph(facilityPark.builds);
+const entry=M.tileKey(point(19,35));
+const {routeMap}=require('../games/gpt-theme-park/simulation/visitors/route-choice.js');
+const restaurantSite={build:restaurant,access:{entry},route:routeMap(network,entry),door:V.center(entry),
+ line:[],indoorGuests:[{}],departing:[]};
+facilityCrew.sync(facilityPark.builds,network,new Map(),{shops:new Map([['kitchen',restaurantSite]])});
+assert(facilityCrew.setMaintenancePolicy('reactive'));
+place(member,entry);
+for(let i=0;i<300;i++)facilityCrew.tick(.1);
+assert(!restaurant.maintenance);
+assert(facilityCrew.depotInfo(depot).occupants.includes(member));
+assert(M.configuration.request(restaurant,'maintenancePolicy','balanced').ok);
+function facilityUntil(done){
+ for(let i=0;i<1200&&!done();i++)facilityCrew.tick(.1);
+ assert(done(),'expected facility engineering state');
+}
+facilityUntil(()=>restaurant.maintenance);
+assert.equal(facilityCrew.serviceInfo(restaurant).phase,'waiting');
+facilityCrew.tick(3);
+assert.equal(restaurant.serviceWork,undefined);
+restaurantSite.indoorGuests.length=0;
+facilityUntil(()=>restaurant.maintenanceCounts?.services===1);
+assert.equal(restaurant.condition,95);
+assert.equal(facilityPark.maintenanceHistory.at(-1).type,'services');
+assert.equal(facilityPark.maintenanceHistory.at(-1).stars,3);
+assert(facilityCrew.engineeringInfo().work.every(job=>job.build!==restaurant));
+const restoredFacility=M.normalize(facilityPark);
+assert(restoredFacility);
+assert.equal(M.maintenance.policyId(restoredFacility),'reactive');
+assert.equal(M.maintenance.policyId(restoredFacility,restoredFacility.builds.find(build=>build.id==='restaurant')),'balanced');
+console.log('Facility drain, optional depot recall, asset policy override, and engineering history passed.');

@@ -256,6 +256,8 @@
   }
   if(staffRole!=='all'&&!data.roles.includes(staffRole)){staffRole='all';return paintStaffRoster()}
   $('staff-role').value=staffRole;
+  const policy=$('staff-maintenance-policy'),id=M.maintenance.policyId(state);
+  if(policy.value!==id)policy.value=id;
   $('staff-scope-label').textContent=staffScope?M.items[staffScope.id].name+' · Staff activity':'All park employees';
   $('staff-all').hidden=!staffScope;
   $('staff-total').textContent=data.total;$('staff-working').textContent=data.working;$('staff-resting').textContent=data.resting;
@@ -279,6 +281,13 @@
    row.meter.value=stamina;row.energy.textContent=stamina+'% stamina';row.gps.disabled=!ParkStaff.location(worker);
   }
  }
+ const maintenancePolicyField=$('staff-maintenance-policy');
+ for(const [id,policy] of Object.entries(M.maintenance.policies)){
+  const option=document.createElement('option');option.value=id;
+  option.textContent=policy.threshold===null?policy.label+' · repairs only':policy.label+' · '+policy.threshold+'%';
+  maintenancePolicyField.append(option);
+ }
+ maintenancePolicyField.onchange=()=>{if(crew.setMaintenancePolicy(maintenancePolicyField.value)){paintStaffRoster();paintStructure();invalidate();}};
  $('staff-role').onchange=()=>{staffRole=$('staff-role').value;paintStaffRoster()};
  $('staff-rest-only').onchange=()=>{staffRestOnly=$('staff-rest-only').checked;paintStaffRoster()};
  $('staff-all').onclick=()=>openStaffRoster();
@@ -335,7 +344,7 @@
   if(scope.rides)buildingProjects=state.builds.filter(M.constructing);
   visitors.updateNetwork(state.builds,scope,placementStage);
   placementStage('statistics',refreshOperatingStatistics);
-  if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides));paintGuests()}
+  if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides,{shops:visitors.shops.shops,carnival:visitors.carnival.games}));paintGuests()}
   occupied=placementStage('occupancy',()=>M.occupancy(state));revision++;
   placementStage('ui',()=>{paintClock();updateGhost();invalidate()});
  }
@@ -983,7 +992,12 @@
  const structureInspector=ParkStructureInspector.create({
   document,model:M,carnival:ParkCarnival,getBuilding:()=>selectedStructure,
   getRuntime:()=>({state,visitors,crew}),preview:S.preview,constructionETA,
-  actions:{invalidate,openResearch,openUpgradeResearch,installUpgrade,refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack,assignRideFromInspector,clearRideAssignment}
+  actions:{invalidate,locateEngineeringStaff:worker=>locateStaff(worker,true),locateEngineeringBuild:b=>{
+   if(!state.builds.includes(b))return;
+   selectStructure(b);
+   const f=M.footprint(b.id,b.x,b.z,b.rot);
+   S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);
+  },openResearch,openUpgradeResearch,installUpgrade,refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack,assignRideFromInspector,clearRideAssignment}
  });
  function installUpgrade(b,id){
   const result=crew.requestRetrofit(b,id);
@@ -1207,7 +1221,7 @@
  function frame(now,dt){const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
   if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues(buildingProjects,M,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}
-  if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides);if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics();lastMinute=m;paintClock();frames.dirty=true}}
+  if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics();lastMinute=m;paintClock();frames.dirty=true}}
  if(inPark&&!run)debug?.tick(0);
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}

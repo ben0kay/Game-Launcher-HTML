@@ -301,44 +301,46 @@ OPS-04A (v0.5.295): shared mechanical ride reliability curve has neutral hourly 
 
 #### OPS-04B — Preventative maintenance
 
-**Planned** · `ops-04b`
+**Implemented in v0.5.297** · `ops-04b`
+
+Balanced service starts at 75% condition. A mechanic closes the ride on arrival and waits for guests to clear. Progress survives interruption and reload. Qualification-dependent work and restoration are implemented in OPS-04D.
 
 - Register routine service in the existing staff job registry for maintainable mechanical rides. Default illustrative trigger is condition at or below 75%; one exclusive outstanding job per asset, bounded service progress and a completion target above the trigger to prevent immediate repeats. No compulsory staffing or new per-frame search; detect due work in existing wear/job refresh cadence. Reuse repair access, route cache and safe egress; no passenger or guest evacuation shortcuts.
 - Use shared operational reasons to suspend admissions only when necessary, let active cycles/visits finish, perform work and release only the service-owned closure after safe exit. Preserve manual, weather, breakdown, retrofit and access closures. Resume partial progress after breaks, payroll loss, reassignment and reload. Emergency breakdown takes precedence; no duplicate claims or double restoration. Existing manual repair and timed construction stay intact. Use neutral three-star service quality until 04D is applied.
 
 #### OPS-04C — Universal facility repairs
 
-**Planned** · `ops-04c`
+**Implemented in v0.5.297** · `ops-04c`
 
 - Extend existing repair/service provider contracts to eligible mechanically maintainable shops, facilities and carnival attractions via asset capabilities and authored service access. Reuse the same condition lifecycle and job progress; keep ordinary decorative assets and passive wear outside mechanic dispatch unless explicitly opted in. Do not invent breakdown capability for every placeable. Janitors own cleaning, mechanics own equipment repairs.
 - Use facility-specific safe admission/egress and occupancy conditions, preserve existing maintenance costs and legacy implicit carnival shutdown behavior. Handle inaccessible or removed targets, active visitors and competing retrofit work; do not strand guests or employees. Test rotated access, paid manual repair compatibility, mixed asset jobs and old saves.
 
 #### OPS-04D — Qualifications and job prioritization
 
-**Planned** · `ops-04d`
+**Implemented in v0.5.297** · `ops-04d`
 
 - Centralize a monotonic five-star mechanic policy shared by emergency and preventative work. Suggested duration multipliers for stars 1–5: 1.50, 1.25, 1.00, 0.85, 0.70; preserve existing asset severity scaling and validate all five levels. Routine service completion targets: 90, 92.5, 95, 97.5, 100 percent respectively; never reduce existing condition, never exceed 100, and use a documented deterministic quality rule for interrupted/shared work. Emergency repair restores 100% regardless of stars. Use existing qualification and wages; no new staff stat, training or duplicate multiplier.
 - Emergency breakdowns first, then urgent low-condition service, scheduled retrofit and routine service according to a documented bounded priority policy that prevents indefinite retrofit starvation. Reuse the shared dispatcher, prefer nearest reachable eligible work within equivalent priority, preserve exclusive reservations. Permit safe interruption of routine work for urgent failures where the existing lifecycle supports it; keep completed progress and avoid thrashing or unsafe mid-job exits. No change to other roles' dispatch or attendance.
 
 #### OPS-04E — Maintenance Depot
 
-**Planned** · `ops-04e`
+**Implemented in v0.5.297** · `ops-04e`
 
-OPS-04E visual foundation (v0.5.294): added public `maintenance_depot` (6 × 4, $1,800, measured 4.70 wu), with twin roller shutters, safety markings, workshop props, glazed staff door and rooftop vents. Existing facility model family, generic assembly, public frontage, catalogue and Codex are reused. No mechanic routing, depot occupancy, repair/service behavior or custom UI. OPS-04E remains incomplete until staff integration; 04G owns the dashboard.
+OPS-04E visual foundation (v0.5.294): added public `maintenance_depot` (6 × 4, $1,800, measured 4.70 wu), with twin roller shutters, safety markings, workshop props, glazed staff door and rooftop vents. Existing facility model family, generic assembly, public frontage, catalogue and Codex are reused. No mechanic routing, depot occupancy, repair/service behavior or custom UI. Depot service assignment and the engineering dashboard followed in v0.5.297.
 
 - Add an optional buildable 6 × 4 staff facility with workshop garage, tool storage and industrial safety markings; follow current building creation, height metadata, shared construction, access, catalogue and preview standards. It is a mechanic base, not a construction prerequisite or separate staffing system. Existing parks and repair work operate normally without a depot.
 - Idle mechanics may use a connected depot through shared staff routing and bounded occupancy/claims, while welfare and urgent jobs retain priority. Reuse existing dispatch, no teleporting, no new permanent roster, no replacement for Staff Lounge. Handle multiple depots, full/unreachable depots, closure/removal and saves; leave management dashboard for 04G. No spare-parts economy.
 
 #### OPS-04F — Maintenance policies
 
-**Planned** · `ops-04f`
+**Implemented in v0.5.297** · `ops-04f`
 
 - Expose one saved park-wide preventative policy using shared settings/configuration infrastructure: Reactive (emergency only), Economy (65%), Balanced (75% default), Premium (85%). These thresholds are proposed starting balance; keep configurable and below minimum service target. Add optional per-asset inherit/override only through the existing shared configuration contract when available; no parallel settings engine.
 - Changing policy invalidates due-job state only when necessary, preserves safe active work and completed progress, and never suppresses emergency repairs. Display threshold, expected qualification target and pending reasons using current inspector cadence. Reconcile legacy saves to documented defaults; preserve manual repair and all closure states. Test policy changes, threshold hysteresis and unsupported assets.
 
 #### OPS-04G — Maintenance history and depot dashboard
 
-**Planned** · `ops-04g`
+**Implemented in v0.5.297** · `ops-04g`
 
 - Extend existing maintainable asset inspector sections with condition, durability/resistance, current service policy, assigned mechanic and qualification, job progress/waiting reason, last service/repair, lifetime breakdown count, accumulated breakdown/service downtime and recorded maintenance expenses. Keep real bounded counters and optional short recent-event history, not unbounded per-tick logs; unknown legacy history is not invented. Update on authoritative events or existing cadence, persist safely and prevent duplicate completion/expense records.
 - Depot inspector provides compact Overview / Mechanics / Jobs / History tabs with park-wide actual condition, eligible staff availability, pending/active jobs, measured uptime/availability with explicit denominator, recent maintenance outcomes and navigation shortcuts. Include park-wide policy control from 04F. Reuse shared inspector, roster, job and finance data; depot may expose the same park-wide view if multiple exist. No fictional reliability percentages, new economy ledger, per-frame full scans or duplicate OPS-08 dashboard. Responsive desktop/mobile and accurate empty states.
@@ -346,6 +348,8 @@ OPS-04E visual foundation (v0.5.294): added public `maintenance_depot` (6 × 4, 
 #### OPS-04H — Integrated verification and balance
 
 **Planned** · `ops-04h`
+
+Focused lifecycle, offline, and deterministic wear checks passed locally. Live device, large-park profiling and full comparative workload checks are pending.
 
 - Run seeded comparative parks (unmaintained, reactive, preventive, different mechanic qualifications and staffing levels) under identical workloads; record failures, service intervals, uptime, wage/repair costs and missed jobs. Verify good maintenance reduces failures but does not guarantee zero risk, all five qualifications are useful, and high condition remains worthwhile. Test neutral and injected weather factors without implementing weather gameplay.
 - Verify mixed emergency/service/retrofit work, safe closure and guest exits, welfare/payroll interruption, inaccessible/removing/moving targets, multiple depots, save/reload mid-job, old saves, accelerated/paused time, UI and offline caching. Preserve ordinary construction and unrelated simulation. Use existing regression suite and measured performance; report actual CI/browser/device checks and update Park Guide, README, ROADMAP and release notes. Do not begin OPS-05 or OPS-09.

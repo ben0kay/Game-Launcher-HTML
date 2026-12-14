@@ -1,7 +1,7 @@
 'use strict';
 
 const ParkInspectorShared=(()=>{
- const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard',retrofit:'Retrofit shutdown'};
+ const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard',retrofit:'Retrofit shutdown',maintenance:'Preventative maintenance'};
  function create({$,text,M,paint,actions}){
   function priceSection(capability,id){
    const root=id+'-control';
@@ -44,23 +44,42 @@ const ParkInspectorShared=(()=>{
     meter.style.width=condition+'%';meter.dataset.rating=rating.id;
     meter.parentElement.setAttribute('aria-valuenow',String(condition));
     meter.parentElement.setAttribute('aria-valuetext',conditionLabel.textContent);
-    text('building-down-reasons',reasons.map(reason=>closureLabels[reason]).join(' · ')||'No shutdown reasons');
+    const status=reasons.map(reason=>closureLabels[reason]).join(' · ')||'No shutdown reasons';
+    const policy=M.mechanicRepair(b)?M.maintenance.policies[M.maintenance.policyId(state,b)]:null;
+    text('building-down-reasons',policy?status+' · '+policy.label+(policy.threshold===null?'':' '+policy.threshold+'%'):status);
+    const history=b.maintenanceCounts??{},metrics=b.maintenanceMetrics??{};
+    const date=b.lastService===undefined?'No recorded service':M.clock(b.lastService).date+' '+M.clock(b.lastService).time;
+    const lastRepair=b.lastRepair===undefined?'—':M.clock(b.lastRepair).date+' '+M.clock(b.lastRepair).time;
+    const totals=Object.keys(history).length?
+     (history.breakdowns??0)+' breakdowns · '+(history.repairs??0)+' repairs · '+(history.services??0)+' services · '+date+
+     ' · Last repair '+lastRepair+' · $'+(metrics.spending??0).toLocaleString('en-US')+' direct · '+
+     ((metrics.breakdownMinutes??0)+(metrics.serviceMinutes??0)).toFixed(1)+' park min down':'No recorded maintenance history';
+    text('building-maintenance-history','Durability '+M.durability(b)+' · Resistance '+M.resistance(b)+' · '+totals);
     $('building-manual').hidden=!!r||!!game;
     text('building-manual',b.open===false?'Open building':'Close building');
-    const automatic=!!r&&reasons.includes('breakdown'),cost=M.repairCost(b);
-    $('building-repair-status').hidden=!automatic;
+    const automatic=M.mechanicRepair(b)&&reasons.includes('breakdown'),cost=M.repairCost(b);
+    const service=!automatic&&crew?.serviceInfo?.(b);
+    $('building-repair-status').hidden=!automatic&&!service;
+    if(service){
+     const {worker,phase,connected,progress,completed}=service;
+     const status=worker?({approach:worker.name+' is on the way',waiting:'Waiting for guests to clear',
+      enter:worker.name+' is approaching the work site',work:worker.name+' · '+worker.stars+'★ servicing · '+Math.floor(progress*100)+'%',
+      exit:completed?'Service complete · mechanic leaving':'Service interrupted · mechanic leaving'})[phase]:
+      connected?'Service due · waiting for a mechanic':'Service due · connect public access';
+     text('building-repair-status',status);
+    }
     if(automatic){
      const {worker,phase,connected,progress,minutes,severity}=crew.repairInfo(b);
-     const status=worker?({approach:worker.name+' is on the way',waiting:'Waiting for riders and queue to clear',
-      enter:worker.name+' is walking to the ride',work:worker.name+' repairing · '+Math.floor(progress*100)+'%',
+     const status=worker?({approach:worker.name+' is on the way',waiting:'Waiting for guests to clear',
+      enter:worker.name+' is walking to the work site',work:worker.name+' · '+worker.stars+'★ repairing · '+Math.floor(progress*100)+'%',
       exit:'Repair complete · mechanic leaving'})[phase]:
-      !connected?'Connect the ride’s public access':!crew.workers.some(w=>w.roleId==='mechanic')?'Hire a mechanic at the Recruitment Centre':'Waiting for an available mechanic';
+      !connected?'Connect the building’s public access':!crew.workers.some(w=>w.roleId==='mechanic')?'Hire a mechanic at the Recruitment Centre':'Waiting for an available mechanic';
      text('building-repair-status',status+' · '+minutes+' park min of work · '+severity.toFixed(1)+'× complexity');
     }
     const repair=$('building-repair');
     repair.hidden=!!game||automatic;
     text('building-repair','Repair · $'+cost.toLocaleString('en-US'));
-    repair.disabled=automatic||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
+    repair.disabled=automatic||M.maintenance?.claimed(b)||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
      condition>=100&&!b.breakdown||state.cash<cost;
    }};
   return [maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];

@@ -1,6 +1,73 @@
 'use strict';
 
 const ParkConditionMaintenance=(()=>{
+ const policies=Object.freeze({
+  reactive:Object.freeze({label:'Reactive',threshold:null}),
+  economy:Object.freeze({label:'Economy',threshold:65}),
+  balanced:Object.freeze({label:'Balanced',threshold:75}),
+  premium:Object.freeze({label:'Premium',threshold:85})
+ });
+ const validPolicy=id=>typeof id==='string'&&Object.hasOwn(policies,id);
+ const policyId=(park,build)=>validPolicy(build?.configuration?.maintenancePolicy)?build.configuration.maintenancePolicy:
+  validPolicy(park?.maintenancePolicy)?park.maintenancePolicy:'balanced';
+ const setPolicy=(park,id)=>{
+  if(!validPolicy(id))return false;
+  if(id==='balanced')delete park.maintenancePolicy;
+  else park.maintenancePolicy=id;
+  return true;
+ };
+ const servicePolicy=Object.freeze({target:95,minutes:30});
+ const eventIds=Object.freeze(['breakdowns','repairs','services','maintenanceClosures']);
+ const telemetryIds=Object.freeze(['spending','breakdownMinutes','serviceMinutes','availableMinutes','observedMinutes','waitingMinutes']);
+ const bounded=(value,max=Number.MAX_SAFE_INTEGER)=>Number.isFinite(value)?Math.max(0,Math.min(max,value)):0;
+ function add(owner,key,id,amount){
+  if(!(amount>0))return;
+  const totals=owner[key]??={};
+  totals[id]=bounded((totals[id]??0)+amount);
+ }
+ function copyTotals(source,keys){
+  return Object.fromEntries(keys.filter(id=>bounded(source?.[id])>0).map(id=>[id,bounded(source[id])]));
+ }
+ function copyService(build,source){
+  if(Number.isFinite(source.serviceWork)&&source.serviceWork>0){
+   build.serviceWork=Math.min(1,source.serviceWork);
+   const weighted=Number.isFinite(source.serviceQuality)?source.serviceQuality:95*build.serviceWork;
+   build.serviceQuality=Math.max(90*build.serviceWork,Math.min(100*build.serviceWork,weighted));
+  }
+  const counts=copyTotals(source.maintenanceCounts,eventIds);
+  const metrics=copyTotals(source.maintenanceMetrics,telemetryIds);
+  if(Object.keys(counts).length)build.maintenanceCounts=counts;
+  if(Object.keys(metrics).length)build.maintenanceMetrics=metrics;
+  for(const key of ['lastRepair','lastService'])if(Number.isFinite(source[key])&&source[key]>=0)build[key]=bounded(source[key]);
+ }
+ function copyPark(target,source,items){
+  const counts=copyTotals(source.maintenanceCounts,eventIds),metrics=copyTotals(source.maintenanceMetrics,telemetryIds);
+  if(Object.keys(counts).length)target.maintenanceCounts=counts;
+  if(Object.keys(metrics).length)target.maintenanceMetrics=metrics;
+  if(!Array.isArray(source.maintenanceHistory))return;
+  const history=source.maintenanceHistory.slice(-24).filter(event=>event&&eventIds.includes(event.type)&&
+   Object.hasOwn(items,event.asset)&&Number.isFinite(event.minute)&&event.minute>=0&&event.minute<=target.minutes)
+   .map(({type,asset,minute,staff,stars,cost})=>({type,asset,minute,
+    ...(typeof staff==='string'&&/^[a-z0-9_]{1,48}$/.test(staff)?{staff}:{}),
+    stars:Math.floor(bounded(stars,5)),cost:bounded(cost)}));
+  if(history.length)target.maintenanceHistory=history;
+ }
+ function record(build,id,park,worker,cost=0){
+  add(build,'maintenanceCounts',id,1);
+  if(!park)return;
+  add(park,'maintenanceCounts',id,1);
+  if(id==='repairs')build.lastRepair=park.minutes;
+  if(id==='services')build.lastService=park.minutes;
+  if(cost)measure(build,'spending',cost,park);
+  if(!Number.isFinite(park.minutes))return;
+  const history=park.maintenanceHistory??=[];
+  history.push({type:id,asset:build.id,minute:park.minutes,staff:worker?.record?.id,stars:worker?.stars??0,cost});
+  if(history.length>24)history.shift();
+ }
+ function measure(build,id,amount,park){
+  add(build,'maintenanceMetrics',id,amount);
+  if(park)add(park,'maintenanceMetrics',id,amount);
+ }
  const rideFailure=Object.freeze({healthyPerHour:.0005,thresholdPerHour:.01,zeroPerHour:.12,exponent:3});
  const profiles=Object.freeze({
   ordinary:Object.freeze({wear:.6,closedRate:.25}),
@@ -29,11 +96,12 @@ const ParkConditionMaintenance=(()=>{
   const raw=input!==undefined?input:(legacy?{profile:item.ride?'ride':'mechanical',threshold:legacy.threshold,fixedRepairCost:legacy.cost,closeBelowThreshold:true}:
    {profile:item.ride?'ride':'ordinary'});
   if(!raw||typeof raw!=='object'||Array.isArray(raw))fail();
-  const {profile,threshold,fixedRepairCost,closeBelowThreshold=false,failure}=raw;
-  if(typeof profile!=='string'||!Object.hasOwn(profiles,profile)||Object.keys(raw).some(key=>!['profile','threshold','fixedRepairCost','closeBelowThreshold','failure'].includes(key))||
+  const {profile,threshold,fixedRepairCost,closeBelowThreshold=false,failure,mechanic}=raw;
+  if(typeof profile!=='string'||!Object.hasOwn(profiles,profile)||Object.keys(raw).some(key=>!['profile','threshold','fixedRepairCost','closeBelowThreshold','failure','mechanic'].includes(key))||
    threshold!==undefined&&(!Number.isFinite(threshold)||threshold<=0||threshold>100)||
    fixedRepairCost!==undefined&&(!Number.isSafeInteger(fixedRepairCost)||fixedRepairCost<0)||
-   typeof closeBelowThreshold!=='boolean')fail();
+   typeof closeBelowThreshold!=='boolean'||
+   mechanic!==undefined&&(typeof mechanic!=='boolean'||profile==='ordinary'))fail();
   const base=profiles[profile],limit=threshold??base.threshold;
   if(closeBelowThreshold&&limit===undefined)fail();
   let risk=base.failure;
@@ -45,16 +113,17 @@ const ParkConditionMaintenance=(()=>{
    if(![h,t,z,e].every(Number.isFinite)||h<=0||h>t||t>=z||z>1||e<1||e>6)fail();
    risk=Object.freeze(risk);
   }
-  return Object.freeze({...base,threshold:limit,fixedRepairCost,closeBelowThreshold,...(risk?{failure:risk}:{})});
+  return Object.freeze({...base,threshold:limit,fixedRepairCost,closeBelowThreshold,...(mechanic!==undefined?{mechanic}:{}),...(risk?{failure:risk}:{})});
  }
  function create({items,constructing,condition,durability,resistance,ownerKey,isDown,setDownReason,upgradeEffects,recordPaidRepair}){
+  const engineeringClaims=new WeakSet();
   const profile=b=>items[b?.id]?.conditionProfile;
   const implicitBreakdown=b=>{const p=profile(b);return !!p?.closeBelowThreshold&&condition(b)<p.threshold};
   const mechanicRepair=b=>profile(b)?.mechanic===true;
   const factor=value=>1-(value-50)/100;
   // Optional future weather provider: (build, resolvedProfile) => {wearMultiplier, breakdownRiskMultiplier}.
   // Omitted today: neutral, no additional allocation or weather query.
-  function tickWear(builds,minutes,random=Math.random,rideOperations=null,environment=null){
+  function tickWear(builds,minutes,random=Math.random,rideOperations=null,environment=null,park=null){
    if(!Number.isFinite(minutes)||minutes<=0)return;
    for(const b of builds){
     const p=profile(b);
@@ -62,7 +131,16 @@ const ParkConditionMaintenance=(()=>{
     const activity=p.activity;
     if(!Number.isFinite(b.wearMultiplier))b.wearMultiplier=activity&&random()<activity.variationChance?1.5+random()*.75:.8+random()*.4;
     const operation=activity&&rideOperations?.get(ownerKey(b));
-    const down=isDown(b);
+    const down=isDown(b),before=condition(b);
+    if(park&&p.mechanic){
+     const broken=b.breakdown===true||implicitBreakdown(b);
+     if(broken)measure(b,'breakdownMinutes',minutes,park);
+     else if(b.maintenance)measure(b,'serviceMinutes',minutes,park);
+     if(operation?.ready&&b.open!==false&&!b.hazard&&!b.upgradeWork&&!b.pendingConfiguration){
+      measure(b,'observedMinutes',minutes,park);
+      if(!down)measure(b,'availableMinutes',minutes,park);
+     }
+    }
     let rate=down?p.closedRate:1;
     // A running cycle keeps its motion and load wear during evacuation.
     if(activity){
@@ -74,10 +152,11 @@ const ParkConditionMaintenance=(()=>{
     }
     const weather=environment?.(b,p);
     const weatherWear=weather?weatherFactor(weather.wearMultiplier):1;
-    b.condition=Math.max(0,condition(b)-p.wear*b.wearMultiplier*minutes/1440*rate*factor(durability(b))*upgradeEffects.factor(b,'conditionDecayMultiplier')*weatherWear);
+    b.condition=Math.max(0,before-p.wear*b.wearMultiplier*minutes/1440*rate*factor(durability(b))*upgradeEffects.factor(b,'conditionDecayMultiplier')*weatherWear);
     const threshold=p.threshold;
+    if(p.closeBelowThreshold&&!b.breakdown&&before>=threshold&&b.condition<threshold)record(b,'breakdowns',park);
     if(threshold===undefined||b.breakdown)continue;
-    if(b.condition<=0){setDownReason(b,'breakdown',true);continue}
+    if(b.condition<=0){setDownReason(b,'breakdown',true,park);continue}
     // Only mechanical ride profiles gain the high-condition failure curve.
     // Running cycles may fail during safe evacuation; closed idle or missing
     // live ride records do not accumulate random operating risk. The legacy
@@ -86,21 +165,33 @@ const ParkConditionMaintenance=(()=>{
     if(!exposure||(!p.failure&&b.condition>threshold))continue;
     const weatherRisk=weather?weatherFactor(weather.breakdownRiskMultiplier):1;
     const hazardPerHour=failureHazard(p,b.condition)*factor(resistance(b))*upgradeEffects.factor(b,'breakdownRiskMultiplier')*weatherRisk*exposure;
-    if(hazardPerHour>0&&random()<-Math.expm1(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true);
+    if(hazardPerHour>0&&random()<-Math.expm1(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true,park);
    }
   }
   const repairCost=b=>profile(b)?.fixedRepairCost??Math.max(10,Math.ceil((items[b.id]?.cost??0)*.12*(100-condition(b))/100));
-  function finishRepair(b){
+  function finishRepair(b,park=null,worker=null,cost=0){
    if(!profile(b)||constructing(b))return false;
-   b.condition=100;setDownReason(b,'breakdown',false);return true;
+   b.condition=100;delete b.serviceWork;delete b.serviceQuality;
+   setDownReason(b,'breakdown',false);
+   record(b,'repairs',park,worker,cost);
+   return true;
   }
   function repairBuilding(b,state){
-   if(!profile(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
+   if(engineeringClaims.has(b)||!profile(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
    const cost=repairCost(b);
-   state.cash-=cost;recordPaidRepair(state,cost);return finishRepair(b);
+   state.cash-=cost;recordPaidRepair(state,cost);return finishRepair(b,state,null,cost);
   }
-  return {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding};
+  const claim=(build,active)=>active?engineeringClaims.add(build):engineeringClaims.delete(build);
+  const claimed=build=>engineeringClaims.has(build);
+  function finishService(build,park,worker){
+   if(build.serviceWork!==1||build.breakdown)return false;
+   build.condition=Math.max(condition(build),Math.min(100,Math.round((build.serviceQuality??servicePolicy.target)*1e9)/1e9));
+   delete build.serviceWork;delete build.serviceQuality;
+   record(build,'services',park,worker);
+   return true;
+  }
+  return {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding,finishService,claim,claimed,policies,policyId,setPolicy,measure};
  }
- return {resolveProfile,create,failureHazard};
+ return {resolveProfile,create,failureHazard,servicePolicy,policies,copyService,copyPark,record};
 })();
 if(typeof module!=='undefined')module.exports=ParkConditionMaintenance;

@@ -31,7 +31,7 @@ function trace(){
 }
 if(process.argv[2]){console.log(trace());process.exit(0);}
 // OPS-04A intentionally changes the full catalogue RNG stream. Preserve deterministic trace coverage; the explicit curve, legacy and wear assertions below check the changed behavior independently.
-assert.equal(trace(),trace());
+assert.equal(trace(),'4d09b52f88f53ba1cb6dcf5e91eb717ac4c1d582829d4ad40caa969c07372215');
 
 const Registry=require(path.join(root,'assets/registry.js'));
 const Maintenance=require(path.join(root,'simulation/maintenance/condition.js'));

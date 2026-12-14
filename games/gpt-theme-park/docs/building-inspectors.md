@@ -22,3 +22,6 @@ OPS-03C/D — v0.5.261: `simulation/staff/ride-attendant-posts.js` owns frozen b
 
 
 OPS-03G/H — v0.5.267: `ui/staff/assignment-selection.js` owns the temporary paused selection session; the existing placement tool registry and footprint overlay highlight only reachable vacant posts. Hiring closes recruitment, selection or skip returns to the same recruitment tab without advancing the clock. Existing staff can assign/reassign via their inspector; ride inspector assigns a hired worker to a vacant post or pins its current automatic occupant, and clears permanent intent back to automatic. Occupied posts are not forcibly replaced. `simulation/staff/dispatch-choice.js` provides worker-first nearest reachable job matching for opted-in attendants only; existing provider ordering and finite repair priorities remain. Existing assignments and occupancy rules, queue snapshots, saves and shifts remain unchanged. Desktop/mobile visual and performance verification pending.
+
+
+OPS-04 uses the existing condition section for asset engineering status and the configuration section for policy overrides. The Depot inspector caches its engineering snapshot by park minute and reuses row nodes. Its availability denominator is sampled scheduled, ready ride minutes, excluding manual closure, hazards, retrofits and pending configuration.

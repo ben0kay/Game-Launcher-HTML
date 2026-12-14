@@ -347,15 +347,22 @@ const ParkModel=(function createForMap(definition){
  const resistance=b=>maintenanceAttribute(b,'resistance');
  const rideHappinessMultiplier=b=>conditionRating(b).happiness;
  const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('./simulation/maintenance/condition.js');
- const {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding}=Maintenance.create({
+ const maintenance=Maintenance.create({
   items,constructing,condition,durability,resistance,ownerKey,isDown:b=>isDown(b),setDownReason,upgradeEffects,
   recordPaidRepair:Statistics.recordPaidRepair
  });
+ const {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding}=maintenance;
  const {isDown,downReasons,hasBreakdown,available:operationalAvailable,buildingState,resolve:operationalState}=Operational.create({constructing,implicitBreakdown});
- function setDownReason(b,reason,active){
-  if(!maintainable(b)||!shutdownReasons.includes(reason))return false;
+ function setDownReason(b,reason,active,park,worker){
+  if(!maintainable(b)||!(reason==='maintenance'?mechanicRepair(b):shutdownReasons.includes(reason)))return false;
   if(reason==='manual')b.open=!active;
-  else if(active)b[reason]=true;
+  else if(active){
+   if(b[reason]!==true){
+    b[reason]=true;
+    if(reason==='breakdown'&&!implicitBreakdown(b))Maintenance.record(b,'breakdowns',park,worker);
+    if(reason==='maintenance')Maintenance.record(b,'maintenanceClosures',park,worker);
+   }
+  }
   else {delete b[reason];if(reason==='breakdown')delete b.repairWork;}
   return true;
  }
@@ -365,6 +372,8 @@ const ParkModel=(function createForMap(definition){
   for(const key of ['durabilityBonus','resistanceBonus'])if(Number.isFinite(source[key]))b[key]=Math.max(-100,Math.min(100,source[key]));
   if(Number.isFinite(source.wearMultiplier))b.wearMultiplier=Math.max(.8,Math.min(2.25,source.wearMultiplier));
   for(const reason of ['breakdown','hazard'])if(source[reason]===true)b[reason]=true;
+  Maintenance.copyService(b,source);
+  if(!mechanicRepair(b)){delete b.serviceWork;delete b.serviceQuality;}
   if(b.breakdown&&mechanicRepair(b)&&Number.isFinite(source.repairWork))
    b.repairWork=Math.max(0,Math.min(1,source.repairWork));
  }
@@ -539,7 +548,7 @@ const ParkModel=(function createForMap(definition){
   }
  }
  function normalize(s){if(!s||!Migrations.supports(s.version)||(s.mapId===undefined?MAP.id!==defaultMap.id:s.mapId!==MAP.id)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:Migrations.currentVersion,...mapIdentity,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};const entrancePrice=Gate.normalizePrice(s.entrancePrice);if(entrancePrice!==undefined)out.entrancePrice=entrancePrice;const feedback=Rating.normalizeFeedback(s.ratingFeedback);if(feedback)out.ratingFeedback=feedback;if(s.version===Migrations.currentVersion&&s.introCoachPending===true)out.introCoachPending=true;const savedPayroll=Payroll.normalize(s.payroll);if(savedPayroll===null)return null;if(savedPayroll!==undefined)out.payroll=savedPayroll;const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ const out={version:Migrations.currentVersion,...mapIdentity,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};maintenance.setPolicy(out,s.maintenancePolicy);Maintenance.copyPark(out,s,items);const entrancePrice=Gate.normalizePrice(s.entrancePrice);if(entrancePrice!==undefined)out.entrancePrice=entrancePrice;const feedback=Rating.normalizeFeedback(s.ratingFeedback);if(feedback)out.ratingFeedback=feedback;if(s.version===Migrations.currentVersion&&s.introCoachPending===true)out.introCoachPending=true;const savedPayroll=Payroll.normalize(s.payroll);if(savedPayroll===null)return null;if(savedPayroll!==undefined)out.payroll=savedPayroll;const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
   if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
   const ownedPlots=new Set(),parcels=[];
@@ -618,6 +627,6 @@ const ParkModel=(function createForMap(definition){
   (typeof ParkSettings!=='undefined'?ParkSettings:require('./persistence/settings.js')).create();
  const Configuration=typeof ParkBuildingConfiguration!=='undefined'?ParkBuildingConfiguration:require('./simulation/configuration/settings.js');
  const configuration=Configuration.create({items,setVisitSetting,setRideMaxAge,upgradeEffects,constructing,downReasons});
- return {MAP,configuration,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,moveStaffAssignments:Assignments.moved,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,coaster,fixedClearance,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,mechanicRepair,graphicsPreset};
+ return {MAP,maintenance,configuration,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,moveStaffAssignments:Assignments.moved,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,coaster,fixedClearance,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,mechanicRepair,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

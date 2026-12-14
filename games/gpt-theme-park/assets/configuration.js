@@ -45,7 +45,13 @@ const ParkAssetConfiguration=(()=>{
   id,label,control:'stepper',applies:i=>!!i.service?.indoor,
   read:b=>b[id],write:(model,b,value)=>value===undefined?delete b[id]:model.setVisitSetting(b,id,value),...options
  });
+ const Maintenance=typeof ParkConditionMaintenance!=='undefined'?ParkConditionMaintenance:require('../simulation/maintenance/condition.js');
  const builtins=create([
+  {id:'maintenancePolicy',label:'Maintenance policy',control:'dropdown',default:'inherit',
+   description:'Inherit the park policy or choose a servicing threshold for this building.',
+   applies:item=>item.conditionProfile?.mechanic===true,
+   choices:[{value:'inherit',label:'Inherit park policy'},...Object.entries(Maintenance.policies).map(([value,{label,threshold}])=>
+    ({value,label:threshold===null?label:label+' · '+threshold+'%'}))]},
   {id:'maxRideAge',label:'Maximum guest age',control:'slider',inputId:'ride-age-max',rowId:'ride-age-control',units:'years',
    description:'Applies to future admissions.',applies:i=>!!i.ride?.adjustableMaxAge,
    default:i=>i.ride.maxAge,limits:i=>({min:i.ride.minAge??0,max:i.ride.maxAge,step:1}),

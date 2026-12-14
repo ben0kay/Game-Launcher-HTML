@@ -37,7 +37,7 @@ const ParkRetrofit=(()=>{
   }
   const blocked=b=>b.breakdown===true||b.hazard===true;
   const provider={
-   id,roleIds:['mechanic'],label:'Retrofitting',exclusiveBuilding:true,
+   id,engineeringPriority:()=>2,roleIds:['mechanic'],label:'Retrofitting',exclusiveBuilding:true,
    sync(builds){
     if(!pending.size)return;
     const live=new Set(builds);

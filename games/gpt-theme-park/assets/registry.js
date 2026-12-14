@@ -232,7 +232,16 @@ const ParkAssetRegistry=(()=>{
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
    if(trackProfile)items[id]={...items[id],trackProfile};
-   if(item.settings!==undefined)items[id]={...items[id],settings:configuration.resolve(item)};
+   if(item.mechanicBase!==undefined){
+    const positions=item.mechanicBase?.positions;
+    if(capabilities.access!=='publicFrontage'||!Array.isArray(positions)||!positions.length||positions.length>16||
+     positions.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>=w||p[1]<=0||p[1]>=2*h))
+     throw new Error('Invalid mechanic base for '+id);
+    items[id]={...items[id],mechanicBase:Object.freeze({positions:Object.freeze(positions.map(p=>Object.freeze([...p])))})};
+   }
+   const settings=configuration===Configuration.builtins&&conditionProfile?.mechanic?
+    [...new Set([...(item.settings??[]),'maintenancePolicy'])]:item.settings;
+   if(settings!==undefined)items[id]={...items[id],settings:configuration.resolve({...items[id],settings})};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
    if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);
