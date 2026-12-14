@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.361
+# GPT Theme Park — v0.5.362
+
+UI-CONFIG-01 — v0.5.362: shared building inspector layout correction. Generated operating settings span the full inspector grid, use compact responsive rows and the existing navy action styling, and can be collapsed. The common bottom inspector has a bounded width and viewport-relative height with internal scrolling and a sticky close/header; its preview no longer stretches with the content. Applies to all registered settings, not only rides. No simulation, setting contract or save changes.
 
 GATE-08B twin exits — v0.5.361: mirrored 4-unit outbound corridors generated from shared layout metadata; normal guest departures follow an assigned route, car groups stay together and coach guests alternate exits. No new path searches, RNG, saved state or queue changes.
 

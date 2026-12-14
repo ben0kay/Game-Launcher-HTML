@@ -36,3 +36,6 @@ TIER-01F: display optional asset Prestige I–V through `ParkModel.assetPrestige
 CORE-16 settings belong in `assets/configuration.js`. Opt in by descriptor ID on the asset definition. The existing inspector generates controls and submits validated edits through `ParkModel.configuration`. Keep authoritative fields behind read/write adapters where they already exist. For route-dependent policies, supply validation and effective-value callbacks through the owning runtime. See the [fleet authoring guide](ride-motion.md#fleet-01) for an example.
 
 FLEET-03 uses the shared configuration controls for vehicle count, train cars, passenger limits and dispatch. The ride operations section displays effective total capacity, physical capacity when different and effective vehicle/car count; no new inspector layout.
+
+
+UI-CONFIG-01: generated setting rows use `.operating-setting` and shared `.inspector-action` (primary variant for Apply). The configuration details group spans both grid columns and remains collapsible; no asset-specific layout. Preserve `#structure-panel`'s width/height cap, internal scrolling and sticky close header. Do not reuse shop occupancy row styles for generated settings. Verify 1280×900 desktop and portrait phone layouts, including a ride with four settings and a facility with existing live-safe controls.

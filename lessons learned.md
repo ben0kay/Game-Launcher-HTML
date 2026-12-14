@@ -9,3 +9,11 @@ Read this file before starting repository changes. Record resolved regressions h
 - **Root cause:** `simulation/tracks/track-core.js` (ParkTrackCore) appeared too late in the classic browser script list. The dependent module's CommonJS fallback attempted to call `require`, which is unavailable in the browser. Node tests can pass because CommonJS resolves the dependency there.
 - **Fix:** Load Track Core before track profiles, coaster construction and ParkModel. Keep the HTML script list and service-worker precache URLs/version aligned.
 - **Prevention:** Check initialization dependencies whenever adding or moving scripts, not just their syntax. Run `node tests/test-gpt-theme-park-startup.cjs`, which evaluates the actual classic script order through ParkModel without CommonJS; also exercise New Park in browser smoke testing. Maintain the dependency order in standalone exports and offline startup. Do not introduce a duplicate mathematics module or a browser-only require shim to hide the error.
+
+## LL-002 — Generated inspector layout and button theme
+
+- **Code correction:** 2026-12-14, GPT Theme Park v0.5.362; live browser/device verification pending.
+- **Symptom:** Splash Ride's operating settings made its inspector fill almost the entire screen; Apply and Reset looked like grey native buttons.
+- **Cause:** The configuration section was an unspanned third grid child, so it occupied the thumbnail's narrow column. Generated buttons did not use the existing navy action rules, and the common inspector inherited the full-width bottom panel without a viewport-relative height cap.
+- **Fix:** Span both inspector columns, use reusable compact setting rows and themed action classes, bound and scroll the shared inspector, and keep its close header visible. No simulation changes.
+- **Prevention:** Check layout and theme as well as generated control behavior; test multiple descriptors at desktop and mobile widths. Keep configuration UI independent of asset IDs.

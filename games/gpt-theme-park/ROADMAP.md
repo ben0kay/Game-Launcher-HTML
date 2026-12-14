@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+UI-CONFIG-01 — v0.5.362: shared building inspector layout correction. Generated operating settings span the full inspector grid, use compact responsive rows and the existing navy action styling, and can be collapsed. The common bottom inspector has a bounded width and viewport-relative height with internal scrolling and a sticky close/header; its preview no longer stretches with the content. Applies to all registered settings, not only rides. No simulation, setting contract or save changes.
+
 QOL-01 — v0.5.307: initial construction convenience dock implemented (eyedropper, discovered asset search, recent ten selections, relocated existing bulldozer). Use the shared placement registry, catalogue cards, stable asset IDs and research availability; device-local history. Mobile/desktop smoke verification pending. Repeat placement, undo and other convenience features remain separate.
 
 EXPORT-01 — v0.5.305: on-demand standalone HTML release export from the main menu, with inline classic scripts, styles and embedded release media; PWA lifecycle excluded. No save transfer or simulation changes. Verify offline launch, new park, browser storage and external editor compatibility separately.

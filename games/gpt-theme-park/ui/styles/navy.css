@@ -155,8 +155,10 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' width='28' height='28'%3E%3Cpath d='M10 25v-4l-6-7c-1-2 1-4 3-2l3 3V4c0-3 4-3 4 0v7-2c0-2 3-2 3 0v3-1c0-2 3-2 3 0v3-1c0-2 3-2 3 0v5c0 2-1 4-2 5v2z' fill='%23fff' stroke='%23182c41' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M10 21h11' stroke='%23182c41' stroke-width='1.3'/%3E%3C/svg%3E") 11 3,pointer
 }
 .structure-actions{display:flex;gap:5px;margin:0 0 6px}
-.structure-actions button{min-height:34px;padding:4px 12px;border:1px solid #54738b;border-radius:6px;background:#213e55;color:#e5f7ff;font-weight:750}
-.structure-actions button:hover{background:#35536c}
+.structure-actions button,.inspector-action,#building-maintenance button{min-height:34px;padding:4px 12px;border:1px solid #54738b;border-radius:6px;background:#213e55;color:#e5f7ff;font-weight:750}
+.structure-actions button:not(:disabled):hover,.inspector-action:not(:disabled):hover,#building-maintenance button:not(:disabled):hover{background:#35536c}
+.inspector-action.inspector-action-primary{background:var(--active);border-color:#5995b3;color:#effaff}
+.inspector-action.inspector-action-primary:not(:disabled):hover{background:var(--hover)}
 #structure-trash{color:#ffc4ae}
 @media(max-width:760px){.structure-actions button{min-height:42px}}
 
@@ -322,11 +324,47 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
  to{opacity:1;translate:0 0}
 }
 
-#operating-configuration{align-items:baseline}
-#operating-settings{flex:1 1 100%;min-width:0}
-#operating-settings input[type=range]{width:clamp(5rem,20vw,9rem);padding:0}
-#operating-settings input[type=checkbox]{width:auto}
-#operating-settings button{min-height:32px}
+/* Shared bounded building inspector; preserve the visible park viewport. */
+#structure-panel{width:min(860px,100%);max-height:48vh;max-height:48dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;justify-self:center;flex-shrink:0;min-height:0}
+#structure-panel .panel-head{position:sticky;top:0;z-index:2;background:var(--chrome);padding:2px 0;gap:5px}
+#structure-panel .inspector-layout{grid-template-columns:112px minmax(0,1fr);align-items:start;gap:6px}
+#structure-panel .structure-art{align-self:start;min-height:0}
+#structure-panel .structure-art canvas{max-height:88px}
+#structure-panel .ride-inspector-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#structure-panel .ride-field{min-height:44px;padding:4px 6px;gap:3px}
+#structure-panel .ride-field b{font-size:14px;overflow-wrap:anywhere}
+#structure-panel #building-maintenance button{min-height:28px;padding:3px 7px;font-size:11px}
+#structure-panel .guest-price-control input[type=range]{min-height:20px}
+/* Settings span both inspector columns, never the thumbnail track. */
+#operating-configuration{grid-column:1/-1;min-width:0;margin:2px 0 0;padding:5px 0 0;border-top:1px solid var(--border);font-size:11px}
+#operating-configuration summary{cursor:pointer;color:#a2e5d7;font-weight:750;min-height:26px;padding:4px 2px}
+#operating-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+.operating-setting{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px 5px;min-width:0;padding:5px 7px;background:var(--control);border:1px solid var(--border);border-radius:6px}
+.operating-setting label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:5px;min-width:0;font-weight:700;color:var(--ink)}
+.operating-setting input,.operating-setting select{min-width:0;min-height:28px;max-width:100%;padding:3px 5px;background:#13253a;color:var(--ink);border:1px solid #54738b;border-radius:5px;font-size:12px}
+.operating-setting input[type=number]{width:4.5em}
+.operating-setting input[type=range]{width:clamp(5rem,20vw,9rem);padding:0;accent-color:var(--accent)}
+.operating-setting input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--accent)}
+.operating-setting select{max-width:65%}
+.operating-setting output{grid-column:1;min-width:0;color:var(--muted);font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+.operating-setting .inspector-action{min-height:28px;padding:3px 8px;font-size:11px;white-space:nowrap}
+.operating-setting .inspector-action:last-child{grid-column:3}
+@media(max-width:760px){
+ #structure-panel{width:100%;max-height:46vh;max-height:46dvh;touch-action:pan-y}
+ #structure-panel .inspector-layout{grid-template-columns:76px minmax(0,1fr);gap:5px}
+ #structure-panel .structure-art canvas{max-height:66px}
+ #structure-panel .ride-inspector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #structure-panel .ride-field b{font-size:13px}
+ #structure-panel .guest-price-control input[type=range]{min-height:32px}
+ #structure-panel #building-maintenance button{min-height:38px}
+ #operating-configuration summary{min-height:38px;padding:8px 2px}
+ #operating-settings{grid-template-columns:minmax(0,1fr)}
+ .operating-setting input,.operating-setting select{min-height:38px;font-size:16px}
+ .operating-setting .inspector-action{min-height:38px;padding:5px 10px}
+}
+@media(max-height:530px) and (min-width:761px){
+ #structure-panel{max-height:56vh;max-height:56dvh}
+}
 #ride-age-value{color:#ffc983;font-weight:800}
 #ride-age-max{width:min(180px,46%)}
 

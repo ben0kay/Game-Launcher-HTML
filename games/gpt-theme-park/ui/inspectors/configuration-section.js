@@ -11,7 +11,8 @@ const ParkInspectorConfiguration=(()=>{
   }
   function build(ctx,setting){
    const row=node('div',settings);
-   row.className='shop-visit-controls';
+   row.className='operating-setting';
+   row.dataset.control=setting.control;
    if(setting.rowId)row.id=setting.rowId;
    const label=node('label',row,setting.label);
    const input=node(setting.control==='dropdown'?'select':'input',label);
@@ -26,9 +27,11 @@ const ParkInspectorConfiguration=(()=>{
    const status=node('output',row);
    status.id=setting.id==='maxRideAge'?'ride-age-value':input.id+'-value';
    status.setAttribute('for',input.id);
+   status.setAttribute('aria-live','polite');
    input.setAttribute('aria-describedby',status.id);
    const apply=setting.policy==='live-safe'?null:node('button',row,'Apply');
    const reset=node('button',row,'Reset');
+   reset.className='inspector-action';
    reset.type='button';
    reset.setAttribute('aria-label','Reset '+setting.label+' to default');
    const entry={setting,input,status,reset,apply,draft:false,error:''};
@@ -45,10 +48,12 @@ const ParkInspectorConfiguration=(()=>{
    input.addEventListener('input',()=>{entry.draft=true;entry.error='';});
    input.addEventListener('change',()=>{if(apply)entry.draft=true;else commit(read());});
    if(apply){
+    apply.className='inspector-action inspector-action-primary';
     apply.type='button';
     if(setting.policy==='close-drain-apply'){
-     apply.textContent='Apply when empty';
-     apply.title='Pause admissions until guests have safely exited';
+     apply.textContent='Apply';
+     apply.title='Apply when empty — pause admissions until guests have safely exited';
+     apply.setAttribute('aria-label','Apply '+setting.label+' when empty');
     }
     apply.addEventListener('click',()=>commit(read()));
    }
@@ -68,7 +73,8 @@ const ParkInspectorConfiguration=(()=>{
    input.disabled=!!pending||!!reason;
    if(apply)apply.disabled=input.disabled;
    reset.disabled=!pending&&(override===undefined||!!reason);
-   reset.textContent=pending?'Cancel pending change':'Reset';
+   reset.textContent=pending?'Cancel':'Reset';
+   reset.setAttribute('aria-label',pending?'Cancel pending '+setting.label+' change':'Reset '+setting.label+' to default');
    const units=setting.units?' '+setting.units:'';
    const format=value=>typeof value==='number'?Number(value.toFixed(2))+units:
     setting.choices?.find(choice=>choice.value===value)?.label??(value?'On':'Off');
