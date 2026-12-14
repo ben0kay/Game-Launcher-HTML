@@ -27,7 +27,10 @@ const ParkGuestInsights=(()=>{
   const out=[];
   if(snapshot?.tired)out.push(snapshot.tired+' of '+snapshot.count+' guests have '+snapshot.lowStamina+'% stamina or less. Check seating and reachable rest facilities.');
   for(const row of demand){
-   if(row.missed<5)continue;
+   if(row.missed<5){
+    if(row.waiting>0&&row.capacity>0&&row.occupied>=row.capacity)out.push(row.label+': '+row.waiting+' waiting; '+row.occupied+' / '+row.capacity+' recorded places occupied. Check open capacity and access in Facility Demand.');
+    continue;
+   }
    let action='Check the Facility Demand panel.';
    if(row.reason==='No facility')action='Consider adding a facility for this need.';
    else if(row.reason==='No reachable entrance')action='Check paths and facility entrances.';
