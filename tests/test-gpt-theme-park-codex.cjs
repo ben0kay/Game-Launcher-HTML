@@ -41,8 +41,15 @@ const flatten=n=>[n,...n.children.flatMap(flatten)];
 const cards=flatten(root).filter(n=>n.dataset.assetId);
 assert.equal(cards.length,result.total);
 const coasterCard=cards.find(n=>n.dataset.assetId==='coaster');
-assert.equal(flatten(coasterCard).find(n=>n.className==='asset-prestige').textContent,'Prestige III — Major');
-assert(!flatten(cards.find(n=>n.dataset.assetId==='tree')).some(n=>n.className==='asset-prestige'));
+const badge=coasterCard.children.find(n=>n.className==='codex-prestige-emblem');
+assert.equal(badge.textContent,'III');
+assert.equal(badge.dataset.prestige,'3');
+assert.equal(badge.title,'Prestige III — Major');
+assert.equal(badge.attrs['aria-label'],badge.title);
+assert.equal(badge.attrs.role,'img');
+assert(coasterCard.className.includes('has-prestige'));
+assert(!flatten(coasterCard).some(n=>n.className==='asset-prestige'));
+assert(!flatten(cards.find(n=>n.dataset.assetId==='tree')).some(n=>n.className==='codex-prestige-emblem'));
 assert.equal(cards.find(n=>n.dataset.assetId==='tree').children[1].children[1].textContent,'1 × 1 tiles · $90');
 const treeBody=cards.find(n=>n.dataset.assetId==='tree').children[1];
 assert.equal(treeBody.children.find(n=>n.className==='codex-description').textContent,M.items.tree.description);
@@ -60,13 +67,13 @@ assert(html.indexOf('id="title-guide"')<html.indexOf('id="park-screen"'));
 assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
 assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
 assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
-assert(html.indexOf('ui/codex/asset-codex.js?v=5')<html.indexOf('<script src="app.js?v='));
+assert(html.indexOf('ui/codex/asset-codex.js?v=8')<html.indexOf('<script src="app.js?v='));
 assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
 assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)})"));
-assert(sw.includes("'ui/codex/asset-codex.js?v=5'")&&sw.includes("'ui/codex/codex.css?v=3'"));
+assert(sw.includes("'ui/codex/asset-codex.js?v=8'")&&sw.includes("'ui/codex/codex.css?v=5'"));
 console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');
 
-assert(html.indexOf('ui/asset-thumbnails.js?v=1')<html.indexOf('ui/codex/asset-codex.js?v=5'));
+assert(html.indexOf('ui/asset-thumbnails.js?v=1')<html.indexOf('ui/codex/asset-codex.js?v=8'));
 assert(sw.includes("'ui/asset-thumbnails.js?v=1'"));
 
 const View=require('../games/gpt-theme-park/simulation/progression/research-view.js'),Defs=require('../games/gpt-theme-park/assets/progression/definitions.js');
@@ -77,3 +84,4 @@ Codex.render(root,M,document,{observe(_root,entries){thumbnailIds=entries.map(e=
 const redacted=flatten(root);
 for(const id of hiddenIds){assert(!redacted.some(n=>n.dataset.assetId===id||n.textContent===M.items[id].name));assert(!thumbnailIds.includes(id));}
 assert.equal(redacted.filter(n=>n.className==='guide-card codex-card research-secret').length,hiddenIds.length);
+for(const card of redacted.filter(n=>n.className==='guide-card codex-card research-secret'))assert(!flatten(card).some(n=>n.className==='codex-prestige-emblem'));

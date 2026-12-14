@@ -71,7 +71,13 @@ const ParkAssetCodex=(()=>{
       }});
       body.append(el('strong','',asset.name),el('small','',asset.w+' × '+asset.h+' tiles · $'+asset.cost.toLocaleString('en-US')));
       const prestige=M.assetPrestige?.(asset.id,true);
-      if(prestige)body.append(el('small','asset-prestige',prestige));
+      if(prestige){
+       const badge=el('span','codex-prestige-emblem',M.assetPrestige(asset.id).slice('Prestige '.length));
+       badge.dataset.prestige=String(M.assetTier(asset.id).tier);
+       badge.title=prestige;
+       badge.setAttribute('role','img');badge.setAttribute('aria-label',prestige);
+       card.className+=' has-prestige';card.append(badge);
+      }
       if(M.items[asset.id].unlockRequirements!==undefined){
        const requirements=el('small','codex-requirements');
        requirements.hidden=true;body.append(requirements);

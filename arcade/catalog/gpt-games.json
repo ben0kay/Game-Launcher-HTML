@@ -1629,7 +1629,7 @@
                 "id": "tier-01f",
                 "title": "TIER-01F — Tier presentation",
                 "items": [
-                  "TIER-01F — v0.5.327: player-facing Prestige I–V uses the existing optional tier metadata, with compact Roman numerals in the build catalogue and full classification in the structure inspector and Asset Codex. Unranked assets omit the label; undiscovered assets remain concealed. Prestige is independent of park stars, maintenance condition and future building ranks. No gameplay, research or save changes."
+                  "TIER-01F — v0.5.327: player-facing Prestige I–V uses the existing optional tier metadata, with compact Roman numerals in the build catalogue and full classification in the structure inspector and Asset Codex. Unranked assets omit the label; undiscovered assets remain concealed. Prestige is independent of park stars, maintenance condition and future building ranks. No gameplay, research or save changes. TIER-01F refinement — v0.5.330: Park Guide Asset Codex cards replace the Prestige text row with a compact top-right Roman-numeral shield, steel/teal/blue/purple/gold for I–V. Native title and accessible name retain full classification. Reserve header space on narrow cards, hide emblems on secret and unranked assets, and keep build catalogue, inspector, gameplay and saves unchanged."
                 ]
               }
             ]

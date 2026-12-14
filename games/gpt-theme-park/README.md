@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.328
+# GPT Theme Park — v0.5.330
+
+TIER-01F refinement — v0.5.330: Park Guide Asset Codex cards replace the Prestige text row with a compact top-right Roman-numeral shield, steel/teal/blue/purple/gold for I–V. Native title and accessible name retain full classification. Reserve header space on narrow cards, hide emblems on secret and unranked assets, and keep build catalogue, inspector, gameplay and saves unchanged.
 
 COASTER-04A — v0.5.328: precision clearance for certified pillar profiles uses the same sampled pose basis as the train. Straight level spans use certified transverse width plus the existing margin, separate longitudinal overhang and asymmetric vertical clearance; curved, sloped and banked spans use corner extents plus bounded inter-pose orientation variation, retaining the original sphere as fallback. Keep cached tile intervals, separate support volumes, original join handling, protected ports, legacy profiles and saves. This pass still reserves every touched tile and does not add within-tile narrow-phase checks. Focused isolated regression checked 13,496 interpolated train corners; full CI and visual/device verification pending.
 
