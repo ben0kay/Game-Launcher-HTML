@@ -11,7 +11,10 @@ const ParkUpgradeEffects=(()=>{
   conditionDecayMultiplier:multiplier(maintained,.1,4),
   breakdownRiskMultiplier:multiplier(mechanical,.1,4),
   boardingSpeedMultiplier:multiplier(ride,.25,4),
-  serviceSpeedMultiplier:multiplier(service,.25,4)
+  serviceSpeedMultiplier:multiplier(service,.25,4),
+  staffWelfareCapacityMultiplier:multiplier(a=>!!a?.staffWelfare,.25,4),
+  staffLeisureReliefMultiplier:multiplier(a=>!!a?.staffWelfare?.leisure,.25,4),
+  staffLeisureMoodMultiplier:multiplier(a=>!!a?.staffWelfare?.leisure,.25,4)
  });
  const capabilities=Object.freeze({
   'ride.dispatch_when_queue_empty':a=>ride(a)&&!a.ride.wheel&&!a.ride.walkUp
@@ -30,7 +33,7 @@ const ParkUpgradeEffects=(()=>{
    if(entry.compatibleAssets.some(id=>!capabilities[key](items[id])))throw Error('Upgrade '+entry.id+': Capability effect incompatible with asset '+key);
   }
  }
- function create(registry){
+ function create(registry,linkedFactors=()=>null){
   const cache=new WeakMap();
   const same=(a,b)=>a.length===b.length&&a.every((id,i)=>id===b[i]);
   function compose(assetId,ids){
@@ -82,7 +85,8 @@ const ParkUpgradeEffects=(()=>{
   }
   function factor(build,key){
    if(!Object.hasOwn(stats,key))throw Error('Unknown stat effect '+key);
-   return resolve(build).stats[key];
+   const value=resolve(build).stats[key],linked=linkedFactors(build)?.[key];
+   return linked===undefined?value:Math.max(stats[key].min,Math.min(stats[key].max,value*linked));
   }
   function hasCapability(build,key){
    if(!Object.hasOwn(capabilities,key))throw Error('Unknown capability effect '+key);

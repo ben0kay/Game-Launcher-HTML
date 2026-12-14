@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.356
+# GPT Theme Park — v0.5.357
+
+OPS-06D.1 — v0.5.357: `simulation/placement/linked-buildings.js` owns stable physical add-on groups. The shared Upgrades controls authorize placement, construction activates parent effects, and groups support shared highlighting, parent inspection, move and demolition. Development fixtures provide coverage for D.2 authoring.
 
 GATE-08B visual refinement — v0.5.356: central starter lanes align with the main crossing. A compiled cream/teal security enclosure joins the perimeter; wall infill replaces the six unused-slot crosses, and a directional exit portal separates the outbound aisle. Two subtly paved free-standing waiting areas retain 240 positions and shared FIFO. No purchase, new asset save state or queue system. Physical wall descriptors are shared by art and route-clearance fixtures.
 

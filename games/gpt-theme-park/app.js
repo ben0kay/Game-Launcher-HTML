@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),M=ParkModel,S=ParkScene,canvas=$('world'),store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
- const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
+ const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
@@ -368,6 +368,7 @@
  function placementStage(kind,fn){const prof=debug?.profiler;return prof?prof.placementStage(kind,fn):fn()}
  function rebuild(kind='full'){
   assetHover.clear();
+  M.linked.sync(state.builds);
   const scope=placementChanges.advance(kind);
   syncCoasterRevision();
   if(scope.rides||kind==='building')buildingProjects=state.builds.filter(M.constructing);
@@ -408,8 +409,8 @@
  function showTitle(){assignmentPrompt.reset();walkingPOV?.stop(false);debug?.reset();researchNotice.clear();assetHover.clear();S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;S.clearCoasterAnimation?.();soundtrack.setScreen('menu');closeStaff();closeStructure();pathFX.clear();fx=null;growthFX.clear();growthFrame=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
  let editingCoaster=null;
- function clearTool(){if(editingCoaster){visitors.rides.endTrackEdit(editingCoaster);editingCoaster=null}assignmentSelection.reset();scenerySeed=null;mobileTile=null;mobilePan=false;demolition.reset();coasterEditor.clear();trackEdit=null;moving=null;$('access-legend').hidden=true;selected=null;removing=false;eyedropper=false;document.body.classList.remove('eyedropper-active');$('eyedropper-tool').setAttribute('aria-pressed','false');rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
- function choose(id){if(!M.assetAvailability(state,id).available){if(researchView.assetHidden(state,id))openResearch();else researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit||coasterEditor.active||eyedropper)clearTool();if(buildShortcuts.remember(id)&&category==='recent')renderCategory();selected=id;scenerySeed=null;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
+ function clearTool(){if(editingCoaster){visitors.rides.endTrackEdit(editingCoaster);editingCoaster=null}assignmentSelection.reset();scenerySeed=null;mobileTile=null;mobilePan=false;demolition.reset();coasterEditor.clear();trackEdit=null;moving=null;addonParent=null;$('access-legend').hidden=true;selected=null;removing=false;eyedropper=false;document.body.classList.remove('eyedropper-active');$('eyedropper-tool').setAttribute('aria-pressed','false');rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
+ function choose(id){if(M.items[id]?.linkedAddon)return;if(!M.assetAvailability(state,id).available){if(researchView.assetHidden(state,id))openResearch();else researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit||coasterEditor.active||eyedropper)clearTool();if(buildShortcuts.remember(id)&&category==='recent')renderCategory();selected=id;scenerySeed=null;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=ParkAssetThumbnails.create({model:M,preview:S.preview,document}),groupSelections=new Map();
  const lockedCards=ParkLockedCards.create(document);
  let favorites=M.normalizeFavorites(M.read(store,M.FAVORITES));
@@ -578,11 +579,12 @@
   const t=tileAt(lastPointer);
   if(pathDrag&&t&&(pathDrag.start.x!==t.x||pathDrag.start.z!==t.z)){
    const selection=M.demolitionSelection(state,pathDrag.start,t),plan=M.demolitionPlan(state,selection.objects);
-   ghost={demolition:true,f:selection.f,extras:selection.objects.filter(b=>M.items[b.id].cat!=='paths').map(b=>M.footprint(b.id,b.x,b.z,b.rot))};
+   ghost={demolition:true,f:selection.f,extras:(plan.ok?plan.removed:selection.objects).filter(b=>M.items[b.id].cat!=='paths').map(b=>M.footprint(b.id,b.x,b.z,b.rot))};
    statusText(plan.ok?plan.paths+' path tiles · '+plan.objects+' objects · Release to review':plan.reason,!plan.ok);return;
   }
   const b=demolitionTarget(lastPointer);
-  if(b){ghost={demolition:true,f:M.footprint(b.id,b.x,b.z,b.rot)};statusText('Remove '+M.items[b.id].name+' · '+(M.items[b.id].cat==='paths'?'Click to remove':'Click to review')+' · Drag for area');return}
+  if(b){const group=M.linked.group(state.builds,b);
+   ghost={demolition:true,f:M.footprint(b.id,b.x,b.z,b.rot),extras:group[0]===b?group.slice(1).map(child=>M.footprint(child.id,child.x,child.z,child.rot)):[]};statusText('Remove '+M.items[b.id].name+' · '+(M.items[b.id].cat==='paths'?'Click to remove':'Click to review')+' · Drag for area');return}
   statusText('Bulldozer · Click an object or drag a rectangle');
  }
  function previewPath(){
@@ -612,9 +614,10 @@
   const t=target(lastPointer,mobilePreview()?mobileTile||tileAt(lastPointer):tileAt(lastPointer));
   const i=M.items[selected];
   if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Hold and drag a row · Release to build':' · Tap grass to build')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''));return}
-  const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
+  const r=addonParent?M.checkAddon(state,addonParent,selected,t.x,t.z,t.rot,occupied):M.check(state,selected,t.x,t.z,t.rot,occupied);
   const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
   ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
+  if(addonParent)ghost.preview={id:selected,x:t.x,z:t.z,rot:t.rot};
   if(scenerySeed!==null&&r.ok&&M.sceneryRandomizable(selected)){ghost.preview=variedScenery({id:selected,x:t.x,z:t.z,rot:t.rot});ghost.facing=null}
   statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':i.cat==='scenery'?' · Hold and drag a row':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
  }
@@ -639,7 +642,7 @@
  function commitBuilding(p,touch,tile){return placementEvent('building',()=>commitBuildingImpl(p,touch,tile))}
  function commitBuildingImpl(p,touch,tile){
   const t=target(p,tile);if(!t)return;
-  const item=M.items[selected],r=placementStage('commit',()=>M.place(state,selected,t.x,t.z,t.rot));
+  const item=M.items[selected],parent=addonParent,r=placementStage('commit',()=>parent?M.placeAddon(state,parent,selected,t.x,t.z,t.rot):M.place(state,selected,t.x,t.z,t.rot));
   if(!r.ok){updateGhost();invalidate();toast(r.reason);return}
   // End single-building placement, but preserve the catalogue and its group.
   // clearTool restores the existing footer without rebuilding or closing its cards.
@@ -647,6 +650,7 @@
   else if(scenerySeed!==null)M.setSceneryVariation(r.build,M.sceneryVariation(selected,scenerySeed,r.build.x,r.build.z));
   growthFX.add(r.build,item,performance.now(),settings.pathMotion);
   rebuild(ParkPlacementChanges.building(item));
+  if(parent)selectStructure(parent);
   const message=item.name+(M.constructing(r.build)?' construction started':' built');
   const next=item.track?' · Tap the track marker to build the circuit':
    item.ports?.some(p=>p.role==='entrance')?' · Tap the entrance marker to build a queue':'';
@@ -1026,9 +1030,23 @@
   if(M.items[b.id]?.recruitment&&!M.constructing(b))openRecruitment();
  }
  function selectStructure(b){
+  b=M.linked.group(state.builds,b)[0]??b;
   if(gateInspector.active)closeStructure();clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
  }
+ function beginAddon(parent,id){
+  if(!state.builds.includes(parent)||!M.linked.forParent(parent.id).some(item=>item.id===id))return;
+  closeStructure();clearTool();
+  addonParent=parent;selected=id;
+  canvas.classList.add('building');$('pan-mode').setAttribute('aria-pressed','false');
+  syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate();
+ }
  function canEditStructure(b){
+  const group=M.linked.group(state.builds,b);
+  if(group.length>1){
+   if(group.some(member=>crew.protects(member))||!visitors.canRemoveBatch(state.builds,group)){
+    toast('Wait for staff and guests to finish using the linked buildings');return false;
+   }
+  }
   if(crew.protects(b)||M.publicPath(b.id)&&crew.protectsAccess(state.builds.filter(item=>item!==b))){toast('Staff are using this building or need its access path');return false}
   if(visitors.canRemove(state.builds,b))return true;
   const item=M.items[b.id];
@@ -1053,7 +1071,7 @@
   const reset=i.track?' · Track and queue reset':i.ride?' · Queue resets':'';
   if(!tile){statusText('Move '+i.name+reset);return}
   const plan=movePlan(tile);
-  ghost={ok:plan.ok,f:plan.f,preview:plan.build,paving:plan.paving,sceneryBase:plan.sceneryBase,
+  ghost={ok:plan.ok,f:plan.f,preview:plan.build,attachments:plan.attachments,paving:plan.paving,sceneryBase:plan.sceneryBase,
    ports:plan.ok?M.buildingPorts(plan.build):null,rot:plan.build?.rot??plan.rot??rotation,
    facing:M.placementFacing(plan.build?.id??b.id,plan.f,plan.build?.rot??plan.rot??rotation)};
   const place=mobilePreview()?'Tap Place to move':moving.touchTarget?'Tap the same tile to place':phone.matches?'Tap to preview':'Click to place';
@@ -1083,7 +1101,7 @@
    selectStructure(b);
    const f=M.footprint(b.id,b.x,b.z,b.rot);
    S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);
-  },openResearch,openUpgradeResearch,installUpgrade,refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack,assignRideFromInspector,clearRideAssignment}
+  },openResearch,openUpgradeResearch,installUpgrade,beginAddon,removeAddon:child=>requestDemolition([child],false),refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack,assignRideFromInspector,clearRideAssignment}
  });
  structureInspector.register({
   id:'pillar-track',root:'coaster-inspector',matches:({b})=>!!M.coaster.profile(b),

@@ -17,7 +17,7 @@ const ParkInspectorUpgrades=(()=>{
   function set(el,value){if(el.textContent!==value)el.textContent=value;}
   return [{
    id:'building-upgrades',root:'upgrade-inspector',
-   matches:({b})=>!!M.upgradeState&&M.upgrades.forAsset(b.id).length>0,
+   matches:({b})=>!!M.upgradeState&&M.upgrades.forAsset(b.id).length>0||M.linked?.forParent(b.id).length>0,
    paint({b,state,crew}){
     const rows=M.upgradeState.rows(state,b);
     for(const [i,row] of rows.entries()){
@@ -43,8 +43,29 @@ const ParkInspectorUpgrades=(()=>{
      n.button.hidden=n.button.disabled;
      n.button.onclick=row.state==='available'?()=>actions.installUpgrade(b,row.id):()=>actions.openUpgradeResearch(row.blueprint);
     }
+    let index=rows.length;
+    const group=M.linked?.group(state.builds,b);
+    for(const item of M.linked?.forParent(b.id)??[]){
+     const installed=group.filter(child=>child.id===item.id);
+     for(const child of installed){
+      const n=nodes[index]??(nodes[index]=make());index++;
+      n.root.hidden=false;n.root.dataset.state=M.constructing(child)?'installing':'installed';
+      set(n.heading,item.name+' · '+(M.constructing(child)?'Under construction':'Built'));
+      set(n.detail,'Tile '+child.x+', '+child.z);
+      set(n.button,'Remove add-on');n.button.hidden=false;n.button.disabled=false;
+      n.button.onclick=()=>actions.removeAddon(child);
+     }
+     if(installed.length>=item.linkedAddon.limit)continue;
+     const n=nodes[index]??(nodes[index]=make());index++;
+     n.root.hidden=false;n.root.dataset.state='available';
+     set(n.heading,item.name);
+     set(n.detail,item.description);
+     set(n.button,'Place add-on − '+money(item.cost));n.button.hidden=false;
+     n.button.disabled=M.constructing(b)||state.cash<item.cost;
+     n.button.onclick=()=>actions.beginAddon(b,item.id);
+    }
     // Remove stale names and handlers when switching from a discovered asset to a hidden one.
-    for(let i=rows.length;i<nodes.length;i++){
+    for(let i=index;i<nodes.length;i++){
      const n=nodes[i];n.root.hidden=true;set(n.heading,'');set(n.detail,'');set(n.button,'');n.button.onclick=null;
     }
    },

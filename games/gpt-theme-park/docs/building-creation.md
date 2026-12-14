@@ -477,3 +477,20 @@ Operational pillar profiles declare validated `trainClearance` and station `runn
 ### FURN-01: functional dining furniture
 
 An `amenity` with a positive finite `diningPreference` opts into takeaway dining (1 for ordinary benches, 1.5 for picnic tables). Existing `seconds`, `effects` and `slots` remain the rest contract; optional finite per-slot `heading` is relative to the building yaw. `allSides:true` allows the shared access resolver to consider other cardinal sides. Use actual geometry-aligned slots, stable IDs, and the existing seat reservations; do not add furniture-ID decision branches or separate dining seats.
+
+
+## Linked modular add-ons
+
+Define the child as an ordinary building asset with its own ID, dimensions, cost, construction profile, description and mesh. Keep it out of the public catalogue and omit access, independent facilities and ride metadata. Declare compatible parent IDs and the maximum count of this add-on per parent.
+
+```js
+linkedAddon: {
+  parents: ['staff_lounge'],
+  limit: 1,
+  stats: {staffLeisureReliefMultiplier: 1.25}
+}
+```
+
+Use existing registered multiplier keys in `simulation/progression/upgrade-effects.js`. Staff welfare accepts `staffWelfareCapacityMultiplier` and `staffLeisureMoodMultiplier` alongside `staffLeisureReliefMultiplier`. The existing welfare provider reads the effects from the parent, including relief during occupied leisure. The values above illustrate authoring, while D.2 owns balance. The Upgrades inspector provides placement and removal from the parent. Placement requires edge contact, valid tiles and cash. Construction and demolition use ordinary building state and selection. One level of attachments is supported.
+
+The save keeps `addonGroup` on the parent and `addonParent` on each child. IDs survive group moves and are independent of tile keys. Keep parent compatibility and the limit backward compatible after release. Linked effects are derived from completed children. When integrating a model-only demolition or relocation through its plan, assign the returned `builds` and call `M.linked.sync(builds)` before refreshing facility providers, as the app rebuild does. Run `node tests/test-gpt-theme-park-linked-buildings.cjs` and the startup fixture when adding content.

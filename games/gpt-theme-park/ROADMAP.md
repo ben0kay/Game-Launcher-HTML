@@ -529,7 +529,7 @@ LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and
 
 #### OPS-06D — Linked modular buildings & recreation (Codex / ChatGPT)
 
-**Planned** · `ops-06d`
+**D.1 implemented in v0.5.357 · D.2 planned** · `ops-06d`
 
 - OPS-06D.1 — Linked Modular Building Foundation (Codex): replace the previously planned standalone recreation room with a reusable physical add-on upgrade type. Reuse the existing upgrade registry, placement tools, occupancy, construction, inspector, finance, rendering and save contracts. Separate registered child building records own their actual footprints, meshes, orientations and construction state; the parent footprint remains unchanged. Stable persistent parent/child identity and cached forward/reverse lookup support multiple add-ons, compatibility, limits and future effect types. Reject cycles, orphan links, incompatible/duplicate upgrades and invalid references; preserve legacy saves without add-ons.
 - OPS-06D.1 placement: start from the parent Upgrades tab, using registered dimensions/mesh, standard rotation, green/red preview and normal owned-land/occupancy/clearance checks. Require at least one shared edge tile with the actual parent (not corner-only or child-only adjacency); preserve the parent entrance, required access and service clearances. Add-ons have no independent public-path requirement or facility provider. Validate the full transaction before one charge, reserve occupied tiles during construction, and apply bounded registered effects only from completed eligible children to their parent. Construction, cancellation and failure reuse existing lifecycle and financial policy; no duplicate payment or effect after reload.

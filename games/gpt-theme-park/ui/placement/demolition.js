@@ -5,8 +5,13 @@ const ParkDemolition=(()=>{
   function demolitionSafety(plan){
    if(!plan.ok)return plan.reason;
    const crew=getCrew();
-   if(plan.removed.some(b=>crew.protects(b))||plan.removed.some(b=>M.publicPath(b.id))&&crew.protectsAccess(plan.builds))return 'Staff are using this building or need its access path';
-   if(!getVisitors().canRemoveBatch(getPark().builds,plan.removed))return 'Guests are using these objects or need the selected paths to reach the exit';
+   const park=getPark(),affected=new Set(plan.removed);
+   for(const b of plan.removed){
+    const parent=M.linked?.group(park.builds,b)[0];
+    if(parent)affected.add(parent);
+   }
+   if([...affected].some(b=>crew.protects(b))||plan.removed.some(b=>M.publicPath(b.id))&&crew.protectsAccess(plan.builds))return 'Staff are using this building or need its access path';
+   if(!getVisitors().canRemoveBatch(park.builds,[...affected]))return 'Guests are using these objects or need the selected paths to reach the exit';
    return '';
   }
   function applyDemolition(plan){
@@ -20,8 +25,8 @@ const ParkDemolition=(()=>{
    if(!area&&plan.objects===0&&plan.paths===1){applyDemolition(plan);return}
    pendingDemolition={objects:objects.slice(),area};
    $('demolition-title').textContent=area?'Demolish selected area?':'Demolish '+M.items[objects[0].id].name+'?';
-   $('demolition-summary').textContent=plan.objects+' buildings / scenery · '+plan.paths+' path tiles'+(plan.attached?' (including '+plan.attached+' attached queue tiles)':'');
-   $('demolition-detail').textContent='Entire intersected objects and attached ride queues will be removed. There is no refund. This cannot be undone.';
+   $('demolition-summary').textContent=plan.objects+' buildings / scenery · '+plan.paths+' path tiles'+(plan.attached?' · '+plan.attached+' attached queue tiles':'')+(plan.attachments?' · '+plan.attachments+' linked add-ons':'');
+   $('demolition-detail').textContent='Selected buildings, linked add-ons and attached ride queues will be removed. There is no refund. This cannot be undone.';
    demolitionDialog.showModal();$('demolition-cancel').focus();invalidate();
   }
   $('demolition-cancel').onclick=()=>demolitionDialog.close();

@@ -87,6 +87,10 @@ const ParkOverlays=(()=>{
    box((f.x+f.w/2)*2,.25,(f.z+f.h/2)*2,f.w*2-.1,.045,f.h*2-.1,'#c66d65');
    for(const p of g.extras||[])box((p.x+p.w/2)*2,.22,(p.z+p.h/2)*2,p.w*2,.055,p.h*2,'#e49185');
   }
+  if(g?.attachments)for(const child of g.attachments){
+   const f=ParkModel.footprint(child.id,child.x,child.z,child.rot);
+   makeGhost({f,ok:g.ok,preview:child});
+  }
   if(g?.sceneryLine){
    for(const {f,ok} of g.entries)makeGhost({f,ok,ports:[]});
    return;

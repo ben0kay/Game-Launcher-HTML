@@ -23,7 +23,14 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const upgradeDefinitions=typeof ParkUpgradeDefinitions!=='undefined'?ParkUpgradeDefinitions:require('./assets/progression/upgrades.js');
  const upgrades=UpgradeRegistry.create(items,progressionDefinitions,upgradeDefinitions);
  const UpgradeEffects=typeof ParkUpgradeEffects!=='undefined'?ParkUpgradeEffects:require('./simulation/progression/upgrade-effects.js');
- const upgradeEffects=UpgradeEffects.create(upgrades);
+ const Linked=typeof ParkLinkedBuildings!=='undefined'?ParkLinkedBuildings:require('./simulation/placement/linked-buildings.js');
+ const linked=Linked.create({items,footprint,constructing:b=>constructing(b),
+  blocksFrontage(parent,f){
+   const front=shopFront(parent);
+   return !!front&&frontageTiles(front).some(({x,z})=>x>=f.x&&x<f.x+f.w&&z>=f.z&&z<f.z+f.h);
+  },
+  validateEffects:(id,compatibleAssets,stats)=>UpgradeEffects.validate({id,compatibleAssets,effects:{stats,capabilities:[]}},items)});
+ const upgradeEffects=UpgradeEffects.create(upgrades,linked.factors);
  const UpgradeState=typeof ParkUpgradeState!=='undefined'?ParkUpgradeState:require('./simulation/progression/upgrade-state.js');
  const upgradeState=UpgradeState.create(upgrades,upgradeEffects,progression.blueprintAvailability,b=>constructing(b));
  const Assignments=typeof ParkStaffAssignments!=='undefined'?ParkStaffAssignments:require('./simulation/staff/assignments.js');
@@ -336,12 +343,34 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const CoasterConstruction=typeof ParkCoasterConstruction!=='undefined'?ParkCoasterConstruction:require('./simulation/tracks/coaster-construction.js');
  const coaster=CoasterConstruction.create({items,tile:TILE,inside,owned,reserved,tileKey,legacyTracks:tracks,
   fixed:fixedClearance,footprint,sceneryRandomizable});
- const {check,validateFootprint}=
+ const {check:checkFootprint,validateFootprint}=
   (typeof ParkFootprintValidation!=='undefined'?ParkFootprintValidation:require('./simulation/placement/footprint-validation.js')).create({
    items,T,footprint,inside,owned,reserved,tileKey,publicPath,accessMap,tracks,cells,ports,at,placementLock,occupancy,coaster
   });
- const {HOARD_RISE,constructionTime,constructing,constructionStatus,finishConstruction}=
+ const {HOARD_RISE,constructionTime,constructing,constructionStatus,finishConstruction:finishBuilds}=
   (typeof ParkConstructionLifecycle!=='undefined'?ParkConstructionLifecycle:require('./simulation/construction/lifecycle.js')).create(items);
+ function finishConstruction(builds,minutes){
+  const changed=finishBuilds(builds,minutes);
+  if(changed)linked.finish(builds);
+  return changed;
+ }
+ function check(s,id,x,z,rot=0,map){
+  return items[id]?.linkedAddon?{ok:false,reason:'Place this add-on from its parent Upgrades tab'}:checkFootprint(s,id,x,z,rot,map);
+ }
+ function checkAddon(s,parent,id,x,z,rot=0,map=occupancy(s)){
+  if(!parent||at(s,map,parent.x,parent.z)!==parent)return {ok:false,reason:'Select a placed parent'};
+  const plan=linked.check(s,parent,id,x,z,rot);
+  return plan.ok?checkFootprint(s,id,x,z,rot,map):plan;
+ }
+ function placeAddon(s,parent,id,x,z,rot=0){
+  const r=checkAddon(s,parent,id,x,z,rot);
+  if(!r.ok)return r;
+  const link=linked.check(s,parent,id,x,z,rot);
+  r.build=newBuild(s,id,x,z,rot);
+  linked.attach(s.builds,parent,r.build,link.id);
+  s.cash-=items[id].cost;
+  return r;
+ }
  // Shared building lifecycle: legacy open=false is manual closure.
  const Operational=typeof ParkOperationalState!=='undefined'?ParkOperationalState:require('./simulation/facilities/operational-state.js');
  const shutdownReasons=Operational.shutdownReasons;
@@ -484,7 +513,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  }
  function placeQueue(s,a,b){const r=queuePlan(s,a,b);if(r.ok){s.builds.push(...r.tiles);s.cash-=r.cost}return r}
  function removalReason(s,b){if(b?.upgradeWork)return 'Finish the paid retrofit before removing this building';if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
- function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;s.builds.splice(n,1);return true}
+ function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;const plan=demolitionPlan(s,[s.builds[n]]);if(!plan.ok)return false;s.builds=plan.builds;linked.sync(s.builds);return true}
  // Pure selection and dependency planning: no mutation until the UI confirms.
  // A rectangle includes both occupancy layers and entire intersected objects.
  function demolitionSelection(s,a,b){
@@ -498,6 +527,12 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   const live=new Set(s.builds),chosen=new Set(objects);
   if(!chosen.size)return fail('Nothing to remove');
   for(const b of chosen)if(!live.has(b))return fail('Selection changed · Select again');
+  let attachments=0;
+  for(const b of objects){
+   const group=linked.group(s.builds,b);
+   if(group[0]!==b)continue;
+   for(const child of group.slice(1))if(!chosen.has(child)){chosen.add(child);attachments++;}
+  }
   if([...chosen].some(b=>b.upgradeWork))return fail('Finish paid retrofits before demolishing their buildings');
   const owners=new Set([...chosen].filter(b=>items[b.id]?.ports).map(ownerKey));
   let attached=0;
@@ -507,7 +542,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   for(const b of chosen)if(b.id==='queue')first.set(b.owner,Math.min(first.get(b.owner)??Infinity,b.order));
   for(const b of s.builds)if(b.id==='queue'&&first.has(b.owner)&&b.order>=first.get(b.owner)&&!chosen.has(b))return fail('Include the remaining queue tiles to its free end');
   const removed=[...chosen],paths=removed.filter(b=>items[b.id]?.cat==='paths').length;
-  return {ok:true,removed,builds:s.builds.filter(b=>!chosen.has(b)),paths,objects:removed.length-paths,attached};
+  return {ok:true,removed,builds:s.builds.filter(b=>!chosen.has(b)),paths,objects:removed.length-paths,attached,attachments};
  }
  const moveEdits=new WeakMap();
  function prepareStructureEdit(s,b,{move=false}={}){
@@ -515,11 +550,14 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   if(move&&b.coasterRoute?.pillars.length)return {ok:false,reason:'Remove the coaster track before moving its station'};
   if(move&&b.upgradeWork)return {ok:false,reason:'Finish the paid retrofit before moving this building'};
   if(b.id==='queue'&&move&&removalReason(s,b))return {ok:false,reason:'Move queues from the free end'};
+  const group=linked.group(s.builds,b);
+  if(move&&group.some(member=>member.upgradeWork))return {ok:false,reason:'Finish paid retrofits before moving this group'};
+  if(move&&group.length&&group[0]!==b)return {ok:false,reason:'Move the linked buildings from their parent'};
   const owner=b.id==='queue'?b.owner:items[b.id].ride?ownerKey(b):null;
   const firstOrder=b.id==='queue'?b.order:0;
-  const builds=s.builds.filter(o=>o!==b&&!(o.id==='queue'&&o.owner===owner&&o.order>=firstOrder));
+  const builds=s.builds.filter(o=>o!==b&&!group.includes(o)&&!(o.id==='queue'&&o.owner===owner&&o.order>=firstOrder));
   const edit={ok:true,builds};
-  if(move)moveEdits.set(edit,{park:s,build:b,source:s.builds,builds:Object.freeze(builds)});
+  if(move)moveEdits.set(edit,{park:s,build:b,source:s.builds,length:s.builds.length,builds:Object.freeze(builds),group});
   return edit;
  }
  function structureMovePlan(s,b,t,rot=b?.rot,edit=prepareStructureEdit(s,b,{move:true}),lockRotation=false){
@@ -528,7 +566,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   if(b.upgradeWork)return {ok:false,reason:'Finish the paid retrofit before moving this building'};
   if(!edit?.ok)return edit||{ok:false,reason:'Select a placed object'};
   const prepared=moveEdits.get(edit);
-  if(prepared?.park!==s||prepared.build!==b||prepared.source!==s.builds)return {ok:false,reason:'Select a placed object'};
+  if(prepared?.park!==s||prepared.build!==b||(prepared.source!==s.builds||prepared.length!==s.builds.length))return {ok:false,reason:'Select a placed object'};
   const id=relocationId(b.id),item=items[id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
   const work={...s,builds:prepared.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
@@ -560,6 +598,23 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   if(typeof b.open==='boolean')build.open=b.open;
    copyLifecycle(build,b);
   if(!upgradeState.copy(build,b,s.progression))return {ok:false,reason:'This move would lose installed upgrades or paid work',f,rot};
+  const group=prepared.group;
+  if(group.length){
+   build.addonGroup=b.addonGroup;
+   if(constructing(b))build.completesAt=b.completesAt;else delete build.completesAt;
+   const trial={...work,builds:[...work.builds,build]};
+   const trialMap=occupancy(trial);
+   const moved=group.slice(1).map(child=>linked.relocation(b,build,child));
+   for(const next of moved){
+    const check=validateFootprint({...trial,cash:Math.max(s.cash,items[next.id].cost)},next.id,next.x,next.z,next.rot,trialMap);
+    if(!check.ok)return {...check,f,rot,attachments:moved};
+    register(trialMap,next,trial.builds.length);
+    trial.builds.push(next);
+   }
+   if(!linked.sync(trial.builds))return {ok:false,f,rot,attachments:moved,reason:'The linked buildings cannot move together'};
+   return {ok:true,build,builds:trial.builds,f,attachments:moved,paving:shopPaving(work,build,map)};
+  }
+  if(b.addonGroup!==undefined)build.addonGroup=b.addonGroup;
   return {ok:true,build,builds:[...work.builds,build],f,
    paving:shopPaving(work,build,map),sceneryBase:sceneryPaving(work,build,map)};
  }
@@ -587,6 +642,8 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   const b=restoreBuilding(raw,s.version);
   if(!b||!validateFootprint(out,b.id,b.x,b.z,b.rot,map,true).ok)return null;
   const entry=stamp({id:b.id,x:b.x,z:b.z,rot:b.rot}),item=items[b.id];
+  if(b.addonGroup!==undefined)entry.addonGroup=b.addonGroup;
+  if(b.addonParent!==undefined)entry.addonParent=b.addonParent;
   setSceneryVariation(entry,b.sceneryVariant);
   WasteBins.copyFill(entry,b,item.wasteDisposal);
   if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));
@@ -612,7 +669,8 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   out.builds.push(entry);
   register(map,entry,index);
  }
- const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
+ if(!linked.sync(out.builds))return null;
+ const access=accessMap(out);for(const b of out.builds)if((items[b.id].cat==='scenery'||items[b.id].linkedAddon)&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){
   if(!raw||typeof raw.complete!=='boolean'||!Array.isArray(raw.points)||raw.points.length>65)return null;
@@ -656,6 +714,6 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   (typeof ParkSettings!=='undefined'?ParkSettings:require('./persistence/settings.js')).create();
  const Configuration=typeof ParkBuildingConfiguration!=='undefined'?ParkBuildingConfiguration:require('./simulation/configuration/settings.js');
  const configuration=Configuration.create({items,setVisitSetting,setRideMaxAge,upgradeEffects,constructing,downReasons});
- return {MAP,maintenance,configuration,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetTier,assetPrestige,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,moveStaffAssignments:Assignments.moved,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,coaster,fixedClearance,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,mechanicRepair,graphicsPreset};
+ return {MAP,linked,checkAddon,placeAddon,maintenance,configuration,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetTier,assetPrestige,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,moveStaffAssignments:Assignments.moved,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,coaster,fixedClearance,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,mechanicRepair,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

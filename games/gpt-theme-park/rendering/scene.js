@@ -47,6 +47,7 @@ const ParkScene=(()=>{
   for(const entry of coasterAssembly.values())mesh(entry.mesh,0,entry.elapsed);
  }
  let titleMeshes,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
+ let priorSelectedGroup,priorHoverGroup,linkedTint=null,linkedHighlight=null;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
  const securitySignals=new Map();
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null,detailsKey=null,fxKey=null,detailsRevision=null,detailsPending=false;
@@ -345,6 +346,18 @@ const ParkScene=(()=>{
   });rebuildEnd('water',mark);
  }
  const hover=hovered!==selection?hovered:null;
+ const selectedGroup=selection&&!selection.mapEntrance?ParkModel.linked.group(builds,selection):null;
+ const hoverGroup=hover?ParkModel.linked.group(builds,hover):null;
+ const selectedMembers=selectedGroup?.length?selectedGroup:null;
+ const hoverMembers=hoverGroup?.length?hoverGroup:hover;
+ if(selectedMembers!==priorSelectedGroup||hoverMembers!==priorHoverGroup){
+  priorSelectedGroup=selectedMembers;priorHoverGroup=hoverMembers;
+  linkedTint=selectedMembers&&hoverMembers&&selectedMembers!==hoverMembers?
+   [...new Set([...selectedMembers,...(Array.isArray(hoverMembers)?hoverMembers:[hoverMembers])])]:
+   selectedMembers??hoverMembers;
+  linkedHighlight=Array.isArray(linkedTint)?new Set(linkedTint):null;
+ }
+ const highlighted=b=>b===selection||b===hover||linkedHighlight?.has(b);
  const sk=revision+':'+growthKey+':'+selectedKey;
  if(selectionKey!==sk){
   selectedMesh=replace(selectedMesh,()=>{
@@ -353,7 +366,7 @@ const ParkScene=(()=>{
     object(selection,ParkModel.shopPaving(park,selection,map),ParkModel.sceneryPaving(park,selection,map));
    }
   });
-  selectionOutline=replace(selectionOutline,()=>{if(selection)selectOutline(selection)});
+  selectionOutline=replace(selectionOutline,()=>{if(selectedMembers)for(const b of selectedMembers)selectOutline(b);else if(selection)selectOutline(selection)});
   selectionKey=sk;
  }
  construction.update(builds,rides,carnivals,revision,minutes,placementMotion);
@@ -417,7 +430,7 @@ const ParkScene=(()=>{
  }
  if(showGrid)overlay(gridMesh);
  const drawStatic=()=>{staticChunks.draw(mesh);mesh(detailsMesh)};
- if(hover){staticChunks.draw(mesh,hover,(m,first,count,tint)=>mesh(m,0,-1,0,[0,0],tint,null,1,-1,first,count));mesh(detailsMesh)}else drawStatic();
+ if(linkedTint){staticChunks.draw(mesh,linkedTint,(m,first,count,tint)=>mesh(m,0,-1,0,[0,0],tint,null,1,-1,first,count));mesh(detailsMesh)}else drawStatic();
  mesh(selectedMesh,0,-1,0,[0,0],.20);
  growthMeshes.draw(growth,mesh,selection,hover);
  const shadowMark=prof?.mark();
@@ -437,14 +450,14 @@ const ParkScene=(()=>{
  let cosmeticVisibility;
  for(const b of builds){
   if(ParkModel.constructing(b)){
-   construction.drawBuilding(mesh,b,park,b===hover?hover:selection,minutes,placementMotion);
+   construction.drawBuilding(mesh,b,park,highlighted(b)?b:null,minutes,placementMotion);
    continue;
   }
   const motion=visuals[b.id]?.motion;
   if(diag?.rides!==false&&motion&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
    const visible=motion.cosmetic&&diag?.offscreenCulling!==false?(cosmeticVisibility??=(perspective||view).sphereVisibility(size.w,size.h)):null;
-   motion.draw(mesh,b,rides.get(key),(b===selection||b===hover)?.20:0,motion.build?rideMeshes.get(key)?.mesh:null,animate,visible);
+   motion.draw(mesh,b,rides.get(key),highlighted(b)?.20:0,motion.build?rideMeshes.get(key)?.mesh:null,animate,visible);
   }
  }
  upgradeVisuals.draw(mesh,minutes,animate,selection,hover);

@@ -642,7 +642,7 @@ const ParkStaff=(()=>{
     }
     const visit=worker.rest;
     const occupied=visit?.phase==='resting'||visit?.phase==='serving';
-    lifeContext.leisure=occupied&&(visit.kind==='leisure'||visit.phase==='resting')?visit.site.def.leisure:null;
+    lifeContext.leisure=occupied&&(visit.kind==='leisure'||visit.phase==='resting')?visit.site.leisure:null;
     lifeContext.activity=occupied&&visit.kind==='training'?'training':worker.job?.phase==='work'?'working':
      worker.stage==='staffWalking'?'walking':'idle';
     Needs.tickStaff(worker,dt,lifeContext);

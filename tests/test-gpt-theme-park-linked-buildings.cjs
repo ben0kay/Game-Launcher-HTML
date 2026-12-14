@@ -1,0 +1,82 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Model=require('../games/gpt-theme-park/model.js');
+const Welfare=require('../games/gpt-theme-park/simulation/staff/welfare.js');
+const StaticChunks=require('../games/gpt-theme-park/rendering/static-chunks.js');
+const fixture=(id,w,h,stats,limit=2)=>({
+ id,name:id,description:'Development fixture',cat:'staff',w,h,height:2,cost:100,
+ construction:{geometry:'custom',shell:1,finish:1,style:'assembly',lift:1},
+ linkedAddon:{parents:['staff_lounge'],limit,stats}
+});
+const capacity='staffWelfareCapacityMultiplier';
+const wing=fixture('fixture_wing',2,1,{[capacity]:1.5}),room=fixture('fixture_room',1,2,{[capacity]:1.2},1);
+const M=Model.createForMap(undefined,{additionalAssets:[wing,room]});
+const park=M.defaults(),parent=M.place(park,'staff_lounge',10,10).build;
+assert(parent);
+assert(!M.place(park,wing.id,15,10).ok);
+assert(!M.checkAddon(park,parent,wing.id,15,10).ok,'wait for parent construction');
+park.minutes+=30;M.finishConstruction(park.builds,park.minutes);
+const original=M.footprint(parent.id,parent.x,parent.z,parent.rot);
+assert(!M.checkAddon(park,parent,wing.id,15,13).ok,'corner contact is insufficient');
+assert(!M.checkAddon(park,parent,wing.id,14,10).ok,'intersecting footprints are invalid');
+assert(!M.checkAddon(park,parent,wing.id,17,10).ok,'gaps are invalid');
+assert.match(M.checkAddon(park,parent,wing.id,10,13).reason,/frontage/);
+assert(!M.checkAddon(park,parent,wing.id,8,10,4).ok,'invalid rotation');
+const before=park.cash;
+const first=M.placeAddon(park,parent,wing.id,15,10).build;
+const second=M.placeAddon(park,parent,room.id,9,10).build;
+assert(first&&second,'no independent paving required');
+assert.deepEqual(M.footprint(parent.id,parent.x,parent.z,parent.rot),original);
+assert.equal(park.cash,before-200);
+assert.equal(M.upgradeEffects.factor(parent,capacity),1);
+assert.deepEqual(M.linked.group(park.builds,first),[parent,first,second]);
+assert.equal(first.addonParent,parent.addonGroup);
+assert(!M.placeAddon(park,parent,room.id,10,8).ok);
+const underConstruction=M.normalize(structuredClone(park));
+assert(underConstruction&&M.constructing(underConstruction.builds[1]));
+assert.equal(M.upgradeEffects.factor(underConstruction.builds[0],capacity),1);
+park.minutes+=30;M.finishConstruction([first,second],park.minutes);
+assert(Math.abs(M.upgradeEffects.factor(parent,capacity)-1.8)<1e-9);
+const welfare=Welfare.create(M,{frontagePath:()=>null});
+welfare.sync(park.builds,{paths:new Set()},[]);
+assert.equal(welfare.info(parent).capacity,18,'completed add-ons change the existing facility capacity');
+const saved=M.normalize(structuredClone(park));
+assert.deepEqual(saved,park);
+assert.equal(M.upgradeEffects.factor(saved.builds[0],capacity),M.upgradeEffects.factor(parent,capacity));
+const orphan=structuredClone(park);orphan.builds.shift();assert.equal(M.normalize(orphan),null);
+const detached=structuredClone(park);detached.builds[1].x+=5;assert.equal(M.normalize(detached),null);
+assert.deepEqual(M.demolitionPlan(park,[first]).removed,[first]);
+assert.deepEqual(M.demolitionPlan(park,[parent]).removed,[parent,first,second]);
+assert(!M.prepareStructureEdit(park,first,{move:true}).ok);
+
+const blocked=M.place(park,'staff_restroom',26,28).build;
+assert(blocked);
+const edit=M.prepareStructureEdit(park,parent,{move:true});
+const failed=M.structureMovePlan(park,parent,{x:28,z:28},1,edit,true);
+assert(!failed.ok);
+assert.equal(first.x,15);
+const moved=M.structureMovePlan(park,parent,{x:21,z:22},1,edit,true);
+assert(moved.ok,moved.reason);
+assert.equal(moved.attachments.length,2);
+assert.equal(moved.build.addonGroup,parent.addonGroup);
+assert.equal(moved.attachments[0].rot,1);
+assert.equal(moved.attachments[0].addonParent,parent.addonGroup);
+assert.equal(M.upgradeEffects.factor(moved.build,capacity),M.upgradeEffects.factor(parent,capacity));
+assert.equal(park.builds.includes(parent),true,'planning does not commit');
+park.builds=moved.builds;
+const removal=M.demolitionPlan(park,[moved.attachments[0]]);
+park.builds=removal.builds;M.linked.sync(park.builds);
+assert.equal(M.upgradeEffects.factor(moved.build,capacity),1.2);
+assert.deepEqual(M.linked.group(park.builds,moved.build),[moved.build,moved.attachments[1]]);
+assert.deepEqual(M.normalize(structuredClone(park)),park);
+
+// Two linked objects sharing a chunk tint cached ranges without uploads.
+let vertices=0,uploads=0;
+const chunks=StaticChunks.create({upload(fn){uploads++;vertices=0;fn();return {count:vertices}},release(){},vertexCount:()=>vertices});
+const a={x:0,z:0},b={x:1,z:0},c={x:2,z:0};
+chunks.sync([a,b,c].map(b=>({b})),1,()=>vertices+=3);
+const ranges=[];
+chunks.draw(()=>assert.fail('expected cached ranges'),[a,c],(_mesh,first,count,tint)=>ranges.push([first,count,tint]));
+assert.deepEqual(ranges,[[0,3,.2],[3,3,0],[6,3,.2]]);
+assert.equal(uploads,1);
+console.log('Linked buildings: gated placement, saves, construction effects, rotation, atomic movement, removal and group tint passed.');
