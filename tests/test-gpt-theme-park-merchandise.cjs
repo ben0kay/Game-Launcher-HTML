@@ -33,7 +33,7 @@ assert(!Items.acquire({...g,role:'mechanic',merchandise:undefined},'balloon'));
 const broke=customer(4,10);assert(shops.join(broke,shop));broke.money=0;
 for(let i=0;i<300&&broke.stage!=='wandering';i++)shops.tick(.1,n=>paid+=n);
 assert(!broke.merchandise);assert.equal(broke.money,0);assert.equal(paid,3);assert.equal(broke.lastIndoorShop,undefined);assert.equal(shop.served,1);assert(!shops.canEnter(customer(5,NaN),shop));
-const html=read('index.html'),sw=read('park-sw.js');assert(html.indexOf('assets/visitor-items.js?v=2')<html.indexOf('assets/registry.js?'));assert(sw.includes('assets/visitor-items.js?v=2'));
+const html=read('index.html'),sw=read('park-sw.js');assert(html.indexOf('assets/visitor-items.js?v=3')<html.indexOf('assets/registry.js?'));assert(sw.includes('assets/visitor-items.js?v=3'));
 console.log('MERCH-01: purchase quote, affordability, slot limits, template invalidation, wearable overlay, stowing and culling bounds passed.');
 
 const rain=M.weather.types.light_rain,sun=M.weather.types.sunny;
@@ -49,3 +49,30 @@ wet.stage='shopInside';assert.notEqual(templates.guestTemplate(wet),umbrella);we
 Items.syncWeather(wet,sun);assert.equal(wet.rainwearEquipped,null);assert.equal(templates.guestTemplate(wet),balloon);
 const colors=new Set();for(let i=0;i<20;i++){assert(Items.syncWeather(wet,rain));colors.add(wet.rainwearEquipped.color);assert(!Items.syncWeather(wet,rain));for(const lod of ['high','medium','low']){const mesh=templates.guestTemplate(wet,lod);assert(mesh.every(Number.isFinite));for(let j=0;j<mesh.length;j+=10)assert(Math.hypot(mesh[j],mesh[j+1],mesh[j+2])+.055<2.5);}Items.syncWeather(wet,sun);}
 assert(colors.size>1);assert.equal(wet.money,15);assert.equal(wet.merchandise.weatherCarry.id,'umbrella');assert.equal(templates.guestTemplate(wet),balloon);
+
+const decisions=Items.createWeatherDecisions(),population=Array.from({length:1000},(_,i)=>({id:i+1,inside:true,age:i%90}));
+assert(!decisions.active());for(const g of population)assert(!decisions.check(g));
+decisions.setWeather(rain);for(const g of population)decisions.check(g);
+assert(population.every(g=>!g.rainwearRolled));
+decisions.advance(5);for(const g of population)decisions.check(g);
+const midway=population.filter(g=>g.rainwearRolled).length;assert(midway>400&&midway<600);
+decisions.advance(5);for(const g of population)decisions.check(g);
+assert(population.every(g=>g.rainwearRolled));
+const first=population.map(g=>g.rainwearPending),n=first.filter(Boolean).length;assert(n>150&&n<250);
+assert(!decisions.setWeather(rain));for(const g of population)assert(!decisions.check(g));
+decisions.setWeather(sun);for(const g of population){decisions.clear(g);assert(!decisions.check(g));}
+decisions.setWeather(rain);for(const g of population)decisions.check(g);
+decisions.advance(10);for(const g of population)decisions.check(g);
+assert(population.some((g,i)=>!first[i]&&g.rainwearPending));assert(population.some((g,i)=>first[i]&&!g.rainwearPending));
+const later={id:2001,inside:true};decisions.check(later);assert(!later.rainwearRolled);decisions.advance(10);assert(decisions.check(later));
+assert(!decisions.check({...wet,inside:true}),'owner never rolls');
+const seekers=Array.from({length:5},(_,i)=>({...customer(3000+i,20),...V.center(umbrellaShop.access.entry),node:umbrellaShop.access.entry,rainwearPreference:'umbrella',rainwearTrip:true}));
+current=rain;
+assert.equal(retail.weatherDestination(seekers[0]),umbrellaShop);
+assert(!retail.browseOffer(seekers[0])?.pool.includes(umbrellaShop));
+for(const g of seekers.slice(0,4))assert(retail.join(g,umbrellaShop));
+assert(!retail.join(seekers[4],umbrellaShop));assert.equal(umbrellaShop.line.length,0);
+current=sun;for(const g of seekers)decisions.clear(g);
+for(let i=0;i<300;i++)retail.tick(.1,n=>sales+=n);
+assert.equal(sales,5);assert(seekers.every(g=>!g.merchandise&&g.money===20));
+console.log('RAINWEAR-03: staggered repeat rain decisions, late arrival, ownership, no queue and canceled payment passed.');

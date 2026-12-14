@@ -2,7 +2,7 @@
 // Keep the original next-hop array for all existing consumers. Sparse additional
 // choices are owned by the same map and garbage-collected when it is replaced.
 const ParkRouteChoice=(()=>{
- const alternatives=new WeakMap(),routeSources=new WeakMap();
+ const alternatives=new WeakMap(),routeSources=new WeakMap(),routeDistances=new WeakMap();
  function build(length,neighbors,roots){
   const distance=new Int32Array(length).fill(-1),next=new Int32Array(length).fill(-1),queue=[],choices=new Map();
   for(const root of roots)if(Number.isInteger(root)&&root>=0&&root<length&&distance[root]<0){distance[root]=0;queue.push(root)}
@@ -17,7 +17,7 @@ const ParkRouteChoice=(()=>{
     }
    }
   }
-  alternatives.set(next,choices);
+  alternatives.set(next,choices);routeDistances.set(next,distance);
   return {distance,next,reachable:queue};
  }
  function hash(x){x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);return (x^(x>>>16))>>>0}
@@ -37,6 +37,6 @@ const ParkRouteChoice=(()=>{
   routeSources.set(route,{root,distance:net.distance,neighbors:net.neighbors,paths:net.paths});
   return route;
  }
- return {build,choose,routeMap};
+ return {build,choose,routeMap,distanceTo:(route,node)=>routeDistances.get(route)?.[node]??-1};
 })();
 if(typeof module!=='undefined')module.exports=ParkRouteChoice;

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.403
+# GPT Theme Park — v0.5.404
+
+RAINWEAR-03 — v0.5.404: Each new rain event gives nonowners one independent 20% roll over ten simulation seconds, including new arrivals. Owned umbrellas equip immediately when poses permit. Seek the nearest reachable affordable shop ahead of ride approaches but after urgent toilet access; no queue or retry at full shops. Cancel unpaid purchases on rain stop. Existing service and ride occupants finish safely. Browser/full CI verification pending. No new weather engine or save fields.
 
 OPS-08C finance follow-up — v0.5.403: the existing panel adds All cash flow / Operating only / Profit trend chart modes, signed profit/loss bars, operating category filtering, comparison of equal completed-day windows, sticky header/tabs (except short landscape viewports) and editable hypothetical utility cost assumptions. Retained history remains 365 days, so prior-year comparisons are unavailable. No charges, supply restrictions, tariff changes or save migration. Focused finance checks passed; full CI and live device verification remain outstanding.
 

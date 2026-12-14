@@ -1787,6 +1787,13 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 - Verify visitors already owning ponchos/umbrellas equip on rain start, purchase candidates are a minority with the configured age bias, purchases use ordinary shop services, and rain stop hides both items without forgetting ownership. Test repeated showers, failed purchases, urgent needs, indoor/ride/queue transitions, balloons and T-shirts, family/age variation, old saves and full simulation persistence when available. Compare CPU/GPU crowd rendering and template counts on representative large rainy parks; test desktop/mobile appearance and ensure no new steady-state scanning or rendering overhead while dry. Tune price, shop size, colors and preference weights via existing definitions/Lab as appropriate; document actual verification.
 
 
+#### RAINWEAR-03 — Weather-driven purchase urgency (ChatGPT)
+
+**Implemented v0.5.404; integrated verification pending** · `rainwear-03`
+
+- Each new rain event gives nonowners one independent 20% roll over ten simulation seconds, including new arrivals. Owned umbrellas equip immediately when poses permit. Seek the nearest reachable affordable shop ahead of ride approaches but after urgent toilet access; no queue or retry at full shops. Cancel unpaid purchases on rain stop. Existing service and ride occupants finish safely. Browser/full CI verification pending.
+- Supersedes spawn-time age preference and ordinary browsing. Tune chance and window in merchandise metadata; no additional dry-weather population pass or new save fields.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`

@@ -10525,6 +10525,14 @@ const GAMES = [
                   "Author a lightweight open umbrella with handle and simple canopy, in several distinct deterministic colors (for example red, blue, yellow, green and purple). Keep it at a believable hand/head height, respect wheelchair and walking poses, and stow where existing clearance/activity rules require. Reuse shared appearance templates and pose/LOD caching rather than individual dynamic meshes; no extra per-frame cloth/umbrella physics.",
                   "Verify visitors already owning ponchos/umbrellas equip on rain start, purchase candidates are a minority with the configured age bias, purchases use ordinary shop services, and rain stop hides both items without forgetting ownership. Test repeated showers, failed purchases, urgent needs, indoor/ride/queue transitions, balloons and T-shirts, family/age variation, old saves and full simulation persistence when available. Compare CPU/GPU crowd rendering and template counts on representative large rainy parks; test desktop/mobile appearance and ensure no new steady-state scanning or rendering overhead while dry. Tune price, shop size, colors and preference weights via existing definitions/Lab as appropriate; document actual verification."
                 ]
+              },
+              {
+                "id": "rainwear-03",
+                "title": "RAINWEAR-03 — Weather-driven purchase urgency (ChatGPT)",
+                "items": [
+                  "Each new rain event gives nonowners one independent 20% roll over ten simulation seconds, including new arrivals. Owned umbrellas equip immediately when poses permit. Seek the nearest reachable affordable shop ahead of ride approaches but after urgent toilet access; no queue or retry at full shops. Cancel unpaid purchases on rain stop. Existing service and ride occupants finish safely. Browser/full CI verification pending.",
+                  "Implemented v0.5.404. Supersedes spawn-time age preference and ordinary browsing; tune chance and decision window in merchandise metadata."
+                ]
               }
             ]
           }

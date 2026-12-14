@@ -162,16 +162,16 @@ const ParkVisitors=(()=>{
   const demand=Facilities.createDemand(),bins=WasteBins.create(M,sources?.bin),groundMess=GroundMess.create(M,park,sources?.ground);
   const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent:g=>parkOpen()&&tryUrgent(g)});
   let currentWeather=M.weather?.types[park?.weather?.id]??null;
+  const rainwear=Merchandise.createWeatherDecisions();rainwear.setWeather(currentWeather);
   const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
-  // Only a weather transition traverses existing visitors; no new visitor tick work.
+  // Only weather transitions scan the population; decisions reuse the existing loop.
   function setWeather(weather){
-   const previous=currentWeather?.screenEffect;
    currentWeather=weather;
-   if(previous===weather?.screenEffect)return;
-   for(const guest of guests)if(guest.merchandise?.weatherCarry)Merchandise.syncWeather(guest,weather);
+   if(!rainwear.setWeather(weather))return;
+   for(const guest of guests){rainwear.clear(guest);if(guest.merchandise?.weatherCarry)Merchandise.syncWeather(guest,weather);}
   }
   const exitEntrances=new Map(M.MAP.entrances.flatMap(entrance=>entrance.keys.map(key=>[key,entrance])));
   gateAdmission?.syncAccess(net);
@@ -197,7 +197,6 @@ const ParkVisitors=(()=>{
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
-   Merchandise.initializePreferences(guest);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.
    if(onThoughtChange){let value=guest.thought;Object.defineProperty(guest,'thought',{enumerable:true,configurable:true,get(){return value},set(next){if(value!==next){value=next;onThoughtChange(guest)}}});onThoughtChange(guest)}
    gateAdmission?.quote(guest);
@@ -273,7 +272,7 @@ const ParkVisitors=(()=>{
    return n;
   }
   const activities=createActivityPlanner();
-  const {setRideOpen,previewDecision,recreationPolicy,tryUrgent}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
+  const {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryWeatherPurchase}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
    chooseNext,onPayment,random,Needs,Model:M,recreationChannels,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency});
   activities.register(waste.provider);
   // Queue forecasts are hypothetical and independent of gate connectivity, availability and RNG.
@@ -316,6 +315,7 @@ const ParkVisitors=(()=>{
   }
   function chooseNextBase(g){
    if(g.waste)waste.onPath(g);
+   if(parkOpen()&&!waste.isEating(g)&&(g.rainwearPending||g.rainwearTrip)&&tryWeatherPurchase(g))return;
    const active=activities.forStage(g.stage);
    if(active?.headingStage===g.stage&&(!parkOpen()||active.advance?.(g)))return;
    if(g.stage==='leaving'){
@@ -421,6 +421,7 @@ const ParkVisitors=(()=>{
    demand.advance(dt);
    if(gateAdmission?.tick)gateAdmission.tick(dt,guests.length);
    const open=parkOpen(),closing=gateAdmission?.state==='closing',screeningOpen=open&&!!arrivalRoots().length;
+   const rainActive=rainwear.active();if(rainActive)rainwear.advance(dt);
    security?.tick(dt,screeningOpen);
    let releases=EVACUATION_BATCH;
    if(transport){
@@ -502,6 +503,7 @@ const ParkVisitors=(()=>{
      g.externalIndex=0;g.externalDelay=0;
     }
     if(g.inside){
+     if(rainActive&&open)rainwear.check(g);
      if(closing&&!g.departureReason&&releases>0){
       g.departureReason='parkClosed';
       releases--;

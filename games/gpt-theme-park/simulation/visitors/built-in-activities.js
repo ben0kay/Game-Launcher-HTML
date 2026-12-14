@@ -3,6 +3,7 @@
 const ParkVisitorActivities=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('./urgency.js');
+ const Merchandise=typeof ParkVisitorItems!=='undefined'?ParkVisitorItems:require('../../assets/visitor-items.js');
  const Recreation=typeof ParkRecreationChannels!=='undefined'?ParkRecreationChannels:require('./recreation-channels.js');
  const {fullQueueWait:FULL_QUEUE_WAIT,queueRetry:QUEUE_RETRY,fullRideCooldown:FULL_RIDE_COOLDOWN}=Balance.decisions;
  const nameOf=(record,items,fallback)=>record?items[record.build.id].name:fallback;
@@ -125,8 +126,44 @@ const ParkVisitorActivities=(()=>{
    Needs.applyEvent(g,Needs.events.shopUnavailable,g.experiences===previousMemory?{kind:'serviceUnavailable'}:null);g.thought='shopBusy';
    return false;
   }
+  function abandonWeatherTrip(g){
+   Merchandise.finishWeatherTrip(g);g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.browseTrip=false;g.turnWait=0;
+  }
+  function tryWeatherPurchase(g){
+   if(g.departureReason||(!g.rainwearPending&&!g.rainwearTrip)||(g.stage!=='wandering'&&g.stage!=='headingRide'&&g.stage!=='headingShop'))return false;
+   if(g.stage==='headingShop'&&!g.rainwearTrip)return false;
+   if(g.rainwearTrip&&g.rainwearTripCancelled){abandonWeatherTrip(g);return false;}
+   if(g.toilet>=85){
+    const toilet=shops.serviceChoices(g,false,true,'toilet')[0]?.shop;
+    if(toilet){
+     if(g.rainwearTrip)abandonWeatherTrip(g);
+     else if(g.stage==='headingRide'){g.rideId=null;g.stage='wandering';}
+     g.earlyService=true;
+     if(headToShop(g,toilet))return true;
+     delete g.earlyService;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
+    }
+   }
+   if(g.rainwearTrip||!g.rainwearPending)return false;
+   g.rainwearPending=false;
+   const shop=shops.weatherDestination(g);
+   if(!shop){Merchandise.finishWeatherTrip(g);return false;}
+   if(g.stage==='headingRide'){
+    const ride=rides.rides.get(g.rideId);if(ride)rides.cancelApproach(g,ride);
+    g.rideId=null;g.stage='wandering';g.queueWait=0;g.turnWait=0;
+   }
+   g.rainwearTrip=true;
+   if(headToShop(g,shop))return true;
+   abandonWeatherTrip(g);return false;
+  }
   function advanceShop(g){
    const shop=shops.shops.get(g.shopId);
+   if(g.rainwearTrip){
+    if(shops.weatherTripAvailable(g,shop)){
+     if(g.node===shop.access.entry){if(shops.join(g,shop))return true;}
+     else if(shop.route?.[g.node]>=0){g.target=shop.route[g.node];return true;}
+    }
+    abandonWeatherTrip(g);return false;
+   }
    const browsing=!!g.browseTrip;
    if(shop?.access&&(!browsing||shops.hasBrowse(g,shop))&&(!g.indoorTrip||shops.canEnter(g,shop))){
     if(shops.join(g,shop))return true;
@@ -233,6 +270,7 @@ const ParkVisitorActivities=(()=>{
      if(g.stage!=='headingShop')return;
      const shop=shops.shops.get(g.shopId);
      shops.releaseBrowse(g);g.browseTrip=false;delete g.earlyService;
+     if(g.rainwearTrip)Merchandise.finishWeatherTrip(g);
      if(shop)shops.cancel(g,shop,6);
     },tickPriority:10,tick:(dt,open)=>shops.tick(dt,onPayment,open)},
    {id:'rest',priority:priority.rest,
@@ -252,7 +290,7 @@ const ParkVisitorActivities=(()=>{
     route:(g,context)=>view.route(g,context,facilities,Model.items),
     publicRoute:g=>view.route(g,{},facilities,Model.items).next});
   }
-  return {setRideOpen,previewDecision,recreationPolicy,tryUrgent};
+  return {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryWeatherPurchase};
  }
  return {install,legacyRoute,profileFor};
 })();

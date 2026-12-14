@@ -67,6 +67,7 @@ const ParkShops=(()=>{
   delete g.shopQuote;
   // The accepted quote is authoritative; grant only when the paid service completes.
   if(shop.def.merchandise){
+   if(Merchandise.isWeatherItem(shop.def.merchandise)&&(g.rainwearTripCancelled||!Merchandise.wantsPurchase(g,shop.def.merchandise,weather)))return false;
    if(!Number.isFinite(g.money)||g.money<fee||!Merchandise.acquire(g,shop.def.merchandise,weather)){g.shopCooldown=6;return false;}
   }
   if(shop.def.takeaway&&waste&&!waste.purchase(g,shop.def.takeaway,effects,servedThought))return false;
@@ -152,7 +153,7 @@ const ParkShops=(()=>{
  function create(random=Math.random,demand=null,waste=null,onSanitation,getWeather=()=>null) {
   const canEnterCurrent=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather());
   const toiletRequests=new Set();
-  let shops=new Map(),activeServices=defaultServices,indoorShops=[],attractions=new Map();
+  let shops=new Map(),activeServices=defaultServices,indoorShops=[],weatherShops=[],attractions=new Map();
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
   function browseRoom(shop){if(shop.def.pairedPlay&&Pair.busy(shop))return 0;return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
@@ -201,12 +202,26 @@ const ParkShops=(()=>{
    }
    shops=next;
    activeServices=[...offered];
-   indoorShops=[];attractions=new Map();
+   indoorShops=[];weatherShops=[];attractions=new Map();
    for(const shop of next.values())if(shop.def.indoor&&!needDriven(shop.def)){
     const channel=shop.def.recreation;
-    if(!channel)indoorShops.push(shop);
+    if(Merchandise.isWeatherItem(shop.def.merchandise))weatherShops.push(shop);
+     else if(!channel)indoorShops.push(shop);
     else {if(!attractions.has(channel))attractions.set(channel,[]);attractions.get(channel).push(shop);}
    }
+  }
+  // Rainwear uses cached route distances and checks room only on arrival.
+  function weatherTripAvailable(g,shop){
+   return !!shop&&available(shop)&&eligible(g,shop.def)&&Number.isFinite(g.money)&&g.money>=price(shop)&&Merchandise.isWeatherItem(shop.def.merchandise)&&Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())&&!g.rainwearTripCancelled;
+  }
+  function weatherDestination(g){
+   let best=null,distance=Infinity;
+   for(const shop of weatherShops){
+    if(!weatherTripAvailable(g,shop))continue;
+    const d=RouteChoice.distanceTo(shop.route,g.node);
+    if(d>=0&&d<distance){best=shop;distance=d;}
+   }
+   return best;
   }
   // The same candidate/weight computation drives live selection and lab previews.
   function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null){
@@ -256,6 +271,7 @@ const ParkShops=(()=>{
   function join(g,shop) {
    if(shop?.def.takeaway&&waste&&!waste.canCarry(g,shop.def.effects))return false;
    if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnterCurrent(g,shop)||g.node!==shop.access.entry)return false;
+   if(Merchandise.isWeatherItem(shop.def.merchandise)&&(shop.line.length||shop.indoorGuests.length>=capacity(shop)||g.rainwearTripCancelled))return false;
    if(shop.def.pairedPlay&&!hasBrowse(g,shop)&&browseRoom(shop)<=0)return false;
    releaseBrowse(g);delete g.earlyService;g.shopQuote=price(shop);
    if(shop.def.indoor){
@@ -286,7 +302,8 @@ const ParkShops=(()=>{
      if(!walk(g,g.shopWalk[g.shopStep],dt))continue;
      g.shopStep++;
      if(g.shopStep<g.shopWalk.length)continue;
-     g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.browseTrip=false;g.node=g.shopExit;g.target=null;g.previous=-1;g.y=0;g.turnWait=0;
+     if(g.rainwearTrip)Merchandise.finishWeatherTrip(g);
+      g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.browseTrip=false;g.node=g.shopExit;g.target=null;g.previous=-1;g.y=0;g.turnWait=0;
      shop.departing.splice(i,1);
     }
     if(shop.def.pairedPlay){
@@ -308,6 +325,7 @@ const ParkShops=(()=>{
       continue;
      }
      g.serviceTime-=dt;
+     if(Merchandise.isWeatherItem(shop.def.merchandise)&&(g.rainwearTripCancelled||!Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())))g.serviceTime=0;
      if(g.shopWalkthrough){if(!tickWalkthrough(shop,g,dt,random,parkOpen))continue;}
      else if(g.serviceTime>1e-6)continue;
      if(completeService(shop,g,pay,waste,getWeather())){
@@ -368,7 +386,7 @@ const ParkShops=(()=>{
    Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
    toiletRequests.delete(shop);onSanitation?.(shop,true);
   }
-  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();
