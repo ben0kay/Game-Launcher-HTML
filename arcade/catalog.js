@@ -9594,8 +9594,9 @@ const GAMES = [
           },
           {
             "id": "gpt-park-extra-18",
-            "title": "Idea 18 — Main entrance gate & park management",
+            "title": "Idea 18 — Park entrances, admissions & transport infrastructure",
             "items": [
+              "Expand the existing map-owned main entrance into a reusable park-wide arrival infrastructure system: retain the original main gate and ticket/management transaction; add security lanes, exterior plaza/queues, an L-shaped road with eastern frontage, expandable transport land, parking, coach bays, future passenger port and additional entrances. Reuse CORE-08/09, existing visitor needs/boredom (zero at creation), transport, RATING demand and shared staff/upgrade contracts. Keep GATE-01–03 stable; GATE-04–18 are planned, with no separate boredom engine or change to direct debug injection. Proposed layout, checkpoint counts and balance remain configurable.",
               "Make the existing main entrance a selectable permanent map-owned building and the central park management entry point. Preserve its authored doors, walls, world geometry, access roots, parking/frontage and saved map coordinates. Do not create a paid duplicate, ordinary removable placeable, alternate gate graph or second park management engine. Reuse existing selection/hit-testing, inspector registration and responsive UI; allow future map entrance IDs without hardcoded Sunshine Meadows coordinates.",
               "One compact tabbed gate inspector owns Overview, Tickets, Rating, Reviews and Finances; extend through registered providers as systems become available. Keep current Cash/Guests/ten-star HUD; clicking the rating opens this same inspector directly on Rating without forcing camera movement. Existing specialist management panels and staff/ride/shop inspectors remain authoritative and link to relevant views. Ticket price, admission, opening/closing and financial changes use one validated model transaction per action, not economic or rating logic in the UI. GATE-01 can proceed now, independent of unfinished rating, litter, catering or security work."
             ],
@@ -9622,6 +9623,126 @@ const GAMES = [
                 "items": [
                   "Extend existing gate and visitor parkOpen contract with validated persistent Open/Closing/Closed/Opening state and door animation. Closing immediately stops new admissions and transport dispatch, then directs guests to leave in staggered batches using existing departure/provider/pathfinding rules; finish admitted ride/service visits safely, clear queues and prevent new boarding. Keep exit accessible until the last visitor leaves, then animate doors shut. Reopen fully before admissions resume. Preserve staff operations, manual/repair/hazard/retrofit closures, paid work, pending starter coach and map access.",
                   "Expose Open Park / Close Park, current state, remaining visitors and blocked departures in Overview. Save durable intent, derive transient guest/vehicle/animation state consistently on reload, never despawn guests to finish closing, and do not dump pending normal demand on reopening. Integrate RATING-00B, CORE-13, Idea 22 and GATE-02; test paid arrivals, closing mid-journey, disconnected access, pause/speed, safe egress, saves and desktop/portrait mobile."
+                ]
+              },
+              {
+                "id": "gate-04",
+                "title": "GATE-04 — Shared multi-entrance foundation",
+                "items": [
+                  "Extend the existing map-derived ParkGate and CORE-08 compiled entrance descriptors, not a parallel admission engine. Use stable entrance, arrival-district, checkpoint, frontage and transport-node IDs; independent access, operational state, capacity and statistics with one park-wide ticket/admission transaction and management home. Preserve the original grand gate mesh, original entrance ID/access, current single-gate behaviour and debug bypass until later phases.",
+                  "Support frontage orientation beyond south-facing entrances, multiple path roots and map-owned versus future player-built entrances; cache access/reachability by topology revision. Define a synthetic second entrance fixture without activating it in the shipped map. Reuse existing save/operational/inspector contracts; no coordinate shifts, new guest cap or duplicate ticket ledger."
+                ]
+              },
+              {
+                "id": "gate-05",
+                "title": "GATE-05 — World expansion & L-shaped road network",
+                "items": [
+                  "Expand Sunshine Meadows' visible world and exterior arrival district; move the existing southern road further from the unchanged main gate to create a generous pedestrian plaza, screening line, overflow area and separate safe exit. Add a 90-degree turn and a road running north along the eastern frontage, with visible future park expansion land and reserved parking/coach/entrance space; retain western waterfront for a future port. Derive terrain, camera bounds, walls, road paint, crossings and vehicle routes from the same compiled map data.",
+                  "Introduce reusable oriented road segments, junction/turn waypoints and access connectors using existing transport foundations; do not build a general traffic simulator here. Protect existing internal park coordinates, both tile-key grids/strides, land ownership, building positions and saved path/patrol keys. If extending build bounds requires a key migration, explicitly version and test it first; do not silently relocate old saves. Verify map geometry, crossing access, camera reach, route continuity and legacy save compatibility."
+                ]
+              },
+              {
+                "id": "gate-06",
+                "title": "GATE-06 — Transport land ownership & construction zones",
+                "items": [
+                  "Introduce separately owned exterior transport-development zones, initially map-authored expandable parcels along the southern/eastern roads and waterfront. Keep ordinary park land purchases and placeable rules unchanged. Declare permitted capabilities (parking, coach stops, pedestrian plazas, admission infrastructure, dock) and safe access constraints through map/placement metadata. Reserve road corridors and future gate connections; don't permit ordinary buildings or parking to obstruct public egress.",
+                  "Reuse CORE-09 registered placement, validation, cost and atomic purchase/save transactions. Support future flexible zone painting without requiring it now. Add explicit legacy defaults, previews and bounded topology invalidation on actual construction/removal; no new per-frame world scans."
+                ]
+              },
+              {
+                "id": "gate-07",
+                "title": "GATE-07 — Security checkpoint models & expansion slots",
+                "items": [
+                  "Retain the existing main gate unchanged; place a separate row of small screening gates on its exterior plaza. Register reusable checkpoint mesh/footprint, orientation, passage points and lane capacity metadata, with optional batched indicator/arm presentation. Proposed starter: two operating checkpoints with room for up to eight slots, configurable per entrance; exact dimensions/capacity remain subject to layout tests.",
+                  "Provide visible queue approach, post-screening path and unobstructed outbound bypass. Use shared model, placement and access foundations; no duplicate building registry, bespoke simulation loop or operational security staffing requirement yet."
+                ]
+              },
+              {
+                "id": "gate-08",
+                "title": "GATE-08 — Controlled admission & exterior queues",
+                "items": [
+                  "Route normal arriving passengers through plaza waiting, a reserved security queue, finite screening and onward travel through their allocated main entrance. Use bounded FIFO lane/overflow reservations, cached local positions and event-driven lane assignments; gate clearance is not ticket payment or admission. Collect the existing quote exactly once on actual entry. Preserve direct debug injection (including 5,000-guest tests) and optionally provide a separate exterior admission stress scenario.",
+                  "Visitors already initialize boredom at zero. Run the existing needs, mood, boredom, patience, movement and applicable waiting/activity rules from physical arrival outside; do not create an entrance-specific boredom meter, penalty, timer or mood engine, and do not reset needs at admission. Audit existing outside-state eligibility and deferred-needs modes; start planned in-park visit duration on actual admission. Use existing departure policies for excessive waits and safe return routes; no fake completed-visit reviews. When physical waiting space is full, regulate normal unloading/dispatch rather than stacking or creating unbounded queues. Closing, access loss and cancellation release claims and allow safe egress."
+                ]
+              },
+              {
+                "id": "gate-09",
+                "title": "GATE-09 — Checkpoint purchases & throughput upgrades",
+                "items": [
+                  "Let players purchase vacant checkpoint slots and upgrade screening throughput using shared validated finance/upgrade contracts, per-entrance configuration and actual completed capacity. Prices, screening duration and max slots are tunable, not fixed gameplay requirements; starter lanes can operate automatically without staff. Support individual lane open/close, safe drain, queue reassignment and refunds only under existing transaction rules.",
+                  "Persist durable installed lanes/settings; derive transient queue and service claims on load. Change throughput without rebuilding paths unless geometry or connectivity actually changes."
+                ]
+              },
+              {
+                "id": "gate-10",
+                "title": "GATE-10 — Buildable parking lots",
+                "items": [
+                  "Allow the player to add parking lots/rows in owned roadside transport zones on either frontage, using the shared placement tools. Pilot an expandable rectangular lot/row recipe that generates stalls, aisles, markings, driveway links and pedestrian connections from one authoritative geometry. Retain the existing starter parking and legacy destinations.",
+                  "Give each real stall a stable ID and exclusive vehicle reservation/occupancy; allocate only reachable spaces and release claims on departure/cancellation. Parking expansion increases physical vehicle capacity, not a hard guest cap; avoid global per-vehicle searches, invalid overlapping stalls and route rebuilds on occupancy changes. Handle safe closure/removal, occupied stalls and legacy saves."
+                ]
+              },
+              {
+                "id": "gate-11",
+                "title": "GATE-11 — Buildable coach & bus zones",
+                "items": [
+                  "Allow additional bus/coach arrival, unloading and pickup bays in owned transport zones, including the new eastern road. Register reusable stop dimensions, vehicle type eligibility, approach/exit waypoints, waiting/boarding areas and pedestrian links; preserve the starter coach bay. Keep occupancy and reservations per bay, with bounded unloading and safe group handling.",
+                  "Allow multiple bays to operate where the road and physical space permit; do not retain a hardcoded single active stop as the final architecture. Reuse existing group and transport lifecycle; detailed yielding/pickup scheduling remains Idea 22. No parallel demand scheduler."
+                ]
+              },
+              {
+                "id": "gate-12",
+                "title": "GATE-12 — Additional operational park entrances",
+                "items": [
+                  "Allow new entrances at validated owned park boundaries adjoining a reachable external transport frontage, initially the eastern road as park ownership expands north/east. Build a compatible plaza, screening slots, inbound and outbound crossings and connected internal public path; use registered orientation/span metadata to form perimeter openings rather than hardcoded south-edge assumptions.",
+                  "All entrances admit to the same park and share tickets, finances, park rating and visit records. Give each independent availability and local throughput. Preserve the original permanent main gate, global closing/draining and safe alternative egress; reject disconnected/invalid placements and prevent demolition trapping guests. Persist stable placement/ownership and normalize old saves."
+                ]
+              },
+              {
+                "id": "gate-13",
+                "title": "GATE-13 — Shared transport routing & entrance allocation",
+                "items": [
+                  "Generalize the existing ParkTransport destination selection to registered road-accessible stalls, coach bays and future berths; choose a reachable eligible entrance for passengers based on distance, connectivity, local capacity and a bounded cached wait estimate. Keep parties together when practical, avoid repeated reallocation, and reserve both destination and safe unloading space before dispatch where needed.",
+                  "Cache routes and access associations by relevant layout/operational revision; incrementally maintain capacity and claims. Keep demand in RATING-00B, shared gate transactions in GATE-02/08, and traffic conflict/pickup mechanics in Idea 22. Replace artificial vehicle bottlenecks only with safe physical reservations and measured work budgets. Test closed/unreachable entrances, competing destinations, return journeys and multiple parks."
+                ]
+              },
+              {
+                "id": "gate-14",
+                "title": "GATE-14 — Arrival demand & custom inflow controls",
+                "items": [
+                  "Extend the existing RATING-00B simulation-time arrival-demand scheduler with registered mode frequencies, optional scheduled surges/events and sandbox demand multiplier/overrides; distinguish requested demand, dispatched/unloaded passengers, outside waiting and actual admissions. Keep normal reputation-driven demand, physical transport/entrance throughput and direct debug injection independent.",
+                  "Expose bounded deferred/dropped demand and bottleneck reasons; no fixed normal population limit, unlimited request backlog, second scheduler or instant unloading into the park. Preserve starter coach semantics, deterministic tests, pause/speed and saved tuning. Ship mode is activated by GATE-15, not required earlier."
+                ]
+              },
+              {
+                "id": "gate-15",
+                "title": "GATE-15 — Passenger port & ship arrivals",
+                "items": [
+                  "Use the existing western coastal inlet and reserved waterfront district to permit player-built passenger terminal/dock/berth infrastructure, with validated shore access, pedestrian links and compatible entrance allocation. Pilot one large passenger ship route with a reusable vessel mesh, water waypoints and finite docking/unloading/boarding; later vessel sizes and extra berths use the same transport provider metadata.",
+                  "Reserve berths and passenger staging capacity, unload in bounded groups and route them through normal screening/admission; implement safe return/pickup and closure without stranded guests. Vessel capacities/schedules remain configurable and measured, not hardcoded promises. Reuse transport demand, group, finance, movement, rendering and reservation foundations; avoid individual ship-specific guest loops."
+                ]
+              },
+              {
+                "id": "gate-16",
+                "title": "GATE-16 — Transport & admissions management interface",
+                "items": [
+                  "Extend the existing gate inspector with compact Admissions/Transport providers and an entrance selector; expose each entrance's lane status, installed/available slots, current waiting, observed wait and throughput, closures and abandoned arrivals. Show real parking/coach/berth capacity, occupancy, demand versus actual admission and transport-limited reasons; link to local asset inspectors and placement tools.",
+                  "Use cached incremental metrics and current HUD cadence; do not invent statistics, duplicate rating/finance dashboards or rebuild DOM every frame. Keep mobile/desktop parity and shared controls. Provide a unified construction category for transport/admissions where appropriate."
+                ]
+              },
+              {
+                "id": "gate-17",
+                "title": "GATE-17 — Security staffing & checkpoint efficiency",
+                "items": [
+                  "Integrate optional security posts via Major Plan 3 shared role/catalogue, dispatcher, qualification, welfare, payroll and operational contracts. Staff can improve checkpoint processing and safe coverage through registered modifiers; starter unstaffed lanes retain automatic base operation unless a later explicit policy changes this. No duplicate staff controller or mandatory staffing prerequisite for GATE-08.",
+                  "Coordinate OPS-10F entrance welcomes/queue entertainment using existing needs and encounter hooks; no new boredom penalties or direct rating bonuses. Cache eligible post coverage on state changes and release/reassign safely on breaks, closure or access loss."
+                ]
+              },
+              {
+                "id": "gate-18",
+                "title": "GATE-18 — Integrated balancing, persistence & scale verification",
+                "items": [
+                  "Test starter and expanded L-shaped layouts, both road frontages, old saves and tile keys, parking/bay/berth expansion, multiple entrances, queues/overflow, safe closing/reopening, simultaneous transport arrivals, unaffordable guests, cancellation and exactly-once ticket charging. Verify needs continuity from arrival through entry, shared boredom/waiting behaviour, debug injection parity and visitor departure/transport return without leaked claims.",
+                  "Reuse Major Plan 9 profiler and matched seeded scenarios at 1,000, 2,000 and 5,000 visitors; include a separate exterior crowd stress test. Bound work per update, stagger decisions, cache routes/positions, batch visuals, maintain counters incrementally and invalidate navigation only for topology changes. No guest-by-gate, guest-by-vehicle or global per-frame scans. Report actual CPU/GPU/device results and unresolved checks, update guide/README/release notes and maintain stable IDs/save compatibility."
                 ]
               }
             ]
@@ -9651,6 +9772,7 @@ const GAMES = [
             "id": "gpt-park-extra-22",
             "title": "Idea 22 — Traffic, coach pickups & transport demand",
             "items": [
+              "Idea 18 GATE-04–18 owns physical road/frontage expansion, transport land, checkpoint queues and admission, parking/coach/port construction, entrance allocation and shared demand controls. Idea 22 owns detailed traffic yielding, conflict reservations and pickup logistics; consume the same registered routes, destinations, demand and occupancy instead of implementing another transport engine.",
               "Extend the existing car/coach arrivals, parking slots, public frontage, exterior routes and return-to-car behavior with simple traffic yielding and spacing at shared conflict points. Preserve map metadata and physical vehicle/parking capacity and safe admissions (RATING-00 removes fixed normal guest caps; do not reintroduce them); use bounded reservations rather than a full road-traffic simulation.",
               "Add coach pickup schedules and safe passenger regrouping/departure, reusing Plan 2 companion intent and Idea 18 park closing. Scale arrivals modestly with demand, reputation and available transport capacity; avoid stranded guests, deadlocks, double admissions or uncontrolled visitor growth. Show transport occupancy and waiting reasons; test disconnected access, closing, save/load and mobile performance. Coordinate RATING-00/00B/02: use the shared demand scheduler and report throughput bottlenecks; progressively replace artificial vehicle-count or serialized movement restrictions with safe physical reservations where needed, not a second arrival scheduler or a fixed population target."
             ]
