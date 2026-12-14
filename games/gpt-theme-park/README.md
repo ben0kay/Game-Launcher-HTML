@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.358
+# GPT Theme Park — v0.5.359
+
+OPS-06D.2 — v0.5.359: completed Staff Lounge Upgrades tab offers the 3 × 3 Recreation Add-on ($900; 12 park-minute construction). Original open-sided games pavilion with pool table and arcade cabinets. Completion multiplies occupied lounge boredom relief and happiness recovery by 1.5, without increasing capacity or adding a service provider. Upgrades show the configured bonuses. Primitive-envelope checks passed; lifecycle and full-mesh fixtures added, full CI and live verification pending.
 
 FLEET-03 (Splash Ride and Steel Viper only) — v0.5.358: shared route schedules certify up to four independent boats, with conservative route-dependent limits; Steel Viper opts into validated 1–4 connected cars, 1–4 passengers per car and dispatch settings through the existing configuration transaction. Physical seats and effective capacity remain separate. Skyloop and FLEET-05 remain planned; integrated CI/device verification pending.
 

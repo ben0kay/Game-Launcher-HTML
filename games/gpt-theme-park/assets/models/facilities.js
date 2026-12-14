@@ -214,6 +214,49 @@ const ParkFacilityModels=(()=>{
    for(const X of [-2.6,0,2.6])B(X,2.94,2.64,.14,.045,.12,light);
   }
  }
+ function recreationAddon(x,z){
+  const B=(X,Y,Z,w,h,d,c)=>box(x+X,Y,z+Z,w,h,d,c);
+  const wood=surface('#b58a60','wood'),oak=surface('#d3ad7b','wood'),cream='#eee7d7',teal='#426f70',frame='#465e58',sage='#78968a',felt='#367d59',lamp=surface('#ffe1a1','emissive');
+  // Open-sided leisure pavilion, matching the parent lounge's timber/teal palette.
+  B(0,.03,0,5.76,.14,5.76,'#b7b2a4');
+  B(0,.17,0,5.45,.10,5.45,cream);
+  B(0,.27,0,5.40,.035,5.40,wood);
+  for(let i=0;i<8;i++)B(-2.36+i*.675,.305,0,.018,.008,5.32,'#a17c59');
+  // Sheltered rear arcade alcove; keep the pool table visible under an open pergola.
+  B(0,.305,-2.63,5.32,2.48,.18,cream);
+  B(0,.305,-2.51,5.30,.34,.06,sage);
+  for(const X of [-2.62,2.62])for(const Z of [-2.55,.02,2.55])B(X,.305,Z,.16,2.49,.16,wood);
+  for(const X of [-2.62,2.62])B(X,2.795,0,.18,.15,5.45,oak);
+  B(0,2.795,-1.30,5.50,.18,2.83,wood);
+  B(0,2.975,-1.30,5.40,.11,2.72,teal);
+  for(let i=0;i<7;i++)B(-2.43+i*.81,2.795,1.35,.12,.16,2.63,oak);
+  B(0,2.795,2.63,5.45,.18,.17,wood);
+  B(0,2.48,2.68,1.80,.30,.12,teal);
+  welfareSign(x,2.52,z+2.746,'GAMES',.046);
+  // Full-size pool table, six dark pockets, balls and cues.
+  for(const X of [-.76,.76])for(const Z of [.40,1.68])B(X,.313,Z,.19,.63,.19,frame);
+  B(0,.94,1.04,2.03,.20,1.25,wood);
+  B(0,1.14,1.04,1.88,.045,1.10,felt);
+  for(const X of [-.96,.96])B(X,1.14,1.04,.11,.10,1.25,oak);
+  for(const Z of [.47,1.61])B(0,1.14,Z,2.03,.10,.11,oak);
+  for(const X of [-.88,0,.88])for(const Z of [.55,1.53])cylinder(x+X,1.185,z+Z,.066,.066,.012,'#203b3c',8);
+  for(const [X,Z,color] of [[-.46,.93,'#f8efd9'],[.40,1.03,'#d7aa40'],[.49,.98,'#cf6252'],[.49,1.08,'#477fa4'],[.58,1.03,'#f0e7cf']])sphere(x+X,1.22,z+Z,.037,.037,.037,color,6,3);
+  B(-1.16,.305,.84,.055,1.48,.055,oak);
+  B(-1.28,.305,.84,.055,1.35,.055,oak);
+  // Three colorful arcade cabinets with screens, buttons and joysticks.
+  for(const [X,color] of [[-1.70,'#426f70'],[0,'#ae7759'],[1.70,'#526b91']]){
+   B(X,.305,-2.00,.92,1.77,.69,frame);
+   B(X,.42,-1.64,.77,.63,.07,color);
+   B(X,1.40,-1.64,.75,.46,.06,'#233e4e');
+   B(X,1.45,-1.60,.64,.34,.025,surface('#8cc9ba','emissive'));
+   B(X,1.98,-1.66,.84,.16,.12,color);
+   B(X,1.20,-1.52,.87,.12,.34,color);
+   cylinder(x+X-.23,1.32,z-1.45,.036,.036,.10,frame,6);
+   sphere(x+X-.23,1.42,z-1.45,.065,.065,.065,'#cc6959',6,3);
+   for(const dx of [.07,.23])cylinder(x+X+dx,1.32,z-1.44,.045,.045,.025,'#edc777',8);
+  }
+  for(const X of [-1.8,1.8])B(X,2.74,-1.45,.13,.045,.13,lamp);
+ }
  // Research Centre: 12 x 8 world units. Front is +Z before the shared rotation.
  // Visual shell and equipment are independent of future scientist/job simulation.
  function researchCentre(x,z,part){
@@ -607,6 +650,7 @@ const ParkFacilityModels=(()=>{
    staff_canteen:{build:({x,z})=>staffCanteen(x,z)},
    staff_restroom:{build:({x,z})=>staffRestroom(x,z)},
    staff_lounge:{build:({x,z,part})=>staffLounge(x,z,part)},
+   staff_recreation_addon:{build:({x,z})=>recreationAddon(x,z)},
    staff_lounge_legacy:{build:({x,z,part,paving})=>legacyStaffLounge(x,z,part,paving)},
    recruitment:{build:({x,z,part})=>recruitmentOffice(x,z,part)},
    research_centre:{build:({x,z,part})=>researchCentre(x,z,part)},

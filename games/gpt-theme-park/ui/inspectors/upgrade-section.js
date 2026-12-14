@@ -1,11 +1,12 @@
 'use strict';
 
 const ParkInspectorUpgrades=(()=>{
- const labels={conditionDecayMultiplier:'Condition wear rate',breakdownRiskMultiplier:'Breakdown hazard rate',boardingSpeedMultiplier:'Loading speed',serviceSpeedMultiplier:'Service speed'};
+ const labels={conditionDecayMultiplier:'Condition wear rate',breakdownRiskMultiplier:'Breakdown hazard rate',boardingSpeedMultiplier:'Loading speed',serviceSpeedMultiplier:'Service speed',staffWelfareCapacityMultiplier:'Staff capacity',staffLeisureReliefMultiplier:'Boredom relief',staffLeisureMoodMultiplier:'Happiness recovery'};
  const reasons={blueprint:'Acquire the blueprint first',requirements:'Park requirements unmet',prerequisites:'Earlier upgrades required',exclusive:'Conflicts with an installed upgrade',construction:'Finish construction first','active-work':'Another retrofit is in progress',cash:'Insufficient funds'};
  const states={discovered:'Discovered · blueprint required',blocked:'Requirements unmet',available:'Available',installing:'Installing',installed:'Installed'};
  const money=n=>Number.isFinite(n)?'$'+n.toLocaleString('en-US'):'—';
  const percent=n=>Math.round(n*1000)/10+'%';
+ const addonEffects=item=>Object.entries(item.linkedAddon.stats??{}).map(([key,value])=>(labels[key]??key)+': '+percent(value)).join(' · ');
  function create({$,doc,M,actions}){
   const nodes=[];
   function make(){
@@ -51,7 +52,8 @@ const ParkInspectorUpgrades=(()=>{
       const n=nodes[index]??(nodes[index]=make());index++;
       n.root.hidden=false;n.root.dataset.state=M.constructing(child)?'installing':'installed';
       set(n.heading,item.name+' · '+(M.constructing(child)?'Under construction':'Built'));
-      set(n.detail,'Tile '+child.x+', '+child.z);
+      const effects=addonEffects(item);
+      set(n.detail,'Tile '+child.x+', '+child.z+(effects?' · '+(M.constructing(child)?'On completion: ':'Active upgrade: ')+effects:''));
       set(n.button,'Remove add-on');n.button.hidden=false;n.button.disabled=false;
       n.button.onclick=()=>actions.removeAddon(child);
      }
@@ -59,7 +61,8 @@ const ParkInspectorUpgrades=(()=>{
      const n=nodes[index]??(nodes[index]=make());index++;
      n.root.hidden=false;n.root.dataset.state='available';
      set(n.heading,item.name);
-     set(n.detail,item.description);
+     const effects=addonEffects(item);
+     set(n.detail,item.description+(effects?' · '+effects:''));
      set(n.button,'Place add-on − '+money(item.cost));n.button.hidden=false;
      n.button.disabled=M.constructing(b)||state.cash<item.cost;
      n.button.onclick=()=>actions.beginAddon(b,item.id);
