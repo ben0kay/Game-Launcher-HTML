@@ -151,6 +151,7 @@ const ParkTrackProfiles=(()=>{
   const body=profile.trainClearance,margin=profile.constructionClearance.margin,staticRadius=profile.constructionClearance.staticRadius;
   const samples=geometry.samples,tangent=p=>[Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),Math.cos(p.yaw)*Math.cos(p.pitch)];
   const frames=samples.map((p,i)=>Core.sampleFrame({...p,...(i===0?{tangentHint:tangent(start)}:i===samples.length-1?{tangentHint:tangent(end)}:{})},samples[Math.max(0,i-1)],samples[Math.min(samples.length-1,i+1)]));
+  if(frames.some(f=>[f.tangent,f.side,f.up].some(v=>!v.every(Number.isFinite)||Math.abs(Math.hypot(...v)-1)>1e-7)))return null;
   const flat=frames.every(f=>Math.abs(f.y-start.y)<1e-8&&Math.abs(f.tangent[1])<1e-8&&Math.abs(f.side[1])<1e-8&&f.up[1]>1-1e-8);
   const first=frames[0].tangent;
   // A straight, level span has an exact transverse half-width. Keep the
@@ -172,8 +173,9 @@ const ParkTrackProfiles=(()=>{
   for(let i=1;i<frames.length;i++){
    // Every interpolated pose is within half the interval's orientation
    // variation of one endpoint; the raster separately encloses position.
-   const pad=flat?0:Core.frameSweepBound(frames[i-1],frames[i],body)/2;
-   if(!Number.isFinite(pad))return null;
+   const variation=Core.frameSweepBound(frames[i-1],frames[i],body);
+   if(!Number.isFinite(variation))return null;
+   const pad=flat?0:variation/2;
    for(const key of ['radius','below','above'])result[key]=Math.max(result[key],extents[i-1][key]+pad,extents[i][key]+pad);
   }
   for(const key of ['radius','below','above'])result[key]=Math.min(profile.envelope[key],result[key]+1e-6)+margin;
