@@ -1749,15 +1749,17 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ### Idea 34 — Rainwear, ponchos & umbrellas
 
-**Planned** · `gpt-park-extra-34`
+**Partial — umbrella pilot implemented; ponchos and full integration planned** · `gpt-park-extra-34`
 
-- Planned only. Build upon the existing game rather than recreating it. When rain starts, visitors who own rainwear automatically use it when appropriate; those with a rainwear preference may visit a relevant shop and purchase it. When rain stops, stow the item without losing ownership, so it can be used during the next shower in the same visit. Most guests continue normally without rainwear.
+- Build upon the existing game rather than recreating it. When rain starts, visitors who own rainwear automatically use it when appropriate; those with a rainwear preference may visit a relevant shop and purchase it. When rain stops, stow the item without losing ownership, so it can be used during the next shower in the same visit. Most guests continue normally without rainwear.
 - Reuse WEATHER-01, MERCH-01, shared visitor age profiles, activity selection, shop transactions, needs/urgency, character appearance/LOD and SAVE-01/02 persistence hooks. WEATHER-02A delivers daily sunny/light rain selection and a screen-space overlay; intraday intervals and weather-to-visitor equipment transitions remain prerequisites. Keep this a cosmetic and optional shopping feature initially; no forced purchases, blanket age rules, or new rain discomfort/ride closure mechanics.
 - Two delivery packages: RAINWEAR-01 establishes the reusable weather-triggered item and optional shopping foundation (Codex if cross-system work is needed); RAINWEAR-02 adds the two shops, visual assets, tuning and integration (ChatGPT).
 
+- RAINWEAR-01/02 pilot — v0.5.398: buildable Umbrella Shop (Clothing, 2×2, $850, four guests, $5 default sale) reuses indoor retail and paid merchandise. A separate weatherCarry ownership slot and one visible carry selection prioritize umbrellas over balloons during rain. Provisional 5% of under-65 guests and 10% of 65+ prefer umbrellas until ponchos are authored; preference is sampled once via an independent deterministic hash, purchases use ordinary optional browsing and capacity/price/access checks. Colors are selected on rainy re-equipment, not saved permanently or rerolled per frame. Weather transitions synchronize owned items once; shop completion synchronizes newly purchased items; unsuitable poses stow both. The cached character templates retain base/balloon meshes and retire only obsolete umbrella color variants. No ponchos, intraday weather scheduler, full visitor persistence or new per-tick search/mesh pass. Browser/full CI verification pending.
+
 #### RAINWEAR-01 — Weather-triggered merchandise & visitor preferences (Codex)
 
-**Planned** · `rainwear-01`
+**Partial — umbrella foundation implemented; remaining shared contracts planned** · `rainwear-01`
 
 - Read latest main, root/local AGENTS.md and lessons learned.md. Reuse the existing registered climate/weather types and park clock. Coordinate any missing rain foundation with Major Plan 6 visual weather work: expose one authoritative precipitation/rain-active state and start/stop transitions, supporting showers within a day and paused/speed/load behavior. Keep sunny behavior unchanged; no second weather engine or independent rain timer per visitor. Add a deterministic test/debug injection for rain transitions if needed.
 - Sample a stable optional rainwear purchase preference once at visitor spawn using the shared age-profile/tuning foundation. Provisional defaults: children, teens and non-elderly adults have a 5% chance to prefer ponchos; older adults/pensioners (existing elderly age groups, 65+ where applicable) have a 10% chance to prefer umbrellas. Make these probabilities configurable per age profile and permit alternate preferences later; all others have no initial rainwear shopping intent. Do not reroll each shower, decision or frame, and do not interpret these probabilities as mandatory purchases or a fixed park-wide quota.
@@ -1767,7 +1769,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### RAINWEAR-02 — Poncho shop, umbrella shop & visual polish (ChatGPT)
 
-**Planned** · `rainwear-02`
+**Partial — Umbrella Shop and canopy implemented; poncho and integrated verification planned** · `rainwear-02`
 
 - Requires RAINWEAR-01 and an operational rain state. Add two ordinary buildable shops through the existing catalogue and shop/service definitions: Clothing → Poncho Shop and Umbrella Shop (appropriate existing retail group). Use shared construction, pricing, access, capacity, staff/maintenance and Codex contracts; choose provisional prices and footprints during implementation, not hardcode shop names into visitor decisions.
 - Author an inexpensive pale whitish or off-white hooded poncho mesh, loosely draped over the torso and shoulders. The hood covers/suppresses the visible hair while equipped, retaining face, mobility equipment and underlying outfit; original hairstyle and clothing reappear unchanged when stowed. Prefer opaque or subtly shaded low-poly art rather than expensive blended transparency. Support existing age/body scale and character LODs.

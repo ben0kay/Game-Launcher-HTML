@@ -22,20 +22,25 @@ const ParkCharacterTemplates=(()=>{
  function guestTemplate(g,detail='high',retire){
   if(!Object.hasOwn(bodies,detail))detail='high';
   const seated=ParkCharacterBody.seatedPose(g),pose=seated?'seated':'normal';
-  const owned=g.role?undefined:g.merchandise,top=owned?.top,item=owned?.carry;
-  const carry=item&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?item:null;
-  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(carry?':carry':'');
+  const owned=g.role?undefined:g.merchandise,top=owned?.top,item=owned?.carry,rainwear=owned?.weatherCarry?g.rainwearEquipped:null;
+  const active=rainwear??item;
+  const carry=active&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?active:null;
+  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(carry?(rainwear?':rainwear':':carry'):'');
   const {visitorBody,legacyBody,merchandise}=bodies[detail];
   let cached=guestTemplates.get(g.id);
-  if(cached?.guest!==g){cached={guest:g,top,item};guestTemplates.set(g.id,cached)}
-  else if(cached.top!==top||cached.item!==item){
-   // A new carried item leaves existing unadorned/seated meshes valid. A new
-   // garment invalidates all poses; release only obsolete GPU entries.
-   const all=cached.top!==top;
-   for(const key of Object.keys(cached))if(key==='normal'||key==='seated'||key.startsWith('normal:')||key.startsWith('seated:')){
-    if(all||key.endsWith(':carry')){retire?.(cached[key]);delete cached[key]}
+  if(cached?.guest!==g){cached={guest:g,top,item,rainwear};guestTemplates.set(g.id,cached)}
+  else {
+   const all=cached.top!==top,carryChanged=cached.item!==item;
+   const rainChanged=!!rainwear&&(cached.rainwear?.id!==rainwear.id||cached.rainwear?.color!==rainwear.color);
+   if(all||carryChanged||rainChanged){
+    // Keep base and balloon templates when an umbrella is equipped; retire only
+    // obsolete color variants so repeated showers cannot grow the GPU atlas.
+    for(const key of Object.keys(cached))if(key==='normal'||key==='seated'||key.startsWith('normal:')||key.startsWith('seated:')){
+     if(all||carryChanged&&key.endsWith(':carry')||rainChanged&&key.endsWith(':rainwear')){retire?.(cached[key]);delete cached[key]}
+    }
+    cached.top=top;cached.item=item;
    }
-   cached.top=top;cached.item=item;
+   if(rainwear)cached.rainwear=rainwear;
   }
   if(cached[cacheKey])return cached[cacheKey];
   verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=ParkCharacterBody.torsoHeight(s,seated,chair);

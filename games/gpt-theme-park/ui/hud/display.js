@@ -1,6 +1,6 @@
 'use strict';
 const ParkHudDisplay=(()=>{
- function create({$,M,S,document,getPark,getVisitors,getRating=()=>null,animate,paintInsights,includeInsights=()=>false}){
+ function create({$,M,S,document,getPark,getVisitors,getRating=()=>null,animate,paintInsights,includeInsights=()=>false,onWeather=()=>{}}){
   // Read the loaded HTML release once, including when running offline.
   const version=$('perf-version');
   if(version){
@@ -21,7 +21,7 @@ const ParkHudDisplay=(()=>{
    node.title=summary;node.setAttribute('aria-label',summary);
   }
   function paintGuests(){const visitors=getVisitors(),rating=getRating(),minutes=rating?getPark().minutes:0,ready=rating?.due(minutes)===true,stats=visitors.stats(ready,includeInsights());if(ready)rating.update(minutes,stats.ratingSample);paintRating(rating?.snapshot());hudValue('guest-count',stats.inside);paintInsights(stats);const t=visitors.transport?.stats();$('guest-entrance').textContent=visitors.network.roots.length?(t&&t.passengers?'Arrivals · '+t.parked+' parked cars':'Visitors arriving by road'):'Connect a path to the main gate';}
-  function paintClock(){const state=getPark(),c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent=c.date+' · '+phase;$('time').textContent=c.time;const weather=M.weather.update(state,c);$('weather-status').textContent=M.weather.season(c.month).name+' · '+weather.name;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',weather.icon?'#'+weather.icon:phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}const overlay=$('weather-overlay');if(overlay&&overlay.dataset.effect!==(weather.screenEffect??''))overlay.dataset.effect=weather.screenEffect??'';hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
+  function paintClock(){const state=getPark(),c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent=c.date+' · '+phase;$('time').textContent=c.time;const weather=M.weather.update(state,c);onWeather(weather);$('weather-status').textContent=M.weather.season(c.month).name+' · '+weather.name;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',weather.icon?'#'+weather.icon:phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}const overlay=$('weather-overlay');if(overlay&&overlay.dataset.effect!==(weather.screenEffect??''))overlay.dataset.effect=weather.screenEffect??'';hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
   // The composition root supplies the same run flag as the simulation.
   let weatherRunning=null;
   function setWeatherRunning(run){

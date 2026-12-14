@@ -1,7 +1,7 @@
 'use strict';
 const ParkCharacterEquipment=(()=>{
  function create(geo){
-  const {box,sphere,rod}=geo;
+  const {box,sphere,rod,tri}=geo;
  function wheelchair(bottomColor){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
    for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,bottomColor);
  }
@@ -29,6 +29,16 @@ const ParkCharacterEquipment=(()=>{
     rod(hand,knot,.012*s,'#e9e4dc',3);
     sphere(knot[0],center,knot[2],.19*s,.25*s,.19*s,item.color,8,4);
     box(knot[0],knot[1],knot[2],.055*s,.055*s,.055*s,item.color);
+   },
+   umbrella(item,s,bodyY){
+    const x=.34*s,z=.06*s,r=.60*s,rim=bodyY+1.10*s,apex=[x,bodyY+1.32*s,z];
+    rod([x,bodyY+.10*s,z],apex,.022*s,'#687784',4);
+    for(let i=0;i<8;i++){
+     const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+     const p=[x+r*Math.cos(a),rim,z+r*Math.sin(a)],q=[x+r*Math.cos(b),rim,z+r*Math.sin(b)];
+     tri(apex,q,p,item.color);tri(apex,p,q,item.color);
+    }
+    box(x,bodyY+.09*s,z,.07*s,.12*s,.07*s,'#35475b');
    }
   };
   function merchandise(item,s,bodyY){merchandiseModels[item?.model]?.(item,s,bodyY)}

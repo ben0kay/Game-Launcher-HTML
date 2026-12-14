@@ -24,6 +24,7 @@ const ParkVisitors=(()=>{
  const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('../rides/rides.js'):null);
  const Facilities=typeof ParkFacilities!=='undefined'?ParkFacilities:require('../facilities/facilities.js');
  const Carnival=typeof ParkCarnival!=='undefined'?ParkCarnival:require('../facilities/carnival.js');
+ const Merchandise=typeof ParkVisitorItems!=='undefined'?ParkVisitorItems:require('../../assets/visitor-items.js');
  const Shops=typeof ParkShops!=='undefined'?ParkShops:require('../facilities/shops.js');
  function graph(builds,model=M){
   const paths=new Set(builds.filter(b=>model.publicPath(b.id)).map(model.tileKey)),roots=[];
@@ -160,10 +161,18 @@ const ParkVisitors=(()=>{
   const sources=cleanliness?.connectWaste();
   const demand=Facilities.createDemand(),bins=WasteBins.create(M,sources?.bin),groundMess=GroundMess.create(M,park,sources?.ground);
   const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent:g=>parkOpen()&&tryUrgent(g)});
-  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand,waste,sources?.toilet),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand}):null;
+  let currentWeather=M.weather?.types[park?.weather?.id]??null;
+  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
+  // Only a weather transition traverses existing visitors; no new visitor tick work.
+  function setWeather(weather){
+   const previous=currentWeather?.screenEffect;
+   currentWeather=weather;
+   if(previous===weather?.screenEffect)return;
+   for(const guest of guests)if(guest.merchandise?.weatherCarry)Merchandise.syncWeather(guest,weather);
+  }
   const exitEntrances=new Map(M.MAP.entrances.flatMap(entrance=>entrance.keys.map(key=>[key,entrance])));
   gateAdmission?.syncAccess(net);
   const plaza=gateAdmission?.main&&M.MAP.securityPlazas?.find(p=>p.entranceId===gateAdmission.main.descriptor.id);
@@ -188,6 +197,7 @@ const ParkVisitors=(()=>{
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
+   Merchandise.initializePreferences(guest);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.
    if(onThoughtChange){let value=guest.thought;Object.defineProperty(guest,'thought',{enumerable:true,configurable:true,get(){return value},set(next){if(value!==next){value=next;onThoughtChange(guest)}}});onThoughtChange(guest)}
    gateAdmission?.quote(guest);
@@ -563,7 +573,7 @@ const ParkVisitors=(()=>{
    if(insights){result.insights=insights.snapshot();result.meanVisitSeconds=visitDurationSamples?visitDurationSum/visitDurationSamples:null;result.visitDurationSamples=visitDurationSamples;result.departureLabels=departureLabels;}
    return result;
   }
-  return {movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
+  return {setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

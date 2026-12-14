@@ -375,7 +375,7 @@
   }
  }
  const {paintGuests,paintClock,setWeatherRunning}=ParkHudDisplay.create({$,M,S,document,getPark:()=>state,getVisitors:()=>visitors,getRating:()=>parkRating,
-  animate:()=>inPark&&!reduced&&settings.motion,paintInsights,includeInsights:()=>insight==='happiness'});
+  animate:()=>inPark&&!reduced&&settings.motion,paintInsights,includeInsights:()=>insight==='happiness',onWeather:weather=>visitors.setWeather(weather)});
  let parkOperations=null,parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,gateAdmission=null,lastOperatingSample=0;
  let parkCleanliness=ParkCleanliness.create(M);
  const gateTarget=ParkGate.target(M);

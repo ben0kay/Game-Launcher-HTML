@@ -33,5 +33,19 @@ assert(!Items.acquire({...g,role:'mechanic',merchandise:undefined},'balloon'));
 const broke=customer(4,10);assert(shops.join(broke,shop));broke.money=0;
 for(let i=0;i<300&&broke.stage!=='wandering';i++)shops.tick(.1,n=>paid+=n);
 assert(!broke.merchandise);assert.equal(broke.money,0);assert.equal(paid,3);assert.equal(broke.lastIndoorShop,undefined);assert.equal(shop.served,1);assert(!shops.canEnter(customer(5,NaN),shop));
-const html=read('index.html'),sw=read('park-sw.js');assert(html.indexOf('assets/visitor-items.js?v=1')<html.indexOf('assets/registry.js?'));assert(sw.includes('assets/visitor-items.js?v=1'));
+const html=read('index.html'),sw=read('park-sw.js');assert(html.indexOf('assets/visitor-items.js?v=2')<html.indexOf('assets/registry.js?'));assert(sw.includes('assets/visitor-items.js?v=2'));
 console.log('MERCH-01: purchase quote, affordability, slot limits, template invalidation, wearable overlay, stowing and culling bounds passed.');
+
+const rain=M.weather.types.light_rain,sun=M.weather.types.sunny;
+const u=M.place(park,'umbrella_shop',20,35,0).build;assert(u);park.minutes+=8;M.finishConstruction(park.builds,park.minutes);
+let current=rain;const retail=Shops.create(()=>.5,null,null,null,()=>current);retail.sync(park.builds,V.graph(park.builds));const umbrellaShop=retail.shops.get(M.ownerKey(u));assert(umbrellaShop.access);
+const wet={...customer(12,20),...V.center(umbrellaShop.access.entry),node:umbrellaShop.access.entry,rainwearPreference:'umbrella'};
+assert(Items.acquire(wet,'balloon'));const balloon=templates.guestTemplate(wet);
+current=sun;assert(!retail.canEnter(wet,umbrellaShop));current=rain;assert(retail.join(wet,umbrellaShop));let sales=0;
+for(let i=0;i<300&&wet.stage!=='wandering';i++)retail.tick(.1,n=>sales+=n);
+assert.equal(sales,5);assert.equal(wet.money,15);assert.equal(wet.merchandise.carry.id,'balloon');assert.equal(wet.merchandise.weatherCarry.id,'umbrella');assert.equal(wet.rainwearEquipped.id,'umbrella');assert(!retail.canEnter(wet,umbrellaShop));
+const umbrella=templates.guestTemplate(wet);assert.notEqual(umbrella,balloon);assert(umbrella.every(Number.isFinite));assert.equal(templates.guestTemplate(wet),umbrella);
+wet.stage='shopInside';assert.notEqual(templates.guestTemplate(wet),umbrella);wet.stage='wandering';assert.equal(templates.guestTemplate(wet),umbrella);
+Items.syncWeather(wet,sun);assert.equal(wet.rainwearEquipped,null);assert.equal(templates.guestTemplate(wet),balloon);
+const colors=new Set();for(let i=0;i<20;i++){assert(Items.syncWeather(wet,rain));colors.add(wet.rainwearEquipped.color);assert(!Items.syncWeather(wet,rain));for(const lod of ['high','medium','low']){const mesh=templates.guestTemplate(wet,lod);assert(mesh.every(Number.isFinite));for(let j=0;j<mesh.length;j+=10)assert(Math.hypot(mesh[j],mesh[j+1],mesh[j+2])+.055<2.5);}Items.syncWeather(wet,sun);}
+assert(colors.size>1);assert.equal(wet.money,15);assert.equal(wet.merchandise.weatherCarry.id,'umbrella');assert.equal(templates.guestTemplate(wet),balloon);
