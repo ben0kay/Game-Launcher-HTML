@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.289
+# GPT Theme Park — v0.5.290
+
+**Visitor Life 13A/B — Guest Insights:** `simulation/visitors/guest-insights.js` aggregates observed guests inside during the existing requested HUD stats pass; `ui/hud/guest-insights-panel.js` and `guest-insights.css` own compact Happiness/Demographics/Activities/Departures views. Current age groups come from runtime profiles; age activity filter, access counts, mood and activity shares use inside denominators. Session completed-visit durations use two running counters, not histories or new save fields. Park-wide feedback uses observed stamina (≤30%) and existing missed-service demand (≥5), with demand/rating shortcuts. No new tick work, RNG, routing, provider queries per guest or visitor decision changes. Focused helper regression; full CI and device verification pending.
 
 Visitor Life roadmap: Phase 12 remaining work deferred; Phase 13 expands the existing right-side Guest Happiness smile-button panel into tabbed Guest Insights, keeping the original happiness view, separate Facility Demand, stable IDs and HUD cadence. No new toolbar icon or gameplay changes.
 
