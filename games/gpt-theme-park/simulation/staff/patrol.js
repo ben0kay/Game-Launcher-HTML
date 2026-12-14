@@ -39,6 +39,57 @@ const ParkStaffPatrol=(()=>{
  const nextGoal=(goal,count)=>(goal+1)%count;
  // Presentation colour is role metadata, not employee identity.
  const color=role=>role?.patrolColor??'#b5c4d4';
- return {minPoints,maxPoints,valid,compile,reachable,nextGoal,color};
+ // Free roaming: a real reachable destination, not a random hop at every tile.
+ // Cache component membership and a bounded number of shared route fields.
+ function createRoaming(random,center,routeMap){
+  let graph=null,budget=0;
+  const components=new Map(),fields=new Map();
+  function sync(net){
+   if(graph&&graph.paths===net.paths&&graph.neighbors===net.neighbors&&graph.distance===net.distance)return false;
+   graph=net;components.clear();fields.clear();return true;
+  }
+  function component(start){
+   if(components.has(start))return components.get(start);
+   if(!graph.paths.has(start))return null;
+   const nodes=[start];components.set(start,nodes);
+   for(let i=0;i<nodes.length;i++)for(const n of graph.neighbors(nodes[i])){
+    if(!components.has(n)){components.set(n,nodes);nodes.push(n);}
+   }
+   return nodes;
+  }
+  function plan(start){
+   if(budget<=0||!graph)return null;
+   const nodes=component(start);
+   if(!nodes||nodes.length<2)return null;
+   budget--;
+   const origin=center(start),count=Math.min(4,nodes.length),offset=Math.floor(random()*nodes.length);
+   let goal=null,best=-1;
+   // Sample across the reachable park, preferring a longer walk.
+   for(let i=0;i<count;i++){
+    const k=nodes[(offset+Math.floor(i*nodes.length/count))%nodes.length];
+    if(k===start)continue;
+    const point=center(k),distance=Math.abs(point.x-origin.x)+Math.abs(point.z-origin.z);
+    if(distance>best){best=distance;goal=k;}
+   }
+   if(goal===null)return null;
+   let field=fields.get(goal);
+   if(!field){
+    field=routeMap(graph,goal);
+    if(fields.size>=4)fields.delete(fields.keys().next().value);
+    fields.set(goal,field);
+   }
+   // Keep just the committed hops on the employee, not a map-sized field.
+   const next=Object.create(null);
+   let k=start,steps=0;
+   while(k!==goal){
+    const n=field[k];
+    if(!(n>=0)||!graph.paths.has(n)||!graph.neighbors(k).includes(n)||++steps>nodes.length)return null;
+    next[k]=n;k=n;
+   }
+   return {goal,next};
+  }
+  return {sync,beginTick:()=>{budget=2;},plan};
+ }
+ return {minPoints,maxPoints,valid,compile,reachable,nextGoal,color,createRoaming};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaffPatrol;

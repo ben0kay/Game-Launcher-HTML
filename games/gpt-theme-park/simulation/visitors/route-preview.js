@@ -69,8 +69,8 @@ const ParkVisitorRoute=(()=>{
    else if(visit.phase==='enter')append(visit.site.door);
    else if(visit.phase==='exit'&&valid(visit.entry))append(center(visit.entry));
   }else if(!w.payrollPaused&&!w.pendingDismissal){
-   const goal=w.record?.patrol?.[w.goal];
-   publicLeg(w.routes?.[w.goal],goal);
+   const goal=w.roaming?.goal??w.record?.patrol?.[w.goal];
+   publicLeg(w.roaming?.next??w.routes?.[w.goal],goal);
   }
   return points.length>1?points:[];
  }

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.379
+# GPT Theme Park — v0.5.380
+
+OPS-06I initial balance: new hires receive 12 park hours of grace; sustained happiness at or below 25% produces a warning after 12 park hours and resignation after a further 24. Recovery at 40% still resets risk; funded saved timers and safe exits are unchanged. Positive staff boredom accumulation and its happiness penalty are halved; physical needs and recovery remain unchanged. Free-roaming staff retain a reachable destination and committed path until arrival, work, welfare, manual patrol or topology change. Shared component lookup, at most two new plans per tick, four cached route fields and compact retained hops; selected-person route reads do not search. Focused fixtures added; full integration and desktop/mobile scale verification remain outstanding.
 
 SPORT-01 — v0.5.379: Tennis Court under Attractions > Sports, 7×11 tiles, $3,200, two players only, $5 per completed visit, 25 simulation-second match (adjustable). Shared paired-play session uses ATTR-01 experience preferences and browse claims, one central access tile, validated local approach routes, left/right walking, cached decorative ball, waiting timeout, safe drain and exact-once existing completion payment. No public navigation changes, new durable fields or scoring physics. Full CI and live visual verification pending.
 

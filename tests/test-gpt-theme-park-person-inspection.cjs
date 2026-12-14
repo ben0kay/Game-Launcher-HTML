@@ -16,7 +16,8 @@ function verify(readStaff){
  assert(xs(readStaff({...worker,x:4,rest:{...rest,phase:'exit'}},net,center))==='4,3','welfare exit');
  assert(readStaff({...worker,rest:{...rest,phase:'resting'}},net,center).length===0,'resting');
  assert(xs(readStaff({...worker,record:{patrol:[3,0]},routes:[target.route],goal:0},net,center))==='0,1,2,3','patrol');
- assert(xs(readStaff(worker,net,center))==='0,1','wandering next hop');
+ assert(xs(readStaff(worker,net,center))==='0,1','unplanned current hop');
+ assert(xs(readStaff({...worker,roaming:{goal:3,next:target.route}},net,center))==='0,1,2,3','complete committed roaming route');
  assert(readStaff({...worker,payrollPaused:true},net,center).length===0,'payroll pause');
  assert(readStaff({...worker,hidden:true},net,center).length===0,'hidden');
  assert(xs(readStaff({...worker,job:{target:{...target,route:[1,0,3,-1]},phase:'approach'}},net,center))==='0,1','cycle bounded, no fabricated corridor');

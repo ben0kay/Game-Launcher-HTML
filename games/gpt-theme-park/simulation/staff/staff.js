@@ -103,7 +103,7 @@ const ParkStaff=(()=>{
    const centre=preferred||builds.find(b=>M.items[b.id]?.recruitment&&M.ownerKey(b)===worker.record.home)||
     builds.find(b=>M.items[b.id]?.recruitment);
    const front=centre&&M.shopFront(centre);
-   worker.node=null;worker.target=null;worker.previous=null;worker.y=0;
+   worker.node=null;worker.target=null;worker.previous=null;worker.roaming=null;worker.y=0;
    if(front){
     worker.x=front.x+front.dx*(front.edge-.4);
     worker.z=front.z+front.dz*(front.edge-.4);
@@ -117,6 +117,8 @@ const ParkStaff=(()=>{
   }
 
   const patrolPlans=new Map();let patrolRevision=0;
+  const roaming=Patrol.createRoaming(random,Movement.center,RouteChoice.routeMap);
+  roaming.sync(net);
   const patrolStart=w=>w.target??w.node??w.rest?.entry??w.job?.target?.entry??null;
   function previewPatrol(worker,points,previous=null){
    if(!workers.includes(worker)||worker.pendingDismissal||worker.roleId==='ride_attendant')return null;
@@ -146,11 +148,13 @@ const ParkStaff=(()=>{
   function sync(nextBuilds,nextNet,rides=rideOperations,facilities){
    const topologyChanged=net.paths!==nextNet.paths;
    builds=nextBuilds;net=nextNet;rideOperations=rides;dispatchIn=0;
+   const roamingChanged=roaming.sync(net);
    engineeringAssets=builds.filter(M.mechanicRepair);
    waste?.sync(builds,net);
    assignments.sync(builds);
    welfare.sync(builds,net,workers);
    for(const worker of workers){
+    if(roamingChanged)worker.roaming=null;
     if(topologyChanged&&worker.job?.local&&!localRouteValid(worker.job))releaseJob(worker.job);
     // Visible posts retain their service path until egress, even if access changes.
     if(worker.job?.provider.safeDismissal&&!worker.job.local&&insideJob(worker.job)){worker.routes=patrolRoutes(worker);continue;}
@@ -208,12 +212,12 @@ const ParkStaff=(()=>{
    if(!Patrol.valid(points,k=>Number.isInteger(k)&&net.paths.has(k)))return false;
    const plan=previewPatrol(worker,points);
    if(!plan)return false;
-   worker.record.patrol=plan.keys.slice();worker.goal=0;storePatrol(worker,plan);
+   worker.record.patrol=plan.keys.slice();worker.goal=0;worker.roaming=null;storePatrol(worker,plan);
    return true;
   }
   function clearPatrol(worker){
    if(!workers.includes(worker)||!worker.record.patrol)return false;
-   delete worker.record.patrol;storePatrol(worker,null);worker.goal=0;return true;
+   delete worker.record.patrol;storePatrol(worker,null);worker.goal=0;worker.roaming=null;return true;
   }
 
   function protects(b){
@@ -238,16 +242,17 @@ const ParkStaff=(()=>{
   }
   function choose(worker){
    if(worker.node===null)return;
-   if(welfare.approach(worker))return;
+   if(welfare.approach(worker)){worker.roaming=null;return;}
    if(worker.routes){
     const points=worker.record.patrol;
     if(worker.node===points[worker.goal])worker.goal=Patrol.nextGoal(worker.goal,points.length);
     const next=worker.routes[worker.goal][worker.node];
-    if(next>=0){worker.target=next;return;}
+    if(next>=0){worker.roaming=null;worker.target=next;return;}
    }
-   const adjacent=net.neighbors(worker.node);
-   const options=adjacent.length>1?adjacent.filter(k=>k!==worker.previous):adjacent;
-   worker.target=options[Math.floor(random()*options.length)]??null;
+   // Keep the destination until arrival or an authoritative interruption.
+   if(worker.roaming?.goal===worker.node||!(worker.roaming?.next[worker.node]>=0))
+    worker.roaming=roaming.plan(worker.node);
+   worker.target=worker.roaming?.next[worker.node]??null;
   }
 
   function unassign(job){
@@ -610,6 +615,7 @@ const ParkStaff=(()=>{
    if(!funded){
     // Preserve partial progress. Only safe egress is allowed while unfunded.
     for(const worker of workers){
+     worker.roaming=null;
      const job=worker.job;
      if(job){
       if(!job.local&&insideJob(job)){beginExit(job);stepJob(worker,dt);}
@@ -621,6 +627,7 @@ const ParkStaff=(()=>{
     lastEngineeringMinute=state.minutes;finishDismissals();dispatchIn=0;return;
    }
    localJobs.tick(parkMinutes);
+   roaming.beginTick();
    for(const worker of workers){
     if(worker.hidden||worker.pendingDismissal)continue;
     if(worker.optionalWelfareIn>0)worker.optionalWelfareIn-=dt;
@@ -652,6 +659,7 @@ const ParkStaff=(()=>{
     if(worker.pendingDismissal){if(worker.job)stepJob(worker,dt);else welfare.step(worker,dt,false);continue;}
     if(worker.hidden)continue;
     if(!worker.job)discoverLocal(worker);
+    if(worker.job||worker.rest)worker.roaming=null;
     if(worker.job){
      const job=worker.job,working=job.provider.id===research.provider.id&&job.phase==='work';
      stepJob(worker,dt);
@@ -694,7 +702,7 @@ const ParkStaff=(()=>{
     else releaseJob(worker.job);
    }
    welfare.cancel(worker);
-   worker.pendingDismissal=reason;storePatrol(worker,null);
+   worker.pendingDismissal=reason;worker.roaming=null;storePatrol(worker,null);
    pendingDismissals++;
    state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;
    finishDismissals();

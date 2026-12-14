@@ -3,9 +3,9 @@
 const ParkStaffLife=(()=>{
  const builtinCourses=Object.freeze([{"id":"mechanic_training","name":"Engineering skills","roles":["mechanic"],"minutes":120,"cost":250},{"id":"janitor_training","name":"Cleaning and hygiene","roles":["janitor"],"minutes":90,"cost":150},{"id":"scientist_training","name":"Research methods","roles":["scientist"],"minutes":150,"cost":350},{"id":"attendant_training","name":"Ride operations","roles":["ride_attendant"],"minutes":90,"cost":175}].map(c=>Object.freeze({...c,roles:Object.freeze(c.roles)})));
  const defaults=Object.freeze({
-  boredomRates:Object.freeze({idle:.1,walking:.06,working:.08,training:-.1}),
-  boredomThreshold:65,boredomMoodRate:.006,workMoodBonus:.25,
-  retention:Object.freeze({low:25,recover:40,graceMinutes:120,warningMinutes:180,responseMinutes:180})
+  boredomRates:Object.freeze({idle:.05,walking:.03,working:.04,training:-.1}),
+  boredomThreshold:65,boredomMoodRate:.003,workMoodBonus:.25,
+  retention:Object.freeze({low:25,recover:40,graceMinutes:720,warningMinutes:720,responseMinutes:1440})
  });
  const cap=value=>Math.max(0,Math.min(100,value));
  const courseId=value=>typeof value==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(value);
