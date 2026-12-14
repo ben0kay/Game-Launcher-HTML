@@ -1,0 +1,71 @@
+'use strict';
+// Read-only presentation of the existing ParkFinance daily ledger.
+const ParkFinanceView=(()=>{
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../../simulation/time-climate/calendar.js');
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../../simulation/finance/ledger.js');
+ const periods=Object.freeze({day:1,week:7,month:30,year:365});
+ const groups=Object.freeze({operating:'Operating',capital:'Capital',financing:'One-time funding / adjustments'});
+ const format=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+ const money=n=>format.format(n);
+ const signed=n=>n>0?'+'+money(n):money(n);
+ const date=day=>Calendar.clock((day-1)*Calendar.MINUTES_PER_DAY).date;
+ const toCents=n=>Math.round(n*100);
+ const total=(rows,field)=>rows.reduce((n,r)=>n+toCents(r[field]),0)/100;
+ function history(snapshot,period){
+  if(!snapshot||!Object.hasOwn(periods,period))return [];
+  const bins=[];
+  for(const row of snapshot.daily){
+   const month=Calendar.clock((row.day-1)*Calendar.MINUTES_PER_DAY).month;
+   let last=bins.at(-1);
+   if(!last||period==='year'&&last.month!==month||period==='month'&&last.days.length>=5||period==='week'||period==='day'){
+    last={month,days:[]};bins.push(last);
+   }
+   last.days.push(row);
+  }
+  return bins.map(b=>{
+   const first=b.days[0].day,end=b.days.at(-1).day;
+   const label=period==='year'?date(first).split(' ')[0]:date(first);
+   return {first,end,label,range:first===end?date(first)+' (day '+first+')':date(first)+' – '+date(end)+' (days '+first+'–'+end+')',
+    income:total(b.days,'income'),expenses:total(b.days,'expenses'),net:total(b.days,'net')};
+  });
+ }
+ function categoryRows(snapshot,field){
+  if(!snapshot||!['income','expenses'].includes(field))return [];
+  return Object.keys(groups).flatMap(group=>snapshot.breakdown.filter(r=>r.group===group&&r[field]>0)
+   .sort((a,b)=>b[field]-a[field]||a.label.localeCompare(b.label)).map(r=>({id:r.id,label:r.label,group,groupLabel:groups[group],value:r[field]})));
+ }
+ function axisMax(value){
+  if(!(value>0))return 1;
+  const magnitude=10**Math.floor(Math.log10(value)),ratio=value/magnitude;
+  return ([1,2,5,10].find(n=>n>=ratio)??10)*magnitude;
+ }
+ function report(park,period){
+  if(!park||!Object.hasOwn(periods,period))return null;
+  const data=Finance.snapshot(park,periods[period]);if(!data)return null;
+  const capital=data.breakdown.filter(row=>row.group==='capital');
+  return {...data,period,history:history(data,period),capitalSpend:total(capital,'expenses')-total(capital,'income'),
+   incomeRows:categoryRows(data,'income'),expenseRows:categoryRows(data,'expenses')};
+ }
+ // Cumulative pairs are monotonic. This cheap key detects both sides even when
+ // cash is unchanged; do not aggregate history until a visible panel needs it.
+ function revisionKey(park,period){
+  if(!park?.finance)return '';
+  return JSON.stringify([period,Math.floor(park.minutes/Calendar.MINUTES_PER_DAY),park.cash,park.finance.since,park.finance.totals]);
+ }
+ const utilityDefs=Object.freeze([
+  Object.freeze({id:'electricity',label:'Electricity',rateKey:'electricityKw',unit:'kW',consumedUnit:'kWh'}),
+  Object.freeze({id:'water',label:'Water',rateKey:'waterLitresPerHour',unit:'L/h',consumedUnit:'L'})
+ ]);
+ const nonnegative=value=>Number.isFinite(value)&&value>=0?value:null;
+ function utilityRows(report,demand,billing){
+  return utilityDefs.map(def=>{
+   const paid=report?.breakdown.find(r=>r.id===def.id)?.expenses??0;
+   // Optional billing owner supplies explicit current liability and cumulative
+   // metered usage. Missing data stays null rather than becoming a fictional zero.
+   const bill=billing?.resources?.[def.id];
+   return {...def,rate:nonnegative(demand?.[def.rateKey]),paid,owed:nonnegative(bill?.outstanding),consumed:nonnegative(bill?.consumed)};
+  });
+ }
+ return {periods,groups,money,signed,date,history,categoryRows,axisMax,report,revisionKey,utilityRows};
+})();
+if(typeof module!=='undefined')module.exports=ParkFinanceView;

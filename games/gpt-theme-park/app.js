@@ -238,7 +238,10 @@
  function invalidate(){frames.invalidate()}
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
- const insightNames=['facility','happiness','staff','cleanliness'];
+ const insightNames=['facility','happiness','staff','cleanliness','finance'];
+ const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.()});
+ let lastFinancePaint=-Infinity;
+ function openFinance(){if(!inPark)return;if(gateInspector.active)closeStructure();showInsight('finance');$('finance-toggle').focus({preventScroll:true});}
  const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers,getCleaningJobs:()=>crew.workers.filter(w=>w.roleId==='janitor'&&w.job&&!w.pendingDismissal).length});
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
@@ -254,13 +257,14 @@
   }
   if(next==='happiness'&&previous!=='happiness')guestInsights.reset();
   if(next==='cleanliness')cleanlinessPanel.paint();
+  else if(next==='finance')financePanel.paint();
   else if(next)paintInsights(visitors.stats(false,next==='happiness'));
   else if(focus&&previous)$(previous+'-toggle').focus({preventScroll:true});
   if(next!=='staff')patrolOverlay.hide();
   invalidate();
  }
  for(const name of insightNames){
-  $(name+'-toggle').onclick=()=>{if(name==='staff'&&insight!=='staff')openStaffRoster();else showInsight(insight===name?null:name)};
+  $(name+'-toggle').onclick=()=>{if(name==='staff'&&insight!=='staff')openStaffRoster();else if(name==='finance'&&insight!=='finance')openFinance();else showInsight(insight===name?null:name)};
   $(name+'-window').querySelector('[data-insight-close]').onclick=()=>showInsight(null,true);
  }
  function openStaffRoster(scope=null){
@@ -345,6 +349,7 @@
  $('staff-all').onclick=()=>{openStaffRoster();staffDashboard.select('employees')};
  $('recruitment-roster').onclick=()=>{recruitmentDialog.close();openStaffRoster();staffDashboard.select('employees')};
  function paintInsights(stats){
+  if(insight==='finance')financePanel.paint();
   if(insight==='staff')paintStaffRoster();
   if(insight==='cleanliness')cleanlinessPanel.paint();
   if(insight==='happiness'){
@@ -374,7 +379,7 @@
  let parkOperations=null,parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,gateAdmission=null,lastOperatingSample=0;
  let parkCleanliness=ParkCleanliness.create(M);
  const gateTarget=ParkGate.target(M);
- const gateInspector=ParkGateInspector.create({$,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),finance:days=>ParkFinance.snapshot(state,days),operations:()=>parkOperations.snapshot(),connected:!!gateAdmission.accessFor().length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onOperatingChange:open=>{gateAdmission.setOpen(open);invalidate()},onLayout:()=>{syncViewport();invalidate()}});
+ const gateInspector=ParkGateInspector.create({$,onFinance:openFinance,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),finance:days=>ParkFinance.snapshot(state,days),operations:()=>parkOperations.snapshot(),connected:!!gateAdmission.accessFor().length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onOperatingChange:open=>{gateAdmission.setOpen(open);invalidate()},onLayout:()=>{syncViewport();invalidate()}});
  $('park-rating').addEventListener('click',()=>{if(active()&&!placementActive())openGate('rating')});
  function guestPayment(fee,category){ParkFinance.change(state,ParkFinance.guestCategory(fee,category),fee);parkStatistics.guestPayment(fee,category);evaluateMilestones();paintClock()}
  function evaluateMilestones(){
@@ -425,7 +430,7 @@
   const park=M.normalize(s);
   if(!park){toast('This saved park could not be loaded');return}
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
-  state=park;ParkFinance.enable(state);placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
+  state=park;ParkFinance.enable(state);financePanel.reset();placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
    parkOperations=ParkFinance.createMetrics();parkOperations.register('statistics',()=>parkStatistics.snapshot());parkOperations.register('payroll',()=>crew.payrollInfo());parkOperations.register('staff',()=>ParkOperations.summarize({M,crew,construction:buildingProjects,cleanliness:parkCleanliness.snapshot(),minutes:state.minutes}));
   gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
@@ -1080,7 +1085,7 @@
   return b;
  }
  function openGate(tab='overview'){
-  if(!active()||placementActive())return;closeGuest();closeStaff();closeStructure();clearTool();category=null;$('category-panel').hidden=true;showInsight(null);
+  if(!active()||placementActive())return;if(tab==='finances'){openFinance();return;}closeGuest();closeStaff();closeStructure();clearTool();category=null;$('category-panel').hidden=true;showInsight(null);
   document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;gateInspector.open(tab);syncViewport();invalidate();
  }
  function inspectStructure(p){
@@ -1422,7 +1427,7 @@
  if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz,movementHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
   if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues(buildingProjects,M,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}
   if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild('construction');paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics();lastMinute=m;paintClock();frames.dirty=true}}
- if(inPark&&!run)debug?.tick(0);
+ if(inPark&&!run){debug?.tick(0);if(insight==='finance'&&now-lastFinancePaint>=500){lastFinancePaint=now;financePanel.paint()}}
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}
  updateParkAudio(now,run,paused||loadDialog.open);
