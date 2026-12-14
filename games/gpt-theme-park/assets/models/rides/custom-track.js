@@ -82,7 +82,85 @@ const ParkCustomTrackModels=(()=>{
   if(g.ok){channel(g.line,'#65eec0');cylinder(t.x,.66,t.z,.23,.19,.10,'#e6fff0',12)}
   else if(Number.isFinite(t.x)&&Number.isFinite(t.z)&&Math.hypot(t.x-p.x,t.z-p.z)<34)rod([p.x,.65,p.z],[t.x,.65,t.z],.09,'#e86660',6);
  }
- return {channel,waterFlow,trackGhost};
+ // COASTER-03: render only the committed section, using its authoritative
+ // samples and endpoint poses. Preview, collision, payments and saves stay separate.
+ function coasterSection(record,profile,level=1){
+  const {section,a,end}=record,{samples,supports}=section;
+  if(samples.length<2)return;
+  const style=profile.visual??{},metal=(color)=>geo.surface(color,'paintedMetal');
+  const rail=metal(style.rail??'#a5da37'),spine=metal(style.spine??'#39464c'),
+   tie=metal(style.tie??'#839344'),column=metal(style.column??'#38454e'),
+   collar=metal(style.collar??'#849097'),foot=geo.surface(style.foot??'#a3a8a1','concrete');
+  const sides=level===0?6:level===2?12:8,spacing=level===0?1.35:level===2?.60:.82;
+  const normalize=v=>{const n=Math.hypot(...v);return n>1e-9?v.map(x=>x/n):null};
+  const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  const tangent=p=>[Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),Math.cos(p.yaw)*Math.cos(p.pitch)];
+  const frame=(p,t)=>{
+   const lateral=normalize([-t[2],0,t[0]])??[1,0,0],vertical=cross(lateral,t);
+   const c=Math.cos(p.bank??0),s=Math.sin(p.bank??0),side=lateral.map((v,k)=>v*c+vertical[k]*s);
+   return {p,side,up:cross(side,t),t};
+  };
+  const frames=samples.map((p,i)=>{
+   const left=samples[Math.max(0,i-1)],right=samples[Math.min(samples.length-1,i+1)];
+   const t=i===0&&a?tangent(a):i===samples.length-1&&end?tangent(end):
+    normalize([right.x-left.x,right.y-left.y,right.z-left.z])??[0,0,1];
+   return frame(p,t);
+  });
+  const at=(f,l=0,h=0)=>[f.p.x+f.side[0]*l+f.up[0]*h,f.p.y+f.side[1]*l+f.up[1]*h,f.p.z+f.side[2]*l+f.up[2]*h];
+  // Shared cross-section rings at every sample keep the banked tube seams
+  // continuous; authored endpoint tangents make adjacent paid spans meet.
+  function tube(l,h,r,n,color){
+   const ring=f=>Array.from({length:n},(_,j)=>{const angle=j*2*Math.PI/n;return at(f,l+r*Math.cos(angle),h+r*Math.sin(angle))});
+   let previous=ring(frames[0]);
+   for(let i=1;i<frames.length;i++){
+    const next=ring(frames[i]);
+    for(let j=0;j<n;j++){const k=(j+1)%n;quad(previous[j],next[j],next[k],previous[k],color)}
+    previous=next;
+   }
+  }
+  const half=profile.rail.gauge/2,radius=profile.rail.radius;
+  tube(-half,0,radius,sides,rail);tube(half,0,radius,sides,rail);
+  tube(0,-.25,.135,level===0?4:6,spine);
+  // Ties are spaced by distance rather than sample index, so stretched spans
+  // do not produce implausibly long gaps or a pile of sleepers at each joint.
+  let distance=0,nextTie=spacing/2;
+  for(let i=1;i<frames.length;i++){
+   const A=frames[i-1],B=frames[i],len=Math.hypot(B.p.x-A.p.x,B.p.y-A.p.y,B.p.z-A.p.z);
+   if(len<1e-8)continue;
+   while(nextTie<distance+len){
+    const u=(nextTie-distance)/len,lerp=(x,y)=>x+(y-x)*u;
+    const p={x:lerp(A.p.x,B.p.x),y:lerp(A.p.y,B.p.y),z:lerp(A.p.z,B.p.z),bank:lerp(A.p.bank??0,B.p.bank??0)};
+    const t=normalize(A.t.map((v,k)=>lerp(v,B.t[k])))??B.t,f=frame(p,t);
+    rod(at(f,-half-.04,-.085),at(f,half+.04,-.085),.072,tie,level===0?4:6);
+    if(level!==0)for(const side of [-1,1])rod(at(f,side*half,-.08),at(f,0,-.25),.045,spine,4);
+    nextTie+=spacing;
+   }
+   distance+=len;
+  }
+  // Each support uses ONLY its registered support box. Footing, column,
+  // collars and diagonal braces never borrow neighbouring ground tiles.
+  for(const p of supports){
+   const x=(p.minX+p.maxX)/2,z=(p.minZ+p.maxZ)/2,w=p.maxX-p.minX,d=p.maxZ-p.minZ,H=p.maxY-p.minY;
+   if(H<=0)continue;
+   const base=Math.min(.24,H*.25),cap=Math.min(.20,H*.15),r=Math.min(profile.support.columnRadius,w*.24,d*.24);
+   box(x,p.minY,z,w*.92,base,d*.92,foot);
+   box(x,p.minY+base,z,w*.65,Math.min(.12,H*.12),d*.65,collar);
+   cylinder(x,p.minY+base,z,r*1.16,r*.86,H-base,column,sides);
+   if(H>1.1){
+    box(x,p.maxY-cap,z,w*.62,cap,d*.62,collar);
+    for(const sign of [-1,1]){
+     const h=Math.min(1.7,H*.42);
+     rod([x+sign*w*.31,p.maxY-h,z],[x,p.maxY-cap,z],r*.37,column,level===0?4:6);
+     if(level!==0)rod([x,p.maxY-h,z+sign*d*.31],[x,p.maxY-cap,z],r*.30,column,4);
+    }
+   }
+   if(level!==0&&H>2.2){
+    for(const y of [p.minY+base+.12,p.maxY-cap-.24])cylinder(x,y,z,r*1.22,r*1.22,.10,collar,sides);
+    for(const X of [-1,1])for(const Z of [-1,1])cylinder(x+X*w*.32,p.minY+base,z+Z*d*.32,.045,.045,.07,collar,6);
+   }
+  }
+ }
+ return {channel,waterFlow,trackGhost,coasterSection};
  }
  return {create};
 })();

@@ -14,7 +14,8 @@ const ParkScene=(()=>{
  function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes:buffers.bufferBytes}}
  const loc={};
  let size={w:0,h:0},triangles=0;
- let coasterDraftMesh,coasterDraftRevision;
+ let coasterDraftMesh,coasterDraftRevision,coasterDetailKey;
+ const coasterSectionArt=new WeakMap();
  let titleMeshes,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null,detailsKey=null,fxKey=null,detailsRevision=null,detailsPending=false;
@@ -52,7 +53,7 @@ const ParkScene=(()=>{
  const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
  const titleDiorama=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
- const {channel,waterFlow,trackGhost}=ParkCustomTrackModels.create(geo,ParkModel,ParkTrack);
+ const {channel,waterFlow,trackGhost,coasterSection}=ParkCustomTrackModels.create(geo,ParkModel,ParkTrack);
  const visuals=ParkVisualRegistry.create(ParkModel.items,
   {
    queue:{build:({b,x,z})=>queueTile(b,x,z),preview:previewQueue},
@@ -72,7 +73,7 @@ const ParkScene=(()=>{
  );
  const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);
  const upgradeVisuals=ParkUpgradeVisualRenderer.create(geo,ParkModel,{upload,release:releaseMesh});
- const {accessArrow,selectOutline,makeGhost,coasterTrack}=ParkOverlays.create(geo,ParkModel,visuals,{object,trackGhost,plotOutline});
+ const {accessArrow,selectOutline,makeGhost}=ParkOverlays.create(geo,ParkModel,visuals,{object,trackGhost,plotOutline});
  function captureVertices(make){
   const saved=verts;
   try{verts=[];make();return verts}finally{verts=saved}
@@ -310,12 +311,24 @@ const ParkScene=(()=>{
   carnivalMesh=replace(carnivalMesh,()=>{for(const game of animated)visuals[game.build?.id]?.effect?.(game,animate)});
  }
  const draftRevision=changes?.coaster??revision;
- if(coasterDraftRevision!==draftRevision){
-  coasterDraftRevision=draftRevision;
+ const detail=geo.getModelProfile();
+ if(coasterDraftRevision!==draftRevision||coasterDetailKey!==detail.key){
+  const mark=prof?.mark();
+  coasterDraftRevision=draftRevision;coasterDetailKey=detail.key;
   coasterDraftMesh=upload(()=>{
-   for(const b of builds)if(b.coasterRoute?.pillars.length)
-    coasterTrack(ParkModel.coaster.geometry(b).map(record=>record.section),'#8ba59b');
+   for(const b of builds)if(b.coasterRoute?.pillars.length){
+    const profile=ParkModel.items[b.id].coasterTrackProfile;
+    for(const record of ParkModel.coaster.geometry(b)){
+     let cached=coasterSectionArt.get(record.section);
+     if(!cached||cached.key!==detail.key||cached.profile!==profile){
+      cached={key:detail.key,profile,vertices:new Float32Array(captureVertices(()=>coasterSection(record,profile,detail.level)))};
+      coasterSectionArt.set(record.section,cached);
+     }
+     for(const value of cached.vertices)verts.push(value);
+    }
+   }
   },coasterDraftMesh);
+  rebuildEnd('coasterArt',mark);
  }
  const key=ghost?.coaster?ghost:ghost?JSON.stringify(ghost):'';
  if(ghostKey!==key){
@@ -336,7 +349,7 @@ const ParkScene=(()=>{
  mesh(selectedMesh,0,-1,0,[0,0],.20);
  growthMeshes.draw(growth,mesh,selection,hover);
  const shadowMark=prof?.mark();
- const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,drawStatic,selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
+ const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,()=>{drawStatic();mesh(coasterDraftMesh)},selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
  shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh);prof?.end('shadows',shadowMark);
  if(lighting.night>0)groundLights.draw(builds,revision,lighting.night,(perspective||view).sphereVisibility(size.w,size.h),mesh);
  if(animate&&waterMesh?.count){

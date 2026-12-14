@@ -56,7 +56,8 @@ const ParkTrackProfiles=(()=>{
    // Legacy minimal profiles remain accepted. Detailed draft profiles opt into
    // the shared validated editor/rail/train contract.
    if(source.limits!==undefined||source.rail!==undefined||source.train!==undefined)validatePillarMetadata(source);
-   profiles.set(id,Object.freeze({...source,...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
+   if(source.visual!==undefined&&(!source.visual||typeof source.visual!=='object'||!['rail','spine','tie','column','collar','foot'].every(key=>/^#[0-9a-fA-F]{6}$/.test(source.visual[key]))))throw new Error('Invalid track visual palette: '+id);
+   profiles.set(id,Object.freeze({...source,...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
     span:Object.freeze({...span}),anchors:anchors?Object.freeze({entry:Object.freeze({...anchors.entry}),exit:Object.freeze({...anchors.exit})}):null,support:support?Object.freeze({...support}):null,
     slots:slots?Object.freeze(slots.map(slot=>Object.freeze({...slot}))):null,editor:Object.freeze([...editor])}));
   }
@@ -73,6 +74,7 @@ const ParkTrackProfiles=(()=>{
  const drafts=create([{id:'custom_steel_coaster',mode:'pillar',sockets:['steel_standard'],
   anchors:stationDesign.track.anchors,editor:['position','height','pitch','yaw','bank','autoHeading','autoGrade','reset'],
   rail:{gauge:stationDesign.track.gauge,radius:stationDesign.track.railRadius},
+  visual:{rail:'#a5da37',spine:'#29373f',tie:'#8ab23d',column:'#34434d',collar:'#818f96',foot:'#a2a8a1'},
   span:{min:3,max:18},placementRadius:.65,
   support:{width:1.2,depth:1.2,columnRadius:.20},cost:110,supportCost:65,
   limits:{height:{min:1,max:36,step:.5},pitch:{min:degrees(-60),max:degrees(60),step:degrees(5)},
