@@ -96,9 +96,9 @@ const ParkTrackProfiles=(()=>{
   anchors:stationDesign.track.anchors,editor:['position','height','pitch','yaw','bank','autoHeading','autoGrade','reset'],
   rail:{gauge:stationDesign.track.gauge,radius:stationDesign.track.railRadius},
   visual:{rail:'#a5da37',spine:'#29373f',tie:'#8ab23d',column:'#34434d',collar:'#818f96',foot:'#a2a8a1',assemblyLength:2.4},
-  span:{min:3,max:18},placementRadius:.65,
+  span:{min:3,max:26},placementRadius:.65,
   support:{width:1.2,depth:1.2,columnRadius:.20},cost:110,supportCost:65,
-  limits:{height:{min:1,max:36,step:.5},pitch:{min:degrees(-60),max:degrees(60),step:degrees(5)},
+  limits:{height:{min:1,max:36,step:.5},pitch:{min:degrees(-80),max:degrees(80),step:degrees(5)},
    yaw:{min:-Math.PI,max:Math.PI,step:degrees(5)},bank:{min:degrees(-65),max:degrees(65),step:degrees(5)},maxPillars:128},
   train:{cars:3,carSpacing:2.65,halfWidth:.9,halfLength:1.15,above:2.1,below:.3},slots:draftSlots,
   trainMotion:{uphill:2.3,downhill:7.5,flat:5.6,min:.85,upGrade:.18,downGrade:-.15,departure:4,arrival:5,stationSpeed:1.8},
@@ -109,7 +109,7 @@ const ParkTrackProfiles=(()=>{
   // Static rail/spine/tie bound covers every orientation and detail level.
   // Temporary owner-approved playtest: station, adjacent-car and train-to-support checks do not block this profile.
    trainClearance:{halfWidth:.84,halfLength:1.13,below:.19,above:2.02,supportGap:.32,adjacentOverlap:.35,checkStation:false,checkAdjacentCars:false,checkSupports:false},
-  constructionClearance:{staticRadius:.60,margin:.15,minRadius:1.5,maxGrade:Math.tan(degrees(60)),maxBankRate:degrees(30)},
+  constructionClearance:{staticRadius:.60,margin:.15,minRadius:.5,maxGrade:Math.tan(degrees(80)),maxBankRate:degrees(30)},
   envelope:{radius:2.7,below:2.7,above:2.7}}]);
  function straightLoadingLane({entry,exit},profile,item){
   const dx=exit.x-entry.x,dz=exit.z-entry.z,heading=Math.atan2(dx,dz);

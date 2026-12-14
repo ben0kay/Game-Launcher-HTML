@@ -27,3 +27,24 @@ for(const closed of [false,true]){
  if(closed){const operational=Circuit.compile(relaxed,ends,make(relaxed,points,true,true),lane);assert(operational);assert.equal(operational.clearanceIssue,'');assert(operational.duration>0);}
 }
 console.log('Coaster playtest: 4 portal approaches, open/closed adjacent overlap, operational compilation and optional support rejection passed.');
+
+
+ // Magnetically powered playtest: tighter vertical transitions, steeper grades
+ // and longer 3D pillar spans without changing the shared motion engine.
+const Core=require(root+'track-core.js');
+const previousShape={...relaxed.constructionClearance,minRadius:1.5,maxGrade:Math.tan(Math.PI/3)};
+assert.equal(relaxed.span.max,26);
+assert.equal(relaxed.limits.pitch.max,80*Math.PI/180);
+for(const [dx,y,oldReason] of [[4,6,'Turn is too sharp'],[8,12,'Track gradient exceeds the permitted limit'],[16,16,null]]){
+ const end={id:'hill',x:ends.exit.x+dx,y,z:ends.exit.z,yaw:Math.PI/2,pitch:0,bank:0};
+ if(oldReason)assert.equal(Core.pillarDiagnostic(ends.exit,end,previousShape).reason,oldReason);
+ else assert(Math.hypot(dx,y-ends.exit.y)>18);
+ assert.equal(Core.pillarDiagnostic(ends.exit,end,relaxed.constructionClearance),null);
+ assert.equal(check(relaxed,[end],true).diagnostic,null);
+}
+const steep={id:'steep',x:ends.exit.x+6,y:12,z:ends.exit.z,yaw:Math.PI/2,pitch:70*Math.PI/180,bank:0};
+assert(Profiles.validPose(relaxed,steep));
+assert(!Profiles.validPose(relaxed,{...steep,pitch:85*Math.PI/180}));
+assert(!Profiles.validPose(relaxed,{...steep,y:37}));
+assert(Core.pillarDiagnostic(ends.exit,{...ends.exit,x:ends.exit.x+4,yaw:-Math.PI/2},relaxed.constructionClearance));
+console.log('Coaster playtest: taller hills, tighter bends, steeper pose, longer spans and reversal rejection passed.');

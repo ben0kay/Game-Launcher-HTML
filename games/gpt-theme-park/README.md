@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.399
+# GPT Theme Park — v0.5.400
+
+Steel Viper magnetic-coaster playtest — v0.5.400: existing profile limits relaxed: minimum bend radius 1.5 → 0.5 world units, pitch and continuous curve gradient limit 60° → 80°, maximum 3D pillar span 18 → 26 units. Height cap 36, minimum span 3, bank limits/rate, reversal and degenerate tangent checks, ground, land and structural construction clearance remain unchanged. Existing station/car/support sweep opt-outs remain. Motion speeds unchanged: uphill 2.3, flat 5.6, downhill 7.5, station cap 1.8 wu/s, minimum 0.85; the lead-car tangent selects the speed band and a precompiled time/distance table drives the fixed-spacing train. No gravity/energy solver, new loop, UI, phase or save fields. Focused synthetic hill checks passed; live gameplay and full CI pending.
 
 CYCLONE-01 — Cyclone, starter Tier I Thrill (4×4, $2,400, eight seats, $4 fare, 12-second cycle). Shared tilt-spinner motion raises and tilts a cached ring; seat bases follow the same pose. Existing queues, construction, maintenance, pricing and saves; provisional 25 kW utility demand. Dedicated catalogue art. Focused motion fixture added; browser and full CI verification pending.
 
