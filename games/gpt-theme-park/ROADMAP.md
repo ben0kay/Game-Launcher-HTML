@@ -1006,7 +1006,10 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 #### COASTER-05 — Compiled train operation & shared ride lifecycle
 
-**Planned** · `coaster-05`
+**Part A implemented in v0.5.319 · Part B operation and certification pending** · `coaster-05`
+
+- COASTER-05A — compiled custom coaster motion and Steel Viper car art (v0.5.319). The new compiler joins immutable paid curve samples to the straight station lane, centers the entire train for loading, and uses existing Track Core distance/time tables with registered speed parameters and a station speed cap. The pillar-coaster motion adapter shares cached car poses with seats, art and future POV. Steel Viper's three four-seat cars use a separate rail-relative model. No guest admission, simulation, ride lifecycle or save changes yet; operational wiring and production train/passenger/station clearance certification remain COASTER-05B.
+- COASTER-05B: verify production car/passenger geometry and station lane, connect the compiler at committed construction/ride synchronization, use shared boarding/exit/dispatch/experience/maintenance and POV, ensure circuit edits cannot bypass occupancy or admission gates, and activate the asset only after focused operational integration tests. No duplicate guest or staff systems.
 
 - Compile a valid closed 3D circuit once per committed route revision using Track Core arc-length/orientation/time tables and station alignment. Select a reusable custom-coaster motion adapter with the compiled circuit instead of Skyloop's hardwired preset or Splash's boat pose. Reuse car meshes, boarding slots, shared seat transforms, passenger POV, queue and exit access, dispatch, prices, condition, repair/retrofit and safe evacuation. Start with a single train and a bounded grade-dependent lift/descent/braking speed profile, not full physics.
 - Use cached distance/time lookup and shared per-car pose sampling; avoid per-passenger spline compilation, independent camera paths or duplicate physics. Keep train, riders and camera synchronized across graphics quality, pause and accelerated time. Prevent admissions while incomplete/constructing/disconnected/closed; finish or evacuate occupied rides safely via CORE-13. No live editing of occupied circuits; preserve completed paid work and normal maintenance semantics.

@@ -66,7 +66,9 @@ const ParkTrackProfiles=(()=>{
     throw new Error('Invalid track construction clearance: '+id);
    if(source.supportHeightCost!==undefined&&(!Number.isFinite(source.supportHeightCost)||source.supportHeightCost<0))
     throw new Error('Invalid height-related support cost: '+id);
-   profiles.set(id,Object.freeze({...source,...(c?{constructionClearance:freeze({...c})}:{}),...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
+   const motion=source.trainMotion;
+   if(motion!==undefined&&(!motion||mode!=='pillar'||!source.train||!['uphill','downhill','flat','min','departure','arrival','stationSpeed'].every(k=>finitePositive(motion[k]))||!Number.isFinite(motion.upGrade)||!Number.isFinite(motion.downGrade)||motion.upGrade<=motion.downGrade||motion.min>Math.min(motion.uphill,motion.downhill,motion.flat,motion.stationSpeed)))throw new Error('Invalid train motion profile: '+id);
+   profiles.set(id,Object.freeze({...source,...(motion?{trainMotion:freeze({...motion})}:{}),...(c?{constructionClearance:freeze({...c})}:{}),...(source.visual?{visual:freeze({...source.visual})}:{}),...(source.limits?{limits:freezeLimits(source.limits),rail:freeze({...source.rail}),train:freeze({...source.train})}:{}),sockets:Object.freeze([...sockets]),envelope:Object.freeze({...envelope}),
     span:Object.freeze({...span}),anchors:anchors?Object.freeze({entry:Object.freeze({...anchors.entry}),exit:Object.freeze({...anchors.exit})}):null,support:support?Object.freeze({...support}):null,
     slots:slots?Object.freeze(slots.map(slot=>Object.freeze({...slot}))):null,editor:Object.freeze([...editor])}));
   }
@@ -89,6 +91,7 @@ const ParkTrackProfiles=(()=>{
   limits:{height:{min:1,max:36,step:.5},pitch:{min:degrees(-60),max:degrees(60),step:degrees(5)},
    yaw:{min:-Math.PI,max:Math.PI,step:degrees(5)},bank:{min:degrees(-65),max:degrees(65),step:degrees(5)},maxPillars:128},
   train:{cars:3,carSpacing:2.65,halfWidth:.9,halfLength:1.15,above:2.1,below:.3},slots:draftSlots,
+  trainMotion:{uphill:2.3,downhill:7.5,flat:5.6,min:.85,upGrade:.18,downGrade:-.15,departure:4,arrival:5,stationSpeed:1.8},
   // Provisional enclosing sphere for arbitrary pose orientations, including
   // passenger allowance. Station-lane and production carrier art still require
   // independent certification; this is not a clearance approval.

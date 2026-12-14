@@ -5,6 +5,18 @@ const ParkRideMotion=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../tracks/track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:require('../../assets/tracks/coaster.js');
+ const Custom=typeof ParkCustomCoasterCircuit!=='undefined'?ParkCustomCoasterCircuit:require('../tracks/coaster-circuit.js');
+ const customCircuits=Custom.create(M.coaster),customPoses=new WeakMap();
+ // The lifecycle supplies the compiled circuit only after readiness checks.
+ // One pose per car/phase is shared by art, seats and POV.
+ function customPose(r,car){
+  if(!r?.circuit||!Number.isInteger(car)||car<0||car>=r.circuit.cars)return null;
+  const phase=runningProgress(r,r.circuit.duration);
+  let cached=customPoses.get(r);
+  if(!cached||cached.circuit!==r.circuit){cached={circuit:r.circuit,phase,poses:new Array(r.circuit.cars)};customPoses.set(r,cached)}
+  if(cached.phase!==phase){cached.phase=phase;cached.poses.fill(undefined)}
+  return cached.poses[car]??(cached.poses[car]=r.circuit.pose(car,phase));
+ }
  const runningTime=ride=>ride?.phase==='running'?ride.time:0;
  const runningProgress=(ride,duration)=>ride?.phase==='running'?ride.time/duration:0;
  function trackPose(r){return T.pose(r.track,runningProgress(r,r.duration))}
@@ -130,6 +142,10 @@ const ParkRideMotion=(()=>{
    pose:(_b,r)=>r?.track?trackPose(r):null,
    seat(b,r,slot){return seated(this.pose(b,r,'boat'),slot)}
   },
+  'pillar-coaster':{
+   pose:(_b,r,_part,index)=>customPose(r,index),
+   seat(b,r,slot){const p=this.pose(b,r,'car',slot.car);return p?seated(p,slot):null}
+  },
   coaster:{
    pose:(b,r,_part,index)=>C.pose(b,index,runningProgress(r,r?.def?.duration??M.items[b.id].ride.duration)),
    seat(b,r,slot){return seated(this.pose(b,r,'car',slot.car),slot)}
@@ -152,7 +168,7 @@ const ParkRideMotion=(()=>{
     throw new Error('Invalid vertical drop motion for '+item.id);
   }
  }
- return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose,dropHeight,stationarySeats};
+ return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose,dropHeight,stationarySeats,compileCustomCoaster:customCircuits.get};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkRideMotion;

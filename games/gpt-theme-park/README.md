@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.317
+# GPT Theme Park — v0.5.319
+
+COASTER-05A — compiled custom coaster motion and Steel Viper car art (v0.5.319). The new compiler joins immutable paid curve samples to the straight station lane, centers the entire train for loading, and uses existing Track Core distance/time tables with registered speed parameters and a station speed cap. The pillar-coaster motion adapter shares cached car poses with seats, art and future POV. Steel Viper's three four-seat cars use a separate rail-relative model. No guest admission, simulation, ride lifecycle or save changes yet; operational wiring and production train/passenger/station clearance certification remain COASTER-05B.
 
 Destination ride visitors — planned under Major Plan 5 Idea 30: optional admission-time goals for eligible Tier 4–5 rides, using existing recreation, queue tolerance and visitor memories. Depends on shared ride tiers; no gameplay changes.
 

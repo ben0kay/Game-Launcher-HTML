@@ -184,3 +184,8 @@ The strict index is consulted during edits and placement, with curved section co
 ### COASTER-04 — Construction-only elevated clearance (v0.5.316/317)
 
 The preceding draft/foundation notes are historical. The live construction profile now uses vertical occupancy for track sections while support bases and protected access remain conservative. The 2.70 wu provisional carrier sphere grows to 2.85 wu with margin; static ground clearance uses 0.60 wu plus cubic deviation. Fixed volumes include 2.5 wu pedestrian headroom and conservatively reserved supported upgrade attachments (machinery 0.49 wu radius / 0.67 wu height; roof beacon 0.24 wu radius / 0.42 wu height). v0.5.317 corrects the helper export so these volumes can actually be resolved. Minimum bend radius 1.50 wu, grade limit tan(60°), bank-rate limit 30°/wu. This is not a measured certificate for production vehicles, riders, station portals or every possible art variant. COASTER-03 static mesh checks and COASTER-05 production train sweep verification remain separate. See README/ROADMAP for synthetic test evidence and outstanding device checks.
+
+
+### COASTER-05A — Steel Viper train development art
+
+The car builder uses the existing 3-car, 12-seat profile (2.65 wu car spacing, half width 0.9, half length 1.15, above 2.1 and below 0.3). These are provisional combined carrier/passenger bounds; a static car check alone does not certify rider geometry or swept clearance. Station loading stop centres the complete train in the 16 wu rail lane. The new world-space circuit compiler includes that lane and reuses Track Core lookup tables. Part B must certify actual swept vehicle/passenger geometry, ground/support/station clearances and shared lifecycle before enabling guest operation.

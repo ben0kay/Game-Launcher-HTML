@@ -105,7 +105,13 @@ const ParkCustomCoasterStation=(()=>{
    }
 
   }
-  return {build};
+  // Prepared only when the asset becomes operational in COASTER-05B.
+  // Current construction-only stations allocate no train GPU buffer.
+  let trainMesh;
+  return {build,motion:{
+   prepare(upload,item){if(item.ride?.operational===false)return;trainMesh=upload(()=>ParkSteelViperCar.build(geo,item.coasterTrackProfile))},
+   draw(mesh,b,r,tint){if(!trainMesh||!r?.circuit)return;for(let car=0;car<r.circuit.cars;car++){const pose=ParkRideMotion.partPose(b,r,'car',car);if(pose)mesh(trainMesh,0,-1,0,undefined,tint,pose)}}
+  }};
  }
  return freeze({design,create});
 })();
