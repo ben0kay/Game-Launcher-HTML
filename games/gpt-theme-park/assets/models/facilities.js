@@ -418,6 +418,160 @@ const ParkFacilityModels=(()=>{
   B(-5.13,.19,2.72,.58,.67,.65,steel);
   B(-5.13,.86,2.72,.62,.09,.69,dark);
  }
+ // Recycling Centre: one static 16 x 28 wu compound, facing +Z.
+ // Keep the central drive and front corners clear for later staff delivery.
+ function recyclingCentre(x,z){
+  const steel=surface('#a9b9b5','paintedMetal'),dark=surface('#334952','paintedMetal'),
+   green=surface('#387b66','paintedMetal'),light=surface('#e5e9dc','paintedMetal'),
+   roofMetal=surface('#607d78','paintedMetal'),glass=surface('#709eae','glass'),
+   concrete=surface('#b3b5ae','concrete'),asphalt=surface('#7e8889','concrete'),
+   yellow='#e8c36b',white='#eeeada',rubber='#29323a';
+  const B=(X,Y,Z,w,h,d,c)=>box(x+X,Y,z+Z,w,h,d,c);
+  const bevel=(X,Y,Z,w,h,d,c,r=.08)=>geo.beveledBox(x+X,Y,z+Z,w,h,d,c,r);
+  const P=(X,Y,Z)=>[x+X,Y,z+Z];
+  const line=(a,b,r,c)=>rod(P(...a),P(...b),r,c,5);
+  // Concrete slab, inset asphalt driveway and deliberately unroofed apron.
+  B(0,.025,0,15.76,.14,27.76,concrete);
+  B(.25,.165,5.2,14.7,.035,16.9,asphalt);
+  for(const Z of [-.1,4.2,8.5,12.8])B(.4,.202,Z,.08,.012,1.8,yellow);
+  for(const X of [-6.4,-2.3])B(X,.203,6.7,.08,.013,9.0,white);
+  B(-4.35,.203,2.22,4.15,.013,.08,white);
+  // Main sorting hall occupies the rear-left part, not the entire site.
+  B(-2.65,.165,-7.2,9.7,.16,10.9,concrete);
+  B(-2.65,.325,-7.2,9.30,3.94,10.3,light);
+  B(-2.65,.325,-7.2,9.38,.48,10.38,green);
+  B(-2.65,4.265,-7.2,9.70,.18,10.7,dark);
+  roof(x-2.65,4.445,z-7.2,9.70,10.7,.955,roofMetal);
+  // Front loading shutter, staff entrance and windows.
+  B(-3.65,.325,-1.98,3.7,3.15,.16,dark);
+  B(-3.65,.40,-1.87,3.40,2.95,.085,steel);
+  for(let i=0;i<10;i++)B(-3.65,.52+i*.27,-1.815,3.37,.045,.025,dark);
+  B(-3.65,3.40,-1.79,3.74,.16,.19,yellow);
+  B(.65,.325,-1.98,1.35,2.35,.16,dark);
+  B(.65,.41,-1.875,1.13,2.13,.06,glass);
+  B(.65,.41,-1.83,.055,2.13,.035,dark);
+  B(.98,1.32,-1.81,.07,.23,.04,yellow);
+  B(-.97,1.57,-1.98,1.05,1.07,.12,dark);
+  B(-.97,1.63,-1.90,.88,.91,.05,glass);
+  B(-.97,2.05,-1.86,.88,.055,.03,steel);
+  for(const Z of [-10.2,-7.2,-4.2]){
+   B(-7.34,1.55,Z,.14,1.48,1.85,dark);
+   B(-7.43,1.62,Z,.06,1.31,1.65,glass);
+   B(-7.47,2.23,Z,.04,.055,1.65,steel);
+  }
+  // Shallow loading canopy, striped bollards and fascia.
+  B(-2.65,3.80,-.95,9.35,.16,2.30,green);
+  B(-2.65,3.96,-.95,9.35,.08,2.30,light);
+  for(const X of [-7.08,1.78])B(X,.325,-.02,.16,3.48,.16,dark);
+  for(const X of [-5.57,-1.75]){
+   B(X,.325,-.82,.17,.95,.17,yellow);
+   B(X,.64,-.82,.18,.15,.18,dark);
+  }
+  B(-2.65,3.66,-1.78,4.8,.47,.16,dark);
+  welfareSign(x-2.65,3.73,z-1.68,'ECO',.068);
+  // Three arrow emblem, made from simple faces (no textures).
+  function recycleMark(X,Y,Z,r){
+   for(let i=0;i<3;i++){
+    const a=Math.PI/2+i*2*Math.PI/3,ux=Math.cos(a),uy=Math.sin(a),vx=-uy,vy=ux;
+    const p=(u,v)=>P(X+r*(ux*u+vx*v),Y+r*(uy*u+vy*v),Z);
+    quad(p(.43,-.58),p(.67,-.58),p(.67,.16),p(.43,.16),white);
+    tri(p(.24,.10),p(.86,.10),p(.55,.52),white);
+   }
+  }
+  recycleMark(-4.52,3.90,-1.68,.25);
+  recycleMark(-.79,3.90,-1.68,.25);
+  // Separate open-top tapered skips; the interiors remain visible.
+  function skip(X,Z,c,contents){
+   const y=.20,w=3.55,d=3.18,h=1.65,t=.13,bw=w-.72,bd=d-.70;
+   const ring=(W,D,Y)=>[P(X-W/2,Y,Z-D/2),P(X+W/2,Y,Z-D/2),P(X+W/2,Y,Z+D/2),P(X-W/2,Y,Z+D/2)];
+   const bottom=ring(bw,bd,y+.12),top=ring(w,d,y+h),
+    innerBottom=ring(bw-2*t,bd-2*t,y+.23),innerTop=ring(w-2*t,d-2*t,y+h);
+   B(X,y,Z,bw,.15,bd,dark);
+   for(let i=0;i<4;i++){
+    const n=(i+1)%4;
+    quad(bottom[i],top[i],top[n],bottom[n],c);
+    quad(top[i],innerTop[i],innerTop[n],top[n],steel);
+    quad(innerBottom[n],innerTop[n],innerTop[i],innerBottom[i],dark);
+   }
+   quad(innerBottom[0],innerBottom[3],innerBottom[2],innerBottom[1],dark);
+   for(const dx of [-1.05,0,1.05])B(X+dx,y+.33,Z+d/2-.22,.12,1.10,.12,c);
+   B(X,y+.12,Z-1.05,bw+.14,.16,.15,dark);
+   B(X,y+.12,Z+1.05,bw+.14,.16,.15,dark);
+   if(contents)for(const [dx,dz,W,H,D,col] of contents)
+    bevel(X+dx,y+.24,Z+dz,W,H,D,col,.04);
+   B(X,y+1.02,Z+d/2-.10,1.06,.39,.045,dark);
+   recycleMark(X,y+1.20,Z+d/2-.07,.16);
+  }
+  for(const Z of [-9.6,-5.4,-1.2]){
+   B(5.35,.169,Z,4.0,.023,3.8,asphalt);
+   B(3.32,.204,Z,.08,.014,3.8,yellow);
+   B(7.38,.204,Z,.08,.014,3.8,yellow);
+  }
+  skip(5.35,-9.6,green,[[-.58,-.22,.85,.57,.67,'#bd986b'],[.45,.23,.76,.49,.70,'#d2b18a']]);
+  skip(5.35,-5.4,surface('#527a9b','paintedMetal'),[[.5,-.31,.7,.56,.82,'#a4b0b0'],[-.57,.27,.78,.37,.65,'#d0d5ce']]);
+  skip(5.35,-1.2,surface('#b28b47','paintedMetal'),null);
+  // Parked disposal truck, facing the front gate (+Z), all fixed geometry.
+  const tx=-4.35,tz=6.65;
+  const T=(X,Y,Z,w,h,d,c)=>B(tx+X,Y,tz+Z,w,h,d,c);
+  const TV=(X,Y,Z,w,h,d,c,r=.10)=>bevel(tx+X,Y,tz+Z,w,h,d,c,r);
+  T(0,.68,0,2.70,.40,7.32,dark);
+  TV(0,1.08,2.42,2.78,2.08,2.30,light,.13);
+  TV(0,2.89,2.39,2.78,.25,2.20,green,.07);
+  T(0,2.05,3.58,2.28,.83,.045,glass);
+  T(0,2.05,3.612,.065,.83,.025,dark);
+  T(0,1.20,3.59,1.72,.44,.07,dark);
+  for(const X of [-.96,.96]){
+   T(X,1.17,3.64,.40,.30,.09,white);
+   T(X,1.03,3.66,.37,.11,.06,yellow);
+  }
+  for(const side of [-1,1]){
+   T(side*1.398,2.05,2.54,.035,.82,1.24,glass);
+   T(side*1.42,1.60,2.14,.04,.13,.39,dark);
+   T(side*1.57,2.50,3.10,.22,.35,.25,dark);
+   for(const Z of [-2.37,-.92,2.55]){
+    line([tx+side*1.16,.72,tz+Z],[tx+side*1.54,.72,tz+Z],.49,rubber);
+    line([tx+side*1.54,.72,tz+Z],[tx+side*1.59,.72,tz+Z],.25,steel);
+   }
+  }
+  TV(0,1.08,-1.27,2.98,2.38,4.58,green,.18);
+  T(0,3.35,-1.27,2.58,.14,3.94,light);
+  T(0,1.19,-3.63,2.86,1.85,.28,dark);
+  T(0,1.45,-3.80,2.55,.48,.14,steel);
+  for(const X of [-1.09,1.09])T(X,1.11,-3.88,.34,.22,.08,'#d65c4e');
+  for(const side of [-1,1]){
+   T(side*1.505,1.49,-1.27,.035,.12,4.16,white);
+   for(const Z of [-2.78,-1.6,-.4,.77])T(side*1.505,1.77,Z,.09,1.27,.08,dark);
+  }
+  // A few fixed pallets in the far corner, separated from the drive.
+  for(const Z of [3.0,4.5]){
+   B(6.06,.21,Z,1.48,.16,1.06,'#987856');
+   for(const X of [5.56,6.05,6.56])B(X,.37,Z,.25,.12,1.06,'#bd9a6d');
+  }
+  bevel(6.06,.49,3.0,1.16,.73,.83,'#b69b73',.04);
+  // Fencing is baked into this mesh. Leave the centre and outer front
+  // access tiles unobstructed; these are not independent placeables.
+  function fence(ax,az,bx,bz){
+   const length=Math.hypot(bx-ax,bz-az),n=Math.ceil(length/2.3);
+   for(let i=0;i<=n;i++){
+    const t=i/n;B(ax+(bx-ax)*t,.18,az+(bz-az)*t,.13,1.91,.13,dark);
+   }
+   for(const Y of [.57,1.66])line([ax,Y,az],[bx,Y,bz],.045,steel);
+   for(let i=1;i<Math.ceil(length/.62);i++){
+    const t=i/Math.ceil(length/.62),X=ax+(bx-ax)*t,Z=az+(bz-az)*t;
+    B(X,.56,Z,.045,1.10,.045,steel);
+   }
+  }
+  fence(-7.70,-13.68,7.70,-13.68);
+  fence(-7.70,-13.68,-7.70,13.38);
+  fence(7.70,-13.68,7.70,13.38);
+  fence(-5.55,13.38,-2.70,13.38);
+  fence(2.70,13.38,5.55,13.38);
+  for(const X of [-2.70,2.70]){
+   B(X,.18,13.38,.23,2.22,.23,green);
+   B(X,2.40,13.38,.27,.10,.27,yellow);
+   B(X,.18,12.62,.18,.88,.18,yellow);
+  }
+ }
  function legacyStaffLounge(x,z,part,paving){
   if(part!=='track'){
   box(x,.03,z,3.76,.13,3.70,'#b9af9a');
@@ -448,6 +602,7 @@ const ParkFacilityModels=(()=>{
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
    }
   return {restroomSign,restroom,models:{
+   recycling_centre:{build:({x,z})=>recyclingCentre(x,z)},
    maintenance_depot:{build:({x,z})=>maintenanceDepot(x,z)},
    staff_canteen:{build:({x,z})=>staffCanteen(x,z)},
    staff_restroom:{build:({x,z})=>staffRestroom(x,z)},

@@ -58,7 +58,7 @@ const ParkAssetRegistry=(()=>{
    {key:'staff',title:'Staff',symbol:'i-staff',future:['Information booth']},
    {key:'hygiene',title:'Hygiene',symbol:'facility-hygiene',future:['Showers']},
    {key:'medical',title:'Medical',symbol:'facility-medical',future:['First aid stall','Medical building']},
-   {key:'waste',title:'Waste',symbol:'facility-waste',future:['Recycling building']},
+   {key:'waste',title:'Waste',symbol:'facility-waste'},
    {key:'utilities',title:'Utilities',symbol:'facility-utilities',future:['Power','Water']},
    {key:'security',title:'Security',symbol:'facility-security',future:['CCTV station','Security cameras']}
   ]},
