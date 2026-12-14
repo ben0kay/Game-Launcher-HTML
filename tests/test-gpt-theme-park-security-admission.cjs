@@ -4,6 +4,20 @@ const Maps=require('../games/gpt-theme-park/maps/configuration.js');
 const map=Maps.create(require('../games/gpt-theme-park/maps/sunshine-meadows.js'));
 const Security=require('../games/gpt-theme-park/simulation/transport/security-admission.js');
 const p=map.securityPlazas[0],e=map.entrances[0],q=Security.create(p,e,{random:()=>.3});
+// Sample actual routes against the compiled wall footprints at sub-tile spacing.
+const clear=(points)=>{
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.10));
+  for(let j=0;j<=n;j++){
+   const x=a.x+(b.x-a.x)*j/n,z=a.z+(b.z-a.z)*j/n;
+   assert(!p.walls.some(w=>x>w.bounds.minX+.001&&x<w.bounds.maxX-.001&&z>w.bounds.minZ+.001&&z<w.bounds.maxZ-.001),'route intersects security wall');
+  }
+ }
+};
+clear([{x:e.x,z:e.z+1},...q.exitRoute(e.z+31)]);
+for(const pos of p.waitingPositions)for(const lane of p.slots.filter(s=>s.installed)){
+ clear([{x:e.x,z:e.z+25},pos,lane.entry,lane.scan,lane.exit,{x:e.x,z:e.z+3},{x:e.x,z:e.z-1}]);
+}
 const make=id=>({id,externalIndex:0,x:e.x,z:e.z+30});
 const vehicle={type:'car',walk:[{x:e.x,z:e.z+45},{x:e.x,z:e.z+26},{x:e.x,z:e.z+1}]};
 const a=make(1),b=make(2),c=make(3);

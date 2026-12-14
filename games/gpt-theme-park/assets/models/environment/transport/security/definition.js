@@ -1,6 +1,7 @@
 'use strict';
 const ParkExteriorSecurityDefinition=(()=>{
  // Physical scanner envelope, independent of art and queue runtime.
+ const wallThickness=.28;
  const dimensions=Object.freeze({width:2.8,depth:2.6,height:3.2,passageWidth:1.6,pitch:3.6,approach:2.3,departure:2.3});
  function compile(raw,entrances,f,land,{finite,integer,requireMap,rectangle,encloses}){
   if(raw===undefined)return Object.freeze([]);
@@ -44,7 +45,37 @@ const ParkExteriorSecurityDefinition=(()=>{
     requireMap(cols>0&&rows>0&&positions.length+cols*rows<=4096,'security waiting capacity');
     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)positions.push(Object.freeze({id:s.id+':standing-'+positions.length,...point(r.minU+(i+.5)*s.spacing,r.minV+(j+.5)*s.spacing)}));
    }
-   return Object.freeze({id:s.id,entranceId:g.id,area,bypass,slots,waitingSections:Object.freeze(sections),waitingPositions:Object.freeze(positions),
+   // Walls are compiled physical descriptors, not extra buildings or map tiles.
+   const walls=[];
+   let exitPortal=null;
+   if(s.controlled===true){
+    const a=s.area,b=s.bypass,mid=(b.minU+b.maxU)/2,v=s.rowOffset;
+    requireMap(b.maxU===a.maxU&&b.minV===a.minV&&b.maxV===a.maxV&&b.maxU-b.minU>=3&&
+     a.minV>=2&&a.maxV-a.minV>v&&slots.every(l=>!overlaps(l.footprint,bypass)),'security controlled corridor');
+    const wall=(u0,v0,u1,v1,kind)=>{
+     const horizontal=v0===v1,half=wallThickness/2;
+     const bounds=rect(horizontal?u0:u0-half,horizontal?u1:u0+half,horizontal?v0-half:v0,horizontal?v0+half:v1,'wall');
+     requireMap(encloses(land,bounds),'security wall bounds');
+     walls.push(Object.freeze({id:s.id+':wall-'+walls.length,kind,bounds}));
+    };
+    // Side walls meet the existing park perimeter. The exit divider has
+    // openings at each end so outbound visitors can reach the one-way aisle.
+    wall(a.minU,0,a.minU,a.maxV,'side');
+    wall(a.maxU,0,a.maxU,a.maxV,'side');
+    wall(b.minU,a.minV+1,b.minU,a.maxV-1,'divider');
+    let u=a.minU;
+    // A purchased lane simply removes its own infill; IDs/sockets are stable.
+    for(const slot of slots){
+     if(!slot.installed)continue;
+     const center=(slot.index-(s.slots-1)/2)*d.pitch,left=center-d.width/2,right=center+d.width/2;
+     requireMap(left>u&&right<b.minU,'security wall opening');
+     wall(u,v,left,v,'screening');u=right;
+    }
+    wall(u,v,b.minU,v,'screening');
+    const p=point(mid,v);
+    exitPortal=Object.freeze({axis:g.dx===0?'x':'z',sign:g.dx===0?g.dz:g.dx,along:g.dx===0?p.x:p.z,edge:g.dx===0?p.z:p.x,width:b.maxU-b.minU});
+   }
+   return Object.freeze({id:s.id,entranceId:g.id,area,bypass,slots,walls:Object.freeze(walls),exitPortal,waitingSections:Object.freeze(sections),waitingPositions:Object.freeze(positions),
     capacity:positions.length,starterCount:s.starterSlots.length,exitBypass:Object.freeze([point((s.bypass.minU+s.bypass.maxU)/2,s.bypass.minV),point((s.bypass.minU+s.bypass.maxU)/2,s.bypass.maxV)])});
   }));
  }

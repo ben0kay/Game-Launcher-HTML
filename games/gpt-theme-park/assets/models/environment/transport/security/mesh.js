@@ -4,12 +4,7 @@ const ParkExteriorSecurityMesh=(()=>{
   const steel='#344e68',trim='#8298a6',panel='#c6d3d7',glass='#789dac',mark='#a3ada8';
   function checkpoint(s){
    const g=basis(s),d=s.dimensions,w=d.width,p=d.passageWidth,depth=d.depth;
-   if(!s.installed){
-    if(!isShadowsOnly())for(const u of [-w/2+.10,w/2-.10])for(const v of [-depth/2+.10,depth/2-.10]){
-     g.box(u,.15,v,.18,.018,.65,mark);g.box(u,.15,v,.65,.018,.18,mark);
-    }
-    return;
-   }
+   if(!s.installed)return;
    const post=(w-p)/2;
    for(const side of [-1,1]){
     const u=side*(p/2+post/2);
@@ -29,10 +24,45 @@ const ParkExteriorSecurityMesh=(()=>{
     for(const v of [-1.12,1.12])g.box(0,.177,v,p-.12,.008,.09,'#e6d9a9');
    }
   }
+  // Cream masonry, teal cap and evenly spaced piers echo the grand gate.
+  function securityWall(w){
+   const b=w.bounds,x=(b.minX+b.maxX)/2,z=(b.minZ+b.maxZ)/2,dx=b.maxX-b.minX,dz=b.maxZ-b.minZ;
+   const horizontal=dx>dz,length=horizontal?dx:dz;
+   const segment=(offset,y,span,height,thick,color)=>box(x+(horizontal?offset:0),y,z+(horizontal?0:offset),horizontal?span:thick,height,horizontal?thick:span,color);
+   const height=w.kind==='screening'?1.65:1.45,thick=Math.min(dx,dz);
+   segment(0,.09,length,.16,thick,'#9a9686');
+   segment(0,.25,length,height-.25,thick,'#e3d5b3');
+   segment(0,height,length,.12,thick,'#345b69');
+   const bays=Math.max(1,Math.ceil(length/4.5));
+   for(let i=0;i<bays;i++){
+    const offset=(i+.5)*length/bays-length/2;
+    segment(offset,.12,Math.min(.32,length/bays),height,thick,'#b6ad96');
+    segment(offset,height+.12,Math.min(.36,length/bays),.08,thick,'#c6a66a');
+   }
+  }
+  function exitPortal(s){
+   const g=basis(s),half=s.width/2;
+   for(const side of [-1,1]){
+    g.box(side*(half-.24),.09,0,.28,2.65,.35,steel);
+    g.box(side*(half-.24),2.70,0,.36,.12,.43,'#c6a66a');
+   }
+   g.box(0,2.78,0,s.width-.2,.28,.38,steel);
+   // Outward-only direction is visible both on the lintel and on the pavement.
+   g.box(0,2.84,.205,.70,.13,.04,'#e9e2b6');
+   if(!isShadowsOnly()){
+    for(const v of [-2.7,2.7]){
+     g.box(0,.151,v-.35,.24,.012,.90,'#e9dcaa');
+     for(let i=0;i<4;i++)g.box(0,.151,v+i*.13,1.14-i*.27,.012,.14,'#e9dcaa');
+    }
+   }
+  }
   function plaza(s){
+   for(const w of s.walls??[])securityWall(w);
+   if(s.exitPortal)exitPortal(s.exitPortal);
    if(!isShadowsOnly()){
     for(const f of s.waitingSections){
      const w=f.maxX-f.minX,d=f.maxZ-f.minZ,x=(f.minX+f.maxX)/2,z=(f.minZ+f.maxZ)/2;
+     if(s.exitPortal)box(x,.125,z,w-.10,.015,d-.10,'#ded6bc');
      for(const Z of [f.minZ+.12,f.maxZ-.12])box(x,.151,Z,w-.24,.012,.065,mark);
      for(const X of [f.minX+.12,f.maxX-.12])box(X,.151,z,.065,.012,d-.24,mark);
     }

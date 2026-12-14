@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.355
+# GPT Theme Park — v0.5.356
+
+GATE-08B visual refinement — v0.5.356: central starter lanes align with the main crossing. A compiled cream/teal security enclosure joins the perimeter; wall infill replaces the six unused-slot crosses, and a directional exit portal separates the outbound aisle. Two subtly paved free-standing waiting areas retain 240 positions and shared FIFO. No purchase, new asset save state or queue system. Physical wall descriptors are shared by art and route-clearance fixtures.
 
 OPS-06D roadmap refinement (planning only): D.1 establishes a reusable linked physical add-on upgrade foundation (Codex); D.2 authors the Staff Lounge Recreation Add-on (ChatGPT). Separate footprints, shared parent inspector and group lifecycle, inherited access and completion-gated parent effects replace the standalone recreation room plan. No runtime or save changes.
 

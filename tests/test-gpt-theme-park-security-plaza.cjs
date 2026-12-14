@@ -7,12 +7,26 @@ const map=Maps.create(def),p=map.securityPlazas[0],contains=(b,p)=>p.x>=b.minX&&
 assert.equal(p.slots.length,8);assert.equal(p.slots.filter(s=>s.installed).length,2);assert.equal(p.capacity,240);
 assert.equal(map.parkingSlots.length,72);assert.equal(map.keyCount,72554);
 assert(Object.isFrozen(p)&&Object.isFrozen(p.waitingPositions));
-for(const pos of p.waitingPositions){assert(p.waitingSections.some(b=>contains(b,pos)));assert(!contains(p.bypass,pos));assert(Math.abs(pos.x-map.entrances[0].x)>=6)}
-for(const s of p.slots){assert(contains(p.area,s.entry)&&contains(p.area,s.exit));assert(s.entry.z>s.scan.z&&s.exit.z<s.scan.z);if(s.installed)assert(Math.abs(s.along-map.entrances[0].x)>4.9)}
+for(const pos of p.waitingPositions){assert(p.waitingSections.some(b=>contains(b,pos)));assert(!contains(p.bypass,pos));assert(Math.abs(pos.x-map.entrances[0].x)>=1)}
+for(const s of p.slots){assert(contains(p.area,s.entry)&&contains(p.area,s.exit));assert(s.entry.z>s.scan.z&&s.exit.z<s.scan.z);if(s.installed)assert(Math.abs(s.along-map.entrances[0].x)+s.dimensions.width/2<=map.entrances[0].crossingWidth/2)}
+assert.equal(p.slots.filter(s=>s.installed).map(s=>s.index).join(','),'3,4');
+assert(p.exitPortal&&Object.isFrozen(p.walls));
+const row=p.slots[0].scan.z,entry=map.entrances[0];
+for(const slot of p.slots){
+ const covered=p.walls.some(w=>contains(w.bounds,slot.scan));
+ assert.equal(covered,!slot.installed,'uninstalled slot must be solid wall');
+ if(slot.installed)assert(!p.walls.some(w=>contains(w.bounds,slot.entry)||contains(w.bounds,slot.exit)));
+}
+for(let x=p.area.minX+.01;x<p.bypass.minX;x+=.05){
+ const isScanner=p.slots.some(s=>s.installed&&contains(s.footprint,{x,z:row}));
+ assert(isScanner||p.walls.some(w=>contains(w.bounds,{x,z:row})),'no unscreened gap in checkpoint row');
+}
+for(const point of p.exitBypass)assert(!p.walls.some(w=>contains(w.bounds,point)));
+assert(p.walls.filter(w=>w.kind==='side').every(w=>w.bounds.minZ===entry.z));
 let boxes=[],shadow=false;
 const box=(...a)=>{assert(a.slice(0,6).every(Number.isFinite)&&a.slice(3,6).every(n=>n>0));boxes.push(a)};
 const art=Art.create({basis:s=>({box(u,y,v,w,h,d,c){box(s.along+u,y,s.edge+v,w,h,d,c)}}),box,isShadowsOnly:()=>shadow});
-art.plaza(p);const normal=boxes.length;boxes=[];shadow=true;art.plaza(p);assert(normal>boxes.length&&boxes.length>0);
+art.checkpoint(p.slots[0]);assert.equal(boxes.length,0,'no vacant slot crosses');art.plaza(p);const normal=boxes.length;boxes=[];shadow=true;art.plaza(p);assert(normal>boxes.length&&boxes.length>0);
 const q=Queue.create(p.waitingPositions,{random:()=>.37});
 const a=q.reserve('a'),b=q.reserve('b');assert.notEqual(a.position.id,b.position.id);
 assert(q.arrive('b'));assert(q.arrive('a'));assert(!q.arrive('a'));

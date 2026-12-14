@@ -11,13 +11,14 @@ const ParkSecurityAdmission=(()=>{
   const [bypassInner,bypassOuter]=plaza.exitBypass;
   const inner=point(0,local(bypassInner).v),outer=point(0,local(bypassOuter).v);
   const setRoute=(g,points)=>{g.external=points;g.externalIndex=0;};
+  const exitRoute=outsideZ=>[inner,bypassInner,bypassOuter,outer,{x:outer.x,z:outsideZ}];
   function reserve(g,vehicle,outsideZ){
    const claim=queue.reserve(g.id);if(!claim)return false;
    const car=vehicle.type==='car',approach=vehicle.walk.slice(0,car?-1:undefined);
    const onward=[...approach,outer,claim.position];
    const outward=car?[...approach].reverse():[{x:outer.x,z:outsideZ}];
    g.screening={phase:'approaching',lane:null,approach,elapsed:0,wait:0,nextCheck:0};
-   g.securityReturn=[inner,bypassInner,bypassOuter,outer,...outward];
+   g.securityReturn=car?[inner,bypassInner,bypassOuter,outer,...outward]:exitRoute(outsideZ);
    if(car)g.returnWalk=g.securityReturn;
    people.set(g.id,g);setRoute(g,onward);return true;
   }
@@ -76,7 +77,7 @@ const ParkSecurityAdmission=(()=>{
    }
   }
   const stationary=g=>g.screening?.phase==='waiting'||g.screening?.phase==='screening';
-  return {reserve,release,cancel,arrive,started,tick,stationary,lanes,get available(){return available},get freeCount(){return queue.freeCount},get waitingCount(){return queue.waitingCount},get claimedCount(){return queue.claimedCount}};
+  return {reserve,release,cancel,arrive,started,tick,stationary,exitRoute,lanes,get available(){return available},get freeCount(){return queue.freeCount},get waitingCount(){return queue.waitingCount},get claimedCount(){return queue.claimedCount}};
  }
  return {create};
 })();
