@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Queue balance — v0.5.300: shared default queue tolerance multiplier increases from 1.5 to 1.875 (+25%) for every queued ride and age. Base patience, boredom, needs, appeal, abandonment odds/cadence, full-queue retries and attendant bonuses are unchanged. Existing queue visits retain their admission-time snapshot; newly admitted guests use the active tuning. Visitor Lab retains explicit overrides and now uses a 0.025 multiplier slider step for the exact default.
+
 ## Shared instructions for every development phase
 
 Before making any changes, read and follow the repository-root AGENTS.md and games/gpt-theme-park/AGENTS.md. Read any relevant standards and scoped AGENTS.md files referenced by those instructions, inspect the latest existing code, and follow their requirements throughout implementation and verification.

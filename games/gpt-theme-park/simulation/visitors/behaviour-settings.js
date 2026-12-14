@@ -44,7 +44,7 @@ const ParkVisitorBalance=(()=>{
   visitor:Object.freeze({fullSpeedAt:50,maxPenalty:.20}),
   staff:Object.freeze({fullSpeedAt:100,maxPenalty:.45})
  });
- const queue=Object.freeze({defaultPatience:28,minPatience:10,maxPatience:90,toleranceMultiplier:1.5,checkSeconds:5,retrySeconds:30});
+ const queue=Object.freeze({defaultPatience:28,minPatience:10,maxPatience:90,toleranceMultiplier:1.875,checkSeconds:5,retrySeconds:30});
  const chances=[[1,.05],[1.25,.15],[1.5,.30],[2,.60],[3,.95]];
 
  // Need severity knots; fatigue = 100 - stamina. Percent chance when this is the only available need.
@@ -68,7 +68,7 @@ const ParkVisitorBalance=(()=>{
  };
  const decisionFields={ride:['Rides',0,5,.05],shopping:['Shopping',0,5,.05],carnival:['Carnival games',0,5,.05],explore:['Exploring',0,5,.05],
   recreationRetry:['Decision interval (sim s)',1,30,1],appealPower:['Ride preference curve',1,5,.1],shoppingPower:['Shopping preference curve',1,5,.1],carnivalPower:['Carnival preference curve',1,5,.1],repeatRide:['Repeat ride weight',0,1,.05]};
- const queueFields={toleranceMultiplier:['Queue tolerance multiplier',.25,4,.05],checkSeconds:['Abandonment check interval (sim s)',1,20,1],retrySeconds:['Retry cooldown (sim s)',0,120,1]};
+ const queueFields={toleranceMultiplier:['Queue tolerance multiplier',.25,4,.025],checkSeconds:['Abandonment check interval (sim s)',1,20,1],retrySeconds:['Retry cooldown (sim s)',0,120,1]};
  function bounded(source,key,rule,fallback){const n=source?.[key];return Number.isFinite(n)?Math.max(rule[1],Math.min(rule[2],n)):fallback}
  function normalizeTuning(raw){
   const nextAge=ageProfiles.map((profile,i)=>{const out={...profile};for(const [key,rule] of Object.entries(ageFields))out[key]=bounded(raw?.ageProfiles?.[i],key,rule,profile[key]);return out});
