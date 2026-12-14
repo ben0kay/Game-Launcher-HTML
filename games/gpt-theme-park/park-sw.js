@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.289';
+const CACHE = PREFIX + 'v0.5.290';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -13,6 +13,7 @@ const assets = new Set([
   'debug/visitor-lab.css?v=4',
   'ui/pov/walking-view.css?v=3',
   'ui/styles/navy.css?v=61',
+  'ui/hud/guest-insights.css?v=1',
   'ui/guide/guide.css?v=1',
   'ui/codex/codex.css?v=4',
   'ui/progression/research.css?v=7',
@@ -95,7 +96,8 @@ const assets = new Set([
   'simulation/facilities/audience.js?v=1',
   'simulation/facilities/facilities.js?v=10',
   'simulation/visitors/thought-definitions.js?v=1',
-  'simulation/visitors/visitors.js?v=73',
+  'simulation/visitors/guest-insights.js?v=1',
+  'simulation/visitors/visitors.js?v=74',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=5',
   'simulation/staff/job-registry.js?v=1',
@@ -189,13 +191,14 @@ const assets = new Set([
   'ui/visitors/experience-list.js?v=2',
   'ui/input/gestures.js?v=2',
   'ui/settings/dialog.js?v=4',
-  'ui/hud/display.js?v=3',
+  'ui/hud/guest-insights-panel.js?v=1',
+  'ui/hud/display.js?v=4',
   'persistence/map-dialogs.js?v=1',
   'ui/placement/demolition.js?v=1',
   'runtime/frame-loop.js?v=1',
   'ui/staff/assignment-selection.js?v=2',
   'ui/inspectors/gate-inspector.js?v=1',
-  'app.js?v=161',
+  'app.js?v=162',
   'park-install.js?v=2',
   'park.webmanifest',
   'icon-192.png',

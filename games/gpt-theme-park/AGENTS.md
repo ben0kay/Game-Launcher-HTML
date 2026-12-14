@@ -243,3 +243,6 @@ CORE-17A/B: declare `capabilities.model` as a valid model key and register its r
 
 
 CORE-17C: extend `tests/test-gpt-theme-park-legacy-relocation.cjs` when adding a historical layout. Exercise real move previews and commits, failure atomicity, rotation and save round trips; preserve queue/attendant ownership and paid-upgrade safeguards. Keep new regression fixtures development-only.
+
+
+Visitor Life 13A/B: `simulation/visitors/guest-insights.js` owns read-only inside-guest aggregation and evidence-based feedback. `stats(includeRating,includeInsights)` integrates observations in the existing traversal only when requested; HUD passes the flag only for the open Guest Insights panel. `ui/hud/guest-insights-panel.js` owns four tabs, age filter and links to existing Facility Demand and Rating. Preserve stable happiness IDs, actual runtime age labels, session-only duration counters, no save schema or per-tick decision changes. No age preference inference, new path queries or fabricated review metrics.
