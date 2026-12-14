@@ -1,6 +1,7 @@
 'use strict';
 // Shared shops use public paving for access, with counter service or indoor visits.
 const ParkShops=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const Merchandise=typeof ParkVisitorItems!=='undefined'?ParkVisitorItems:require('../../assets/visitor-items.js');
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
  const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../visitors/urgency.js');
@@ -78,7 +79,7 @@ const ParkShops=(()=>{
   Needs.applyEvent(g,reward,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
   shop.served++;shop.revenue+=fee;
-  if(fee)pay(fee);
+  if(fee)pay(fee,Finance.serviceCategory(M.items[shop.build.id]));
   return true;
  }
  // Queue slots occupy the facility's recessed frontage, not the public graph.

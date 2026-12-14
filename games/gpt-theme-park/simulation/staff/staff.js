@@ -1,6 +1,7 @@
 'use strict';
 
 const ParkStaff=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const V=typeof ParkVisitors!=='undefined'?ParkVisitors:require('../visitors/visitors.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
@@ -185,7 +186,7 @@ const ParkStaff=(()=>{
    const record={id,roleId:role.id,home:M.ownerKey(centre)};
    const worker=make(record);
    placeAtEntrance(worker,centre);
-   state.cash-=candidate.cost;
+   Finance.change(state,'hiring',-candidate.cost);
    (state.staff??=[]).push(record);workers.push(worker);refreshPayroll();
    return {ok:true,worker};
   }

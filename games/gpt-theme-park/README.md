@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.388
+# GPT Theme Park — v0.5.389
+
+OPS-08A finance foundation: `simulation/finance/ledger.js` records existing successful cash changes in categorized cent-based totals and up to 365 park days of history. Guest, construction, payroll, research and other payment owners retain their eligibility and lifecycle rules. Optional utility charges are not active. `ParkFinance.snapshot` and lazy operations metric providers are ready for OPS-08B/C; no global Finance UI yet. See [finance contract](docs/finance.md). Focused ledger fixtures passed; complete CI/browser verification pending.
 
 CODEX-03 polish — v0.5.388: every disclosed asset card shows a triangle count derived from its existing normal-detail rest-pose preview geometry. Counts share the session thumbnail cache and visible-only scheduling; land purchase shows zero, unavailable geometry remains unreported, and undiscovered cards remain concealed. No additional mesh generation, GPU uploads, gameplay or saved state. Counts are representative, not live scene totals (custom tracks, installed upgrades, dynamic occupancy and render passes may differ). Browser/device verification pending.
 

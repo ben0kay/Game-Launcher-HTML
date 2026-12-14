@@ -1,6 +1,7 @@
 'use strict';
 
 const ParkConditionMaintenance=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const policies=Object.freeze({
   reactive:Object.freeze({label:'Reactive',threshold:null}),
   economy:Object.freeze({label:'Economy',threshold:65}),
@@ -179,7 +180,7 @@ const ParkConditionMaintenance=(()=>{
   function repairBuilding(b,state){
    if(engineeringClaims.has(b)||!profile(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
    const cost=repairCost(b);
-   state.cash-=cost;recordPaidRepair(state,cost);return finishRepair(b,state,null,cost);
+   Finance.change(state,'maintenance',-cost);recordPaidRepair(state,cost);return finishRepair(b,state,null,cost);
   }
   const claim=(build,active)=>active?engineeringClaims.add(build):engineeringClaims.delete(build);
   const claimed=build=>engineeringClaims.has(build);

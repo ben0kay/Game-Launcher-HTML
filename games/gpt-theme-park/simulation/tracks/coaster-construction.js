@@ -1,6 +1,7 @@
 'use strict';
 
 const ParkCoasterConstruction=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const Profiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('./profiles.js');
  const Core=typeof ParkTrackCore!=='undefined'?ParkTrackCore:require('./track-core.js');
  const Clearance=typeof ParkTrackClearance!=='undefined'?ParkTrackClearance:require('./clearance.js');
@@ -300,7 +301,7 @@ const ParkCoasterConstruction=(()=>{
    return affordability(s,planGeometry(s,b,raw,world));
   }
   function apply(s,b,result){
-   s.cash-=result.change;
+   Finance.change(s,'construction',-result.change);
    b.coasterRoute=result.route;
    return result;
   }

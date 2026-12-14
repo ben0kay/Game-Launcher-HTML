@@ -1,6 +1,7 @@
 'use strict';
 
 const ParkMilestones=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const Statistics=typeof ParkStatistics!=='undefined'?ParkStatistics:require('./statistics.js');
 
  function create(definitions,model,park,statistics){
@@ -25,7 +26,7 @@ const ParkMilestones=(()=>{
     for(const entry of active){
      if(completed(entry.id)||!entry.targets.every(([metric,target])=>stats[metric]>=target))continue;
      if(!model.recordProgression(park,'milestone',entry.id))continue;
-     if(entry.funding)park.cash+=entry.funding;
+     if(entry.funding)Finance.change(park,'grants',entry.funding);
      earned.push(entry);
      changed=true;
     }

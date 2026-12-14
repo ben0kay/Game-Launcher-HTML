@@ -1,6 +1,7 @@
 'use strict';
 // Single park-wide prepaid fractional wage ledger; cash charges are whole dollars.
 const ParkPayroll=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const minutesPerDay=1440,max=Number.MAX_SAFE_INTEGER;
  function normalize(raw){
   if(raw===undefined)return undefined;
@@ -25,7 +26,7 @@ const ParkPayroll=(()=>{
    const remaining=rate*minutes/minutesPerDay-ledger.credit,nearest=Math.round(remaining);
    const charge=Math.max(0,Math.ceil(Math.abs(remaining-nearest)<1e-10?nearest:remaining));
    if(!Number.isSafeInteger(charge)||charge>park.cash||ledger.paid+charge>max){ledger.suspended=true;return false;}
-   park.cash-=charge;ledger.paid+=charge;
+   Finance.change(park,'wages',-charge);ledger.paid+=charge;
    ledger.credit=Math.max(0,Math.min(1-Number.EPSILON,charge-remaining));
    ledger.suspended=false;return true;
   }

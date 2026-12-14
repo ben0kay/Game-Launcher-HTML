@@ -2,6 +2,7 @@
 
 // One purchase per park; research discovery, construction and installation stay separate.
 const ParkBlueprintAcquisition=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const R=typeof ParkRequirements!=='undefined'?ParkRequirements:require('./requirements.js');
  function create(definitions,known,normalize){
   const purchases=new Map();
@@ -40,8 +41,7 @@ const ParkBlueprintAcquisition=(()=>{
    if(!result.ok)return result;
    const updated=normalize({...progress,acquiredBlueprints:[...(progress.acquiredBlueprints??[]),id]});
    // Compute and validate everything before publishing the two state changes.
-   const cash=park.cash-result.fee;
-   park.cash=cash;park.progression=updated;
+   Finance.change(park,'blueprints',-result.fee);park.progression=updated;
    return {ok:true,id,fee:result.fee,reason:'Blueprint acquired'};
   }
   return {status,acquire};

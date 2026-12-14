@@ -1,6 +1,7 @@
 'use strict';
 
 const ParkResearchWork=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const config=typeof ParkResearchDefinitions!=='undefined'?ParkResearchDefinitions:require('../../assets/progression/research.js');
  const DAY=1440,EPS=1e-8;
  const {funding,skills}=config;
@@ -101,7 +102,7 @@ const ParkResearchWork=(()=>{
     if(elapsed<0)break;
     const due=work.carry+elapsed*cost,charge=Math.min(cash,Math.floor(due+EPS));
     work.carry=Math.max(0,due-charge);
-    if(charge)park.cash=Math.max(0,park.cash-charge/100);
+    if(charge)Finance.change(park,'research',-Math.min(park.cash,charge/100));
     entry.points+=elapsed*speed;entry.time+=elapsed;remaining-=elapsed;
     let finished=entry.points>=node.work-EPS;
     if(!finished&&entry.time>=next-EPS){

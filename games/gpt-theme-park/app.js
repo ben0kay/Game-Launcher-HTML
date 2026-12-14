@@ -368,12 +368,12 @@
  }
  const {paintGuests,paintClock}=ParkHudDisplay.create({$,M,S,document,getPark:()=>state,getVisitors:()=>visitors,getRating:()=>parkRating,
   animate:()=>inPark&&!reduced&&settings.motion,paintInsights,includeInsights:()=>insight==='happiness'});
- let parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,gateAdmission=null,lastOperatingSample=0;
+ let parkOperations=null,parkStatistics=null,parkMilestones=null,parkResearch=null,parkRating=null,gateAdmission=null,lastOperatingSample=0;
  let parkCleanliness=ParkCleanliness.create(M);
  const gateTarget=ParkGate.target(M);
- const gateInspector=ParkGateInspector.create({$,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),connected:!!gateAdmission.accessFor().length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onOperatingChange:open=>{gateAdmission.setOpen(open);invalidate()},onLayout:()=>{syncViewport();invalidate()}});
+ const gateInspector=ParkGateInspector.create({$,getContext:()=>gateAdmission?{name:document.querySelector('.park-title strong').textContent,stats:parkStatistics.snapshot(),finance:days=>ParkFinance.snapshot(state,days),operations:()=>parkOperations.snapshot(),connected:!!gateAdmission.accessFor().length,gate:gateAdmission,visitors,rating:parkRating.snapshot(),state}:null,onClose:()=>{closeStructure();$('park-rating').focus({preventScroll:true})},onPrice:value=>gateAdmission.setPrice(value),onOperatingChange:open=>{gateAdmission.setOpen(open);invalidate()},onLayout:()=>{syncViewport();invalidate()}});
  $('park-rating').addEventListener('click',()=>{if(active()&&!placementActive())openGate('rating')});
- function guestPayment(fee,category){state.cash+=fee;parkStatistics.guestPayment(fee,category);evaluateMilestones();paintClock()}
+ function guestPayment(fee,category){ParkFinance.change(state,ParkFinance.guestCategory(fee,category),fee);parkStatistics.guestPayment(fee,category);evaluateMilestones();paintClock()}
  function evaluateMilestones(){
   const earned=parkMilestones.evaluate();
   syncResearchProgress();
@@ -421,8 +421,9 @@
   const park=M.normalize(s);
   if(!park){toast('This saved park could not be loaded');return}
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
-  state=park;placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
+  state=park;ParkFinance.enable(state);placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
+   parkOperations=ParkFinance.createMetrics();parkOperations.register('statistics',()=>parkStatistics.snapshot());parkOperations.register('payroll',()=>crew.payrollInfo());parkOperations.register('staff',()=>({total:crew.workers.length}));
   gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
   parkRating=ParkRating.create(state);
   parkCleanliness=ParkCleanliness.create(M);

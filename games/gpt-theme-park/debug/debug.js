@@ -1,6 +1,7 @@
 'use strict';
 // TEMPORARY desktop test controls. Remove this script to disable the optional app hooks.
 const ParkDebug=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../simulation/finance/ledger.js');
  const CASH=100000,TOTAL=500,BATCH=5,INTERVAL=.25,CEILING=536;
  const SPAWN_OPTIONS=Object.freeze([500,1000,2000,5000]),MAX_PEOPLE=SPAWN_OPTIONS.at(-1)+36;
  function grantAll(park,model){
@@ -58,7 +59,7 @@ const ParkDebug=(()=>{
    const b=document.createElement('button');b.type='button';b.textContent=label;
    b.addEventListener('click',()=>{if(enabled())action()});return b;
   }
-  const cash=button('+$100,000',()=>{const park=getPark();park.cash+=CASH;onCash();status.textContent='Added $100,000';invalidate()});
+  const cash=button('+$100,000',()=>{const park=getPark();Finance.change(park,'debug',CASH);onCash();status.textContent='Added $100,000';invalidate()});
   const spawnStatus=document.createElement('output');spawnStatus.setAttribute('aria-live','polite');spawnStatus.textContent='Choose a staggered arrival batch';
   const spawnTitle=document.createElement('strong');spawnTitle.textContent='Spawn extra visitors';
   const spawnGrid=document.createElement('div');spawnGrid.className='debug-spawn-grid';

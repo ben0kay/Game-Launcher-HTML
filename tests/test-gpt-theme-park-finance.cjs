@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict');
+const F=require('../games/gpt-theme-park/simulation/finance/ledger.js');
+const park={cash:1000,minutes:540},other={cash:1000,minutes:540};
+F.enable(park);F.enable(other);
+F.change(park,'rides',100);F.change(park,'refunds',-10);F.change(park,'wages',-20);
+F.change(park,'construction',-200);F.change(park,'grants',50);
+assert.equal(park.cash,920);assert.equal(F.snapshot(park).operatingProfit,70);
+assert.equal(F.snapshot(park).net,-80);assert.equal(F.snapshot(other).net,0);
+assert(!F.tryExpense(park,'electricity',1000));assert.equal(park.cash,920);
+assert(!F.snapshot(park).breakdown.some(r=>r.id==='electricity'));
+park.minutes=1440;assert(F.tryExpense(park,'water',2.35));
+assert.equal(F.snapshot(park,1).net,-2.35);assert.equal(F.snapshot(park,7).daily.length,2);
+assert.equal(F.snapshot(park).lifetime.net,-82.35);
+const saved=JSON.parse(JSON.stringify(park));saved.finance=F.normalize(saved.finance,saved.minutes);
+assert.deepEqual(F.snapshot(saved),F.snapshot(park));
+assert.equal(F.normalize(undefined,0),undefined);assert.equal(F.normalize({...park.finance,version:99},park.minutes),null);
+const copy=F.snapshot(park);copy.breakdown[0].income=9999;assert.notEqual(F.snapshot(park).breakdown[0].income,9999);
+for(let day=2;day<500;day++){park.minutes=day*1440;F.change(park,'food_drink',1);}
+assert.equal(park.finance.days.length,365);assert.equal(F.snapshot(park,365).income,365);
+assert.equal(F.snapshot(park).lifetime.income,648);assert(F.normalize(park.finance,park.minutes));
+assert.equal(F.guestCategory(-4,'ride'),'refunds');assert.equal(F.guestCategory(4,'ticket'),'entrance');
+assert.equal(F.serviceCategory({catalogueGroup:'food'}),'food_drink');
+assert.equal(F.serviceCategory({catalogueCategory:'attractions'}),'attraction');
+const legacy={cash:5};F.change(legacy,'wages',-2);assert.deepEqual(legacy,{cash:3});
+const metrics=F.createMetrics();let reads=0;metrics.register('payroll',()=>++reads);assert.equal(reads,0);assert.deepEqual(metrics.snapshot(),{payroll:1});assert.throws(()=>metrics.register('payroll',()=>0));
+console.log('OPS-08A: transaction categories, cash, profit, optional utilities, history, reload, independent parks and lazy metric providers passed.');

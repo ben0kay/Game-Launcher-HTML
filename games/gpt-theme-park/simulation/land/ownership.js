@@ -1,5 +1,6 @@
 'use strict';
 const ParkLandOwnership=(function(){
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  function create(map,{w:PLOT,cost:PLOT_PRICE},placementLock){
   const {tile:TILE,starter:STARTER,starterTiles,bounds:BOUNDS,inside,entranceEdge}=map;
   const starterOwns=(x,z)=>x>=starterTiles.minX&&x<starterTiles.maxX&&z>=starterTiles.minZ&&z<starterTiles.maxZ;
@@ -79,7 +80,7 @@ const ParkLandOwnership=(function(){
    }
   }
   function purchaseLand(s,plan) {
-   if(plan.ok){s.parcels=[...(s.parcels||[]),...plan.plots];s.cash-=plan.cost}
+   if(plan.ok){s.parcels=[...(s.parcels||[]),...plan.plots];Finance.change(s,'land',-plan.cost)}
    return plan;
   }
   function buyLand(s,a,b=a){return purchaseLand(s,landPlan(s,a,b))}

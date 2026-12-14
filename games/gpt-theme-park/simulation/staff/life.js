@@ -1,6 +1,7 @@
 'use strict';
 // Durable staff-life state and park-owned course transactions.
 const ParkStaffLife=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const builtinCourses=Object.freeze([{"id":"mechanic_training","name":"Engineering skills","roles":["mechanic"],"minutes":120,"cost":250},{"id":"janitor_training","name":"Cleaning and hygiene","roles":["janitor"],"minutes":90,"cost":150},{"id":"scientist_training","name":"Research methods","roles":["scientist"],"minutes":150,"cost":350},{"id":"attendant_training","name":"Ride operations","roles":["ride_attendant"],"minutes":90,"cost":175}].map(c=>Object.freeze({...c,roles:Object.freeze(c.roles)})));
  const defaults=Object.freeze({
   boredomRates:Object.freeze({idle:.05,walking:.03,working:.04,training:-.1}),
@@ -63,7 +64,7 @@ const ParkStaffLife=(()=>{
   function enrol(worker,id){
    const course=courses.get(id);
    if(worker.record.training||!eligible(worker,course)||!Number.isFinite(park.cash)||park.cash<course.cost)return false;
-   park.cash-=course.cost;
+   Finance.change(park,'training',-course.cost);
    worker.record.training={id,minutes:0};
    return true;
   }

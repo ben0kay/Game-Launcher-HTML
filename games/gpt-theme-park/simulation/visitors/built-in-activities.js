@@ -95,6 +95,7 @@ const ParkVisitorActivities=(()=>{
  }
  function legacyRoute(guest,context,maps,items){return byStage.get(guest.stage)?.route(guest,context,maps,items);}
  function install({activities,rides,shops,carnival,rest,guests,chooseNext,onPayment,random,Needs,Model,getDecisions=()=>Balance.decisions,getUrgency=()=>Balance.urgency,recreationChannels}){
+  const ridePayment=fee=>onPayment(fee,'ride'),carnivalPayment=fee=>onPayment(fee,'attraction');
   // The engines replace their maps on network sync. Read their latest maps on demand.
   const facilities={get rides(){return rides.rides;},get shops(){return shops.shops;},
    get carnivals(){return carnival.games;},get amenities(){return rest.sites;}};
@@ -141,7 +142,7 @@ const ParkVisitorActivities=(()=>{
    const r=rides.rides.get(g.rideId);
    if(rides.canApproach(g,r)){
     if(g.node===r.entryKey){
-     if(rides.join(g,r,onPayment))return true;
+     if(rides.join(g,r,ridePayment))return true;
      if(!r.def.walkUp&&g.queueWait<=FULL_QUEUE_WAIT*(g.personality?.patience??1)){
       g.queueWait+=QUEUE_RETRY;
       g.turnWait=QUEUE_RETRY;
@@ -238,12 +239,12 @@ const ParkVisitorActivities=(()=>{
     tryStart:()=>false,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick},
    {id:'carnival',priority:priority.carnival,leavesWhileHeading:true,
     tryStart:()=>false,advance:carnival.advance,
-    tickPriority:30,tick:(dt,open)=>carnival.tick(dt,onPayment,open)},
+    tickPriority:30,tick:(dt,open)=>carnival.tick(dt,carnivalPayment,open)},
    {id:'rides',priority:priority.rides,retryAtNode:true,leavesWhileHeading:true,
     // An abandoned ride previously resumed at the rest/carnival tier.
     skipPrioritiesThrough:priority.services,
     tryStart:()=>false,advance:advanceRide,
-    tickPriority:20,tick:(dt,open)=>rides.tick(dt,onPayment,open)}
+    tickPriority:20,tick:(dt,open)=>rides.tick(dt,ridePayment,open)}
   ]){
    const view=views[provider.id];
    activities.register({...provider,spreadPublicPath:true,headingStage:view.headingStage,managedStages:view.managedStages,needsProfile:profileFor,

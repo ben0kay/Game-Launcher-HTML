@@ -2,6 +2,7 @@
 
 // Payment and saved work are building-local. Staff assignments are runtime-only.
 const ParkRetrofit=(()=>{
+ const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const id='building-retrofit';
  const rideSite={
   get(M,b,rides){const ride=rides?.get(M.ownerKey(b));return ride?.build===b?ride:null},
@@ -31,7 +32,7 @@ const ParkRetrofit=(()=>{
    if(!connected(access))return fail('Connect building access before installing');
    const {cost,duration}=M.upgrades.get(upgradeId).installation;
    build.upgradeWork={id:upgradeId,paidCost:cost,duration,elapsed:0};
-   park.cash-=cost;
+   Finance.change(park,'retrofits',-cost);
    pending.add(build);
    return {ok:true};
   }

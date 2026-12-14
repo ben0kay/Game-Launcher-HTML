@@ -21,13 +21,13 @@ const ParkSceneryLine=(function sceneryLine(){
  function place(M,s,id,a,b,rot=0){
   const r=plan(M,s,id,a,b,rot);
   if(!r.ok)return r;
-  const work={...s,builds:s.builds.slice()},builds=[];
+  const work={...s,finance:undefined,builds:s.builds.slice()},builds=[];
   for(const e of r.entries)if(e.ok){
    const result=M.place(work,id,e.x,e.z,e.rot);
    if(!result.ok)return {...r,ok:false,reason:result.reason,builds:[]};
    builds.push(result.build);
   }
-  s.builds.push(...builds);s.cash=work.cash;
+  s.builds.push(...builds);(typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js')).change(s,'construction',work.cash-s.cash);
   return {...r,builds};
  }
  return {LIMIT,STAGGER,plan,place};
