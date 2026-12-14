@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const find=games=>games.find(g=>g.id==='gpt-theme-park').ideas.find(p=>p.id==='gpt-park-foundational-performance').phases.find(p=>p.id==='found-04');
+const source=find(JSON.parse(read('arcade/catalog/gpt-games.json'))),generated=find(vm.runInNewContext(read('arcade/catalog.js')+'\nGAMES'));
+const phase=source.subphases.find(p=>p.id==='found-04f');
+assert(phase);assert.equal(source.subphases.filter(p=>p.id===phase.id).length,1);
+assert(source.subphases.findIndex(p=>p.id===phase.id)>source.subphases.findIndex(p=>p.id==='found-04e'));
+assert.equal(JSON.stringify(source),JSON.stringify(generated));
+const roadmap=read('games/gpt-theme-park/ROADMAP.md');
+const start=roadmap.indexOf('#### '+phase.title),end=roadmap.indexOf('### FOUND-05',start),section=roadmap.slice(start,end);
+assert(start>=0&&end>start);assert(section.includes('**Planned** · `found-04f`'));
+for(const item of phase.items)assert(section.includes('- '+item),item);
+for(const term of ['Original','30 Hz','20 Hz','15 Hz','Movement Interpolation','FOUND-04D.1B','render-only interpolation','1,000, 2,000 and 5,000','no duplicate movement engine'])assert(section.includes(term),term);
+console.log('FOUND-04F planned movement experiment: source, generated catalogue, roadmap and safeguards agree.');

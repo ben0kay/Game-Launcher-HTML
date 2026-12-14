@@ -291,3 +291,5 @@ OPS-05 access and welfare planning: LITTER-02 bins use all connected cardinal pu
 
 
 COASTER-03 correction: the editor delivers the actual newly committed immutable section identities through its changed callback; the app only triggers assembly after successful edits and while Placement animations is enabled. Do not infer effects from load/rebuild revisions or override the explicit motion preference. The just-committed preview is cleared until a new target or control change.
+
+FOUND-04F is a planned, separately approved movement-only experiment. The full-rate movement contract remains in force for FOUND-04D needs batching; do not change it as part of that phase. Reuse shared walking and rendering paths, keep Original default, preserve authoritative transitions and use presentation-only interpolation. Do not implement this phase until requested; require controlled device measurements before changing defaults.
