@@ -398,7 +398,9 @@ LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and
 
 #### LITTER-02 — Functional bins, capacity & disposal
 
-**Implemented in v0.5.318** · `litter-02`
+**Implemented in v0.5.318; reviewed in v0.5.320** · `litter-02`
+
+- LITTER-01 / LITTER-02B–E review — v0.5.320: paid takeaway service retains existing immediate need relief; a separate 12-park-minute drink or 20-park-minute burger timer generates one waste unit, with at most two transient carried items. Bounded BFS uses one 313-node scratch buffer (12 cardinal steps maximum), indexed access and short routes. Unrelated facility edits retain valid routes; graph edits validate remaining hops, and invalidated or urgency-abandoned approaches consume one of three instance attempts. Expired waste cannot deposit; actual toilet entry before expiry resolves it. Age radius and retry tendency use existing Lab tuning. Sparse typed mess persists on existing disconnected public paths until demolition or cleaning. No waste-related graph rebuild, per-bin route field, physical litter mesh, fullness UI, cleanliness penalty or janitor cleaning yet; LITTER-03/04/05 remain planned.
 
 - LITTER-02A — v0.5.315 (implemented foundation): `simulation/waste/bins.js` resolves the existing waste-disposal tag to default 100-unit capacity and a 100% emptying threshold, with optional validated asset overrides. `visitors.bins` indexes all connected cardinal footprint access tiles on graph/facility edits and exposes immutable access lists, live inspection and atomic all-or-nothing deposits against one shared building fill. Optional `wasteFill` survives normalization and relocation; absent/invalid fill defaults to zero, integer values clamp to capacity. 02B–E added local routing, bounded retries, urgent diversions and persisted ground mess in v0.5.318. Visible litter and janitor work remain later phases.
 

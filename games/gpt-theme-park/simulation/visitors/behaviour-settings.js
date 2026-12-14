@@ -68,14 +68,15 @@ const ParkVisitorBalance=(()=>{
  const ageFields={
   thrill:['Thrill preference',.01,.99,.01],gentle:['Gentle preference',.01,.99,.01],family:['Family preference',.01,.99,.01],shopping:['Shopping interest',.01,.99,.01],carnival:['Carnival interest',.01,.99,.01],
   activity:['Activity level',.4,1.8,.01],pace:['Walking pace',.4,1.8,.01],staminaUse:['Stamina consumption',.4,1.8,.01],recovery:['Rest recovery',.4,1.8,.01],
-  appetite:['Appetite',.4,1.8,.01],patience:['Patience',.4,1.8,.01],outing:['Visit length (sim s)',30,visitBalance.maxVisit,1],sceneryAppreciation:['Scenery appreciation',0,.4,.01]
+  appetite:['Appetite',.4,1.8,.01],patience:['Patience',.4,1.8,.01],outing:['Visit length (sim s)',30,visitBalance.maxVisit,1],sceneryAppreciation:['Scenery appreciation',0,.4,.01],
+  binRadius:['Bin search radius (tiles)',1,12,1],binRetry:['Full-bin retry tendency',0,1,.01]
  };
  const decisionFields={ride:['Rides',0,5,.05],shopping:['Shopping',0,5,.05],carnival:['Carnival games',0,5,.05],explore:['Exploring',0,5,.05],
   recreationRetry:['Decision interval (sim s)',1,30,1],appealPower:['Ride preference curve',1,5,.1],shoppingPower:['Shopping preference curve',1,5,.1],carnivalPower:['Carnival preference curve',1,5,.1],repeatRide:['Repeat ride weight',0,1,.05]};
  const queueFields={toleranceMultiplier:['Queue tolerance multiplier',.25,4,.025],checkSeconds:['Abandonment check interval (sim s)',1,20,1],retrySeconds:['Retry cooldown (sim s)',0,120,1]};
  function bounded(source,key,rule,fallback){const n=source?.[key];return Number.isFinite(n)?Math.max(rule[1],Math.min(rule[2],n)):fallback}
  function normalizeTuning(raw){
-  const nextAge=ageProfiles.map((profile,i)=>{const out={...profile};for(const [key,rule] of Object.entries(ageFields))out[key]=bounded(raw?.ageProfiles?.[i],key,rule,profile[key]);return out});
+  const nextAge=ageProfiles.map((profile,i)=>{const out={...profile};for(const [key,rule] of Object.entries(ageFields))out[key]=bounded(raw?.ageProfiles?.[i],key,rule,profile[key]);out.binRadius=Math.round(out.binRadius);return out});
   const nextDecisions={...decisions};for(const [key,rule] of Object.entries(decisionFields))nextDecisions[key]=bounded(raw?.decisions,key,rule,decisions[key]);
   const nextQueue={...queue};for(const [key,rule] of Object.entries(queueFields))nextQueue[key]=bounded(raw?.queue,key,rule,queue[key]);
   return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions,queue:nextQueue,urgency:normalizeUrgency(raw?.urgency)});

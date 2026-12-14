@@ -21,7 +21,7 @@ const ParkWasteDisposal=(()=>{
      if(!bins.available(site)||rejected.includes(site.build))continue;
      const route=new Int32Array(depths[cursor]);
      for(let i=cursor,j=route.length-1;j>=0;i=parents[i],j--)route[j]=nodes[i];
-     return {site,node,route,index:0};
+     return {site,node,route,index:0,origin:start};
     }
     if(depths[cursor]>=limit)continue;
     for(const next of net.neighbors(node)){
@@ -36,11 +36,12 @@ const ParkWasteDisposal=(()=>{
   const metrics={pings:0,nodes:0,failedDeposits:0,placementAttempts:0},search=searcher(bins);
   const canCarry=g=>(g.waste?.length??0)<2;
   function purchase(g,def){
-   if(!canCarry(g))return false;
+   if(!canCarry(g)||!Number.isFinite(g.visitTime)||!Number.isFinite(def?.minutes)||def.minutes<=0||!Number.isSafeInteger(def.units)||def.units<1)return false;
    (g.waste??=[]).push({ready:g.visitTime+Calendar.toSimulationSeconds(def.minutes),amount:def.units});
    return true;
   }
   function update(g,at=g.visitTime){
+   if(!g.waste)return;
    for(const item of g.waste){
     if(item.deadline!==undefined||at<item.ready)continue;
     item.deadline=item.ready+patience(g);
@@ -63,13 +64,29 @@ const ParkWasteDisposal=(()=>{
    update(g,at);
    for(let i=g.waste.length-1;i>=0;i--){const item=g.waste[i];if(at<item.deadline)resolve(g,item);}
   }
+  // Interrupted approaches consume one instance attempt, not one access side.
+  function abandon(item){
+   const destination=item.destination;
+   if(!destination)return;
+   if(!item.rejected.includes(destination.site.build))item.rejected.push(destination.site.build);
+   item.destination=null;
+  }
+  function routeValid(destination,net,node){
+   if(!bins.available(destination.site)||node!==(destination.index?destination.route[destination.index-1]:destination.origin))return false;
+   if(destination.revision===revision())return true;
+   // Recheck at most 12 remaining hops once after a graph edit.
+   for(let i=destination.index;i<destination.route.length;i++){
+    const next=destination.route[i];
+    if(net.distance[next]<0||!net.neighbors(node).includes(next))return false;
+    node=next;
+   }
+   if(node!==destination.node)return false;
+   destination.revision=revision();return true;
+  }
   function approach(g,item){
    const net=network();
-   if(item.destination&&(item.destination.revision!==revision()||!bins.available(item.destination.site))){
-    item.destination=null;
-    if(item.replanned){drop(g,item);return false;}
-    item.replanned=true;
-   }
+   if(item.destination&&!routeValid(item.destination,net,g.node))abandon(item);
+   if(item.rejected.length>=maxVisits){drop(g,item);return false;}
    while(true){
     if(!item.destination){
      item.destination=search(net,g.node,g.personality?.binRadius??8,item.rejected,metrics);
@@ -88,19 +105,20 @@ const ParkWasteDisposal=(()=>{
     const result=bins.tryDeposit(destination.site,destination.node,item.amount);
     if(result==='accepted'){resolve(g,item);return false;}
     metrics.failedDeposits++;
-    item.rejected.push(destination.site.build);item.destination=null;
+    abandon(item);
     const left=(item.deadline-g.visitTime)/patienceSeconds;
     const retry=Math.min(.95,Math.max(0,(g.personality?.binRetry??.7)*left));
     if(item.rejected.length>=maxVisits||left<=0||random()>=retry){drop(g,item);return false;}
    }
   }
   function decide(g){
-   if(!g.inside||!g.waste)return false;
-   const item=g.waste.find(w=>w.deadline!==undefined);
+   if(!g.inside||!g.waste||g.target!==null||g.departureReason||!network().paths.has(g.node))return false;
+   onPath(g);
+   const item=g.waste?.find(w=>w.deadline!==undefined);
    if(!item)return false;
    if(g.visitTime>=(item.urgentRetryAt??0)){
     const urgent=tryUrgent(g);
-    if(urgent===true){item.destination=null;return true;}
+    if(urgent===true){abandon(item);return true;}
     if(urgent===false)item.urgentRetryAt=g.visitTime+6;
    }
    return approach(g,item);

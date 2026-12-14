@@ -6,7 +6,7 @@ const ParkGroundMess=(()=>{
   const {id,name,model,cleaningMinutes,presentation,cleanliness}=definition;
   if(typeof id!=='string'||!/^[a-z][a-z0-9-]*$/.test(id)||types.has(id)||
    ![name,model,presentation].every(value=>typeof value==='string'&&value.length)||
-   !Number.isFinite(cleaningMinutes)||cleaningMinutes<=0||!Number.isFinite(cleanliness)||cleanliness<0)
+   !Number.isFinite(cleaningMinutes)||cleaningMinutes<=0||!Number.isFinite(cleanliness)||cleanliness<0||cleanliness>1)
    throw new TypeError('Invalid ground mess definition: '+id);
   types.set(id,Object.freeze({...definition}));
  }
@@ -50,7 +50,9 @@ const ParkGroundMess=(()=>{
   }
   function sync(net){
    network=net;
-   for(const row of byId.values())if(!publicTile(row.tile))remove(row.id);
+   // Disconnection affects reachability, not the existence of existing mess.
+   // Only demolition of the public tile removes the record.
+   for(const row of byId.values())if(!net.paths.has(row.tile))remove(row.id);
   }
   function atOffset(x,z){return model.inside(x,z)?model.tileKey({x,z}):null;}
   function place(type,origin,variation=0){

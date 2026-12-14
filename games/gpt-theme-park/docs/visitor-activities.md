@@ -45,3 +45,6 @@ Walking balance — v0.5.272: visitor walking, shop exit and staff walking now d
 
 
 Waste disposal uses the existing activity planner and begins at a safe public-path decision boundary. Its route belongs to the obligation, uses cardinal indexed bin access and is invalidated by topology changes. Toilet disposal happens only upon entry; expiry wins an exact tie.
+
+
+LITTER-02 review: the waste provider retains a bounded short path, validates it once on actual graph revision changes, and checks the current bin access record. Unrelated facility edits do not invalidate routes. Invalidated or urgent-diverted approaches count against the same three-instance budget. No deposit after expiry. The existing age tuning exposes radius (1–12 tiles) and retry tendency (0–1). Existing paid need relief remains immediate; the authored timer controls waste readiness only.
