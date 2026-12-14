@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.368
 
+Roadmap — COASTER-04B–D: advanced track precision is now one planned Codex assignment covering within-tile narrow phase, local span clearance and existing construction preview feedback. The Ideas copy action uses coaster-04b; former 04C/04D are merged, 04A remains implemented and 06C remains verification. Documentation only; no gameplay changes.
+
 FOUND-04F — v0.5.368: Debug → Profiler offers Original / 30 / 20 / 15 Hz public wandering and optional render interpolation. Original remains the default. [Walking experiment guide](docs/visitor-walking-frequency.md).
 
 PATROL-01 — v0.5.367: extend the existing staff patrol intent to 2–12 distinct ordered public-path waypoints, closed back to the first. Set/Edit, Undo, Done and Cancel use the selected employee card; invalid/disconnected points are rejected without changing the assigned patrol. Existing two-point saves remain valid. Staff Management automatically opens the colour-coded, path-certified route overview with matching roster indicators and selected-employee emphasis; no new HUD toggle. Closing the window hides the overview. `simulation/staff/patrol.js` compiles path maps and compressed world outlines on assignment/network changes, while `ui/staff/patrol-overlay.js` reuses cached SVG paths and a single map projection transform; no render-time route searches. Shared welfare/job interruption and save fields retained. Initial maximum of 12 points; isolated route and overlay checks, full integration/device verification pending.

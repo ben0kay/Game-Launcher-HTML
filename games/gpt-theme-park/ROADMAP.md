@@ -1242,7 +1242,7 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 - COASTER-04A — v0.5.328: precision clearance for certified pillar profiles uses the same sampled pose basis as the train. Straight level spans use certified transverse width plus the existing margin, separate longitudinal overhang and asymmetric vertical clearance; curved, sloped and banked spans use corner extents plus bounded inter-pose orientation variation, retaining the original sphere as fallback. Keep cached tile intervals, separate support volumes, original join handling, protected ports, legacy profiles and saves. This pass still reserves every touched tile and does not add within-tile narrow-phase checks. Focused isolated regression checked 13,496 interpolated train corners; full CI and visual/device verification pending.
 
-**Implemented foundation and 04A refinement · 04B–D optional future refinements; device verification pending** · `coaster-04`
+**Implemented foundation and 04A refinement · 04B–D consolidated optional Codex assignment; device verification pending** · `coaster-04`
 
 - COASTER-04 — v0.5.316 construction clearance; v0.5.317 verification and attachment fix. Registered construction-capable pillar profiles use cached per-tile vertical intervals with conservative curve deviation, provisional carrier reservation and separate support volumes. Elevated paths, scenery, buildings and compatible coaster crossings are allowed when separated; protected ports, support ground occupancy and legacy Splash conflicts remain conservative. Full cubic derivative checks reject sharp/reversing turns, steep grades and fast bank transitions. Paid v1 routes remain loadable and repairable; the editor reports warnings and readiness retains the train-operation gate. Existing station, length and support prices are unchanged. No clearance work is introduced into normal simulation ticks.
 - Steel Viper construction profile: static ground radius 0.60 wu, provisional carrier sphere 2.70 wu + 0.15 wu margin, minimum bend radius 1.50 wu, maximum grade tan(60°), maximum bank change 30°/wu. Path headroom 2.5 wu above surface, with protected ports reserved vertically. These are construction limits, not proof of operational train safety.
@@ -1261,26 +1261,17 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 - Implemented in v0.5.328: use the certified train dimensions and existing sampled pose basis for narrower straight, level spans, separate longitudinal overhang and asymmetric vertical clearance. Curves, slopes and banking retain conservative orientation bounds and the original sphere fallback.
 - Preserve cached per-tile intervals, pillar foundations, protected access, compatible joins, legacy profiles and paid routes. Every touched tile is still reserved. Focused isolated testing checked 13,496 interpolated train corners; full CI and live visual verification remain outstanding.
 
-##### COASTER-04B — Within-tile collision precision
+##### COASTER-04B–D — Advanced Track Precision (Codex)
 
-**Planned · optional refinement after 04A** · `coaster-04b`
+**Planned · consolidated Codex assignment after 04A** · `coaster-04b`
 
-- Reuse the existing tile/vertical interval index as the broad phase. Add bounded narrow-phase checks against actual track/train swept volumes and fixed asset boxes only for overlapping candidate tiles; allow close placement where the physical volumes do not intersect.
-- Keep pillar foundations, pedestrian headroom, protected ports, compatible joins and land boundaries authoritative. Validate both directions on placement, edits, upgrades and load; preserve paid routes, undo and costs. Use conservative fallback when uncertain. Cache by section/revision; no per-frame collision or physics work. Test corner grazing, narrow gaps, raised crossings and rejected transactions.
-
-##### COASTER-04C — Local clearance along hills & banked curves
-
-**Planned · optional refinement after 04A** · `coaster-04c`
-
-- Refine the existing orientation-aware section reservation into bounded local span intervals so a steep or heavily banked portion does not impose its maximum clearance on the whole section. Reuse authoritative curve samples and certified train/passenger bounds with conservative inter-sample error.
-- Preserve the 04A fallback, supports, station lane and train admission certification. Recompute changed or adjacent spans only; keep stable identities, cache and save contracts. Compare coverage and compile/preview cost against 04A; test hills, transitions, banked curves, train containment and legacy parity. Coordinate COASTER-06 performance checks; no runtime collision work.
-
-##### COASTER-04D — Clearance visualization & obstruction feedback
-
-**Planned · optional refinement after 04A** · `coaster-04d`
-
-- Improve the existing coaster editor preview with distinguishable colours and a compact legend for pillar ground footprints, overhead track/train reservations and actual blocking cells or volumes. Identify the blocking asset/access and clearance reason where known; preserve the shared placement success/failure result.
-- Reuse the existing preview overlay and cached validation output, including on mobile. Rebuild only when the preview or relevant world revision changes. Do not duplicate collision rules, add per-frame searches or alter gameplay. Test clear, blocked, elevated and ambiguous placements and verify desktop/mobile readability.
+- Read latest main, root/local AGENTS.md, lessons learned.md and the COASTER-04A implementation. Build upon the existing game rather than recreating it. Deliver 04B, 04C and 04D as one cohesive implementation; retain coaster-04b as the canonical Ideas ID, with coaster-04c and coaster-04d retired into this scope. Do not reopen completed 04A or introduce more subphases unless genuinely necessary.
+- Extend the existing Track Core, clearance engine and spatial index. Keep the tile/vertical interval index as broad phase; use bounded narrow-phase swept-volume and fixed asset box checks only for overlapping candidates. Permit close track, scenery, building, path and queue placement when actual protected volumes do not intersect; do not merely reduce the safety margin.
+- Refine orientation-aware section reservations into bounded local span envelopes from authoritative curve samples and certified train/passenger bounds, including pitch, banking, curvature, longitudinal overhang and conservative inter-sample error. A steep or banked portion must not impose its maximum clearance on an entire section. Respect FLEET configurable train composition and the station running lane; preserve admission certification and the conservative 04A fallback for uncertain or unsupported cases.
+- Keep pillar foundations, pedestrian headroom, protected ports, compatible joins, land boundaries and fixed asset clearance authoritative. Validate both directions for placement, moves, upgrades, track edits, circuit completion and load. Preserve paid routes, save formats, undo/refunds, costs, legacy Splash bridge/self-crossing rules, Skyloop and the shared operational lifecycle; rejected edits must leave all authoritative state unchanged.
+- Extend the existing construction preview using cached validation results: distinguish pillar ground reservations, overhead track/train clearance, actual blocking cells or volumes and valid/invalid placement, with a compact legend and blocking asset/access or reason where known. Keep desktop and portrait mobile readable; no duplicate collision logic or new preview engine.
+- Keep the implementation reusable and registry-driven for compatible track profiles. Cache by immutable section identity, profile/composition and relevant revisions; recompute only changed or adjacent spans and affected spatial cells. No per-frame collision searches, continuous physics, all-pairs scans or unnecessary navigation rebuilds. Preserve conservative fallbacks and unchanged mesh/route caches.
+- Verify narrow gaps, diagonal/corner grazing, raised crossings, hills, banked transitions, swept train containment across supported configurations, pillar and access conflicts, blocked/clear preview feedback, undo, save/load, legacy parity and failed transaction atomicity. Compare coverage and compile/preview cost against 04A and document measured results; leave broader device/GPU/crowd verification to COASTER-06C. Run focused regressions and startup checks, update the roadmap and reusable authoring contract, and provide a concise handoff for adding future compatible custom rides.
 
 #### COASTER-05 — Compiled train operation & shared ride lifecycle
 

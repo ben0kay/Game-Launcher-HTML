@@ -10002,26 +10002,15 @@ const GAMES = [
                   },
                   {
                     "id": "coaster-04b",
-                    "title": "COASTER-04B — Within-tile collision precision",
+                    "title": "COASTER-04B–D — Advanced Track Precision (Codex)",
                     "items": [
-                      "Reuse the existing tile/vertical interval index as the broad phase. Add bounded narrow-phase checks against actual track/train swept volumes and fixed asset boxes only for overlapping candidate tiles; allow close placement where the physical volumes do not intersect.",
-                      "Keep pillar foundations, pedestrian headroom, protected ports, compatible joins and land boundaries authoritative. Validate both directions on placement, edits, upgrades and load; preserve paid routes, undo and costs. Use conservative fallback when uncertain. Cache by section/revision; no per-frame collision or physics work. Test corner grazing, narrow gaps, raised crossings and rejected transactions."
-                    ]
-                  },
-                  {
-                    "id": "coaster-04c",
-                    "title": "COASTER-04C — Local clearance along hills & banked curves",
-                    "items": [
-                      "Refine the existing orientation-aware section reservation into bounded local span intervals so a steep or heavily banked portion does not impose its maximum clearance on the whole section. Reuse authoritative curve samples and certified train/passenger bounds with conservative inter-sample error.",
-                      "Preserve the 04A fallback, supports, station lane and train admission certification. Recompute changed or adjacent spans only; keep stable identities, cache and save contracts. Compare coverage and compile/preview cost against 04A; test hills, transitions, banked curves, train containment and legacy parity. Coordinate COASTER-06 performance checks; no runtime collision work."
-                    ]
-                  },
-                  {
-                    "id": "coaster-04d",
-                    "title": "COASTER-04D — Clearance visualization & obstruction feedback",
-                    "items": [
-                      "Improve the existing coaster editor preview with distinguishable colours and a compact legend for pillar ground footprints, overhead track/train reservations and actual blocking cells or volumes. Identify the blocking asset/access and clearance reason where known; preserve the shared placement success/failure result.",
-                      "Reuse the existing preview overlay and cached validation output, including on mobile. Rebuild only when the preview or relevant world revision changes. Do not duplicate collision rules, add per-frame searches or alter gameplay. Test clear, blocked, elevated and ambiguous placements and verify desktop/mobile readability."
+                      "Read latest main, root/local AGENTS.md, lessons learned.md and the COASTER-04A implementation. Build upon the existing game rather than recreating it. Deliver 04B, 04C and 04D as one cohesive implementation; retain coaster-04b as the canonical Ideas ID, with coaster-04c and coaster-04d retired into this scope. Do not reopen completed 04A or introduce more subphases unless genuinely necessary.",
+                      "Extend the existing Track Core, clearance engine and spatial index. Keep the tile/vertical interval index as broad phase; use bounded narrow-phase swept-volume and fixed asset box checks only for overlapping candidates. Permit close track, scenery, building, path and queue placement when actual protected volumes do not intersect; do not merely reduce the safety margin.",
+                      "Refine orientation-aware section reservations into bounded local span envelopes from authoritative curve samples and certified train/passenger bounds, including pitch, banking, curvature, longitudinal overhang and conservative inter-sample error. A steep or banked portion must not impose its maximum clearance on an entire section. Respect FLEET configurable train composition and the station running lane; preserve admission certification and the conservative 04A fallback for uncertain or unsupported cases.",
+                      "Keep pillar foundations, pedestrian headroom, protected ports, compatible joins, land boundaries and fixed asset clearance authoritative. Validate both directions for placement, moves, upgrades, track edits, circuit completion and load. Preserve paid routes, save formats, undo/refunds, costs, legacy Splash bridge/self-crossing rules, Skyloop and the shared operational lifecycle; rejected edits must leave all authoritative state unchanged.",
+                      "Extend the existing construction preview using cached validation results: distinguish pillar ground reservations, overhead track/train clearance, actual blocking cells or volumes and valid/invalid placement, with a compact legend and blocking asset/access or reason where known. Keep desktop and portrait mobile readable; no duplicate collision logic or new preview engine.",
+                      "Keep the implementation reusable and registry-driven for compatible track profiles. Cache by immutable section identity, profile/composition and relevant revisions; recompute only changed or adjacent spans and affected spatial cells. No per-frame collision searches, continuous physics, all-pairs scans or unnecessary navigation rebuilds. Preserve conservative fallbacks and unchanged mesh/route caches.",
+                      "Verify narrow gaps, diagonal/corner grazing, raised crossings, hills, banked transitions, swept train containment across supported configurations, pillar and access conflicts, blocked/clear preview feedback, undo, save/load, legacy parity and failed transaction atomicity. Compare coverage and compile/preview cost against 04A and document measured results; leave broader device/GPU/crowd verification to COASTER-06C. Run focused regressions and startup checks, update the roadmap and reusable authoring contract, and provide a concise handoff for adding future compatible custom rides."
                     ]
                   }
                 ]
