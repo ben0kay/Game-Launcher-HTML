@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.384
+# GPT Theme Park — v0.5.385
+
+Hygiene assets — v0.5.385: Outhouse (1×1, $180, one visitor, no internal queue; 10 dirt/use, six base park-minute cleaning) and Premium restroom (6×5, $3,200, 24 concurrent visitors plus 12 waiting; 2 dirt/use, 20 base park-minute cleaning, +4 mood on completion). Both are free by default, five-second base visits, shared frontage, sanitation closure at 35%, construction, maintenance and pricing. No change to the original Universal toilet or staff-only restroom. Focused mesh and sanitation tests; full integration/device verification pending.
 
 SPORT-01 visual polish — v0.5.384: Tennis Court uses the shared meadow material and grass palette around its blue playing surface. The registered visual ground mode `authored` suppresses automatic frontage paving beneath the model only, leaving public access, placement, existing buildings and paired activity unchanged.
 

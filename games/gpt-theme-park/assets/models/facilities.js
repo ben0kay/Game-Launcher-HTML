@@ -57,6 +57,72 @@ const ParkFacilityModels=(()=>{
    restroomSign(x,z-.35);
   }
  }
+ // Simple single-user cubicle. The front door is aligned with the shared
+ // center frontage; no external queue is authored for the one-tile site.
+ function wcLetters(x,y,z,scale,color){
+  const line=(a,b)=>rod([x+a[0]*scale,y+a[1]*scale,z],[x+b[0]*scale,y+b[1]*scale,z],.023*scale,color,4);
+  for(const [a,b] of [[[-.48,.21],[-.39,0]],[[-.39,0],[-.30,.13]],[[-.30,.13],[-.21,0]],[[-.21,0],[-.12,.21]],[[.39,.20],[.12,.20]],[[.12,.20],[.12,0]],[[.12,0],[.39,0]]])line(a,b);
+ }
+ function outhouse(x,z){
+  const wood=surface('#987451','wood'),trim=surface('#6b5037','wood'),roofColor=surface('#56634b','paintedMetal');
+  box(x,.025,z,1.88,.12,1.88,'#a99e88');
+  box(x,.145,z-.10,1.46,2.10,1.48,wood);
+  for(const side of [-1,1]){
+   box(x+side*.69,.145,z-.10,.10,2.10,1.48,trim);
+   for(let i=0;i<5;i++)box(x+side*.741,.19,z-.66+i*.28,.025,1.99,.025,'#70563d');
+  }
+  for(let i=0;i<5;i++)box(x-.57+i*.285,.19,z-.85,.025,1.99,.025,'#70563d');
+  box(x,.145,z+.66,1.02,1.94,.07,trim);
+  box(x,.19,z+.706,.86,1.83,.045,surface('#b28b63','wood'));
+  for(let i=1;i<4;i++)box(x-.43+i*.215,.21,z+.732,.015,1.77,.012,'#806143');
+  box(x+.31,1.04,z+.745,.10,.045,.08,'#d3b57b');
+  box(x,1.68,z+.741,.49,.24,.035,'#e9dfc4');
+  wcLetters(x,1.73,z+.766,.40,'#4c513e');
+  box(x,2.245,z-.08,1.70,.10,1.71,trim);
+  roof(x,2.345,z-.08,1.84,1.80,.375,roofColor);
+ }
+ // Premium washroom: open forecourt accommodates the existing two-column
+ // FIFO waiting positions. The actual indoor service stays invisible.
+ function premiumRestroom(x,z){
+  const stone=surface('#e5e3db','concrete'),base=surface('#b7c5c3','concrete'),navy=surface('#294b61','paintedMetal'),glass=surface('#78aab4','glass'),wood=surface('#ac895c','wood');
+  box(x,.025,z,11.82,.105,9.80,'#b9c4c3');
+  box(x,.13,z,11.58,.06,9.56,'#dbe2df');
+  box(x,.19,z-1.35,11.14,3.42,6.90,stone);
+  box(x,.19,z-1.35,11.22,.42,6.94,base);
+  // Central entry is set back 2.9 wu from the front edge.
+  box(x,.19,z+2.12,2.18,2.65,.12,navy);
+  box(x,.22,z+2.19,1.80,2.40,.055,'#385464');
+  box(x,2.64,z+2.20,1.98,.13,.08,'#93b9c0');
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++){
+    const X=x+side*(2.00+i*1.18);
+    box(X,1.75,z+2.13,.95,1.07,.09,navy);
+    box(X,1.83,z+2.19,.80,.91,.045,glass);
+   }
+   for(let i=0;i<3;i++){
+    const Z=z-3.55+i*1.65;
+    box(x+side*5.60,1.82,Z,.10,.94,1.14,navy);
+    box(x+side*5.66,1.88,Z,.045,.82,1.01,glass);
+   }
+   box(x+side*5.45,.19,z+3.38,.50,.46,2.24,base);
+   box(x+side*5.45,.65,z+3.38,.45,.08,2.15,wood);
+   box(x+side*3.55,.19,z+4.05,.20,2.99,.20,navy);
+   box(x+side*3.55,.19,z+2.51,.20,2.99,.20,navy);
+   box(x+side*4.91,.19,z+4.01,.60,.47,.62,base);
+   box(x+side*4.91,.66,z+4.01,.50,.07,.52,'#719d78');
+  }
+  box(x,3.61,z-1.35,11.58,.19,7.12,navy);
+  box(x,3.80,z-1.35,11.30,.18,6.90,stone);
+  // Overhang remains inside the facility footprint, with clear waiting lanes.
+  box(x,3.18,z+3.30,7.62,.24,2.52,navy);
+  box(x,3.42,z+3.30,7.76,.10,2.62,stone);
+  for(const side of [-1,1])box(x+side*1.65,3.14,z+3.35,.92,.045,.16,surface('#f4e6b5','emissive'));
+  box(x,3.98,z+1.20,3.36,.68,.68,navy);
+  box(x,4.66,z+1.20,3.50,.06,.78,'#d9bf88');
+  wcLetters(x,4.14,z+1.56,1.55,'#fff6dc');
+  // Discreet wayfinding strips on the paved forecourt.
+  for(const side of [-1,1])for(let i=0;i<6;i++)box(x+side*.95,.19,z+4.77-i*.38,.66,.016,.15,'#bdcecd');
+ }
  // A wide corporate office, kept within its 10 x 6 world-unit footprint.
  function recruitmentOffice(x,z,part){
   const stone='#e4d8c2',navy='#294961',glass='#699eb0',trim='#9cb8bd',gold='#dcb86a';
@@ -679,7 +745,9 @@ const ParkFacilityModels=(()=>{
    recruitment:{build:({x,z,part})=>recruitmentOffice(x,z,part)},
    research_centre:{build:({x,z,part})=>researchCentre(x,z,part)},
    recruitment_legacy:{build:({x,z,part,paving})=>legacyRecruitment(x,z,part,paving)},
-   universalToilet:{build:({x,z,part})=>restroom(x,z,part)}
+   universalToilet:{build:({x,z,part})=>restroom(x,z,part)},
+   outhouse:{build:({x,z})=>outhouse(x,z)},
+   premium_restroom:{build:({x,z})=>premiumRestroom(x,z)}
   }};
  }
  return {create};

@@ -824,7 +824,9 @@ Natural personalities (v0.5.54): continuous bounded ride preference distribution
 
 ### Universal restroom and reusable indoor service queues
 
-**Implemented v0.5.56.** Need-driven indoor service, FIFO optional waiting capacity, repeated visits, eligibility metadata, 2×2 universal toilet asset and shared construction/pricing. Separate gendered queues and larger restroom layouts are future work.
+**Implemented v0.5.56.** Need-driven indoor service, FIFO optional waiting capacity, repeated visits, eligibility metadata, 2×2 universal toilet asset and shared construction/pricing. Separate gendered queues remain future work.
+
+Hygiene assets — v0.5.385: Outhouse (1×1, $180, one visitor, no internal queue; 10 dirt/use, six base park-minute cleaning) and Premium restroom (6×5, $3,200, 24 concurrent visitors plus 12 waiting; 2 dirt/use, 20 base park-minute cleaning, +4 mood on completion). Both are free by default, five-second base visits, shared frontage, sanitation closure at 35%, construction, maintenance and pricing. No change to the original Universal toilet or staff-only restroom. Focused mesh and sanitation tests; full integration/device verification pending.
 
 Meaningful ride preferences (v0.5.57): cubic attraction weights, optional ride decisions and a 15-second declined-decision cooldown. Optional minimum ages are enforced when guests choose rides and enter queues as of v0.5.73. Height restrictions remain future work.
 
