@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.355
 
+OPS-06D roadmap refinement (planning only): D.1 establishes a reusable linked physical add-on upgrade foundation (Codex); D.2 authors the Staff Lounge Recreation Add-on (ChatGPT). Separate footprints, shared parent inspector and group lifecycle, inherited access and completion-gated parent effects replace the standalone recreation room plan. No runtime or save changes.
+
 FLEET-01 / CORE-16A–C — v0.5.355. Splash Ride can run one or two boats with a configurable passenger limit, dispatch timeout and minimum spacing. The shared inspector drains occupied rides before applying edits. `simulation/rides/fleet.js` compiles route reservations and owns transient carrier state. The coaster circuit compiler can certify variable connected-car layouts. See the [fleet authoring guide](docs/ride-motion.md#fleet-01) for boundaries and verification.
 
 GATE-08B follow-up — v0.5.354: scanner status and cached barrier-extension frames respond to live service state; discretionary abandonment waits until the occupied passage clears, while closure and access loss cancel and release claims. Isolated controller completed 1,920 cycles without leaks; complete CI and browser/device checks remain outstanding.
