@@ -24,3 +24,12 @@
 #guide-dialog .guide-chart-table th,#guide-dialog .guide-chart-table td{text-align:right;padding:4px;border-bottom:1px solid var(--border);white-space:nowrap}
 #guide-dialog .guide-chart-table th:first-child{text-align:left}
 @media(max-width:600px){#guide-dialog .guide-subtabs button{flex-basis:30%;min-height:37px}#guide-dialog .guide-chart{padding:8px}#guide-dialog .guide-chart-legend{gap:5px 9px}#guide-dialog .guide-chart-svg{min-height:140px}}
+
+/* GUIDE-01C: keep topic choices close at hand; mobile strips scroll instead of consuming rows. */
+#guide-dialog .guide-subtabs{position:sticky;top:0;z-index:1}
+@media(max-width:600px){
+ #guide-dialog>.park-dialog-tabs,#guide-dialog .guide-subtabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+ #guide-dialog>.park-dialog-tabs button,#guide-dialog .guide-subtabs button{flex:0 0 auto;min-width:max-content;min-height:40px;padding:7px 10px;white-space:nowrap}
+ #guide-dialog .park-dialog-tabs button:focus-visible{outline-offset:-2px}
+ #guide-dialog .park-dialog-content{max-height:calc(92dvh - 172px)}
+}
