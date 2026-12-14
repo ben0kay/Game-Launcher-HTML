@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const dir=path.join(__dirname,'../games/gpt-theme-park'),read=name=>fs.readFileSync(path.join(dir,name),'utf8');
-const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/(?:geometry\.js|characters\/[^"?]+\.js))\?v=\d+"/g)].map(([,name])=>read(name));
+const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/(?:(?:model-detail|detail-primitives|geometry)\.js|characters\/[^"?]+\.js))\?v=\d+"/g)].map(([,name])=>read(name));
 const api=vm.runInNewContext(scripts.join('\n')+'\nParkCharacterTemplates.create(ParkGeometry)');
 const styles=new Set(),outfits=new Set();let maxTriangles=0;const guests=[];
 for(const [age,ageGroup,scale] of [[8,'Child',.72],[16,'Teen',.88],[35,'Adult',1],[72,'Older adult',1]])for(const gender of ['male','female'])for(let i=1;i<=80;i++){

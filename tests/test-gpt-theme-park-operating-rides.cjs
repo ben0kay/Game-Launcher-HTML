@@ -9,7 +9,7 @@ let seed=123,paid=0;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)
 const sim=V.create({random,cap:36,onPayment:n=>paid+=n});sim.updateNetwork(s.builds);
 const r=sim.rides.rides.get('14:24');assert(r.ready);r.build.price=7;
 let maxQueue=0,chair=false;
-for(let i=0;i<4000;i++){sim.tick(.1);maxQueue=Math.max(maxQueue,r.queue.length);assert.equal(new Set(r.riders.map(g=>g.seat)).size,r.riders.length);for(let j=1;j<r.queue.length;j++)assert(r.queue[j-1].queueS-r.queue[j].queueS>=1.55-1e-7);for(const g of r.riders){const pt=R.seat(r,g.seat);assert(Math.hypot(pt.x-g.x,pt.z-g.z)<1e-7);if(g.mobility==='wheelchair'){chair=true;assert(r.def.slots[g.seat].accessible)}}}
+for(let i=0;i<4000;i++){sim.tick(.1);maxQueue=Math.max(maxQueue,r.queue.length);assert.equal(new Set(r.riders.map(g=>g.seat)).size,r.riders.length);for(let j=1;j<r.queue.length;j++)assert(r.queue[j-1].queueS-r.queue[j].queueS>=.775-1e-7);for(const g of r.riders){const pt=R.seat(r,g.seat);assert(Math.hypot(pt.x-g.x,pt.z-g.z)<1e-7);if(g.mobility==='wheelchair'){chair=true;assert(r.def.slots[g.seat].accessible)}}}
 assert(r.cycles>0);assert(paid>0);assert(maxQueue>1);assert(chair);r.build.open=false;for(let i=0;i<3000;i++)sim.tick(.1);assert.equal(r.queue.length,0);assert.equal(r.riders.length,0);
 const restored=M.normalize(JSON.parse(JSON.stringify(s))).builds.find(b=>b.id==='carousel');assert.equal(restored.price,7);assert.equal(restored.open,false);
 const crowded=M.normalize(structuredClone(s));
@@ -25,7 +25,7 @@ for(const [i,g] of waitSim.guests.entries()){
 }
 busyRide.phase='running';busyRide.time=0;
 // A stopped tail at the entrance reproduces the entry blockage while the ride is running.
-busyRide.queue=Array.from({length:busyRide.queueCapacity},(_,i)=>({queueS:(busyRide.queueCapacity-1-i)*1.55,pace:0,walk:0}));
+busyRide.queue=Array.from({length:busyRide.queueCapacity},(_,i)=>({queueS:(busyRide.queueCapacity-1-i)*.775,pace:0,walk:0}));
 assert.equal(waitSim.rides.destination(waitSim.guests[0],()=>0),busyRide);
 waitSim.tick(1);
 assert(waitSim.guests.every(g=>g.stage==='headingRide'&&g.node===busyRide.entryKey));

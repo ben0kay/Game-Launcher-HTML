@@ -6,7 +6,7 @@ function withBlueprint(){
  park.progression.completedResearch=[id];park.progression.acquiredBlueprints=[id];
  return M.normalize(park);
 }
-assert(b);assert.equal(b.layout,2);assert.equal(M.items[b.id].w,8);assert.equal(M.items[b.id].h,4);assert(M.catalogue.rides.ids.includes(b.id));assert.deepEqual(M.buildingTags(b.id),['Ride','Flat ride','Gentle','Family']);
+assert(b);assert.equal(b.layout,2);assert.equal(M.items[b.id].w,8);assert.equal(M.items[b.id].h,4);assert(M.catalogue.rides.ids.includes(b.id));assert.deepEqual(M.buildingTags(b.id),['Ride','Gentle','Family']);
 assert(M.placeQueue(s,p(15,28),p(15,30)).ok);assert(M.placePaths(s,'plaza',p(15,31),p(19,31)).ok);
 assert(M.placePaths(s,'plaza',p(20,28),p(20,31)).ok);assert(M.placePaths(s,'plaza',p(19,32),p(19,39)).ok);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);

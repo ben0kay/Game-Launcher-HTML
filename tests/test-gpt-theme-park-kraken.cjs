@@ -16,7 +16,7 @@ assert(M.assetAvailability(M.normalize(park),'kraken').available);
 const near=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b);
 for(let rot=0;rot<4;rot++){
  const b={id:'kraken',x:10,z:10,rot},f=M.footprint(b.id,b.x,b.z,b.rot),cx=(f.x+f.w/2)*M.TILE,cz=(f.z+f.h/2)*M.TILE;
- const ports=M.buildingPorts(b);assert.equal(ports.length,2);assert.equal(ports[0].dx,-ports[1].dx);assert.equal(ports[0].dz,-ports[1].dz);
+ const ports=M.buildingPorts(b);assert.equal(ports.length,2);near(ports[0].dx,-ports[1].dx);near(ports[0].dz,-ports[1].dz);
  for(let arm=0;arm<8;arm++){
   const start=R.radialWavePose(b,d,0,arm,true),end=R.radialWavePose(b,d,d.duration,arm,true);
   for(const k of ['x','y','z'])near(start[k],end[k]);

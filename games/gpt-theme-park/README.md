@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.370
+# GPT Theme Park — v0.5.371
+
+REG-01 first maintenance batch — v0.5.371: refresh nine existing regression files for documented queue spacing/tag changes, named lounge status, current shell/precache versions, ATTR-01 channels, missing geometry helper dependencies and signed-zero vector equivalence. Preserve lifecycle, geometry, save and other assertions; no test removed, skipped or production gameplay changed. Full CI determines which files now pass; unresolved failures remain active.
 
 PATROL-01 refinement — v0.5.370: right-click and the existing Undo button share the last-point removal action; right-drag retains orbit and Escape/Cancel retain cancellation. Staff Management shades enclosed, actual path-certified patrol circuits with translucent even-odd fills; retraced spurs and two-point routes do not invent coverage. Role catalogue `patrolColor` is shared by outlines, fills, selected markers and roster dots (mechanic blue, janitor green, security violet, medic red, scientist pale blue, attendant gold, entertainer pink). Cached geometry and existing projection retained. No navigation or save changes. Isolated input/overlay/role checks passed; live device and full CI verification pending.
 

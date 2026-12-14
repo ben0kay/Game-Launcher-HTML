@@ -29,6 +29,9 @@ let creates=0;
 const viewer=Viewer.create({document:{defaultView:{}},model:{items:{fixture:{},land:{capabilities:{placement:'landPurchase'}}}},preview:{capture(){creates++;}},allowed:id=>id!=='fixture',guide:{open:true},renderer:Orbit});
 assert.equal(viewer.active,false);assert.equal(viewer.open('fixture'),false);assert.equal(viewer.open('land'),false);assert.equal(creates,0);
 const html=read('index.html'),sw=read('park-sw.js');
-for(const url of ['rendering/asset-orbit-renderer.js?v=1','ui/codex/asset-viewer.js?v=1','rendering/preview.js?v=3','ui/codex/asset-codex.js?v=6','ui/codex/codex.css?v=4','app.js?v=159'])assert(html.includes(url)&&sw.includes(url),url);
-assert(html.indexOf('rendering/asset-orbit-renderer.js?v=1')<html.indexOf('ui/codex/asset-viewer.js?v=1'));
+// Check the exact current version in both shell and cache, not a historical release number.
+const urls=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
+const urlFor=file=>{const matches=urls.filter(url=>url.split('?')[0]===file);assert.equal(matches.length,1,file);assert.match(matches[0],/\?v=\d+$/);assert(sw.includes("'"+matches[0]+"'"),matches[0]);return matches[0]};
+for(const file of ['rendering/asset-orbit-renderer.js','ui/codex/asset-viewer.js','rendering/preview.js','ui/codex/asset-codex.js','ui/codex/codex.css','app.js'])urlFor(file);
+assert(html.indexOf(urlFor('rendering/asset-orbit-renderer.js'))<html.indexOf(urlFor('ui/codex/asset-viewer.js')));
 console.log('On-demand asset viewer: mesh capture, camera bounds, single upload, demand draw, disposal, hidden/tool exclusion and offline wiring passed.');

@@ -16,7 +16,7 @@ assert.deepEqual(M.normalize(structuredClone(s)),s,'construction progress can be
 assert(!M.finishConstruction(s.builds,started+15));
 s.minutes=started+16;assert(M.finishConstruction(s.builds,s.minutes));
 sim.updateNetwork(s.builds);r=sim.rides.rides.get('6:12');assert(r.ready);let inverted=false,maxRiders=0;
-for(let i=0;i<7000;i++){sim.tick(.1);maxRiders=Math.max(maxRiders,r.riders.length);assert.equal(new Set(r.riders.map(g=>g.seat)).size,r.riders.length);for(let j=1;j<r.queue.length;j++)assert(r.queue[j-1].queueS-r.queue[j].queueS>=1.55-1e-6);for(const g of r.riders){const q=R.seat(r,g.seat);assert(Math.hypot(q.x-g.x,q.y-g.y,q.z-g.z)<1e-6);assert(g.mobility!=='wheelchair');if(g.rideBasis.up[1]<-.5)inverted=true}}
+for(let i=0;i<7000;i++){sim.tick(.1);maxRiders=Math.max(maxRiders,r.riders.length);assert.equal(new Set(r.riders.map(g=>g.seat)).size,r.riders.length);for(let j=1;j<r.queue.length;j++)assert(r.queue[j-1].queueS-r.queue[j].queueS>=.775-1e-6);for(const g of r.riders){const q=R.seat(r,g.seat);assert(Math.hypot(q.x-g.x,q.y-g.y,q.z-g.z)<1e-6);assert(g.mobility!=='wheelchair');if(g.rideBasis.up[1]<-.5)inverted=true}}
 assert(r.cycles>0&&paid>0&&maxRiders>1&&inverted);
 for(let rot=0;rot<4;rot++)for(let car=0;car<C.cars;car++){const b={...s.builds[0],rot},a=C.pose(b,car,0),z=C.pose(b,car,1);assert(Math.hypot(a.x-z.x,a.y-z.y,a.z-z.z)<1e-6);for(let j=0;j<=100;j++){const q=C.pose(b,car,j/100);assert([q.x,q.y,q.z,...q.side,...q.up,...q.forward].every(Number.isFinite));assert(Math.abs(Math.hypot(...q.up)-1)<1e-6)}}
 r.build.open=false;for(let i=0;i<3000;i++)sim.tick(.1);assert.equal(r.riders.length,0);assert.equal(r.queue.length,0);assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);

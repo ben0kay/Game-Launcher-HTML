@@ -21,6 +21,9 @@ assert.deepEqual(I.feedback(I.create([]).snapshot()),[]);
 assert.match(I.feedback(I.create([]).snapshot(),[{label:'Rest',missed:0,waiting:3,capacity:4,occupied:4}])[0],/3 waiting/);
 const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'../games/gpt-theme-park');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8');
-for(const url of ['simulation/visitors/guest-insights.js?v=1','ui/hud/guest-insights-panel.js?v=1','ui/hud/guest-insights.css?v=1']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+const urls=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
+for(const file of ['simulation/visitors/guest-insights.js','ui/hud/guest-insights-panel.js','ui/hud/guest-insights.css']){
+ const matches=urls.filter(url=>url.split('?')[0]===file);assert.equal(matches.length,1,file);assert.match(matches[0],/\?v=\d+$/);assert.ok(sw.includes("'"+matches[0]+"'"),matches[0]);
+}
 assert.match(app,/includeInsights:\(\)=>insight==='happiness'/);
 console.log('Guest Insights aggregation, feedback and integration checks passed.');

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/mo
 const lounge={id:'staff_lounge',x:12,z:16,rot:1},a={name:'A',role:'Mechanic',record:{},node:1,target:2,x:4,z:8,stamina:90},b={...a,name:'B',rest:{phase:'resting',build:lounge},stamina:20},c={...a,name:'C',role:'Cleaner',hidden:true};
 const rows=Staff.roster([a,b,c]);assert.equal(rows.total,3);assert.equal(rows.working,1);assert.equal(rows.resting,1);assert.equal(rows.idle,1);
 assert.deepEqual(Staff.roster([a,b,c],null,'Mechanic',true).rows,[b]);assert.deepEqual(Staff.roster([a,b,c],lounge).rows,[b]);assert.deepEqual(Staff.location(a),{x:4,z:8});assert.equal(Staff.location(c),null);
-const footprint=M.footprint(lounge.id,lounge.x,lounge.z,lounge.rot);assert.deepEqual(Staff.location(b),{x:(footprint.x+footprint.w/2)*M.TILE,z:(footprint.z+footprint.h/2)*M.TILE});assert.equal(Staff.activity(b),'Resting in lounge');
+const footprint=M.footprint(lounge.id,lounge.x,lounge.z,lounge.rot);assert.deepEqual(Staff.location(b),{x:(footprint.x+footprint.w/2)*M.TILE,z:(footprint.z+footprint.h/2)*M.TILE});assert.equal(Staff.activity(b),'Resting in Staff Lounge');
 const Camera=require('../games/gpt-theme-park/rendering/camera.js');
 const canvas={clientWidth:800,clientHeight:800,getBoundingClientRect:()=>({left:0,top:0,width:800,height:800})};
 const focus=Camera.create(canvas,M);
