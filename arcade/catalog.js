@@ -12020,8 +12020,8 @@ const GAMES = [
     "sourcePath": "games/little-animal-friends",
     "roadmapPath": "games/little-animal-friends/ROADMAP.md",
     "theme": "little-animal-friends",
-    "updatedAt": "2026-12-14T23:48:00Z",
-    "summary": "A gentle, open-ended animal sound activity with six illustrated farm and household animals. Start from the main menu, then tap any animal to hear its spoken name followed by a short synthesized animal-call imitation. No scores, timers or penalties.",
+    "updatedAt": "2026-12-15T00:00:00Z",
+    "summary": "A gentle, open-ended animal sound activity with six illustrated farm and household animals. Start from the main menu, then tap any animal to hear its spoken name followed by a short real animal recording. No scores, timers or penalties.",
     "infoStats": [
       {
         "value": "6",
@@ -12047,7 +12047,7 @@ const GAMES = [
       {
         "title": "Sound and accessibility",
         "items": [
-          "Audio — Browser text-to-speech names followed by synthesized animal-call imitations; audio can be muted. Spoken names depend on browser voice support.",
+          "Audio — Browser text-to-speech names followed by real animal recordings from Wikimedia Commons, with mute and reduced playback volume. Recordings require connectivity on first load; spoken names depend on browser voice support.",
           "Touch — Large native buttons, visible labels, keyboard activation and reduced-motion support."
         ]
       },
