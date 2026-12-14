@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-deals-roadmap-refinement","date":"2026-12-14","area":"Deals & Savings","summary":"Refined the Deals roadmap into dashboard, Canadian retailer and flyer, favourites, authorized feeds, price comparison and savings analytics sub-phases. Implementation status unchanged.","href":"deals/roadmap.html"},
   {"id":"2026-12-14-blacksite-magazines-recoil","date":"2026-12-14","area":"Arcade","summary":"Blacksite GPT v0.5.0 adds shared finite magazine inventories, player and guard reloads, and subtle persistent weapon-specific camera recoil.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-14-frostwild-scatter-physics","date":"2026-12-14","area":"Arcade","summary":"Frostwild GPT v0.4.3 makes skeleton deaths varied with randomized bone impulses, gravity, tumbling, terrain bounces and friction.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-14-service-monitor-foundation","date":"2026-12-14","area":"Service Monitor","summary":"Added a Home shortcut, Global Service Monitor dashboard, ten official source links, reusable status engine and twelve-phase roadmap. Live data integration is planned next.","href":"service-monitor/index.html"},

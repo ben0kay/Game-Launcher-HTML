@@ -8,7 +8,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **Games:** https://ben0kay.github.io/Nexus/arcade.html
 
-**[Deals & Savings Station](deals/index.html)** — Canadian retailer and flyer directory, personal coupon notebook, saved sources and USD PC game deals from CheapShark. [DEALS-01–11 roadmap](deals/roadmap.html); additional Canadian feeds require authorized access. [Feature ownership and data policy](deals/README.md).
+**[Deals & Savings Station](deals/index.html)** — Canadian retailer and flyer directory, personal coupon notebook, saved sources and USD PC game deals from CheapShark. [DEALS-01–11 roadmap](deals/roadmap.html) prioritizes a compact savings dashboard, expanded Canadian retailers, favourites and regional flyers; native offers and price history require authorized data access. [Feature ownership and data policy](deals/README.md).
 
 **[Global Service Monitor](service-monitor/index.html)** — Home Quick Launch dashboard for official internet service health, with registered sources, normalized status/freshness engine and [STATUS-01–12 roadmap](service-monitor/roadmap.html). STATUS-01/02 foundation only; live collection remains disabled. [Architecture notes](service-monitor/README.md).
 
