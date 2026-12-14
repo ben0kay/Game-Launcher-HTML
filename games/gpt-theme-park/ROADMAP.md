@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+QOL-01 — v0.5.307: initial construction convenience dock implemented (eyedropper, discovered asset search, recent ten selections, relocated existing bulldozer). Use the shared placement registry, catalogue cards, stable asset IDs and research availability; device-local history. Mobile/desktop smoke verification pending. Repeat placement, undo and other convenience features remain separate.
+
 EXPORT-01 — v0.5.305: on-demand standalone HTML release export from the main menu, with inline classic scripts, styles and embedded release media; PWA lifecycle excluded. No save transfer or simulation changes. Verify offline launch, new park, browser storage and external editor compatibility separately.
 
 Queue balance — v0.5.300: shared default queue tolerance multiplier increases from 1.5 to 1.875 (+25%) for every queued ride and age. Base patience, boredom, needs, appeal, abandonment odds/cadence, full-queue retries and attendant bonuses are unchanged. Existing queue visits retain their admission-time snapshot; newly admitted guests use the active tuning. Visitor Lab retains explicit overrides and now uses a 0.025 multiplier slider step for the exact default.

@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),M=ParkModel,S=ParkScene,canvas=$('world'),store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
- const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,buildingProjects=[];const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
+ const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete}),selectedStaff=null,patrolDraft=null;
@@ -108,7 +108,7 @@
   updateGhost();invalidate();
  }
  function equipRideAccess(p,touch=false){
-  if(assignmentSelection.active||trackEdit||coasterEditor.active||moving||removing||patrolDraft||(selected&& !isPath()))return false;
+  if(assignmentSelection.active||trackEdit||coasterEditor.active||moving||removing||eyedropper||patrolDraft||(selected&& !isPath()))return false;
   let port=null,owner=null,markerHit=false,best=Infinity;
   for(const r of visitors.rides.rides.values())for(const w of r.warnings){
    const node=rideMarkers.get(r.id+':'+w.kind);if(!node)continue;
@@ -144,6 +144,7 @@
    commit:(p,touch,tile)=>coasterEditor.commit(tile),cancel:source=>source==='done'?clearTool():coasterEditor.cancelEdit(),
    pinnedTouch:()=>true,doneLabel:'Finish Editing',doneTitle:'Finish editing and keep paid track',ownConfirm:true},
   {id:'custom-track',matches:()=>!!trackEdit,preview:()=>trackGhost(tileAt(lastPointer)),commit:commitTrack,undo:undoPoint,controls:['track-undo']},
+  {id:'eyedropper',matches:()=>eyedropper,preview:previewEyedropper,commit:pickEyedropper,doneLabel:'× Cancel pick',doneTitle:'Cancel eyedropper'},
   {id:'bulldoze',matches:()=>removing,preview:previewDemolition,commit:commitDemolition,
    dragStart:startTileDrag,dragCommit:finishDemolitionDrag},
   {id:'land',matches:isLand,preview:previewLand,dragStart:startLandDrag,dragMove:extendLandStroke,
@@ -391,12 +392,13 @@
  }
  function showTitle(){assignmentPrompt.reset();walkingPOV?.stop(false);debug?.reset();researchNotice.clear();assetHover.clear();S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;soundtrack.setScreen('menu');closeStaff();closeStructure();pathFX.clear();fx=null;growthFX.clear();growthFrame=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
- function clearTool(){assignmentSelection.reset();scenerySeed=null;mobileTile=null;mobilePan=false;demolition.reset();coasterEditor.clear();trackEdit=null;moving=null;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
- function choose(id){if(!M.assetAvailability(state,id).available){if(researchView.assetHidden(state,id))openResearch();else researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;scenerySeed=null;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
+ function clearTool(){assignmentSelection.reset();scenerySeed=null;mobileTile=null;mobilePan=false;demolition.reset();coasterEditor.clear();trackEdit=null;moving=null;$('access-legend').hidden=true;selected=null;removing=false;eyedropper=false;document.body.classList.remove('eyedropper-active');$('eyedropper-tool').setAttribute('aria-pressed','false');rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
+ function choose(id){if(!M.assetAvailability(state,id).available){if(researchView.assetHidden(state,id))openResearch();else researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit||eyedropper)clearTool();if(buildShortcuts.remember(id)&&category==='recent')renderCategory();selected=id;scenerySeed=null;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=ParkAssetThumbnails.create({model:M,preview:S.preview,document}),groupSelections=new Map();
  const lockedCards=ParkLockedCards.create(document);
  let favorites=M.normalizeFavorites(M.read(store,M.FAVORITES));
- const categoryInfo=key=>key==='favorites'?{title:'Favorites',ids:favorites}:M.catalogue[key];
+ const buildShortcuts=ParkBuildShortcuts.create({model:M,store,hidden:id=>researchView.assetHidden(state,id),resolve:structureAt});
+ const categoryInfo=key=>key==='favorites'?{title:'Favorites',ids:favorites}:buildShortcuts.category(key)||M.catalogue[key];
  function favoriteControl(id,name){
   const button=document.createElement('button');button.type='button';button.className='item-favorite';
   const inFavorites=category==='favorites';
@@ -446,17 +448,18 @@
  function makePlaceholder(c,name){return makeItem(c,null,name,'Coming later')}
  function renderCategory(){
   lockedCards.hide();
-  const c=categoryInfo(category),tabs=$('scenery-tabs'),list=$('catalogue');tabs.hidden=!c.groups;tabs.replaceChildren();list.replaceChildren();
+  const c=categoryInfo(category),tabs=$('scenery-tabs'),list=$('catalogue');$('build-search-field').hidden=!c.search;tabs.hidden=!c.groups;tabs.replaceChildren();list.replaceChildren();
   let ids=c.ids||[],future=c.future||[];
   if(c.groups){const group=c.groups.find(g=>g.key===groupSelections.get(category))||c.groups.find(g=>g.key===c.defaultGroup)||c.groups[0];groupSelections.set(category,group.key);ids=group.ids;future=group.future||[];
    for(const g of c.groups){const btn=document.createElement('button');btn.type='button';btn.className='scenery-tab';btn.setAttribute('aria-pressed',String(g.key===group.key));btn.title=g.title+' · '+g.ids.length+' assets'+(g.future?.length?' · '+g.future.length+' planned':'');const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');icon.setAttribute('aria-hidden','true');use.setAttribute('href','#'+(g.symbol||'scenery-'+g.icon));icon.append(use);const label=document.createElement('span');label.textContent=g.title;btn.append(icon,label);btn.addEventListener('click',()=>{if(groupSelections.get(category)===g.key)return;clearTool();groupSelections.set(category,g.key);renderCategory();updateGhost();syncViewport();invalidate()});tabs.append(btn)}
   }
-  $('category-note').textContent=category==='favorites'?ids.length+' / '+M.FAVORITE_LIMIT+' saved':c.groups?(future.length?ids.length+' assets · '+future.length+' planned':ids.length?ids.length+' assets':'Coming in a future update'):c.ids?'Choose an item to build':'Coming in a future update';
+  $('category-note').textContent=c.note??(category==='favorites'?ids.length+' / '+M.FAVORITE_LIMIT+' saved':c.groups?(future.length?ids.length+' assets · '+future.length+' planned':ids.length?ids.length+' assets':'Coming in a future update'):c.ids?'Choose an item to build':'Coming in a future update');
+  if(c.empty&&!ids.length){const empty=document.createElement('p');empty.className='favorites-empty';empty.textContent=c.empty;list.append(empty)}
   if(category==='favorites'&&!ids.length){const empty=document.createElement('p');empty.className='favorites-empty';empty.textContent='Tap the star on any build item to save it here.';list.append(empty)}
   if(c.groups&&!ids.length&&!future.length){const empty=document.createElement('p');empty.className='favorites-empty';empty.textContent='No assets in this category yet.';list.append(empty)}
   for(const id of ids){const i=M.items[id];list.append(makeItem(M.catalogue[i.catalogueCategory??i.cat]||c,id,i.name,'$'+i.cost.toLocaleString('en-US')+' · '+i.w+'×'+i.h+' tiles'))}for(const name of future)list.append(makePlaceholder(c,name));
  }
- function setCategory(key){lockedCards.hide();closeStructure();clearTool();category=key;for(const b of document.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(b.dataset.cat===key));$('category-panel').hidden=!key;if(!key){syncViewport();return}const c=categoryInfo(key);$('category-panel').dataset.category=key;$('category-title').textContent=c.title;renderCategory();updateGhost();syncViewport();invalidate()}
+ function setCategory(key){lockedCards.hide();closeStructure();clearTool();category=key;for(const b of document.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(b.dataset.cat===key));$('category-panel').hidden=!key;if(!key){syncViewport();return}const c=categoryInfo(key);$('category-panel').dataset.category=key;$('category-title').textContent=c.title;renderCategory();updateGhost();syncViewport();invalidate();if(c.search)$('build-search-input').focus({preventScroll:true})}
  function tileAt(p){if(!p)return null;const w=S.pick(p.x,p.y);return w?{x:Math.floor(w.x/M.TILE),z:Math.floor(w.z/M.TILE)}:null}
  function coasterTarget(){return mobilePreview()?mobileTile:tileAt(lastPointer)}
  const coasterEditor=ParkCoasterEditor.create({
@@ -528,6 +531,15 @@
   ghost={sceneryLine:true,ok:r.ok,entries:r.entries.map(e=>({f:e.f,ok:r.ok&&e.ok})),rot:rotation};
   if(scenerySeed!==null&&r.entries.length===1&&r.entries[0].ok){const e=r.entries[0];ghost={ok:r.ok,f:e.f,rot:rotation,preview:variedScenery({id:selected,x:e.x,z:e.z,rot:rotation})}}
   statusText(r.count+' '+M.items[selected].name+' · $'+r.cost.toLocaleString('en-US')+' · '+r.reason+(r.capped?' · Max '+ParkSceneryLine.LIMIT+' per drag':'')+(scenerySeed!==null?' · Randomized':''),!r.ok);
+ }
+ function previewEyedropper(){
+  const id=buildShortcuts.pick(lastPointer);
+  statusText(id?'Pick '+M.items[id].name+' · Equip build tool':'Eyedropper · Click or tap an existing asset');
+ }
+ function pickEyedropper(p){
+  const id=buildShortcuts.pick(p);
+  if(!id){toast('Choose a placed, discovered buildable asset');return}
+  setCategory(null);choose(id);
  }
  function previewDemolition(){
   const t=tileAt(lastPointer);
@@ -1233,6 +1245,9 @@
  $('build-randomize').onclick=()=>{if(!active()||pointers.size||!currentTool()?.randomize?.())return;scenerySeed=scenerySeed===null?Math.floor(Math.random()*4294967296):null;syncPlacement();updateGhost();invalidate();toast(scenerySeed===null?'Scenery randomization off':'Scenery randomization on · 360° rotation · ±10% height')};
  $('mobile-pan').onclick=()=>{if(!active()||pointers.size)return;mobilePan=!mobilePan;pathDrag=null;lastPointer=null;updateGhost();invalidate()};
  $('mobile-place').onclick=()=>{if(!active()||pointers.size||!mobilePreview()||!mobileTile)return;build(null,false,mobileTile);updateGhost();invalidate()};
+ $('build-search-input').addEventListener('input',e=>{buildShortcuts.setQuery(e.target.value);if(category==='search'){renderCategory();syncViewport();invalidate()}});
+ $('build-search-input').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();setCategory(null);$('search-tool').focus()}});
+ $('eyedropper-tool').onclick=()=>{if(!active()||pointers.size)return;const next=!eyedropper;closeGuest();closeStaff();setCategory(null);eyedropper=next;document.body.classList.toggle('eyedropper-active',next);$('eyedropper-tool').setAttribute('aria-pressed',String(next));$('pan-mode').setAttribute('aria-pressed',String(!next));canvas.classList.toggle('building',next);syncPlacement();syncMobileControls();updateGhost();invalidate()};
  $('bulldoze').onclick=()=>{if(!S.available)return;const next=!removing;closeStaff();setCategory(null);removing=next;$('pan-mode').setAttribute('aria-pressed',String(!next));$('bulldoze').setAttribute('aria-pressed',String(next));canvas.classList.toggle('building',next);syncPlacement();updateGhost();invalidate()};
  function active(){return !walkingPOV?.active&&inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!guideDialog.open&&!researchDialog.open&&!leaveDialog.open&&!saveDialog.open&&!recruitmentDialog.open&&!assignmentPromptDialog.open&&!demolitionDialog.open}
  const hoverLabel=$('asset-hover-label');

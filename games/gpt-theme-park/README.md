@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.306
+# GPT Theme Park — v0.5.307
+
+QOL-01 — v0.5.307: `ui/placement/build-shortcuts.js` owns the reusable search/recent provider registry, authoritative catalogue index, bounded device-local recent selections and eyedropper eligibility. `ui/placement/build-shortcuts.css` owns the independent four-icon dock. The app connects the existing placement registry, hit testing, research concealment and normal asset cards; no simulation tick, topology rebuild, park save changes or bypass of availability checks. Browser/device checks pending.
 
 COASTER-01B.7 and COASTER-02 — v0.5.306: Place Steel Viper under Rides → Thrill, select its station and choose Build Track. Position a pillar and adjust its height or angles in the placement HUD. The preview shows track coverage and price. Select a paid pillar to edit it, use Undo to reverse the last transaction, or choose Finish Editing to resume later. Complete Circuit previews and connects to the return socket. Closed routes remain unavailable to guests until train operation is implemented.
 

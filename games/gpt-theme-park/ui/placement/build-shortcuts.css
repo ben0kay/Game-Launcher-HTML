@@ -1,0 +1,26 @@
+/* Independent build shortcuts dock: reuse normal catalogue controls and theme tokens. */
+.build-docks{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
+.build-docks:has(.bottom-tools[hidden]){display:none}
+.build-docks>.bottom-tools{flex:1 1 auto;min-width:0}
+.build-shortcut-dock{pointer-events:auto;display:flex;align-items:center;flex:0 0 auto;gap:4px;padding:4px;border:1px solid var(--border);border-radius:8px;background:var(--chrome);box-shadow:var(--shadow)}
+.build-shortcut-dock .tool{flex:0 0 38px;width:38px;height:38px;min-width:0;padding:4px;justify-content:center;--category:#9bd6ec;--category-bg:#254c66}
+.build-shortcut-dock .tool .icon{width:21px;height:21px}
+.build-shortcut-dock #bulldoze{--category:#ffb4a1;--category-bg:#603a40}
+#category-panel[data-category=search],#category-panel[data-category=recent]{--category:#9bd6ec;--category-bg:#254c66}
+#build-search-field{display:flex;align-items:center;gap:7px;margin:0 0 6px;padding:5px 8px;background:var(--control);border:1px solid var(--border);border-radius:6px}
+#build-search-field[hidden]{display:none}
+#build-search-field .icon{width:18px;height:18px;color:var(--accent);flex:none}
+#build-search-input{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;outline:none}
+#build-search-field:focus-within{border-color:var(--accent)}
+body.eyedropper-active #world.building:not(.dragging){cursor:crosshair}
+body.eyedropper-active #ride-world-markers .ride-world-marker{pointer-events:none}
+@media(min-width:761px){
+ .bottom>.build-docks{grid-column:1/-1}
+ .bottom>.camera-tools{grid-column:1/-1;justify-self:end}
+}
+@media(max-width:760px){
+ .build-docks{flex-wrap:wrap;gap:3px}
+ .build-docks>.bottom-tools{flex:1 0 100%;grid-template-columns:repeat(9,minmax(37px,1fr));overflow-x:auto}
+ .build-shortcut-dock{margin-left:auto;padding:3px;gap:3px}
+ .build-shortcut-dock .tool{flex-basis:42px;width:42px;height:42px}
+}
