@@ -222,6 +222,11 @@ const ParkAssetRegistry=(()=>{
      item.track.launch===item.track.return||item.track.dock<0||item.track.dock+1>=h))
      throw new Error('Invalid track profile or station anchors for '+id);
    }
+   if(item.service?.merchandise!==undefined){
+    const Merchandise=typeof ParkVisitorItems!=='undefined'?ParkVisitorItems:require('./visitor-items.js');
+    if(!item.service.indoor||!Merchandise.get(item.service.merchandise)||!Number.isSafeInteger(item.service.price)||item.service.price<0||Object.keys(item.service.effects??{}).length)
+     throw new Error('Invalid merchandise service for '+id);
+   }
    const stationaryRide=resolveStationaryRide(item);
    const placementEffect=resolvePlacementEffect(item);
    const construction=resolveConstruction(item);

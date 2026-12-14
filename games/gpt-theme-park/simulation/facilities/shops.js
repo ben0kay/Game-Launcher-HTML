@@ -1,6 +1,7 @@
 'use strict';
 // Shared shops use public paving for access, with counter service or indoor visits.
 const ParkShops=(()=>{
+ const Merchandise=typeof ParkVisitorItems!=='undefined'?ParkVisitorItems:require('../../assets/visitor-items.js');
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
  const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../visitors/urgency.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
@@ -44,6 +45,7 @@ const ParkShops=(()=>{
  const available=shop=>!!shop&&M.operationalAvailable(shop.build,!!shop.access);
  function canEnter(g,shop,early=g.earlyService===true){
   if(!available(shop)||g.money<price(shop)||!eligible(g,shop.def))return false;
+  if(shop.def.merchandise&&!Merchandise.canAcquire(g,shop.def.merchandise))return false;
   if(shop.def.indoor){
    if(needDriven(shop.def)?!wantsEffect(g,shop.def,early):g.lastIndoorShop===shop.id)return false;
    return (!shop.line.length&&shop.indoorGuests.length<capacity(shop))||shop.line.length<queueCapacity(shop);
@@ -57,6 +59,10 @@ const ParkShops=(()=>{
  function completeService(shop,g,pay){
   const {effects,servedThought}=shop.def,fee=g.shopQuote??price(shop);
   delete g.shopQuote;
+  // The accepted quote is authoritative; grant only when the paid service completes.
+  if(shop.def.merchandise){
+   if(!Number.isFinite(g.money)||g.money<fee||!Merchandise.acquire(g,shop.def.merchandise))return false;
+  }
   g.money-=fee;
   for(const [need,effect] of Object.entries(effects))Needs.relieve(g,need,effect.relief);
   Needs.applyEvent(g,shop.def,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});

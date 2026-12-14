@@ -485,6 +485,13 @@ Implemented in v0.5.14. The regular-mode inspector can move or trash placed obje
 Buildable walk-in souvenir shop with stable tags, shared path-facing placement, staged shell/roof/ornament construction and existing save compatibility. Future visitor-life phases will add shopping preferences, entry/exit and balloon carrying with happiness effects; no retail service is active yet.
 
 
+### MERCH-01 — Visitor merchandise, carried items & wearable foundation
+
+**Implemented in v0.5.298 — verification pending** · `merch-01`
+
+- Shared item catalogue, stable carry/top slots, deterministic appearance, successful shop completion grants and existing price quotes. First product: $3 balloon; future T-shirt definition ready but no clothing shop yet. No duplicate slot purchases, no persistent visitor inventory across park reloads.
+- Reuse cached CPU/GPU character templates at existing LODs; static balloon and string above the guest, unchanged body rig. Hide carry props during rides/seated/indoor activities to preserve operating envelopes. Wearable tops overlay base garment appearance. No separate draw pass or per-tick item scan. Focused checks, browser and full-suite verification outstanding.
+
 ### Indoor facility visits
 
 Implemented v0.5.16. The Balloon gift shop uses shared walk-in service, visible entrance/exit movement, bounded per-building capacity, configurable visit duration and full-shop rerouting. Reuse the indoor service for restaurant entry and occupancy in Major Plan 2 Phase 8.

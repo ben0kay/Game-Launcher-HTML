@@ -22,7 +22,17 @@ const ParkCharacterEquipment=(()=>{
    for(const dx of [-.085,0,.085])box(low[0]+dx*s,low[1]-.115*s,low[2]+.055*s,.065*s,.13*s,.18*s,'#e8dfc3');
   }
  };
-  return {wheelchair,cane,staffTools};
+  // Static local attachments share the body mesh, LOD and existing crowd batch.
+  const merchandiseModels={
+   balloon(item,s,bodyY){
+    const hand=[.34*s,bodyY+.12*s,.06*s],knot=[.43*s,bodyY+1.12*s,.08*s],center=bodyY+1.35*s;
+    rod(hand,knot,.012*s,'#e9e4dc',3);
+    sphere(knot[0],center,knot[2],.19*s,.25*s,.19*s,item.color,8,4);
+    box(knot[0],knot[1],knot[2],.055*s,.055*s,.055*s,item.color);
+   }
+  };
+  function merchandise(item,s,bodyY){merchandiseModels[item?.model]?.(item,s,bodyY)}
+  return {wheelchair,cane,staffTools,merchandise};
  }
  return {create};
 })();

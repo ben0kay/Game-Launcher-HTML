@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.296
+# GPT Theme Park — v0.5.298
+
+MERCH-01 — Visitor merchandise: `assets/visitor-items.js` declares stable item IDs, one exclusive carry slot and one top clothing slot, deterministic colours and visit-local acquisition. Balloon shop now sells a $3 balloon via the existing admission quote, completion payment and shop pricing; no grant on failed purchase, no repeated purchases in an occupied slot. Character templates render static carried props in the existing LOD/crowd batch, stow props in rides and seated/indoor activities, and invalidate only on merchandise/pose changes. A park T-shirt definition supports future clothing shops but is not sold yet. No visitor pose changes, save schema, independent inventory UI or per-frame item meshes. Focused regression added; full CI/browser/device verification pending.
 
 OPS-10 roadmap planning: Major Plan 3 now includes eight planned entertainer subphases (recruitment, dynamic influence, bounded guest encounters, patrols, measured outcomes, entrance/queue entertainment, visual polish and verification). Reuse the current staff role, patrol/payroll/welfare, visitor needs and crowd foundations; SHOW-06 uses the same staff later, and OPS-09 remains the final shift layer. Arcade Ideas mirrors the roadmap and the earlier TIME-01 reconciliation. Planning only; no gameplay changes.
 
