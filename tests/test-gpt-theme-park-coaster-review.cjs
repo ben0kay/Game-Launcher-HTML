@@ -50,9 +50,9 @@ assert(calls.some(([x,y,z,w,h,d])=>x===10&&z===10&&y===0&&w===.22&&h===10&&d===.
 // Minimal DOM exercises actual editor logic, not a browser layout claim.
 function node(tag){return {tag,children:[],value:'',append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},setAttribute(){},get options(){return this.children}}}
 const rootNode=node('section');rootNode.ownerDocument={createElement:node};
-let previews=0,worlds=0,edits=0,lastNotice='';
+let previews=0,worlds=0,edits=0,lastNotice='',assembly=[];
 const model={TILE:2,items,coaster:{...api,preview(...args){previews++;return api.preview(...args)},environment(...args){worlds++;return api.environment(...args)}}};
-const editor=Editor.create({root:rootNode,model,getPark:()=>park,target:()=>({x:24,z:23}),changed:()=>edits++,notify:s=>{lastNotice=s},finish(){},refresh(){}});
+const editor=Editor.create({root:rootNode,model,getPark:()=>park,target:()=>({x:24,z:23}),changed:sections=>{edits++;assembly=sections??[]},notify:s=>{lastNotice=s},finish(){},refresh(){}});
 editor.open(build);editor.move({x:24,z:23});
 const green=editor.paint(1);assert(green.coaster.ok);assert.equal(previews,1);assert.equal(worlds,1);
 park.cash-=5;assert.strictEqual(editor.paint(1),green);assert.equal(previews,1);
@@ -63,6 +63,16 @@ park.cash=100000;assert(editor.paint(1).coaster.ok);assert.equal(previews,1);
 editor.move({x:24,z:23});editor.paint(1);assert.equal(previews,1);
 editor.paint(2);assert.equal(previews,2);assert.equal(worlds,2);
 editor.commit();assert.equal(edits,1);assert.equal(build.coasterRoute.pillars.length,1);
+assert.equal(assembly.length,1);assert.strictEqual(assembly[0],api.geometry(build)[0].section);
+assert.equal(editor.paint(2),null,'committed ghost must not mask the drop');
+editor.move({x:25,z:23});assert(editor.paint(2),'new target restores preview');
+// Actual callback must deliver the committed section even if revisions already synced.
+const appSource=read('app.js'),callback=appSource.match(/changed\(sections=\[\]\)\{[\s\S]*?\n  \},notify:toast/)[0].replace(/,notify:toast$/,'');
+const delivered=[];let synced=0;const prefs={pathMotion:true};
+const changed=new Function('settings','S','syncCoasterRevision','paintClock','invalidate','return ({'+callback+'}).changed')(prefs,{animateCoasterSections:sections=>delivered.push(sections)},()=>synced++,()=>{},()=>{});
+changed(assembly);assert.equal(synced,1);assert.strictEqual(delivered[0],assembly);
+prefs.pathMotion=false;changed(assembly);assert.equal(delivered.length,1);
+prefs.pathMotion=true;changed();assert.equal(delivered.length,1);
 editor.clear();assert.equal(editor.paint(2),null);
 // Actual app's route-identity invalidation helper, isolated from browser startup.
 const app=read('app.js'),from=app.indexOf('let coasterDrafts=new Map();'),to=app.indexOf(' function placementEvent',from);

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.313
+# GPT Theme Park — v0.5.314
+
+COASTER-03 animation correction (v0.5.314): successful editor commits explicitly deliver the new paid section identities to the existing assembly renderer; no dependency on revision inference. Clear the committed preview until the next target/control change, and honor the existing Placement animations toggle consistently (including an explicit opt-in on reduced-motion devices). Existing saves, costs, collision rules, mesh group timings and ride operation unchanged.
 
 Ground selection — v0.5.313: shared camera picker uses ordinary assets' rotated ground tile footprint, not their full physical/operating height. Hover, inspection, eyedropper and single-object demolition share the picker; path fallback and the permanent entrance's map selection envelope remain intact. Physical clearance, track reservations, height metadata, placement, saves and simulation are unchanged. Focused camera regression covers empty space behind Skyloop, rotated footprints, four camera headings and desktop/phone viewports; live browser verification pending.
 

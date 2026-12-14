@@ -8,7 +8,7 @@ const ParkCoasterEditor=(()=>{
  }
  function create({root,model,getPark,target,changed,notify,finish,refresh}){
   let build,profile,ends,position,values,editing,fields,autoHeading,autoGrade,buttons,list,readout,closing;
-  let world,worldRevision,previewPlan,ghost,dirty;
+  let world,worldRevision,previewPlan,ghost,dirty,justCommitted=false;
   const api=model.coaster;
   const document=root.ownerDocument;
   const route=()=>build.coasterRoute??api.empty;
@@ -17,7 +17,7 @@ const ParkCoasterEditor=(()=>{
    const p=previous();
    values=Object.fromEntries(Object.keys(labels).map(key=>[key,stepped(key==='height'?p.y:p[key],profile.limits[key])]));
   }
-  function invalidate(point){dirty=true;refresh(point)}
+  function invalidate(point){justCommitted=false;dirty=true;refresh(point)}
   function element(tag,text){
    const node=document.createElement(tag);
    if(text)node.textContent=text;
@@ -60,7 +60,7 @@ const ParkCoasterEditor=(()=>{
    buttons.undo.disabled=!api.canUndo(getPark(),build);
   }
   function open(selected){
-   build=selected;profile=api.profile(build);ends=api.sockets(build);
+   justCommitted=false;build=selected;profile=api.profile(build);ends=api.sockets(build);
    const name=element('strong',model.items[build.id].name);
    readout=element('output');
    readout.setAttribute('aria-live','polite');
@@ -109,7 +109,7 @@ const ParkCoasterEditor=(()=>{
    setEditing(route().closed?route().pillars.length-1:-1);
   }
   function clear(){
-   build=profile=ends=world=ghost=null;
+   justCommitted=false;build=profile=ends=world=ghost=null;
    previewPlan=worldRevision=null;
    root.hidden=true;
   }
@@ -143,11 +143,12 @@ const ParkCoasterEditor=(()=>{
    if(closing||!tile||!profile.editor.includes('position'))return;
    const x=(tile.x+.5)*model.TILE,z=(tile.z+.5)*model.TILE;
    if(position?.x===x&&position?.z===z)return;
-   position={x,z};dirty=true;
+   justCommitted=false;position={x,z};dirty=true;
   }
   function paint(revision){
    if(!build)return null;
    const park=getPark(),r=route();
+   if(justCommitted)return null;
    if(worldRevision!==revision){world=api.environment(park,build);worldRevision=revision;dirty=true}
    const geometryDirty=dirty||!ghost;
    if(geometryDirty){
@@ -179,12 +180,20 @@ const ParkCoasterEditor=(()=>{
    return ghost;
   }
   function save(raw){
+   const before=route(),previous=new Set(api.geometry(build).map(record=>record.section));
    const result=api.edit(getPark(),build,raw);
    if(!result.ok){notify(result.reason);return}
+   const sections=route()===before?[]:api.geometry(build).map(record=>record.section).filter(section=>!previous.has(section));
    dirty=true;closing=false;
    if(route().closed&&editing<0)setEditing(route().pillars.length-1);
    else syncActions();
-   changed(true);
+   if(sections.length){
+    // The previous ghost must not hide the falling paid mesh. Keep the
+    // editor open; moving the pointer or changing a control starts a new preview.
+    justCommitted=true;ghost=previewPlan=null;buttons.place.disabled=true;
+    readout.value=route().closed?'Circuit laid':'Track placed · Move to position the next pillar';
+   }
+   changed(sections);
   }
   function complete(){
    if(closing){save({...route(),closed:true});return}

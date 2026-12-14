@@ -352,19 +352,10 @@
  // Compare paid immutable route identities only on committed changes.
  // Collision environment revision remains independent of mesh revision.
  let coasterDrafts=new Map();
- function syncCoasterRevision(animatePlacement=false){
+ function syncCoasterRevision(){
   const next=new Map();
   for(const b of state.builds)if(b.coasterRoute?.pillars.length)next.set(b,b.coasterRoute);
   if(next.size!==coasterDrafts.size||[...next].some(([b,route])=>coasterDrafts.get(b)!==route)){
-   if(animatePlacement&&settings.pathMotion&&!reduced){
-    const added=[];
-    for(const [b,route] of next){
-     const before=coasterDrafts.get(b);if(before===route)continue;
-     const previous=new Set(before?M.coaster.geometry(b,before).map(record=>record.section):[]);
-     for(const record of M.coaster.geometry(b))if(!previous.has(record.section))added.push(record.section);
-    }
-    if(added.length)S.animateCoasterSections?.(added);
-   }
    coasterDrafts=next;placementChanges.revisions.coaster++;
   }
  }
@@ -488,7 +479,13 @@
    if(point&&mobilePreview())mobileTile={x:Math.floor(point.x/M.TILE),z:Math.floor(point.z/M.TILE)};
    invalidate();
   },
-  changed(animatePlacement=false){syncCoasterRevision(animatePlacement);paintClock();invalidate()},notify:toast,finish:clearTool
+  changed(sections=[]){
+   // The editor supplies the exact successfully committed section identities.
+   // Revisions remain independent of cosmetic animation and save/load.
+   syncCoasterRevision();
+   if(settings.pathMotion&&sections.length)S.animateCoasterSections?.(sections);
+   paintClock();invalidate();
+  },notify:toast,finish:clearTool
  });
  function beginCoaster(b){
   setCategory(null);lastPointer=null;
