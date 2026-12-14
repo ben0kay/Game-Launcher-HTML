@@ -34,6 +34,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const UpgradeState=typeof ParkUpgradeState!=='undefined'?ParkUpgradeState:require('./simulation/progression/upgrade-state.js');
  const upgradeState=UpgradeState.create(upgrades,upgradeEffects,progression.blueprintAvailability,b=>constructing(b));
  const Assignments=typeof ParkStaffAssignments!=='undefined'?ParkStaffAssignments:require('./simulation/staff/assignments.js');
+ const StaffPatrol=typeof ParkStaffPatrol!=='undefined'?ParkStaffPatrol:require('./simulation/staff/patrol.js');
  const StaffLife=typeof ParkStaffLife!=='undefined'?ParkStaffLife:require('./simulation/staff/life.js');
  const Payroll=typeof ParkPayroll!=='undefined'?ParkPayroll:require('./simulation/staff/payroll.js');
  const Statistics=typeof ParkStatistics!=='undefined'?ParkStatistics:require('./simulation/progression/statistics.js');
@@ -692,8 +693,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
    if(!role?.recruitable)continue;
    // Legacy mechanic records omit roleId; stable candidate IDs still identify their role.
    if(raw.roleId!==undefined||role.id!=='mechanic')record.roleId=role.id;
-   if(Array.isArray(raw.patrol)&&raw.patrol.length===2&&raw.patrol[0]!==raw.patrol[1]&&
-    raw.patrol.every(validKey))record.patrol=raw.patrol.slice();
+   if(StaffPatrol.valid(raw.patrol,validKey))record.patrol=raw.patrol.slice();
    for(const key of ['hunger','thirst','toilet','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
    const stamina=raw.stamina??raw.energy;
    if(Number.isFinite(stamina))record.stamina=Math.max(0,Math.min(100,stamina));

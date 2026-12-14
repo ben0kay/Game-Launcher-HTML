@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict');
+const M=require('../games/gpt-theme-park/model.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
+const Patrol=require('../games/gpt-theme-park/simulation/staff/patrol.js');
+const Route=require('../games/gpt-theme-park/simulation/visitors/route-choice.js');
+const Overlay=require('../games/gpt-theme-park/ui/staff/patrol-overlay.js');
+const p=(x,z)=>({x,z}),key=(x,z)=>M.tileKey(p(x,z));
+const park=M.defaults();
+for(const [a,b] of [[p(10,10),p(13,10)],[p(13,10),p(13,13)],[p(13,13),p(10,13)],[p(10,13),p(10,10)]])assert(M.placePaths(park,'plaza',a,b).ok);
+park.staff=[{id:'sam',home:''}];
+const crew=Staff.create(park,()=>.5),worker=crew.workers[0],net=V.graph(park.builds);
+crew.sync(park.builds,net);
+const points=[key(10,10),key(13,10),key(13,13),key(10,13)];
+Object.assign(worker,V.center(points[0]),{node:points[0],target:null,hidden:false,hunger:0,thirst:0,toilet:0,stamina:100,boredom:0});
+assert(crew.setPatrol(worker,points));
+const first=crew.patrolOverview(),plan=first.plans.get(worker);
+assert.deepEqual(plan.keys,points);
+assert.deepEqual(plan.corners[0],plan.corners.at(-1));
+assert.equal(plan.corners.length,5);
+assert(!crew.setPatrol(worker,[points[0],points[0]]));
+assert.deepEqual(worker.record.patrol,points);
+assert(!crew.setPatrol(worker,[points[0],key(15,15)]));
+assert.equal(crew.patrolOverview().revision,first.revision);
+assert.equal(Patrol.compile(points,net,V.center,Route.routeMap,plan),plan);
+const seen=[];
+for(let i=0;i<1800&&seen.length<5;i++){
+ crew.tick(.1);
+ if(points.includes(worker.node)&&worker.node!==seen.at(-1))seen.push(worker.node);
+}
+assert.deepEqual(seen,points.concat(points[0]));
+assert.deepEqual(M.normalize(structuredClone(park)).staff[0].patrol,points);
+const saved=M.normalize(structuredClone(park)),restored=Staff.create(saved);
+restored.sync(saved.builds,V.graph(saved.builds));
+assert(restored.workers[0].routes);
+const cut=park.builds.find(b=>b.x===11&&b.z===10);
+const cut2=park.builds.find(b=>b.x===10&&b.z===11);
+park.builds=park.builds.filter(b=>b!==cut&&b!==cut2);crew.sync(park.builds,V.graph(park.builds));
+assert(!worker.routes);assert(!crew.patrolOverview().plans.has(worker));assert.deepEqual(worker.record.patrol,points);
+park.builds.push(cut,cut2);crew.sync(park.builds,V.graph(park.builds));
+assert(worker.routes);assert(crew.clearPatrol(worker));assert(!worker.record.patrol);
+assert(!crew.patrolOverview().plans.has(worker));
+assert(crew.setPatrol(worker,[points[0],points[1]]));
+assert.deepEqual(M.normalize(structuredClone(park)).staff[0].patrol,[points[0],points[1]]);
+const invalid=structuredClone(park);invalid.staff[0].patrol=[points[0],points[0]];
+assert(!M.normalize(invalid).staff[0].patrol);
+// SVG uses cached world geometry, updating projection only when necessary.
+function node(){
+ return {attrs:{},style:{},childNodes:[],setAttribute(k,v){this.attrs[k]=String(v)},removeAttribute(k){delete this.attrs[k]},append(...n){this.childNodes.push(...n)},replaceChildren(...n){this.childNodes=n;this.replaced=(this.replaced??0)+1}};
+}
+const svg=node();let shift=0;
+const overlay=Overlay.create({doc:{createElementNS:node},svg,scene:{available:true,projector:()=> (x,y,z)=>({x:x*2+shift,y:z*3})},canvas:{getBoundingClientRect:()=>({left:0,top:0,width:600,height:400})},color:Patrol.color});
+const current=crew.patrolOverview(),ctx={overview:true,selected:null,draft:null,...current};
+overlay.paint(ctx);assert(!('hidden' in svg.attrs));
+const world=svg.childNodes[0],old=world.replaced;
+overlay.paint(ctx);shift=5;overlay.paint(ctx);assert.equal(world.replaced,old);assert.match(world.attrs.transform,/ 5 0\)$/);
+overlay.paint({...ctx,overview:false});assert('hidden' in svg.attrs);
+overlay.paint({...ctx,overview:false,selected:worker,draft:current.plans.get(worker)});assert(!('hidden' in svg.attrs));
+overlay.hide();assert('hidden' in svg.attrs);
+console.log('PATROL-01: ordered path loops, saved intent, invalid edits, network recovery and cached overlay lifecycle passed.');

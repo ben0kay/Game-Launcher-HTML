@@ -1,6 +1,6 @@
 #park-screen.walking-pov .bottom,
 #park-screen.walking-pov #placement-hud,
-body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#guest-route,#guest-thoughts,#ride-world-markers,#staff-marker,#patrol-a,#patrol-b,#asset-hover-label,#placement-cursor-hint) {
+body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#guest-route,#guest-thoughts,#ride-world-markers,#staff-marker,#staff-patrol-overlay,#asset-hover-label,#placement-cursor-hint) {
  visibility:hidden;
 }
 .walking-pov-hud {

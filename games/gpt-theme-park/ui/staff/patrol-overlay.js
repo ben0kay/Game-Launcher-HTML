@@ -1,0 +1,55 @@
+'use strict';
+// World-space circuit paths are compiled by the staff owner. Pan/orbit/zoom
+// update a single SVG transform; no pathfinding or all-worker scan in paint.
+const ParkPatrolOverlay=(()=>{
+ const ns='http://www.w3.org/2000/svg';
+ function create({doc,svg,scene,canvas,color}){
+  const node=(tag,attrs={})=>{const el=doc.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));return el;};
+  const world=node('g'),labels=node('g');svg.append(world,labels);
+  let lastPlans=null,lastRevision=-1,lastSelected=null,lastDraft=null,lastOverview=false,lastCamera='',labelPoints=[];
+  function hide(){svg.setAttribute('hidden','');}
+  function paint({overview,selected,draft,plans,revision}){
+   if(!scene.available||(!overview&&!draft)){hide();return;}
+   const changed=plans!==lastPlans||revision!==lastRevision||selected!==lastSelected||draft!==lastDraft||overview!==lastOverview;
+   if(changed){
+    lastPlans=plans;lastRevision=revision;lastSelected=selected;lastDraft=draft;lastOverview=overview;
+    world.replaceChildren();labels.replaceChildren();labelPoints=[];lastCamera='';
+    const add=(worker,plan,preview=false)=>{
+     if(!plan)return;
+     const active=worker===selected,col=color(worker.id);
+     const group=node('g',{opacity:overview&&selected&&!active&&!preview ? .26 : 1});
+     if(plan.d){
+      group.append(node('path',{d:plan.d,stroke:'#10222c','stroke-width':active||preview?6:5,'vector-effect':'non-scaling-stroke'}));
+      group.append(node('path',{d:plan.d,stroke:col,'stroke-width':active||preview?3.5:2.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':preview?'7 4':'none'}));
+     }
+     world.append(group);
+     if(active||preview){
+      for(const [index,p] of plan.waypoints.entries()){
+       const marker=node('g'),circle=node('circle',{r:10,fill:'#173b4c',stroke:col,'stroke-width':2}),text=node('text',{'text-anchor':'middle',y:4,fill:'#fff','font-size':11,'font-weight':800,stroke:'none'});
+       text.textContent=String(index+1);marker.append(circle,text);labels.append(marker);labelPoints.push({p,marker});
+      }
+     }
+    };
+    if(overview){for(const [worker,plan] of plans)if(worker!==selected)add(worker,plan);if(selected&&!draft)add(selected,plans.get(selected));}
+    if(draft&&selected)add(selected,draft,true);
+   }
+   if(!world.childNodes.length&&!labelPoints.length){hide();return;}
+   const r=canvas.getBoundingClientRect();if(!r.width||!r.height){hide();return;}
+   const project=scene.projector(r),a=project(0,.22,0),b=project(1,.22,0),c=project(0,.22,1);
+   if(!a||!b||!c){hide();return;}
+   const matrix=[b.x-a.x,b.y-a.y,c.x-a.x,c.y-a.y,a.x-r.left,a.y-r.top];
+   if(!matrix.every(Number.isFinite)){hide();return;}
+   const signature=[r.left,r.top,r.width,r.height,...matrix].join('|');
+   if(signature!==lastCamera){
+    lastCamera=signature;
+    svg.style.left=r.left+'px';svg.style.top=r.top+'px';svg.style.width=r.width+'px';svg.style.height=r.height+'px';
+    svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);world.setAttribute('transform','matrix('+matrix.join(' ')+')');
+    for(const {p,marker} of labelPoints){const q=project(p.x,.22,p.z);marker.setAttribute('transform','translate('+(q.x-r.left)+' '+(q.y-r.top)+')');}
+   }
+   svg.removeAttribute('hidden');
+  }
+  return {paint,hide};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkPatrolOverlay;

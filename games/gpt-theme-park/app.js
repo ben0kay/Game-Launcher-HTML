@@ -5,6 +5,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
+ const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:ParkStaffPatrol.color});
  const recruitmentDialog=$('recruitment-dialog');
  const assignmentSelection=ParkAssignmentSelection.create(()=>crew,(id,x,z,rot)=>({...M.footprint(id,x,z,rot),height:M.items[id]?.height}));
  const assignmentPromptDialog=$('assignment-prompt-dialog');
@@ -235,6 +236,8 @@
   if(next==='cleanliness')cleanlinessPanel.paint();
   else if(next)paintInsights(visitors.stats(false,next==='happiness'));
   else if(focus&&previous)$(previous+'-toggle').focus({preventScroll:true});
+  if(next!=='staff')patrolOverlay.hide();
+  invalidate();
  }
  for(const name of insightNames){
   $(name+'-toggle').onclick=()=>{if(name==='staff'&&insight!=='staff')openStaffRoster();else showInsight(insight===name?null:name)};
@@ -250,7 +253,7 @@
   if(!crew.workers.includes(worker))return;
   const point=center?ParkStaff.location(worker):null;
   if(center&&!point)return;
-  showInsight(null);clearTool();selectStaff(worker);
+  if(insight!=='staff')showInsight(null);clearTool();selectStaff(worker);
   if(point)S.focusAt(point.x,point.z,settings.motion&&!reduced);
   invalidate();
  }
@@ -284,8 +287,11 @@
     gps.title='Locate '+worker.name;gps.setAttribute('aria-label',gps.title);
     gps.innerHTML='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>';
     meter.min=0;meter.max=100;meter.low=35;meter.high=70;meter.optimum=100;meter.setAttribute('aria-label',worker.name+' stamina');
-    item.append(name,info,meter,energy,gps);list.append(item);row={item,info,meter,energy,gps};staffRows.set(worker,row);
+    item.append(name,info,meter,energy,gps);list.append(item);row={item,name,info,meter,energy,gps};staffRows.set(worker,row);
    }
+   const patrol=worker.record.patrol;
+   row.name.toggleAttribute('data-patrol',!!patrol);row.name.style.setProperty('--patrol-color',ParkStaffPatrol.color(worker.id));
+   row.name.title=patrol?patrol.length+' patrol points'+(worker.routes?'':' · disconnected'):'';
    const stamina=Math.max(0,Math.min(100,Math.round(worker.stamina)));
    row.info.textContent=worker.role+' · $'+M.staffDailyWage(worker.record.id,worker.stars)+'/day'+' · '+ParkStaff.activity(worker);
    row.meter.value=stamina;row.energy.textContent=stamina+'% stamina · '+Math.round(worker.mood)+'% happiness · '+Math.round(worker.boredom)+'% boredom';row.gps.disabled=!ParkStaff.location(worker);
@@ -767,7 +773,7 @@
  function closeStaff(){
   if(selectedStaff)$('guest-route').setAttribute('hidden','');
   selectedStaff=null;patrolDraft=null;
-  for(const id of ['staff-inspector','staff-marker','patrol-a','patrol-b'])$(id).hidden=true;
+  for(const id of ['staff-inspector','staff-marker'])$(id).hidden=true;
   invalidate();
  }
  function selectStaff(worker){
@@ -784,7 +790,7 @@
   paintPersonNeeds(worker,'staff-');
   $('staff-mood-factors').textContent=ParkStaff.moodFactors(worker,state.minutes);
   $('staff-mood-factors').hidden=!$('staff-mood-factors').textContent;
-  $('staff-task').textContent=patrolDraft?(patrolDraft.first===null?'Tap the first patrol point on a path':'Tap the second patrol point on a connected path'):
+  $('staff-task').textContent=patrolDraft?'Patrol points '+patrolDraft.points.length+'/'+ParkStaffPatrol.maxPoints+' · '+(patrolDraft.points.length>=ParkStaffPatrol.minPoints?'Add another point or press Done':'Tap a connected public path'):
    ParkStaff.activity(worker);
   const training=crew.trainingInfo(worker);
   $('staff-training-status').hidden=!training;
@@ -796,7 +802,10 @@
   const assigned=worker.record.assignment;
   $('staff-assignment-label').textContent=assigned?(M.items[assigned.assetId]?.name??'Ride')+' · '+assigned.owner:'Automatic assignment';
   $('staff-patrol').hidden=attendant;
-  $('staff-patrol').textContent=patrolDraft?'Cancel patrol setup':'Set patrol';
+  $('staff-patrol').textContent=patrolDraft?'Cancel':worker.record.patrol?'Edit patrol':'Set patrol';
+  $('staff-patrol-undo').hidden=!patrolDraft;$('staff-patrol-done').hidden=!patrolDraft;
+  $('staff-patrol-undo').disabled=!patrolDraft?.points.length;
+  $('staff-patrol-done').disabled=(patrolDraft?.points.length??0)<ParkStaffPatrol.minPoints;
   $('staff-clear-patrol').hidden=attendant||!worker.record.patrol||!!patrolDraft;
  }
  function placeStaffMarker(id,x,z){
@@ -807,22 +816,18 @@
  }
  function paintStaffMarkers(){
   const worker=selectedStaff;
-  if(!worker||worker.hidden){for(const id of ['staff-marker','patrol-a','patrol-b'])$(id).hidden=true;return}
+  if(!worker||worker.hidden){$('staff-marker').hidden=true;return}
   const location=ParkStaff.location(worker);
   placeStaffMarker('staff-marker',location?.x,location?.z);
-  const points=patrolDraft?[patrolDraft.first]:worker.record.patrol;
-  for(const [i,id] of ['patrol-a','patrol-b'].entries()){
-   const key=points?.[i],p=key!=null&&visitors.network.paths.has(key)?V.center(key):null;
-   placeStaffMarker(id,p?.x,p?.z);
-  }
  }
  function pickPatrolPoint(p){
   const t=tileAt(p),key=t&&M.inside(t.x,t.z)?M.tileKey(t):null;
   if(key===null||!visitors.network.paths.has(key)){toast('Pick a public path tile');return}
-  if(patrolDraft.first===null)patrolDraft.first=key;
-  else if(crew.setPatrol(selectedStaff,[patrolDraft.first,key]))patrolDraft=null;
-  else toast('Choose a different path tile connected to this employee and the first point');
-  paintStaff();invalidate();
+  if(patrolDraft.points.length>=ParkStaffPatrol.maxPoints){toast('Patrol point limit reached · press Done');return}
+  if(patrolDraft.points.includes(key)){toast('Choose a different path tile');return}
+  const points=[...patrolDraft.points,key],plan=crew.previewPatrol(selectedStaff,points,patrolDraft.plan);
+  if(!plan){toast('Choose a path connected to this employee and the patrol');return}
+  patrolDraft={points,plan};paintStaff();invalidate();
  }
  // Recruitment tabs and applicant pools are supplied by the shared role catalogue.
  const recruitmentRoles=Object.values(M.staffRoles);
@@ -1249,8 +1254,10 @@
  $('staff-assign-ride').onclick=()=>{if(selectedStaff)startAssignment(selectedStaff,null)};
  $('staff-clear-assignment').onclick=()=>{if(selectedStaff&&crew.clearAssignment(selectedStaff)){paintStaff();paintStructure(true);toast('Automatic assignment enabled');invalidate()}};
  $('staff-close').onclick=closeStaff;
- $('staff-patrol').onclick=()=>{if(selectedStaff){patrolDraft=patrolDraft?null:{first:null};paintStaff();invalidate();}};
- $('staff-clear-patrol').onclick=()=>{if(selectedStaff){delete selectedStaff.record.patrol;selectedStaff.routes=null;paintStaff();invalidate();}};
+ $('staff-patrol').onclick=()=>{if(selectedStaff){if(patrolDraft)patrolDraft=null;else{clearTool();patrolDraft={points:[],plan:null};}paintStaff();invalidate();}};
+ $('staff-patrol-undo').onclick=()=>{if(!patrolDraft)return;const points=patrolDraft.points.slice(0,-1);patrolDraft={points,plan:points.length?crew.previewPatrol(selectedStaff,points,patrolDraft.plan):null};paintStaff();invalidate();};
+ $('staff-patrol-done').onclick=()=>{if(!patrolDraft||!selectedStaff)return;if(crew.setPatrol(selectedStaff,patrolDraft.points)){patrolDraft=null;toast('Patrol loop assigned');paintStaff();paintStaffRoster();invalidate();}else toast('Patrol is no longer connected');};
+ $('staff-clear-patrol').onclick=()=>{if(selectedStaff&&crew.clearPatrol(selectedStaff)){paintStaff();paintStaffRoster();invalidate();}};
  $('recruitment-close').onclick=()=>recruitmentDialog.close();
  $('visitor-close').addEventListener('click',closeGuest);
  const walkingPOV=typeof ParkWalkingPOV==='undefined'?null:ParkWalkingPOV.connect({
@@ -1338,7 +1345,7 @@
  });
  ParkInput.connectKeyboard({document,S,walkingPOV,cameraChange,rotateBuild,
   blocked:e=>!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='Escape'||!coasterEditor.active)&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName),
-  escape(){if(assignmentSelection.active)finishAssignment(false);else if(insight)showInsight(null,true);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
+  escape(){if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(selectedStaff)closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
  });
  function frame(now,dt){const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
@@ -1356,7 +1363,7 @@
  if(walkingPOV?.active){if(walkingPOV.step(dt))frames.dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){assetHover.clear();frames.dirty=true}
  assetHover.validate();cursorHint.refresh();
- if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions,visitors,gateAdmission?.door)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions,visitors,gateAdmission?.door)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(insight==='staff'||patrolDraft?.plan){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';

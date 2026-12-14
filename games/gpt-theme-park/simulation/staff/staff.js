@@ -19,6 +19,7 @@ const ParkStaff=(()=>{
  const Payroll=typeof ParkPayroll!=='undefined'?ParkPayroll:require('./payroll.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
 
+ const Patrol=typeof ParkStaffPatrol!=='undefined'?ParkStaffPatrol:require('./patrol.js');
  const Life=typeof ParkStaffLife!=='undefined'?ParkStaffLife:require('./life.js');
  const Welfare=typeof ParkStaffWelfare!=='undefined'?ParkStaffWelfare:require('./welfare.js');
  const walkingPace=worker=>Needs.walkingPace(worker,'staff');
@@ -114,14 +115,31 @@ const ParkStaff=(()=>{
    worker.hidden=!front&&worker.node===null;
   }
 
-  function patrolRoutes(worker){
-   const points=worker.record.patrol;
-   const start=worker.target??worker.node;
-   if(!points||start===null||!points.every(k=>net.paths.has(k)))return null;
-   const first=RouteChoice.routeMap(net,points[0],worker.routes?.[0]);
-   if((start!==points[0]&&first[start]<0)||first[points[1]]<0)return null;
-   return [first,RouteChoice.routeMap(net,points[1],worker.routes?.[1])];
+  const patrolPlans=new Map();let patrolRevision=0;
+  const patrolStart=w=>w.target??w.node??w.rest?.entry??w.job?.target?.entry??null;
+  function previewPatrol(worker,points,previous=null){
+   if(!workers.includes(worker)||worker.pendingDismissal||worker.roleId==='ride_attendant')return null;
+   const plan=Patrol.compile(points,net,Movement.center,RouteChoice.routeMap,previous??patrolPlans.get(worker));
+   return Patrol.reachable(plan,patrolStart(worker))?plan:null;
   }
+  function storePatrol(worker,plan){
+   const previous=patrolPlans.get(worker);
+   if(previous!==plan){
+    if(plan)patrolPlans.set(worker,plan);else patrolPlans.delete(worker);
+    if(previous||plan)patrolRevision++;
+   }
+   worker.routes=plan?.routes??null;
+   if(plan&&!(worker.goal>=0&&worker.goal<plan.keys.length))worker.goal=0;
+  }
+  function patrolRoutes(worker){
+   if(worker.pendingDismissal||!worker.record.patrol){storePatrol(worker,null);return null;}
+   const plan=Patrol.compile(worker.record.patrol,net,Movement.center,RouteChoice.routeMap,patrolPlans.get(worker));
+   // Retain certified geometry during jobs/indoor visits; a disconnected employee
+   // cannot traverse an unreachable leg and uses the ordinary movement fallback.
+   storePatrol(worker,plan);
+   return plan?.routes??null;
+  }
+  const patrolOverview=()=>({revision:patrolRevision,plans:patrolPlans});
 
   const welfare=Welfare.create(M,{frontagePath,walkTo,placeAtEntrance,life});
   function sync(nextBuilds,nextNet,rides=rideOperations,facilities){
@@ -186,14 +204,15 @@ const ParkStaff=(()=>{
    assignments.clear(worker);dispatchIn=0;return true;
   }
   function setPatrol(worker,points){
-   const [a,b]=points;
-   if(a===b||!net.paths.has(a)||!net.paths.has(b))return false;
-   const previous=worker.record.patrol;
-   worker.record.patrol=[a,b];
-   const routes=patrolRoutes(worker);
-   if(!routes){worker.record.patrol=previous;if(!previous)delete worker.record.patrol;return false;}
-   worker.routes=routes;worker.goal=0;
+   if(!Patrol.valid(points,k=>Number.isInteger(k)&&net.paths.has(k)))return false;
+   const plan=previewPatrol(worker,points);
+   if(!plan)return false;
+   worker.record.patrol=plan.keys.slice();worker.goal=0;storePatrol(worker,plan);
    return true;
+  }
+  function clearPatrol(worker){
+   if(!workers.includes(worker)||!worker.record.patrol)return false;
+   delete worker.record.patrol;storePatrol(worker,null);worker.goal=0;return true;
   }
 
   function protects(b){
@@ -221,7 +240,7 @@ const ParkStaff=(()=>{
    if(welfare.approach(worker))return;
    if(worker.routes){
     const points=worker.record.patrol;
-    if(worker.node===points[worker.goal])worker.goal=1-worker.goal;
+    if(worker.node===points[worker.goal])worker.goal=Patrol.nextGoal(worker.goal,points.length);
     const next=worker.routes[worker.goal][worker.node];
     if(next>=0){worker.target=next;return;}
    }
@@ -669,7 +688,7 @@ const ParkStaff=(()=>{
     else releaseJob(worker.job);
    }
    welfare.cancel(worker);
-   worker.pendingDismissal=reason;
+   worker.pendingDismissal=reason;storePatrol(worker,null);
    pendingDismissals++;
    state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;
    finishDismissals();
@@ -713,7 +732,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,setPatrol,clearPatrol,previewPatrol,patrolOverview,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  function moodFactors(worker,minutes){
   if(worker.rest?.site.def.leisure&&(worker.rest.phase==='resting'||worker.rest.kind==='leisure'&&onBreak(worker)))return 'Recreation is relieving boredom';

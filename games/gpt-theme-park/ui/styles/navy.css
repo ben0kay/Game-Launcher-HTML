@@ -548,3 +548,8 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .asset-prestige,#category-panel .item .asset-prestige{color:#e5c890;font-weight:750;font-size:11px;line-height:1.25;letter-spacing:.015em}
 #structure-prestige{margin:0 0 5px}
 @media(max-width:760px){#category-panel .item .asset-prestige,.asset-prestige{font-size:10px}}
+
+/* Staff Management shares the existing map overlay and compact roster. */
+#staff-patrol-overlay{position:fixed;z-index:1;pointer-events:none;overflow:hidden;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.staff-roster-name[data-patrol]::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--patrol-color);margin-right:5px;box-shadow:0 0 0 1px #102235}
+#staff-patrol-overlay[hidden]{display:none!important}
