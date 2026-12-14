@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.321
+# GPT Theme Park — v0.5.322
+
+Startup repair — v0.5.322: load Track Core before profiles, coaster construction and ParkModel in the classic browser script list and aligned offline precache. The previous order invoked the CommonJS-only require fallback in browsers and prevented scene/app startup. Extend startup regression to execute the authoritative initial script sequence without require, check model creation, and test New Park in the existing browser smoke. Existing coaster, tier, waste, shader and save mechanics unchanged. Browser/device verification pending.
 
 TIER-01A — v0.5.321: the asset registry validates optional integer `tier` (1–5) for any asset category and exposes immutable shared profiles. `ParkModel.assetTier(assetId)` resolves a profile; omitted tiers use Unranked (`tier:null`). All three effect multipliers are neutral at 1. No existing asset assignments, gameplay consumers, UI, research gates or save fields were added. TIER-01B–F are deferred.
 
