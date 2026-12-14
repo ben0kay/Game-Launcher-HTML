@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.334
+# GPT Theme Park — v0.5.335
+
+LITTER-04B/C planning refinement: staggered eight-step pings log all discovered ground mess and bins; work through known rubbish before due bins, retaining and revalidating a bounded transient work list. Dirty toilets close and request the nearest eligible reachable janitor through shared event-driven dispatch, preempting ground/bin work before pickup but skipping anyone carrying waste. Complete delivery without a processing limit and check welfare before taking more work. 04A remains implemented; the new behaviour is planned only.
 
 COASTER-06C — verification pass: v0.5.334 CI passed every focused coaster, precision, scale, startup and Track Core fixture. Browser smoke passed Theme Park title/New Park, saved park and portrait UI; it subsequently failed a homepage shortcut-count assertion. Corrected the authoring-only static station audit to include operational custom coaster stations, and the attendant regression to include the existing Prestige queue multiplier. Added a two-named-profile operational integration fixture (different fares, speeds, car counts, repairs, shared mesh submission and save restoration). Both distinct layouts passed actual isolated construction and circuit certification; full fixture execution and wider CI pending. No new gameplay or rendering mechanics. Real GPU/device and 1,000+ crowd FPS profiling remain outstanding.
 
