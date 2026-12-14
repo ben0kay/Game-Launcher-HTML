@@ -31,7 +31,7 @@ const ParkDebug=(()=>{
   }
   return {start,reset,tick,get pending(){return pending},get total(){return total},get ceiling(){return ceiling},get batch(){return batch}};
  }
- function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,invalidate,configuration}){
+ function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},invalidate,configuration}){
   const panel=document.createElement('aside');panel.id='park-debug';panel.hidden=true;
   panel.setAttribute('aria-label','Temporary developer controls');
   const style=document.createElement('style');style.textContent=`
@@ -86,7 +86,14 @@ const ParkDebug=(()=>{
   const cheats=document.createElement('div'),perfPage=document.createElement('div'),visitorPage=document.createElement('div');
   visitorPage.className='debug-page';visitorPage.hidden=true;
   const lab=typeof ParkVisitorLab==='undefined'?null:ParkVisitorLab.mount({document,host:visitorPage,getVisitors,enabled,invalidate});
-  cheats.className=perfPage.className='debug-page';cheats.append(cash,unlock,status,spawnTitle,spawnGrid,cancel,spawnStatus);
+  const weatherTitle=document.createElement('strong');weatherTitle.textContent='Set today’s weather';
+  const weatherGrid=document.createElement('div');weatherGrid.className='debug-spawn-grid';
+  for(const weather of Object.values(model.weather?.types??{}))weatherGrid.append(button(weather.name,()=>{
+   if(!model.weather.setToday(getPark(),weather.id))return;
+   onWeather();status.textContent=weather.name+' · Random weather resumes tomorrow';invalidate();
+  }));
+  const weatherHint=document.createElement('output');weatherHint.textContent='Override for today only; each new day is random.';
+  cheats.className=perfPage.className='debug-page';cheats.append(cash,unlock,status,weatherTitle,weatherGrid,weatherHint,spawnTitle,spawnGrid,cancel,spawnStatus);
   const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration});
   let tab='cheats';
   const cheatTab=button('Cheats',()=>selectTab('cheats')),profTab=button('Profiler',()=>selectTab('profiler')),visitorTab=button('Visitors',()=>selectTab('visitors'));

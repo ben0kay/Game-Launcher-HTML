@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.392
+# GPT Theme Park — v0.5.393
+
+WEATHER-02A — v0.5.393: Sunny and Light rain have equal daily weights in all four seasons. The existing day/id save contract is unchanged; Debug → Cheats lists registered weather types and sets the current day only, then normal daily selection resumes. The HUD shows rain's icon and name. A single pointer-transparent CSS screen-space rain layer animates only in rainy parks (reduced-motion fallback); no world geometry, GPU mesh uploads, new simulation loop, lighting change, guest effects or intraday showers. RAINWEAR-01 still owns weather-triggered merchandise and any needed intraday transition support. Browser/device verification pending.
 
 Roadmap planning only — Major Plan 5 Idea 34 (RAINWEAR-01/02) adds optional weather-triggered poncho/umbrella shopping, age-biased spawn preferences, retained ownership across showers, low-poly hood/canopy visuals and two shops using existing weather, merchandise and crowd foundations. Rain itself is a prerequisite; SAVE-01/02 owns full visitor persistence. Ideas mirror regenerated; no runtime, save or game version changes.
 

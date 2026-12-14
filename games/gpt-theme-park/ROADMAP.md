@@ -1748,7 +1748,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 **Planned** · `gpt-park-extra-34`
 
 - Planned only. Build upon the existing game rather than recreating it. When rain starts, visitors who own rainwear automatically use it when appropriate; those with a rainwear preference may visit a relevant shop and purchase it. When rain stops, stow the item without losing ownership, so it can be used during the next shower in the same visit. Most guests continue normally without rainwear.
-- Reuse WEATHER-01, MERCH-01, shared visitor age profiles, activity selection, shop transactions, needs/urgency, character appearance/LOD and SAVE-01/02 persistence hooks. Current weather registry is sunny-only with daily selection; actual rainy intervals and transitions are prerequisites, not assumed implemented. Keep this a cosmetic and optional shopping feature initially; no forced purchases, blanket age rules, or new rain discomfort/ride closure mechanics.
+- Reuse WEATHER-01, MERCH-01, shared visitor age profiles, activity selection, shop transactions, needs/urgency, character appearance/LOD and SAVE-01/02 persistence hooks. WEATHER-02A delivers daily sunny/light rain selection and a screen-space overlay; intraday intervals and weather-to-visitor equipment transitions remain prerequisites. Keep this a cosmetic and optional shopping feature initially; no forced purchases, blanket age rules, or new rain discomfort/ride closure mechanics.
 - Two delivery packages: RAINWEAR-01 establishes the reusable weather-triggered item and optional shopping foundation (Codex if cross-system work is needed); RAINWEAR-02 adds the two shops, visual assets, tuning and integration (ChatGPT).
 
 #### RAINWEAR-01 — Weather-triggered merchandise & visitor preferences (Codex)
@@ -1840,6 +1840,12 @@ Graphics settings include model detail and smooth shading for the trial assets. 
 
 - Apply the shared material, lighting and geometry foundations incrementally to existing rides, shops, signs, scenery and visitors. Add readable decorative trim, rounded cabins, awnings, layered foliage and varied palettes; retain the existing visitor appearance pools, age silhouettes, staff uniforms, accessibility aids and single crowd batch. Use the concept's cheerful stylized miniature look as inspiration, not a requirement to reproduce every detail.
 - Keep decorations inside intended footprints unless explicitly approved; retain path access, ride motion, construction/closure visual states and legacy saves. Compare close and normal zoom; prioritize readability over triangle counts.
+
+### WEATHER-02A — Light rain & developer weather selection
+
+**Implemented in v0.5.393; live device verification pending** · `weather-02a`
+
+WEATHER-02A — v0.5.393: Sunny and Light rain have equal daily weights in all four seasons. The existing day/id save contract is unchanged; Debug → Cheats lists registered weather types and sets the current day only, then normal daily selection resumes. The HUD shows rain's icon and name. A single pointer-transparent CSS screen-space rain layer animates only in rainy parks (reduced-motion fallback); no world geometry, GPU mesh uploads, new simulation loop, lighting change, guest effects or intraday showers. RAINWEAR-01 still owns weather-triggered merchandise and any needed intraday transition support.
 
 ### GFX-09 — Emissive fixtures & optional atmosphere
 

@@ -23,6 +23,11 @@ const ParkWeather=(()=>{
   park.weather={day:date.day,id};
   return types[id];
  }
- return {types,seasons:climate.seasons,season:climate.season,select,restore,update};
+ // Debug selection replaces today's weather only; the next day draws normally.
+ function setToday(park,id){
+  if(!park||!Number.isFinite(park.minutes)||park.minutes<0||!hasType(id))return false;
+  park.weather={day:Calendar.clock(park.minutes).day,id};return true;
+ }
+ return {types,seasons:climate.seasons,season:climate.season,select,restore,update,setToday};
 })();
 if(typeof module!=='undefined')module.exports=ParkWeather;
