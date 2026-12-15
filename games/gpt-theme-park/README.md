@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.442
+# GPT Theme Park — v0.5.443
+
+FAC-CATALOGUE — v0.5.443: Facilities adds Transport, Industrial & Logistics, Hospitality and Guest Services as catalogue-only groups; Medical becomes Medical & Emergency with its existing stable key. Move the Information booth placeholder from Staff to Guest Services. All planned cards reuse the disabled future-item renderer; no asset definitions, prices, footprints, placement, research, jobs, simulation or save changes. Existing scrollable tabs keep the groups readable. New icons and offline shell versions aligned.
 
 Roadmap planning only — Major Plan 10: added WILD-10 internal park transportation, WILD-12 returning visitors and loyalty, WILD-14 backstage logistics and WILD-17 playable visitor mode. All remain deferred concepts; existing IDs, priorities, game version and save mechanics are unchanged. Arcade Ideas mirror regenerated.
 

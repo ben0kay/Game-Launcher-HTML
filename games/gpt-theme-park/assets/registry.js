@@ -98,12 +98,16 @@ const ParkAssetRegistry=(()=>{
    {key:'theming',title:'Theming',icon:'theming',future:['Pirate props','Medieval props','Sci-fi props']}
   ]},
   facilities:{title:'Facilities',icon:'facility',defaultGroup:'staff',groups:[
-   {key:'staff',title:'Staff',symbol:'i-staff',future:['Information booth']},
+   {key:'staff',title:'Staff',symbol:'i-staff'},
    {key:'hygiene',title:'Hygiene',symbol:'facility-hygiene',future:['Showers']},
-   {key:'medical',title:'Medical',symbol:'facility-medical',future:['First aid stall','Medical building']},
+   {key:'medical',title:'Medical & Emergency',symbol:'facility-medical',future:['First aid stall','Medical building','Fire station','Ambulance station','Emergency shelter']},
    {key:'waste',title:'Waste',symbol:'facility-waste'},
    {key:'utilities',title:'Utilities',symbol:'facility-utilities',future:['Power','Water']},
-   {key:'security',title:'Security',symbol:'facility-security',future:['Security cameras']}
+   {key:'security',title:'Security',symbol:'facility-security',future:['Security cameras']},
+   {key:'transport',title:'Transport',symbol:'facility-transport',future:['Monorail station','Cable car station','Railway station','Shuttle boat terminal']},
+   {key:'logistics',title:'Industrial & Logistics',symbol:'facility-logistics',future:['Central warehouse','Delivery depot','Central kitchen','Vehicle depot']},
+   {key:'hospitality',title:'Hospitality',symbol:'facility-hospitality',future:['Hotel','Holiday cabins','VIP lounge','Conference centre']},
+   {key:'guest_services',title:'Guest Services',symbol:'facility-guest-services',future:['Information booth','Lost property office','Locker facility','Family care centre','Mobility hire centre']}
   ]},
   manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}
  };
