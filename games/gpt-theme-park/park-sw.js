@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.490';
+const CACHE = PREFIX + 'v0.5.491';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -155,7 +155,7 @@ const assets = new Set([
   'simulation/staff/coordinated-job.js?v=1',
   'simulation/medical/advanced-response.js?v=3',
   'simulation/medical/incidents.js?v=4',
-  'simulation/visitors/visitors.js?v=114',
+  'simulation/visitors/visitors.js?v=115',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=6',
   'simulation/staff/job-registry.js?v=3',
@@ -166,7 +166,7 @@ const assets = new Set([
   'simulation/staff/ground-cleaning.js?v=2',
   'simulation/staff/waste-service.js?v=3',
   'simulation/staff/requested-jobs.js?v=2',
-  'simulation/staff/staff.js?v=42',
+  'simulation/staff/staff.js?v=43',
   'assets/models/model-detail.js?v=2',
   'assets/models/detail-primitives.js?v=1',
   'assets/models/geometry.js?v=5',
@@ -263,7 +263,7 @@ const assets = new Set([
   'ui/progression/research-panel.js?v=14',
   'ui/inspectors/asset-hover.js?v=3',
   'ui/transport/infrastructure-panel.js?v=3',
-   'debug/performance.js?v=25',
+   'debug/simulation-profile.js?v=1', 'debug/performance.js?v=26',
    'debug/visitor-population.js?v=4',
    'debug/visitor-lab.js?v=9',
    'debug/debug.js?v=10',
@@ -302,7 +302,7 @@ const assets = new Set([
   'ui/finance/finance-view.js?v=3',
   'ui/finance/finance-panel.js?v=3',
   'ui/inspectors/gate-inspector.js?v=5',
-  'app.js?v=238',
+  'app.js?v=239',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

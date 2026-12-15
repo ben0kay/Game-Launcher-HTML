@@ -616,6 +616,7 @@ const ParkVisitors=(()=>{
    const {pings,nodes,failedDeposits,placementAttempts}=waste.metrics;
    const loopMark=prof?.mark(),detailProf=detailed===true?prof:null,sampleOffset=detailProf?profileCursor++&31:-1;
    const sampleOffsetForMovement=prof?(movementSampleCursor++&31):-1;
+   const mechanics=prof?.simulation;
    let processed=0,sampled=0,movementAttempts=0;
    for(const g of guests){
     // Rotating 1-in-32 sample; never uses simulation RNG or changes order.
@@ -632,7 +633,9 @@ const ParkVisitors=(()=>{
     const needsProfile=g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
     if(g.securityDiscomfort)incidents?.updateComfort(g);
+    const sceneryProbe=mechanics?.sampleVisitor(processed-1)?mechanics:null,sceneryMark=sceneryProbe?.mark();
     const scenery=needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0;
+    sceneryProbe?.end('visitor.scenery',sceneryMark);
     let environmentLoss=rainActive?Needs.environmentRate('rain',g,needsProfile)*Calendar.toParkMinutes(dt):0;
     const drain=cleanliness?.visitorDrain(g,needsProfile)??0;
     if(drain>0){

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.490
+# GPT Theme Park — v0.5.491
+
+SIM-PROF-01 — v0.5.491: development-only capture foundation under `debug/simulation-profile.js`. Existing Debug → Profiler → Detailed simulation mechanics (10s capture only), off by default; captured configuration fixes the opt-in for the recording. Stable registered timing/counter descriptors, rotating 1-in-32 visitor samples and exact staff dispatch pilot. Export `simulationMechanics` only when active, with measured sample totals/counts and no extrapolated full cost or double-counting in the original timings. No gameplay logic, movement/needs cadence, RNG or save changes. SIM-PROF-02 visitor mechanics, 03 staff mechanics, 04 balance/spikes, 05 evidence-led optimization and 06 retirement remain planned. Remove module/script/cache entry, optional profiler integration and clearly isolated injected probes when mature. Focused tests and browser/CI status reported with delivery.
 
 MED-04A — lightweight transport presentation: a cached framed stretcher with grips and padding, face-up patient pose without carried mobility equipment, and cached front/rear carrier or escort arm templates. Existing group motion drives positioning and leg animation. Clear transient carrier poses at handoff or interruption; initial transport presentation is synchronized immediately. Minor first aid retains its stationary presentation; no new interior movement, medical balance or save fields. Management UI remains MED-04. Focused regressions added; full CI, live visual and performance checks pending.
 

@@ -659,7 +659,7 @@ const ParkStaff=(()=>{
    for(let i=workers.length-1;i>=0;i--){const worker=workers[i];if(worker.pendingDismissal&&!worker.job&&!worker.rest){workers.splice(i,1);pendingDismissals--;}}
   }
   const researchTeam=[0,0,0,0,0];
-  function tick(dt){
+  function tick(dt,mechanics){
    researchTeam.fill(0);
    if(!(dt>0))return;
    const parkMinutes=Calendar.toParkMinutes(dt);
@@ -708,7 +708,7 @@ const ParkStaff=(()=>{
     else releaseJob(job);
    }
    dispatchIn-=dt;
-   if(dispatchIn<=0){dispatch();dispatchIn=.5;}
+   if(dispatchIn<=0){const mark=mechanics?.mark();dispatch();mechanics?.end('staff.dispatch',mark);dispatchIn=.5;}
    for(const worker of workers){
     if(worker.pendingDismissal){if(worker.job)stepJob(worker,dt);else welfare.step(worker,dt,false);continue;}
     if(worker.hidden){influence?.updateStaff(worker);continue;}
