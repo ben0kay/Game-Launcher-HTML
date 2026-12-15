@@ -767,6 +767,8 @@ v0.5.429: five separate tabs, a read-only data-driven dependency graph (includin
 - Fold RES-UI-03 into this pass: default Research overview for field selection, funding, scientist output and unknown project progress; separate read-only Research Tree, Discoveries, Upgrades and Milestones tabs. Use dependency lines, anonymous undiscovered nodes, existing model previews and mobile list fallback.
 - Keep one-time blueprint acquisition in Discoveries and building-specific retrofit installation in the existing inspector. Do not select individual projects from the tree or reveal undiscovered identities. Reuse the shared maximize foundation where appropriate.
 
+v0.5.547 UI follow-up: merged the redundant global Upgrades tab into the Research Tree with independent type and field filters, distinct card shapes and prerequisite context. Research Centre inspector uses a styled management shortcut. No research, acquisition or installation changes.
+
 #### RES-09C — Meaningful upgrade catalogue (ChatGPT)
 
 **Implemented in v0.5.436** · `res-09c`

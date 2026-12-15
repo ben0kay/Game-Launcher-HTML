@@ -7,13 +7,13 @@ const ParkResearchPanel=(()=>{
   available:'Available','research-complete-blocked':'Research complete · requirements unmet'
  };
  const Tree=typeof ParkResearchTree!=='undefined'?ParkResearchTree:require('./research-tree.js');
- const tabIds=['overview','tree','discoveries','upgrades','milestones'];
+ const tabIds=['overview','tree','discoveries','milestones'];
  const money=value=>Number.isFinite(value)?'$'+value.toLocaleString('en-US'):'To be set';
 
  function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding,onOpen=()=>{},motion=()=>true}){
   const doc=dialog.ownerDocument,find=id=>dialog.querySelector('#research-'+id);
-  const body=find('body'),detail=find('detail'),filter=find('filter'),field=find('field'),layout=find('layout');
-  const panes=new Map(tabIds.slice(1,4).map(id=>[id,find(id+'-nodes')]));
+  const body=find('body'),detail=find('detail'),filter=find('filter'),kindFilter=find('kind-filter'),field=find('field'),layout=find('layout');
+  const panes=new Map(tabIds.slice(1,3).map(id=>[id,find(id+'-nodes')]));
   let selected=null,list=!!doc.defaultView?.matchMedia?.('(max-width: 600px)').matches,lastActive,lastMetrics='',lastStatus='',activeTab=0,lastProgress=null,lastProject=null,lastSetbacks=null,lastFunding='',fundingPreview=false;
   const tabIndex=id=>tabIds.indexOf(id);
   function selectTab(id){activeTab=tabIndex(id);tabs.select(activeTab);body.scrollTop=0;}
@@ -114,7 +114,7 @@ const ParkResearchPanel=(()=>{
      byDepth.set(row.depth,tier);branches.append(tier);
     }
     const el=button('', 'research-node',()=>{
-     selectTab(root===panes.get('discoveries')?'discoveries':'upgrades');selected={kind:'research',id:row.id};
+     selectTab('discoveries');selected={kind:'research',id:row.id};
      paintDetails(rowsForDetails);
      detail.focus({preventScroll:true});
     });
@@ -187,9 +187,8 @@ const ParkResearchPanel=(()=>{
    lastActive=work.activeId;
    paintLive(work);
    const counts=find('overview-counts');if(counts){const discovered=rows.filter(r=>r.discovered).length,owned=rows.filter(r=>r.acquired).length;counts.textContent=discovered+' / '+rows.length+' designs discovered · '+owned+' blueprints owned';}
-   Tree.render({root:panes.get('tree'),rows,fields,filter:filter.value,node,button,secretArt,fieldIcons,statusLabels,describe,thumbnails,onSelect(row){selectTab('tree');selected={kind:'research',id:row.id};paintDetails(rowsForDetails);detail.focus({preventScroll:true});}});
+   Tree.render({root:panes.get('tree'),rows,fields,filter:filter.value,kind:kindFilter.value,node,button,secretArt,fieldIcons,statusLabels,describe,thumbnails,onSelect(row){selectTab('tree');selected={kind:'research',id:row.id};paintDetails(rowsForDetails);detail.focus({preventScroll:true});}});
    cards(panes.get('discoveries'),rows.filter(row=>row.discovered),'No discoveries yet. Fund a research field to begin.');
-   cards(panes.get('upgrades'),rows.filter(row=>row.kind==='upgrade'),'No upgrade designs are registered yet.');
    paintDetails(rows);
    showMilestones(find('milestones'));
   }
@@ -305,6 +304,7 @@ const ParkResearchPanel=(()=>{
    find('funding-console').hidden=false;fundingSelect.hidden=true;
   }
   filter.onchange=refresh;
+  kindFilter.onchange=refresh;
   field.onchange=()=>{
    if(model.selectResearchField(getPark(),field.value)){filter.value=field.value==='all'?'':field.value;onChange();}
    refresh();

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.545
+# GPT Theme Park — v0.5.547
+
+Research interface — v0.5.547: the Research Tree now includes an independent All research / New assets / Upgrades filter; cross-type prerequisites remain visible as context. Rectangular asset and chamfered hexagonal upgrade cards use the existing details panel, previews and status colours. The redundant global Upgrades tab is removed; building-local installation and discovery blueprint acquisition remain unchanged. The Research Centre inspector reuses the primary inspector action for a full-width management shortcut. Focused regressions updated; full CI and browser verification pending.
 
 Catalogue discovery glow — v0.5.545: existing research completion event highlights newly revealed public catalogue categories with three 1.4-second warm-gold pulses. Matching group tabs wait until first shown and resume rather than restart if rebuilt. Reduced-motion mode uses a 4.2-second steady tint. No simulation polling, save changes, blueprint replay or upgrade-only highlighting. Focused regression added; full CI and browser/device verification pending.
 

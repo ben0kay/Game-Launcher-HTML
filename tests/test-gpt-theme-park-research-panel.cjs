@@ -162,6 +162,17 @@ assert(filtered.visible.some(r=>r.id==='trim'));
 const liveTree=Tree.layout(live.rows,'rides');assert.equal(liveTree.links.length,2);assert(liveTree.links.every(l=>l.kind==='blueprint'));
 assert(liveTree.visible.every(r=>r.field==='rides'));
 assert(liveTree.links.every(l=>/^M [\d.]+ [\d.]+ H [\d.]+ V [\d.]+ H [\d.]+$/.test(l.d)));
+const upgradeTree=Tree.layout(live.rows,'','upgrade');
+assert(upgradeTree.visible.length>0);
+assert(upgradeTree.visible.every(r=>r.kind==='upgrade'),'current engineering chain stays in upgrade filter');
+const assetTree=Tree.layout(live.rows,'','asset');
+assert(assetTree.visible.every(r=>r.kind!=='upgrade'));
+const mixed=Tree.layout([{id:'a',depth:0,field:'rides',dependencies:[]},{id:'u',kind:'upgrade',depth:1,field:'engineering',dependencies:['research:a']}],'','upgrade');
+assert.deepEqual(mixed.visible.map(r=>r.id),['a','u'],'cross-type prerequisites stay visible');
+const kindFilter=dialog.querySelector('#research-kind-filter');
+kindFilter.value='upgrade';kindFilter.onchange();
+assert(flatten(dialog.querySelector('#research-tree-nodes')).some(n=>n.dataset.kind==='upgrade'));
+kindFilter.value='';kindFilter.onchange();
 const layoutButton=dialog.querySelector('#research-layout');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'true');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'false');
 // Direct discovery presentation: no blueprint button, including old purchase history.
 assert(engine.record(park,'research','trim'));
