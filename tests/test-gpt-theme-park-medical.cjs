@@ -45,7 +45,7 @@ function setup({ids=['medic_mina'],medicalOptions={},securityOptions,park=M.defa
  return {park,sim,crew,add,tick,until,close:()=>{open=false}};
 }
 
-assert.deepEqual(Definitions.risks,{thrill:.0005,gentle:.00005,children:.000025,scenic:.00001});
+assert.deepEqual(Definitions.risks,{thrill:.005,gentle:.0005,children:.00025,scenic:.0001});
 for(const [category,risk] of Object.entries(Definitions.risks))assert.equal(Definitions.risk({catalogueGroup:category}),risk);
 assert.equal(Definitions.risk({catalogueGroup:'thrill',capabilities:{injuryRisk:0}}),0);
 assert.equal(Definitions.risk({catalogueGroup:'scenic',capabilities:{injuryRisk:.2}}),.2);
@@ -54,11 +54,15 @@ assert.deepEqual(Object.values(Definitions.severities).map(s=>s.weight),[90,9,1]
 const graph=setup().sim.network;
 function sample(category){
  const service=Medical.create({network:()=>graph,release:guest=>{guest.stage='wandering'},seed:70});
- for(let i=1;i<=100_000;i++){
-  const incident=service.rideCompleted(patient(i,key(19,37)),{build:{id:'fixture'}},{catalogueGroup:category});
+ const ride={build:{id:'fixture'}},asset={catalogueGroup:category};
+ const before=service.snapshot();
+ for(let i=1;i<=100;i++)assert.equal(service.rideCompleted(patient(i,key(19,37)),ride,asset),null);
+ assert.equal(service.statistics().checks,0);assert.equal(service.snapshot().rng,before.rng);
+ for(let i=1;i<=10_000;i++){
+  const incident=service.rideCompleted({...patient(i,key(19,37)),spawnTraits:{'injury-prone':true}},ride,asset);
   if(incident){assert(Object.hasOwn(Definitions.severities,incident.severity));service.cancel(incident.id);}
  }
- assert.equal(service.statistics().checks,100_000);
+ assert.equal(service.statistics().checks,10_000);
  assert(service.recent().length<=64);
  for(const severity of ['major','critical']){
   const incident=service.register(patient(0,key(19,37)),{source:{type:'fixture'},severity});
@@ -229,7 +233,7 @@ assert.equal(closingCase.status,'unmet');
 assert.equal(closingCase.guest.departureReason,'parkClosed');
 
 // Actual shared discharge emits once per passenger after returning to paving.
-function rideRun(medicalOptions){
+function rideRun(medicalOptions,marked=true){
  const ridePark=M.defaults();
  const carousel=M.place(ridePark,'carousel',14,24).build;
  assert(M.placeQueue(ridePark,{x:14,z:28},{x:14,z:32}).ok);
@@ -241,7 +245,7 @@ function rideRun(medicalOptions){
  const sim=V.create({random:()=>{randomCalls++;return .4;},cap:0,medicalOptions});
  sim.updateNetwork(ridePark.builds);
  const ride=sim.rides.rides.get(M.ownerKey(carousel));
- const riders=[1,2].map(id=>({...patient(id,ride.entryKey),pace:2,money:50,walk:0,age:25,mood:75,boredom:20,hunger:20,thirst:20,toilet:20,stamina:95}));
+ const riders=[1,2].map(id=>({...patient(id,ride.entryKey),spawnTraits:marked?{'injury-prone':true}:{},pace:2,money:50,walk:0,age:25,mood:75,boredom:20,hunger:20,thirst:20,toilet:20,stamina:95}));
  let paid=0;
  for(const g of riders){
   assert(sim.rides.join(g,ride,value=>{paid+=value}));
@@ -251,7 +255,8 @@ function rideRun(medicalOptions){
  assert(riders.every(g=>g.node===ride.exitKey&&g.ridesTaken===1));
  return {sim,riders,randomCalls,paid};
 }
-const ordinary=rideRun(false),safe=rideRun({riskModifier:()=>0}),forced=rideRun({riskModifier:()=>100000});
+const ordinary=rideRun(false),safe=rideRun({riskModifier:()=>0}),forced=rideRun({riskModifier:()=>100000}),unmarked=rideRun({riskModifier:()=>100000},false);
+assert.equal(unmarked.sim.medical.statistics().checks,0);assert.equal(unmarked.sim.medical.statistics().active,0);assert(unmarked.riders.every(g=>g.stage!==Medical.stage));
 assert.equal(ordinary.randomCalls,safe.randomCalls);
 assert.equal(safe.randomCalls,forced.randomCalls);
 assert.equal(ordinary.paid,forced.paid);

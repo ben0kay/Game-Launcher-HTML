@@ -50,7 +50,9 @@ const ParkMedicalIncidents=(()=>{
    return incident;
   }
   function rideCompleted(guest,ride,asset){
-   // The discharge event owns the roll; no queue, refund or per-tick rolls.
+   // Only susceptible guests roll at discharge; explicit incidents are independent.
+   // No queue, refund or per-tick rolls, and no RNG advancement for ordinary guests.
+   if(guest.spawnTraits?.['injury-prone']!==true)return null;
    const roll=medicalRandom();checks++;
    const modifier=riskModifier({guest,ride,asset});
    if(roll>=Math.min(1,D.risk(asset)*(Number.isFinite(modifier)?Math.max(0,modifier):1)))return null;

@@ -4,7 +4,7 @@ MED-01 through MED-03 are implemented. Recruit medics at the Recruitment Centre;
 
 ## Injury and treatment balance
 
-One independent seeded medical risk roll occurs per completed passenger discharge, never per simulation tick. Defaults are thrill 0.05%, gentle 0.005%, children 0.0025%, scenic 0.001%. Validated `capabilities.injuryRisk` overrides the default, including zero. The optional `riskModifier({guest, ride, asset})` defaults to 1. Refunded or abandoned rides skip the event. An injury draws severity from the same separate saved RNG stream.
+Only visitors assigned the independent 5% `injury-prone` lifetime spawn trait receive a seeded medical risk roll per completed passenger discharge, never per simulation tick. Conditional defaults for marked passengers are thrill 0.5%, gentle 0.05%, children 0.025%, scenic 0.01%. Validated `capabilities.injuryRisk` overrides the conditional default, including zero. The optional `riskModifier({guest, ride, asset})` defaults to 1. Ordinary visitors skip the roll and RNG advance; refunded or abandoned rides skip the event. An injury draws severity from the same separate saved RNG stream. Explicit registration and debug injuries remain independent of the trait. Trait distribution is provisional balance; the nominal aggregate default risk is half the old risk if riders have the same trait distribution.
 
 | Severity | Weight | Medics | On-site baseline (park min) | Transport pace (world units/simulation second) | Staffed recovery (park min) |
 | --- | ---: | ---: | ---: | ---: | ---: |

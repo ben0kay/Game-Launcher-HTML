@@ -225,7 +225,7 @@ const ParkVisitors=(()=>{
   // SIM-PROF: capture-scoped optional sink; never persisted on a guest.
   let activeMechanics=null;
   const rides=R.create({random,getQueueSettings:()=>tuning.queue,
-   onCompleted:(guest,ride)=>{if(!medical)return;const mark=activeMechanics?.mark();const result=medical.rideCompleted(guest,ride,M.items[ride.build.id]);activeMechanics?.end('visitor.medical-roll',mark);return result;}}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
+   onCompleted:(guest,ride)=>{if(!medical||!SpawnTraits.has(guest,'injury-prone'))return;const mark=activeMechanics?.mark();const result=medical.rideCompleted(guest,ride,M.items[ride.build.id]);activeMechanics?.end('visitor.medical-roll',mark);return result;}}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand,g=>g.stage!==Medical.stage),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M),environmentExposure=EnvironmentExposure.create(M,sceneryInfluence,cleanliness);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;

@@ -13,11 +13,13 @@ assert(Object.isFrozen(no));assert.throws(()=>Traits.create([{id:'bad',label:'In
 assert.throws(()=>Traits.create([Traits.defaults[0],Traits.defaults[0]]));
 const extra={id:'ignore-rain',label:'Weather tolerant',chance:.2};
 const expanded=Traits.create([extra,...Traits.defaults]),reordered=Traits.create([...Traits.defaults,extra]);
-let immune=0,rain=0,both=0,misconduct=0;const counts=[0,0,0,0];
+let immune=0,rain=0,both=0,misconduct=0,injury=0;const counts=[0,0,0,0];
 for(let id=1;id<=10000;id++){
  const mood=68+(id%27),a={id,mood,age:8+(id%4)*20},b={...a},d={...a};
  Traits.inject(a);expanded.inject(b);reordered.inject(d);
  if(Traits.has(a,'misconduct-prone'))misconduct++;
+ if(Traits.has(a,'injury-prone'))injury++;
+ equal(Traits.has(a,'injury-prone'),Traits.has(b,'injury-prone'),'injury trait independent of extensions');
  equal(Traits.has(a,'misconduct-prone'),Traits.has(b,'misconduct-prone'),'misconduct trait independent of extensions');
  equal(Traits.has(a,'ignore-rubbish'),Traits.has(b,'ignore-rubbish'),'extension independent');
  equal(Traits.has(b,'ignore-rain'),Traits.has(d,'ignore-rain'),'order independent');
@@ -27,6 +29,7 @@ for(let id=1;id<=10000;id++){
 }
 assert(immune>400&&immune<600,'five percent distribution');
 assert(misconduct>70&&misconduct<130,'one percent misconduct distribution');
+assert(injury>400&&injury<600,'five percent injury susceptibility distribution');
 assert(rain>1800&&rain<2200&&both>60&&both<140,'independent traits');
 assert(counts.every(n=>n>80&&n<170),'all age cohorts represented');
 const M={TILE:2,KEY_COUNT:25,tilePosition:k=>({x:k%5,z:Math.floor(k/5)}),inside:(x,z)=>x>=0&&x<5&&z>=0&&z<5,tileKey:({x,z})=>z*5+x};

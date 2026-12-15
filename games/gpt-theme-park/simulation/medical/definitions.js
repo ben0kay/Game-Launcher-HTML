@@ -1,7 +1,8 @@
 'use strict';
 
 const ParkMedicalDefinitions=(()=>{
- const risks=Object.freeze({thrill:.0005,gentle:.00005,children:.000025,scenic:.00001});
+ // Conditional risk per completed ride for visitors with injury-prone trait.
+ const risks=Object.freeze({thrill:.005,gentle:.0005,children:.00025,scenic:.0001});
  const severities=Object.freeze({
   minor:Object.freeze({weight:90,requiredStaff:1,priority:1,enabled:true}),
   major:Object.freeze({weight:9,requiredStaff:1,priority:2,enabled:true,stabilization:12,transportPace:1.5,recovery:Object.freeze([60,120])}),
