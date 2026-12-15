@@ -22,3 +22,5 @@ MED-04B.2 registers `medic-section.js` as a specialist section (roleId medic) wi
 ## Wellbeing meters
 
 Both person cards share the positive-direction `needs` descriptors and `wellbeing` presentation helper in `inspector.js`. Hunger, thirst, toilet need and boredom are inverted for display only; stamina and mood retain their original values. Use Satiety, Hydration, Toilet comfort, Stamina, Happiness and Engagement labels. The bar and adjacent percentage always represent the same normalized value. Green ≥70, amber 35–69, red ≤34 are visual conventions, not gameplay urgency thresholds; tooltips/accessible value text expose the raw inverse need. Non-finite inputs display a neutral dash. Preserve original simulation fields and IDs.
+
+Happiness is the first wellbeing row in both card shells. Apply the shared `visitor-need-primary` class for its full-width, thicker meter and larger percentage. All other rows remain compact; the same wellbeing helper and colours apply to every row. No gameplay weighting changes.

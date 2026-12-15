@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Person inspector polish — v0.5.511: Happiness receives a prominent first-position meter on both person cards. Shared styling only; rating and wellbeing logic remain unchanged.
+
 Person inspector wellbeing — v0.5.510: shared positive-direction meters and consistent green/amber/red display in visitor and employee cards. Visual-only normalization; no gameplay or balance changes.
 
 SIM-PROF-02B — v0.5.509: frame CPU attribution in the existing debug profiler. Register previously discarded CCTV/staff marker scopes; time frame setup, debug, construction, utilities, wear, statistics, audio, UI, animation, camera/link and metrics/bookkeeping work. Ten-second captures add `frameAttribution` with exclusive per-frame averages/totals/peaks/p95, scope counts, unknown IDs, parent/total over-attribution diagnostics and five slow CPU callbacks/long rendered intervals (preceding callback, not inferred GPU cost). Post-boundary callback work is separate; the last callback is excluded from that statistic because the report is already finalized. Browser work outside the callback and actual GPU time remain unmeasured. Existing raw visitor sampling is not extrapolated. Compact 500px two-column desktop Profiler; no gameplay, movement/needs cadence, RNG, save or graphics changes. Detailed spike output only on recording; diagnostics inactive when profiler is closed. Matched live capture, overhead comparison, full CI and device validation pending. SIM-PROF-03 remains next (staff mechanics); 04–06 unchanged.

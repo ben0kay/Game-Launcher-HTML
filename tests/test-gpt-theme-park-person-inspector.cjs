@@ -5,6 +5,17 @@ const path=require('node:path');
 const game=path.join(__dirname,'../games/gpt-theme-park');
 const Inspector=require(path.join(game,'ui/inspectors/person/inspector.js'));
 const html=fs.readFileSync(path.join(game,'index.html'),'utf8');
+// Both person cards must feature the same primary meter before the compact rows.
+for(const prefix of ['staff-','']){
+ const primary='<label class="visitor-need visitor-need-primary"><span>Happiness</span><meter id="'+prefix+'need-mood"';
+ const secondary='<label class="visitor-need"><span>Satiety</span><meter id="'+prefix+'need-hunger"';
+ assert(html.includes(primary));assert(html.includes(secondary));assert(html.indexOf(primary)<html.indexOf(secondary));
+ assert.equal(html.split('id="'+prefix+'need-mood"').length,2);
+}
+const styles=fs.readFileSync(path.join(game,'ui/styles/navy.css'),'utf8');
+assert(styles.includes('.visitor-need.visitor-need-primary>meter{grid-column:1/-1;grid-row:2;height:16px}'));
+assert(styles.includes('.visitor-need.visitor-need-primary>meter{height:14px}'));
+
 
 const nodes=new Map();
 const doc={activeElement:null,querySelector:selector=>({

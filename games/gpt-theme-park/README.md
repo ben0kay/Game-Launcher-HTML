@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.510
+# GPT Theme Park — v0.5.511
+
+Person inspector hierarchy: Happiness is the first wellbeing row on both cards, with shared `visitor-need-primary` styling, a full-width 16px bar (14px on phone) and prominent percentage. Other needs retain compact rows; existing IDs, colours, live updates and rating calculations are unchanged. Static layout regression added; browser and CI verification pending.
 
 Person wellbeing meters: the shared inspector converts hunger, thirst, toilet need and boredom to Satiety, Hydration, Toilet comfort and Engagement (100 minus the original value); Stamina and Happiness are unchanged. Both cards show the same normalized percentages and three presentation-only colour bands (green 70–100, amber 35–69, red 0–34), with raw need values in the meter tooltip and accessible value description. Unknown values display a dash. No changes to simulation, balancing, staff welfare, decisions, or save data. Focused regression extended; live browser and CI verification pending.
 
