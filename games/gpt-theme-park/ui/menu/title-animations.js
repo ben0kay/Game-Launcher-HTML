@@ -24,7 +24,7 @@ const ParkMenuAnimations=(()=>{
  }
  function create({canvas,screen,button,caption,scene,invalidate,cameraFactory=ParkPerspectiveCamera.create}){
   let index=0,elapsed=0,worldSeconds=0,camera=null;
-  const cinematic=Cinema.create(screen);
+  const cinematic=Cinema.create(screen,canvas.parentElement);
   function labels(){
    const shot=shots[index],next=shots[(index+1)%shots.length];
    button.title='Next menu animation: '+next.label;

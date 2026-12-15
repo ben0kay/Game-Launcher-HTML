@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.423
+# GPT Theme Park — v0.5.424
+
+MENU-POV-05 — v0.5.424: The summer cinematic is now an inset widescreen background on the right, with feathered edges and a gradual left fade into the navy menu. Its loop fades into the menu colour instead of full-screen black. Portrait phones use a smaller upper scene. The original animated overview and live park are unchanged. The reusable cinematic profile opts into `layout:'inset'`; a single masked stage contains sky, canvas and projected atmosphere, with the existing frame owner automatically resizing the canvas to the CSS viewport. The stage uses display:contents outside the inset menu. Controls remain independent of loop opacity. Focused layout lifecycle, sun projection, fade and cache checks passed; live browser visual checks pending.
 
 FIN-UX-01 — v0.5.423: Cash HUD rolls signed net changes from zero over a 650 ms smoothstep ramp, holds then fades; a 120 ms burst window and queued follow-up batches avoid restarting on every sale. Actual cash remains immediate. Fixed caption slot with mobile label replacement; reduced motion shows the final amount without rolling/fading. UI-only; park changes reset feedback, no ledger/save/simulation changes. Focused fake-clock regression added; live browser/device verification pending.
 

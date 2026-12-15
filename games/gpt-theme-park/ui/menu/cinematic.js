@@ -8,7 +8,7 @@ const ParkMenuCinematic=(()=>{
   'golden-hour':Object.freeze({id:'golden-hour',fadeIn:.9,fadeOut:.85,expanded:true,
    lighting:Object.freeze({direction:Object.freeze([.437,.342,-.832]),ambient:Object.freeze([1,.96,.86]),intensity:1.85,fill:.82}),
    sunRays:true}),
-  'clear-day':Object.freeze({id:'clear-day',fadeIn:.9,fadeOut:.85,expanded:true,motionBlur:true,
+  'clear-day':Object.freeze({id:'clear-day',fadeIn:.9,fadeOut:.85,expanded:true,motionBlur:true,layout:'inset',
    lighting:Object.freeze({direction:Object.freeze([.437,.342,-.832]),ambient:Object.freeze([.99,1,1.04]),intensity:1.36,fill:.96}),sunRays:true})
  });
  function timeline(profileId,definitions){
@@ -35,19 +35,23 @@ const ParkMenuCinematic=(()=>{
   }
   return Object.freeze({profileId,duration,shots:Object.freeze(shots),sample});
  }
- function create(screen){
+ function create(screen,stage=null){
+  // The stage is a sibling of the controls; mirror only presentation properties.
+  function setVisualProperty(name,value){screen.style.setProperty(name,value);stage?.style.setProperty(name,value)}
   let lastProfile=null,lastFade=null,lastSun='',lastMoving=false;
   function apply(profileId,fade=0,moving=false){
    if(profileId!==null&&!profiles[profileId])throw Error('Unknown cinematic look: '+profileId);
    if(profileId!==lastProfile){
     if(profileId===null)delete screen.dataset.cinematic;
     else screen.dataset.cinematic=profileId;
+    const layout=profiles[profileId]?.layout;
+    if(layout)screen.dataset.filmLayout=layout;else delete screen.dataset.filmLayout;
     lastProfile=profileId;
    }
    const blur=!!profiles[profileId]?.motionBlur&&moving;
    if(blur!==lastMoving){if(blur)screen.dataset.filmMoving='true';else delete screen.dataset.filmMoving;lastMoving=blur}
    const next=Math.round(clamp(fade,0,1)*100)/100;
-   if(next!==lastFade){screen.style.setProperty('--title-clip-fade',String(next));lastFade=next}
+   if(next!==lastFade){setVisualProperty('--title-clip-fade',String(next));lastFade=next}
   }
   // Project a fixed world-space sun into the current camera, so shafts follow every cut.
   function aimSun(profileId,camera,pose,canvas){
@@ -58,8 +62,8 @@ const ParkMenuCinematic=(()=>{
    const y=visible?Math.round(clamp((p.y-r.top)/r.height*100,-35,100)*2)/2:10;
    const strength=visible?clamp(1-Math.max(0,-x,x-100,-y,y-100)/35,0,1):0;
    const key=[x,y,strength.toFixed(2)].join(':');if(key===lastSun)return;lastSun=key;
-   screen.style.setProperty('--film-sun-x',x+'%');screen.style.setProperty('--film-sun-y',y+'%');
-   screen.style.setProperty('--film-sun-strength',strength.toFixed(2));
+   setVisualProperty('--film-sun-x',x+'%');setVisualProperty('--film-sun-y',y+'%');
+   setVisualProperty('--film-sun-strength',strength.toFixed(2));
   }
   return {apply,aimSun,clear:()=>{apply(null,0);lastSun=''}};
  }
