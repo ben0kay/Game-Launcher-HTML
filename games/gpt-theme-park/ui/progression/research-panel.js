@@ -4,7 +4,7 @@ const ParkResearchPanel=(()=>{
  const statusLabels={
   blocked:'Prerequisites unmet',eligible:'Eligible for discovery',researching:'Researching',
   discovered:'Discovered · blueprint not acquired','acquired-blocked':'Blueprint acquired · requirements unmet',
-  available:'Available'
+  available:'Available','research-complete-blocked':'Research complete · requirements unmet'
  };
  const Tree=typeof ParkResearchTree!=='undefined'?ParkResearchTree:require('./research-tree.js');
  const tabIds=['overview','tree','discoveries','upgrades','milestones'];
@@ -62,16 +62,21 @@ const ParkResearchPanel=(()=>{
    if(item)content.append(node('p',item.w+' × '+item.h+' tiles · Construction '+money(item.cost)));
    else {
     content.append(node('p',statusLabels[row.status]));
-    content.append(node('p','Blueprint acquisition '+money(row.acquisitionFee)));
+    if(row.requiresBlueprint)content.append(node('p','Blueprint acquisition '+money(row.acquisitionFee)));
+    else content.append(node('p','Research complete · no blueprint required.'));
     if(Number.isFinite(row.installationCost))content.append(node('p','Installation '+money(row.installationCost)));
     for(const upgrade of row.upgrades??[])content.append(node('p',upgrade.name+' · Installation '+money(upgrade.installationCost)+' · '+upgrade.duration+' game min'));
+    for(const addon of row.addons??[]){
+     const parents=addon.parents.map(id=>model.items[id]?.name??id).join(', ');
+     content.append(node('p',addon.name+' · '+addon.w+' × '+addon.h+' tiles · Construction '+money(addon.cost)+' · Compatible with '+parents));
+    }
     for(const assetId of row.assets){
      const asset=model.items[assetId];
      if(!view.assetHidden(getPark(),assetId))content.append(node('p',asset.name+' · Construction '+money(asset.cost)));
     }
-    if(row.status==='discovered'&&activeTab!==tabIndex('discoveries')){
+    if(row.requiresBlueprint&&row.status==='discovered'&&activeTab!==tabIndex('discoveries')){
      content.append(button('Review discovery & blueprint','research-link',()=>{selectTab('discoveries');paintDetails(rowsForDetails);detail.focus({preventScroll:true});}));
-    }else if(row.status==='discovered'){
+    }else if(row.requiresBlueprint&&row.status==='discovered'){
      const purchase=model.blueprintAvailability(getPark(),id);
      const acquire=button('Acquire blueprint · '+money(purchase.fee),'research-link',()=>{
       const result=model.acquireBlueprint(getPark(),id);
@@ -83,8 +88,8 @@ const ParkResearchPanel=(()=>{
      content.append(node('small',purchase.ok?'One-time payment per park. '+(row.kind==='upgrade'?'Installation costs are separate.':'Construction costs are separate.'):purchase.reason));
      if(purchase.unmetRequirements)content.append(node('p','Purchase requires '+describe(purchase.unmetRequirements)),requirementLinks(purchase.unmetRequirements));
     }else if(row.acquired)content.append(node('p','Blueprint owned · no repeat acquisition fee.'));
-    for(const lock of row.assetLocks)if(row.acquired)content.append(node('small',(view.assetHidden(getPark(),lock.id)?'Unknown asset':model.items[lock.id].name)+' requires '+describe(lock.unmetRequirements)));
-    if(row.acquired&&row.upgradeRequirements)content.append(node('small','Still needed · '+describe(row.upgradeRequirements)));
+    for(const lock of row.assetLocks)if(row.acquired||!row.requiresBlueprint&&row.discovered)content.append(node('small',(view.assetHidden(getPark(),lock.id)?'Unknown asset':model.items[lock.id].name)+' requires '+describe(lock.unmetRequirements)));
+    if((row.acquired||!row.requiresBlueprint&&row.discovered)&&row.upgradeRequirements)content.append(node('small','Still needed · '+describe(row.upgradeRequirements)));
    }
    const label=describe(requirements);
    if(label)content.append(node('p','Requires '+label),requirementLinks(requirements));
@@ -128,13 +133,13 @@ const ParkResearchPanel=(()=>{
     copy.append(node('strong',row.title),node('small',statusLabels[row.status]));
     if(root===panes.get('discoveries')){
      if(row.description)copy.append(node('small',row.description));
-     copy.append(node('small',row.acquired?'Blueprint owned':Number.isFinite(row.acquisitionFee)?'Blueprint · '+money(row.acquisitionFee):'Review design','research-discovery-price'));
+     copy.append(node('small',row.requiresBlueprint?(row.acquired?'Blueprint owned':'Blueprint · '+money(row.acquisitionFee)):'Research complete · no blueprint required','research-discovery-price'));
     }
     el.append(art,copy);
     if(row.dependencies.length)copy.append(node('small','Requires '+describe(row.prerequisites)));
     if(root===panes.get('discoveries')){
      const card=node('article',undefined,'research-discovery-card');card.append(el);
-     if(!row.acquired&&row.status==='discovered'){
+     if(row.requiresBlueprint&&!row.acquired&&row.status==='discovered'){
       const purchase=model.blueprintAvailability(getPark(),row.id);
       const buy=button('Acquire blueprint · '+money(purchase.fee),'research-link',()=>{
        const result=model.acquireBlueprint(getPark(),row.id);
@@ -368,7 +373,7 @@ const ParkResearchPanel=(()=>{
    if(src){const img=doc.createElement('img');img.src=src;img.alt='';image.append(img);}
    else image.textContent='✦';
    find('research-notice-title').textContent=def.title;
-   find('research-notice-fee').textContent=Number.isFinite(def.acquisitionFee)?money(def.acquisitionFee)+' blueprint · one-time purchase':'New discovery ready to review';
+   find('research-notice-fee').textContent=def.requiresBlueprint?money(def.acquisitionFee)+' blueprint · one-time purchase':'Research complete · no blueprint required';
    root.dataset.motion=motion()?'on':'off';
    host();root.hidden=false;
    if(!root.matches?.(':popover-open'))root.showPopover?.();

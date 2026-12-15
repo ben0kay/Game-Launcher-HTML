@@ -17,7 +17,8 @@ const catalogue={
 };
 const items={
  tree:{id:'tree',name:'Tree',w:1,h:1,cost:350,unlockRequirements:{all:['research:wheel','milestone:attendance']}},
- bench:{id:'bench',name:'Bench',w:1,h:1,cost:50}
+ bench:{id:'bench',name:'Bench',w:1,h:1,cost:50},
+ extension:{id:'extension',name:'Trim wing',w:2,h:1,cost:90,linkedAddon:{research:'trim',parents:['bench']}}
 };
 const engine=Progression.create(items,catalogue);
 const model={
@@ -47,6 +48,8 @@ assert(!graph.assetHidden(park,'tree'));assert.equal(graph.label('research:wheel
 assert.equal(row('wheel').status,'discovered');
 assert.equal(row('wheel',{acquiredBlueprints:['wheel']}).status,'acquired-blocked');
 assert.equal(row('trim').status,'eligible');
+assert.equal(row('trim').requiresBlueprint,false);
+assert.deepEqual(row('trim').addons,[{id:'extension',name:'Trim wing',cost:90,w:2,h:1,parents:['bench']}]);
 assert(!model.assetAvailability(park,'tree').available);
 assert(engine.record(park,'milestone','attendance'));
 assert.equal(row('wheel',{acquiredBlueprints:['wheel']}).status,'available');
@@ -157,4 +160,20 @@ const liveTree=Tree.layout(live.rows,'rides');assert.equal(liveTree.links.length
 assert(liveTree.visible.every(r=>r.field==='rides'));
 assert(liveTree.links.every(l=>/^M [\d.]+ [\d.]+ H [\d.]+ V [\d.]+ H [\d.]+$/.test(l.d)));
 const layoutButton=dialog.querySelector('#research-layout');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'true');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'false');
+// Direct discovery presentation: no blueprint button, including old purchase history.
+assert(engine.record(park,'research','trim'));
+park.progression.acquiredBlueprints.push('trim');
+assert.equal(row('trim').status,'available');assert.equal(row('trim').acquired,false);
+assert.equal(row('trim',{upgradeRequirements:{trim:'milestone:attendance'}}).status,'research-complete-blocked');
+panel.refresh();panel.openDiscovery('trim');
+const trimDetail=flatten(dialog.querySelector('#research-detail'));
+assert(trimDetail.some(el=>el.textContent==='Research complete · no blueprint required.'));
+assert(trimDetail.some(el=>el.textContent==='Trim wing · 2 × 1 tiles · Construction $90 · Compatible with Bench'));
+assert(!trimDetail.some(el=>el.textContent?.startsWith('Acquire blueprint')));
+assert(!trimDetail.some(el=>el.textContent?.startsWith('Blueprint acquisition')));
+const discoveryNodes=flatten(dialog.querySelector('#research-discoveries-nodes'));
+assert(discoveryNodes.some(el=>el.textContent==='Research complete · no blueprint required'));
+assert.equal(park.cash,0);
+notice.show('trim');assert.equal(noticeRoot.querySelector('#research-notice-fee').textContent,'Research complete · no blueprint required');
+notice.clear();
 console.log('RES-09B: separate tabs, read-only graph, cross-field links, blueprint edge styles, purchase routing and list toggle.');

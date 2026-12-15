@@ -31,7 +31,8 @@ const ParkInspectorUpgrades=(()=>{
       continue;
      }
      set(n.heading,row.name+' · '+states[row.state]);
-     const lines=[row.description,'Blueprint: '+(row.acquired?'Owned':money(row.blueprintFee))+
+     const needsBlueprint=Number.isFinite(row.blueprintFee);
+     const lines=[row.description,(needsBlueprint?'Blueprint: '+(row.acquired?'Owned':money(row.blueprintFee)):'Research complete')+
       ' · Installation: '+money(row.installationCost)+' · '+row.duration+' game min'];
      if(row.state==='blocked')lines.push(reasons[row.reason]??'Other requirements unmet');
      if(row.state==='installing')lines.push((crew?.retrofitInfo?.(b)?.status??'Retrofit pending')+' · '+row.progress+'% complete · Paid '+money(row.paidCost));
@@ -39,10 +40,10 @@ const ParkInspectorUpgrades=(()=>{
      if(row.addsCapability)lines.push('Functional upgrade');
      if(row.addsVisual)lines.push('Visual changes on supported models');
      set(n.detail,lines.join(' · '));
-     set(n.button,row.state==='available'?'Install upgrade − '+money(row.installationCost):row.state==='discovered'?'Review blueprint':'View research');
+     set(n.button,row.state==='available'?'Install upgrade − '+money(row.installationCost):row.state==='discovered'&&needsBlueprint?'Review blueprint':'View research');
      n.button.disabled=row.state==='installing'||row.state==='installed';
      n.button.hidden=n.button.disabled;
-     n.button.onclick=row.state==='available'?()=>actions.installUpgrade(b,row.id):()=>actions.openUpgradeResearch(row.blueprint);
+     n.button.onclick=row.state==='available'?()=>actions.installUpgrade(b,row.id):()=>actions.openUpgradeResearch(row.research??row.blueprint);
     }
     let index=rows.length;
     const group=M.linked?.group(state.builds,b);
@@ -60,9 +61,18 @@ const ParkInspectorUpgrades=(()=>{
      if(installed.length>=item.linkedAddon.limit)continue;
      const n=nodes[index]??(nodes[index]=make());index++;
      n.root.hidden=false;n.root.dataset.state='available';
+     const gate=item.linkedAddon.research?M.linked.researchStatus?.(state,item.id):null;
+     if(item.linkedAddon.research&&!gate?.available){
+      n.root.dataset.state=gate?.discovered?'blocked':'undiscovered';
+      set(n.heading,gate?.discovered?item.name+' · Requirements unmet':'🔒 Unknown physical upgrade');
+      set(n.detail,gate?.discovered?(gate.reason??'Research requirements unmet'):'Discover designs through research.');
+      set(n.button,'Open research');n.button.hidden=false;n.button.disabled=false;
+      n.button.onclick=gate?.discovered?()=>actions.openUpgradeResearch(item.linkedAddon.research):()=>actions.openResearch();
+      continue;
+     }
      set(n.heading,item.name);
      const effects=addonEffects(item);
-     set(n.detail,item.description+(effects?' · '+effects:''));
+     set(n.detail,(gate?.available?'Research complete · ':'')+item.description+(effects?' · '+effects:''));
      set(n.button,'Place add-on − '+money(item.cost));n.button.hidden=false;
      n.button.disabled=M.constructing(b)||state.cash<item.cost;
      n.button.onclick=()=>actions.beginAddon(b,item.id);

@@ -729,7 +729,9 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 #### RES-09E — Discovery-unlocked retrofits and physical upgrades (Codex)
 
-**Planned** · `res-09e`
+**Presentation preparation delivered; engine migration planned** · `res-09e`
+
+RES-09E.P (ChatGPT, v0.5.522): R&D read model and UI now support research-only discoveries and optional linked add-on research metadata; the shared inspector can consume the future authoritative linked gate. Existing live definitions and gameplay requirements are unchanged. Remaining Codex scope: eligibility/registry and save validation, authoritative add-on research gate, migrate existing engineering definitions and precision prerequisite, register the existing lounge recreation discovery, and focused engine regressions. Keep the stable upgrade IDs and existing paid work. Use `linkedAddon.research` (stable technology ID) and expose `M.linked.researchStatus(park,id)` returning `{available,discovered,reason?}`; the prepared inspector consumes this. The research view accepts `upgrade.research ?? upgrade.blueprint`; maintain the current row contract or supply `row.research`, with no numeric `blueprintFee` for research-only rows. ChatGPT will do post-implementation documentation and broader audit. Codex should not spend its remaining budget on extensive documentation or unrelated cleanup; maintain startup/script/cache correctness and run targeted engine tests.
 
 **Build upon the existing game rather than recreating it.**
 
