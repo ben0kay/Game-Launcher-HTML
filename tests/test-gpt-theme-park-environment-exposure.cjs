@@ -37,3 +37,31 @@ guest.inside=false;assert.equal(exposure.update(guest),null);guest.inside=true;c
 guest.x=-.1;near(exposure.update(guest).scenery,0);near(exposure.update(guest).drain,0);
 const noClean=Exposure.create(model,scenery);near(noClean.update({...guest,x:2.2,environmentExposure:null}).drain,0);
 console.log('VIS-PERF-01A: one lookup per tile, stale source changes, reentry, eligibility, sensitivity, invalid tile and lifecycle passed.');
+
+ // RED-05: effective exposure rates reuse and immediate invalidation.
+ {
+  let exposed=0,rainReads=0,rawDrain=.3;
+  const rates=Exposure.create(model,{atTile:()=>.5},{
+   visitorDrainAtTile:()=>rawDrain,visitorExposed(g,p){exposed++;return clean.visitorExposed(g,p)}
+  });
+  const person={inside:true,stage:'wandering',x:2.1,z:2.1,sceneryAppreciation:.3,age:35};
+  const rain=(id,g,p)=>{rainReads++;return g.rainwearEquipped||g.stage==='shopInside'&&!g.shopPair&&!g.shopWalkthrough||p==='riding'?0:.08};
+  const read=(profile='walking',wet=true)=>rates.routineRates(person,profile,rates.update(person),wet,rain);
+  for(let i=0;i<120;i++){const a=read();near(a.routineScenery,.5);near(a.routineDrain,.3);near(a.routineRain,.08);}
+  assert.equal(exposed,1);assert.equal(rainReads,1);
+  person.stage='riding';let a=read('riding');near(a.routineScenery,0);near(a.routineDrain,0);near(a.routineRain,0);
+  person.stage='wandering';near(read().routineDrain,.3);
+  person.rainwearEquipped={id:'umbrella'};near(read().routineRain,0);
+  delete person.rainwearEquipped;near(read().routineRain,.08);
+  person.spawnTraits={'ignore-rubbish':true};near(read().routineDrain,0);
+  delete person.spawnTraits;near(read().routineDrain,.3);
+  near(read('walking',false).routineRain,0);near(read().routineRain,.08);
+  person.stage='shopInside';near(read('dining').routineRain,0);
+  person.shopPair={};near(read('dining').routineRain,.08);
+  person.stage='wandering';person.x=4.1;const before=exposed;read();assert.equal(exposed,before+1);
+  rawDrain=0;person.x=6.1;const beforeDry=exposed,beforeRain=rainReads;
+  for(let i=0;i<120;i++){const a=read('walking',false);near(a.routineDrain,0);near(a.routineRain,0);}
+  assert.equal(exposed,beforeDry);assert.equal(rainReads,beforeRain);
+  person.inside=false;assert.equal(read(),null);
+ }
+ console.log('RED-05 routine environmental rate reuse and invalidation passed.');

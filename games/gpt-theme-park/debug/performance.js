@@ -178,12 +178,12 @@ const ParkPerformance=(()=>{
    check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;invalidate()});row.append(check,el('span',label));toggles.append(row);
   }
   const needsRow=el('label'),needsSelect=el('select');
-  needsSelect.setAttribute('aria-label','Visitor routine needs frequency');
-  needsSelect.title='Experimental: all existing visitor needs profiles, including queues, rides, dining and rest. Movement, service events and activity timers stay immediate. Original is the default.';
+  needsSelect.setAttribute('aria-label','Visitor needs and routine checks frequency');
+  needsSelect.title='Experimental: batches routine needs and mood at the selected frequency, reuses environmental eligibility on unchanged tiles/activity, and skips premature departure preparation. Original retains every-step processing. Movement, critical needs, service events and activity timers stay immediate.';
   for(const hz of Balance.routineNeedsHzOptions){const option=el('option',hz===0?'Original (every step)':hz+' Hz');option.value=String(hz);needsSelect.append(option)}
   needsSelect.value=String(flags.visitorNeedsHz);
   needsSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorNeedsHz=Balance.routineNeedsHz(Number(needsSelect.value));needsSelect.value=String(flags.visitorNeedsHz);invalidate()});
-  needsRow.append(el('span','Visitor needs frequency'),needsSelect);toggles.append(needsRow);
+  needsRow.append(el('span','Visitor needs & routine checks frequency'),needsSelect);toggles.append(needsRow);
   const movementRow=el('label'),movementSelect=el('select'),interpolationRow=el('label'),interpolationCheck=el('input');
   movementSelect.setAttribute('aria-label','Visitor movement frequency');
   for(const hz of MovementFrequency.options){const o=el('option',hz?hz+' Hz':'Original (every step)');o.value=String(hz);movementSelect.append(o)}

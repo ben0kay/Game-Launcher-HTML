@@ -616,12 +616,15 @@ const ParkVisitors=(()=>{
    if(Number.isFinite(g.visitTime)&&g.visitTime>0){visitDurationSum+=g.visitTime;visitDurationSamples++;onVisitorDeparture?.(g.mood)}
   }
   function checkDeparture(g,dt,open,activity){
-   if(routineHz&&g.routineNeeds?.elapsed>0&&(!open||g.departureReason||g.visitTime+dt-g.lastDepartureCheck+1e-6>=departureInterval(g,open,balance)))Needs.flushRoutine(g);
+   // Skip interval selection before the shortest possible decision interval.
+   // Keep critical duration and immediate closing/service flushes unchanged.
+   const elapsed=g.visitTime+dt-g.lastDepartureCheck+1e-6;
+   const earliest=!routineHz||elapsed>=balance.checkSeconds;
+   if(routineHz&&g.routineNeeds?.elapsed>0&&(!open||g.departureReason||earliest&&elapsed>=departureInterval(g,open,balance)))Needs.flushRoutine(g);
    g.visitTime+=dt;
    const need=criticalNeed(g,balance.criticalThreshold);
-   g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;
-   g.criticalNeed=need;
-   if(g.stage==='leaving'||g.departureReason)return;
+   if(!routineHz||need||g.criticalNeed!==null||g.criticalFor!==0){g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;g.criticalNeed=need;}
+   if(g.stage==='leaving'||g.departureReason||!earliest)return;
    if(g.visitTime-g.lastDepartureCheck+1e-6<departureInterval(g,open,balance))return;
    g.lastDepartureCheck=g.visitTime;
    const service=activity?.departureService?.(g)??null;
@@ -686,15 +689,16 @@ const ParkVisitors=(()=>{
     probeMark=probe?.mark();
     // Cache physical tile rates; activity eligibility and elapsed effects remain live.
     const exposure=environmentExposure.update(g);
-    const scenery=environmentExposure.sceneryRate(g,needsProfile,exposure);
+    const rates=routineHz?environmentExposure.routineRates(g,needsProfile,exposure,rainActive,Needs.environmentRate):null;
+    const scenery=routineHz?(rates?.routineScenery??0):environmentExposure.sceneryRate(g,needsProfile,exposure);
     probe?.end('visitor.scenery',probeMark);
     if(probe&&scenery>0)probe.count('visitor.scenery-positive');
     probeMark=probe?.mark();
-    let environmentLoss=rainActive?Needs.environmentRate('rain',g,needsProfile)*Calendar.toParkMinutes(dt):0;
+    let environmentLoss=rainActive?(routineHz?(rates?.routineRain??0):Needs.environmentRate('rain',g,needsProfile))*Calendar.toParkMinutes(dt):0;
     probe?.end('visitor.weather',probeMark);
     if(probe&&environmentLoss>0)probe.count('visitor.weather-loss',environmentLoss);
     probeMark=probe?.mark();
-    const drain=environmentExposure.cleanlinessRate(g,needsProfile,exposure);
+    const drain=routineHz?(rates?.routineDrain??0):environmentExposure.cleanlinessRate(g,needsProfile,exposure);
     if(drain>0){
      const minutes=Calendar.toParkMinutes(dt);
      environmentLoss+=drain*minutes;
