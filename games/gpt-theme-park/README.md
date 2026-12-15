@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.485
+# GPT Theme Park — v0.5.486
+
+MED-03 review — v0.5.485: CI run 49583217997 passed MED-01/02/03, Trauma Centre geometry and startup/cache checks; full Theme Park regression suite still reports 95 failures, as before MED-03. Review identified unstaffed critical assistance using a carrier-less stretcher pose, logical interior/discharge presentation and missing focused saturation/multi-centre/contention/topology coverage. See [medical review](docs/medical.md#review-of-v05485). Updated player guide and reusable medical, staff and facility contracts. Live browser/device and performance checks remain pending.
 
 MED-03 — v0.5.485 adds major and critical medical response, coordinated transport and staffed Trauma Centre recovery. The existing minor first-aid path remains in place. [Medical contracts](docs/medical.md) cover the shared team pose, bed claims and save reconciliation.
 

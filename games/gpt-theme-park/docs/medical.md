@@ -1,37 +1,63 @@
-# Medical incidents and first aid
+# Medical response and Trauma Centre care
 
-MED-01 uses the visitor activity planner, ride discharge event, shared public-path job dispatcher and park-time clock. Medics are available in the Recruitment Centre at five qualifications. Their payroll, welfare, appearance and patrol configuration use the shared staff catalogue. Minor injuries can be treated on any connected public path.
+MED-01 through MED-03 are implemented. Recruit medics at the Recruitment Centre; all five qualifications share payroll, welfare, patrol, staff assignment and ordinary public-path movement. Medical incidents are nonfatal. MED-04 owns detailed transport artwork and management presentation; MED-05 owns additional risk/experience balance and scale verification.
 
-| Severity | Weight | Required medics | Enabled |
-| --- | ---: | ---: | --- |
-| Minor | 90% | 1 | Yes |
-| Major | 9% | 1 | Yes |
-| Critical | 1% | 2 | Yes |
+## Injury and treatment balance
 
-## Register an incident
+One independent seeded medical risk roll occurs per completed passenger discharge, never per simulation tick. Defaults are thrill 0.05%, gentle 0.005%, children 0.0025%, scenic 0.001%. Validated `capabilities.injuryRisk` overrides the default, including zero. The optional `riskModifier({guest, ride, asset})` defaults to 1. Refunded or abandoned rides skip the event. An injury draws severity from the same separate saved RNG stream.
 
-Call `visitors.medical.register(guest, {source: {type, id}, severity: 'minor'})` when a visitor is stationary at a reachable public tile and has safely exited their previous activity. The return value is the active incident, or null if registration is ineligible. An existing patient cannot be registered twice. For ride incidents, the source includes the placed ride key and asset ID. Future triggers can supply their own source types and stable IDs. Providers retain responsibility for completing or cancelling bookings and safely returning guests to public paving before registration.
+| Severity | Weight | Medics | On-site baseline (park min) | Transport pace (world units/simulation second) | Staffed recovery (park min) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Minor | 90% | 1 | 20 | — | — |
+| Major | 9% | 1 | 12 | 1.5 | 60–120 |
+| Critical | 1% | 2 | 18 | 1.15 | 180–300 |
 
-`definitions.js` holds category defaults: thrill 0.05%, gentle 0.005%, children 0.0025% and scenic 0.001%. A ride's validated `capabilities.injuryRisk` value overrides its default and accepts zero. One seeded risk roll runs on completed passenger discharge using the saved medical RNG state. An injury draws severity from the same independent medical stream. The optional `riskModifier({guest, ride, asset})` defaults to 1 and lets future rules combine condition, upgrades or weather without changing the discharge event. Refunded or abandoned rides skip the event.
+Qualification multipliers are 0.75, 0.90, 1, 1.20 and 1.50. Stabilization and first aid accumulate qualification-adjusted park minutes. Recovery draws a base duration on admission and adjusts its effective duration by the duty medic's qualification, clamped to the severity's range. Unstaffed time extends elapsed recovery. Up to 64 active cases and 64 recent session outcomes are retained; cumulative resolved and unmet counts are saved.
 
-## Patient and job lifecycle
+## Incident lifecycle and public API
 
-The managed visitor activity `medicalPatient` is the admission and movement boundary. The patient receives normal waiting needs updates, including staggered needs modes. Departure intent is retained until the patient is released. The public facility facade rejects admission while the patient is being held.
+`visitors.medical.register(guest, {source:{type,id}, severity:'minor'|'major'|'critical'})` registers a stationary visitor on reachable public paving after safe completion/cancellation of the previous activity. Returns the incident or null when ineligible. Ride sources also include asset ID. The managed `medicalPatient` activity prevents ordinary visitor decisions and facility admission while held, and uses waiting-profile needs. Do not register someone still in a ride, queue, shop or other owned activity. `medical.cancel(id,reason)` resolves an ordinary waiting case or begins safe assistance/discharge for a transported/admitted case.
 
-`incidents.js` registers a requested job provider with stable incident keys. The dispatcher compares reachable route travel times using each available medic's current walking speed and unfinished movement segment. The shared reverse search is retained by target and paving identity, and each dispatch advances a bounded number of nodes. The job claims the incident exclusively and owns approach and treatment. `assignmentChanged` publishes the current phase. `advance` adds qualification-adjusted park minutes and `complete` releases the patient. A three-star medic needs 20 park minutes. The multipliers for one through five stars are 0.75, 0.90, 1.00, 1.20 and 1.50.
+- Minor: exclusive requested job, stationary treatment, ordinary visit resumes.
+- Major: one medic stabilizes, a reachable bed is reserved, the pair follows a shared path to the centre, and the patient is admitted to the bed. Discharge after recovery permits the normal visit or departure.
+- Critical: first medic stabilizes and the second request is exposed when the lead reaches work phase; reserve a bed only when the team is assembled and stabilization is complete. The group follows one route. After admission both transport claims are released; successful discharge requests park departure.
+- Requests are ordered critical > major > minor, with partially assembled teams preferred within severity and a rotating cursor. Dispatch can interrupt care/standby jobs, not other active response jobs. Existing work availability, payroll and welfare rules remain authoritative.
 
-Dispatch releases claims on dismissal, loss of funding, unsafe route or critical welfare breaks. Partial treatment survives interruption. With 120 cumulative park minutes awaiting care by default, the incident records an unmet outcome and releases the visitor. Closure releases immediately with departure intent. If paving becomes inaccessible, assisted release uses a reachable gate, or records the departure directly when no gate path exists. `medical.cancel(id, reason)` provides the same durable outcome accounting and releases the patient. Recent outcomes have a bounded session history. The save retains resolved and unmet totals.
+`incidents.js` owns incident creation, outcomes, statistics, requested-job hooks, thought IDs and the activity tick. `advanced-response.js` owns the advanced response, stabilization, transport, recovery, discharge and assisted-exit state machine. `definitions.js` owns risk, severity, pace and timeout settings. Normal response waiting is bounded to 120 cumulative park minutes; the advanced waiting counter excludes active lead stabilization. Once a bed is occupied, a separate 180 consecutive park-minute care timeout applies when no eligible duty medic is on post. Assisted movement has its own 180 park-minute timeout.
 
-## Save and extension contract
+## Trauma Centre facility contract
 
-`persistence.js` validates the optional medical section, containing active patients, their stable IDs, source, tile, elapsed and waiting time, accumulated treatment and independent RNG state. Active patients are reconstructed on the first network sync. Employee claims are reconciled by redispatch, using the original treatment progress. The remaining ordinary visitors still follow the park's existing transient visitor lifecycle. Older saves can omit the medical section.
+The 10 × 9 `trauma_centre` uses frozen `medicalFacility:{capacity,severities,door,beds,standby}` metadata. Six logical beds and four painted standby anchors rotate with the building. Public access is through the central one/two frontage tiles. Interior beds are logical positions; patients are hidden from the crowd renderer during recovery.
 
-## MED-03 transport and recovery
+`simulation/medical/facilities.js` owns the registered medical facility and staff providers. On network sync it caches sites and rotated poses. Route fields are lazy, reused while the public graph identity and entry are unchanged, and invalidated when access changes.
 
-The existing medical facility service exposes six stable bed slots through `facilities.medical.info(build)`. Emergency dispatch prioritizes critical, major and minor calls. A critical case's first medic stabilizes the patient while a second responds. A complete team reserves a bed at the nearest reachable centre and shares one route. `medical.transportPoses()` yields the group ID, position, heading, movement flag and patient/medic offsets for presentation.
+- `facilities.medical.info(build)` / `facilities.get(ownerKey,'medical')`: identity, public entry/exit, connectivity, physical readiness, capacity, occupancy, reservations, available/busy, severity eligibility, bedStatus, duty medic and rotated anchors.
+- `reserve(incident,entry[,saved])`: nearest reachable suitable site by route length; one exclusive slot claim. `valid(claim)` checks retained identity and readiness; `retained(claim)` checks identity only. `admit(claim)` transitions the same claim to occupied; `release(claim)` clears it. `restore` reconciles saved identity/rotation/slot.
+- Generic visitor facility admission remains forbidden (`eligible:()=>false`, provider `admit:()=>false`); medical claims use the specialized medical lifecycle. Do not use ordinary shop/amenity reservations for patients.
+- Occupied sites protect removal and disconnected alternate path graphs. Reserved claims can be released and reallocated following an interruption. Closure blocks new claims; a retained occupied patient can wait for care or be discharged under the recovery timeout or park closure.
 
-The `medical-centre` staff provider uses a single on-duty medic to cover occupied beds. Recovery is qualification-adjusted within 1–2 park hours for major cases and 3–5 hours for critical cases during uninterrupted care. Progress pauses without a medic. After three park hours without care, the centre discharges the patient with assistance. A reserved bed is released on interruption. Transport resumes through normal dispatch or uses bounded assisted departure. Critical patients leave after discharge.
+One on-duty medic at the doorway supervises all occupied beds at that site. Recovery advances only when `careReady(site)` returns the eligible worker on post; otherwise progress pauses. Centre care/standby provider priority is 65, emergency response is 90. Assign medics through the existing staff inspector to a reachable centre with a vacant standby post, or use patrol/automatic deployment. Standby uses up to four authored anchors; emergency work overrides those assignments and normal dispatch restores duties. Manual centre assignment is saved; duty jobs are transient.
 
-Use the medic inspector to assign a centre or set a patrol. Emergency jobs can interrupt care and standby, and staff resume their duties through the normal dispatcher. A saved centre assignment and bed claim reconcile by placed building identity and slot. An interrupted or loaded transport rebuilds the team and route from the last public node, preserving the patient position and stabilization. Occupied beds restore recovery progress and require a newly dispatched medic.
+## Coordinated jobs and rendering
 
-Use Debug → Cheats to trigger a minor, major or critical injury on public paving.
+`simulation/staff/coordinated-job.js` groups independently claimed requested-job slots. `create(id,requiredStaff)` exposes `key(slot)`, `attach(slot,job)`, `ready()`, `start(person,next,destination,offsets)`, `step(dt,speed,finalPoint)`, `position(person,side,forward)`, `stop()` and `motion`. Only the ordinary dispatcher owns exclusive worker claims. The group moves with one route, node, target, heading, walk phase and position; callers position participants using offsets rather than independent path searches. The optional requested target `controlled()` suppresses independent movement while a group owns it. Generation checks invalidate obsolete claims when transport stops.
+
+`medical.hasTransport()` and `medical.transportPoses()` expose active transport/assistance poses: group ID, x/y/z, heading, moving, offsets and critical flag. Major offsets are ±0.4 sideways. Critical patient is centered and medics are ±0.85 longitudinally. The current crowd renderer uses `medicalBasis` for a lying patient; the scene lazily uploads a shared placeholder stretcher and culls it by view. MED-04 should consume these authoritative poses, distinguish staffed transport from assisted evacuation, and improve carrying/escort poses without a second simulation.
+
+## Interruption, save and debug
+
+Dismissal, welfare, payroll suspension and route/bed invalidation release worker claims through the ordinary job lifecycle. An interrupted group releases its reservation and reassembles from the last public node, preserving stabilization. Park closure sends nonadmitted patients to assisted exit; admitted patients leave through the centre exit. With no reachable route or after assistance timeout, the legacy nonfatal gate fallback can reposition the visitor to a reachable gate or record departure.
+
+`persistence.js` normalizes the optional medical section: stable IDs, source, severity, public node, independent RNG, waiting and treatment progress, response phase, bed owner/asset/rotation/index, transport position, recovery time/progress and care wait. On first network sync, reconstruct only active medical patients (ordinary visitors remain transient). Saved worker claims are not reinstated; dispatch reconciles them. Saved transporting cases reassemble and revalidate their bed/route. Admitted cases restore occupancy and need a newly dispatched care medic. Older saves may omit medical state.
+
+Debug → Cheats provides minor, major and critical test-injury triggers. The Trauma Centre inspector displays occupied/reserved counts, access, care duty and bed statuses. Use the existing staff/visitor inspectors and medical indicators.
+
+## Review of v0.5.485
+
+GitHub Actions run 49583217997: dedicated MED-01, MED-02, MED-03, Trauma Centre geometry and startup/script-cache checks passed. MED-03 tests cover a staffed major recovery, synchronized critical transport, distinct bed/worker claims, save during transport and recovery, dismissal, closure, missing second medic and unserved fallback. The full Theme Park suite reports 95 failing tests, the same total as the preceding IPD-01 run 49579910507; this is not a clean integration pass.
+
+Open review findings:
+- High: during unstaffed assisted exit, the critical patient still uses the lying pose and placeholder stretcher, without actual carriers. Assistance is an abstract nonfatal fallback, not a staffed evacuation. Define coherent fallback visuals/semantics before MED-04.
+- Medium: recovery/discharge starts at the doorway rather than visibly traversing an interior ward, and a restored discharging patient restarts at the doorway. This is the current logical-interior model, not full indoor movement.
+- Medium: dedicated tests do not yet cover six-bed saturation with a seventh patient, multiple reachable centres, explicit higher-severity contention, care interrupted by payroll/welfare, or actual topology edits during transport. Expand focused coverage before asserting full resilience.
+- Live browser/phone appearance, matched large-park FPS/CPU measurements and comprehensive cross-system regression testing remain outstanding. No performance improvement is claimed.
