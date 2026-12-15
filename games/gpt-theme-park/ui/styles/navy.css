@@ -569,3 +569,23 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .coaster-validation-legend{grid-column:1/-1;color:#b8d0e5;font-size:10px}
 .coaster-editor .coaster-actions button{background:#203b57;border:1px solid #52779c;color:#e7f4ff;border-radius:5px}
 .coaster-editor .coaster-actions button:disabled{opacity:.45}
+
+
+/* Utility demand is confined to the existing 112px / 76px preview grid track.
+   A single wrapper keeps the preview and utility card the same outer width. */
+#structure-panel .structure-preview-column{display:flex;flex-direction:column;gap:4px;width:100%;max-width:100%;min-width:0;align-self:start;box-sizing:border-box}
+#structure-panel .structure-preview-column>.structure-art,#structure-panel .structure-utilities{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#structure-panel .structure-utilities{padding:4px;border:1px solid var(--border);border-radius:6px;background:var(--control);overflow-wrap:anywhere}
+#structure-panel .structure-utilities h3{margin:0 0 3px;font-size:9px;line-height:1.2;color:var(--muted);font-weight:750}
+#structure-panel .structure-utility-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:1px 4px;min-width:0;font-size:10px;line-height:1.25}
+#structure-panel .structure-utility-row+.structure-utility-row:not([hidden]){margin-top:3px}
+#structure-panel .structure-utility-row span{color:var(--muted)}
+#structure-panel .structure-utility-row strong{font-size:10px;font-variant-numeric:tabular-nums;max-width:100%;color:#a6dced}
+#structure-panel #structure-utility-electricity strong{color:#ffc983}
+#structure-panel .structure-utility-row small{flex:0 1 100%;min-width:0;font-size:9px;color:var(--muted)}
+#structure-panel .structure-utilities[hidden],#structure-panel .structure-utility-row[hidden],#structure-panel .structure-utility-row small[hidden]{display:none}
+@media(max-width:760px){
+ #structure-panel .structure-utilities{padding:3px}
+ #structure-panel .structure-utility-row{display:flex;flex-direction:column;align-items:flex-start}
+ #structure-panel .structure-utility-row small{flex:auto}
+}

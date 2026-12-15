@@ -1666,7 +1666,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### UTIL-01 — Basic utility demand, metering & billing (ChatGPT)
 
-**Partial — UTIL-01A/B implemented; UTIL-01C–E planned** · `util-01`
+**Partial — UTIL-01A/B/C implemented; UTIL-01D–E planned** · `util-01`
 
 - Split the former consolidated UTIL-01 into five ordered, isolated subphases. Preserve the stable parent ID. Initially demand is a static baseline for completed, open and non-down buildings; actual activity, occupancy, metering, bills and physical networks are separate work. No shortages or gameplay restrictions until UTIL-03.
 
@@ -1688,9 +1688,11 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ##### UTIL-01C — Building inspector & park utility statistics (ChatGPT)
 
-**Planned** · `util-01c`
+**Implemented in v0.5.414 — live verification pending** · `util-01c`
 
-- Requires UTIL-01A; use available profiles from UTIL-01B as they arrive. Add a compact registered inspector section below the structure preview showing electricity kW, water L/h and baseline/current demand; hide zero-use rows. Reuse existing management/finance panel and refresh cadence for park totals. No new scheduler, major HUD redesign or physical network. Test selection, closure, placement, removal and mobile layout.
+- Implemented in v0.5.414: the shared registered building inspector reads current selected-building demand via M.utilities.demandFor(b) and baseline profile rates. Electricity (kW) and water (L/h) rows are visible only for resources with a positive baseline; passive assets hide the whole card. If current demand differs, show the baseline beneath the current value, including zero demand during construction or closure.
+- Keep the utility card immediately below the structure preview, in the same bounded 112px desktop / 76px mobile grid column. Preview and card use the same border-box width, with wrapping values and stacked mobile labels. No full-width utility section or change to preview sizing, selection, existing inspector controls or panel width.
+- Existing OPS-08C Finance Utilities tab remains the park-wide view. No additional timer, park scan, utility engine, billing or save changes. Isolated shared-section tests verified visibility, demand changes, reselection and layout markup; inspector regression extended. Browser/device and full integration verification pending.
 
 ##### UTIL-01D — Metering, tariffs, daily bills & persistence (ChatGPT)
 

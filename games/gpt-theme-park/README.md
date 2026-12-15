@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.413
+# GPT Theme Park — v0.5.414
+
+UTIL-01C — v0.5.414: Building inspectors show current electricity and water demand beneath the structure preview, within the same narrow column. Unused resources are hidden; closed or unfinished buildings show zero current demand and their baseline. Existing Finance Utilities tab remains the park-wide view. No billing or gameplay changes. Registered shared inspector section uses selected-building demand, hides zero-baseline rows and reuses the existing refresh cadence. Preview wrapper stays in the existing 112px desktop / 76px mobile grid track; values wrap within it. Focused section/markup checks; browser/device and full integration verification pending.
 
 MENU-POV-01 — v0.5.413: Use the compact Next animation icon beside Export HTML to switch between the original animated park overview and an eight-second first-person walk through the demonstration park, fading at the loop boundary. The menu motion setting still applies; no live park simulation or save is involved. `ui/menu/title-animations.js` owns the registered shots, fixed path, fade and cosmetic time. The title frame scheduler and existing perspective camera render the same cached diorama; no extra RAF, world geometry uploads or gameplay state. Standalone export and offline script manifest remain aligned. Focused pose, loop, controls and scheduling checks passed; live device and browser checks pending.
 

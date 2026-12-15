@@ -1936,7 +1936,9 @@
                     "id": "util-01c",
                     "title": "UTIL-01C — Building inspector & park utility statistics (ChatGPT)",
                     "items": [
-                      "Requires UTIL-01A; use available profiles from UTIL-01B as they arrive. Add a compact registered inspector section below the structure preview showing electricity kW, water L/h and baseline/current demand; hide zero-use rows. Reuse existing management/finance panel and refresh cadence for park totals. No new scheduler, major HUD redesign or physical network. Test selection, closure, placement, removal and mobile layout."
+                      "Implemented in v0.5.414: the shared registered building inspector reads current selected-building demand via M.utilities.demandFor(b) and baseline profile rates. Electricity (kW) and water (L/h) rows are visible only for resources with a positive baseline; passive assets hide the whole card. If current demand differs, show the baseline beneath the current value, including zero demand during construction or closure.",
+                      "Keep the utility card immediately below the structure preview, in the same bounded 112px desktop / 76px mobile grid column. Preview and card use the same border-box width, with wrapping values and stacked mobile labels. No full-width utility section or change to preview sizing, selection, existing inspector controls or panel width.",
+                      "Existing OPS-08C Finance Utilities tab remains the park-wide view. No additional timer, park scan, utility engine, billing or save changes. Isolated shared-section tests verified visibility, demand changes, reselection and layout markup; inspector regression extended. Browser/device and full integration verification pending."
                     ]
                   },
                   {

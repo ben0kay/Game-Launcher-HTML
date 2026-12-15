@@ -26,6 +26,24 @@ const ParkInspectorShared=(()=>{
      }
     }};
   }
+  // Only the selected structure is queried; do not sample park totals here.
+  const utilityRows=[['electricity','electricityKw','kW'],['water','waterLitresPerHour','L/h']];
+  const formatRate=(value,unit)=>value.toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit;
+  const utilities={id:'utilities',root:'structure-utilities',
+   matches:({i})=>utilityRows.some(([,key])=>(i.utilities?.[key]??0)>0),
+   paint({b,i}){
+    const demand=M.utilities.demandFor(b);
+    for(const [id,key,unit] of utilityRows){
+     const root='structure-utility-'+id,baseline=i.utilities[key]??0,current=demand[key];
+     const visible=baseline>0,row=$(root);
+     if(row.hidden===visible)row.hidden=!visible;
+     if(!visible)continue;
+     text(root+'-value',formatRate(current,unit));
+     const base=$(root+'-baseline'),showBase=current!==baseline;
+     if(base.hidden===showBase)base.hidden=!showBase;
+     if(showBase)text(root+'-baseline','Base '+formatRate(baseline,unit));
+    }
+   }};
   const maintenance={id:'maintenance',root:'building-maintenance',matches:({b})=>M.maintainable(b),
    bind(on){
     on('building-manual','click',({b})=>{
@@ -97,7 +115,7 @@ const ParkInspectorShared=(()=>{
     return status+' · '+(info?.received??0).toLocaleString()+' waste received'+
      (info?.pending?' · '+info.pending+' loads awaiting recovery'+(info.blocked?' ('+info.blocked+' disconnected)':''):'');
    }};
-  return [sanitation,receiver,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
+  return [utilities,sanitation,receiver,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
  return {create};
 })();
