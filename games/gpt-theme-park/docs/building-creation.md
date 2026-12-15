@@ -328,6 +328,17 @@ const outhouseWC = {scale: .40, radius: .023 * .40, color: '#4c513e'};
 ParkModelSignage.wcLetters(geo, x, 1.73, z + .766, outhouseWC);
 ```
 
+VAL-01C: `ParkModelFurniture` in `assets/models/library/furniture.js` emits the established furniture recipes through the existing geo sink. The owning building keeps layout, material selections and dimensions for distinct styles. For example, a two-layer bench uses:
+
+```js
+ParkModelFurniture.blockBench(geo, x, z, {
+  base: [.19, .50, .46, 2.24], seat: [.65, .45, .08, 2.15],
+  baseColor: stone, seatColor: wood
+});
+```
+
+The tuples are absolute bottom-Y, width, height and depth; x/z are the center. Pedestal tables likewise take explicit stem and top dimensions/segment counts. Upholstered chairs retain ordered leg/armrest/back/cushion presets, including existing stage-local pose scaling; do not stretch a new chair with its building. Dining chairs use the existing slot delta to orient the backrest. The terrace sofa preserves the authored base origin and center offset, and is not a layout allocator. Keep any plate/props, accessible platforms, slot/pose transforms, construction branches and navigation outside the emitters. Scenery furniture models still own their registration and title bench alias. The focused test `tests/test-gpt-theme-park-furniture-library.cjs` fingerprints exact ordered Float64 streams from original builders.
+
 Give future windows, doors and furniture fixed dimensions in world units. Repeat window modules as frontage grows. For visual-only migrations, capture ordered vertex and construction-delay fingerprints before moving the geometry. Load shared model modules before their consumers in the HTML and offline manifest.
 
 

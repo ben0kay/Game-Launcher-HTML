@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.503
+# GPT Theme Park — v0.5.504
+
+VAL-01C: `assets/models/library/furniture.js` now supplies dining chairs, two authored upholstered stage chair presets, terrace sofas, pedestal tables, block benches, park/iron benches and picnic tables. Nine existing consumers (including both stage variants, Premium Restroom and the railway station) retain their exact geometry and unchanged seat/port/animation metadata. Existing title bench reuse remains intact. Direct before/after CPU model comparisons matched all 156 cases (12,967,920 finite numeric entries) across six profiles and two origins, including applicable part branches. Added a focused ordered-stream fingerprint regression; full Node CI, rotated placed-model/thumbnail checks and live device checks pending. No new buffers, frame work or gameplay changes.
 
 Debug arrival controls: eight registered injection counts (10–5,000), five pace profiles (1/s, 10/s, original adaptive, nominal 100/s and 500/s), and pause/resume/cancel in a compact two-column Cheats tab. Other debug tabs retain their prior width. Existing `createSpawner` retains one batch per tick, 50-per-batch maximum, 5,036 population ceiling, and the normal debug walk-in route. Paused gameplay and paused injection do not accumulate new credit; actual rates depend on frame cadence and gate availability. Temporary state only; no visitor simulation, normal arrivals or save changes. Focused regression extended; full CI and live visual checks pending.
 

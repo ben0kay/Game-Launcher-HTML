@@ -1,5 +1,6 @@
 'use strict';
 const ParkFacilityModels=(()=>{
+ const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
  // Authored dimensions in world units, independent of the building footprint.
  const wcStyles={
@@ -105,8 +106,7 @@ const ParkFacilityModels=(()=>{
     box(x+side*5.60,1.82,Z,.10,.94,1.14,navy);
     box(x+side*5.66,1.88,Z,.045,.82,1.01,glass);
    }
-   box(x+side*5.45,.19,z+3.38,.50,.46,2.24,base);
-   box(x+side*5.45,.65,z+3.38,.45,.08,2.15,wood);
+   furniture.blockBench(geo,x+side*5.45,z+3.38,{base:[.19,.50,.46,2.24],seat:[.65,.45,.08,2.15],baseColor:base,seatColor:wood});
    box(x+side*3.55,.19,z+4.05,.20,2.99,.20,navy);
    box(x+side*3.55,.19,z+2.51,.20,2.99,.20,navy);
    box(x+side*4.91,.19,z+4.01,.60,.47,.62,base);
@@ -234,16 +234,8 @@ const ParkFacilityModels=(()=>{
     B(X,2.76,-.17,3.14,.21,.18,wood);
     // Two sofas face the open terrace, not a serving counter.
     const C=side*2.76;
-    B(C,.323,1.10,2.45,.24,.90,wood);
-    B(C,.563,1.16,2.21,.20,.72,teal);
-    B(C,.70,.78,2.24,.62,.21,teal);
-    for(const dx of [-1.06,1.06])B(C+dx,.56,1.16,.18,.51,.90,teal);
-    for(const dx of [-.68,0,.68]){
-     B(C+dx,.763,1.23,.64,.09,.60,cushion);
-     B(C+dx,.81,.94,.59,.34,.16,dx===0?clay:cushion);
-    }
-    cylinder(x+C,.323,z+2.13,.25,.20,.32,frame,8);
-    cylinder(x+C,.643,z+2.13,.47,.47,.08,oak,10);
+    furniture.terraceSofa(geo,x,z,C,{wood,frame:teal,cushion,accent:clay});
+    furniture.pedestalTable(geo,x+C,z+2.13,{stem:[.323,.25,.20,.32,8],top:[.643,.47,.08,10],stemColor:frame,topColor:oak});
     B(C-.15,.723,2.10,.24,.035,.17,'#d4ae76');
     B(C+.19,.723,2.16,.13,.12,.13,cream);
     const P=side*4.26;

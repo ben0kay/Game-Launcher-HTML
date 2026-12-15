@@ -2817,9 +2817,9 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### VAL-01C — Seating & furniture migration (ChatGPT)
 
-**Planned** · `val-01c`
+**Implemented in v0.5.504** · `val-01c`
 
-- Extract or expand shared dining chairs, wide lounge seats, benches, stools and comparable repeated furniture based on VAL-01A. Preserve distinct dimensions, silhouettes, materials, leg/back/armrest geometry and authored positions. Garden Restaurant and Open Air Stage are priority consumers; audit other restaurant, ride, facility and scenery seating before migration.
+- Migrated Garden Restaurant dining chairs/tables, both stage chair presets, Staff Lounge sofas/tables, Premium Restroom and railway station block benches, and park/iron benches and picnic furniture through `assets/models/library/furniture.js`. Retained distinct authored recipes, accessibility pads, seat anchors, primitive order and existing title bench reuse. Bespoke moving ride seats and pool-table game equipment remain with their owners. 156 direct before/after mesh captures matched exactly; full CI and live visual checks pending.
 - Keep all gameplay seating slots, orientation, capacity, ride/visitor poses and path access exactly unchanged. Compare actual mesh streams and rendered views at existing settings. A common family does not require the same chair preset.
 
 ### VAL-01D — Signage, symbols & mounting geometry (ChatGPT)

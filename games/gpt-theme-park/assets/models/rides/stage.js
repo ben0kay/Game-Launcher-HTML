@@ -2,6 +2,12 @@
 // SHOW-02/03: stage geometry and a shared pre-baked cosmetic dance.
 // The audience layout is authoritative in the asset definition; no performer is a guest or worker.
 const ParkStageModels=(()=>{
+ const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('../library/furniture.js');
+ // Local authored presets; the compact stage's existing outer pose scale is retained.
+ const seatStyles={
+  compact:{leg:[.32,.09,.52,.51],armrest:[.37,.64,.10,.065,.48],base:[.40,.75,.06,.68],cushion:[.46,.75,.08,.70],back:[.52,.31,.75,.55,.15,.05],pad:[.56,.65,.40,.07]},
+  wide:{leg:[.49,.12,.60,.56],armrest:[.53,.72,.14,.075,.53],base:[.43,1.08,.06,.70],cushion:[.49,1.08,.08,.72],back:[.55,.33,1.07,.66,.18,.065],pad:[.60,.92,.50,.075]}
+ };
  const LOOP_SECONDS=4,LOOP_FRAMES=32,BOW_SECONDS=2,BOW_FRAMES=12;
  const TAU=Math.PI*2,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  const costumes=Object.freeze([
@@ -18,7 +24,7 @@ const ParkStageModels=(()=>{
  function create(geo,M,Rides){
   const Hair=typeof ParkCharacterHair!=='undefined'?ParkCharacterHair:require('../characters/hair.js');
   const Clothing=typeof ParkCharacterClothing!=='undefined'?ParkCharacterClothing:require('../characters/clothing.js');
-  const {box,quad,rod,sphere,beveledBox,appendPose,surface}=geo;
+  const {box,quad,rod,sphere,appendPose,surface}=geo;
   const {guestHair}=Hair.create(geo),{garment}=Clothing.create(geo);
   const navy='#26364d',steel=surface('#667d91','paintedMetal'),floor=surface('#c4b7a0','concrete'),
    wood=surface('#a77a53','wood'),burgundy='#88445b',gold='#d5ad69',glow=surface('#d9aaff','emissive');
@@ -118,27 +124,7 @@ const ParkStageModels=(()=>{
       box(0,.153,0,.85,.012,.92,'#5f88a0');
       return;
      }
-     const upholstery='#a34861',backing='#663447',frame=surface('#3e4249','paintedMetal');
-     if(compact){
-      // .60 × .56 cushion, .432 top: close to the restaurant furniture.
-      for(const sign of [-1,1]){
-       box(sign*.32,.12,0,.09,.52,.51,frame);
-       box(sign*.37,.64,.015,.10,.065,.48,walnut);
-      }
-      box(0,.40,0,.75,.06,.68,backing);
-      box(0,.46,0,.75,.08,.70,upholstery);
-      beveledBox(0,.52,.31,.75,.55,.15,backing,.05);
-      box(0,.56,.215,.65,.40,.07,upholstery);
-      return;
-     }
-     for(const sign of [-1,1]){
-      box(sign*.49,.12,0,.12,.60,.56,frame);
-      box(sign*.53,.72,.015,.14,.075,.53,walnut);
-     }
-     box(0,.43,0,1.08,.06,.70,backing);
-     box(0,.49,0,1.08,.08,.72,upholstery);
-     beveledBox(0,.55,.33,1.07,.66,.18,backing,.065);
-     box(0,.60,.215,.92,.50,.075,upholstery);
+     furniture.upholsteredChair(geo,compact?seatStyles.compact:seatStyles.wide,{frame:surface('#3e4249','paintedMetal'),arm:walnut,backing:'#663447',upholstery:'#a34861'});
     },pose(x+seat.x,0,z+seat.z,Math.PI-seat.heading));
    }
    // Side and rear fencing, front rails interrupted at the two port centers.

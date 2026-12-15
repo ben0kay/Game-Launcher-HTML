@@ -1,6 +1,7 @@
 'use strict';
 // Little Meadow Railway station, track and rolling stock artwork.
 const ParkMiniatureRailwayModels=(()=>{
+ const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('../library/furniture.js');
  function create(geo,ParkModel,railway,ParkRides){
  const {box,rod,sphere,cylinder,quad,tri,vertexCount,appendPose}=geo;
  function railwayStation(x,z,part){
@@ -34,7 +35,7 @@ const ParkMiniatureRailwayModels=(()=>{
    box(x,2.45,z+7.61,3.8,.47,.16,dark);box(x,2.51,z+7.71,3.6,.34,.08,cream);
    box(x-.26,2.56,z+7.76,.56,.16,.04,red);box(x-.43,2.72,z+7.76,.19,.10,.04,red);
    for(const X of [-.43,-.07])sphere(x+X,2.55,z+7.79,.08,.08,.035,dark,6,4);
-   for(const X of [-3.7,3.7]){box(x+X,.405,z+6.92,1.28,.37,.43,wood);box(x+X,.775,z+6.92,1.33,.10,.50,green)}
+   for(const X of [-3.7,3.7])furniture.blockBench(geo,x+X,z+6.92,{base:[.405,1.28,.37,.43],seat:[.775,1.33,.10,.50],baseColor:wood,seatColor:green});
   }
   if(part!=='station'){
    const samples=railway.samples;
@@ -104,3 +105,4 @@ const ParkMiniatureRailwayModels=(()=>{
  }
  return {create};
 })();
+if(typeof module!=='undefined')module.exports=ParkMiniatureRailwayModels;

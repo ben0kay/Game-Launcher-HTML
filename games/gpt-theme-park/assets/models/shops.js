@@ -1,5 +1,6 @@
 'use strict';
 const ParkShopModels=(()=>{
+ const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
  function create(geo,ParkModel){
   const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount}=geo;
  function kiosk(x,z,roofColor=palette.teal,awningColor=palette.red,finial=true,part=null){
@@ -141,14 +142,11 @@ const ParkShopModels=(()=>{
    for(const side of [-1,1])rod([x+side*.58,3.85,z+1.15],[x+side*.58,4.24,z+1.15],.035,gold,6);
    for(const t of def.tables){
     const X=x+t.x,Z=z+t.z;
-    cylinder(X,.21,Z,.28,.22,.74,wood,10);
-    cylinder(X,.95,Z,.73,.73,.12,cream,16);
+    furniture.pedestalTable(geo,X,Z,{stem:[.21,.28,.22,.74,10],top:[.95,.73,.12,16],stemColor:wood,topColor:cream});
     for(const slot of def.slots.filter(s=>Math.hypot(s.x-t.x,s.z-t.z)<1.2)){
      const Xs=x+slot.x,Zs=z+slot.z,dx=slot.x-t.x,dz=slot.z-t.z;
      // Seat pads and outward backrests share the authored guest pose.
-     box(Xs,.22,Zs,.42,.20,.42,wood);
-     box(Xs,.42,Zs,.55,.13,.55,teal);
-     box(Xs+dx*.24,.55,Zs+dz*.24,dx? .10:.56,.47,dz? .10:.56,teal);
+     furniture.diningChair(geo,Xs,Zs,dx,dz,{wood,seat:teal});
      cylinder(X+dx*.36,1.07,Z+dz*.36,.15,.15,.025,'#faf1db',10);
     }
     // Small central parasol with unobstructed seated silhouettes.
