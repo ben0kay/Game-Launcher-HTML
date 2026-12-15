@@ -92,12 +92,9 @@ assert.equal(park.progression.researchField,'rides','inspecting a node changes n
 const detail=dialog.querySelector('#research-detail');
 assert(detail.children[0].children.some(el=>el.textContent==='Blueprint acquisition $350'));
 assert(detail.children[0].children.some(el=>el.textContent==='Tree · Construction $350'));
-assert(!detail.children[0].children.some(el=>el.textContent==='Acquire blueprint · $350'));detail.children[0].children.find(el=>el.textContent==='Review discovery & blueprint').onclick();assert.equal(activeTab,2);assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);
+assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);assert.equal(activeTab,1,'purchase is available directly in tree details');
 park.cash=350;panel.refresh();const buy=detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350');assert(!buy.disabled);buy.onclick();assert.equal(park.cash,0);assert(park.progression.acquiredBlueprints.includes('wheel'));buy.onclick();assert.equal(park.cash,0);assert(detail.children[0].children.some(el=>el.textContent==='Blueprint owned · no repeat acquisition fee.'));
-const discover=dialog.querySelector('#research-discoveries-nodes');
-const historyCard=discover.children[0].children[0].children[0];
-assert.equal(historyCard.children[0].dataset.researchId,'wheel');
-assert.equal(historyCard.children.length,1,'acquired history has no duplicate purchase button');
+assert(!detail.children[0].children.some(el=>el.textContent?.startsWith('Acquire blueprint')),'acquired blueprint has no repeat purchase');
 // Live progress updates do not rebuild field controls.
 let work={activeId:'trim',progress:'12%',capacity:'2 / 3 operational posts',output:'2.00 points / park minute'};
 const livePanel=Panel.create({dialog,model,view:graph,thumbnails:{get:()=>null},tabs:{select(){}},getPark:()=>park,readWork:()=>work,showMilestones(){},onChange(){}});
@@ -148,7 +145,7 @@ assert.equal(dialog.querySelector('#research-current-title').textContent,'Awaiti
 secretWork={activeId:'wheel',progress:'42%'};secretPanel.live();
 secretPanel.openAsset('tree');assert(dialog.querySelector('#research-detail').hidden);
 assert(engine.record(secretPark,'research','wheel'));secretPanel.refresh();
-assert(flatten(dialog.querySelector('#research-discoveries-nodes')).some(n=>n.textContent==='Wheel design'));
+assert(flatten(dialog.querySelector('#research-tree-nodes')).some(n=>n.textContent==='Wheel design'));
 
 assert(engine.selectField(park,'all'));panel.refresh();
 assert.equal(field.value,'all');
@@ -173,6 +170,18 @@ const kindFilter=dialog.querySelector('#research-kind-filter');
 kindFilter.value='upgrade';kindFilter.onchange();
 assert(flatten(dialog.querySelector('#research-tree-nodes')).some(n=>n.dataset.kind==='upgrade'));
 kindFilter.value='';kindFilter.onchange();
+const statusFilter=dialog.querySelector('#research-status-filter');
+statusFilter.value='pending';statusFilter.onchange();
+assert(!flatten(dialog.querySelector('#research-tree-nodes')).some(n=>n.dataset.researchId==='wheel'),'owned blueprint excluded from pending filter');
+statusFilter.value='';statusFilter.onchange();
+const pendingGraph=Tree.layout([{id:'a',depth:0,field:'rides',discovered:true,status:'available',dependencies:[]},{id:'b',depth:1,field:'rides',discovered:true,status:'discovered',dependencies:['blueprint:a']},{id:'c',depth:0,field:'rides',status:'eligible',dependencies:[]}],'','','pending');
+assert.deepEqual(pendingGraph.visible.map(r=>r.id),['a','b'],'pending includes prerequisite context only');
+const viewport=Tree.createViewport();
+for(let i=0;i<20;i++)viewport.zoomBy(1);
+assert.equal(viewport.zoom,2);
+for(let i=0;i<20;i++)viewport.zoomBy(-1);
+assert.equal(viewport.zoom,.5);
+viewport.reset();assert.equal(viewport.zoom,1);
 const layoutButton=dialog.querySelector('#research-layout');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'true');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'false');
 // Direct discovery presentation: no blueprint button, including old purchase history.
 assert(engine.record(park,'research','trim'));
@@ -185,9 +194,8 @@ assert(trimDetail.some(el=>el.textContent==='Research complete · no blueprint r
 assert(trimDetail.some(el=>el.textContent==='Trim wing · 2 × 1 tiles · Construction $90 · Compatible with Bench'));
 assert(!trimDetail.some(el=>el.textContent?.startsWith('Acquire blueprint')));
 assert(!trimDetail.some(el=>el.textContent?.startsWith('Blueprint acquisition')));
-const discoveryNodes=flatten(dialog.querySelector('#research-discoveries-nodes'));
-assert(discoveryNodes.some(el=>el.textContent==='Research complete · no blueprint required'));
+assert(flatten(dialog.querySelector('#research-tree-nodes')).some(el=>el.dataset.researchId==='trim'));
 assert.equal(park.cash,0);
 notice.show('trim');assert.equal(noticeRoot.querySelector('#research-notice-fee').textContent,'Research complete · no blueprint required');
 notice.clear();
-console.log('RES-09B: separate tabs, read-only graph, cross-field links, blueprint edge styles, purchase routing and list toggle.');
+console.log('RES-09B: unified tree, cross-field links, blueprint acquisition, filters, zoom bounds and list toggle.');

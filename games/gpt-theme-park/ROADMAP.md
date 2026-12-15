@@ -835,6 +835,8 @@ v0.5.429: five separate tabs, a read-only data-driven dependency graph (includin
 
 v0.5.547 UI follow-up: merged the redundant global Upgrades tab into the Research Tree with independent type and field filters, distinct card shapes and prerequisite context. Research Centre inspector uses a styled management shortcut. No research, acquisition or installation changes.
 
+v0.5.570 UI follow-up: consolidate Discoveries into the Research Tree, direct blueprint acquisition, discovered/pending filters, notification navigation, bounded graph zoom and drag-to-pan with list fallback. Existing research rules and building upgrade transactions remain unchanged.
+
 #### RES-09C — Meaningful upgrade catalogue (ChatGPT)
 
 v0.5.563 UI correction: keep main inspector geometry unchanged when opening the independent left upgrade drawer; move larger shortcut below preview and above Utilities, with narrow-screen overlap fallback. Desktop debug window has presentation-only minimize/restore.

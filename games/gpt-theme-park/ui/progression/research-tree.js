@@ -6,14 +6,15 @@ const ParkResearchTree=(()=>{
  const cardW=224,cardH=108,colPitch=290,rowPitch=130,pad=14,top=32;
  const target=ref=>ref.slice(ref.indexOf(':')+1);
  const typeOf=row=>row.kind==='upgrade'?'upgrade':'asset';
- function layout(rows,field='',kind=''){
+ const matchesStatus=(row,status)=>!status||(status==='discovered'?row.discovered:status==='pending'?row.status==='discovered':true);
+ function layout(rows,field='',kind='',status=''){
   const byId=new Map(rows.map(r=>[r.id,r])),included=new Set();
   function include(r){
    if(!r||included.has(r.id))return;
    included.add(r.id);
    for(const ref of r.dependencies)if(!ref.startsWith('milestone:'))include(byId.get(target(ref)));
   }
-  for(const r of rows)if((!field||r.field===field)&&(!kind||typeOf(r)===kind))include(r);
+  for(const r of rows)if((!field||r.field===field)&&(!kind||typeOf(r)===kind)&&matchesStatus(r,status))include(r);
   const visible=rows.filter(r=>included.has(r.id)).sort((a,b)=>a.depth-b.depth);
   const counts=new Map(),positions=new Map();
   for(const r of visible){
@@ -34,9 +35,9 @@ const ParkResearchTree=(()=>{
   }
   return {visible,positions,links,depths:[...counts.keys()],width:pad*2+Math.max(0,...counts.keys())*colPitch+cardW,height:top+pad+Math.max(1,...counts.values())*rowPitch};
  }
- function render({root,rows,fields,filter='',kind='',node,button,secretArt,fieldIcons,statusLabels,describe,onSelect,thumbnails}){
-  const graph=layout(rows,filter,kind),doc=root.ownerDocument??null;
-  if(!graph.visible.length){root.replaceChildren(node('p','No research matches these filters.','research-empty'));thumbnails.observe?.(root,[]);return;}
+ function render({root,rows,fields,filter='',kind='',status='',viewport,node,button,secretArt,fieldIcons,statusLabels,describe,onSelect,thumbnails}){
+  const graph=layout(rows,filter,kind,status),doc=root.ownerDocument??null;
+  if(!graph.visible.length){viewport?.detach();root.replaceChildren(node('p','No research matches these filters.','research-empty'));thumbnails.observe?.(root,[]);return;}
   const scroll=node('div',undefined,'research-tree-scroll'),stage=node('div',undefined,'research-tree-stage'),previews=[];
   stage.style.width=graph.width+'px';stage.style.height=graph.height+'px';
   const ns='http://www.w3.org/2000/svg';
@@ -55,10 +56,10 @@ const ParkResearchTree=(()=>{
   for(const row of graph.visible){
    const pos=graph.positions.get(row.id),el=button('','research-node research-tree-node'+(row.discovered?'':' research-secret'),()=>onSelect(row));
    el.style.left=pos.x+'px';el.style.top=pos.y+'px';el.dataset.status=row.status;el.dataset.kind=typeOf(row);
-   if((kind&&typeOf(row)!==kind)||(filter&&row.field!==filter))el.dataset.prerequisiteContext='true';
+   if((kind&&typeOf(row)!==kind)||(filter&&row.field!==filter)||!matchesStatus(row,status))el.dataset.prerequisiteContext='true';
    const art=row.discovered?node('span',fieldIcons[row.field]??'✦','research-node-art'):secretArt();
    const copy=node('span',undefined,'research-node-copy');
-   copy.append(node('strong',row.discovered?row.title:'Unknown research'),node('small',statusLabels[row.status]));
+   copy.append(node('strong',row.discovered?row.title:'Unknown research'),node('small',row.status==='discovered'?'Blueprint · $'+row.acquisitionFee.toLocaleString('en-US'):statusLabels[row.status]));
    const context=(typeOf(row)==='upgrade'?'Upgrade':'New asset')+' · '+fieldTitle(row.field)+' · Tier '+(row.depth+1);
    copy.append(node('small',context,'research-tree-context'));
    if(row.discovered){
@@ -72,8 +73,37 @@ const ParkResearchTree=(()=>{
    }
    el.append(art,copy);stage.append(el);
   }
-  scroll.append(stage);root.replaceChildren(scroll);thumbnails.observe?.(root,previews);
+  scroll.append(stage);root.replaceChildren(scroll);viewport?.attach(scroll,stage,graph);thumbnails.observe?.(root,previews);
  }
- return {layout,render};
+ // Native scrolling and bounded CSS zoom; no simulation or animation loop.
+ function createViewport(onZoom=()=>{}){
+  let zoom=1,x=0,y=0,list=false,scroll=null,stage=null,graph=null;
+  const clamp=value=>Math.round(Math.max(.5,Math.min(2,value))*100)/100;
+  function restore(){if(!scroll||list)return;stage.style.zoom=String(zoom);scroll.scrollLeft=x;scroll.scrollTop=y;}
+  function setZoom(value,cx,cy){
+   if(list)return;const next=clamp(value);if(next===zoom)return;const ratio=next/zoom;
+   if(scroll?.clientWidth){cx=cx??scroll.clientWidth/2;cy=cy??scroll.clientHeight/2;x=(scroll.scrollLeft+cx)*ratio-cx;y=(scroll.scrollTop+cy)*ratio-cy;}
+   x=Math.max(0,x);y=Math.max(0,y);zoom=next;restore();onZoom(zoom);
+  }
+  function reset(){zoom=1;x=y=0;restore();onZoom(zoom);}
+  function setList(value){list=!!value;if(stage)stage.style.zoom=list?'1':String(zoom);if(!list)restore();}
+  function detach(){scroll=stage=graph=null;}
+  function attach(el,canvas,layout){
+   scroll=el;stage=canvas;graph=layout;stage.style.zoom=list?'1':String(zoom);
+   el.tabIndex=0;el.setAttribute('aria-label','Research tree graph. Drag to pan or use arrow keys to scroll.');restore();
+   let drag=null,suppress=false;
+   el.addEventListener?.('scroll',()=>{if(scroll===el&&!list&&el.clientWidth){x=el.scrollLeft;y=el.scrollTop;}});
+   el.addEventListener?.('wheel',e=>{if(list||!e.deltaY)return;e.preventDefault();const rect=el.getBoundingClientRect();setZoom(zoom*(e.deltaY<0?1.1:1/1.1),e.clientX-rect.left-el.clientLeft,e.clientY-rect.top-el.clientTop);},{passive:false});
+   el.addEventListener?.('pointerdown',e=>{if(list||e.button!==0||e.isPrimary===false)return;suppress=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:el.scrollLeft,top:el.scrollTop,moved:false};});
+   el.addEventListener?.('pointermove',e=>{if(!drag||drag.id!==e.pointerId||list)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;if(!drag.moved){drag.moved=true;suppress=true;el.setPointerCapture?.(e.pointerId);el.dataset.dragging='true';}e.preventDefault();el.scrollLeft=drag.left-dx;el.scrollTop=drag.top-dy;x=el.scrollLeft;y=el.scrollTop;});
+   function end(e){if(!drag||drag.id!==e.pointerId)return;drag=null;delete el.dataset.dragging;}
+   for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave'])el.addEventListener?.(event,e=>{if(event==='pointerleave'&&drag?.moved)return;end(e);});
+   el.addEventListener?.('click',e=>{if(suppress&&e.detail!==0){suppress=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+  }
+  function reveal(id){if(list||!graph||!scroll)return;const pos=graph.positions.get(id);if(!pos)return;x=Math.max(0,(pos.x+cardW/2)*zoom-(scroll.clientWidth||0)/2);y=Math.max(0,(pos.y+cardH/2)*zoom-(scroll.clientHeight||0)/2);restore();}
+  onZoom(zoom);
+  return {attach,detach,restore,reset,setList,reveal,zoomBy:direction=>setZoom(zoom*Math.pow(1.25,direction)),get zoom(){return zoom;}};
+ }
+ return {layout,render,createViewport};
 })();
 if(typeof module!=='undefined')module.exports=ParkResearchTree;

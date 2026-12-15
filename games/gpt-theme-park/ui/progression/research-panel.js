@@ -7,17 +7,18 @@ const ParkResearchPanel=(()=>{
   available:'Available','research-complete-blocked':'Research complete · requirements unmet'
  };
  const Tree=typeof ParkResearchTree!=='undefined'?ParkResearchTree:require('./research-tree.js');
- const tabIds=['overview','tree','discoveries','milestones'];
+ const tabIds=['overview','tree','milestones'];
  const money=value=>Number.isFinite(value)?'$'+value.toLocaleString('en-US'):'To be set';
 
  function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding,onOpen=()=>{},motion=()=>true}){
   const doc=dialog.ownerDocument,find=id=>dialog.querySelector('#research-'+id);
-  const body=find('body'),detail=find('detail'),filter=find('filter'),kindFilter=find('kind-filter'),field=find('field'),layout=find('layout');
-  const panes=new Map(tabIds.slice(1,3).map(id=>[id,find(id+'-nodes')]));
+  const body=find('body'),detail=find('detail'),filter=find('filter'),kindFilter=find('kind-filter'),statusFilter=find('status-filter'),field=find('field'),layout=find('layout');
+  const treeRoot=find('tree-nodes');
+  const viewport=Tree.createViewport(value=>{find('zoom-value').textContent=Math.round(value*100)+'%';find('zoom-out').disabled=value<=.5;find('zoom-in').disabled=value>=2;});
   let selected=null,list=!!doc.defaultView?.matchMedia?.('(max-width: 600px)').matches,lastActive,lastMetrics='',lastStatus='',activeTab=0,lastProgress=null,lastProject=null,lastSetbacks=null,lastFunding='',fundingPreview=false;
   const tabIndex=id=>tabIds.indexOf(id);
-  function selectTab(id){activeTab=tabIndex(id);tabs.select(activeTab);body.scrollTop=0;}
-  function syncTab(){const index=tabIds.findIndex(id=>find('tab-'+id)?.getAttribute?.('aria-selected')==='true');if(index<0||index===activeTab)return;activeTab=index;selected=null;paintDetails(rowsForDetails);body.scrollTop=0;}
+  function selectTab(id){activeTab=tabIndex(id);tabs.select(activeTab);body.scrollTop=0;if(id==='tree')viewport.restore();}
+  function syncTab(){const index=tabIds.findIndex(id=>find('tab-'+id)?.getAttribute?.('aria-selected')==='true');if(index<0||index===activeTab)return;activeTab=index;selected=null;paintDetails(rowsForDetails);body.scrollTop=0;if(tabIds[index]==='tree')viewport.restore();}
   const tabBar=dialog.querySelector('[role="tablist"]');tabBar?.addEventListener?.('click',syncTab);tabBar?.addEventListener?.('keydown',syncTab);
   const fundingTiers=Object.entries(fundingOptions??{}),fundingSelect=find('funding'),fundingSlider=find('funding-slider'),fundingButtons=[];
   const fieldIcons={all:'🔀',rides:'🎡',attractions:'🎭',commercial:'🛍',scenery:'🌳',facilities:'🏛',engineering:'⚙'};
@@ -74,9 +75,7 @@ const ParkResearchPanel=(()=>{
      const asset=model.items[assetId];
      if(!view.assetHidden(getPark(),assetId))content.append(node('p',asset.name+' · Construction '+money(asset.cost)));
     }
-    if(row.requiresBlueprint&&row.status==='discovered'&&activeTab!==tabIndex('discoveries')){
-     content.append(button('Review discovery & blueprint','research-link',()=>{selectTab('discoveries');paintDetails(rowsForDetails);detail.focus({preventScroll:true});}));
-    }else if(row.requiresBlueprint&&row.status==='discovered'){
+    if(row.requiresBlueprint&&row.status==='discovered'){
      const purchase=model.blueprintAvailability(getPark(),id);
      const acquire=button('Acquire blueprint · '+money(purchase.fee),'research-link',()=>{
       const result=model.acquireBlueprint(getPark(),id);
@@ -103,58 +102,6 @@ const ParkResearchPanel=(()=>{
     (previous??dialog.querySelector('[role=tab][aria-selected=true]'))?.focus({preventScroll:true});
    }));
    detail.append(content);
-  }
-  function cards(root,rows,empty){
-   const previews=[];
-   const branches=node('div',undefined,'research-branches'),byDepth=new Map();
-   for(const row of [...rows].sort((a,b)=>a.depth-b.depth)){
-    if(!byDepth.has(row.depth)){
-     const tier=node('section',undefined,'research-tier');
-     if(root===panes.get('tree'))tier.append(node('h3',row.depth===0?'Starting research':'Research tier '+(row.depth+1)));
-     byDepth.set(row.depth,tier);branches.append(tier);
-    }
-    const el=button('', 'research-node',()=>{
-     selectTab('discoveries');selected={kind:'research',id:row.id};
-     paintDetails(rowsForDetails);
-     detail.focus({preventScroll:true});
-    });
-    if(!row.discovered){
-     el.className='research-node research-secret';el.dataset.status=row.status;
-     el.setAttribute('aria-label','Unknown research · '+statusLabels[row.status]);
-     const copy=node('span',undefined,'research-node-copy');copy.append(node('strong','Unknown research'),node('small',statusLabels[row.status]));
-     el.append(secretArt(),copy);byDepth.get(row.depth).append(el);continue;
-    }
-    el.dataset.researchId=row.id;
-    el.dataset.status=row.status;
-    const art=node('span',fieldIcons[row.field]??'✦','research-node-art');
-    const assetId=row.previewAssetId??row.assets[0];
-    if(assetId)previews.push({target:art,id:assetId,apply(src){const img=node('img');img.src=src;img.alt='';art.replaceChildren(img);}});
-    const copy=node('span',undefined,'research-node-copy');
-    copy.append(node('strong',row.title),node('small',statusLabels[row.status]));
-    if(root===panes.get('discoveries')){
-     if(row.description)copy.append(node('small',row.description));
-     copy.append(node('small',row.requiresBlueprint?(row.acquired?'Blueprint owned':'Blueprint · '+money(row.acquisitionFee)):'Research complete · no blueprint required','research-discovery-price'));
-    }
-    el.append(art,copy);
-    if(row.dependencies.length)copy.append(node('small','Requires '+describe(row.prerequisites)));
-    if(root===panes.get('discoveries')){
-     const card=node('article',undefined,'research-discovery-card');card.append(el);
-     if(row.requiresBlueprint&&!row.acquired&&row.status==='discovered'){
-      const purchase=model.blueprintAvailability(getPark(),row.id);
-      const buy=button('Acquire blueprint · '+money(purchase.fee),'research-link',()=>{
-       const result=model.acquireBlueprint(getPark(),row.id);
-       if(result.ok)onChange(result);
-       selected={kind:'research',id:row.id};refresh();detail.focus({preventScroll:true});
-      });
-      buy.disabled=!purchase.ok;
-      card.append(buy);
-      if(!purchase.ok&&purchase.reason)card.append(node('small',purchase.reason));
-     }
-     byDepth.get(row.depth).append(card);
-    }else byDepth.get(row.depth).append(el);
-   }
-   root.replaceChildren(rows.length?branches:node('p',empty,'research-empty'));
-   thumbnails.observe?.(root,previews);
   }
   let rowsForDetails=[],fieldTitles=new Map();
   function refresh(){
@@ -187,8 +134,8 @@ const ParkResearchPanel=(()=>{
    lastActive=work.activeId;
    paintLive(work);
    const counts=find('overview-counts');if(counts){const discovered=rows.filter(r=>r.discovered).length,owned=rows.filter(r=>r.acquired).length;counts.textContent=discovered+' / '+rows.length+' designs discovered · '+owned+' blueprints owned';}
-   Tree.render({root:panes.get('tree'),rows,fields,filter:filter.value,kind:kindFilter.value,node,button,secretArt,fieldIcons,statusLabels,describe,thumbnails,onSelect(row){selectTab('tree');selected={kind:'research',id:row.id};paintDetails(rowsForDetails);detail.focus({preventScroll:true});}});
-   cards(panes.get('discoveries'),rows.filter(row=>row.discovered),'No discoveries yet. Fund a research field to begin.');
+   const pending=rows.filter(r=>r.status==='discovered').length,pendingLink=find('pending-link');pendingLink.hidden=!pending;pendingLink.textContent='Blueprints awaiting purchase · '+pending;
+   Tree.render({root:treeRoot,rows,fields,filter:filter.value,kind:kindFilter.value,status:statusFilter.value,viewport,node,button,secretArt,fieldIcons,statusLabels,describe,thumbnails,onSelect(row){selectTab('tree');selected={kind:'research',id:row.id};paintDetails(rowsForDetails);detail.focus({preventScroll:true});}});
    paintDetails(rows);
    showMilestones(find('milestones'));
   }
@@ -273,7 +220,7 @@ const ParkResearchPanel=(()=>{
     const heading=[...find('milestones').querySelectorAll('[data-milestone-id]')].find(el=>el.dataset.milestoneId===id);
     heading?.focus();
    }else{
-    selected={kind,id};selectTab(rowsForDetails.find(r=>r.id===id)?.discovered?'discoveries':'tree');refresh();detail.focus({preventScroll:true});body.scrollTop=0;
+    selected={kind,id};filter.value='';kindFilter.value='';statusFilter.value='';selectTab('tree');refresh();viewport.reveal(id);detail.focus({preventScroll:true});body.scrollTop=0;
    }
   }
   function open(ref){
@@ -303,15 +250,17 @@ const ParkResearchPanel=(()=>{
    fundingSelect.onchange=()=>{const index=fundingTiers.findIndex(([id])=>id===fundingSelect.value);if(index>=0)commitFunding(index);};
    find('funding-console').hidden=false;fundingSelect.hidden=true;
   }
-  filter.onchange=refresh;
-  kindFilter.onchange=refresh;
+  function applyFilter(){selected=null;viewport.reset();refresh();}
+  filter.onchange=kindFilter.onchange=statusFilter.onchange=applyFilter;
+  find('pending-link').onclick=()=>{filter.value='';kindFilter.value='';statusFilter.value='pending';selectTab('tree');applyFilter();};
   field.onchange=()=>{
    if(model.selectResearchField(getPark(),field.value)){filter.value=field.value==='all'?'':field.value;onChange();}
    refresh();
   };
-  function syncLayout(){layout.setAttribute('aria-pressed',String(list));layout.textContent=list?'Tree view':'List view';body.classList.toggle('research-list',list);}
+  function syncLayout(){layout.setAttribute('aria-pressed',String(list));layout.textContent=list?'Tree view':'List view';body.classList.toggle('research-list',list);find('zoom-controls').hidden=list;viewport.setList(list);}
   layout.onclick=()=>{list=!list;syncLayout();};syncLayout();
-  function openDiscovery(id){open();selectTab('discoveries');selected={kind:'research',id};paintDetails(rowsForDetails);detail.focus({preventScroll:true});}
+  find('zoom-out').onclick=()=>viewport.zoomBy(-1);find('zoom-in').onclick=()=>viewport.zoomBy(1);find('zoom-reset').onclick=()=>viewport.reset();
+  function openDiscovery(id){open('research:'+id);}
   return {open,openAsset,openDiscovery,live,refresh:()=>{if(dialog.open)refresh();}};
  }
  // A queued, transient notification independent of the research window and save data.

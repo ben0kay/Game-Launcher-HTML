@@ -1390,7 +1390,7 @@
   const badge=$('research-unread'),toggle=$('research-toggle');badge.hidden=!count;badge.textContent=count>99?'99+':String(count);
   toggle.setAttribute('aria-label',count?'Research · '+count+' unread discoveries':'Research');
  }});
- function markDiscoveriesViewed(){if(researchDialog.open&&$('research-tab-discoveries').getAttribute('aria-selected')==='true')researchUnread.viewed();}
+ function markDiscoveriesViewed(){if(researchDialog.open&&$('research-tab-tree').getAttribute('aria-selected')==='true')researchUnread.viewed();}
  researchDialog.addEventListener('click',markDiscoveriesViewed);
  researchDialog.addEventListener('keydown',markDiscoveriesViewed);
  const researchNotice=ParkResearchPanel.createNotice({root:$('research-notice'),dialog:researchDialog,thumbnails:sceneryThumbs,
