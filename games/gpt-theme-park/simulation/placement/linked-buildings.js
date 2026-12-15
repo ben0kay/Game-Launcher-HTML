@@ -2,6 +2,7 @@
 
 // One-level physical attachments. Persistent IDs are independent of tile keys.
 const ParkLinkedBuildings=(()=>{
+ const Requirements=typeof ParkRequirements!=='undefined'?ParkRequirements:require('../progression/requirements.js');
  const empty=Object.freeze([]);
  const neutral=Object.freeze({});
  const validId=id=>Number.isSafeInteger(id)&&id>0;
@@ -10,8 +11,9 @@ const ParkLinkedBuildings=(()=>{
   return ((a.x+a.w===b.x||b.x+b.w===a.x)&&overlap(a.z,a.h,b.z,b.h))||
    ((a.z+a.h===b.z||b.z+b.h===a.z)&&overlap(a.x,a.w,b.x,b.w));
  }
- function create({items,footprint,constructing,validateEffects,blocksFrontage}){
-  const parents=new Map(),layouts=new WeakMap(),effects=new WeakMap(),links=new WeakMap();
+ function create({items,footprint,constructing,validateEffects,blocksFrontage,researchDefinitions={}}){
+  const parents=new Map(),layouts=new WeakMap(),effects=new WeakMap(),links=new WeakMap(),researchRules=new Map();
+  const known={research:new Set(Object.keys(researchDefinitions)),milestone:new Set()};
   for(const item of Object.values(items)){
    const def=item.linkedAddon;
    if(!def)continue;
@@ -21,6 +23,11 @@ const ParkLinkedBuildings=(()=>{
       item.shop||item.amenity||item.carnival||item.recruitment||item.cat==='paths'||item.cat==='scenery'||!!item.capabilities?.placement||
       !!item.capabilities?.access)
     throw Error('Invalid linked add-on '+item.id);
+   if(def.research!==undefined){
+    if(typeof def.research!=='string'||!Object.hasOwn(researchDefinitions,def.research)||researchDefinitions[def.research].acquisitionFee!==undefined||researchDefinitions[def.research].purchaseRequirements!==undefined)
+     throw Error('Invalid research-only linked add-on discovery: '+item.id);
+    researchRules.set(item.id,Requirements.compile('research:'+def.research,known,item.id));
+   }
    for(const id of def.parents){
     const parent=items[id];
     if(!parent||parent.linkedAddon||parent.cat==='paths'||parent.cat==='scenery'||parent.capabilities?.placement==='landPurchase')
@@ -73,9 +80,17 @@ const ParkLinkedBuildings=(()=>{
    if(b?.addonGroup===undefined&&b?.addonParent===undefined)return empty;
    return sync(builds)?.members.get(b)??empty;
   }
+  // Research authorizes new construction only; never revoke paid legacy attachments.
+  function researchStatus(park,id){
+   if(!items[id]?.linkedAddon)return {available:false,discovered:false,reason:'Unknown add-on'};
+   const unmet=Requirements.unmet(researchRules.get(id),park?.progression);
+   return unmet?{available:false,discovered:false,reason:'Discover this upgrade through research first'}:{available:true,discovered:true};
+  }
   function check(park,parent,id,x,z,rot){
    const def=items[id]?.linkedAddon,index=sync(park.builds);
    if(!def?.parents.includes(parent?.id)||!index)return {ok:false,reason:'Select a compatible parent'};
+   const research=researchStatus(park,id);
+   if(!research.available)return {ok:false,reason:research.reason};
    if(constructing(parent))return {ok:false,reason:'Finish the parent construction first'};
    if((index.counts.get(parent)?.get(id)??0)>=def.limit)return {ok:false,reason:'Add-on limit reached'};
    if(parent.addonGroup===undefined&&index.max===Number.MAX_SAFE_INTEGER)return {ok:false,reason:'No linked building IDs available'};
@@ -104,7 +119,7 @@ const ParkLinkedBuildings=(()=>{
    }
    return {...child,x:destination.x+x,z:destination.z+z,rot:(child.rot+turns)%4};
   }
-  return {sync,group,check,attach,finish,relocation,forParent:id=>parents.get(id)??empty,
+  return {sync,group,check,researchStatus,attach,finish,relocation,forParent:id=>parents.get(id)??empty,
    factors:b=>effects.get(b)??neutral};
  }
  return {create};

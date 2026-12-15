@@ -1215,6 +1215,8 @@
  }
  function beginAddon(parent,id){
   if(!state.builds.includes(parent)||!M.linked.forParent(parent.id).some(item=>item.id===id))return;
+  const research=M.linked.researchStatus(state,id);
+  if(!research.available){toast(research.reason);return;}
   closeStructure();clearTool();
   addonParent=parent;selected=id;
   canvas.classList.add('building');$('pan-mode').setAttribute('aria-pressed','false');

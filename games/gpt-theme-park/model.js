@@ -25,7 +25,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const upgrades=UpgradeRegistry.create(items,progressionDefinitions,upgradeDefinitions);
  const UpgradeEffects=typeof ParkUpgradeEffects!=='undefined'?ParkUpgradeEffects:require('./simulation/progression/upgrade-effects.js');
  const Linked=typeof ParkLinkedBuildings!=='undefined'?ParkLinkedBuildings:require('./simulation/placement/linked-buildings.js');
- const linked=Linked.create({items,footprint,constructing:b=>constructing(b),
+ const linked=Linked.create({items,footprint,researchDefinitions:progressionDefinitions.research,constructing:b=>constructing(b),
   blocksFrontage(parent,f){
    const front=shopFront(parent);
    return !!front&&frontageTiles(front).some(({x,z})=>x>=f.x&&x<f.x+f.w&&z>=f.z&&z<f.z+f.h);

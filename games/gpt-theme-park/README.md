@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.525
+# GPT Theme Park — v0.5.526
+
+RES-09E.P2 — physical upgrade research foundation and live Staff Lounge pilot: `linkedAddon.research` references a validated research-only technology, and `M.linked.researchStatus(park,id)` controls new placement in the existing inspector, begin-placement action and linked placement transaction. Staff recreation facilities (2,400 research points, Engineering & Upgrades) directly unlocks the existing $900 recreation pavilion. Completed/pending legacy add-ons remain valid without discovery; existing physical effects, construction and costs unchanged. Public blueprint acquisition and the six internal retrofits remain unchanged. Next Codex task is the shared internal retrofit eligibility/save foundation with Expanded staff seating as its sole production pilot; ChatGPT migrates the other five after review. Focused fixtures updated; CI/browser verification pending.
 
 Test Your Strength: 2×5 starter carnival attraction, $1,100 construction, $4 per attempt, one player and two default waiting slots. Individual score target (.82) uses the existing paid walk-up lifecycle. Reuses shared primitives, signage, mallet and segmented-meter emitters and carnival effect batch. No new save fields or timers. Focused regression added; CI/browser checks pending.
 
