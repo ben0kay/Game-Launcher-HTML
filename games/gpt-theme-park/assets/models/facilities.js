@@ -784,6 +784,68 @@ const ParkFacilityModels=(()=>{
   rod([x+1.39,3.60,z-.96],[x+2.17,3.60,z-.96],.028,dark,5);
   box(x+1.78,3.86,z-.96,.10,.07,.10,'#a9bcd1');
  }
+ // Trauma Centre: static twin wards, glazed reception, and covered patient approach.
+ function traumaCentre(x,z){
+  const white=surface('#f1eee8','concrete'),stone=surface('#c0c9cb','concrete'),navy=surface('#2d4757','paintedMetal');
+  const glass=surface('#75aeba','glass'),red=surface('#bc3545','paintedMetal'),teal=surface('#4a8791','paintedMetal');
+  const B=(a,y,b,w,h,d,c)=>box(x+a,y,z+b,w,h,d,c);
+  B(0,.02,0,19.8,.12,17.8,stone);
+  B(0,.14,0,19.5,.06,17.5,'#e3e5e0');
+  for(const side of [-1,1]){
+   const cx=side*5.8;
+   B(cx,.20,-2,7.2,3.9,12,white);
+   B(cx,.20,-2,7.3,.32,12.1,navy);
+   B(cx,4.10,-2,7.45,.25,12.25,teal);
+   B(cx,4.35,-2,7.16,.12,11.95,stone);
+   B(cx,2.74,4.03,6.9,.20,.13,red);
+   for(const off of [-2.35,0,2.35]){
+    const a=cx+off;
+    B(a,.88,4.035,1.8,1.66,.13,navy);
+    B(a,.99,4.115,1.61,1.44,.035,glass);
+    B(a,.99,4.151,.065,1.44,.022,white);
+    B(a,1.58,4.151,1.59,.065,.022,white);
+    B(a,.88,4.2,1.91,.09,.25,stone);
+   }
+   for(const b of [-6.1,-3.4,-.7,2]){
+    B(side*9.43,.95,b,.12,1.54,1.9,navy);
+    B(side*9.505,1.06,b,.035,1.32,1.68,glass);
+    B(side*9.533,1.06,b,.022,1.32,.07,white);
+   }
+   for(const b of [-5.6,0]){
+    B(cx,4.47,b,2.4,.62,1.75,stone);
+    B(cx,5.09,b,2.48,.12,1.83,navy);
+    for(let n=0;n<5;n++)B(cx,4.55+n*.10,b+.89,2.05,.036,.045,navy);
+   }
+   B(cx,4.47,-7.91,7.1,.32,.16,white);
+   B(side*9.29,4.47,-2,.16,.32,11.8,white);
+   B(side*6.8,.20,6.65,3.9,.34,1.48,white);
+   B(side*6.8,.54,6.65,3.65,.05,1.25,'#526c4a');
+   for(const off of [-1.2,0,1.2])sphere(x+side*6.8+off,.75,z+6.65,.43,.29,.40,'#6d9859',8,4);
+   B(side*4.1,.20,7.75,.18,.72,.18,navy);
+   B(side*4.1,.92,7.75,.19,.16,.19,'#f5e4b1');
+  }
+  B(0,.20,-.55,4.8,5.82,12.65,white);
+  B(0,6.02,-.55,5.05,.24,12.9,teal);
+  B(0,6.26,-.55,4.7,.14,12.55,stone);
+  B(0,.20,5.82,3.3,2.70,.16,navy);
+  for(const side of [-1,1]){
+   B(side*.77,.29,5.925,1.42,2.40,.07,glass);
+   B(side*.10,1.12,5.982,.09,.32,.06,white);
+   B(side*1.95,.20,5.89,.25,5.8,.24,teal);
+   B(side*1.48,.20,7.55,.25,2.62,.25,white);
+  }
+  B(0,3.06,5.90,3.28,1.64,.10,navy);
+  B(0,3.18,5.97,3.06,1.40,.06,glass);
+  for(const a of [-.99,0,.99])B(a,3.18,6.01,.06,1.40,.025,white);
+  B(0,2.82,7.14,4.65,.22,2.95,white);
+  B(0,3.04,8.50,4.65,.32,.16,red);
+  B(0,4.90,5.93,2.25,1.03,.10,navy);
+  B(0,5.00,6.01,.27,.79,.055,white);
+  B(0,5.26,6.01,.79,.27,.055,white);
+  B(0,6.40,-2.5,2.4,.20,1.7,navy);
+  B(0,.201,7.42,3.25,.025,2.75,'#c9d9dc');
+  for(const side of [-1,1])B(side*2.3,.206,7.83,.10,.025,1.8,red);
+ }
  // Expanded headquarters: tall central lobby and two lower monitoring wings.
  function securityOffice(x,z){
   const navy=surface('#293e5b','paintedMetal'),trim=surface('#e0dfd5','concrete'),stone=surface('#a9b6bd','concrete');
@@ -910,6 +972,7 @@ const ParkFacilityModels=(()=>{
   }};
   return {restroomSign,restroom,models:{
    security_camera:{build:({x,z,b,preview})=>securityCamera(x,z,!b||preview||ParkModel.constructing(b)),motion:cameraMotion},
+   trauma_centre:{build:({x,z})=>traumaCentre(x,z)},
    security_office:{build:({x,z})=>securityOffice(x,z)},
    security_office_legacy:{build:({x,z})=>securityOfficeLegacy(x,z)},
    recycling_centre:{build:({x,z})=>recyclingCentre(x,z)},

@@ -100,7 +100,7 @@ const ParkAssetRegistry=(()=>{
   facilities:{title:'Facilities',icon:'facility',defaultGroup:'staff',groups:[
    {key:'staff',title:'Staff',symbol:'i-staff'},
    {key:'hygiene',title:'Hygiene',symbol:'facility-hygiene',future:['Showers']},
-   {key:'medical',title:'Medical & Emergency',symbol:'facility-medical',future:['First aid stall','Medical building','Fire station','Ambulance station','Emergency shelter']},
+   {key:'medical',title:'Medical & Emergency',symbol:'facility-medical',future:['Fire station','Ambulance station','Emergency shelter']},
    {key:'waste',title:'Waste',symbol:'facility-waste'},
    {key:'utilities',title:'Utilities',symbol:'facility-utilities',future:['Power','Water']},
    {key:'security',title:'Security',symbol:'facility-security'},
@@ -267,6 +267,10 @@ const ParkAssetRegistry=(()=>{
     const c=item.securityCamera;
     if(cat!=='staff'||!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).some(k=>!['radius','deterrence','viewHeight','viewPitch','viewOffset','viewAspect','viewFov','scanHoldSeconds','scanTurnSeconds','scanStepDegrees'].includes(k))||!Number.isSafeInteger(c.radius)||c.radius<1||c.radius>32||!Number.isFinite(c.deterrence)||c.deterrence<0||c.deterrence>=1||!Number.isFinite(c.viewHeight)||c.viewHeight<=0||c.viewHeight>item.height||!Number.isFinite(c.viewPitch)||Math.abs(c.viewPitch)>Math.PI/2||!Number.isFinite(c.viewOffset)||c.viewOffset<0||c.viewOffset>Math.min(w,h)||!Number.isFinite(c.viewAspect)||c.viewAspect<.5||c.viewAspect>4||(c.viewFov!==undefined&&(!Number.isFinite(c.viewFov)||c.viewFov<35||c.viewFov>95))||!Number.isFinite(c.scanHoldSeconds)||c.scanHoldSeconds<=0||c.scanHoldSeconds>600||!Number.isFinite(c.scanTurnSeconds)||c.scanTurnSeconds<=0||c.scanTurnSeconds>60||!Number.isInteger(c.scanStepDegrees)||c.scanStepDegrees<1||c.scanStepDegrees>180||360%c.scanStepDegrees!==0||item.facing!==true)throw new Error('Invalid security camera definition for '+id);
    }
+   if(item.medicalFacility!==undefined){
+    const f=item.medicalFacility;
+    if(cat!=='staff'||capabilities.access!=='publicFrontage'||!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).some(k=>!['capacity','severities'].includes(k))||!Number.isSafeInteger(f.capacity)||f.capacity<1||f.capacity>100||!Array.isArray(f.severities)||!f.severities.length||new Set(f.severities).size!==f.severities.length||f.severities.some(k=>!['minor','major','critical'].includes(k)))throw new Error('Invalid medical facility for '+id);
+   }
    if(item.securityOffice!==undefined){
     const office=item.securityOffice;
     if(cat!=='staff'||capabilities.access!=='publicFrontage'||!office||typeof office!=='object'||Array.isArray(office)||Object.keys(office).some(key=>key!=='cameraCapacity')||!Number.isSafeInteger(office.cameraCapacity)||office.cameraCapacity<1||office.cameraCapacity>1000)throw new Error('Invalid security office capacity for '+id);
@@ -326,6 +330,7 @@ const ParkAssetRegistry=(()=>{
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
    if(utilities!==undefined)items[id]={...items[id],utilities};
+   if(item.medicalFacility)items[id]={...items[id],medicalFacility:Object.freeze({capacity:item.medicalFacility.capacity,severities:Object.freeze([...item.medicalFacility.severities])})};
    if(item.securityOffice)items[id]={...items[id],securityOffice:Object.freeze({...item.securityOffice})};
    if(item.securityCamera)items[id]={...items[id],securityCamera:Object.freeze({...item.securityCamera})};
    const pairedPlay=resolvePairedPlay(item);

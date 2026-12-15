@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.476
+# GPT Theme Park — v0.5.477
+
+MED-02 building pass — v0.5.477: buildable `trauma_centre` under Facilities → Medical & Emergency (10 × 9, $6,500, 6.6 wu). Twin ward wings, glazed reception, covered patient entrance, medical sign, roof ventilation and landscaped forecourt. Shared assembly, frontage, catalogue/Codex and utility profiles (14 kW, 80 L/h) apply; six planned beds and major/critical eligibility are immutable asset metadata, not active admissions. Inspector shows construction/access and planned capacity. Minor first aid unchanged; medic kit polish and operational integration remain open. Browser/device checks pending.
 
 RATING-02B — v0.5.475: `simulation/progression/attractiveness.js` owns category rules, canonical ride types, 10% duplicates and interpolated 0/1/3/5/8/12/15 percentage-point curve at 0/1/3/5/10/20/40 effective rides. The existing statistics traversal counts available rides (including busy rides) and caches the derived snapshot; the arrival scheduler samples it with confirmed rating at each 20-minute opportunity. No bonus while unrated; effective car odds capped at 98%. Coach odds, fixed-rate callers, quality rating and saves unchanged. Rating inspector shows last sampled unique/duplicate counts, potential/applied bonus and probabilities. Future attractions can extend source rules. Focused isolated checks passed; full CI and live browser balancing pending.
 

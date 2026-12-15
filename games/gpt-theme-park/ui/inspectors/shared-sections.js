@@ -142,7 +142,13 @@ const ParkInspectorShared=(()=>{
     const row=securityCameras?.info(b),office=row?.office;
     return (construction?'Under construction':row?.status??'Unassigned')+' · '+(office?'Office '+office.x+', '+office.z:'No assigned office')+' · '+i.securityCamera.radius+' tile range · rotating detection · '+Math.round(i.securityCamera.deterrence*100)+'% radial deterrence when active';
    }};
-  return [utilities,sanitation,receiver,securityOffice,securityCamera,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
+  const medicalFacility={id:'medical-facility',matches:({i})=>!!i.medicalFacility,paint(){},
+   summary:({b,i,construction,visitors})=>{
+    const front=M.shopFront(b),net=visitors?.network;
+    const connected=!!front&&!!net&&[front.middle,front.left,front.right].filter(Boolean).some(tile=>net.distance[M.tileKey(tile)]>=0);
+    return (construction?'Under construction':!connected?'Connect a public path':'Building ready')+' · '+i.medicalFacility.capacity+' planned treatment beds · Admissions not yet enabled';
+   }};
+  return [utilities,sanitation,receiver,securityOffice,securityCamera,medicalFacility,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
  return {create};
 })();
