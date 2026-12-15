@@ -2021,6 +2021,35 @@ Facility proximity follow-up (v0.5.405): use shared squared entrance distance fo
 
 **Implemented v0.5.409; integrated verification pending.** Reuse ParkNeeds environmental loss and the existing rain-event state. Configurable age bands, equipped rainwear, sheltered indoor visits and existing leaving-state freeze. Existing litter exposure remains additive. Ride and carnival exposure metadata, dedicated shelters, ponchos and temperature are deferred. No new save fields, guest scans or comfort meter.
 
+
+### Idea 35 — Interactive 2D park map
+
+**Planned** · `gpt-park-extra-35`
+
+- Build upon the existing game rather than recreating it. Provide a lightweight, interactive park overview from the right HUD, with reusable toggleable management layers. Coordinate with QOL-04, OPS-10B, SEC-03 and UTIL; the existing systems remain authoritative. Planned only.
+
+#### PARKMAP-01 — Interactive 2D park map foundation (Codex)
+
+**Planned** · `parkmap-01`
+
+- Add a map icon to the right-hand HUD. Open a compact, maximizable top-down 2D map with pan, zoom, fit-to-park, close and touch controls; reuse existing HUD/window controls.
+- Draw simplified live paths (public, plaza, garden, queue), land, water, roads, track outlines and actual building footprints with category colours and a legend driven by the existing asset catalogue. Tap a building to inspect it or focus the 3D camera.
+- Reuse authoritative park coordinates, layout revisions and stable IDs; cache static layers and expose one lightweight layer/provider contract shared with QOL-04. Render only while open, without a second 3D scene or simulation. Verify placement/removal, rotations, expanded land, desktop/mobile and closed-map overhead.
+
+#### PARKMAP-02 — Staff & management overlays (ChatGPT)
+
+**Planned** · `parkmap-02`
+
+- Requires PARKMAP-01. Add toggles for staff markers by role, assigned patrol routes and actual active coverage; use existing patrol and OPS-10B dynamic influence data, SEC-03B/C security/CCTV coverage and incidents as available. Distinguish assigned patrol areas from live influence.
+- Expose existing cleanliness, congestion, happiness and facility demand data through the shared QOL-04 provider contract as available; no new per-guest calculations. Add compact legends, filtering and bounded refresh only for visible layers. Verify toggles, staff movement and inactive/off-duty coverage.
+
+#### PARKMAP-03 — Utilities & infrastructure overlays (ChatGPT)
+
+**Planned** · `parkmap-03`
+
+- Requires PARKMAP-01 and the relevant UTIL network phases. Display actual power lines, water pipes, supply nodes, service coverage and disconnected/overloaded infrastructure using the same layer registry. Hide unavailable layers or label them planned until authoritative network data exists.
+- Reuse utility topology and status; no duplicate connectivity, power simulation, save data or map editor. Verify network changes, layer coexistence and large-park performance.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`
