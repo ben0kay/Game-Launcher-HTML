@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.522
+# GPT Theme Park — v0.5.523
+
+Premium restroom visual redesign: mirrored gabled wings, taller 6.25-world-unit recessed central lobby, independent wing canopies and enlarged individual male/female signs using the shared `ParkModelSignage.restroomPictograms` kind option. Retains 6×5 footprint, original central door, two clear queue lanes and all gameplay/save contracts. Reuses shared shells, doors, windows, panels and benches. 24 direct premium mesh bounds/corridor captures passed; 72 Universal Toilet/Outhouse comparison captures matched exactly. Current premium direct fingerprints updated; full placed/preview tests and CI/live review pending. Default mesh increases from 803 to 974 triangles.
 
 RES-09E.P presentation preparation: research rows derive `requiresBlueprint` from a valid acquisition fee, exclude historical non-purchasable blueprint ownership from counters, show direct discovery as available/blocked, and render linked add-on discovery details from optional `linkedAddon.research`. Research UI and upgrade inspector support no-fee discoveries; the future authoritative add-on gate is `M.linked.researchStatus(park,id)` returning `{available,discovered,reason?}`. All live technology definitions, placement gates, costs, retrofit/save validation and existing research prerequisites remain unchanged. Synthetic presentation fixture extended; full CI and live browser verification pending.
 

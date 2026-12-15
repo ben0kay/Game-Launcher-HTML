@@ -9,12 +9,11 @@ const fs=require('node:fs'),path=require('node:path');
 const facilityPath='assets/models/facilities.js';
 let oldFacility=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park',facilityPath),'utf8');
 const historicalSigns=[
- ["signage.restroomPictograms(geo,x,1.681,z+.766,0,1,{offset:0,scale:.20,spacing:.60,color:'#4c513e',divider:'#92794d'});", "signage.wcLetters(geo,x,1.73,z+.766,{scale:.40,radius:.023*.40,color:'#4c513e'});"],
- ["signage.restroomPictograms(geo,x,4.015,z+1.56,0,1,{offset:0,scale:.54,spacing:.75,color:'#fff6dc',divider:'#d9bf88'});", "signage.wcLetters(geo,x,4.14,z+1.56,{scale:1.55,radius:.023*1.55,color:'#fff6dc'});"]
+ ["signage.restroomPictograms(geo,x,1.681,z+.766,0,1,{offset:0,scale:.20,spacing:.60,color:'#4c513e',divider:'#92794d'});", "signage.wcLetters(geo,x,1.73,z+.766,{scale:.40,radius:.023*.40,color:'#4c513e'});"]
 ];
 for(const [now,old] of historicalSigns){assert(oldFacility.includes(now),'current sign call');oldFacility=oldFacility.replace(now,old);}
 const historicalCapture=createModelCapture(M,{[facilityPath]:oldFacility});
-const updatedSigns=new Set(['outhouse','premium_restroom']);
+const updatedSigns=new Set(['outhouse']);
 function checkedRestroomCapture(options){
  const current=capture(options);
  if(!updatedSigns.has(options.b.id))return current;
@@ -34,7 +33,7 @@ function checkedRestroomCapture(options){
 
 function restroomFingerprints(){
  const result={};
- for(const id of ['restroom','outhouse','premium_restroom','staff_restroom']){
+ for(const id of ['restroom','outhouse','staff_restroom']){
   const raw=createHash('sha256'),float32=createHash('sha256');
   function append({verts,delays=[]}){
    assert(verts.length>0&&verts.length%30===0);
@@ -70,16 +69,35 @@ assert.deepEqual(exact, {
     "e5fd5a864b0e29ff98f694634499acf580badea5002b567df778ccd82b7688ae",
     "9dcfcc4b8999a69bade1089bd249cddd04c97ecc1eddf6e21cd7eb854f3ebeb2"
   ],
-  "premium_restroom": [
-    "1b717f5bde9178f6118e78f937229ee5c538d0f8993779b0afbc5f82d76bdeae",
-    "21ba0db546ca292ece9c2da53d3fa9defc35ad913831e270de4311e3fd985c3c"
-  ],
   "staff_restroom": [
     "3349cd0a084c8f81019173d066b5b3a18649247caf0e9142d8eef6dc0281ed25",
     "4a2f37c0ad6d92a6f8f67af61356349bc714bb1466246b7ca542ccf7eec1b936"
   ]
 }, 'exact WC mesh and delay stream parity');
-console.log('VAL-01B historical WC parity and v0.5.520 intentional sign-only changes: 484 captures checked.');
+// v0.5.523: owner-approved complete premium art replacement. Retain actual
+// placed, stage, paved and thumbnail coverage; direct hashes live in library tests.
+let premiumCases=0;
+for(const level of [0,1,2])for(const smooth of [false,true])for(const rot of [0,1,2,3]){
+ const b={id:'premium_restroom',x:3,z:5,rot},f=M.footprint(b.id,b.x,b.z,b.rot),cx=(f.x+f.w/2)*2,cz=(f.z+f.h/2)*2;
+ for(const options of [{part:null},{part:'site'},{part:'station'},{part:'track'},{paving:'plaza'}]){
+  const mesh=capture({b,level,smooth,...options});
+  assert(mesh.verts.length>0&&mesh.verts.length%30===0&&mesh.verts.every(Number.isFinite));
+  let top=0;
+  for(let i=0;i<mesh.verts.length;i+=10){
+   assert(Math.abs(mesh.verts[i]-cx)<=f.w+1e-6,'premium width');
+   assert(Math.abs(mesh.verts[i+2]-cz)<=f.h+1e-6,'premium depth');
+   assert(mesh.verts[i+1]<=6.25+1e-6,'premium height');
+   top=Math.max(top,mesh.verts[i+1]);
+  }
+  if(options.part==null||options.paving)assert(Math.abs(top-6.25)<1e-6,'taller lobby');
+  if(options.part==='track'&&mesh.delays)assert.equal(mesh.delays.length,mesh.verts.length/10);
+  premiumCases++;
+ }
+}
+const premiumThumb=capture({b:{id:'premium_restroom',x:3,z:5,rot:2},thumbnail:true}).verts;
+assert(premiumThumb.length>0&&premiumThumb.every(Number.isFinite));premiumCases++;
+assert.equal(premiumCases,121);
+console.log('363 historical restroom captures and 121 approved premium redesign captures checked.');
 if(process.argv.includes('--wc-only'))process.exit(0);
 
 function hash(value){let h=2166136261;for(const n of value){const q=Math.round(n*1e6);h=Math.imul(h^(q|0),16777619)}return h>>>0}

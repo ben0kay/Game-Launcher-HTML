@@ -2875,6 +2875,8 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 - Owner-approved separate art follow-up (v0.5.520): Premium restroom and Outhouse now use shared restroom pictograms with intentionally different scales, spacing and colors. Universal Toilet and staff WC remain unchanged. Historical VAL-01D parity excludes this later approved sign change; verify non-sign geometry and current icon fixtures separately.
 
+- Owner-approved premium restroom redesign (v0.5.523): twin pitched-roof wings, recessed taller lobby and large individual pictogram panels. Shared single/pair symbol geometry, unchanged 6×5 footprint and service contract. This is new approved art, not historical parity; other public toilets remain unchanged.
+
 ### VAL-01E — Fences, railings & structural trim (ChatGPT)
 
 **Implemented in v0.5.508** · `val-01e`

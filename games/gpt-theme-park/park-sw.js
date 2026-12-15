@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.522';
+const CACHE = PREFIX + 'v0.5.523';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -40,7 +40,7 @@ const assets = new Set([
   'simulation/tracks/clearance.js?v=4',
   'simulation/tracks/track.js?v=15',
   'assets/visitor-items.js?v=3',
-  'assets/definitions.js?v=77',
+  'assets/definitions.js?v=78',
   'assets/models/upgrade-visuals.js?v=3',
   'simulation/maintenance/condition.js?v=5',
   'assets/configuration.js?v=4',
@@ -184,7 +184,7 @@ const assets = new Set([
   'assets/models/furniture.js?v=3',
   'assets/models/decor.js?v=4',
   'assets/models/ground-mess.js?v=2',
-  'assets/models/library/signage.js?v=4',
+  'assets/models/library/signage.js?v=5',
   'assets/models/library/props.js?v=1',
   'assets/models/library/railings.js?v=1',
   'assets/models/library/architecture/windows.js?v=1',
@@ -192,7 +192,7 @@ const assets = new Set([
   'assets/models/library/architecture/shells.js?v=1',
   'assets/models/library/architecture/fixtures.js?v=1',
   'assets/models/shops.js?v=19',
-  'assets/models/facilities.js?v=26',
+  'assets/models/facilities.js?v=27',
   'assets/models/registry.js?v=5',
   'assets/models/rides/spinners.js?v=10',
   'assets/models/rides/carousel.js?v=1',

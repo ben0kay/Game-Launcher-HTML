@@ -76,11 +76,11 @@ const fixtures={
     null
   ]
 };
-// v0.5.520 approved pictogram change: only outhouse/premium hashes updated.
+// v0.5.520 approved pictogram change; v0.5.523 replaces only premium art.
 const expected={
   "universalToilet": 2681777837,
   "outhouse": 3780196045,
-  "premium_restroom": 1081969713,
+  "premium_restroom": 990812689,
   "staff_restroom": 4211194069,
   "staff_canteen": 1140765185,
   "staff_training_centre": 1470213113,
