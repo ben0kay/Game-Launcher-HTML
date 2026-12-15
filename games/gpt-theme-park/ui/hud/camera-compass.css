@@ -1,0 +1,13 @@
+/* Independent management HUD compass; no layout space or canvas input outside the button. */
+#camera-compass{position:fixed;z-index:3;right:max(8px,env(safe-area-inset-right));bottom:max(var(--compass-bottom,8px),env(safe-area-inset-bottom));width:60px;height:60px;padding:0;display:grid;place-items:center;pointer-events:auto;touch-action:manipulation;border:1px solid var(--border);border-radius:50%;background:var(--chrome);color:var(--ink);box-shadow:var(--shadow)}
+#camera-compass:hover{background:var(--hover)}
+#camera-compass svg{width:100%;height:100%;display:block;pointer-events:none}
+#camera-compass .compass-ring{fill:none;stroke:var(--line);stroke-width:.8}
+#camera-compass .compass-cross{fill:none;stroke:var(--muted);stroke-width:1}
+#camera-compass .compass-north{fill:#ef8580}
+#camera-compass .compass-south{fill:#a6c7dd}
+#camera-compass .compass-centre{fill:var(--ink)}
+#camera-compass .compass-labels{font:700 9px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#camera-compass .compass-north-label{fill:#ffaaa2}
+@media(max-width:760px){#camera-compass{width:52px;height:52px}}
+#park-screen.walking-pov #camera-compass,#park-screen.free-pov-selecting #camera-compass{display:none}

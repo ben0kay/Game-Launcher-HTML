@@ -1887,7 +1887,9 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### QOL-05 — Camera navigation
 
-**Planned** · `qol-05`
+**Partial — management compass and default-view reset implemented; remaining navigation tools planned.** · `qol-05`
+
+- v0.5.500: detached live cardinal compass, click/tap resets the original camera heading and platform-specific starting view. Uses the existing camera and frame loop; desktop/mobile visual verification outstanding.
 
 - Add up to ten named camera bookmarks per park, entrance focus, cardinal rotation snap, and bounded history of inspected locations with invalid-target handling.
 - Add a lightweight interactive minimap derived from authoritative map/land/path data; click/tap to reposition the current camera, update only on relevant revisions, avoid a second live 3D scene.

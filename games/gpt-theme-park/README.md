@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.499
+# GPT Theme Park — v0.5.500
+
+QOL-05 compass: `ui/hud/camera-compass.js` and `camera-compass.css` own the detached management HUD compass. It reads the authoritative orthographic yaw through ParkScene, updates only on heading/visibility changes within the existing frame, and uses the original desktop park-fit / phone entrance framing plus default yaw when activated. North is negative Z, east positive X, as in the park map. No new frame loop, simulation or save changes. Browser/device and full CI verification outstanding.
 
 Roadmap planning — [Major Plan 11: Shared Visual Asset Library & Refactor](ROADMAP.md#major-plan-11--shared-visual-asset-library--refactor) defines VAL-01A–I: audit, exact mesh parity baseline, shared library pilot, seating, signage, fences, vegetation, other fixtures, immersive POV integration and final parity/performance review. All planned; no model, gameplay, save, settings or version changes. Preserve current appearance and authored styles; restroom icon redesign requires separate approval. IPD-03 content expansion follows owner acceptance of the refactor.
 
