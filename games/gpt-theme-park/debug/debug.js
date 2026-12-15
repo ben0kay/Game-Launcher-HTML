@@ -84,6 +84,21 @@ const ParkDebug=(()=>{
   }
   return {start,reset,tick,setPaused,get pending(){return pending},get total(){return total},get ceiling(){return ceiling},get batch(){return batch},get interval(){return interval},get pace(){return pace},get paused(){return paused}};
  }
+ // Lighting preview only: never write absolute park time or simulation deadlines.
+ const TIME_PRESETS=Object.freeze([
+  {id:'follow',label:'Follow park clock',minutes:null},
+  {id:'midnight',label:'00:00 · Midnight',minutes:0},
+  {id:'dawn',label:'06:00 · Dawn',minutes:360},
+  {id:'midday',label:'12:00 · Midday',minutes:720},
+  {id:'sunset',label:'18:00 · Evening',minutes:1080},
+  {id:'night',label:'22:00 · Night',minutes:1320}
+ ].map(Object.freeze));
+ function createTimePreview(){
+  let selected=TIME_PRESETS[0];
+  function select(id){const next=TIME_PRESETS.find(p=>p.id===id);if(!next)return false;selected=next;return true}
+  function reset(){selected=TIME_PRESETS[0]}
+  return {select,reset,get id(){return selected.id},get minutes(){return selected.minutes}};
+ }
  // Real elapsed session time, independent of simulation dt, speed and frame cadence.
  function createSessionClock(now=()=>performance.now()){
   let started=null;
@@ -112,6 +127,8 @@ const ParkDebug=(()=>{
 #park-debug .debug-cheat-column,#park-debug .debug-cheat-group{display:grid;gap:5px;min-width:0}
 #park-debug .debug-cheat-group{border:1px solid #425a70;border-radius:5px;padding:6px;background:#14243780}
 #park-debug .debug-cheat-group>strong{font-size:11px;color:#f3c982}
+#park-debug .debug-time-grid [aria-pressed=true]{background:#47627c;border-color:#a2bfd5}
+#park-debug .debug-time-grid button:first-child{grid-column:1/-1}
 #park-debug .debug-cheat-status{grid-column:1/-1}
 #park-debug .debug-cheat-nav{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 #park-debug .debug-cheat-nav button{text-align:center;white-space:normal}
@@ -144,7 +161,7 @@ const ParkDebug=(()=>{
   function paintSessionTime(){const seconds=sessionClock.seconds();if(seconds===lastSessionSecond)return;lastSessionSecond=seconds;sessionTime.textContent='Session '+sessionClock.format(seconds)}
   paintSessionTime();title.append(sessionTime);
   const status=document.createElement('output');status.setAttribute('aria-live','polite');status.textContent='Ready';
-  const spawner=createSpawner();
+  const spawner=createSpawner(),timePreview=createTimePreview();
   let inPark=false;
   function enabled(){return inPark&&desktop.matches}
   function button(label,action){
@@ -195,6 +212,16 @@ const ParkDebug=(()=>{
   const arrivalActions=document.createElement('div');arrivalActions.className='debug-actions';arrivalActions.append(pause,cancel);
   const spawnGroup=group('Spawn extra visitors',spawnGrid,paceLabel,arrivalActions,spawnStatus);
   const parkGroup=group('Park cheats',cash,unlock),weatherGroup=group('Set today’s weather',weatherGrid,weatherHint);
+  const timeGrid=document.createElement('div');timeGrid.className='debug-spawn-grid debug-time-grid';
+  const timeHint=document.createElement('output');timeHint.textContent='Lighting preview only. Park clock and operations continue normally.';
+  const timeButtons=TIME_PRESETS.map(preset=>{
+   const control=button(preset.label,()=>{timePreview.select(preset.id);paintTimePreview();status.textContent=preset.minutes===null?'Lighting follows park clock':'Lighting preview · '+preset.label;invalidate()});
+   control.title=preset.minutes===null?'Restore automatic lighting':'Preview lighting at this time, without changing park time';
+   return control;
+  });
+  function paintTimePreview(){for(let i=0;i<TIME_PRESETS.length;i++)timeButtons[i].setAttribute('aria-pressed',String(TIME_PRESETS[i].id===timePreview.id))}
+  timeGrid.append(...timeButtons);paintTimePreview();
+  const timeGroup=group('Time of day · preview',timeGrid,timeHint);
   status.className='debug-cheat-status';
   const securityStatus=document.createElement('output');
   const medicalStatus=document.createElement('output');
@@ -206,7 +233,7 @@ const ParkDebug=(()=>{
   const incidentGroup=group('Medical & security',...injure,medicalStatus,securityStatus);
   const cheatNav=document.createElement('nav');cheatNav.className='debug-cheat-nav';cheatNav.setAttribute('aria-label','Cheat categories');
   const cheatBody=document.createElement('div');cheatBody.className='debug-cheat-body';
-  const overview=[column(spawnGroup,parkGroup),column(weatherGroup,incidentGroup)];
+  const overview=[column(spawnGroup,parkGroup),column(timeGroup,weatherGroup,incidentGroup)];
   const cheatHandlers=Object.freeze({
    'break-ride':()=>{
     const broken=breakRandomRide(getPark(),model,getVisitors()?.rides?.rides);
@@ -247,7 +274,7 @@ const ParkDebug=(()=>{
   function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.profiler.setActive(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
   tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
   document.getElementById('park-screen').append(panel);
-  function reset(active=false){inPark=active;sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);paceSelect.value='standard';spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectCheatCategory('overview');selectTab('cheats')}
+  function reset(active=false){inPark=active;timePreview.reset();paintTimePreview();sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);paceSelect.value='standard';spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectCheatCategory('overview');selectTab('cheats')}
   function tick(dt){
    const visible=enabled();if(panel.hidden===visible)panel.hidden=!visible;
    if(!visible){perf?.profiler.setActive(false);return}paintSessionTime();if(tab==='profiler')perf?.profiler.setActive(true);
@@ -270,8 +297,8 @@ const ParkDebug=(()=>{
    else if(!sim.network.roots.length)paintSpawn('Connect a path to the gate');
    else if(sim.guests.length>=spawner.ceiling)paintSpawn('Waiting for room');
   }
-  return {reset,tick,profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get configuration(){return perf?.getConfig()}};
+  return {reset,tick,get lightingMinutes(){return enabled()?timePreview.minutes:null},profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get configuration(){return perf?.getConfig()}};
  }
- return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,SPAWN_PACES,MAX_PEOPLE,CHEAT_CATEGORIES,breakRandomRide,grantAll,createSpawner,createSessionClock,connect};
+ return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,SPAWN_PACES,MAX_PEOPLE,CHEAT_CATEGORIES,TIME_PRESETS,breakRandomRide,grantAll,createSpawner,createTimePreview,createSessionClock,connect};
 })();
 if(typeof module!=='undefined')module.exports=ParkDebug;

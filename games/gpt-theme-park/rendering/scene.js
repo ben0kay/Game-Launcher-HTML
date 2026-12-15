@@ -233,11 +233,11 @@ const ParkScene=(()=>{
   for(const leaf of doorLeaves)mesh(leaf.mesh,0,-1,-leaf.side*(1-opening)*Math.PI,leaf.pivot);
  }
  let transportArtKey=null;
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null,transportPark=null,securityCameras=null){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null,transportPark=null,securityCameras=null,lightingMinutes=null){
  triangles=0;drawCalls=0;if(!capturing)resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
- const {lighting,sun,directional,reflection,ground}=lightingPass.apply(menu,minutes,graphics,lightingSupported,size.h,view.span,menu&&titleCamera?titleLook?.lighting:null);
+ const {lighting,sun,directional,reflection,ground}=lightingPass.apply(menu,menu?minutes:(lightingMinutes??minutes),graphics,lightingSupported,size.h,view.span,menu&&titleCamera?titleLook?.lighting:null);
  const contact=shadowSupported&&!menu?(graphics?.contactOcclusion??0):0;
  if(capturing)gl.clearColor(.12+.30*(1-lighting.night),.18+.35*(1-lighting.night),.25+.40*(1-lighting.night),1);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);

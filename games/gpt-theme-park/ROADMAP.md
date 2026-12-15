@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Debug time of day — v0.5.513: fixed lighting preview presets and normal-clock restore in Cheats Overview, without changing simulation time or saving the override.
+
 Person inspector polish — v0.5.511: Happiness receives a prominent first-position meter on both person cards. Shared styling only; rating and wellbeing logic remain unchanged.
 
 Person inspector wellbeing — v0.5.510: shared positive-direction meters and consistent green/amber/red display in visitor and employee cards. Visual-only normalization; no gameplay or balance changes.

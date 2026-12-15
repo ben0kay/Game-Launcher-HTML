@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.512
+# GPT Theme Park — v0.5.513
+
+Debug time of day: Overview provides five fixed lighting presets (00:00, 06:00, 12:00, 18:00, 22:00) and Follow park clock. `debug/debug.js` owns temporary preview state, reset on park load/exit. App passes the optional override to the existing scene lighting pass only; construction, visitor/staff timers, calendar, weather, simulation deadlines and save data retain absolute park minutes. Works during pause through the existing invalidation path. The HUD clock remains the actual time. Focused regression added; live browser and CI verification pending.
 
 VAL-01F: `assets/models/library/vegetation.js` shares tapered trunk/crown assemblies, rectangular and round planters, foliage rows, stems/leaves/blossoms and flowering shrubs. Migrated tree, flower, hedge, pond, facility and ride planting recipes; specialized pine, birch, palm, grass and topiary keep their existing forms and use the original primitives. Title tree consumers reuse the same emitter. Direct before/after comparisons matched 672 captures and 23,639,040 ordered finite numeric entries, including tested facility construction and representative coaster planting delay streams. No seeded RNG, growth, scenery score, placement or rendering lifecycle changes. Full CI and placed-model/preview/device validation remain outstanding.
 
