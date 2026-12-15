@@ -2,6 +2,21 @@
 const ParkSettings=(function(){
  const ATLAS_BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]),DEFAULT_ATLAS_BUDGET_MIB=256;
  const atlasBudgetMiB=value=>ATLAS_BUDGET_OPTIONS_MIB.includes(value)?value:DEFAULT_ATLAS_BUDGET_MIB;
+ // Trusted, data-driven control definitions. All current settings multiply
+ // continuous staff needs; add future sections here rather than hardcoding UI.
+ const developerFields=Object.freeze([
+  {id:'staffStaminaDrain',group:'Staff',label:'Stamina consumption',description:'Energy used while walking or working'},
+  {id:'staffStaminaRecovery',group:'Staff',label:'Stamina recovery',description:'Energy restored during rest and leisure'},
+  {id:'staffHunger',group:'Staff',label:'Hunger accumulation',description:'How quickly employees become hungry'},
+  {id:'staffThirst',group:'Staff',label:'Thirst accumulation',description:'How quickly employees become thirsty'},
+  {id:'staffToilet',group:'Staff',label:'Toilet need accumulation',description:'How quickly employees need the toilet'}
+ ].map(field=>Object.freeze({...field,min:0,max:3,step:.05,defaultValue:1})));
+ function normalizeDeveloper(raw){
+  return Object.fromEntries(developerFields.map(({id,min,max,step,defaultValue})=>{
+   const value=Number.isFinite(raw?.[id])?Math.max(min,Math.min(max,raw[id])):defaultValue;
+   return [id,Number((Math.round(value/step)*step).toFixed(2))];
+  }));
+ }
  function create(){
   const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0,reflections:0,reflectionStrength:.65,contactOcclusion:0,contactStrength:.75,groundDetail:0,modelDetail:1,smoothModels:true,immersiveDetail:1};
   const graphicsPresets={
@@ -29,9 +44,9 @@ const ParkSettings=(function(){
     smoothModels:saved?.smoothModels!==false
    };
   }
-  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),gpuAtlasBudgetMiB:atlasBudgetMiB(raw?.gpuAtlasBudgetMiB),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,menuMotion:typeof raw?.menuMotion==='boolean'?raw.menuMotion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,povHeadBob:typeof raw?.povHeadBob==='boolean'?raw.povHeadBob:!reduced,staffStatusIcons:typeof raw?.staffStatusIcons==='boolean'?raw.staffStatusIcons:true,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'change'}}
+  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),developerTuning:normalizeDeveloper(raw?.developerTuning),gpuAtlasBudgetMiB:atlasBudgetMiB(raw?.gpuAtlasBudgetMiB),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,menuMotion:typeof raw?.menuMotion==='boolean'?raw.menuMotion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,povHeadBob:typeof raw?.povHeadBob==='boolean'?raw.povHeadBob:!reduced,staffStatusIcons:typeof raw?.staffStatusIcons==='boolean'?raw.staffStatusIcons:true,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'change'}}
   return {graphicsPreset,prefs};
  }
- return {create,ATLAS_BUDGET_OPTIONS_MIB,DEFAULT_ATLAS_BUDGET_MIB,atlasBudgetMiB};
+ return {create,ATLAS_BUDGET_OPTIONS_MIB,DEFAULT_ATLAS_BUDGET_MIB,atlasBudgetMiB,developerFields,normalizeDeveloper};
 })();
 if(typeof module!=='undefined')module.exports=ParkSettings;

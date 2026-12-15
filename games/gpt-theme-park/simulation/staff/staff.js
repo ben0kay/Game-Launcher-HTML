@@ -67,7 +67,7 @@ const ParkStaff=(()=>{
   return true;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings,securityCoverage,influence=securityCoverage?.influence,onRetention=()=>{},onJobPresentation=()=>{}}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings,getDeveloperTuning=()=>null,securityCoverage,influence=securityCoverage?.influence,onRetention=()=>{},onJobPresentation=()=>{}}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
@@ -734,6 +734,7 @@ const ParkStaff=(()=>{
     }
     lastEngineeringMinute=state.minutes;finishDismissals();dispatchIn=0;return;
    }
+   const staffTuning=getDeveloperTuning();
    localJobs.tick(parkMinutes);
    roaming.beginTick();
    for(const worker of workers){
@@ -788,7 +789,7 @@ const ParkStaff=(()=>{
     lifeContext.leisure=occupied&&(visit.kind==='leisure'||visit.phase==='resting')?visit.site.leisure:null;
     lifeContext.activity=occupied&&visit.kind==='training'?'training':worker.job?.phase==='work'?'working':
      worker.stage==='staffWalking'?'walking':'idle';
-    Needs.tickStaff(worker,dt,lifeContext);
+    Needs.tickStaff(worker,dt,lifeContext,staffTuning);
     const retentionEvent=life.observe(worker,parkMinutes);
     if(retentionEvent==='warning')onRetention(worker,'warning');
     else if(retentionEvent==='resign')resignations.push(worker);

@@ -6,7 +6,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let transportUI=null;
- let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),patrolDraft=null;
+ let crew=ParkStaff.create(state,Math.random,{getDeveloperTuning:()=>settings.developerTuning,onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),patrolDraft=null;
  const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:patrolColor});
  const cameraLinkOverlay=ParkCameraLinkOverlay.create({doc:document,svg:$('camera-link-overlay'),scene:S,canvas,tile:M.TILE,footprint:M.footprint,items:M.items,officeCapacity:b=>({assigned:securityCameras?.assigned(b)??0,capacity:securityOffices?.info(b)?.capacity??M.items[b.id]?.securityOffice?.cameraCapacity})});
  function patrolColor(worker){return ParkStaffPatrol.color(M.staffRoles[worker.roleId]);}
@@ -553,7 +553,7 @@
   });
   securityOffices=ParkSecurityOffices.create(M);
   securityCameras=ParkSecurityCameras.create(M,securityOffices,visitors.securityIncidents.coverage,{clock:()=>ParkCalendar.toSimulationSeconds(state.minutes)});
-  crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,onJobPresentation:staffStatus.event,
+  crew=ParkStaff.create(state,Math.random,{getDeveloperTuning:()=>settings.developerTuning,onRetrofitComplete,onRetention:notifyRetention,onJobPresentation:staffStatus.event,
    groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors,jobProviders:[visitors.securityResponse,visitors.medical.provider,visitors.facilities.medical.staffProvider],
    influence:visitors.influence});
   closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');

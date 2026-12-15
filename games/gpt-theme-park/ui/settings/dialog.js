@@ -1,5 +1,6 @@
 'use strict';
 const ParkSettingsDialog=(()=>{
+ const Developer=typeof ParkSettings!=='undefined'?ParkSettings:require('../../persistence/settings.js');
  function create({$,M,S,store,phone,reduced,getSettings,setSettings,getAudioSettings,applyAudioSettings,soundtrack,clearThoughts,toast,invalidate}){
   const graphicsFields={
    quality:$('quality'),immersiveDetail:$('immersive-detail'),modelDetail:$('model-detail'),smoothModels:$('smooth-models'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
@@ -10,6 +11,33 @@ const ParkSettingsDialog=(()=>{
   const graphicsPreset=$('graphics-preset'),atlasBudget=$('gpu-atlas-budget');
   const motion=$('motion'),menuMotion=$('menu-motion'),pathMotion=$('path-motion'),headBob=$('pov-head-bob'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),staffStatusIcons=$('staff-status-icons'),settingsDialog=$('settings');
   let audioEnabled,audioVolume;
+  const developerRoot=$('developer-tuning-fields');
+  // Render only when the Developer panel exists. The trusted static registry
+  // owns labels, bounds and defaults; no additional per-frame UI work.
+  const developerInputs=[];
+  function bindDeveloper(){
+   if(!developerRoot)return;
+   let group=null,markup='';
+   for(const field of Developer.developerFields){
+    if(field.group!==group){group=field.group;markup+='<h3>'+group+'</h3>';}
+    markup+='<label class="setting"><span>'+field.label+'<small>'+field.description+' · <b id="developer-value-'+field.id+'">1.00×</b></small></span><input type="range" id="developer-'+field.id+'" min="'+field.min+'" max="'+field.max+'" step="'+field.step+'" value="'+field.defaultValue+'" aria-label="'+field.label+'" style="width:110px"></label>';
+   }
+   developerRoot.innerHTML=markup;
+   for(const field of Developer.developerFields){
+    const input=$('developer-'+field.id),value=$('developer-value-'+field.id);
+    if(!input||!value)continue;
+    developerInputs.push({field,input,value});
+    input.addEventListener('input',()=>applySettings({developerTuning:{...getSettings().developerTuning,[field.id]:Number(input.value)}}));
+   }
+   $('reset-developer-tuning')?.addEventListener('click',()=>applySettings({developerTuning:Developer.normalizeDeveloper(null)}));
+  }
+  function syncDeveloperControls(){
+   const values=getSettings().developerTuning;
+   for(const {field,input,value} of developerInputs){
+    const current=values?.[field.id]??field.defaultValue;
+    input.value=String(current);value.textContent=current.toFixed(2)+'×';
+   }
+  }
   function setGraphicsDependency(id,supported,enabled){
    const row=$(id);
    row.hidden=!supported;
@@ -53,7 +81,7 @@ const ParkSettingsDialog=(()=>{
    soundtrack().sync();const audioSettings=getAudioSettings();audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
    $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;menuMotion.checked=settings.menuMotion;
    pathMotion.checked=settings.pathMotion;headBob.checked=settings.povHeadBob;thoughtDisplay.value=settings.thoughtDisplay;if(staffStatusIcons)staffStatusIcons.checked=settings.staffStatusIcons;
-   syncGraphicsControls();settingsDialog.showModal();invalidate();
+   syncGraphicsControls();syncDeveloperControls();settingsDialog.showModal();invalidate();
   }
   function applySettings(overrides={}){
    const settings=getSettings(),before=settings.thoughtDisplay,beforeStaff=settings.staffStatusIcons;
@@ -62,10 +90,10 @@ const ParkSettingsDialog=(()=>{
    if(before!==next.thoughtDisplay)clearThoughts('visitor');
    if(beforeStaff!==next.staffStatusIcons)clearThoughts('staff');
    if(!M.write(store,M.PREF,next))toast('Settings applied for this session only');
-   syncGraphicsControls();invalidate();
+   syncGraphicsControls();syncDeveloperControls();invalidate();
   }
   function bind(enabled,volume){
-   audioEnabled=enabled;audioVolume=volume;
+   audioEnabled=enabled;audioVolume=volume;bindDeveloper();
    for(const id of ['title-settings','park-settings'])$(id).addEventListener('click',openSettings);
    audioEnabled.addEventListener('change',applyAudioSettings);audioVolume.addEventListener('input',applyAudioSettings);
    for(const [name,field] of Object.entries(graphicsFields)){
@@ -78,7 +106,7 @@ const ParkSettingsDialog=(()=>{
    $('reset-settings').addEventListener('click',()=>{
     audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();soundtrack().reset();
     motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;headBob.checked=!reduced;thoughtDisplay.value=M.prefs(null,reduced).thoughtDisplay;if(staffStatusIcons)staffStatusIcons.checked=M.prefs(null,reduced).staffStatusIcons;
-    applySettings({...M.graphicsPreset('classic',phone.matches),gpuAtlasBudgetMiB:M.prefs(null,reduced).gpuAtlasBudgetMiB});
+    applySettings({...M.graphicsPreset('classic',phone.matches),gpuAtlasBudgetMiB:M.prefs(null,reduced).gpuAtlasBudgetMiB,developerTuning:Developer.normalizeDeveloper(null)});
    });
   }
   return {dialog:settingsDialog,openSettings,syncGraphicsControls,bind};

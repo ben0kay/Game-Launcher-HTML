@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.559
+# GPT Theme Park — v0.5.560
+
+DEV-TUNE-01: Settings → Developer adds registry-driven staff stamina consumption/recovery, hunger, thirst and toilet accumulation multipliers (0–3×, .05 steps, neutral 1×). Existing device-local preferences normalize/persist values; defaults and dedicated tuning reset restore neutral values. Crew reads one current preference snapshot per funded tick and passes it through the existing staff needs integrator, including continuous leisure recovery. Existing visitors, one-off service relief, thresholds, movement policy, job durations, save format and default balance unchanged. No extra simulation loop. Future controls extend the descriptor registry and owning engine; full browser/CI verification pending.
 
 IPD-03C — Immersive Burger Stand: shared griddle with patties, extraction hood, preparation counter, finished burgers and serving trays, condiment bottles, cash register, framed BURGERS fascia, live guest-price menu and cosmetic uniformed attendant with a service-completion tray gesture. Six cached layers fit Low (max 1,596 vertices); Medium/High animate the serving arm. 36 detail captures, 72 exact base Burger comparisons and 36 exact existing Lemonade/attendant comparisons passed in isolation. No changes to normal geometry, simulation, access, saves, player interaction or mobile controls. Live appearance/FPS and full CI pending.
 

@@ -85,15 +85,23 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null,entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null,minute=entertainment?.clock()){
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null,entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null,minute=entertainment?.clock(),staffTuning=null){
   const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const profile=guest.personality,needRate=activity.needRate*(guest.needPace??1);
-  guest.hunger=clamp(guest.hunger+hungerRate*needRate*(profile?.appetite??1)*dt);
-  guest.thirst=clamp(guest.thirst+thirstRate*needRate*dt);
-  guest.toilet=clamp(guest.toilet+toiletRate*needRate*dt);
+  let hungerDelta=hungerRate*needRate*(profile?.appetite??1)*dt,thirstDelta=thirstRate*needRate*dt,toiletDelta=toiletRate*needRate*dt;
   const effort=activity.staminaRate<0?(profile?.staminaUse??1):(profile?.recovery??1);
-  guest.stamina=clamp(guest.stamina+activity.staminaRate*effort*dt);
+  let staminaDelta=activity.staminaRate*effort*dt;
+  // Only the staff tick supplies normalized tuning. Visitor arithmetic and
+  // all one-off service relief remain unchanged.
+  if(staffTuning){
+   hungerDelta*=staffTuning.staffHunger;thirstDelta*=staffTuning.staffThirst;toiletDelta*=staffTuning.staffToilet;
+   staminaDelta*=activity.staminaRate<0?staffTuning.staffStaminaDrain:staffTuning.staffStaminaRecovery;
+  }
+  guest.hunger=clamp(guest.hunger+hungerDelta);
+  guest.thirst=clamp(guest.thirst+thirstDelta);
+  guest.toilet=clamp(guest.toilet+toiletDelta);
+  guest.stamina=clamp(guest.stamina+staminaDelta);
   if(activity.accumulatesBoredom){
    guest.elapsed+=dt;
    // Walking and waiting share one age-specific boredom clock; queue patience is independent.
@@ -104,7 +112,7 @@ const ParkNeeds=(()=>{
   const recovery=discomfort<=balance.comfortable?balance.recovery:0;
   const waitPenalty=activity.waiting?Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate):0;
   if(staffLife){
-   if(staffLife.leisure?.staminaRecovery)guest.stamina=clamp(guest.stamina+staffLife.leisure.staminaRecovery*dt);
+   if(staffLife.leisure?.staminaRecovery)guest.stamina=clamp(guest.stamina+staffLife.leisure.staminaRecovery*dt*(staffTuning?.staffStaminaRecovery??1));
    const rate=staffLife.leisure?-staffLife.leisure.boredomRelief:
     staffLife.policy.boredomRates[staffLife.activity]*guest.lifePreferences.boredomRate;
    guest.boredom=clamp(guest.boredom+rate*dt);
@@ -161,7 +169,7 @@ const ParkNeeds=(()=>{
   if(due){const period=1/hz;pending.remaining+=period*Math.max(1,Math.floor(-pending.remaining/period)+1);}
   if(force||due)flushRoutine(guest);else metrics.deferred++;
  }
- const tickStaff=(worker,dt,life)=>tick(worker,dt,sharedProfiles[worker.stage]??'staffIdle',0,0,life);
+ const tickStaff=(worker,dt,life,tuning=null)=>tick(worker,dt,sharedProfiles[worker.stage]??'staffIdle',0,0,life,undefined,undefined,tuning);
  return {tickStaff,applyEvent,applyEntertainment,registerEnvironment,environmentRate,remember:Memories.record,entertainmentThought:Memories.entertainmentThought,rememberWithCooldown:Memories.recordWithCooldown,priceFeedback:Memories.priceFeedback,priceThought:Memories.priceThought,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;
