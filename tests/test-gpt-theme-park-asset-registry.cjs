@@ -1,6 +1,7 @@
 'use strict';
 
 const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
 const {create}=require('../games/gpt-theme-park/assets/registry.js');
 const definitions=require('../games/gpt-theme-park/assets/definitions.js');
 const M=require('../games/gpt-theme-park/model.js');
@@ -35,6 +36,9 @@ assert.throws(()=>create([{...garden,capabilities:{fly:true}}]),/Unknown capabil
 assert.throws(()=>create([{...garden,capabilities:{placement:'floating'}}]),/Invalid capability for garden: placement/);
 
 const lemonade=definitions.find(asset=>asset.id==='lemonade');
+// Definition fingerprint captured before the Lemonade Stand extraction.
+assert.equal(createHash('sha256').update(JSON.stringify(lemonade)).digest('hex'),
+ '3fb2a3d235f39b5e94b997bf298a42f899e8421fbfb943672ca1b2843e97ec3a');
 const templates=require('../games/gpt-theme-park/assets/definitions/templates.js');
 const first=templates.kiosk(lemonade),second=templates.kiosk(lemonade);
 assert.deepEqual(first,lemonade);
@@ -53,13 +57,16 @@ const state=M.defaults();
 const previousSave={...state,builds:[
  {id:'recruitment',x:5,z:5,rot:0},
  {id:'staff_lounge',x:10,z:5,rot:1},
- {id:'ferris_wheel',x:20,z:5,rot:0,price:8,condition:70}
+ {id:'ferris_wheel',x:20,z:5,rot:0,price:8,condition:70},
+ {id:'lemonade',x:30,z:5,rot:2,price:4}
 ]};
 const loaded=M.normalize(previousSave);
 assert(loaded);
-assert.deepEqual(loaded.builds.map(build=>build.id),['recruitment_legacy','staff_lounge_legacy','ferris_wheel_legacy']);
+assert.deepEqual(loaded.builds.map(build=>build.id),['recruitment_legacy','staff_lounge_legacy','ferris_wheel_legacy','lemonade']);
 assert.equal(M.guestPrice(loaded.builds[2]),8);
 assert.equal(M.condition(loaded.builds[2]),70);
+assert.equal(loaded.builds[3].rot,2);
+assert.equal(M.guestPrice(loaded.builds[3]),4);
 
 console.log('Theme Park asset validation, catalogue order, extension and legacy save compatibility passed.');
 

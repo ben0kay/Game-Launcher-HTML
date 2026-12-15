@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {createHash}=require('node:crypto');
 const root='../games/gpt-theme-park/';
 const G=require(root+'assets/models/geometry.js'),D=require(root+'assets/models/model-detail.js'),K=require(root+'assets/models/shops/kiosks.js'),P=require(root+'rendering/preview.js'),O=require(root+'rendering/asset-orbit-renderer.js');
 const M={items:{burger:{id:'burger',w:2,h:2,service:{price:5}},lemonade:{id:'lemonade',w:2,h:2,service:{price:3}},carnival_water_blaster:{id:'carnival_water_blaster',w:4,h:3}},guestPrice:b=>M.items[b.id]?.service?.price,operationalAvailable:(b,ready)=>ready};
@@ -19,6 +20,14 @@ for(const asset of Object.values(M.items)){
  assert.ok(q.parts.every(a=>a.length%30===0&&a.every(Number.isFinite)));
  assert.deepEqual(base,preview.capture({id:asset.id}));
  if(asset.id==='carnival_water_blaster'){assert.equal(rest.filter(Boolean).length,9);assert.equal(active.filter(Boolean).length,10);assert.equal(winner.filter(Boolean).length,10);}
+ if(asset.id==='lemonade'){
+  // Fingerprints captured before ORG-ASSET-01 from the original kiosk builder.
+  const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const stages=[undefined,'station','track'].flatMap(part=>[false,true].map(paving=>
+   capture(()=>visuals.lemonade.build({x:2,z:2,part,paving}))));
+  assert.equal(digest(stages),'a52071c70bbbcc7738387e663c1f2e9cade154e4c41a78238bc2c8a3beefbfcc');
+  assert.equal(digest([q.parts,rest,active,winner]),'d67366224de02bc7f84d7aa199b2c11b602f7ee7d85859d667638c703de52137');
+ }
  let uploads=0,draws=0,deleted=0,contexts=0,lost=0;
  const noop=()=>{},gl={createShader:()=>({}),shaderSource:noop,compileShader:noop,getShaderParameter:()=>true,deleteShader:noop,createProgram:()=>({}),attachShader:noop,linkProgram:noop,getProgramParameter:()=>true,deleteProgram:()=>deleted++,createBuffer:()=>({}),deleteBuffer:()=>deleted++,bindBuffer:noop,bufferData:()=>uploads++,useProgram:noop,getAttribLocation:()=>1,enableVertexAttribArray:noop,vertexAttribPointer:noop,getUniformLocation:()=>({}),enable:noop,clearColor:noop,uniform3fv:noop,uniform1f:noop,uniform2f:noop,isContextLost:()=>false,viewport:noop,clear:noop,drawArrays:()=>draws++,getExtension:()=>({loseContext:()=>lost++})};
  const canvas={width:0,height:0,getContext:()=>{contexts++;return gl}},engine=O.create(canvas,base);

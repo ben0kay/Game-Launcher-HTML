@@ -20,6 +20,19 @@ Before writing a model or adding gameplay:
 
 Do not create speculative empty libraries, a universal building generator, a new asset database or a giant abstraction wrapping every box and cylinder. A single unique artistic element can stay local when it has no coherent reusable shape or contract. Explain that exception briefly. A shared helper should have a recognizable responsibility and usable parameters, not simply be a relocated whole building. Existing architectural refactors require exact parity; new art may deliberately differ only where requested.
 
+### Catalogue-aligned building folders
+
+Start with the requested asset in `assets/buildings/<category>/<subcategory>/<asset-slug>/`.
+Use its effective catalogue category (`catalogueCategory ?? cat`) and `catalogueGroup`. Omit the
+subcategory for ungrouped categories. The Lemonade Stand uses
+`assets/buildings/shops/drink/lemonade-stand/`. The slug is a source path; its asset ID
+`lemonade` and model alias `lemonadeKiosk` are runtime contracts.
+
+1. Confirm the catalogue keys and find the asset's definition and visual descriptors through the existing aggregators. Capture definition, construction mesh, immersive layer and pose parity before moving code.
+2. Move only asset-specific code. The pilot uses `definition.js` and `model.js`, with its immersive details and serving pose kept with the model. Keep shared components and simulation with their current owners. Compose the new exports through the existing aggregators in their original slots.
+3. Match the existing classic-script and CommonJS conventions. Load each asset module after its dependencies and before its aggregator. Mirror the versioned script URLs in `park-sw.js` and check standalone export.
+4. Run focused catalogue, save, startup, offline and affected visual tests. Compare against the baseline and record any live checks still outstanding.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

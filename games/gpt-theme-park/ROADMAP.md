@@ -269,7 +269,9 @@ The catalogue-aligned asset extension builds on the existing ORG/CORE/VIS and sh
 
 ### ORG-ASSET-01 — Catalogue-aligned asset foundation & Lemonade pilot (Codex)
 
-**Planned** · `gpt-park-org-asset-01`
+**Implemented in v0.5.567** · `gpt-park-org-asset-01`
+
+- The Lemonade Stand pilot lives in `assets/buildings/shops/drink/lemonade-stand/`. See the [migration recipe](docs/building-creation.md#catalogue-aligned-building-folders).
 
 - Build upon the existing game rather than recreating it. Read latest main, root/local AGENTS, relevant lessons and building-creation ownership contract; inspect only Lemonade, kiosk aggregation, existing registry and loading/test dependencies. Use assets/buildings/<catalogueCategory>/<catalogueGroup>/<asset-slug>/ (omit group for ungrouped categories), using actual registry keys; folder names are not save IDs. Keep public IDs, registration/order and legacy aliases stable.
 - Extract only Lemonade Stand definition and visual ownership (normal model, immersive layers and unique motion; split files only where cohesive). Reuse existing shared primitives/props, shop service, visual registry and immersive engine. Keep existing category/model aggregators as thin composition adapters. Use current classic-script/CommonJS patterns; no new registry, loader, runtime discovery, framework, bundler, generated manifest or mass migration. Preserve exact geometry, bounds, construction, prices, service, pose callbacks and cache behavior.

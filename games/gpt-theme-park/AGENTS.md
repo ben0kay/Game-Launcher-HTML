@@ -49,6 +49,8 @@ Register proximity roles in the [dynamic influence service](docs/dynamic-influen
 
 Keep modules focused on one responsibility. Put asset data, shared gameplay rules, rendering and UI wiring in the files that own those concerns. When a feature has several cohesive parts, group them in a clearly named feature folder with descriptive filenames, as in `assets/definitions.js` and `assets/registry.js`. When touching a long file, first look for a natural extraction of the code you are changing, such as a definition table, validator or independent subsystem. Keep entry points and compatibility adapters thin. Use responsibility boundaries to decide where to split, and avoid unrelated file moves or arbitrary line limits.
 
+For a catalogue asset, start with its [catalogue-aligned building folder](docs/building-creation.md#catalogue-aligned-building-folders). Follow the existing aggregators for assets still in category files.
+
 Document new module entry points in the game README. Keep classic browser scripts in dependency order, mirror versioned URLs in the offline precache and preserve CommonJS entry points used by tests. Check startup, saves and the affected gameplay when moving code.
 
 ## Delivery to main
