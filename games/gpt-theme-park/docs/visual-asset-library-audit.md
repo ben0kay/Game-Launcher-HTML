@@ -1,6 +1,6 @@
 # VAL-01A — Shared Visual Asset Library: first-pass source audit
 
-**Status: first-pass source inventory and extraction matrix delivered; second review and executable baseline capture outstanding.**  
+**Status: first- and second-pass source audits delivered; executable baseline capture and remaining verification outstanding.**  
 Source inspected: `main` at `9f49b60677fde9a2e93d14233b538c5a135fb4bf` (2026-12-15).  
 Scope: architecture-only, no production model or gameplay changes. Major Plan 11 in [ROADMAP.md](../ROADMAP.md#major-plan-11--shared-visual-asset-library--refactor) is authoritative. This report is an input to VAL-01B, not authorization to implement subsequent phases.
 
@@ -103,3 +103,80 @@ VAL-01B recommended narrow assignment: read this audit, confirm current main has
 Before marking VAL-01A complete: second-pass trace authoritative catalogue aliases, seat presets, all call sites and non-model consumers; inspect remaining large facility, title, transport and ride builders for missed exact duplicate recipes and record specific parameters for any newly confirmed candidates. Verify script/cache/standalone dependencies, check concurrent main changes, and capture/execute the actual baseline (can be grouped with 01B to conserve Codex tokens). First-pass source audit is not a completed executable parity gate.
 
 **Verification limits:** GitHub source and tree read through connected repository access; local git network resolution failed, so no checkout, Node test execution, screenshots or device profiling. Existing test values above were read from source, not measured. No production source changed. Roadmap phase status intentionally remains planned until the outstanding audit/baseline work is resolved.
+
+
+## 6. Second pass — building architecture and human-scale standards (2026-12-15)
+
+Source reviewed: main at `68723a0627df5e02183c198ee5bd85a28aef74b2`. This expands VAL-01G with the owner's requested wall, window, door and roof audit. No production geometry changes. Keep the original parity gate; future art consistency changes require separate approval.
+
+### What is already shared?
+
+Universal Toilet versus Security Office: both use ParkGeometry.box, but do NOT share a complete wall/facade assembly. Universal restroom (facilities.js:29–60) uses separate .20-thick rear/side/front wall pieces around a recessed forecourt, plus slab and gable roof. Current security headquarters (856–931) uses a solid navy lower building volume, trim plinth, taller central volume, layered flat roofs and decorative external glazing/monitor details. Preserve their separate shell topologies: replacing either with a hollow room or generic solid block would change geometry. These models are not physical interiors or navigation meshes.
+
+Staff welfare is the strongest existing pattern. staffWelfareShell (416–449) is used by Canteen (8×6 world units), Academy (10×8) and Staff Restroom (4×4). Building dimensions and wall heights vary independently of the fixed door (1.30×2.12 frame; 1.10×1.98 pane). Canteen/Academy share fixed 1.00×1.22 front windows; Staff Restroom uses .56×.42 high privacy windows. Academy adds more windows. This is precisely the desired principle: grow the building or add window bays rather than scale the individual window.
+
+The existing geometry.js:36 roof primitive emits two slopes and two gable ends with ridge parallel to Z; already used by restroom, outhouse, restaurant, kiosk, balloon/umbrella shops, maintenance/recycling halls, legacy staff buildings, splash pavilion and title art. Do not duplicate it. It does not include eaves, parapets or roof trim. staffWelfareShell already emits a two-layer flat roof and entrance canopy.
+
+### Window inventory (existing source dimensions, in world units)
+
+One tile = 2 world units. W×H below is outer frame where present; for side windows width runs along the facade. These are authored values, not measured rendered bounds or new prescribed sizes. Preserve all offsets, colors/materials, depth, order and positions.
+
+| Consumer | Existing recipe | Family |
+| --- | --- | --- |
+| Universal restroom, facilities.js:38 | .63×.42 high panel, y=1.78, depth .055, raw color, no separate frame | Small privacy panel |
+| Staff restroom, 431–433 | .56×.42 frame at y=1.72; .44×.32 pane at y=1.77, raw color | High privacy |
+| Canteen/Academy, 426–430 | 1.00×1.22 frame; .85×1.06 glass; horizontal bar .87×.045; y=.83/.91/1.41 | Existing shared standard office |
+| Academy extras, 456–464 | Side 1.13×1.56, pane .95×1.38, bar; front 1.02×1.60, pane .84×1.42 | Tall office |
+| Recruitment, 147–158 | Front .88×1.64, pane .75×1.48, cross bars; side 1.12×1.65, pane .98×1.48 | Narrow corporate |
+| Research, 341–350 | Front 1.23×1.92, pane 1.07×1.74, horizontal bar; side 1.40×1.65, pane 1.24×1.50 | Laboratory |
+| Premium restroom, 99–108 | Front .95×1.07, pane .80×.91 at y=1.83; side 1.14×.94, pane 1.01×.82 at y=1.88 | High framed privacy |
+| Staff lounge, 229–235 | Frame 3.14×1.93 contains two 1.39×1.75 panes, above .56-high lower panel | Multi-pane picture window |
+| Security Office, 892–908 | Front 1.17×1.75, pane 1.02×1.56, mullion and monitor inserts; side 2.14×1.55, pane 1.97×1.37, bar | Monitoring office |
+| Legacy Security, 750–760 | Front 1.58×1.47, pane 1.42×1.31, bar and monitor inserts; side 1.64×1.02, pane 1.48×.88 | Legacy monitoring |
+| Trauma Centre, 800–815 | Front 1.80×1.66, pane 1.61×1.44, cross bars and sill; side 1.90×1.54, pane 1.68×1.32 | Ward |
+| Maintenance, 520–531 | Front 1.26×1.25, pane 1.08×1.11, bar; side 1.02×.92, pane .86×.78 | Workshop |
+| Recycling, 586–592 | Front 1.05×1.07, pane .88×.91 and bar; side 1.85×1.48, pane 1.65×1.31 and bar | Industrial |
+| Garden Restaurant, shops.js:115–123 | Front 1.42×1.70, pane 1.25×1.50 and cross bars; side 1.44×1.60, pane 1.25×1.44; raw colors | Dining |
+| Space Science Center, shops.js:433–447 | Front bare pane 1.12×1.80 with top accent; side 1.60×1.60 with vertical trim | Exhibition |
+| Skyloop, rides/coaster.js:57–61 | Local panel(X,Z,W,H); pane 1.45×1.08; frame W+.18/H+.18; two vertical bars and horizontal bar | Existing local assembly |
+
+Repeated structure: frame box → pane box → ordered mullions → optional sill/thematic insert. Share emitter with named absolute-size presets; do not conflate bare panel, framed and multi-pane types. A raw hex pane and surface(...,'glass') are distinct render inputs, not interchangeable. Decorative panes do not imply real transparency or modeled interiors.
+
+**Proposed future authoring guidance, not retroactive normalization:** privacy ~.45–.65×.32–.45 with high sill; ordinary office ~1.0–1.25×1.2–1.75; taller lab/ward/dining ~1.25–1.8×1.45–1.9. Large lobby/picture glazing deliberately uses multiple panes or an authored exception. These ranges derive from current art, not physical measurements or mandatory limits. Check against character and door proportions. Size openings independently of footprint; increase count and spacing on larger buildings, not window scale. Store outer frame, pane, sill height relative to floor and depth explicitly. Existing exceptions remain exactly as authored until separately approved.
+
+### Expanded extraction matrix
+
+| Priority / phase | Source / consumers | Proposed reuse and constraints |
+| --- | --- | --- |
+| P1 / G | Welfare, recruitment, research, trauma, security, restaurant | Framed window emitter with ordered optional bars/sill. First independent architecture migration: welfare office + research/recruitment, preserving each preset. Add privacy/monitor/picture options only for real consumers. |
+| P1 / G | facilities.js:241–263 lounge, 419–425 welfare, 515–519 maintenance, 582–585 recycling | Single glazed door: frame, inset, vertical divider, handle, optional keycard reader. Exact geometry varies; no new access logic. |
+| P1 / G | facilities.js:755–773 legacy security, 865–879 security, 811–832 trauma, 354–365 research | Double-door/lobby glazing family; preserve left/right panes, handle offsets, portals and transoms. |
+| P1 / G | facilities.js:737–747 legacy security, 856–867 current security; welfare/recruitment/research/trauma/premium | Solid shell + plinth + layered slab roof common pattern; share ordered assembly with explicit heights, widths, offsets and materials. Do not hollow existing blocks. |
+| P2 / G | facilities.js:29–60 universal restroom; 214–243 lounge | Segmented wall and recessed-front family distinct from solid block; only extract meaningful repeated multi-part wall/trim assemblies, not another box wrapper. Preserve wall gaps and terrace. |
+| P1 / G | facilities.js:499–514 maintenance / 577–581 recycling | Ribbed roller shutter: frame, panel, ten ribs, safety trim. Maintenance widths 3.32/3.05, pane h=2.60, rib pitch .24; recycling widths 3.70/3.40, panel h=2.95, pitch .27. Keep safety lights/stripes/bollards local. |
+| P1 / G | facilities.js:436–444 welfare, 175–183 recruitment, 370–380 research, 789–830 trauma, 860–867 security | Layered flat roof: eave/cap slab, inset finish, optional parapet pieces. Extract contiguous two-layer recipe with independent thickness; avoid uniform parapets. |
+| P2 / G | Restroom, outhouse, restaurant, industrial halls, splash | Gable already shared through geo.roof. Consider eave+gable assembly only where exact repeated pattern warrants. Roof can grow with wall span; windows should not. |
+| P2 / G | facilities.js:268–282 lounge / 283–301 recreation | Timber pergola/slatted canopy; preserve beam and slat spacing, color, supports and visible seating. |
+| P2 / G | Research/Science Center, rides/coaster.js:73–84, miniature-railway.js:29–36, custom-coaster-station.js:48–88 | Dome, barrel, sculpted hood and transverse gable remain distinct. Railway manually emits ridge parallel to X, with two slope colors, unlike geo.roof. Preserve orientation and mesh order; no one-size roof generator. |
+| P2 / G | Recruitment, research, trauma, security, restaurant | Planter, trim, vent/grille and sill assemblies: candidates; retain plant counts, materials and order. |
+| P3 / G,I | title-diorama.js:235,316–325; environment/transport/security/mesh.js:30–43 | Film buildings already use box/roof; preserve film scale. Transport security wall follows compiled lane/wall bounds, not ordinary shell; keep layout and construction ownership. |
+
+### Proposed library contract
+
+Use existing assets/models/library/ with focused architecture/windows.js, doors.js, walls.js, roofs.js as meaningful consumer pairs emerge. These are proposed boundaries, not four empty modules required for VAL-01B. Keep asset-specific layout, positions, bay count, service/seat/port metadata, stage branching, materials and legacy presets with the owners. Helpers receive the existing geo and explicit local values; no separate renderer, building generator, catalogue, saved fields or per-frame work.
+
+For parity, use exact ordered primitive arguments including face axis, outward offset and bars. Avoid replacing arithmetic with transformed local meshes unless exact shaded RGB/normals/order proven identical; front and side geometry must not be silently rotated after lighting computation. Prefer small families of meaningful assemblies, not an asset-ID switch or a generic list of box instructions. Future assets should select fixed-size styles, repeat modules with spacing or declare justified exceptions (shopfront, atrium, dome, privacy). Development-time validation may warn about invalid dimensions, overlap, blocked ports and questionable proportions; never auto-resize old art. No global height caps, material switches or actual interior simulation.
+
+### Additional parity/dependency findings
+
+Confirmed aliases in assets/definitions.js: restroom → universalToilet; lemonade → lemonadeKiosk; tree → shadeTree; flower → flowerBed; bench → parkBench; open_air_stage_legacy → open_air_stage (compact stage inherits the visual capability). Preserve separate legacy security/recruitment/lounge/ferris records. assets/registry.js:381 excludes save-only records from public catalogue, not from rendering. Test via actual item/visual registration.
+
+Existing tools/audit-asset-heights.cjs provides CPU mesh probe, meshBounds and detail/profile sampling, including randomized scenery. Reuse where practical with existing model-mesh/scene test helpers; not a substitute for raw stream hashes or motion proof.
+
+Architecture fixture additions: welfare canteen/academy/staff WC, public restroom variants, security current/legacy, recruitment/research/legacy, trauma/maintenance/recycling, lounge/recreation, restaurant/science, Skyloop/railway/splash/custom station where changed. Test four orientations, representative paving, applicable stage/preview and six detail profiles. Compare ordered vertex/delay streams, bounds, normals, material channel, depth offsets and unchanged service/seat/standby/port anchors; preserve title and environment consumers, static batches, preview profile restore. Verify management, POV, thumbnail and night lighting, use authoritative layout metadata for access tests.
+
+### Handoff and remaining work
+
+VAL-01B remains small: existing WC stroke pilot plus executable baseline capture, avoiding extra Codex audit work. In VAL-01G prioritize windows/doors first, then meaningful shell/roof assemblies and industrial fixtures as separately reviewable ChatGPT migrations. Existing phase IDs/order remain; no new dependency or implementation authorized. After parity, propose separately approved visual consistency pass with matched screenshots/character-scale checks for individual offending windows or toilet symbols, not automatic replacement. Large windows may be intentional.
+
+Second pass covers detailed architectural builders, named catalogue aliases and height-audit dependency. Remaining: exact executable baseline, full call-site and primitive-by-primitive review of non-priority families, runtime/device tests. No actual visual size errors claimed without comparative rendering. No production art or gameplay changed; VAL-01A remains planned pending the executable gate.
