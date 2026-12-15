@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+MENU-NEWS-02 — v0.5.408: The What’s New newspaper icon beside Save opens a compact, scrollable release-note window without pausing the park. Click the same icon, the close button or Escape to minimize it. The pause menu no longer duplicates the shortcut; title-screen release notes remain. Supersedes MENU-NEWS-01’s pause-menu placement. Live layout and full CI verification pending.
+
 Steel Viper Prestige IV station art — v0.5.401: Steel Viper has a sculpted serpent crest, sweeping armoured roof, gold-lit trim, fang portals and scaled façade panels. Its original footprint, track sockets, ramps, operation and saves are unchanged. Static mesh uses the existing geometry builder and 5.3 wu station envelope; no per-frame effects or new gameplay. Focused geometry generation: 2201 → 4004 triangles, finite vertices and translated bounds verified. Browser and device checks pending.
 
 SPORT-01 visual polish — v0.5.384: Tennis Court uses the shared meadow material and grass palette around its blue playing surface. The registered visual ground mode `authored` suppresses automatic frontage paving beneath the model only, leaving public access, placement, existing buildings and paired activity unchanged.

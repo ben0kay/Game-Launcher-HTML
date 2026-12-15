@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.407
+# GPT Theme Park — v0.5.408
+
+MENU-NEWS-02: The What’s New newspaper icon beside Save opens a compact, scrollable release-note window without pausing the park. Click the same icon, the close button or Escape to minimize it. The pause menu no longer duplicates the shortcut; title-screen release notes remain. Notes are cloned lazily once per page from the existing title list and retain scroll position on reopen. No simulation, saves or network changes. Focused toggle fixture passed; live browser layout and full CI pending.
 
 RATING-02 pilot — v0.5.407: normal car arrival chance increases from 20% to 40%, coach baseline stays 3%. Every 20 park minutes, linearly scale both probabilities using the cached confirmed 0–100 park rating, up to 90% car / 18% coach. Provisional/unrated parks use the baseline. Existing fixed-rate explicit test settings, starter coach, transport capacity, admission and saves remain intact. No new visitor scans, timers, or save fields; current effective request rates appear in scheduler stats. Long-term reputation smoothing and RATING-03 balancing remain planned.
 

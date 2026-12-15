@@ -395,23 +395,19 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .pause-layout{display:grid;gap:16px;align-items:start}
 .pause-main{min-width:0}
 .pause-main>p{margin:0 0 16px}
-.pause-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.pause-heading .pause-kicker{margin:0}
-#pause-updates-toggle{flex:none;min-height:30px;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--control);color:#f3d494;font-size:11px;font-weight:800}
-#pause-updates-toggle[aria-expanded=true]{background:#28516b;border-color:#619bb6;color:#eaf8ff}
-#pause-updates-toggle:focus-visible,.pause-updates .updates-body:focus-visible{outline:2px solid #91d9ed;outline-offset:2px}
-.park-pause-dialog.updates-open{width:min(720px,calc(100vw - 24px))}
-.updates-open .pause-layout{grid-template-columns:minmax(0,342px) minmax(0,1fr)}
-.pause-updates{min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--control);overflow:hidden}
-.pause-updates[hidden]{display:none}
-.pause-updates h3{font-size:13px;margin:0;padding:11px 12px;color:#f3d494}
-.pause-updates .updates-body{max-height:min(53dvh,326px);overscroll-behavior:contain;scrollbar-width:thin;font-size:12px;overflow-wrap:anywhere}
-@media(max-width:640px){
- .park-pause-dialog.updates-open{width:min(390px,calc(100vw - 24px))}
- .updates-open .pause-layout{grid-template-columns:minmax(0,1fr);gap:10px}
- .pause-updates .updates-body{max-height:min(30dvh,230px)}
- #pause-updates-toggle{min-height:38px}
-}
+/* Non-modal release notes anchored below the existing toolbar. */
+.topbar .actions{position:relative}
+#park-updates-toggle{color:var(--gold)}
+#park-updates-toggle[aria-expanded=true]{background:var(--active);border-color:var(--accent);color:var(--accent)}
+.park-updates-window{position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:min(330px,calc(100vw - 24px));max-height:min(58dvh,390px);display:flex;flex-direction:column;pointer-events:auto;background:linear-gradient(150deg,#253e58,#15263c);border:1px solid var(--border);border-radius:9px;box-shadow:0 5px 22px #07132688;overflow:hidden}
+.park-updates-window[hidden]{display:none}
+.park-updates-window .visitor-card-head{flex:none;padding:8px 10px;border-bottom:1px solid var(--line)}
+.park-updates-window h2{margin:0;color:var(--gold);font-size:13px}
+.park-updates-window .updates-body{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:12px;overflow-wrap:anywhere}
+#park-updates-toggle:focus-visible,#park-updates-close:focus-visible,.park-updates-window .updates-body:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:760px){.park-updates-window{width:min(310px,calc(100vw - 20px));max-height:min(48dvh,330px)}}
+@media(max-width:380px) and (orientation:portrait){.topbar .actions{gap:3px}.topbar .actions .square{width:38px;height:40px}}
+#park-screen.free-pov-selecting .park-updates-window,#park-screen.walking-pov .park-updates-window{display:none}
 .pause-actions{display:grid;gap:8px}
 .pause-actions button{display:flex;align-items:center;gap:14px;min-height:48px;text-align:left;padding:12px 15px;border:1px solid var(--border);border-radius:8px;background:var(--control);color:var(--ink);font-weight:800}
 .pause-actions button>span:first-child,.pause-actions .icon{width:23px;flex:none;text-align:center;color:#f0ce88;font-size:21px}
