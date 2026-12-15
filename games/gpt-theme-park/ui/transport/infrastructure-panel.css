@@ -1,0 +1,33 @@
+/* World-space infrastructure outlines are input-transparent. */
+#transport-site-overlay{position:fixed;z-index:1;pointer-events:none;overflow:hidden;fill:none;stroke-linejoin:round}
+#transport-site-overlay .parcel{stroke:#d3bd83;stroke-width:1.6;stroke-dasharray:6 5;fill:#e6c77b;fill-opacity:.035}
+#transport-site-overlay .linked{display:none;stroke:#a4e4bc;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+#transport-site-overlay [data-emphasis=hover] .parcel,#transport-site-overlay [data-emphasis=selected] .parcel{stroke:#b3ffd1;stroke-width:2.8;stroke-dasharray:none;fill:#9cffc0;fill-opacity:.12;filter:drop-shadow(0 0 2px #96e9b9)}
+#transport-site-overlay [data-emphasis=hover] .linked,#transport-site-overlay [data-emphasis=selected] .linked{display:inline}
+#transport-site-overlay [data-state=under-construction] .parcel{stroke:#f3d28a;stroke-dasharray:4 3;fill:#e8ba52;fill-opacity:.10}
+#transport-site-overlay [data-state=completed]{display:none}
+#transport-site-hover{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:max-content;max-width:min(240px,calc(100vw - 16px));padding:6px 10px;border:1px solid #7599a8;border-radius:7px;background:#172b40f5;color:#eaf6ff;text-align:center;box-shadow:0 2px 7px #10253855;font-size:12px}
+#transport-site-hover strong,#transport-site-hover small{display:block}
+#transport-site-hover small{color:#c0efca;margin-top:2px;font-size:11px}
+#transport-site-hover[data-affordable=false] small{color:#ffb7a6}
+#transport-site-panel{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:90px;width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 160px);overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:10px 12px;background:linear-gradient(150deg,#253e58f7,#15263cf7);border:1px solid #59758c;border-radius:9px;box-shadow:0 5px 22px #07132688;color:var(--ink);font-size:12px}
+#transport-site-panel .visitor-card-head h2{font-size:14px}
+#transport-site-panel .transport-kicker{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 3px}
+#transport-site-capacity{display:block;color:var(--muted);font-size:11px;margin:4px 0 8px}
+.transport-site-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px 0}
+.transport-site-facts>div{padding:6px;border:1px solid var(--border);border-radius:6px;background:var(--control)}
+.transport-site-facts small,.transport-site-facts b{display:block}
+.transport-site-facts small{font-size:10px;color:var(--muted);margin-bottom:3px}
+#transport-site-price{color:#b3efc3;font-variant-numeric:tabular-nums}
+#transport-site-price[data-affordable=false]{color:#ffb7a6}
+#transport-site-status{font-size:11px}
+#transport-site-progress{margin:8px 0}
+#transport-site-meter{display:block;width:100%;height:9px;accent-color:#efcb7e}
+#transport-site-remaining,#transport-site-message{margin:5px 0;font-size:11px;color:var(--muted);line-height:1.4}
+#transport-site-test-row{display:flex;align-items:center;gap:7px;margin:7px 0;color:#e8d5ac;min-height:28px;font-size:11px}
+#transport-site-test{accent-color:#77b5c8;width:17px;height:17px}
+#transport-site-buy{width:100%;min-height:36px;padding:7px 10px;border:1px solid #72b895;border-radius:6px;background:#295e49;color:#e2ffe9;font-weight:800}
+#transport-site-buy:not(:disabled):hover{background:#347259}
+#transport-site-buy:disabled{background:var(--control);border-color:var(--border);color:var(--muted);opacity:.75}
+#transport-site-panel:has(#transport-site-price[data-affordable=false]) #transport-site-buy:disabled{color:#ffb7a6;border-color:#925f5c}
+@media(max-width:760px){#transport-site-panel{width:min(300px,calc(100vw - 16px));padding:8px 10px}#transport-site-buy{min-height:42px}#transport-site-test-row{min-height:34px}}

@@ -4,6 +4,7 @@
  const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
+ let transportUI=null;
  let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
  const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:patrolColor});
  function patrolColor(worker){return ParkStaffPatrol.color(M.staffRoles[worker.roleId]);}
@@ -434,7 +435,7 @@
   const park=M.normalize(s);
   if(!park){toast('This saved park could not be loaded');return}
   walkingPOV?.stop(false);researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
-  state=park;ParkFinance.enable(state);M.utilities.bind(state);financePanel.reset();placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
+  transportUI?.reset();state=park;ParkFinance.enable(state);M.utilities.bind(state);financePanel.reset();placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors});parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
    parkOperations=ParkFinance.createMetrics();parkOperations.register('statistics',()=>parkStatistics.snapshot());parkOperations.register('payroll',()=>crew.payrollInfo());parkOperations.register('staff',()=>ParkOperations.summarize({M,crew,construction:buildingProjects,cleanliness:parkCleanliness.snapshot(),minutes:state.minutes}));
   gateAdmission=ParkGate.create(state,{map:M.MAP,onPayment:guestPayment,onTurnaway:()=>parkStatistics.ticketTurnaway()});
@@ -457,7 +458,7 @@
   lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);
   $('return-menu').focus({preventScroll:true});invalidate();
  }
- function showTitle(){resetCashFeedback();setParkUpdates(false);setWeatherRunning(false);assignmentPrompt.reset();walkingPOV?.stop(false);debug?.reset();researchNotice.clear();assetHover.clear();S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;S.clearCoasterAnimation?.();soundtrack.setScreen('menu');closeStaff();closeStructure();pathFX.clear();fx=null;growthFX.clear();growthFrame=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
+ function showTitle(){transportUI?.reset();resetCashFeedback();setParkUpdates(false);setWeatherRunning(false);assignmentPrompt.reset();walkingPOV?.stop(false);debug?.reset();researchNotice.clear();assetHover.clear();S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;S.clearCoasterAnimation?.();soundtrack.setScreen('menu');closeStaff();closeStructure();pathFX.clear();fx=null;growthFX.clear();growthFrame=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
  let editingCoaster=null;
  function clearTool(){if(editingCoaster){visitors.rides.endTrackEdit(editingCoaster);editingCoaster=null}assignmentSelection.reset();scenerySeed=null;mobileTile=null;mobilePan=false;demolition.reset();coasterEditor.clear();trackEdit=null;moving=null;addonParent=null;$('access-legend').hidden=true;selected=null;removing=false;eyedropper=false;document.body.classList.remove('eyedropper-active');$('eyedropper-tool').setAttribute('aria-pressed','false');rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
@@ -796,7 +797,7 @@
   if(nearest?.role){selectStaff(nearest);return}
   closeStaff();
   if(!nearest||nearest.stage==='riding'){closeGuest();inspectStructure(p);return}
-  if(selectedStructure||gateInspector.active)closeStructure();
+  if(selectedStructure||gateInspector.active||transportUI?.selected)closeStructure();
   selectedGuest=nearest.id;$('visitor-inspector').hidden=false;layoutGuestCard();paintGuestDetail();invalidate();
  }
  const visitorExperiences=ParkVisitorExperienceList.create($('visitor-experience-list'),document);
@@ -1077,7 +1078,7 @@
   $('guest-route-arrows').setAttribute('d',arrows);
  }
  function closeStructure(){
-  selectedStructure=null;gateInspector.close();structureInspector.reset();$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
+  transportUI?.close();selectedStructure=null;gateInspector.close();structureInspector.reset();$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
  }
  function structureAt(p){
   let b=S.hitStructure(p.x,p.y,state.builds);
@@ -1095,7 +1096,7 @@
  function inspectStructure(p){
   const hit=S.hitStructure(p.x,p.y,state.builds,gateTarget);if(hit===gateTarget){openGate();return}
   const b=hit||structureAt(p);
-  if(!b){if(selectedStructure||gateInspector.active)closeStructure();return}
+  if(!b){const site=transportUI?.hit(p);if(site){closeStructure();showInsight(null);transportUI.select(site);return}if(selectedStructure||gateInspector.active||transportUI?.selected)closeStructure();return}
   selectStructure(b);
   if(M.items[b.id]?.recruitment&&!M.constructing(b))openRecruitment();
  }
@@ -1310,7 +1311,7 @@
   if(mobileTile&&t.x===mobileTile.x&&t.z===mobileTile.z)return;
   mobileTile=t;lastPointer=null;updateGhost();invalidate()
  }
- function cameraChange(fn){if(walkingPOV?.active||!inPark||!S.available)return;assetHover.clear();pathDrag=null;fn();updateGhost();invalidate()}
+ function cameraChange(fn){if(walkingPOV?.active||!inPark||!S.available)return;assetHover.clear();transportUI?.clearHover();pathDrag=null;fn();updateGhost();invalidate()}
  function rotateBuild(step=1){if(patrolDraft||!currentTool()?.rotate?.())return false;rotation=((ghost?.rot??rotation)+step%4+4)%4;manualRotation=true;updateGhost();invalidate();return true}
  $('staff-assign-ride').onclick=()=>{if(selectedStaff)startAssignment(selectedStaff,null)};
  $('staff-clear-assignment').onclick=()=>{if(selectedStaff&&crew.clearAssignment(selectedStaff)){paintStaff();paintStructure(true);toast('Automatic assignment enabled');invalidate()}};
@@ -1390,8 +1391,15 @@
  function active(){return !walkingPOV?.active&&!walkingPOV?.selecting&&inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!guideDialog.open&&!researchDialog.open&&!leaveDialog.open&&!saveDialog.open&&!recruitmentDialog.open&&!assignmentPromptDialog.open&&!demolitionDialog.open}
  const hoverLabel=$('asset-hover-label');
  const assetHover=ParkAssetHover.create({resolve:structureAt,allowed:()=>active()&&!loadDialog.open&&!placementActive()&&!patrolDraft&&!S.focusing?.()&&!document.hidden,overWorld:p=>document.elementFromPoint(p.x,p.y)===canvas,change:b=>{if(!b)hoverLabel.hidden=true;invalidate()},highlightChange:invalidate});
+ transportUI=ParkInfrastructurePanel.create({doc:document,$,I:M.infrastructure,scene:S,canvas,getPark:()=>state,
+  allowed:()=>active()&&!loadDialog.open&&!placementActive()&&!patrolDraft&&!insightMaximize.active&&!document.hidden,
+  overWorld:p=>document.elementFromPoint(p.x,p.y)===canvas,
+  layout:panel=>{const bottom=document.querySelector('.bottom').getBoundingClientRect().top-8,top=document.querySelector('.clock').getBoundingClientRect().bottom+6;panel.style.bottom=Math.max(8,window.innerHeight-bottom)+'px';panel.style.maxHeight=Math.max(64,bottom-top)+'px'},
+  onPurchase:()=>paintClock(),notify:toast,invalidate});
+ // Share the existing pointer gesture lifecycle, keeping structure hover unchanged.
+ const worldHover={move:p=>{if(transportUI.move(p))assetHover.clear();else assetHover.move(p)},hold:()=>{transportUI.clearHover();assetHover.hold()},clear:()=>{transportUI.clearHover();assetHover.clear()}};
  ParkInput.connectPointer({
-  canvas,S,pointers,isInPark:()=>inPark,active,assetHover,cameraChange,placementActive,activeRotationAsset,
+  canvas,S,pointers,isInPark:()=>inPark,active,assetHover:worldHover,cameraChange,placementActive,activeRotationAsset,
   mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,isQueue,isPath,tileAt,
   undoPatrolPoint,cancelPlacement,equipRideAccess,extendQueueAt,build,
   input:{
@@ -1411,7 +1419,7 @@
  });
  ParkInput.connectKeyboard({document,S,walkingPOV,cameraChange,rotateBuild,
   blocked:e=>insightMaximize.active&&e.key!=='Escape'||walkingPOV?.selecting||!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='Escape'||!coasterEditor.active&&!insightMaximize.active)&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName),
-  escape(){if(insightMaximize.active)insightMaximize.restore();else if(!$('park-updates').hidden)setParkUpdates(false,true);else if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(selectedStaff)closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
+  escape(){if(insightMaximize.active)insightMaximize.restore();else if(!$('park-updates').hidden)setParkUpdates(false,true);else if(transportUI.selected)transportUI.close();else if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(selectedStaff)closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
  });
  function frame(now,dt){const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  setWeatherRunning(inPark&&run&&!document.hidden);
@@ -1439,9 +1447,9 @@
  const ambientMotion=inPark&&run&&settings.motion&&!reduced&&(S.waterAnimating?.()||S.upgradeAnimating?.());
  if(inPark&&run&&(S.hoardingAnimating?.()||S.celebrationAnimating?.()||ambientMotion))frames.dirty=true;
  if(walkingPOV?.active){if(walkingPOV.step(dt,paused||loadDialog.open))frames.dirty=true}
- else if(inPark&&S.stepFocus?.(dt)){assetHover.clear();frames.dirty=true}
- assetHover.validate();cursorHint.refresh();
- if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions,visitors,gateAdmission?.door,framePose,state)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(insight==='staff'||patrolDraft?.plan){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
+ assetHover.validate();transportUI.validate();cursorHint.refresh();
+ if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions,visitors,gateAdmission?.door,framePose,state)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();if(insight==='staff'||patrolDraft?.plan){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(framePose&&prof)prof.count('interpolationAttempts',poseSamples);
@@ -1458,9 +1466,9 @@
  else frames.idle();
  }
  for(const d of [settingsDialog,menuDialog,guideDialog,researchDialog,leaveDialog,saveDialog,loadDialog,recruitmentDialog,assignmentPromptDialog])d.addEventListener('close',invalidate);
- document.addEventListener('visibilitychange',()=>{visitors.resetMovementPresentation();soundtrack.setHidden(document.hidden);if(document.hidden){setWeatherRunning(false);debug?.profiler?.cancel();assetHover.clear();stopParkAudio();pathFX.discardCues();frames.cancel()}else invalidate()});
- window.addEventListener('resize',()=>{assetHover.clear();syncViewport();invalidate()});
- window.addEventListener('blur',()=>assetHover.clear());
+ document.addEventListener('visibilitychange',()=>{visitors.resetMovementPresentation();soundtrack.setHidden(document.hidden);if(document.hidden){setWeatherRunning(false);debug?.profiler?.cancel();worldHover.clear();transportUI.validate();stopParkAudio();pathFX.discardCues();frames.cancel()}else invalidate()});
+ window.addEventListener('resize',()=>{worldHover.clear();syncViewport();invalidate()});
+ window.addEventListener('blur',()=>worldHover.clear());
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.clock','.bottom'])observer.observe(document.querySelector(selector))}
  document.querySelector('.game-updates').open=!phone.matches;
  const debug=typeof ParkDebug==='undefined'?null:ParkDebug.connect({document,desktop:matchMedia('(min-width:761px) and (hover:hover) and (pointer:fine)'),getPark:()=>state,getVisitors:()=>visitors,model:M,onCash:paintClock,onWeather:paintClock,onUnlock:syncResearchProgress,onSpawn:()=>{frames.dirty=true},invalidate,configuration:()=>({speed:state.speed,settings:{...settings},viewport:{width:canvas.clientWidth,height:canvas.clientHeight},guests:visitors.guests.length,buildings:state.builds.length})});
