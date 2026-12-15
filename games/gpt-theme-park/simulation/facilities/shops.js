@@ -286,13 +286,16 @@ const ParkShops=(()=>{
     if(g[need]>=effect.threshold)demand?.miss(g,need,reason);
    }
   }
-  function join(g,shop) {
+  function join(g,shop,mechanics) {
    if(shop?.def.takeaway&&waste&&!waste.canCarry(g,shop.def.effects))return false;
    if(g.shopQuote!==undefined||g.stage==='shopExit'||!shop?.access||g.node!==shop.access.entry||!canApproach(g,shop))return false;
    if(Merchandise.isWeatherItem(shop.def.merchandise)&&(shop.line.length||shop.indoorGuests.length>=capacity(shop)||g.rainwearTripCancelled))return false;
    if(shop.def.pairedPlay&&!hasBrowse(g,shop)&&browseRoom(shop)<=0)return false;
    const fee=price(shop),tolerance=M.priceTolerance(g);
+   const priceMark=mechanics?.mark();
    const decision=M.purchaseDecision(g,shop.build,random,g.serviceNeed,fee,tolerance);
+   mechanics?.end('visitor.price',priceMark);
+   if(mechanics)mechanics.count(decision==='accepted'?'visitor.price-accepted':decision==='unaffordable'?'visitor.price-unaffordable':'visitor.price-refused');
    if(decision!=='accepted'){
     M.rememberPriceRefusal(g,shop.build,decision);
     Needs.priceFeedback(g,'tooExpensive',M,shop.build,fee,tolerance,decision);

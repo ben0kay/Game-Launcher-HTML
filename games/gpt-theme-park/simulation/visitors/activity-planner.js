@@ -52,7 +52,7 @@ const ParkActivityPlanner=(()=>{
    }
    return null;
   }
-  function tick(dt,open=true){for(const provider of updates)provider.tick(dt,open);}
+  function tick(dt,open=true,mechanics){for(const provider of updates){const mark=mechanics?.mark();provider.tick(dt,open);if(mechanics)mechanics.end('visitor.activity-'+provider.id,mark);}}
   return {register,seek,tick,thought,thoughtInfo:id=>thoughts.get(id),forStage:stage=>stages.get(stage)};
  }
  return {create};

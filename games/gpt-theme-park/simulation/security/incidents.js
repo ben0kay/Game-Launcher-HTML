@@ -87,7 +87,7 @@ const ParkSecurityIncidents=(()=>{
    return {guest,tile,queueAttempt,other:sample.find(witness=>!byGuest.has(witness)&&
     (!guest.family||witness.groupId!==guest.groupId)),placeLitter:()=>litter?.(tile)};
   }
-  function publish(definition,ctx){
+  function publish(definition,ctx,mechanics){
    if(definition.apply&&definition.apply(ctx)===false)return null;
    const {guest,tile}=ctx,other=definition.participant?.(ctx);
    const witnesses=sample.slice();
@@ -110,9 +110,10 @@ const ParkSecurityIncidents=(()=>{
     witness.securityDiscomfortUntil=now+policy.comfortMinutes;
     witness.securityDiscomfort=policy.witnessDiscomfort;
    }
-   checkDetection(incident,tile);
+   detectMeasured(incident,tile,mechanics);
    return incident.id;
   }
+  function detectMeasured(incident,tile,mechanics){const mark=mechanics?.mark();checkDetection(incident,tile);mechanics?.end('visitor.security-detection',mark);}
   function checkDetection(incident,tile){
    if(incident.detectedBy)return;
    const finding=tile===null?null:coverage.query(tile);
@@ -133,13 +134,15 @@ const ParkSecurityIncidents=(()=>{
    if(random()>=coverage.multiplier(tile)){totals.deterrences++;return null;}
    return publish(definition,ctx);
   }
-  function observe(guest,options){
+  function observe(guest,options,mechanics){
    const tile=contactTile(guest);
    index(guest,tile);
    if(tile===null||guest.visitTime<guest.securityCheckAt)return;
    guest.securityCheckAt=guest.visitTime+policy.checkMinutes;
    if(!valid(guest,tile)||random()>=Definitions.chance(guest,profiles.get(guest.behaviourTrait),policy))return;
-   if(random()>=coverage.multiplier(tile)){totals.deterrences++;return;}
+   // Preserve the RNG-before-coverage evaluation order.
+   const roll=random(),mark=mechanics?.mark(),multiplier=coverage.multiplier(tile);mechanics?.end('visitor.security-deterrence',mark);
+   if(roll>=multiplier){totals.deterrences++;return;}
    const ctx=context(guest,tile,options);
    let chosen=null,weight=0;
    for(const definition of registry.values()){
@@ -147,10 +150,10 @@ const ParkSecurityIncidents=(()=>{
     weight+=definition.weight;
     if(random()*weight<definition.weight)chosen=definition;
    }
-   if(chosen)publish(chosen,ctx);
+   if(chosen)publish(chosen,ctx,mechanics);
   }
   let updateAt=0;
-  function advance(minutes,open){
+  function advance(minutes,open,mechanics){
    now+=minutes;
    parkOpen=open;
    if(!active.size||(open&&now<updateAt))return;
@@ -160,7 +163,7 @@ const ParkSecurityIncidents=(()=>{
      finish(incident,!open?'park-closed':!live(incident.guest)?'visitor-unavailable':'expired');
      continue;
     }
-    checkDetection(incident,contactTile(incident.guest));
+    detectMeasured(incident,contactTile(incident.guest),mechanics);
    }
   }
   function removeGuest(guest){

@@ -117,7 +117,7 @@ const ParkCarnival=(()=>{
    else cancel(entry);
    return true;
   }
-  function advance(person){
+  function advance(person,mechanics){
    const request=requests.get(person),game=request?.game;
    if(!game||!available(game)||!reachable(person,game)){
     if(request){game.waiting.splice(game.waiting.indexOf(request),1);cancel(request);}
@@ -126,7 +126,9 @@ const ParkCarnival=(()=>{
    }
    if(person.node===game.entry){
     if(!request.arrival){
-     const fee=price(game),tolerance=M.priceTolerance(person),decision=M.purchaseDecision(person,game.build,random,null,fee,tolerance);
+     const fee=price(game),tolerance=M.priceTolerance(person),priceMark=mechanics?.mark(),decision=M.purchaseDecision(person,game.build,random,null,fee,tolerance);
+     mechanics?.end('visitor.price',priceMark);
+     if(mechanics)mechanics.count(decision==='accepted'?'visitor.price-accepted':decision==='unaffordable'?'visitor.price-unaffordable':'visitor.price-refused');
      if(decision!=='accepted'){
       M.rememberPriceRefusal(person,game.build,decision);
       game.waiting.splice(game.waiting.indexOf(request),1);cancel(request);

@@ -301,11 +301,13 @@ const ParkRides=(()=>{
    return last;
   }
   function freeSeat(r,g,car=null,carrier=null){if(r.stationarySeats)return r.stationarySeats.free(g.mobility==='wheelchair');const occupied=new Set((carrier?.riders??r.riders).map(v=>v.seat));const free=(r.slots??r.def.slots).map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
-  function join(g,r,onPayment=()=>{}){
+  function join(g,r,onPayment=()=>{},mechanics){
    if(!canApproach(g,r)||g.node!==r.entryKey||r.queue.includes(g)||r.riders.includes(g))return false;
    const walkUp=r.def.walkUp,slot=walkUp?freeSeat(r,g):-1;
    if(walkUp?slot<0:r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
-   const fee=price(r),tolerance=M.priceTolerance(g),decision=M.purchaseDecision(g,r.build,random,null,fee,tolerance);
+   const fee=price(r),tolerance=M.priceTolerance(g),priceMark=mechanics?.mark(),decision=M.purchaseDecision(g,r.build,random,null,fee,tolerance);
+   mechanics?.end('visitor.price',priceMark);
+   if(mechanics)mechanics.count(decision==='accepted'?'visitor.price-accepted':decision==='unaffordable'?'visitor.price-unaffordable':'visitor.price-refused');
    if(decision!=='accepted'){
     M.rememberPriceRefusal(g,r.build,decision);Needs.priceFeedback(g,'tooExpensive',M,r.build,fee,tolerance,decision);
     g.rideDecisionCooldown=Balance.decisions.rideDecisionRetry;return null;

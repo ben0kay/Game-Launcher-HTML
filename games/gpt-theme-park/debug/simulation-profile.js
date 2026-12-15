@@ -4,8 +4,44 @@
 const ParkSimulationProfile=(()=>{
  const SAMPLE_STRIDE=32;
  const definitions=Object.freeze([
-  Object.freeze({id:'visitor.scenery',group:'visitor',label:'Scenery exposure check',kind:'timing',mode:'sampled'}),
-  Object.freeze({id:'staff.dispatch',group:'staff',label:'Staff dispatch',kind:'timing',mode:'exact'})
+  Object.freeze({"id":"visitor.scenery","label":"Scenery exposure check","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.cleanliness","label":"Cleanliness exposure and memory","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.weather","label":"Weather exposure","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.security-comfort","label":"Security discomfort","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.needs","label":"Core needs / deferred needs","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.security-observe","label":"Security observation","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.weather-decision","label":"Weather purchase eligibility","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.departure","label":"Departure checks","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.entertainment","label":"Entertainment encounter checks","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.waste","label":"Waste disposal update","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.screening","label":"Entrance screening visitor update","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.security-advance","label":"Security incident update","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.security-detection","label":"Security detection (CCTV / guards / reports)","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.security-deterrence","label":"Security deterrence lookup","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.screening-advance","label":"Entrance screening update","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.weather-advance","label":"Weather decision clock","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.medical-roll","label":"Ride completion medical check","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.price","label":"Purchase decision","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.activity-shops","label":"Activity update: shops","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.activity-rides","label":"Activity update: rides","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.activity-carnival","label":"Activity update: carnival","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.activity-rest","label":"Activity update: rest","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.activity-medical-patient","label":"Activity update: medical-patient","kind":"timing","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.scenery-positive","label":"Positive scenery exposure samples","unit":"samples","kind":"counter","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.cleanliness-positive","label":"Positive cleanliness exposure samples","unit":"samples","kind":"counter","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.cleanliness-loss","label":"Requested rubbish mood loss (before clamping)","unit":"mood points","kind":"counter","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.weather-loss","label":"Requested weather mood loss (before clamping)","unit":"mood points","kind":"counter","mode":"sampled","group":"visitor"}),
+  Object.freeze({"id":"visitor.price-accepted","label":"Accepted purchase quotes","unit":"decisions","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.price-refused","label":"Too-expensive purchase quotes","unit":"decisions","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.price-unaffordable","label":"Unaffordable purchase quotes","unit":"decisions","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.entertainment-queries","label":"Entertainment queries","unit":"queries","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.entertainment-candidates","label":"Entertainment candidates","unit":"candidates","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.entertainment-encounters","label":"Entertainment encounters","unit":"encounters","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.waste-pings","label":"Waste search requests","unit":"queries","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.waste-nodes","label":"Waste search nodes","unit":"nodes","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.waste-failed","label":"Failed waste deposits","unit":"events","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"visitor.waste-placement","label":"Ground mess placement attempts","unit":"events","kind":"counter","mode":"exact","group":"visitor"}),
+  Object.freeze({"id":"staff.dispatch","group":"staff","label":"Staff dispatch","kind":"timing","mode":"exact"})
  ]);
  // Future diagnostics register stable IDs in debug-owned modules. Snapshot the
  // registry once at capture start, never register per guest or per frame.

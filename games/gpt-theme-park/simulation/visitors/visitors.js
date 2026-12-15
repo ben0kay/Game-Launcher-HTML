@@ -221,8 +221,10 @@ const ParkVisitors=(()=>{
   const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent:g=>parkOpen()&&tryUrgent(g)});
   let currentWeather=M.weather?.types[park?.weather?.id]??null;
   const rainwear=Merchandise.createWeatherDecisions();rainwear.setWeather(currentWeather);
+  // SIM-PROF: capture-scoped optional sink; never persisted on a guest.
+  let activeMechanics=null;
   const rides=R.create({random,getQueueSettings:()=>tuning.queue,
-   onCompleted:(guest,ride)=>medical?.rideCompleted(guest,ride,M.items[ride.build.id])}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
+   onCompleted:(guest,ride)=>{if(!medical)return;const mark=activeMechanics?.mark();const result=medical.rideCompleted(guest,ride,M.items[ride.build.id]);activeMechanics?.end('visitor.medical-roll',mark);return result;}}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand,g=>g.stage!==Medical.stage),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
@@ -423,7 +425,7 @@ const ParkVisitors=(()=>{
   }
   const activities=createActivityPlanner();
   const {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryRecovery,tryWeatherPurchase}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
-   chooseNext,onPayment,random,Needs,Model:M,recreationChannels,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency});
+   chooseNext,onPayment,random,Needs,Model:M,recreationChannels,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency,getMechanics:()=>activeMechanics});
   activities.register(waste.provider);
   if(medical)activities.register(medical.activity);
   // Queue forecasts are hypothetical and independent of gate connectivity, availability and RNG.
@@ -590,6 +592,7 @@ const ParkVisitors=(()=>{
    routineMetrics.calls=0;routineMetrics.flushes=0;routineMetrics.deferred=0;
    // Flush before providers run when the owner changes or restores a mode.
    if(routineHz!==requestedHz){if(routineHz)for(const g of guests){Needs.flushRoutine(g);g.routineNeeds=null}routineHz=requestedHz;}
+   const mechanics=prof?.simulation;
    const arrivalMark=prof?.mark();
    demand.advance(dt);
    if(gateAdmission?.tick)gateAdmission.tick(dt,guests.length);
@@ -598,9 +601,9 @@ const ParkVisitors=(()=>{
     entertainersActive=open&&entertainment.active();
     entertainment.resetMetrics();
    }
-   const rainActive=rainwear.active();if(rainActive)rainwear.advance(dt);
-   security?.tick(dt,screeningOpen);
-   incidents?.advance(Calendar.toParkMinutes(dt),open);
+   const rainActive=rainwear.active();if(rainActive){const mark=mechanics?.mark();rainwear.advance(dt);mechanics?.end('visitor.weather-advance',mark);}
+   if(security){const mark=mechanics?.mark();security.tick(dt,screeningOpen);mechanics?.end('visitor.screening-advance',mark);}
+   if(incidents){const mark=mechanics?.mark();incidents.advance(Calendar.toParkMinutes(dt),open,mechanics);mechanics?.end('visitor.security-advance',mark);}
    let releases=EVACUATION_BATCH;
    if(transport){
     transport.tick(dt,{room:arrivalDemand?Infinity:Math.max(0,activeCap-guests.length),admissionRoom:security?.freeCount??Infinity,gate:screeningOpen,
@@ -608,7 +611,7 @@ const ParkVisitors=(()=>{
    }
    else {const roots=arrivalRoots();spawnClock=open?spawnClock+dt:0;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(roots),undefined,true))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
    prof?.end('visitorArrivals',arrivalMark);
-   const activityMark=prof?.mark();activities.tick(dt,open);
+   const activityMark=prof?.mark();activities.tick(dt,open,mechanics);
    if(pendingConfiguration.size)for(const build of pendingConfiguration){
     if(M.configuration.advance(build,configuration))pendingConfiguration.delete(build);
    }
@@ -616,7 +619,6 @@ const ParkVisitors=(()=>{
    const {pings,nodes,failedDeposits,placementAttempts}=waste.metrics;
    const loopMark=prof?.mark(),detailProf=detailed===true?prof:null,sampleOffset=detailProf?profileCursor++&31:-1;
    const sampleOffsetForMovement=prof?(movementSampleCursor++&31):-1;
-   const mechanics=prof?.simulation;
    let processed=0,sampled=0,movementAttempts=0;
    for(const g of guests){
     // Rotating 1-in-32 sample; never uses simulation RNG or changes order.
@@ -632,21 +634,30 @@ const ParkVisitors=(()=>{
     let activity=activities.forStage(g.stage);
     const needsProfile=g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
-    if(g.securityDiscomfort)incidents?.updateComfort(g);
-    const sceneryProbe=mechanics?.sampleVisitor(processed-1)?mechanics:null,sceneryMark=sceneryProbe?.mark();
+    const probe=mechanics?.sampleVisitor(processed-1)?mechanics:null;
+    let probeMark;
+    if(g.securityDiscomfort){probeMark=probe?.mark();incidents?.updateComfort(g);probe?.end('visitor.security-comfort',probeMark);}
+    probeMark=probe?.mark();
     const scenery=needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0;
-    sceneryProbe?.end('visitor.scenery',sceneryMark);
+    probe?.end('visitor.scenery',probeMark);
+    if(probe&&scenery>0)probe.count('visitor.scenery-positive');
+    probeMark=probe?.mark();
     let environmentLoss=rainActive?Needs.environmentRate('rain',g,needsProfile)*Calendar.toParkMinutes(dt):0;
+    probe?.end('visitor.weather',probeMark);
+    if(probe&&environmentLoss>0)probe.count('visitor.weather-loss',environmentLoss);
+    probeMark=probe?.mark();
     const drain=cleanliness?.visitorDrain(g,needsProfile)??0;
     if(drain>0){
      const minutes=Calendar.toParkMinutes(dt);
      environmentLoss+=drain*minutes;
+     if(probe){probe.count('visitor.cleanliness-positive');probe.count('visitor.cleanliness-loss',drain*minutes);}
      g.dirtyExposure=(g.dirtyExposure??0)+minutes;
      if(g.dirtyExposure>=2){
       Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
       g.dirtyExposure=0;
      }
     }else if(g.dirtyExposure)g.dirtyExposure=0;
+    probe?.end('visitor.cleanliness',probeMark);probeMark=probe?.mark();
     if(routineHz&&needsProfile!==null){
      // Critical need timing remains per-step near the departure threshold.
      const threshold=balance.criticalThreshold-2;
@@ -656,6 +667,7 @@ const ParkVisitors=(()=>{
      if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
      if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery,environmentLoss);if(prof)routineMetrics.calls++}
     }
+    probe?.end('visitor.needs',probeMark);
     detail?.end('visitorNeeds',detailMark);detailMark=detail?.mark();
     if(g.stage===Medical.stage){
      g.visitTime+=dt;
@@ -664,6 +676,7 @@ const ParkVisitors=(()=>{
     }
     if(g.stage==='gone')continue;
     if(g.screening){
+     probeMark=probe?.mark();
      const s=g.screening;s.elapsed+=dt;
      if(s.phase==='waiting')s.wait+=dt;
      const need=criticalNeed(g,balance.criticalThreshold);
@@ -681,6 +694,7 @@ const ParkVisitors=(()=>{
       g.entranceDecision=screeningOpen?'abandoned':'closed';g.stage='outside';g.target=null;g.thought='leaving';
       g.external=security.cancel(g);g.externalIndex=0;
      }
+     probe?.end('visitor.screening',probeMark);
     }
     if(!open&&gateAdmission&&g.stage==='arriving'){
      g.entranceDecision='closed';g.stage='outside';g.target=null;g.thought='leaving';
@@ -689,20 +703,22 @@ const ParkVisitors=(()=>{
     }
     if(incidents&&g.inside){
      securityContext.queueAttempt=g.stage==='queue'||g.stage==='headingRide'&&g.queueWait>0;
-     incidents.observe(g,securityContext);
+     probeMark=probe?.mark();incidents.observe(g,securityContext,mechanics);probe?.end('visitor.security-observe',probeMark);
     }
     if(g.inside){
-     if(rainActive&&open)rainwear.check(g);
+     if(rainActive&&open){probeMark=probe?.mark();rainwear.check(g);probe?.end('visitor.weather-decision',probeMark);}
      if(closing&&!g.departureReason&&releases>0){
       g.departureReason='parkClosed';
       releases--;
      }
-     checkDeparture(g,dt,gateAdmission?true:open,activity);
-     if(entertainersActive&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0))
-      entertainment.observeDue(g,encounterMinute(),g.stage==='wandering'||activity?.headingStage===g.stage,departureInterval(g,open,balance));
+     probeMark=probe?.mark();checkDeparture(g,dt,gateAdmission?true:open,activity);probe?.end('visitor.departure',probeMark);
+     if(entertainersActive&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0)){
+      probeMark=probe?.mark();entertainment.observeDue(g,encounterMinute(),g.stage==='wandering'||activity?.headingStage===g.stage,departureInterval(g,open,balance));probe?.end('visitor.entertainment',probeMark);
+     }
      if(g.waste){
-      waste.update(g);
+      probeMark=probe?.mark();waste.update(g);
       if(g.stage==='wandering'||g.stage==='leaving'||activity?.headingStage===g.stage)waste.onPath(g);
+      probe?.end('visitor.waste',probeMark);
      }
     }
     if(g.departureReason){
@@ -735,6 +751,11 @@ const ParkVisitors=(()=>{
     detail?.end('visitorThought',detailMark);
    }
    prof?.end('visitorLoop',loopMark);
+   if(mechanics){
+    mechanics.count('visitor.waste-pings',waste.metrics.pings-pings);mechanics.count('visitor.waste-nodes',waste.metrics.nodes-nodes);
+    mechanics.count('visitor.waste-failed',waste.metrics.failedDeposits-failedDeposits);mechanics.count('visitor.waste-placement',waste.metrics.placementAttempts-placementAttempts);
+    if(entertainment){const m=entertainment.metrics;mechanics.count('visitor.entertainment-queries',m.queries);mechanics.count('visitor.entertainment-candidates',m.candidates);mechanics.count('visitor.entertainment-encounters',m.encounters);}
+   }
    if(prof){
     prof.count?.('wastePings',waste.metrics.pings-pings);prof.count?.('wasteSearchNodes',waste.metrics.nodes-nodes);
     prof.count?.('wasteFailedDeposits',waste.metrics.failedDeposits-failedDeposits);
@@ -759,7 +780,8 @@ const ParkVisitors=(()=>{
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
   function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);if(entertainment&&park)entertainmentMinutes=park.minutes;
-   for(let left=Math.min(dt,1.5);left>1e-6;){
+   activeMechanics=prof?.simulation??null;
+   try{for(let left=Math.min(dt,1.5);left>1e-6;){
     let slice=Math.min(.1,left);
     if(entertainment?.hasActivity()){
      const untilMidnight=Calendar.toSimulationSeconds(Calendar.MINUTES_PER_DAY-entertainmentMinutes%Calendar.MINUTES_PER_DAY);
@@ -768,7 +790,7 @@ const ParkVisitors=(()=>{
     }
     step(slice,prof,detailed,requestedHz,requestedMovement);left-=slice;
     if(entertainment)entertainmentMinutes+=Calendar.toParkMinutes(slice);
-   }}
+   }}finally{activeMechanics=null}}
   function stats(includeRating=false,includeInsights=false){
    const insights=includeInsights?Insights.create(tuning.ageProfiles):null;
    let inside=0,mood=0,count=0,sum=0;
