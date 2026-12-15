@@ -19,17 +19,17 @@ const ParkTransportSiteModels=(()=>{
     disk(u,v,rx,rz,c,y){const [x,z]=point(u,v);if(!shadowsOnly)geo.disk(x,z,s.axis==='x'?rx:rz,s.axis==='x'?rz:rx,c,y)},
     lamp(u,v){const [x,z]=point(u,v);lamp(x,z)}};
   }
-  function parking(s){
+  function parking(s,part){
    const g=basis(s);
    // Same stall paint, accessible markings and driveway/aisle builder as starter lot.
-   parkingFactory({...geo,box:g.box,quad:g.quad,disk:g.disk},{FRONTAGE:s.layout,PARKING_SLOTS:s.stalls.map(p=>p.local)},g.lamp).parking();
+   parkingFactory({...geo,box:g.box,quad:g.quad,disk:g.disk},{FRONTAGE:s.layout,PARKING_SLOTS:s.stalls.map(p=>p.local)},g.lamp).parking(part);
   }
   const context={geo,basis,box,cylinder,lamp,isShadowsOnly:()=>shadowsOnly};
   const builders=Object.freeze({parking,coach:Coach.create(context),port:Port.create(context),pedestrian_bridge:Bridge.create(context)});
   const security=Security.create(context);
-  function drawSite(site){
-   if(site.recipe==='main-bay-stop')coachStop(site.along,shadowsOnly);
-   else builders[site.type]?.(site);
+  function drawSite(site,part){
+   if(site.recipe==='main-bay-stop')coachStop(site.along,shadowsOnly,part);
+   else builders[site.type]?.(site,part);
   }
   function drawCompleted(assets=[]){
    for(const asset of assets)drawSite(asset);

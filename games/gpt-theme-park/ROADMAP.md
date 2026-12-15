@@ -962,9 +962,9 @@ Idea 04 (improved ride cameras) should reuse this foundation.
 
 ### Idea 18 — Park entrances, admissions & transport infrastructure
 
-**Partially implemented — GATE-01–08 foundations delivered through GATE-06B.3A; GATE-06B.3B and GATE-09–18 remain** · `gpt-park-extra-18`
+**Partially implemented — GATE-01–08 foundations delivered through GATE-06B.3B; GATE-09–18 remain** · `gpt-park-extra-18`
 
-Expand the existing map-owned main entrance into a reusable park-wide arrival infrastructure system: retain the original main gate and ticket/management transaction; add security lanes, exterior plaza/queues, an L-shaped road with eastern frontage, expandable transport land, parking, coach bays, future passenger port and additional entrances. Reuse CORE-08/09, existing visitor needs/boredom (zero at creation), transport, RATING demand and shared staff/upgrade contracts. GATE-01–05, GATE-06A/B.1/B.2 and GATE-07/08 are implemented (verification varies); GATE-06B.3B and GATE-09–18 remain planned, with no separate boredom engine or change to direct debug injection. Proposed layout, checkpoint counts and balance remain configurable.
+Expand the existing map-owned main entrance into a reusable park-wide arrival infrastructure system: retain the original main gate and ticket/management transaction; add security lanes, exterior plaza/queues, an L-shaped road with eastern frontage, expandable transport land, parking, coach bays, future passenger port and additional entrances. Reuse CORE-08/09, existing visitor needs/boredom (zero at creation), transport, RATING demand and shared staff/upgrade contracts. GATE-01–05, GATE-06A/B.1/B.2 and GATE-07/08 are implemented (verification varies); GATE-09–18 remain planned, with no separate boredom engine or change to direct debug injection. Proposed layout, checkpoint counts and balance remain configurable.
 
 - Make the existing main entrance a selectable permanent map-owned building and the central park management entry point. Preserve its authored doors, walls, world geometry, access roots, parking/frontage and saved map coordinates. Do not create a paid duplicate, ordinary removable placeable, alternate gate graph or second park management engine. Reuse existing selection/hit-testing, inspector registration and responsive UI; allow future map entrance IDs without hardcoded Sunshine Meadows coordinates.
 - One compact tabbed gate inspector owns Overview, Tickets, Rating, Reviews and Finances; extend through registered providers as systems become available. Keep current Cash/Guests/ten-star HUD; clicking the rating opens this same inspector directly on Rating without forcing camera movement. Existing specialist management panels and staff/ride/shop inspectors remain authoritative and link to relevant views. Ticket price, admission, opening/closing and financial changes use one validated model transaction per action, not economic or rating logic in the UI. GATE-01 can proceed now, independent of unfinished rating, litter, catering or security work.
@@ -1016,7 +1016,7 @@ Fixed authored transport sites supersede freeform exterior land painting: GATE-0
 
 #### GATE-06 — Authored transport sites & construction unlocks
 
-**GATE-06A through GATE-06B.3A implemented; GATE-06B.3B planned** · `gate-06`
+**GATE-06A through GATE-06B.3B implemented; GATE-10/11/15 activation pending** · `gate-06`
 
 GATE-06A — v0.5.342: three fixed parking expansion lots, four coach lay-bys and one west passenger port are compiled from immutable map descriptors. Full static art is temporarily visible for owner review; the preview adds no live stalls, coach stops, berths, purchases or saved state. GATE-06B replaces the map art-preview flag with shared construction/ownership state; later phases activate transport.
 
@@ -1060,7 +1060,9 @@ GATE-06B.3A — v0.5.430: Unpurchased exterior transport sites now have subtle g
 
 #### GATE-06B.3B — Transport construction animations & final presentation
 
-**Planned — regular ChatGPT** · `gate-06b-3b`
+**Implemented — v0.5.431; live/device verification pending** · `gate-06b-3b`
+
+GATE-06B.3B — v0.5.431: Purchased exterior infrastructure now assembles in stages: car park paving and markings, coach bay and shelter, bridge supports and deck, and quay, pier and terminal. Animation follows the saved park clock, pauses with the game and uses the existing completed asset meshes. New transport capacity remains a later phase. The family mesh builders accept optional part indices while their default full-art path preserves the original primitive order. `rendering/transport-construction.js` owns cached stage meshes, smooth vertical settling, frustum checks and cleanup on completion/park change. `ParkModel.infrastructure.constructingAssets(park)` exposes cached active descriptors including linked bridges, invalidated only on ownership transitions. Reduced-motion/construction-motion settings keep staged static reveals without moving geometry. Temporary art is not a separate shadow caster; completed art and shadows use the existing static handoff. No new saved fields, timers, routes or capacity. Focused primitive parity and lifecycle/render checks passed in isolated execution; full CI and actual browser/device visual checks pending.
 
 - Recommended owner: regular ChatGPT. Prerequisites: GATE-06B.2 and 06B.3A. Build upon the existing game rather than recreating it. Reuse status(park,id), existing park-clock construction timing, renderer/animation settings, and the transport mesh builders; no second timer or ownership registry.
 

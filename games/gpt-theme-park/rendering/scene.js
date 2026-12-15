@@ -64,6 +64,7 @@ const ParkScene=(()=>{
   geo.setModelProfile(next);
   buildKey=selectionKey=ghostKey=null;
   construction.clearStages();
+  transportConstruction.clear();
   growthMeshes.clear();
  }
  const {vertexCount}=geo;
@@ -85,6 +86,7 @@ const ParkScene=(()=>{
  const {parking}=ParkParkingModels.create(geo,ParkModel,lamp);
  const {arrivalGround}=ParkWaterfrontModels.create(geo,ParkModel);
  const transportSiteModels=ParkTransportSiteModels.create(geo,ParkModel,lamp,ParkParkingModels.create,coachStop);
+ const transportConstruction=ParkTransportConstructionRenderer.create(ParkModel.infrastructure,transportSiteModels,{upload,releaseMesh});
  const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,completed=>gate(false,completed),completed=>{parking();transportSiteModels.drawCompleted(completed)},perimeter);
  const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
@@ -234,7 +236,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){parkedCars.clear();if(rideMeshes.size)clearRideMeshes();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches,!!titleCamera&&titleLook?.expanded===true,titleSeconds);buffers.setProfiler?.(null);return triangles}
+ if(menu){transportConstruction.clear();parkedCars.clear();if(rideMeshes.size)clearRideMeshes();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches,!!titleCamera&&titleLook?.expanded===true,titleSeconds);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  wasteRenderer.sync(waste?.groundMess,waste?.bins);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
@@ -460,6 +462,7 @@ const ParkScene=(()=>{
   mesh(waterMesh);
   gl.uniform1f(loc.uWaterFlow,0);
  }
+ transportConstruction.draw(transportPark,mesh,vehicleVisibility,placementMotion&&animate);
  construction.drawBarriers(mesh);
  mesh(carnivalMesh);
  if(selection)overlay(selectionOutline);
@@ -511,5 +514,5 @@ const ParkScene=(()=>{
 
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
+ return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,transportConstructionAnimating:transportConstruction.animating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

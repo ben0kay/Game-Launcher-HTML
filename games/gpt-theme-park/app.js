@@ -1445,6 +1445,8 @@
  const hadGrowth=!!growthFrame;growthFrame=inPark?growthFX.frame(now,settings.pathMotion):null;if(growthFrame||hadGrowth)frames.dirty=true;
  if(inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()||S.coasterAnimating?.()))frames.dirty=true;
  const ambientMotion=inPark&&run&&settings.motion&&!reduced&&(S.waterAnimating?.()||S.upgradeAnimating?.());
+ const transportMotion=inPark&&run&&settings.pathMotion&&settings.motion&&!reduced&&S.transportConstructionAnimating?.();
+ if(transportMotion)frames.dirty=true;
  if(inPark&&run&&(S.hoardingAnimating?.()||S.celebrationAnimating?.()||ambientMotion))frames.dirty=true;
  if(walkingPOV?.active){if(walkingPOV.step(dt,paused||loadDialog.open))frames.dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
@@ -1461,8 +1463,8 @@
  if(prof){const metrics=S.renderStats();prof.finish({drawn,people:visitors.guests.length+crew.workers.length,...metrics,...(prof.recording?{configuration:debug.configuration}:{})})}
  const wallMotion=inPark&&run&&(S.hoardingAnimating?.()||S.celebrationAnimating?.());
  frames.end();
- if(frames.dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()||S.coasterAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||ambientMotion&&!phone.matches||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)frames.request();
- else if(inPark)frames.delay(run&&(ambientMotion||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)?17:180);
+ if(frames.dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()||S.coasterAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||transportMotion&&!phone.matches||ambientMotion&&!phone.matches||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)frames.request();
+ else if(inPark)frames.delay(run&&(transportMotion||ambientMotion||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)?17:180);
  else frames.idle();
  }
  for(const d of [settingsDialog,menuDialog,guideDialog,researchDialog,leaveDialog,saveDialog,loadDialog,recruitmentDialog,assignmentPromptDialog])d.addEventListener('close',invalidate);

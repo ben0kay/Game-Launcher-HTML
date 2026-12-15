@@ -7,15 +7,16 @@ const ParkRoadModels=(()=>{
    const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*width/2,nz=dx/l*width/2;
    quad([a[0]+nx,.09,a[1]+nz],[b[0]+nx,.09,b[1]+nz],[b[0]-nx,.09,b[1]-nz],[a[0]-nx,.09,a[1]-nz],col);
   }
-  function coachStop(X,shadowsOnly=false){
+  function coachStop(X,shadowsOnly=false,part){
    const F=ParkModel.FRONTAGE,{bayNear,bayFar}=F,z=F.plazaWidth?bayNear-.7:F.gateZ+1.15;
-   if(!shadowsOnly){
+   if(!shadowsOnly&&(part===undefined||part===1)){
     const a=X-5.5,b=X+5.5,near=bayNear+.35,far=bayFar-.35;
     line([a,near],[b,near],'#eac371',.14);
     line([a,near],[a,far],'#eac371',.14);
     line([b,near],[b,far],'#eac371',.14);
     for(let k=0;k<4;k++)line([a+.5+k*2.65,far],[a+1.9+k*2.65,far],'#eac371',.12);
    }
+   if(part!==undefined&&part!==2)return;
    box(X,.05,z,.12,2.05,.12,palette.dark);
    box(X,1.72,z,.65,.48,.14,palette.teal);
    box(X,1.85,z+.09,.40,.23,.026,palette.cream);

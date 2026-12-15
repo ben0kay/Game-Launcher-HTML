@@ -2,21 +2,24 @@
 const ParkExteriorPortMesh=(()=>{
  function create({geo,basis,box,cylinder,lamp,isShadowsOnly}){
   const road='#596778',concrete='#cbc9bc',paint='#f2e6c7',dark='#344e68';
-  function port(s){
+  function port(s,part){
+   const show=n=>part===undefined||part===n;
    const f=s.footprint,t=s.terminal,q=s.quayX,z=(f.minZ+f.maxZ)/2,d=f.maxZ-f.minZ;
    const a=s.approach,ax=(a.minX+a.maxX)/2;
-   box(ax,.061,(a.minZ+a.maxZ)/2,a.maxX-a.minX,.065,a.maxZ-a.minZ,road);
+   if(show(0)){box(ax,.061,(a.minZ+a.maxZ)/2,a.maxX-a.minX,.065,a.maxZ-a.minZ,road);
    box(a.maxX-1,.13,(a.minZ+a.maxZ)/2,1.6,.055,a.maxZ-a.minZ,concrete);
    box((q+f.maxX)/2,.058,z,f.maxX-q,.10,d-1,concrete);
    // Quay, deck and pile-supported finger pier project over the water.
-   box(q,-.55,z,5,.93,d-2,'#9ca5a5');
-   box((f.minX+q)/2,.27,s.pierZ,q-f.minX,.17,8,'#9ca8b0');
+   box(q,-.55,z,5,.93,d-2,'#9ca5a5');}
+   if(show(1)){box((f.minX+q)/2,.27,s.pierZ,q-f.minX,.17,8,'#9ca8b0');
    for(const X of [f.minX+2,q-3])for(const Z of [s.pierZ-3,s.pierZ+3])cylinder(X,-.8,Z,.34,.34,1.1,dark,8);
    box(q-1.8,.38,s.berth.z,1.2,.15,s.berthLength,'#e3dcc5');
    for(let Z=s.berth.z-s.berthLength/2+2;Z<s.berth.z+s.berthLength/2;Z+=7){
     cylinder(q-2,.53,Z,.35,.35,.55,dark,8);
     box(q-2.65,.15,Z,.8,.4,1.5,'#3a4652');
    }
+   }
+   if(!show(2))return;
    // Terminal: concrete plinth, blue glazed facade, roof overhang, clerestory,
    // passenger canopy, doors, ticket hall facade and two access ramps.
    box(t.x,.16,t.z,t.width+1,.28,t.depth+1,'#b7b8ad');

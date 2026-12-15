@@ -36,7 +36,7 @@ const ParkTransportInfrastructure=(()=>{
      records.set(row.id,row);
      if(Number.isFinite(row.completesAt))pending.add(row);
     }
-    current={records,pending,completed:null,nextFinish:Infinity};
+    current={records,pending,completed:null,constructing:null,nextFinish:Infinity};
     for(const row of pending)current.nextFinish=Math.min(current.nextFinish,row.completesAt);
     cache.set(park,current);
    }
@@ -75,6 +75,7 @@ const ParkTransportInfrastructure=(()=>{
    (park.transportSites??=[]).push(row);
    current.records.set(id,row);
    current.pending.add(row);
+   current.constructing=null;
    current.nextFinish=Math.min(current.nextFinish,completesAt);
    return result;
   }
@@ -90,7 +91,7 @@ const ParkTransportInfrastructure=(()=>{
      changed=true;
     }else current.nextFinish=Math.min(current.nextFinish,row.completesAt);
    }
-   if(changed)current.completed=null;
+   if(changed)current.completed=current.constructing=null;
    return changed;
   }
   // Identity acts as the static art revision. Starting work and advancing time
@@ -110,6 +111,20 @@ const ParkTransportInfrastructure=(()=>{
     current.completed=built.length?Object.freeze(built):EMPTY;
    }
    return current.completed;
+  }
+  // Stable transient active descriptors, including linked bridges.
+  function constructingAssets(park){
+   if(!park?.transportSites)return EMPTY;
+   const current=runtime(park);
+   if(!current.constructing){
+    const active=[];
+    for(const row of current.pending){
+     const site=siteFor(row.id);active.push(site);
+     const bridge=bridges.get(row.id);if(bridge)active.push(bridge);
+    }
+    current.constructing=active.length?Object.freeze(active):EMPTY;
+   }
+   return current.constructing;
   }
   function restore(raw,minutes){
    if(raw===undefined)return undefined;
@@ -135,7 +150,7 @@ const ParkTransportInfrastructure=(()=>{
    }
    return rows.length?rows:undefined;
   }
-  return {sites,siteFor,siteAt,footprints,status,quote,purchase,finishConstruction,completedAssets,restore};
+  return {sites,siteFor,siteAt,footprints,status,quote,purchase,finishConstruction,completedAssets,constructingAssets,restore};
  }
  return {create};
 })();
