@@ -102,6 +102,18 @@ const cache=target.routeCache.search;
 assert.equal(select().worker,far);
 assert.equal(target.routeCache.search,cache);
 
+// Real dispatcher and ordinary movement integration: an emergency approach
+// moves exactly 1.5 times the stamina-adjusted distance on an unobstructed segment.
+const response=setup();response.park.speed=1;
+const responding= response.crew.workers[0];
+place(responding,key(19,31));responding.stamina=100;responding.hunger=0;responding.thirst=0;responding.toilet=0;responding.welfareCheck=100;
+const call=response.sim.triggerMedical(response.add(19,37));assert(call);
+const start={x:responding.x,z:responding.z},basePace=Staff.walkingPace(responding);
+response.tick(.1);
+assert.equal(responding.job?.provider.id,'medical-response');
+assert(Math.abs(Math.hypot(responding.x-start.x,responding.z-start.z)-basePace*.15)<1e-7);
+assert.equal(call.progress,0);
+
 const s=setup({ids:['medic_mina','medic_nadia']});
 const p1=s.add(19,35),p2=s.add(19,37);
 const [w1,w2]=s.crew.workers;
@@ -113,7 +125,8 @@ assert.equal(s.sim.facilities.admit('missing',p1),false);
 s.until(()=>s.sim.medical.statistics().treating===2);
 assert.equal(i1.job.worker,w1);assert.equal(i2.job.worker,w2);
 assert.equal(i1.status,'treating');
-const startX=p1.x,startZ=p1.z,hunger=p1.hunger;
+const startX=p1.x,startZ=p1.z;
+const before=Object.fromEntries(['hunger','thirst','toilet','boredom','elapsed','stamina','mood'].map(k=>[k,p1[k]]));
 p1.departureReason='fixture';
 s.park.speed=0;
 const frozen=i1.progress;
@@ -121,7 +134,8 @@ s.tick(10,10,15);assert.equal(i1.progress,frozen);
 s.park.speed=4;
 for(let i=0;i<20;i++)s.tick(.05,10,15);
 assert(Math.abs(i1.progress-frozen-4)<1e-8);
-assert(p1.hunger>hunger);assert.equal(p1.x,startX);assert.equal(p1.z,startZ);
+for(const k of ['hunger','thirst','toilet','boredom','elapsed'])assert.equal(p1[k],before[k],k+' must freeze during medical care');
+assert(p1.stamina<before.stamina);assert(p1.mood<before.mood);assert.equal(p1.x,startX);assert.equal(p1.z,startZ);
 assert.equal(p1.stage,Medical.stage);
 assert(i2.progress>i1.progress);
 

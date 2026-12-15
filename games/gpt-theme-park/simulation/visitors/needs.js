@@ -116,8 +116,8 @@ const ParkNeeds=(()=>{
   // It never changes needs, fatigue, boredom accumulation or queue penalties.
   const sceneryRelief=boredomPenalty>0&&activity.exploring&&Number.isFinite(sceneryInfluence)&&Number.isFinite(guest.sceneryAppreciation)
    ?Math.max(0,Math.min(1,sceneryInfluence))*Math.max(0,Math.min(.4,guest.sceneryAppreciation)):0;
-  const moodRate=recovery+(activity.moodRecovery||0)+(staffLife?.leisure?.moodRecovery??0)-above(discomfort,balance.uncomfortable)*balance.discomfort
-   -boredomPenalty*(1-sceneryRelief)-waitPenalty;
+  const moodRate=activity.moodRateOverride??(recovery+(activity.moodRecovery||0)+(staffLife?.leisure?.moodRecovery??0)-above(discomfort,balance.uncomfortable)*balance.discomfort
+   -boredomPenalty*(1-sceneryRelief)-waitPenalty);
   const mood=guest.mood+moodRate*dt-environmentLoss;
   if(entertainment){
    const seconds=Math.min(dt,entertainment.remaining);

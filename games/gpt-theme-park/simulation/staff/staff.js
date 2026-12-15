@@ -379,7 +379,7 @@ const ParkStaff=(()=>{
        (!provider.eligible||provider.eligible(worker,target)));
       if(!eligible.length)continue;
       const match=provider.requested.travelTime
-       ?RequestedJobs.fastest(net,target,eligible,provider.requested.routeBudget,walkingPace,Movement.center,M.TILE)
+       ?RequestedJobs.fastest(net,target,eligible,provider.requested.routeBudget,w=>walkingPace(w)*JobRegistry.approachPaceMultiplier(provider),Movement.center,M.TILE)
        :RequestedJobs.nearest(net,target.entry,eligible,provider.requested.routeBudget);
       if(match){
        if(match.worker.job)releaseJob(match.worker.job);
@@ -563,7 +563,8 @@ const ParkStaff=(()=>{
      if(next===undefined){releaseJob(job);return;}
      worker.target=next;
     }
-    walkPublic(worker,dt);
+    // Scale only approach movement distance, not elapsed work time or staff needs.
+    walkPublic(worker,dt*JobRegistry.approachPaceMultiplier(job.provider));
     if(worker.target===null)target.arrivedNode?.(worker.node);
     return;
    }

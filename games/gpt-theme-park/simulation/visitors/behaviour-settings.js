@@ -34,7 +34,8 @@ const ParkVisitorBalance=(()=>{
  const dining={needRate:.45,staminaRate:.65};
  const indoorAttraction={needRate:.65,staminaRate:-.065};
  const profiles={
-  walking,waiting,riding,resting,dining,indoorAttraction,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
+  walking,waiting,riding,resting,dining,indoorAttraction,
+  medical:{needRate:0,staminaRate:walkingStaminaRate,moodRateOverride:-.35},shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
   staffWalking:{needRate:.32,staminaRate:walkingStaminaRate},staffIdle:{needRate:.20,staminaRate:0},
   staffLab:{needRate:.20,staminaRate:-.35},
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}

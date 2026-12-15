@@ -240,6 +240,8 @@ const ParkVisitors=(()=>{
    getMinute:medicalOptions?.getMinute??(()=>park?.minutes??0),
    canHold:g=>!incidents?.held(g)&&!waste.isEating(g),
    onIncident(incident){
+    // Settle previously accrued ordinary needs before medical hold begins.
+    Needs.flushRoutine(incident.guest);
     incidents?.removeGuest(incident.guest);
     medicalOptions?.onIncident?.(incident);
    }
@@ -248,6 +250,7 @@ const ParkVisitors=(()=>{
    enumerable:true,configurable:true,get:()=>savedMedical??medical.snapshot()
   });
   function releasePatient(g,reason,severity){
+   Needs.flushRoutine(g);
    g.stage='wandering';g.turnWait=0;g.thinkIn=0;g.thought='curious';
    g.y=0;g.target=null;
    if(reason==='park-closed')g.departureReason??='parkClosed';

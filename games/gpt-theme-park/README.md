@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.505
+# GPT Theme Park — v0.5.506
+
+MED-04D — injured visitors freeze hunger/thirst/toilet/boredom and retain normal walking stamina drain, with a dedicated -0.35 mood/minute baseline. Medical response approaches use a reusable requested-job pace multiplier of 1.5×; shared travel estimates agree. Existing treatment, transport, wait limits, saves and movement frequency are unchanged. Focused checks passed; full suite and browser verification pending.
 
 VAL-01D: expanded `assets/models/library/signage.js` with reusable restroom pictograms and pylon, shared 3×5 glyph data retaining welfare separated-cell and lemonade merged-stroke styles, ordered rod paths/segments, and framed sign panels. Facilities, Skyloop, Splash and lemonade POV consume these helpers; original font styles, positions, colors, construction delays, WC wording and dynamic price keys are preserved. Direct before/after CPU builder tests matched 336 captures (11,416,320 finite numeric entries including delay streams), with six detail profiles, two origins, applicable part branches, and lemonade attachment price variants. Skyloop station only; full CI/rotated placed models/preview/device verification pending. No new rendering pipeline or gameplay changes.
 

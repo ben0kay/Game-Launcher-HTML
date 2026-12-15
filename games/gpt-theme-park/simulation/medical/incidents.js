@@ -104,7 +104,7 @@ const ParkMedicalIncidents=(()=>{
   }
   const provider={
    id:'medical-response',label:'Treating',roleIds:['medic'],priority:90,
-   requested:{limit:4,routeBudget:512,travelTime:true,interruptIdle:true},requests,
+   requested:{limit:4,routeBudget:512,travelTime:true,interruptIdle:true,approachPaceMultiplier:D.defaults.responsePaceMultiplier},requests,
    target({incident,slot}){
     cursor=incident.id;
     if(incident.team)return advanced.target(incident,slot,()=>active.get(incident.id)===incident);
@@ -126,7 +126,7 @@ const ParkMedicalIncidents=(()=>{
   };
   const activity={
    id:'medical-patient',priority:0,tryStart:()=>false,managedStages:[stage],
-   needsProfile:()=> 'waiting',tick:(dt,open)=>update(Calendar.toParkMinutes(dt),open),
+   needsProfile:()=> 'medical',tick:(dt,open)=>update(Calendar.toParkMinutes(dt),open),
    thought:g=>g.stage===stage?g.thought:null,
    thoughts:{
     medicalWaiting:{icon:'🩹',art:'injured-leg',label:'Waiting for first aid',tone:'negative',color:'#f27979',persistent:true,pulse:'waiting'},

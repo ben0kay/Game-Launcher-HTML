@@ -1110,10 +1110,12 @@ MED-03 review — v0.5.485: CI run 49583217997 passed MED-01/02/03, Trauma Centr
 
 #### MED-04 — Stretcher visuals, care animation & management UI (ChatGPT)
 
-**MED-04A implemented in v0.5.490; MED-04B building dashboard implemented in v0.5.492; individual medic presentation and session-only daily medic statistics implemented in v0.5.499; MED-04C.2 planned in QOL-03A; 2D medical overlay deferred; park-wide daily metrics remain optional.** · `med-04`
+**MED-04A implemented in v0.5.490; MED-04B building dashboard implemented in v0.5.492; individual medic presentation and session-only daily medic statistics implemented in v0.5.499; MED-04C.2 planned in QOL-03A; 2D medical overlay deferred; MED-04D patient needs and response pace implemented in v0.5.506; park-wide daily metrics remain optional.** · `med-04`
 
 - Use MED-03's authoritative group/pose contract to author a reusable stretcher mesh, lying patient pose, synchronized front/rear medic carrying poses and treatment/escort visuals. Keep minor treatment stationary, transport poses consistent through turns and release safely at admission; reuse character/crowd templates and renderer batching, not separate movement logic or per-frame geometry construction.
 - MED-04C.2 — medical notifications: implement as the first consumer within QOL-03A (regular ChatGPT), using existing incident events and the shared priority toast foundation. Existing overhead icons are retained. MED-04C.1 — medical 2D map overlay explicitly deferred by owner; no map dependency. Park-wide daily resolved/unmet cases and response times remain optional follow-up work; reuse authoritative data and debug injury triggers.
+
+- MED-04D — implemented in v0.5.506 (regular ChatGPT): dedicated medical needs profile freezes hunger, thirst, toilet and boredom; normal walking stamina drain and gentle -0.35 mood/minute baseline; 1.5× emergency approach pace via shared requested-job provider hook. Preserve treatment/transport timings and waiting limit. Focused checks; integrated/browser verification outstanding.
 
 - PERSON-UI-01 (implemented in v0.5.497) provides the [shared person inspector foundation](docs/person-inspectors.md) for individual medic presentation. The entertainer section is the first role-specific example.
 

@@ -1,6 +1,8 @@
 'use strict';
 
 const ParkStaffJobs=(()=>{
+ // A requested public-path job may opt into a bounded approach-only pace.
+ const approachPaceMultiplier=provider=>provider?.requested?.approachPaceMultiplier??1;
  function create(roles,definitions){
   const providers=new Map();
   for(const definition of definitions){
@@ -12,17 +14,18 @@ const ParkStaffJobs=(()=>{
       !Number.isFinite(priority)||typeof target!=='function'||
       (requested!==undefined&&(localAt!==undefined||typeof requests!=='function'||definition.stationary||
        !Number.isSafeInteger(requested.limit)||requested.limit<1||requested.limit>8||
-       !Number.isSafeInteger(requested.routeBudget)||requested.routeBudget<1||requested.routeBudget>16384))||
+       !Number.isSafeInteger(requested.routeBudget)||requested.routeBudget<1||requested.routeBudget>16384||
+       (requested.approachPaceMultiplier!==undefined&&(!Number.isFinite(requested.approachPaceMultiplier)||requested.approachPaceMultiplier<1||requested.approachPaceMultiplier>3))))||
       (localAt===undefined?requested===undefined&&typeof sites!=='function':typeof localAt!=='function'||typeof localKey!=='function'||definition.stationary===true)||
       (welfarePolicy!==undefined&&welfarePolicy!=='finish-work')||
       (sync!==undefined&&typeof sync!=='function')||(eligible!==undefined&&typeof eligible!=='function'))
     throw new TypeError('Invalid staff job definition: '+id);
-   providers.set(id,Object.freeze({...definition,priority,roleIds:Object.freeze([...roleIds])}));
+   providers.set(id,Object.freeze({...definition,...(requested?{requested:Object.freeze({...requested})}:{}),priority,roleIds:Object.freeze([...roleIds])}));
   }
   return Object.freeze([...providers.values()].sort((a,b)=>b.priority-a.priority));
  }
 
- return {create};
+ return {create,approachPaceMultiplier};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkStaffJobs;
