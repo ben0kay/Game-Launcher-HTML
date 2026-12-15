@@ -960,7 +960,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 
 **Implemented in v0.5.439** · `sec-02a`
 
-- 4×3, $3,500, 3 kW, 12 park-minute shared assembly; ten camera slots per connected operational office. Cached capacity and shared inspector; guards do not require an office. No new save fields.
+- Redesigned to 7×5 in v0.5.442 (original 4×3 retained as a save-only legacy layout); $3,500, 3 kW, 12 park-minute shared assembly; ten camera slots per connected operational office. Cached capacity and shared inspector; guards do not require an office. No new save fields.
 
 ##### SEC-02B — CCTV cameras and detection
 

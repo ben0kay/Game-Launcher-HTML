@@ -6,6 +6,7 @@
 // historical ID. Persistence compiles the reverse map once; loading still uses
 // the original layout and never replaces a placed legacy building in situ.
 const ParkAssetLayouts=Object.freeze({
+ security_office:Object.freeze({current:2,legacy:Object.freeze({1:'security_office_legacy'})}),
  recruitment:Object.freeze({current:2,legacy:Object.freeze({1:'recruitment_legacy'})}),
  staff_lounge:Object.freeze({current:2,legacy:Object.freeze({1:'staff_lounge_legacy'})}),
  ferris_wheel:Object.freeze({current:2,legacy:Object.freeze({1:'ferris_wheel_legacy'})}),

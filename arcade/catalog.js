@@ -9527,7 +9527,7 @@ const GAMES = [
                     "id": "sec-02a",
                     "title": "SEC-02A — Security office (ChatGPT)",
                     "items": [
-                      "Implemented in v0.5.439. Build a 4×3 Security Office for $3,500 under Facilities → Security; shared assembly takes 12 park minutes and uses 3 kW. Each connected operational office contributes ten camera slots through the cached office service. Shared inspector displays capacity; no new save fields."
+                      "Implemented in v0.5.439. Redesigned in v0.5.442. Build a 7×5 Security Office for $3,500 under Facilities → Security; shared assembly takes 12 park minutes and uses 3 kW. Each connected operational office contributes ten camera slots through the cached office service. Shared inspector displays capacity; no new save fields. Original 4×3 offices retain their legacy footprint until relocated."
                     ]
                   },
                   {

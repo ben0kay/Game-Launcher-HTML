@@ -734,7 +734,7 @@ const ParkFacilityModels=(()=>{
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
    }
  // Static control office; no live monitor textures or bespoke animation.
- function securityOffice(x,z){
+ function securityOfficeLegacy(x,z){
   const navy=surface('#293e5b','paintedMetal'),trim=surface('#e0dfd5','concrete'),base=surface('#a9b6bd','concrete');
   const glass=surface('#709caf','glass'),dark=surface('#1c2b3c','paintedMetal'),blue=surface('#456d9d','paintedMetal');
   box(x,.02,z,7.84,.12,5.84,base);
@@ -784,8 +784,86 @@ const ParkFacilityModels=(()=>{
   rod([x+1.39,3.60,z-.96],[x+2.17,3.60,z-.96],.028,dark,5);
   box(x+1.78,3.86,z-.96,.10,.07,.10,'#a9bcd1');
  }
+ // Expanded headquarters: tall central lobby and two lower monitoring wings.
+ function securityOffice(x,z){
+  const navy=surface('#293e5b','paintedMetal'),trim=surface('#e0dfd5','concrete'),stone=surface('#a9b6bd','concrete');
+  const dark=surface('#182a3d','paintedMetal'),blue=surface('#4876aa','paintedMetal'),glass=surface('#769eaf','glass');
+  const gold='#e9c66a',white='#e6edf0',light='#f9e2ac';
+  const B=(a,y,b,w,h,d,c)=>box(x+a,y,z+b,w,h,d,c);
+  const R=(a,b,r,c,n=5)=>rod([x+a[0],a[1],z+a[2]],[x+b[0],b[1],z+b[2]],r,c,n);
+  B(0,.02,0,13.84,.12,9.84,stone);
+  B(0,.14,0,13.60,.065,9.60,'#d5d8d5');
+  B(0,.205,-.74,12.36,3.14,6.92,navy);
+  B(0,.205,-.74,12.46,.28,7.02,trim);
+  B(0,3.345,-.74,12.62,.20,7.16,trim);
+  B(0,3.545,-.74,12.32,.095,6.86,dark);
+  B(0,.205,.01,4.28,4.56,7.74,navy);
+  B(0,4.765,.01,4.56,.22,7.98,trim);
+  B(0,4.985,.01,4.24,.10,7.64,dark);
+  B(0,.205,3.91,2.56,2.46,.13,dark);
+  for(const side of [-1,1]){
+   B(side*.58,.30,4.00,1.06,2.18,.055,glass);
+   B(side*.14,1.06,4.058,.075,.35,.045,trim);
+   B(side*1.51,.205,3.89,.24,4.54,.20,trim);
+   B(side*1.15,2.94,3.905,.09,1.25,.075,trim);
+  }
+  B(0,2.93,3.93,2.20,1.28,.065,glass);
+  B(0,2.94,4.00,.075,1.24,.035,dark);
+  B(0,2.55,4.09,3.52,.22,.94,blue);
+  B(0,4.28,3.93,3.16,.39,.16,dark);
+  const letters={S:[[0,1,1,1],[0,1,0,.5],[0,.5,1,.5],[1,.5,1,0],[1,0,0,0]],E:[[0,0,0,1],[0,1,1,1],[0,.5,.8,.5],[0,0,1,0]],C:[[1,1,0,1],[0,1,0,0],[0,0,1,0]],U:[[0,1,0,0],[0,0,1,0],[1,0,1,1]],R:[[0,0,0,1],[0,1,1,1],[1,1,1,.5],[1,.5,0,.5],[0,.5,1,0]],I:[[.5,0,.5,1]],T:[[0,1,1,1],[.5,1,.5,0]],Y:[[0,1,.5,.5],[1,1,.5,.5],[.5,.5,.5,0]]};
+  for(const [i,l] of [...'SECURITY'].entries())for(const [a,b,c,d] of letters[l]){
+   const start=-1.27+i*.34;
+   R([start+a*.24,4.36+b*.22,4.03],[start+c*.24,4.36+d*.22,4.03],.019,white,4);
+  }
+  B(0,4.77,3.91,.94,.53,.19,navy);
+  const P=(a,b)=>[x+a,5.00+b,z+4.015];
+  tri(P(-.31,.20),P(-.25,-.07),P(0,-.24),gold);
+  tri(P(-.31,.20),P(0,-.24),P(.31,.20),gold);
+  tri(P(.31,.20),P(0,-.24),P(.25,-.07),gold);
+  B(-.055,4.97,4.027,.28,.13,.028,navy);
+  B(.13,4.93,4.027,.075,.19,.028,navy);
+  for(const side of [-1,1]){
+   for(const off of [2.90,4.20,5.50]){
+    const a=side*off;
+    B(a,.76,2.76,1.17,1.75,.12,dark);
+    B(a,.85,2.84,1.02,1.56,.055,glass);
+    B(a,.86,2.901,.045,1.53,.028,dark);
+    B(a,.87,2.921,.82,.16,.025,'#496477');
+    B(a-.24,1.06,2.925,.31,.25,.022,'#405b72');
+    B(a+.24,1.06,2.925,.31,.25,.022,'#a3c9d1');
+   }
+   B(side*4.20,2.60,2.96,3.91,.18,.49,blue);
+   B(side*6.05,.205,2.74,.21,3.14,.22,trim);
+   B(side*6.20,1.04,-1.32,.10,1.55,2.14,dark);
+   B(side*6.27,1.13,-1.32,.045,1.37,1.97,glass);
+   B(side*6.31,1.13,-1.32,.028,1.37,.06,trim);
+   B(side*4.39,.205,3.76,3.42,.30,.93,trim);
+   B(side*4.39,.505,3.76,3.20,.045,.73,'#596e47');
+   for(const off of [-1.14,-.57,0,.57,1.14]){
+    sphere(x+side*4.39+off,.69,z+3.76,.27,.23,.29,'#568b4d',6,3);
+    if(Math.abs(off)>.5)sphere(x+side*4.39+off,.86,z+3.88,.085,.075,.085,'#e1a3aa',5,3);
+   }
+   B(side*2.12,.205,4.42,.18,.63,.18,dark);
+   B(side*2.12,.72,4.42,.13,.15,.13,light);
+   B(side*1.70,1.43,4.02,.18,.47,.14,dark);
+   B(side*1.70,1.51,4.105,.10,.30,.04,light);
+   B(side*4.14,3.64,-1.23,1.54,.48,1.18,stone);
+   for(let i=0;i<5;i++)B(side*4.14,3.71+i*.075,-.628,1.22,.033,.027,dark);
+  }
+  B(0,.205,-4.231,1.30,2.13,.12,dark);
+  B(0,.28,-4.305,1.12,1.91,.055,blue);
+  B(.40,1.13,-4.348,.08,.12,.04,trim);
+  for(const a of [-4.7,4.7])B(a,1.21,-4.24,1.45,.65,.12,dark);
+  cylinder(x+1.18,5.085,z-1.35,.25,.25,.12,stone,8);
+  R([1.18,5.205,-1.35],[1.18,5.91,-1.35],.04,dark);
+  R([.82,5.63,-1.35],[1.54,5.63,-1.35],.028,dark);
+  B(-1.06,5.085,-1.15,.90,.32,.80,stone);
+  B(1.18,5.87,-1.35,.10,.07,.10,'#a9bcd1');
+ }
   return {restroomSign,restroom,models:{
    security_office:{build:({x,z})=>securityOffice(x,z)},
+   security_office_legacy:{build:({x,z})=>securityOfficeLegacy(x,z)},
    recycling_centre:{build:({x,z})=>recyclingCentre(x,z)},
    maintenance_depot:{build:({x,z})=>maintenanceDepot(x,z)},
    staff_training_centre:{build:({x,z})=>staffTrainingCentre(x,z)},

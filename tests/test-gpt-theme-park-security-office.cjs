@@ -4,10 +4,10 @@ const root='../games/gpt-theme-park/';
 const M=require(root+'model.js');
 const Offices=require(root+'simulation/security/offices.js');
 const office=M.items.security_office;
-assert.deepEqual([office.w,office.h,office.cost,office.securityOffice.cameraCapacity,office.utilities.electricityKw],[4,3,3500,10,3]);
+assert.deepEqual([office.w,office.h,office.cost,office.securityOffice.cameraCapacity,office.utilities.electricityKw],[7,5,3500,10,3]);
 assert.equal(office.catalogueGroup,'security');
 assert(Object.isFrozen(office.securityOffice));
-const b={id:'security_office',x:16,z:34,rot:0},c={id:'security_office',x:22,z:34,rot:0};
+const b={id:'security_office',x:16,z:30,rot:0},c={id:'security_office',x:24,z:30,rot:0};
 const paths=new Set([...M.frontageTiles(M.shopFront(b)),...M.frontageTiles(M.shopFront(c))].map(p=>M.tileKey(p)));
 const distance=new Int32Array(M.KEY_COUNT).fill(-1);
 for(const key of paths)distance[key]=0;
@@ -33,13 +33,27 @@ const facility=require(root+'assets/models/facilities.js');
 facility.create(geo,M).models.security_office.build({x:0,z:0});
 assert(vertices.length>0&&vertices.every(Number.isFinite));
 for(let i=0;i<vertices.length;i+=10){
- assert(Math.abs(vertices[i])<=4+1e-6);
+ assert(Math.abs(vertices[i])<=7+1e-6);
  assert(vertices[i+1]>=-1e-6&&vertices[i+1]<=office.height+1e-6);
- assert(Math.abs(vertices[i+2])<=3+1e-6);
+ assert(Math.abs(vertices[i+2])<=5+1e-6);
 }
 const count=vertices.length;
 const equipment=require(root+'assets/models/characters/equipment.js').create(geo);
 require(root+'assets/models/characters/staff.js').create(geo,equipment).staffUniform({uniform:role.uniform},1,.48);
 assert(vertices.length>count&&vertices.every(Number.isFinite));
 assert(M.normalize(M.defaults()));
+const legacy=M.items.security_office_legacy;
+assert.deepEqual([legacy.w,legacy.h,legacy.securityOffice.cameraCapacity],[4,3,10]);
+assert.equal(legacy.catalogueOrder,undefined);
+const migration=require(root+'persistence/migrations.js').create(M.items,require(root+'assets/layouts.js'));
+assert.equal(migration.restoreBuilding({id:'security_office'},3).id,'security_office_legacy');
+assert.deepEqual(migration.stamp({id:'security_office'}),{id:'security_office',layout:2});
+assert.equal(migration.relocationId('security_office_legacy'),'security_office');
+const oldVertices=[],oldGeo=geometry.create(()=>oldVertices);
+facility.create(oldGeo,M).models.security_office_legacy.build({x:0,z:0});
+for(let i=0;i<oldVertices.length;i+=10){
+ assert(Math.abs(oldVertices[i])<=4+1e-6);
+ assert(Math.abs(oldVertices[i+2])<=3+1e-6);
+ assert(oldVertices[i+1]<=legacy.height+1e-6);
+}
 console.log('SEC-02A office metadata, connectivity, capacity, closure, power, removal, mesh bounds and guard uniform passed.');
