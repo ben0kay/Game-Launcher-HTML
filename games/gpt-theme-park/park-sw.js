@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.515';
+const CACHE = PREFIX + 'v0.5.516';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -183,13 +183,14 @@ const assets = new Set([
   'assets/models/furniture.js?v=3',
   'assets/models/decor.js?v=4',
   'assets/models/ground-mess.js?v=2',
-  'assets/models/library/signage.js?v=2',
+  'assets/models/library/signage.js?v=3',
+  'assets/models/library/props.js?v=1',
   'assets/models/library/railings.js?v=1',
   'assets/models/library/architecture/windows.js?v=1',
   'assets/models/library/architecture/doors.js?v=1',
   'assets/models/library/architecture/shells.js?v=1',
   'assets/models/library/architecture/fixtures.js?v=1',
-  'assets/models/shops.js?v=18',
+  'assets/models/shops.js?v=19',
   'assets/models/facilities.js?v=25',
   'assets/models/registry.js?v=5',
   'assets/models/rides/spinners.js?v=10',

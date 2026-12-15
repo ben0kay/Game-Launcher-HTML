@@ -5,6 +5,7 @@ const ParkShopModels=(()=>{
  const fixtures=typeof ParkModelFixtures!=='undefined'?ParkModelFixtures:require('./library/architecture/fixtures.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('./library/railings.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
+ const props=typeof ParkModelProps!=='undefined'?ParkModelProps:require('./library/props.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
  function create(geo,ParkModel){
   const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount}=geo;
@@ -221,25 +222,11 @@ const ParkShopModels=(()=>{
   const {teal,yellow,cream}=lemonadeColors;
   const metal=surface('#8eaaa8','polishedMetal'),dark=surface('#264b49','paintedMetal'),juice=surface('#f0d260','glass');
   // Dispenser, liquid-colored chamber, lid, tap and drip tray.
-  box(-.48,1.165,1.42,.40,.055,.30,dark);
-  box(-.48,1.22,1.42,.34,.08,.24,metal);
-  cylinder(-.48,1.30,1.42,.15,.15,.33,juice,12);
-  cylinder(-.48,1.63,1.42,.17,.17,.05,dark,12);
-  cylinder(-.48,1.68,1.42,.045,.045,.035,metal,8);
-  box(-.48,1.31,1.58,.08,.055,.13,metal);
-  box(-.48,1.27,1.64,.055,.08,.055,dark);
-  box(-.48,1.165,1.565,.24,.025,.13,metal);
-  for(const X of [-.55,-.48,-.41])box(X,1.191,1.565,.022,.009,.105,dark);
+  props.drinkDispenser(geo,[-.48,1.165,1.42],{dark,metal,juice});
   // Cup stacks, straws, register, keys and receipt.
-  cylinder(-.025,1.165,1.49,.067,.093,.20,cream,10);
-  for(const Y of [1.22,1.28,1.34])cylinder(-.025,Y,1.49,.092,.092,.016,'#d6bb8f',8);
-  cylinder(.29,1.165,1.53,.052,.065,.10,'#f5d174',8);
-  for(let i=0;i<4;i++)rod([.26+i*.02,1.20,1.53],[.26+i*.02,1.38+i*.01,1.53],.009,i%2?'#ed7560':'#faf0d2',4);
-  box(.55,1.165,1.40,.31,.075,.23,dark);
-  box(.55,1.24,1.36,.26,.10,.12,surface('#35545d','plastic'));
-  box(.55,1.26,1.425,.20,.055,.012,surface('#9bc6b7','emissive'));
-  for(let i=0;i<3;i++)box(.47+i*.065,1.246,1.49,.04,.018,.035,cream);
-  box(.66,1.245,1.48,.055,.012,.12,'#fff9ec');
+  props.cupStack(geo,[-.025,1.165,1.49],{cream});
+  props.strawHolder(geo,[.29,1.165,1.53],{});
+  props.cashRegister(geo,[.55,1.165,1.40],{dark,cream});
   // Fruit and prep tray behind the serving counter.
   box(-.22,1.50,.47,.37,.045,.23,surface('#b58a55','wood'));
   for(const [X,Z] of [[-.34,.44],[-.20,.44],[-.29,.53]])sphere(X,1.59,Z,.067,.048,.05,yellow,8,4,true);
@@ -248,9 +235,8 @@ const ParkShopModels=(()=>{
   box(.23,1.50,.47,.10,.17,.10,surface('#b1ba94','glass'));
   box(.23,1.67,.47,.065,.035,.065,teal);
   // Hanging menu. The price itself is a bounded cached variant.
-  signage.framedPanel(geo,.54,[1.79,1.49,.48,.26,.065,dark],[1.807,1.527,.44,.225,.010,'#fff1cb']);
-  shopSign('FRESH',.54,1.965,1.539,.34,.055,teal);
-  for(const X of [.37,.71])rod([X,2.05,1.49],[X,2.12,1.49],.015,metal,4);
+  signage.mountedShopPanel(geo,.54,{frame:[1.79,1.49,.48,.26,.065,dark],inset:[1.807,1.527,.44,.225,.010,'#fff1cb'],
+   text:['FRESH',1.965,1.539,.34,.055,teal],mounts:[.37,.71].map(X=>[[X,2.05,1.49],[X,2.12,1.49],.015,metal,4])});
  }
  function lemonadeFitout(){
   const {teal,yellow,cream}=lemonadeColors;
@@ -261,32 +247,18 @@ const ParkShopModels=(()=>{
    box(X,.99,1.535,.10,1.12,.024,cream);
   }
   // The existing blank lamp becomes the mounting point for a branded fascia.
-  signage.framedPanel(geo,0,[2.10,1.86,1.65,.29,.07,dark],[2.123,1.901,1.59,.243,.012,cream]);
-  box(0,2.13,1.914,1.55,.018,.012,yellow);
-  shopSign('LEMONADE',0,2.167,1.922,1.36,.165,teal);
+  signage.mountedShopPanel(geo,0,{frame:[2.10,1.86,1.65,.29,.07,dark],inset:[2.123,1.901,1.59,.243,.012,cream],
+   accent:[2.13,1.914,1.55,.018,.012,yellow],text:['LEMONADE',2.167,1.922,1.36,.165,teal]});
   for(const X of [-.73,.73]){
    sphere(X,2.255,1.932,.047,.033,.015,yellow,6,3,true);
   }
   // Working back wall: continuous shelf, brackets, stock and supplies.
-  box(0,1.31,-.31,1.22,.055,.31,wood);
-  box(0,1.77,-.31,1.22,.055,.31,wood);
-  for(const X of [-.52,.52]){
-   box(X,1.20,-.43,.045,.12,.08,metal);
-   box(X,1.66,-.43,.045,.12,.08,metal);
-  }
+  props.wallShelves(geo,[0,1.31,-.31],{wood,metal});
   // Spare cup sleeves and two labelled bottles on the rear shelves.
-  for(const X of [-.48,-.33]){
-   cylinder(X,1.825,-.29,.060,.072,.175,cream,8);
-   box(X,1.86,-.221,.075,.06,.012,yellow);
-  }
-  for(const [X,color] of [[.33,'#f1cf64'],[.49,'#9fc5a1']]){
-   cylinder(X,1.825,-.30,.055,.055,.12,color,8);
-   cylinder(X,1.945,-.30,.025,.025,.045,teal,8);
-   box(X,1.86,-.241,.068,.042,.012,cream);
-  }
+  for(const X of [-.48,-.33])props.sleevedCup(geo,X,1.825,-.29,{cream,label:yellow});
+  for(const [X,color] of [[.33,'#f1cf64'],[.49,'#9fc5a1']])props.labelledBottle(geo,X,1.825,-.30,{color,cap:teal,label:cream});
   // Fruit crate and folded cloth on the lower shelf.
-  box(-.43,1.365,-.30,.31,.075,.23,wood);
-  for(const X of [-.52,-.42,-.32])sphere(X,1.48,-.30,.058,.05,.049,yellow,6,3,true);
+  props.fruitCrate(geo,[-.43,1.365,-.30],{wood,fruit:yellow});
   box(.43,1.365,-.30,.27,.07,.20,'#a4d0c3');
   box(.43,1.44,-.30,.24,.035,.18,cream);
  }

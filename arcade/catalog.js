@@ -11401,7 +11401,7 @@ const GAMES = [
             "id": "val-01h",
             "title": "VAL-01H — Immersive POV library integration (ChatGPT)",
             "items": [
-              "Migrate existing lemonade stand details and any other registered IPD consumers to the same shared props, signage and structural helpers, preserving the exact current POV appearance, price and serving behavior. Add no duplicate immersive-only library when a general helper can be used; retain existing attachment, variant-cache, culling, motion and camera isolation contracts.",
+              "Implemented in v0.5.516. Migrated the Lemonade Stand's dispenser, drink supplies, register, wall shelves, stock and fruit crate to the general-purpose props library; mounted menu and fascia reuse shared signage. 60 direct before/after mesh streams matched exactly, including all six geometry profiles, all five detail layers, three price strings and base construction parts. No new immersive library, content, renderer or gameplay; unique attendant/serving pose and prep geometry remain local. Full CI and live acceptance pending.",
               "Verify management and CCTV exclusion, rest poses, price changes, rotated copies and geometry budgets. Link Major Plan 5 Idea 36 IPD-03 content expansion to this integration and VAL-01I acceptance. Separate cosmetic-character, lighting/transparency and scalability architecture remains in the IPD roadmap and is not implied by this extraction."
             ]
           },

@@ -87,6 +87,13 @@ const ParkModelSignage=(()=>{
  function framedPanel(geo,x,frame,inset){
   geo.box(x,...frame);geo.box(x,...inset);
  }
+ // Mounted shop sign: ordered frame/inset, optional accent, text, then mounts.
+ function mountedShopPanel(geo,x,{frame,inset,accent,text,mounts=[]}){
+  framedPanel(geo,x,frame,inset);
+  if(accent)geo.box(x,...accent);
+  if(text)shopText(geo,text[0],x,...text.slice(1));
+  for(const [a,b,radius,color,sides] of mounts)geo.rod(a,b,radius,color,sides);
+ }
  // Existing universal restroom pictogram. Normal points along a cardinal face.
  // Scale is for an intentional sign-size variant, never a building-footprint multiplier.
  function restroomPictograms(geo,x,y,z,dx,dz,{offset=.892,scale=1,color='#fff9e7',divider='#70b8c2'}={}){
@@ -110,6 +117,6 @@ const ParkModelSignage=(()=>{
   for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]])
    restroomPictograms(geo,x,3.96,z,dx,dz,{color:white});
  }
- return {wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,restroomPictograms,restroomPylon};
+ return {wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelSignage;
