@@ -65,3 +65,6 @@ Review dispositions and remaining checks:
 ## MED-04B — medical dashboard
 
 The registered `ParkInspectorMedical` section matches the medical capability. Its read-only view uses the selected facility's bed status (severity, phase, elapsed/total recovery and name), current duty medic and bounded park-wide incident inspection. It distinguishes occupied, reserved, available, unavailable and paused care. The medical incident `inspection()` projection returns only active case fields and assigned worker names; no persistence snapshot or visitor scan. Outcome totals are cumulative; daily counts and response-time tracking are not yet implemented. CSS motion is gated by inspector visibility, simulation speed and existing game/OS motion settings. Individual medic presentation and map/notifications remain future work.
+
+
+STAFF-UI-01C: medic emergency status uses the existing requested-job assignment and controlled transport state, with priority over routine icons. A Trauma Centre icon indicates a care or standby assignment, not guaranteed bed coverage; actual care readiness remains owned by the facility. Minor treatment completion uses the ordinary successful job event. Advanced admission releases transport jobs via the existing lifecycle and does not show a false treatment completion.

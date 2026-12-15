@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.495
+# GPT Theme Park — v0.5.496
+
+STAFF-UI-01C — v0.5.496: extends shared status descriptors with medical response, treatment/transport, Trauma Centre care/standby assignments and janitor ground/toilet cleaning, bin emptying, waste delivery/recovery. Medical emergencies share security priority; routine work yields to real welfare needs. Only actual finite job completion emits a brief confirmation (minor on-site care, ground/toilet cleaning); advanced transport does not fabricate a treatment-completed event. No new simulation or rendering loops, save fields or movement changes.
 
 SEC-03C.1 reliability — v0.5.495: fixes bootstrap temporal initialization and missing live-park assignment callbacks; one shared bubble surface, lazy per-paint projection and capped 38-node recycle pool; urgent guard states precede ordinary staff needs within the staff cap. Welfare threshold metadata is exposed directly by the existing staff engine, and staff/visitor preferences clear only their own channel. Cancelled jobs clear pending status, and guard completion is notified only by the existing completed-job path. Separate profiler counters expose staff candidate/projection/visible work. No movement, balance or persistence changes beyond the existing preference. Focused fixtures and CI/browser verification tracked separately.
 

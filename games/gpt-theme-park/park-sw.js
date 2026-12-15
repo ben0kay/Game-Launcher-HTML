@@ -3,11 +3,11 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.495';
+const CACHE = PREFIX + 'v0.5.496';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
-  'ui/visitors/visitor-icons.css?v=3',
+  'ui/visitors/visitor-icons.css?v=4',
   'ui/visitors/experience-list.css?v=1',
   'ui/styles/style.css?v=27',
   'ui/placement/camera-link-overlay.css?v=3',
@@ -244,7 +244,7 @@ const assets = new Set([
   'ui/soundtrack-settings.js?v=1',
   'ui/guide/guide-charts.js?v=2',
   'ui/guide/visitor-guide.js?v=17',
-  'ui/visitors/visitor-icons.js?v=5',
+  'ui/visitors/visitor-icons.js?v=6',
   'ui/guide/park-guide.js?v=50',
   'ui/asset-thumbnails.js?v=3',
   'ui/progression/locked-cards.js?v=2',
@@ -277,7 +277,7 @@ const assets = new Set([
   'ui/placement/build-shortcuts.js?v=1',
   'ui/placement/coaster-editor.js?v=7',
   'ui/visitors/thought-bubbles.js?v=7',
-  'ui/staff/status-icons.js?v=2',
+  'ui/staff/status-icons.js?v=3',
   'ui/visitors/experience-list.js?v=2',
   'ui/input/gestures.js?v=5',
   'ui/settings/dialog.js?v=7',

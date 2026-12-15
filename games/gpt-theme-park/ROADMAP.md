@@ -333,6 +333,7 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 - **STAFF-UI-01A implemented (v0.5.466):** consolidate Security, Cleanliness and registry-derived staff categories into the expandable right-hand Staff Management hub. Keep existing panels, filters, scope and maximize. Expose transient stable-ID all/role/off highlight selection; no render changes.
 - **STAFF-UI-01B implemented (v0.5.468):** owner chose lightweight overhead tracking circles instead of glowing silhouettes. All/role/off comes from the existing hub; visible employees are projected into one clipped SVG path per role, with constant screen size and no extra crowd draw calls. Hide during conflicting tools/POV, maximize or modal states. Silhouettes deferred; browser/device and frame-cost verification pending.
+- **STAFF-UI-01C implemented (v0.5.496):** medic and janitor job status icons extend the shared overhead status renderer; emergency priority and independent staff visibility unchanged. Routine work yields to needs; no gameplay changes. Focused checks and browser verification tracked separately.
 
 **3 of 11 remaining phases implemented** · `gpt-park-research`
 

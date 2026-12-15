@@ -36,3 +36,29 @@ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 assert(!app.slice(0,app.indexOf('function showPark')).includes('onJobPresentation:staffStatus.event'),'bootstrap must not read uninitialized status');
 assert(app.slice(app.indexOf('function showPark'),app.indexOf('function showTitle')).includes('onJobPresentation:staffStatus.event'),'live crew must receive hook');
 console.log('Shared staff icon policy, priority, shared surface, pooling, lifecycle and app wiring passed');
+
+const m={hunger:10,thirst:10,stamina:100,mood:80,boredom:0,job:{provider:{id:'medical-response'},phase:'approach',target:{}}};
+now=8000;s.event(m,'medical-response','assigned');assert.equal(s.thought(m),'medicalCall');
+now=11001;assert.equal(s.thought(m),'medicalTravel');
+m.job.phase='work';assert.equal(s.thought(m),'medicalTreatment');
+m.job.target.status=()=> 'Waiting for transport';assert.equal(s.thought(m),'medicalWaiting');
+m.job.target.controlled=()=> 'moving';assert.equal(s.thought(m),'medicalTransport');
+m.hunger=100;assert.equal(s.thought(m),'medicalTransport');
+s.event(m,'medical-response','cancelled');m.job=null;assert.equal(s.thought(m),'hungry');
+m.hunger=0;s.event(m,'medical-response','completed');assert.equal(s.thought(m),'medicalDone');
+m.job={provider:{id:'medical-centre'},phase:'work',target:{standby:true}};assert.equal(s.thought(m),'medicalStandby');
+m.job.target.standby=false;assert.equal(s.thought(m),'medicalDuty');
+const j={hunger:10,thirst:10,stamina:100,mood:80,boredom:0};
+for(const [provider,travel,work] of [
+ ['ground-cleaning','cleaningTravel','cleaningWork'],['requested-toilet','toiletTravel','toiletWork'],
+ ['bin-emptying','binTravel','binWork'],['waste-delivery','wasteDelivery','wasteDelivery'],
+ ['waste-recovery','wasteRecovery','wasteRecovery']]){
+ j.job={provider:{id:provider},phase:'approach'};s.event(j,provider,'assigned');assert.equal(s.thought(j),travel);
+ j.job.phase='work';assert.equal(s.thought(j),work);
+ j.hunger=90;assert.equal(s.thought(j),'hungry');j.hunger=10;
+}
+j.job=null;s.event(j,'ground-cleaning','completed');assert.equal(s.thought(j),'cleaningDone');
+now+=3001;assert.equal(s.thought(j),null);
+const Icons=require('../games/gpt-theme-park/ui/visitors/visitor-icons.js');
+for(const id of ['medicalCall','medicalTravel','medicalTreatment','medicalWaiting','medicalTransport','medicalDone','medicalDuty','medicalStandby','cleaningTravel','cleaningWork','toiletTravel','toiletWork','binTravel','binWork','wasteDelivery','wasteRecovery','cleaningDone'])assert(Object.hasOwn(Icons.art,Status.info(id).art),id);
+console.log('Medic and cleaner provider status, emergency precedence, welfare, cancellation, expiry and shared artwork passed');

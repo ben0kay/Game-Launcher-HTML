@@ -29,3 +29,7 @@
 .guest-thought.staff-status-bubble[data-tone="security"]:after{background:inherit;border-color:inherit}
 .guest-thought.staff-status-bubble[data-pulse="radio"] .visitor-icon-svg{animation:medical-pulse .85s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.guest-thought.staff-status-bubble[data-pulse="radio"] .visitor-icon-svg{animation:none}}
+
+/* Shared semantic medical and routine activity tones for staff status. */
+.guest-thought[data-tone="medical"]{color:#bd3f48;background:#fff0ee;border-color:#e2a3a2}
+.guest-thought[data-tone="medical"]:after{background:inherit;border-color:inherit}
