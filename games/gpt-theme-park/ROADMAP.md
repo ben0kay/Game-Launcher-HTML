@@ -1160,7 +1160,10 @@ RATING-02 pilot — v0.5.407: every 20 park minutes, baseline car/coach chances 
 
 #### RATING-03 — Management feedback & balancing
 
-**Planned** · `rating-03`
+**Partial — rating balance pilot v0.5.416; further feedback and balancing planned** · `rating-03`
+
+- Park ratings now require 25 completed visits, retain the latest 200 departure happiness scores and weight completed visits 70% against eligible live visitors 30%. Stars round to the nearest star; cleanliness and existing arrival curves are unchanged. Missing live samples use completed feedback alone. Existing save data and slow rating cadence remain.
+- Future rank eligibility (planned only): make ranks 7–10 substantial achievements using existing saved milestone/progression records. Consider a recorded peak of 1,000 concurrent guests as the eligibility gate for rank 7 onward; define additional requirements and progression rules later. No rank cap or milestone enforcement in this balance pass.
 
 - Show current rating, component breakdown, evidence/provisional status, reputation trend, current request rates, actual arrivals/departures, current visitors and transport-limited demand in the Rating tab of the shared gate management inspector (GATE-01). Use incremental metrics and existing UI cadence; make it clear why visitor demand is growing or declining and where management is struggling.
 - Run reproducible multi-day or accelerated simulations and actual desktop/portrait mobile sessions with empty, small, developing, high-rating and declining parks. Measure distributions of individual stays, requested/actual arrivals, departures, peak/concurrent population, cash, queue/service/maintenance pressure, throughput, frame/tick cost and memory. Tune baseline and reputation curves from observed arrivals minus departures; no predetermined population targets or hard guest limit. Verify initial coach once, no uncontrolled backlog or oscillation, closure, saves, transport saturation, degradation/recovery and debug stress compatibility. Document measured results and outstanding device tests; adjust demand and optimize actual bottlenecks rather than silently capping visitors.

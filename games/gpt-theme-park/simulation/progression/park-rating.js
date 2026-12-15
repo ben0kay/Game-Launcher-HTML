@@ -2,7 +2,7 @@
 // Current park quality, independent of arrivals/reputation. Read only at a slow park-time cadence.
 const ParkRating=(()=>{
  const tiers=Object.freeze(['New Park','Village Park','Local Park','Rising Park','Discovery Park','Adventure Park','Premier Park','Grand Park','Majestic Park','Iconic Park','Legendary Park']);
- const rules=Object.freeze({sampleMinutes:20,minimumVisitSeconds:60,minimumCompleted:5,minimumEvidence:10,feedbackLimit:32});
+ const rules=Object.freeze({sampleMinutes:20,minimumVisitSeconds:60,minimumCompleted:25,minimumEvidence:10,feedbackLimit:200,completedWeight:.70,liveWeight:.30});
  const valid=value=>Number.isFinite(value)&&value>=0&&value<=100;
  function normalizeFeedback(raw){
   if(!Array.isArray(raw))return undefined;
@@ -10,7 +10,7 @@ const ParkRating=(()=>{
   return scores.length?scores:undefined;
  }
  function tier(score){
-  const stars=valid(score)?Math.max(1,Math.ceil(score/10)):0;
+  const stars=valid(score)?Math.max(1,Math.round(score/10)):0;
   return Object.freeze({stars,title:tiers[stars]});
  }
  function create(park){
@@ -33,7 +33,11 @@ const ParkRating=(()=>{
    lastMinute=minutes;
    const count=Number.isSafeInteger(live.count)&&live.count>0&&Number.isFinite(live.sum)&&live.sum>=0&&live.sum<=100*live.count?live.count:0;
    const evidence=feedback.length+count,provisional=feedback.length<rules.minimumCompleted||evidence<rules.minimumEvidence;
-   const satisfaction=evidence?(feedback.reduce((sum,n)=>sum+n,0)+(count?live.sum:0))/evidence:null;
+   // Sample groups have fixed weights; a crowded park cannot drown out departures.
+   // An absent group is excluded rather than treated as zero (e.g. a closed park).
+   const completedMean=feedback.length?feedback.reduce((sum,n)=>sum+n,0)/feedback.length:null;
+   const liveMean=count?live.sum/count:null;
+   const satisfaction=completedMean===null?liveMean:liveMean===null?completedMean:completedMean*rules.completedWeight+liveMean*rules.liveWeight;
    const ctx={...context,satisfaction,evidence,completed:feedback.length,provisional};
    let total=0,weight=0;
    const rows=[];

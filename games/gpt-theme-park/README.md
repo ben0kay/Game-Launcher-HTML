@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.415
+# GPT Theme Park — v0.5.416
+
+RATING-03 balance pilot — v0.5.416: Park ratings now require 25 completed visits, retain the latest 200 departure happiness scores and weight completed visits 70% against eligible live visitors 30%. Stars round to the nearest star; cleanliness and existing arrival curves are unchanged. Missing live samples use completed feedback alone; legacy feedback arrays remain valid, no save migration or new visitor scans. Milestone gates for ranks 7–10 are not implemented. Focused rating fixtures passed in isolated execution; full CI and browser playtesting pending.
 
 MENU-POV-02 — v0.5.415: The optional visitor POV now has a film-style letterbox, warm colour grade, subtle vignette, smoother camera movement and a soft fade through black. A reusable shot timeline supports different camera poses, timed fades and hard cuts; the original menu and live park remain unchanged. `ui/menu/cinematic.js` owns registered looks and validated multi-shot timelines (set fadeIn/fadeOut to zero for a hard cut); `title-animations.js` supplies the demonstration walk and `title-animations.css` owns film compositing. New scenes reuse the same camera and title frame owner. The first film contains only one eight-second shot. Reduced-motion mode uses a still frame without fades. Focused timeline, camera, profile reset and cache checks passed; live browser/device visual and GPU performance verification pending.
 
