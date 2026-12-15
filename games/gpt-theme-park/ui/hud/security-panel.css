@@ -1,0 +1,14 @@
+/* SEC-03A: one compact / expanded security insight, no scene overlay. */
+.security-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+.security-tabs button,.security-locate{border:1px solid #526d87;border-radius:5px;color:#e8f4ff;background:#29435b;padding:6px;font:inherit;cursor:pointer}
+.security-tabs button[aria-pressed=true]{background:#436987;border-color:#8fc2e8}
+.security-locate:disabled{opacity:.45;cursor:default}
+.security-group{border:1px solid #405a73;border-radius:6px;padding:8px;margin:6px 0;min-width:0}
+.security-group h3{margin:0 0 6px;font-size:12px;color:#b9d9f1}
+.security-line{gap:8px;align-items:baseline}
+.security-line b{text-align:right;font-variant-numeric:tabular-nums}
+.security-guard-row,.security-event{padding:6px 0;border-top:1px solid #405a73;overflow-wrap:anywhere}
+.security-guard-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.security-guard-row small,.security-event small{display:block;margin-top:3px}
+.security-window.insight-maximized #security-overview:not([hidden]),.security-window.insight-maximized #security-incidents:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));align-items:start;gap:12px}
+.security-window.insight-maximized #security-guards{max-width:860px}

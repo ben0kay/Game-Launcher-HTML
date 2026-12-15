@@ -1101,9 +1101,9 @@
                 "id": "sec-03",
                 "title": "SEC-03 — Security management, coverage and alerts (ChatGPT)",
                 "items": [
-                  "Requires SEC-01/02. Add a compact right-side Security insight using existing maximize, roster, map-focus, QOL overlay and refresh contracts. Show guard states, camera/office counts and capacity, active/recent incidents, response times, warnings, expulsions and measured security score; expose provisional balance and actual outcomes without fabricated rating.",
-                  "Display small optional incident markers and guard-response status; toggle cached guard/CCTV coverage and reuse existing patrol assignment tools (extend only if needed). No confrontation animations. Keep desktop/mobile layout compact, hide overlays during conflicting placement/POV, and avoid per-frame DOM rebuilds. Test controls, selection, stale references, closure/load and crowded map readability.",
-                  "Read guard coverage from OPS-10B and CCTV coverage from the existing camera service."
+                  "SEC-03A implemented in v0.5.449: right-side Security insight, shared maximize, guard roster and map focus, CCTV/office capacity, session incident totals and bounded active/recent incident lists. Read-only, visible-only sampling. Detection delay is labeled separately from response duration; no fabricated rating.",
+                  "SEC-03B planned: live guard and CCTV coverage overlay using OPS-10B and existing camera caches.",
+                  "SEC-03C planned: optional incident markers, alerts, response tracking and history. Reuse map focus and existing staff patrol controls. Keep overlays lightweight, desktop/mobile compatible and hidden during conflicting placement/POV."
                 ]
               },
               {

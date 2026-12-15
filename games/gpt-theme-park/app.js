@@ -242,10 +242,11 @@
  function invalidate(){frames.invalidate()}
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
- const insightNames=['facility','happiness','staff','cleanliness','finance'];
+ const insightNames=['facility','happiness','staff','cleanliness','security','finance'];
  const insightMaximize=ParkInsightMaximize.create({$,doc:document,rail:document.querySelector('.park-insights'),names:insightNames,onChange:invalidate});
  const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.()});
- let lastFinancePaint=-Infinity;
+ const securityPanel=ParkSecurityPanel.create({$,getData:()=>inPark?{workers:crew.workers,builds:state.builds,items:M.items,incidents:visitors.securityIncidents,offices:securityOffices,cameras:securityCameras,open:gateAdmission?.isOpen()===true}:null,onLocate:id=>{const worker=crew.workers.find(w=>w.id===id);if(worker)locateStaff(worker,true);}});
+ let lastFinancePaint=-Infinity,lastSecurityPaint=-Infinity;
  function openFinance(){if(!inPark)return;if(gateInspector.active)closeStructure();showInsight('finance');$('finance-toggle').focus({preventScroll:true});}
  const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers,getCleaningJobs:()=>crew.workers.filter(w=>w.roleId==='janitor'&&w.job&&!w.pendingDismissal).length});
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
@@ -264,6 +265,7 @@
   if(next==='happiness'&&previous!=='happiness')guestInsights.reset();
   if(next==='cleanliness')cleanlinessPanel.paint();
   else if(next==='finance')financePanel.paint();
+  else if(next==='security')securityPanel.paint();
   else if(next)paintInsights(visitors.stats(false,next==='happiness'));
   else if(focus&&previous)$(previous+'-toggle').focus({preventScroll:true});
   if(next!=='staff')patrolOverlay.hide();
@@ -356,6 +358,7 @@
  $('recruitment-roster').onclick=()=>{recruitmentDialog.close();openStaffRoster();staffDashboard.select('employees')};
  function paintInsights(stats){
   if(insight==='finance')financePanel.paint();
+  if(insight==='security')securityPanel.paint();
   if(insight==='staff')paintStaffRoster();
   if(insight==='cleanliness')cleanlinessPanel.paint();
   if(insight==='happiness'){
@@ -1489,7 +1492,7 @@
  if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz,movementHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(M.infrastructure.finishConstruction(state))frames.dirty=true;M.utilities.tick();if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
   if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues(buildingProjects,M,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}
   if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild('construction');paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);M.utilities.sample();if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics(true);lastMinute=m;paintClock();frames.dirty=true}}
- if(inPark&&!run){debug?.tick(0);if(insight==='finance'&&now-lastFinancePaint>=500){lastFinancePaint=now;financePanel.paint()}}
+ if(inPark&&!run){debug?.tick(0);if(insight==='finance'&&now-lastFinancePaint>=500){lastFinancePaint=now;financePanel.paint()}if(insight==='security'&&now-lastSecurityPaint>=500){lastSecurityPaint=now;securityPanel.paint()}}
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}
  updateParkAudio(now,run,paused||loadDialog.open);

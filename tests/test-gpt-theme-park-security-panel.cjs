@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {summarize}=require('../games/gpt-theme-park/ui/hud/security-panel.js');
+const guard=(id,extra={})=>({id,roleId:'security',name:id,node:1,x:1,z:2,...extra});
+const input={open:true,workers:[guard('a',{routes:[]}),guard('b'),guard('c',{rest:{}}),guard('d',{payrollPaused:true}),{roleId:'janitor'}],builds:[{id:'camera'},{id:'camera'},{id:'shop'}],items:{camera:{securityCamera:{}}},offices:{snapshot:()=>({capacity:10,offices:[{available:true},{available:false}]})},cameras:{info:b=>({active:b===input.builds[0],office:b===input.builds[0]?{}:null})},incidents:{definitions:()=>[{id:'disruption',label:'Disruption'}],statistics:()=>({created:2,detected:1,warnings:1,expulsions:0,cancelled:0,deterrences:5,incidents:[{id:1,type:'disruption',guardId:'b',createdAt:5,detectedAt:7}],recent:[]})}};
+let s=summarize(input);
+assert.equal(s.guards.length,4);assert.equal(s.onDuty,2);assert.equal(s.patrolling,1);assert.equal(s.responding,1);assert.equal(s.capacity,10);assert.equal(s.operational,1);assert.equal(s.active,1);assert.equal(s.assigned,1);assert.equal(s.cameras,2);assert.equal(s.delay,2);assert.equal(s.incidents[0].label,'Disruption');assert.equal(s.deterrences,5);
+assert.equal(summarize({...input,open:false}).onDuty,0);
+const empty=summarize({open:true,workers:[],builds:[],items:{}});assert.equal(empty.delay,null);assert.equal(empty.guards.length,0);assert.equal(empty.active,0);
+console.log('SEC-03A: authoritative security summaries, closure, empty park, guard states, camera capacity and incident timing passed.');
