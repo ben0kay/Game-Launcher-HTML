@@ -396,18 +396,78 @@ const ParkResearchPanel=(()=>{
   function viewed(){delete getPark().progression.unreadResearch;refresh();}
   return {add,viewed,refresh};
  }
- // Transient, discovery-only catalogue presentation. A group waits until first shown;
- // a rebuilt tab resumes the existing pulse rather than starting it again.
- function createCatalogueGlow({catalogue,hidden,root,motion=()=>true,now=()=>performance.now()}){
+ // Only visible buttons spend their finite glow time. IntersectionObserver handles
+ // hidden ancestors, clipped mobile tabs and viewport changes without game-loop polling.
+ function createCatalogueGlow({catalogue,hidden,root,motion=()=>true}){
   const duration=1400,iterations=3,total=duration*iterations;
-  const groups=new Map(),animations=new WeakMap();
+  const doc=root.ownerDocument,win=doc.defaultView;
+  const pending=new Map(),targets=new Map();
   const glow={boxShadow:'inset 0 0 0 2px #f0d08b, inset 0 0 24px #e7bd6977, 0 0 10px #e7bd6966'};
-  function pulse(button,elapsed=0){
-   if(!button||typeof button.animate!=='function'||elapsed>=total)return;
-   animations.get(button)?.cancel();
-   const animation=motion()?button.animate([{},glow,{}],{duration,iterations,easing:'ease-in-out'}):
-    button.animate([glow,glow],{duration:total});
-   animation.currentTime=elapsed;animations.set(button,animation);
+  let watching=false;
+  const blocked=()=>doc.hidden||!!doc.querySelector('dialog[open],#research-notice:not([hidden])');
+  const mainKey=category=>JSON.stringify([category]);
+  const groupKey=(category,key)=>JSON.stringify([category,key]);
+  function stopWatching(){
+   if(pending.size||!watching)return;
+   watching=false;intersections.disconnect();overlays.disconnect();
+   doc.removeEventListener('visibilitychange',refresh);
+  }
+  function detach(record){
+   if(record.animation){
+    record.elapsed=Math.min(total,Math.max(0,Number(record.animation.currentTime)||0));
+    record.animation.onfinish=null;record.animation.cancel();record.animation=null;
+   }
+   if(record.button){intersections.unobserve(record.button);targets.delete(record.button);}
+   record.button=null;record.visible=false;
+  }
+  function finish(record){
+   detach(record);pending.delete(record.key);stopWatching();
+  }
+  function update(record){
+   const button=record.button;
+   const visible=record.visible&&button?.isConnected&&!blocked()&&
+    (!button.checkVisibility||button.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+   if(!visible){record.animation?.pause();return;}
+   if(!record.animation){
+    if(record.elapsed>=total){finish(record);return;}
+    if(typeof button.animate!=='function')return;
+    const animation=motion()?button.animate([{},glow,{}],{duration,iterations,easing:'ease-in-out'}):
+     button.animate([glow,glow],{duration:total});
+    animation.currentTime=record.elapsed;
+    animation.onfinish=()=>finish(record);record.animation=animation;
+   }
+   record.animation.play();
+  }
+  function refresh(){for(const record of pending.values())update(record);}
+  const intersections=new win.IntersectionObserver(entries=>{
+   for(const entry of entries){
+    const record=targets.get(entry.target);
+    if(!record)continue;
+    record.visible=entry.isIntersecting&&entry.intersectionRatio>=.5;
+    update(record);
+   }
+  },{threshold:[0,.5]});
+  const overlays=new win.MutationObserver(refresh);
+  function watch(){
+   if(watching)return;
+   watching=true;
+   // The notice and native dialogs can obscure the park even when its geometry is visible.
+   for(const el of doc.querySelectorAll('dialog,#research-notice'))
+    overlays.observe(el,{attributes:true,attributeFilter:['open','hidden']});
+   doc.addEventListener('visibilitychange',refresh);
+  }
+  function attach(record,button){
+   if(record.button===button)return;
+   detach(record);
+   if(record.elapsed>=total){finish(record);return;}
+   record.button=button;targets.set(button,record);intersections.observe(button);
+  }
+  function queue(key,button){
+   const old=pending.get(key),previous=button??old?.button;
+   if(old)detach(old);
+   const record={key,button:null,visible:false,elapsed:0,animation:null};
+   pending.set(key,record);watch();
+   if(previous)attach(record,previous);
   }
   function notify(before,after){
    const revealed=id=>hidden(before,id)&&!hidden(after,id);
@@ -416,26 +476,17 @@ const ParkResearchPanel=(()=>{
     if(!button)continue;
     const matches=(entry.groups??[]).filter(g=>g.ids.some(revealed));
     if(!matches.length&&!(entry.ids??[]).some(revealed))continue;
-    pulse(button);
-    if(matches.length){
-     let pending=groups.get(key);
-     if(!pending)groups.set(key,pending=new Map());
-     for(const g of matches)pending.set(g.key,null);
-    }
+    queue(mainKey(key),button);
+    for(const g of matches)queue(groupKey(key,g.key));
    }
   }
   function group(category,key,button){
-   const pending=groups.get(category);
-   if(!pending?.has(key))return;
-   const time=now(),start=pending.get(key)??time,elapsed=Math.max(0,time-start);
-   if(elapsed>=total){pending.delete(key);if(!pending.size)groups.delete(category);return;}
-   pending.set(key,start);pulse(button,elapsed);
+   const record=pending.get(groupKey(category,key));
+   if(record)attach(record,button);
   }
   function reset(){
-   groups.clear();
-   for(const button of root.querySelectorAll('[data-cat],.scenery-tab')){
-    animations.get(button)?.cancel();animations.delete(button);
-   }
+   for(const record of pending.values())detach(record);
+   pending.clear();stopWatching();
   }
   return {notify,group,reset};
  }

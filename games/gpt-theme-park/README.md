@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.552
+# GPT Theme Park — v0.5.553
+
+Catalogue glow visibility — v0.5.553: pending category and subgroup pulses are intersection-gated (at least half visible), pause while obscured by research notice/native dialogs or a hidden document, resume remaining animation time after tab rebuilds and never replay on park load. Grand fountain uses the existing Scenery / Water metadata and blueprint discovery reveal. No simulation polling or save changes. Focused regression covers visibility, overlays, rebuild, multiple discoveries and reset; full CI/browser verification pending.
 
 OPS-04J documentation review: 30 isolated assertions passed against actual shared confirmation and attendant adapter modules; modified JavaScript syntax passed. Arcade generated catalogue and source agree. Full CI and live UI/FPS verification pending.
 
