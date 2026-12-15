@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.527
+# GPT Theme Park — v0.5.528
+
+SICK-01 — v0.5.528: 5% immutable motion-sickness spawn trait; only completed thrill rides schedule one 0–10 simulation-second delay, followed by an independent 50% conditional roll. Pending guests continue public-path wandering before starting another managed activity; sickness holds movement for two simulation seconds and applies −5 happiness. The existing ground-mess registry places vomit on the physical public tile or bounded adjacent fallback, with 10 park-minute base cleaning and existing localized 0.40 mood drain; no new medical incident, dispatch, save format or movement frequency. Initial static decal is batched like litter. Transient events cancel on departure/medical hold or invalid activity; a full tile neighborhood skips the drop. Dedicated visitor animation/icon and final mopping presentation are SICK-02; debug trigger, profiling and playtesting are SICK-03. Focused regression added; full CI and live browser/device verification pending.
 
 Carnival high striker visual follow-up: warm timber and red/cream/teal fairground palette, reusable emissive marquee bulbs and shared railings, clear two-tile frontage, pad-derived hammer contact and one cached rigid mallet pose via the existing motion registry (source carnival). Rest pose is included in previews/construction; runtime uses the same geometry and pose. Original footprint, height, scoring, fees, queue and save state unchanged. Focused mesh and impact tests added; CI/browser verification pending.
 

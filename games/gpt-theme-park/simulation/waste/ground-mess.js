@@ -13,6 +13,7 @@ const ParkGroundMess=(()=>{
   types.set(id,Object.freeze({...definition,rotation,source}));
  }
  register({id:'litter',name:'Litter',model:'litter',cleaningMinutes:5,presentation:'pickup',cleanliness:1,source:'ground-litter'});
+ register({id:'vomit',name:'Vomit',model:'vomit',cleaningMinutes:10,presentation:'mop',cleanliness:1,source:'ground-vomit'});
 
  function restore(park,source,model){
   if(!Array.isArray(source.groundMess))return;

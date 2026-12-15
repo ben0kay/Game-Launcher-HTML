@@ -5,7 +5,8 @@ const ParkVisitorSpawnTraits=(()=>{
  const defaults=Object.freeze([
   Object.freeze({id:'ignore-rubbish',label:'Unbothered by rubbish',chance:.05}),
   Object.freeze({id:'misconduct-prone',label:'Potential troublemaker',chance:.01}),
-  Object.freeze({id:'injury-prone',label:'Susceptible to ride injuries',chance:.05})
+  Object.freeze({id:'injury-prone',label:'Susceptible to ride injuries',chance:.05}),
+  Object.freeze({id:'motion-sickness-prone',label:'Susceptible to motion sickness',chance:.05})
  ]);
  const empty=Object.freeze(Object.create(null));
  const UINT=4294967296;

@@ -39,6 +39,7 @@ const ParkVisitors=(()=>{
  const thoughts=(typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('./thought-definitions.js')).thoughts;
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const SpawnTraits=typeof ParkVisitorSpawnTraits!=='undefined'?ParkVisitorSpawnTraits:require('./spawn-traits.js');
+ const Sickness=typeof ParkVisitorSickness!=='undefined'?ParkVisitorSickness:require('./sickness.js');
  const ageProfiles=Balance.ageProfiles;
  const Insights=typeof ParkGuestInsights!=='undefined'?ParkGuestInsights:require('./guest-insights.js');
  // Continuous logit-normal preferences: a Gaussian deviation in log-odds,
@@ -220,12 +221,18 @@ const ParkVisitors=(()=>{
   const sources=cleanliness?.connectWaste();
   const demand=Facilities.createDemand(),bins=WasteBins.create(M,sources?.bin),groundMess=GroundMess.create(M,park,sources?.ground);
   const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent:g=>parkOpen()&&tryUrgent(g)});
+  const sickness=Sickness.create({model:M,mess:groundMess,network:()=>net,applyMood:(g,delta)=>Needs.applyEvent(g,{moodBonus:delta}),canHold:g=>!incidents?.held(g)&&!waste.isEating(g)});
   let currentWeather=M.weather?.types[park?.weather?.id]??null;
   const rainwear=Merchandise.createWeatherDecisions();rainwear.setWeather(currentWeather);
   // SIM-PROF: capture-scoped optional sink; never persisted on a guest.
   let activeMechanics=null;
   const rides=R.create({random,getQueueSettings:()=>tuning.queue,
-   onCompleted:(guest,ride)=>{if(!medical||!SpawnTraits.has(guest,'injury-prone'))return;const mark=activeMechanics?.mark();const result=medical.rideCompleted(guest,ride,M.items[ride.build.id]);activeMechanics?.end('visitor.medical-roll',mark);return result;}}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
+   onCompleted:(guest,ride)=>{
+    const asset=M.items[ride.build.id];let result;
+    if(medical&&SpawnTraits.has(guest,'injury-prone')){const mark=activeMechanics?.mark();result=medical.rideCompleted(guest,ride,asset);activeMechanics?.end('visitor.medical-roll',mark);}
+    if(SpawnTraits.has(guest,Sickness.trait))sickness.rideCompleted(guest,asset);
+    return result;
+   }}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand,g=>g.stage!==Medical.stage),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M),environmentExposure=EnvironmentExposure.create(M,sceneryInfluence,cleanliness);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
@@ -241,6 +248,7 @@ const ParkVisitors=(()=>{
    getMinute:medicalOptions?.getMinute??(()=>park?.minutes??0),
    canHold:g=>!incidents?.held(g)&&!waste.isEating(g),
    onIncident(incident){
+    sickness.cancel(incident.guest);
     // Settle previously accrued ordinary needs before medical hold begins.
     Needs.flushRoutine(incident.guest);
     incidents?.removeGuest(incident.guest);
@@ -433,6 +441,7 @@ const ParkVisitors=(()=>{
    chooseNext,onPayment,random,Needs,Model:M,recreationChannels,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency,getMechanics:()=>activeMechanics});
   activities.register(waste.provider);
   if(medical)activities.register(medical.activity);
+  activities.register(sickness.activity);
   // Queue forecasts are hypothetical and independent of gate connectivity, availability and RNG.
   function queueRideOptions(){return Object.entries(M.items).filter(([id,item])=>item.ride&&item.ports&&item.ride.operational!==false&&!id.endsWith('_legacy')).map(([id,item])=>({id,name:item.name}))}
   function previewQueue(age,rideId,wait,raw=tuning){
@@ -477,6 +486,8 @@ const ParkVisitors=(()=>{
    if(route&&route[g.node]===g.target)g.target=RouteChoice.choose(route,g.node,g.id);
   }
   function chooseNextBase(g){
+   // Keep walking until the short post-ride timer expires; departure takes priority.
+   if(g.sicknessPending&&g.stage==='wandering'&&!g.departureReason){wander(g);return;}
    if(g.waste)waste.onPath(g);
    const recoveringHere=g.stage==='wandering'&&g.needRecovery&&!g.needRecovery.exhausted&&g.visitTime<g.needRecovery.until&&g.needRecovery.attempts<balance.recoveryAttempts&&recoveryRelevant(g,balance);
    if(parkOpen()&&!recoveringHere&&!waste.isEating(g)&&(g.rainwearPending||g.rainwearTrip)&&tryWeatherPurchase(g))return;
@@ -493,6 +504,9 @@ const ParkVisitors=(()=>{
    if(parkOpen()&&g.stage==='wandering'&&waste.beginPending(g,rest))return;
    if(parkOpen()&&g.stage==='wandering'&&!waste.isEating(g)&&recoveryAtNode(g,tryRecovery,balance))return;
    if(parkOpen()&&!waste.isEating(g)&&activities.seek(g,active?.skipPrioritiesThrough))return;
+   wander(g);
+  }
+  function wander(g){
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
    g.target=pick(preferred.length?preferred:options)??null;
@@ -565,6 +579,7 @@ const ParkVisitors=(()=>{
    chooseNext(g);
   }
   function recordDeparture(g){
+   sickness.cancel(g);
    if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
    g.stage='gone';
    if(g.entranceDecision==='unaffordable'||g.entranceDecision==='closed'||g.entranceDecision==='abandoned')return;
@@ -616,7 +631,7 @@ const ParkVisitors=(()=>{
    }
    else {const roots=arrivalRoots();spawnClock=open?spawnClock+dt:0;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(roots),undefined,true))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
    prof?.end('visitorArrivals',arrivalMark);
-   const activityMark=prof?.mark();activities.tick(dt,open,mechanics);
+   const activityMark=prof?.mark();sickness.advance(dt);activities.tick(dt,open,mechanics);
    if(pendingConfiguration.size)for(const build of pendingConfiguration){
     if(M.configuration.advance(build,configuration))pendingConfiguration.delete(build);
    }
@@ -772,7 +787,7 @@ const ParkVisitors=(()=>{
    const cleanupMark=prof?.mark();
    // Providers can mark guests gone, including ones visited earlier in the loop.
    // Check the final population rather than relying solely on movement events.
-   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);blockedDepartures.delete(g);if(pendingMedical?.guest===g)pendingMedical=null;security?.release(g);incidents?.removeGuest(g);if(g.family){const members=families.get(g.groupId);members?.delete(g);if(!members?.size)families.delete(g.groupId)}if(g.arrivalType==='car'&&carGroups.has(g.groupId)){const remaining=carGroups.get(g.groupId)-1;if(remaining>0)carGroups.set(g.groupId,remaining);else carGroups.delete(g.groupId)}onVisitorRemoved?.(g);return false});
+   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);blockedDepartures.delete(g);sickness.cancel(g);if(pendingMedical?.guest===g)pendingMedical=null;security?.release(g);incidents?.removeGuest(g);if(g.family){const members=families.get(g.groupId);members?.delete(g);if(!members?.size)families.delete(g.groupId)}if(g.arrivalType==='car'&&carGroups.has(g.groupId)){const remaining=carGroups.get(g.groupId)-1;if(remaining>0)carGroups.set(g.groupId,remaining);else carGroups.delete(g.groupId)}onVisitorRemoved?.(g);return false});
    prof?.end('visitorCleanup',cleanupMark);
    if(prof?.count){
     const m=cadence.metrics;
@@ -819,7 +834,7 @@ const ParkVisitors=(()=>{
    pendingMedical={guest:patient,severity};
    return {guest:patient,pending:true};
   }
-  return {medical,triggerMedical,setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
+  return {medical,sickness,triggerMedical,setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,recoveryStatus,recoveryAtNode,visitBalance};
 })();

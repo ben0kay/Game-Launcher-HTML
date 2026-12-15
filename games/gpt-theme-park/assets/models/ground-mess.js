@@ -23,6 +23,12 @@ const ParkGroundMessModels=(()=>{
    quad([.13,y,-.12],[.10,y,.015],[.29,y,.10],[.32,y,-.015],'#b95a45');
    quad([-.12,y,.15],[-.07,y,.29],[.13,y,.25],[.09,y,.13],'#c8a05c');
   },{scatterOnTile:true});
+  // Minimal static decal for SICK-01; final visual polish is SICK-02.
+  register('vomit',()=>{
+   quad([-.25,0,-.13],[-.21,0,.19],[.24,0,.14],[.28,0,-.17],'#9caa62');
+   quad([-.13,.002,-.22],[-.17,.002,.03],[.11,.002,.12],[.17,.002,-.24],'#b6b978');
+   quad([.28,0,.14],[.24,0,.23],[.35,0,.26],[.39,0,.17],'#a5ae6a');
+  });
   function ground(def,row,model){
    const entry=models.get(def?.model);if(!entry)return;
    const {x,z}=model.tilePosition(row.tile),size=model.TILE??2;
