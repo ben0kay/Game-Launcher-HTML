@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+RED-CROWD-01–03 (v0.5.569): one camera-level extreme-zoom mode replaces tiny people with depth-tested two-triangle markers, bypassing individual culling, character templates and atlas batching; selected people retain high geometry. Normal view and POV retain current LOD/culling. No per-person visibility cache or scheduler. Shared zoom function halves sensitivity without changing camera range. Live browser/FPS acceptance pending.
+
 Documentation — Immersive POV authoring now explicitly requires the shared cached attendant body, separate clothing and motion, reusable prop/effect geometry and cross-asset cache verification. No runtime changes.
 
 IPD-05 — Shared immersive employees: Lemonade, Burger and Water Blaster now use one neutral cached 888-vertex body mesh, separate role-specific clothing and right-arm/held-item geometry, shared serving motion, and existing live service/carnival state. Opt-in stable-builder cache identity shares actual live buffers across asset types. Low retains 24 meshes (was 16); per-layer vertex and upload budgets unchanged; modular descriptors allow ten attachments. Isolated checks passed 138 layer captures (max 2,568 vertices), three preview demos and 20 draws with one shared body upload and release. Lemonade intentionally adopts the common body proportions; no normal building geometry, real staff, gameplay or mobile control changes. Guide viewer uses its existing independent context. Expanded regressions await CI and live visual/FPS acceptance.

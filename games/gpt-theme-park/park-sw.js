@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.568';
+const CACHE = PREFIX + 'v0.5.569';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -245,7 +245,7 @@ const assets = new Set([
   'assets/models/characters/staff.js?v=5',
   'assets/models/characters/body.js?v=7',
   'assets/models/characters/templates.js?v=13',
-  'rendering/camera.js?v=14',
+  'rendering/camera.js?v=15',
   'rendering/pov/perspective-camera.js?v=12',
   'rendering/pov/feed-target.js?v=1',
   'rendering/shaders.js?v=7',
@@ -254,7 +254,7 @@ const assets = new Set([
   'rendering/mesh-buffers.js?v=3',
   'rendering/static-chunks.js?v=4',
   'rendering/ground-mess.js?v=1',
-  'rendering/crowd.js?v=21',
+  'rendering/crowd.js?v=22',
   'rendering/gpu-crowd.js?v=11',
   'rendering/upgrade-visuals.js?v=2',
   'rendering/placed-models.js?v=5',
@@ -268,7 +268,7 @@ const assets = new Set([
   'rendering/transport-construction.js?v=2',
   'rendering/pov/immersive-detail.js?v=3',
   'rendering/gpu-timer.js?v=1',
-  'rendering/scene.js?v=154',
+  'rendering/scene.js?v=155',
   'audio/audio.js?v=12',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
@@ -297,7 +297,7 @@ const assets = new Set([
   'ui/progression/research-panel.js?v=18',
   'ui/inspectors/asset-hover.js?v=3',
   'ui/transport/infrastructure-panel.js?v=3',
-   'debug/simulation-profile.js?v=2', 'debug/performance.js?v=31',
+   'debug/simulation-profile.js?v=2', 'debug/performance.js?v=32',
    'debug/visitor-population.js?v=4',
    'debug/visitor-lab.js?v=9',
    'debug/debug.js?v=19',

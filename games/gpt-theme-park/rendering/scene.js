@@ -216,7 +216,7 @@ const ParkScene=(()=>{
  function bubbleCameraKey(){return perspective?null:view.projectionKey()+'|'+size.w+'|'+size.h}
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
  const gpuCrowd=typeof ParkGpuCrowd==='undefined'?null:ParkGpuCrowd.create(gl,buffers,{...ParkMeshBuffers,worldVertex,worldFragment});
- let gpuActive=false;
+ let gpuActive=false,overviewCrowd=false;
  const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,captureVertices,vertexStride);
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
  const construction=ParkConstructionRenderer.create(geo,ParkModel,{object,upload,replace,releaseMesh,progress:(finish,config)=>ParkTrackPresets.progress(config,finish)});
@@ -548,27 +548,30 @@ const ParkScene=(()=>{
  if(ghost&&!capturing)overlay(ghostMesh);
  gpuCrowd?.setBudget(ParkGpuCrowd.budgetFromMiB(graphics?.gpuAtlasBudgetMiB));
  const gpu=diag?.gpuCrowd!==false&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
+ const height=capturing?size.h:canvas.clientHeight,pixelsPerUnit=height/(2*view.span);
+ const ultra=!capturing&&!perspective&&diag?.characterLOD!==false&&ParkCrowdRenderer.overviewDetail(1.8*pixelsPerUnit,overviewCrowd);
+ if(!capturing)overviewCrowd=ultra;
  if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
- if(gpu){
+ if(gpu&&!ultra){
   gpu.configure(directional||reflection>0);
   const optimized=diag?.optimizedGpuBatching!==false;
   gpu.setBatchOptions({singleUpload:optimized,pack:!!diag&&optimized,pageCapacity:diag?.gpuAtlasPageSize});
  }
  if(guests.length&&diag?.crowd!==false){
   const hiddenId=perspective?hiddenPersonId:null;
-  const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
-  const height=capturing?size.h:canvas.clientHeight,pixelsPerUnit=height/(2*view.span);
+  const frustum=ultra||diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
   const lod=diag?.characterLOD===false?null:{advance:!capturing,selected:capturing?null:selectedPeople,
+   billboard:ultra?view.crowdBillboard(height):null,
    now:capturing?undefined:performance.now(),orthographicScale:perspective?undefined:height>0?1.8*pixelsPerUnit:Infinity,
    projectedHeight:perspective?g=>perspective.projectedHeight(g,height):g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
   mesh(crowd.upload(guests,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId,pose,minutes,waste?.entertainment));
-  if(gpu){
+  if(gpu&&!ultra){
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
    const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection},pose);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
    if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose,minutes,waste?.entertainment));}
   }
-  if(diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
+  if(!ultra&&diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();
  // Depth-tested transparent pass after opaque geometry, including the crowd.
  let smokePass=false;

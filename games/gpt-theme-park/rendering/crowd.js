@@ -6,6 +6,8 @@ const ParkCrowdRenderer=(()=>{
  // Extend the envelope and regression tests for future larger character art.
  const characterRadius=g=>Number.isFinite(g.scale)&&g.scale>0?2.5*Math.max(1,g.scale):Infinity;
  const inView=(g,test)=>!test||test(g.x,g.y??0,g.z,characterRadius(g));
+ // A camera-level switch, not a fourth per-character template or queue.
+ const overviewDetail=(pixels,previous=false)=>Number.isFinite(pixels)&&pixels>0&&pixels<=(previous?4.6:4);
  // Estimated CSS-pixel body height, independent of device pixel ratio.
  const lodThresholds=Object.freeze({high:40,medium:16,hysteresis:.15});
  // Bound camera-driven changes, not first appearances or protected close-up poses.
@@ -38,8 +40,9 @@ const ParkCrowdRenderer=(()=>{
  // reference path. Cache walking weights against the actual immutable CPU template.
  const weightCache=new WeakMap(),people=[],templates=[],active=new Map();
  let lodHistory=new WeakMap(),lodCursor=0,lodPending=0;
+ let overviewUsed=false;
  let lodEpoch=0,lodMode=null,lodFactor=null,lodThresholdSet=null,lodTime=-Infinity,zoomPending=false;
- function clear(){characterTemplates.clear();active.clear();people.length=templates.length=0;lodHistory=new WeakMap();lodCursor=lodPending=0;lodEpoch=0;lodMode=lodFactor=lodThresholdSet=null;lodTime=-Infinity;zoomPending=false;}
+ function clear(){overviewUsed=false;characterTemplates.clear();active.clear();people.length=templates.length=0;lodHistory=new WeakMap();lodCursor=lodPending=0;lodEpoch=0;lodMode=lodFactor=lodThresholdSet=null;lodTime=-Infinity;zoomPending=false;}
  // One shared camera sample, no visitor timer or extra update pass. The existing
  // transition redraw signal also guarantees a final zoom sample when input stops.
  function sampleLOD(lod){
@@ -93,9 +96,9 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function packOptimized(people,templates,animate,directional,pose){
+ function packOptimized(people,templates,animate,directional,pose,offset=0){
   const dst=crowdData,bytes=crowdBytes,vs=vertexStride,gs=gpuStride;
-  let o=0;
+  let o=offset;
   for(let k=0;k<people.length;k++){
    const g=pose?pose(people[k]):people[k],t=templates[k],gx=g.x,gy=g.y,gz=g.z,basis=g.rideBasis??g.medicalBasis;
    const walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&!Templates.stationaryPose?.(g);
@@ -140,14 +143,70 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null,hiddenId=null,pose=null,minute=0,entertainment=null){
-  const mark=prof?.mark(),visibilityMark=prof?.mark();
-  people.length=0;templates.length=0;let count=0,eligible=0,culled=0;
-  let changed=active.size!==guests.length;
+ // The overview bypasses mesh resolution, atlas preparation and per-person
+ // frustum math. The world shader clips the tiny opaque quads at screen edges.
+ // Selected people retain their regular high-detail mesh in the same buffer.
+ function uploadOverview(guests,animate,directional,prof,gpu,lod,hiddenId,pose,minute,entertainment){
+  const mark=prof?.mark(),packMark=prof?.mark(),b=lod.billboard,gs=gpuStride;
+  overviewUsed=true;lodPending=0;zoomPending=false;
+  people.length=templates.length=0;
+  let changed=active.size!==guests.length,eligible=0,markers=0,selectedCount=0;
+  const selected=lod.selected?.some(id=>id!=null)?lod.selected:null;
+  const capacity=guests.length*6*gs;
+  if(crowdData.length<capacity){crowdData=new Float32Array(Math.max(capacity,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
+  const bits=new Uint32Array(crowdData.buffer);
+  let normal=0;
+  if(capacity&&directional){writeNormal(crowdBytes,24,b.nx,b.ny,b.nz,1);normal=bits[6]}
+  let o=0;
   for(const g of guests){
    if(!changed&&active.get(g.id)!==g)changed=true;
    if(g.id===hiddenId||!visibleGuest(g))continue;
-   eligible++;if(!inView(pose?pose(g):g,frustum)){culled++;continue}
+   eligible++;
+   if(selected?.includes(g.id)){
+    const gesture=g.uniform?.gesture?(Templates.gestureFrame?.(g,minute,animate,'high',entertainment,gestureCoverage)??0):0;
+    const t=guestTemplate(g,'high',gpu?.retireTemplate,gesture,undefined,minute,animate);
+    people.push(g);templates.push(t);selectedCount+=t.length/vertexStride*gs;continue;
+   }
+   const q=pose?pose(g):g,s=Number.isFinite(g.scale)&&g.scale>0?g.scale:1;
+   const x=q.x,y=(q.y||0)+.75*s,z=q.z;
+   if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z)){eligible--;continue;}
+   const w=Math.max(.40*s,b.minW),h=Math.max(.80*s,b.minH),rx=b.rx*w,rz=b.rz*w,ux=b.ux*h,uy=b.uy*h,uz=b.uz*h;
+   const color=g.role?(g.uniform?.shirt??g.shirt):(g.merchandise?.top?.color??g.appearance?.topColor??g.shirt);
+   const parsed=typeof color==='string'&&color.length===7&&color[0]==='#'?parseInt(color.slice(1),16):NaN;
+   const rgb=Number.isFinite(parsed)?parsed:0x7898ae,red=(rgb>>>16&255)/255,green=(rgb>>>8&255)/255,blue=(rgb&255)/255;
+   for(let j=0;j<6;j++){
+    const side=j===0||j===3||j===5?-1:1,vertical=j<2||j===3?-1:1;
+    crowdData[o]=x+side*rx+vertical*ux;crowdData[o+1]=y+vertical*uy;crowdData[o+2]=z+side*rz+vertical*uz;
+    crowdData[o+3]=red;crowdData[o+4]=green;crowdData[o+5]=blue;bits[o+6]=normal;o+=gs;
+   }
+   markers++;
+  }
+  if(changed){active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.count('crowdPopulationChanges',1)}
+  const count=o+selectedCount;
+  if(count>crowdData.length){const next=new Float32Array(Math.max(count,crowdData.length*2));new Uint32Array(next.buffer).set(bits.subarray(0,o));crowdData=next;crowdBytes=new Uint8Array(next.buffer)}
+  if(selectedCount)packOptimized(people,templates,animate,directional,pose,o);
+  prof?.count('eligiblePeople',eligible);prof?.count('visiblePeople',markers+people.length);prof?.count('culledPeople',0);
+  prof?.count('lodUltraPeople',markers);prof?.count('lodUltraTriangles',markers*2);
+  prof?.count('lodHighPeople',people.length);prof?.count('lodHighTriangles',selectedCount/gs/3);
+  prof?.count('characterTriangles',count/gs/3);prof?.count('cpuInstances',markers+people.length);
+  prof?.count('gpuAtlasBytes',gpu?.atlasBytes??0);prof?.count('gpuAtlasBudgetBytes',gpu?.budget??0);
+  // Fused eligibility and packing are measured together.
+  prof?.end('crowdPack',packMark);prof?.end('crowd',mark);
+  if(!count){if(mesh)mesh.count=0;return mesh??null}
+  if(!mesh)mesh={buffer:createBuffer(),count:0};
+  const uploadMark=prof?.mark();bufferUpload(mesh.buffer,crowdBytes.subarray(0,count*4),usage);prof?.end('crowdUpload',uploadMark);
+  mesh.count=count/gs;return mesh;
+ }
+ function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null,hiddenId=null,pose=null,minute=0,entertainment=null){
+  if(lod?.billboard)return uploadOverview(guests,animate,directional,prof,gpu,lod,hiddenId,pose,minute,entertainment);
+  const mark=prof?.mark(),visibilityMark=prof?.mark();
+  people.length=0;templates.length=0;let count=0,eligible=0,culled=0;
+  // Prune the retained atlas when returning from the overview.
+  let changed=overviewUsed||active.size!==guests.length;overviewUsed=false;
+  for(const g of guests){
+   if(!changed&&active.get(g.id)!==g)changed=true;
+   if(g.id===hiddenId||!visibleGuest(g))continue;
+   eligible++;if(frustum&&!inView(pose?pose(g):g,frustum)){culled++;continue}
    people.push(g);
   }
   // Retain off-screen and temporarily hidden guests; prune only departures.
@@ -221,6 +280,6 @@ const ParkCrowdRenderer=(()=>{
  }
  return {upload,clear,transitioning:()=>lodPending>0||zoomPending};
  }
- return {create,visibleGuest,characterRadius,inView,chooseLOD,protectedDetail,lodThresholds,lodTransitionLimit};
+ return {create,visibleGuest,characterRadius,inView,chooseLOD,overviewDetail,protectedDetail,lodThresholds,lodTransitionLimit};
 })();
 if(typeof module!=='undefined')module.exports=ParkCrowdRenderer;

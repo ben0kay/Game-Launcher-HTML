@@ -18,3 +18,11 @@ for(const [w,h] of [[1024,768],[390,844],[800,800]]){
  C.entrance();near(center().x,40);near(center().z,70);C.fit();near(center().x,40);near(center().z,M.FRONTAGE.roadNear/2);
 }
 console.log('Camera projection, title framing, focus, rotation, pan, zoom, picking and overview passed.');
+
+ // Half logarithmic sensitivity keeps inverse zoom gestures symmetric.
+ {
+  const camera=Camera.create({clientWidth:1024,clientHeight:768},M),before=camera.span;
+  camera.zoom(.81);near(camera.span,before*.9);camera.zoom(1/.81);near(camera.span,before);
+  const b=camera.crowdBillboard(768);near(Math.hypot(b.rx,b.rz),1);near(Math.hypot(b.ux,b.uy,b.uz),1);near(b.rx*b.ux+b.rz*b.uz,0);
+ }
+ console.log('RED-CROWD: half zoom sensitivity and orthographic billboard axes passed.');
