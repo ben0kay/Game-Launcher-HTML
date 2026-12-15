@@ -225,7 +225,7 @@
   // Move the actual controls, retaining handlers, IDs, pressed state and live validation.
   (active?hud:footer).append(camera,legend,status);
   document.body.classList.toggle('placement-active',active);
-  $('cleanliness-toggle').hidden=active;
+  staffHub.setSuppressed(active);
   if(active&&(insight==='cleanliness'||insight==='parkmap'))showInsight(null);
   if(active&&selectedGuest!==null)closeGuest();
   lastPointer=null;pathDrag=null;
@@ -287,6 +287,8 @@
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
  const staffDashboard=ParkOperationsPanel.create({$,doc:document,getData:()=>parkOperations?.snapshot().staff,onTab:()=>paintStaffRoster(),onCleanliness:()=>showInsight('cleanliness'),onLocate:row=>{if(row.build&&state.builds.includes(row.build)){const f=M.footprint(row.build.id,row.build.x,row.build.z,row.build.rot);showInsight(null);closeGuest();closeStaff();selectStructure(row.build);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate()}else if(row.worker&&crew.workers.includes(row.worker))locateStaff(row.worker,true);else if(Number.isInteger(row.entry)&&visitors.network.paths.has(row.entry)){insightMaximize.restore(false);const pt=M.tilePosition(row.entry);S.focusAt((pt.x+.5)*M.TILE,(pt.z+.5)*M.TILE,settings.motion&&!reduced);invalidate()}}});
+ const staffHub=ParkStaffManagementHub.create({doc:document,root:$('staff-hub-roles'),toggle:$('staff-toggle'),roles:M.staffRoles,
+  onChoose(category){if(placementActive())return;if(category.panel==='staff')openStaffRoster(null,category.id);else showInsight(category.panel);}});
  function showInsight(next,focus=false){
   if((next==='cleanliness'||next==='parkmap')&&placementActive())return;
   const previous=insight;
@@ -298,25 +300,27 @@
    $(name+'-window').hidden=name!==next;
    $(name+'-toggle').setAttribute('aria-expanded',String(name===next));
   }
+  staffHub.sync(next,staffRole);
   if(next==='happiness'&&previous!=='happiness')guestInsights.reset();
   if(next==='cleanliness')cleanlinessPanel.paint();
   else if(next==='finance')financePanel.paint();
   else if(next==='security')securityPanel.paint();
   else if(next==='parkmap')parkMap.open();
   else if(next)paintInsights(visitors.stats(false,next==='happiness'));
-  else if(focus&&previous)$(previous+'-toggle').focus({preventScroll:true});
+  else if(focus&&previous)$(staffHub.isStaffPanel(previous)?'staff-toggle':previous+'-toggle').focus({preventScroll:true});
   if(next!=='staff')patrolOverlay.hide();
   invalidate();
  }
  for(const name of insightNames){
-  $(name+'-toggle').onclick=()=>{if(name==='staff'&&insight!=='staff')openStaffRoster();else if(name==='finance'&&insight!=='finance')openFinance();else showInsight(insight===name?null:name)};
+  if(!staffHub.isStaffPanel(name))$(name+'-toggle').onclick=()=>{if(name==='finance'&&insight!=='finance')openFinance();else showInsight(insight===name?null:name)};
   $(name+'-window').querySelector('[data-insight-close]').onclick=()=>showInsight(null,true);
  }
- function openStaffRoster(scope=null){
+ $('staff-toggle').onclick=()=>{if(placementActive())return;if(staffHub.open)showInsight(null,true);else openStaffRoster();};
+ function openStaffRoster(scope=null,roleId='all'){
   if(!inPark)return;
-  staffScope=scope;staffRole='all';staffRestOnly=false;
+  staffScope=scope;staffRole=roleId==='all'?'all':M.staffRoles[roleId]?.name??'all';staffRestOnly=false;
   $('staff-rest-only').checked=false;
-  staffDashboard.select(scope?'employees':'overview',false);
+  staffDashboard.select(scope||roleId!=='all'?'employees':'overview',false);
   showInsight('staff');
  }
  function locateStaff(worker,center=false){
@@ -336,12 +340,13 @@
   if(staffScope&&!state.builds.includes(staffScope))staffScope=null;
   if(staffDashboard.tab!=='employees'){staffDashboard.paint();return;}
   const data=ParkStaff.roster(crew.workers,staffScope,staffRole,staffRestOnly);
-  const roles=data.roles.join('|');
+  const roleNames=[...new Set([...staffHub.categories.filter(c=>c.id!=='all').map(c=>c.name),...data.roles])].sort();
+  const roles=roleNames.join('|');
   if(staffRoleKey!==roles){
    staffRoleKey=roles;const field=$('staff-role');
-   field.replaceChildren(...['all',...data.roles].map(role=>{const o=document.createElement('option');o.value=role;o.textContent=role==='all'?'All':role;return o}));
+   field.replaceChildren(...['all',...roleNames].map(role=>{const o=document.createElement('option');o.value=role;o.textContent=role==='all'?'All':role;return o}));
   }
-  if(staffRole!=='all'&&!data.roles.includes(staffRole)){staffRole='all';return paintStaffRoster()}
+  if(staffRole!=='all'&&!roleNames.includes(staffRole)){staffRole='all';return paintStaffRoster()}
   $('staff-role').value=staffRole;
   const policy=$('staff-maintenance-policy'),id=M.maintenance.policyId(state);
   if(policy.value!==id)policy.value=id;
@@ -389,7 +394,7 @@
   maintenancePolicyField.append(option);
  }
  maintenancePolicyField.onchange=()=>{if(crew.setMaintenancePolicy(maintenancePolicyField.value)){paintStaffRoster();paintStructure();invalidate();}};
- $('staff-role').onchange=()=>{staffRole=$('staff-role').value;paintStaffRoster()};
+ $('staff-role').onchange=()=>{staffRole=$('staff-role').value;staffHub.sync(insight,staffRole);paintStaffRoster();invalidate()};
  $('staff-rest-only').onchange=()=>{staffRestOnly=$('staff-rest-only').checked;paintStaffRoster()};
  $('staff-all').onclick=()=>{openStaffRoster();staffDashboard.select('employees')};
  $('recruitment-roster').onclick=()=>{recruitmentDialog.close();openStaffRoster();staffDashboard.select('employees')};

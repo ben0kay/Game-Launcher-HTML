@@ -313,6 +313,11 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 ## Major Plan 3 — Research, Staff & Park Operations
 
+### STAFF-UI-01 — Staff management hub & visibility
+
+- **STAFF-UI-01A implemented (v0.5.466):** consolidate Security, Cleanliness and registry-derived staff categories into the expandable right-hand Staff Management hub. Keep existing panels, filters, scope and maximize. Expose transient stable-ID all/role/off highlight selection; no render changes.
+- **STAFF-UI-01B planned:** consume the hub's selection in a batched glowing staff silhouette pass, compatible with CPU/GPU crowd paths, culling, zoom and reduced motion. No per-employee draw calls or persistent highlight work when closed. Test desktop/mobile and measure frame costs.
+
 **3 of 11 remaining phases implemented** · `gpt-park-research`
 
 Build reliable staff job roles, research and park-management foundations first. Add independent staff shifts and working hours last. Reuse the implemented discovery, blueprint, retrofit, payroll, welfare and staff-job systems; do not rebuild them.
