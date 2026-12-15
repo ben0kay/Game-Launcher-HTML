@@ -14,6 +14,10 @@ Scope: this directory. Also follow [repository AGENTS.md](../../AGENTS.md).
 - Runtime, storage and optimization: [runtime standard](../../docs/standards/runtime.md).
 - Testing and commits: [delivery standard](../../docs/standards/delivery.md).
 
+## Mandatory building and ride authoring gate
+
+For every new or modified placeable, including scenery, add-ons and immersive POV art, follow [section 0 of the building creation standard](docs/building-creation.md#0-mandatory-foundation-first-authoring-workflow) before writing code. Inspect the closest registered assets, model aliases, geometry/material primitives, shared component libraries and gameplay/provider registries. Compose assets from those foundations; a new reusable shape, fixture, sign, equipment style or behavior must first extend the appropriate shared module/registry and include its first working consumer. Do not hardcode generic components or mechanics inside a single building and defer reuse. One genuinely reusable new shape with one real consumer is sufficient; do not invent unused infrastructure. Keep unique silhouettes/layouts local, use fixed human-scale presets, and preserve existing visual/gameplay parity. Report reuse, new foundation APIs, justified bespoke exceptions and tests. The full library/source map, component contract and pointed-roof example are maintained in the single building creation standard.
+
 ## Owner preferences
 
 Ben prefers clean, modular, data-driven code; reuse existing systems before writing new ones. Avoid hardcoded per-building gameplay, duplicate interfaces and special-case loops. Asset-specific geometry and declared capabilities belong in the catalogue/model builders; reusable logic belongs in the appropriate engine module. Keep UI compact, with consistent controls, helpful tooltips and desktop/mobile input preserved.

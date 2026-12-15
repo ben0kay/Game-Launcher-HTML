@@ -58,7 +58,7 @@ Register new asset families and type-specific parameter descriptors in `creation
 
 ### GPT Theme Park
 
-For changes under `games/gpt-theme-park/`, read its [local AGENTS.md](games/gpt-theme-park/AGENTS.md) and the linked [building creation standard](games/gpt-theme-park/docs/building-creation.md) before adding or modifying placeables. Reuse the game engine, construction, access, pricing, needs and inspection foundations; avoid duplicated mechanics and keep CPU/GPU work bounded.
+For changes under `games/gpt-theme-park/`, read its [local AGENTS.md](games/gpt-theme-park/AGENTS.md) and the linked [building creation standard](games/gpt-theme-park/docs/building-creation.md) before adding or modifying placeables. Reuse the game engine, construction, access, pricing, needs and inspection foundations; avoid duplicated mechanics and keep CPU/GPU work bounded. The [mandatory foundation-first authoring workflow](games/gpt-theme-park/docs/building-creation.md#0-mandatory-foundation-first-authoring-workflow) requires reuse of the visual component library and registered gameplay systems; when a genuinely reusable new shape/style or capability is required, extend its shared owner first and make the requested asset its first consumer. Do not add a parallel asset catalogue or copy generic model/engine logic.
 
 ### DeadGrid2D
 
