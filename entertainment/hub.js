@@ -8,7 +8,7 @@
  const changed=resetGenre=>{if(resetGenre)genre='all';limits.clear();render(true)};
  const movies=window.EntertainmentDiscoveryControls.create(document,changed),tv=window.EntertainmentDiscoveryControls.create(document,changed,{kind:'tv',model:T});
  const active=()=>mode==='movie'?{model:D,controls:movies}:mode==='tv'?{model:T,controls:tv}:null;
- const section=()=>{const a=active();return a?.model.section(snapshot,a.controls.state,genre,now)};
+ const discoverySection=()=>{const a=active();return a?.model.section(snapshot,a.controls.state,genre,now)};
  const n=(tag,cls,text)=>U.element(tag,text,cls);
  function read(){try{const s=JSON.parse(localStorage.getItem(KEY));return M.valid(s)?s:null}catch{return null}}
  function write(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
@@ -29,7 +29,7 @@
  function renderSummary(){
   const s=O.summary(snapshot,mode,genre,now);
   const root=$('ent-summary');root.replaceChildren();const fields=[];
-  const d=section();if(mode==='calendar'){const entries=window.EntertainmentCalendarData.events(snapshot);fields.push(['Dated releases',entries.dated.length],['Unscheduled / unverified',entries.unknown.length]);}else if(mode==='charts'){const all=M.allFeeds.filter(f=>f.ranked);fields.push(['TMDB ranked feeds',all.filter(f=>O.health(snapshot,[f.id],now)==='ok').length+' / '+all.length],['Netflix Canada',snapshot?.netflix?.status||'waiting']);}else if(d){fields.push([mode==='movie'?'Matching movies':tv.state.category==='tv-schedule'?'Matching episodes':'Matching series',d.items.length],['Collected in category',d.available]);if(mode==='tv'&&tv.state.category!=='tv-schedule')fields.push(['Upcoming episodes',s.episodes]);const ids=d.sourceIds;fields.push(['Fresh feeds',ids.filter(id=>O.health(snapshot,[id],now)==='ok').length+' / '+ids.length]);}else fields.push(['Movies',s.movies],['TV series',s.tv],['Upcoming episodes',s.episodes],['Fresh feeds',s.healthy+' / '+s.total]);
+  const d=discoverySection();if(mode==='calendar'){const entries=window.EntertainmentCalendarData.events(snapshot);fields.push(['Dated releases',entries.dated.length],['Unscheduled / unverified',entries.unknown.length]);}else if(mode==='charts'){const all=M.allFeeds.filter(f=>f.ranked);fields.push(['TMDB ranked feeds',all.filter(f=>O.health(snapshot,[f.id],now)==='ok').length+' / '+all.length],['Netflix Canada',snapshot?.netflix?.status||'waiting']);}else if(d){fields.push([mode==='movie'?'Matching movies':tv.state.category==='tv-schedule'?'Matching episodes':'Matching series',d.items.length],['Collected in category',d.available]);if(mode==='tv'&&tv.state.category!=='tv-schedule')fields.push(['Upcoming episodes',s.episodes]);const ids=d.sourceIds;fields.push(['Fresh feeds',ids.filter(id=>O.health(snapshot,[id],now)==='ok').length+' / '+ids.length]);}else fields.push(['Movies',s.movies],['TV series',s.tv],['Upcoming episodes',s.episodes],['Fresh feeds',s.healthy+' / '+s.total]);
   for(const [label,value] of fields){const b=n('div','ent-stat');b.append(n('span','ent-eyebrow',label),n('strong','',snapshot?String(value):'—'));root.append(b)}
   const diag=$('ent-diagnostics-list');diag.replaceChildren();
   for(const f of (mode==='calendar'?M.allFeeds.filter(f=>['movie-now','movie-upcoming','movie-digital','tv-schedule','tv-calendar-schedule','tv-calendar-premieres','tv-new','tv-returning','tv-on-air','tv-trending'].includes(f.id)):active()?M.allFeeds.filter(f=>f.kind===mode):M.feeds)){const d=snapshot?.feeds?.[f.id],h=O.health(snapshot,[f.id],now),row=n('div','ent-diagnostic');row.append(n('strong','',f.label+' · '+(f.kind==='movie'?'Movies':'TV')),n('span','ent-meta',healthLabel[h]+(d?.updatedAt?' · '+stamp(d.updatedAt):'')+(d?.error?' · '+d.error:'')));diag.append(row)}
@@ -59,7 +59,7 @@
   movies.sync(snapshot,mode,now);tv.sync(snapshot,mode,now);charts.sync(mode);calendar.sync(snapshot,mode);$('ent-layout').hidden=mode==='charts'||mode==='calendar';renderGenres();renderSummary();
   U.setPressed([$ ('ent-all'),$('ent-movies'),$('ent-tv'),$('ent-charts'),$('ent-calendar')],$(mode==='all'?'ent-all':mode==='movie'?'ent-movies':mode==='tv'?'ent-tv':mode==='charts'?'ent-charts':'ent-calendar'));
   U.setPressed([$ ('ent-poster-view'),$('ent-list-view')],$(layout==='posters'?'ent-poster-view':'ent-list-view'));
-  const root=$('ent-feeds');root.replaceChildren();if(mode==='charts')root.append(charts.render(snapshot,now));else if(mode==='calendar')root.append(calendar.render(snapshot,now));else for(const section of active()?[section()]:O.shelves(snapshot,mode,genre,now))root.append(renderShelf(section));
+  const root=$('ent-feeds');root.replaceChildren();if(mode==='charts')root.append(charts.render(snapshot,now));else if(mode==='calendar')root.append(calendar.render(snapshot,now));else for(const shelf of active()?[discoverySection()]:O.shelves(snapshot,mode,genre,now))root.append(renderShelf(shelf));
   renderKey=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits]),JSON.stringify(movies.state),JSON.stringify(tv.state),JSON.stringify(charts.state),JSON.stringify(calendar.state)].join('|');
   if(focusShelf){const section=$('shelf-'+focusShelf);const next=section?.querySelector('button');if(next)next.focus({preventScroll:true});else section?.querySelector('a')?.focus({preventScroll:true})}
  }

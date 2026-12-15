@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-15-entertainment-discovery-render","date":"2026-12-15","area":"Entertainment","summary":"Fixed blank Movies and TV Shows discovery results; restored shared poster and compact cards and added tab-switch regression coverage.","href":"entertainment.html"},
   {"id":"2026-12-14-frostwild-strike-recovery","date":"2026-12-14","area":"Arcade","summary":"Polished the skeleton strike recovery and sword clearance to return smoothly to the guard stance.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-14-frostwild-body-driven-strikes","date":"2026-12-14","area":"Arcade","summary":"Frostwild skeletons now crouch, step into a staggered stance, drive off the rear foot and swing their swords with full-body weight transfer.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-14-frostwild-skeleton-warriors","date":"2026-12-14","area":"Arcade","summary":"Frostwild GPT gives skeletons weathered armour, icy eyes, guarded sword stances and articulated distance-driven footwork.","href":"games/frostwild-gpt/index.html"},

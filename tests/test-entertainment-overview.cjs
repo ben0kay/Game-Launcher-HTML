@@ -17,5 +17,5 @@ const bad={...s,feeds:{...s.feeds,'movie-now':{status:'unconfigured',updatedAt:n
 assert.equal(O.recent([future,b],now).length,0);assert.equal(O.shelves(null,'all','all',now).every(x=>!x.items.length),true);
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'entertainment.html'),'utf8');
 for(const id of ['ent-all','ent-movies','ent-tv','ent-genres','ent-poster-view','ent-list-view','ent-summary','ent-diagnostics-list','ent-feeds'])assert(html.includes('id="'+id+'"'));
-assert(html.indexOf('core/ui.js?v=1')<html.indexOf('entertainment/media-card.js?v=2'));assert(html.indexOf('entertainment/overview-model.js?v=1')<html.indexOf('entertainment/hub.js?v=ent07'));
+assert(html.indexOf('core/ui.js?v=1')<html.indexOf('entertainment/media-card.js?v=2'));assert(html.indexOf('entertainment/overview-model.js?v=1')<html.indexOf('entertainment/hub.js?v=ent07fix1'));
 console.log('Overview shelves, source ranks, deduplicated counts, genres, Toronto release dates, freshness and UI wiring verified');

@@ -27,6 +27,6 @@ const snap=fs=>({version:1,region:'CA',generatedAt:stamp,feeds:Object.fromEntrie
  let total=0,inflight=0,peak=0;await enrich(many.feeds,{tvDetails:async()=>{total++;inflight++;peak=Math.max(peak,inflight);await Promise.resolve();inflight--;return info}});assert.equal(total,24);assert(peak<=3);
  const next=await collect(s,{now:new Date('2026-12-14T14:00:00Z'),services:{tmdb:async()=>{throw new P.FeedError('rate-limited')},tvmaze:async()=>[]}});assert(M.valid(next));assert.equal(next.feeds['tv-returning'].status,'stale');assert.deepEqual(next.feeds['tv-popular'].items,s.feeds['tv-popular'].items);
  const html=fs.readFileSync(path.join(__dirname,'../entertainment.html'),'utf8');for(const id of ['controls','categories','search','year','rating','sort','reset','external'])assert(html.includes('id="ent-tv-'+id+'"'));
- assert(html.indexOf('discovery-model.js?v=1')<html.indexOf('tv-discovery.js?v=1')&&html.indexOf('tv-discovery.js?v=1')<html.indexOf('movie-controls.js?v=2')&&html.indexOf('movie-controls.js?v=2')<html.indexOf('hub.js?v=ent07'));
+ assert(html.indexOf('discovery-model.js?v=1')<html.indexOf('tv-discovery.js?v=1')&&html.indexOf('tv-discovery.js?v=1')<html.indexOf('movie-controls.js?v=2')&&html.indexOf('movie-controls.js?v=2')<html.indexOf('hub.js?v=ent07fix1'));
  console.log('TV discovery, stable series/episode IDs, optional season metadata, 24-detail cap, shared filters, query bounds, old snapshots and fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

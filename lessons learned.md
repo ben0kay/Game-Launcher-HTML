@@ -17,3 +17,11 @@ Read this file before starting repository changes. Record resolved regressions h
 - **Cause:** The configuration section was an unspanned third grid child, so it occupied the thumbnail's narrow column. Generated buttons did not use the existing navy action rules, and the common inspector inherited the full-width bottom panel without a viewport-relative height cap.
 - **Fix:** Span both inspector columns, use reusable compact setting rows and themed action classes, bound and scroll the shared inspector, and keep its close header visible. No simulation changes.
 - **Prevention:** Check layout and theme as well as generated control behavior; test multiple descriptors at desktop and mobile widths. Keep configuration UI independent of asset IDs.
+
+## LL-003 — Discovery renderer variable shadowing
+
+- **Code correction:** 2026-12-15, Entertainment Hub; live device verification pending.
+- **Symptom:** Overview showed cards; Movies and TV showed counts but no results.
+- **Cause:** The loop variable `section` shadowed the discovery section function in the iterable expression, causing a temporal dead zone ReferenceError before any shelf rendered.
+- **Fix:** Name the selector `discoverySection` and the loop variable `shelf`; retain the shared card and data models.
+- **Prevention:** Exercise actual tab switching, populated card output, compact/poster switching and empty/filter reset in `tests/test-entertainment-refresh.cjs`, not only model totals.
