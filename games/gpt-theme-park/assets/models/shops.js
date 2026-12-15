@@ -219,6 +219,18 @@ const ParkShopModels=(()=>{
    kioskLamp(x,z+1.77,2.08);
   }
  }
+ const lemonadeDetail={
+  bounds:{height:1.45,radius:1.8},
+  static:{build(){
+   const frame=surface('#295853','paintedMetal'),juice=surface('#f5cb53','plastic');
+   box(-.40,1.165,1.45,.36,.09,.25,frame);
+   box(-.40,1.255,1.45,.31,.37,.23,juice);
+   box(-.40,1.625,1.45,.35,.055,.26,frame);
+   box(-.40,1.31,1.59,.07,.045,.10,frame);
+   geo.taperedCylinder(.39,1.165,1.47,.08,.105,.20,'#fff1d8',8);
+   geo.taperedCylinder(.39,1.365,1.47,.106,.109,.035,'#e8d8aa',8);
+  }}
+ };
  function lemonadeKiosk(x,z,part,paving){
   const yellow=surface('#f6d24c','plastic'),cream=surface('#fff2c9','plastic'),teal=surface('#409c91','paintedMetal');
   if(part!=='track'){
@@ -400,7 +412,7 @@ const ParkShopModels=(()=>{
    balloon_shop:{build:({x,z,part})=>balloonShop(x,z,part)},
    umbrella_shop:{build:({x,z})=>umbrellaShop(x,z)},
    burger:{build:({x,z,part,paving})=>burger(x,z,part,paving)},
-   lemonadeKiosk:{build:({x,z,part,paving})=>lemonadeKiosk(x,z,part,paving)}
+   lemonadeKiosk:{build:({x,z,part,paving})=>lemonadeKiosk(x,z,part,paving),immersive:lemonadeDetail}
   }};
  }
  return {create};

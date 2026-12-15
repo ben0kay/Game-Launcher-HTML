@@ -122,6 +122,13 @@ const ParkScene=(()=>{
   const saved=verts;
   try{verts=[];make();return verts}finally{verts=saved}
  }
+ const immersive=ParkImmersiveDetail.create({
+  model:ParkModel,visuals,release:releaseMesh,
+  buildMesh(build,maxVertices){
+   const vertices=captureVertices(build);
+   return vertices.length>0&&vertices.length<=maxVertices*vertexStride?buffers.upload(vertices):null;
+  }
+ });
  function upload(make,existing=null,usage=gl.STATIC_DRAW){
   verts=[];
   const auxiliary=make();
@@ -173,7 +180,7 @@ const ParkScene=(()=>{
  const view=ParkCamera.create(canvas,ParkModel);
  const {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,hitStructure}=view;
  let perspective=null,hiddenPersonId=null,titleCamera=null,titleLook=null,titleSeconds=0,titleCoasterSeconds=0;
- let capturing=false;
+ let capturing=false,detailIntent=null;
  let feedTarget=null;
  function captureFeed(camera,target,width,height,args){
   if(capturing||gl.isContextLost())return false;
@@ -191,7 +198,10 @@ const ParkScene=(()=>{
  }
  function releaseFeedTarget(){feedTarget?.dispose();feedTarget=null;}
  function setTitleCamera(camera,look=null,seconds=0,coasterSeconds=seconds){titleCamera=camera;titleLook=camera?look:null;titleSeconds=seconds;titleCoasterSeconds=coasterSeconds}
- function setPerspective(camera,personId=null){perspective=camera;hiddenPersonId=personId}
+ function setPerspective(camera,personId=null,intent=null){
+  if(detailIntent!==null&&(!camera||intent!==detailIntent||camera!==perspective))immersive.clear();
+  perspective=camera;hiddenPersonId=personId;detailIntent=camera?intent:null;
+ }
  function project(x,y,z){return (perspective||view).project(x,y,z)};
  function projector(rect){return perspective?(x,y,z)=>perspective.project(x,y,z):view.projector(rect)}
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
@@ -476,6 +486,10 @@ const ParkScene=(()=>{
  const drawStatic=()=>{staticChunks.draw(mesh);mesh(detailsMesh)};
  if(linkedTint&&!capturing){staticChunks.draw(mesh,linkedTint,(m,first,count,tint)=>mesh(m,0,-1,0,[0,0],tint,null,1,-1,first,count));mesh(detailsMesh)}else drawStatic();
  mesh(selectedMesh,0,-1,0,[0,0],capturing?0:.20);
+ if(perspective&&ParkImmersiveDetail.eligible(detailIntent,menu,capturing)){
+  immersive.draw({camera:perspective,buildings:builds,layout:layoutRevision,width:size.w,height:size.h,
+   level:graphics?.immersiveDetail??0,motion:animate,now:performance.now(),minutes,park:transportPark??park,mesh,prof});
+ }
  growthMeshes.draw(growth,mesh,capturing?null:selection,capturing?null:hover);
  if(!capturing){
  const shadowMark=prof?.mark();
@@ -541,6 +555,6 @@ const ParkScene=(()=>{
  return Math.round(triangles);
 
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,captureFeed,releaseFeedTarget,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,transportConstructionAnimating:transportConstruction.animating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();immersive.clear();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ return {draw,immersiveDetailPending:()=>immersive.pending,immersiveDetailAnimating:()=>immersive.animating,captureFeed,releaseFeedTarget,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,transportConstructionAnimating:transportConstruction.animating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

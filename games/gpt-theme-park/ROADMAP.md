@@ -2164,7 +2164,7 @@ PARKMAP-01 — v0.5.451: the right HUD opens a maximizable read-only Canvas2D ma
 
 #### IPD-01 — Shared immersive detail foundation (Codex)
 
-**Planned** · `ipd-01`
+**Implemented in v0.5.484** · `ipd-01`
 
 - Read latest main, root/local AGENTS.md, lessons learned.md, building-creation and runtime standards, Idea 36, existing assets/model registry, static-chunks, mesh-buffers, rendering/scene.js, rendering/pov/perspective-camera.js, rendering/pov/feed-target.js, ui/pov/walking-view.js and free-walk.js. Audit actual camera session identity and simultaneous CCTV capture path; reuse current render ownership, geometry/material builders, GPU buffer lifecycle and camera state. Do not infer eligibility from perspective projection alone.
 - Register opt-in providers by stable asset ID/capability, with asset-local static detail builders, optional bounded cosmetic animated builders and optional replacement mesh support (only if the existing base can be safely suppressed per eligible pass without rebuilding global static chunks; otherwise document as deferred). Use authoritative building ID, position, rotation, height and visual/layout revisions; gate details on construction completion and appropriate operating state. No asset-ID branches in the scene or second asset catalogue.

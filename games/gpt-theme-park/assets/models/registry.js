@@ -1,5 +1,14 @@
 'use strict';
 const ParkVisualRegistry=(()=>{
+ function validImmersive(detail){
+  const validLayer=layer=>typeof layer?.build==='function';
+  return Number.isFinite(detail?.bounds?.height)&&Number.isFinite(detail.bounds.radius)&&detail.bounds.radius>0&&
+   (detail.static!==undefined||detail.animated!==undefined)&&
+   (detail.static===undefined||validLayer(detail.static))&&
+   (detail.animated===undefined||(validLayer(detail.animated)&&
+    ['pose','visible'].every(key=>detail.animated[key]===undefined||typeof detail.animated[key]==='function')))&&
+   ['visible','elevation'].every(key=>detail[key]===undefined||typeof detail[key]==='function');
+ }
  function create(items,...families){
   const builders=Object.create(null);
   for(const family of families)for(const [key,visual] of Object.entries(family)){
@@ -8,6 +17,7 @@ const ParkVisualRegistry=(()=>{
    if(typeof visual?.build!=='function'||
       (visual.ground!==undefined&&!['frontage','authored'].includes(visual.ground))||
       ['preview','ghost','effect'].some(name=>visual[name]!==undefined&&typeof visual[name]!=='function')||
+      (visual.immersive!==undefined&&!validImmersive(visual.immersive))||
       (visual.motion&&(typeof visual.motion.draw!=='function'||
        ['prepare','build'].some(name=>visual.motion[name]!==undefined&&typeof visual.motion[name]!=='function')))){
     throw new Error('Invalid park visual: '+key);

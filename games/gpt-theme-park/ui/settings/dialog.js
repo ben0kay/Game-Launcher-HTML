@@ -2,7 +2,7 @@
 const ParkSettingsDialog=(()=>{
  function create({$,M,S,store,phone,reduced,getSettings,setSettings,getAudioSettings,applyAudioSettings,soundtrack,clearThoughts,toast,invalidate}){
   const graphicsFields={
-   quality:$('quality'),modelDetail:$('model-detail'),smoothModels:$('smooth-models'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
+   quality:$('quality'),immersiveDetail:$('immersive-detail'),modelDetail:$('model-detail'),smoothModels:$('smooth-models'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
    softDiffuse:$('soft-diffuse'),sunIntensity:$('sun-intensity'),ambientFill:$('ambient-fill'),sunBearing:$('sun-bearing'),
    reflections:$('material-reflections'),reflectionStrength:$('reflection-strength'),
    contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength'),groundDetail:$('ground-detail')

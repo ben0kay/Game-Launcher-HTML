@@ -319,6 +319,31 @@ Indoor shops with empty `effects` can declare `service.merchandise` as a stable 
 
 ## 2. Model and art
 
+### Immersive POV detail
+
+Add an optional `immersive` descriptor alongside `build` in the existing model family. The [Lemonade Stand](../assets/models/shops.js) is the static example.
+
+```js
+immersive: {
+ bounds: {height: 1.4, radius: 2},
+ static: {build() { box(0, 1.1, 1.2, .3, .4, .25, '#f5cb53'); }}
+}
+```
+
+Use world units relative to the footprint center with +Z facing the frontage. The renderer applies cardinal rotation and the optional `elevation(building, park)` offset. The sphere is centered at local `(0, height, 0)`. Cover the whole layer and any animated travel so props remain visible at the edge of the screen. The shared renderer waits for construction to finish. Use `visible(building, park)` for any further state gating.
+
+An optional `animated` layer follows the same `build()` contract and accepts read-only `visible(building, park)` and `pose(out, building, park, minutes)` hooks. Write local offsets `x`, `y`, `z` and `yaw` in radians to the reusable pose. Future shop effects can read existing service state through the park/building context. Keep mesh builders instance-independent, and reserve per-instance differences for visibility, elevation and pose. Animation follows park time and the existing motion preference, including reduced motion.
+
+| Setting | Static range | Animated range | Visible buildings | Builds per frame | Cached meshes | Vertices per layer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Off | 0 | 0 | 0 | 0 | 0 | 0 |
+| Low (default) | 12 tiles | 0 | 8 | 1 | 16 | 3,000 |
+| Medium | 24 tiles | 12 tiles | 16 | 2 | 32 | 6,000 |
+| High | 24 tiles | 12 tiles | 24 | 3 | 48 | 12,000 |
+
+Ranges use horizontal distance from the building center with one tile of exit hysteresis. The [detail pass](../rendering/pov/immersive-detail.js) refreshes nearby candidates at a 150 ms movement cadence, with immediate refresh on layout changes or large camera jumps. It frustum-checks on each eligible draw, uses the scene's depth test and evicts cold meshes under cache pressure. Exiting POV, changing quality or losing the WebGL context releases detail resources. IPD-01 uses additive layers. Alternate base meshes are deferred until a pass can suppress individual buildings safely inside shared static batches.
+
+
 Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. Missing builders and duplicate builder keys fail registration; only an unaliased land-purchase tool is exempt from a physical model. Asset metadata can be validated before model scripts are initialized. If a family needs a new script, load it before `rendering/scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.
 
 | Descriptor | Contract |

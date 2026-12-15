@@ -125,7 +125,7 @@ const ParkPerspectiveCamera=(()=>{
    const conservativeDepth=depth-2.5*Math.max(1,person.scale);
    return conservativeDepth>near&&height>0&&person.scale>0?height*1.8*person.scale/(2*conservativeDepth*halfHeight):Infinity;
   }
-  return {follow,freePose,setLookYaw,get lookYaw(){return lookYaw},applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
+  return {follow,freePose,setLookYaw,get x(){return x},get z(){return z},get lookYaw(){return lookYaw},applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
  }
  function resolveVerticalFov(degrees){return Number.isFinite(degrees)?Math.max(35,Math.min(95,degrees)):defaultVerticalFov;}
  function horizontalFov(degrees,aspect){return 2*Math.atan(Math.tan(resolveVerticalFov(degrees)*Math.PI/360)*aspect);}

@@ -1,11 +1,11 @@
 'use strict';
 // Optional CPU instrumentation. No GPU synchronization or saved settings.
 const ParkPerformance=(()=>{
- const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','thoughts','overlays'];
+ const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','immersiveDetail','thoughts','overlays'];
  const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign'];
  const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample'];
  const visitorSampleKeys=['visitorTimers','visitorNeeds','visitorDeparture','visitorMove','visitorThought'];
- const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
+ const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
  const flagLabels={simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../simulation/visitors/behaviour-settings.js');
@@ -23,7 +23,7 @@ const ParkPerformance=(()=>{
   const values=Object.fromEntries(keys.map(k=>[k,avg(samples,s=>s.times[k]??0)]));
   // Nested categories are exclusive in the display.
   values.visitors=Math.max(0,values.visitors-values.activities);
-  values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.gpuDraw-values.shadows);
+  values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.gpuDraw-values.shadows-values.immersiveDetail);
   values.crowd=Math.max(0,values.crowd-values.gpuPrepare);values.gpuDraw=Math.max(0,values.gpuDraw-values.gpuInstanceUpload);
   const cpu=avg(samples,s=>s.cpu),other=Math.max(0,cpu-Object.values(values).reduce((a,b)=>a+b,0));
   const placementEvents=samples.flatMap(s=>s.placementEvents??[]);
@@ -59,6 +59,7 @@ const ParkPerformance=(()=>{
    gpuAtlasPageCapacity:latest?.gpuAtlasPageCapacity??0,gpuAtlasPageDistribution:Object.fromEntries(gpuBudget.PAGE_CAPACITIES.map(size=>[size,latest?.['gpuAtlasPages'+size]??0])),gpuAtlasCompactionMoves:sum(samples,s=>s.gpuAtlasCompactionMoves??0),gpuInstanceUploadsPerFrame:round(avg(drawn,s=>s.gpuInstanceUploadCalls??0)),
    gpuVisitorsPerBatch:round(latest?.gpuBatches?(latest.gpuInstances??0)/latest.gpuBatches:0),
    gpuInstanceUploadMiBPerSecond:round(sum(samples,s=>s.gpuInstanceUploadBytes??0)/1048576/sec),gpuTemplateUploadMiBPerSecond:round(sum(samples,s=>s.gpuTemplateUploadBytes??0)/1048576/sec),
+   immersiveDetail:{objects:latest?.immersiveObjects??0,layers:latest?.immersiveLayers??0,cachedMeshes:latest?.immersiveCached??0,builds:sum(samples,s=>s.immersiveBuilds??0)},
    triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),
    uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
  }

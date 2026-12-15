@@ -56,14 +56,23 @@ const ParkWalkingPOV=(()=>{
    activity.hidden=false;
   }
 
-  function open(source){
+  function syncDetailIntent(person){
+   const intent=target.kind==='guest'&&!indoors&&person.stage!=='riding'&&
+    person.stage!=='shopInside'&&person.stage!=='resting'&&person.shopSeat==null?'visitor-walking':null;
+   if(target.intent===intent)return false;
+   target.intent=intent;
+   scene.setPerspective(camera,target.id,intent);
+   return true;
+  }
+
+  function open(source,kind){
    const person=source.selected();
    if(target||free||selecting||!allowed()||!publicPose(person))return;
    camera??=ParkPerspectiveCamera.create(canvas,land);
    camera.follow(person,ParkCharacterBody.eyeHeight(person));
-   target={id:person.id,source};
+   target={id:person.id,source,kind};
    onEnter();
-   scene.setPerspective(camera,target.id);
+   syncDetailIntent(person);
    screen.classList.add('walking-pov');
    name.textContent=person.name;
    hud.hidden=false;
@@ -116,14 +125,15 @@ const ParkWalkingPOV=(()=>{
    }
    if(!publicPose(person)){
     if(!indoors)showInterior(person);
-    return false;
+    return syncDetailIntent(person);
    }
    const resumed=indoors;
    if(resumed){activity.hidden=true;indoors=false}
-   return camera.follow(person,ParkCharacterBody.eyeHeight(person),dt,headBob()&&!resumed)||resumed;
+   const intentChanged=syncDetailIntent(person);
+   return camera.follow(person,ParkCharacterBody.eyeHeight(person),dt,headBob()&&!resumed)||resumed||intentChanged;
   }
 
-  for(const source of Object.values(sources))source.button.addEventListener('click',()=>open(source));
+  for(const [kind,source] of Object.entries(sources))source.button.addEventListener('click',()=>open(source,kind));
   exitButton.addEventListener('click',()=>stop());
   lookButton.addEventListener('click',()=>{if(free)requestLock();else if(target)setLook(!lookInput)});
   lookButton.addEventListener('keydown',event=>{
@@ -156,7 +166,7 @@ const ParkWalkingPOV=(()=>{
     if(!position){notify('Choose a public path or queue tile.');return;}
     selecting=false;free=position;screen.classList.remove('free-pov-selecting');screen.classList.add('walking-pov','free-walking');
     camera??=ParkPerspectiveCamera.create(canvas,land);camera.freePose(free,ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}));
-    onEnter();scene.setPerspective(camera,null);name.textContent='Free POV';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
+    onEnter();scene.setPerspective(camera,null,'free-walking');name.textContent='Free POV';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
     exitButton.textContent='Exit POV';lookButton.hidden=false;lookButton.textContent='Mouse look';lookButton.title='Lock mouse for full look, or drag the view';
     freeControls.hidden=false;exitButton.focus({preventScroll:true});requestLock();invalidate();
    });

@@ -61,6 +61,8 @@ Character geometry and pose templates live in `assets/models/characters/`: use s
 
 Camera mathematics, focus, hit-testing and projection live in `rendering/camera.js`; retain the ParkScene facade and CSS-pixel input coordinates. Keep app.js gestures separate from camera math and rendering/scene.js viewport sizing. Major Plan 8 in ROADMAP.md defines the ordered VIS-08 renderer passes; avoid duplicate registries and new graphics features during architecture-only work.
 
+IPD-01: Keep immersive art in the existing visual providers. Use the [POV authoring contract](docs/building-creation.md#immersive-pov-detail) and the shared live-pass allowlist. Secondary feeds and previews use the base model.
+
 ## Asset Codex
 
 `ui/codex/asset-codex.js` reads the same public catalogue and asset definitions as the build menu. Add new assets to the authoritative registry, never to a codex-specific list. Exclude save-only legacy records and planned placeholder names from public asset entries. Use shared Guide tabs and read-only data; keep metadata in definitions and previews in the existing model pipeline. Every new authored asset requires a concise, accurate `description` (nonblank, at most 240 characters). The codex and structure inspector read this same field; never duplicate it in UI or imply planned mechanics. Optional height is in world units; do not invent missing heights. Feature styling lives in `ui/codex/codex.css`.
