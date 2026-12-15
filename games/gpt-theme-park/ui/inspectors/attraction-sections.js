@@ -7,6 +7,7 @@ const ParkInspectorRides=(()=>{
   registerContext('game',({i,key,visitors})=>i.carnival?visitors.carnival.games.get(key):undefined);
   function rideStatus({b,i,r,construction,stateName}){
    const show=r.def.motion==='stationary';
+   if(stateName==='closing'&&r.unloading?.length)return 'Unloading '+r.unloading.length+' passengers';
    if(stateName==='closing')return r.phase==='running'?(show?'Finishing current show':'Finishing current ride'):'Clearing the queue';
    if(closedLabels[stateName])return closedLabels[stateName];
    if(construction){
@@ -16,6 +17,7 @@ const ParkInspectorRides=(()=>{
    if(b.route&&!b.route.complete)return 'Track incomplete';
    if(r.circuitIssue)return r.circuitIssue;
    if(!r.ready)return r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access';
+   if(r.unloading?.length)return 'Unloading '+r.unloading.length+' passengers'+(r.fleet&&r.phase==='running'?' · Other boats running':'');
    if(r.def.motion==='stationary')return r.phase==='running'?'Show in progress · '+Math.max(0,Math.ceil(r.duration-r.time))+'s left':r.riders.length?'Seating audience · '+Math.max(0,Math.ceil((r.def.dispatchDelay??10)/M.upgradeEffects.factor(b,'boardingSpeedMultiplier')-r.sinceBoarding))+'s to start':'Waiting for audience';
    if(r.def.wheel)return r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola';
    return r.phase==='running'?'Running':r.def.walkUp?'Walk-up boarding':'Boarding / waiting';
@@ -55,7 +57,8 @@ const ParkInspectorRides=(()=>{
      text('ride-attendant-stars',stars?'★'.repeat(stars)+'☆'.repeat(5-stars):'—');
      text('ride-attendant-status',labels[staffing?.status]??'Post unavailable');
      const bonus=Math.round(((staffing?.queueToleranceMultiplier??1)-1)*100);
-     text('ride-attendant-bonus',bonus>0?'Queue patience +'+bonus+'%':'No active bonus');
+     const unload=Math.round(((staffing?.unloadingSpeedMultiplier??1)-1)*100);
+     text('ride-attendant-bonus',[bonus>0?'Queue patience +'+bonus+'%':'',unload>0?'Unloading speed +'+unload+'%':''].filter(Boolean).join(' · ')||'No active bonus');
      // Only roster identity is read while painting; route validation is done
      // by crew.assign on explicit action, not on every inspector refresh.
      const owner=staffing?.assignedWorker??staffing?.worker;

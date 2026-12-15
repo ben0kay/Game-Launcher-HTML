@@ -6,10 +6,11 @@ const ParkRideAttendantPosts=(()=>{
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  // One bounded qualification policy shared by all opted-in rides. Future
  // service effects can extend the frozen modifier records, not the queue engine.
- const modifiers=Object.freeze([1,1.05,1.10,1.15,1.20].map(queueToleranceMultiplier=>Object.freeze({queueToleranceMultiplier})));
- const neutral=modifiers[0];
+ const modifiers=Object.freeze([1,1.05,1.10,1.15,1.20].map((queueToleranceMultiplier,i)=>Object.freeze({queueToleranceMultiplier,unloadingSpeedMultiplier:(i+6)/5})));
+ const walkUpModifiers=Object.freeze(modifiers.map(m=>Object.freeze({...m,queueToleranceMultiplier:1})));
+ const neutral=Object.freeze({queueToleranceMultiplier:1,unloadingSpeedMultiplier:1});
  const qualification=worker=>Number.isInteger(worker?.stars)&&worker.stars>=1&&worker.stars<=5?worker.stars:0;
- const modifierFor=stars=>modifiers[stars-1]??neutral;
+ const modifierFor=(stars,walkUp=false)=>(walkUp?walkUpModifiers:modifiers)[stars-1]??neutral;
  function create(M,assignments=null){
   let sites=new Map();
   const available=site=>sites.get(site.build)===site&&!!site.route&&!!site.ride?.ready&&!site.ride.evacuating&&
@@ -18,7 +19,7 @@ const ParkRideAttendantPosts=(()=>{
   // a constant-time read also validates live shutdown flags and qualification
   // (including changes between staff ticks). No roster scan or new allocation.
   function coverage(site){
-   const state={worker:null,assignedWorker:null,stars:0,occupied:false,status:'unstaffed',modifiers:neutral,queueToleranceMultiplier:1};
+   const state={worker:null,assignedWorker:null,stars:0,occupied:false,status:'unstaffed',modifiers:neutral,queueToleranceMultiplier:1,unloadingSpeedMultiplier:1};
    function read(){
     const job=site.job,worker=job?.worker??null,stars=qualification(worker);
     const assignedWorker=assignments?.assigned('ride-attendant-post',site.build)??null;
@@ -28,10 +29,10 @@ const ParkRideAttendantPosts=(()=>{
     const status=!worker?(assignedWorker?(assignedWorker.payrollPaused?'payroll-paused':assignedWorker.rest?'on-break':open?'assigned':'unavailable'):(open?'unstaffed':'unavailable')):worker.pendingDismissal?'leaving':
       worker.payrollPaused?'payroll-paused':worker.rest?'on-break':job.phase==='exit'?'leaving':
       !open||!stars||worker.roleId!=='ride_attendant'||worker.hidden?'unavailable':occupied?'on-post':'en-route';
-    const effects=occupied&&!site.ride?.def?.walkUp?modifierFor(stars):neutral;
+    const effects=occupied?modifierFor(stars,site.ride?.def?.walkUp):neutral;
     if(state.worker!==worker||state.assignedWorker!==assignedWorker||state.stars!==stars||state.occupied!==occupied||state.status!==status||state.modifiers!==effects){
      state.worker=worker;state.assignedWorker=assignedWorker;state.stars=stars;state.occupied=occupied;state.status=status;
-     state.modifiers=effects;state.queueToleranceMultiplier=effects.queueToleranceMultiplier;
+     state.modifiers=effects;state.queueToleranceMultiplier=effects.queueToleranceMultiplier;state.unloadingSpeedMultiplier=effects.unloadingSpeedMultiplier;
     }
     return state;
    }

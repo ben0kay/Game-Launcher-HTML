@@ -71,7 +71,7 @@ const ParkVisitorActivities=(()=>{
    },
    route(g,{append,valid,center},maps,items){
     const ride=maps.rides?.get(g.rideId),name=nameOf(ride,items,'Attraction');
-    if(g.stage==='riding')return {label:'On '+name,complete:true};
+    if(g.stage==='riding')return {label:(g.rideUnloading?'Unloading · ':'On ')+name,complete:true};
     if(g.stage==='queue'||g.stage==='queueExit'){
      const lane=ride?.lane?.pts||[];
      if(g.stage==='queueExit'){

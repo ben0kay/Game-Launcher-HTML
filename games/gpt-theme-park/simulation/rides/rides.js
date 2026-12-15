@@ -10,6 +10,7 @@ const ParkRides=(()=>{
  // Shared ride queue spacing, in world units (half the former 1.55).
  const QUEUE_SPACING=.775;
  const DEFAULT_DISPATCH_DELAY=10;
+ const DEFAULT_UNLOAD_INTERVAL=.4;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../tracks/track.js');
  const Fleet=typeof ParkRideFleet!=='undefined'?ParkRideFleet:require('./fleet.js');
  const Motion=typeof ParkRideMotion!=='undefined'?ParkRideMotion:require('./motion.js');
@@ -173,7 +174,7 @@ const ParkRides=(()=>{
    (ride.stationarySeats?(guest.mobility==='wheelchair'?ride.stationarySeats.hasAccessible:ride.stationarySeats.hasOrdinary):
     guest.mobility!=='wheelchair'||(ride.slots??ride.def.slots).some(slot=>slot.accessible));
   };
-  const hasGuests=r=>!!(r.queue?.length||r.riders?.length||r.exiting?.length);
+  const hasGuests=r=>!!(r.queue?.length||r.riders?.length||r.exiting?.length||r.unloading?.length);
   const open=r=>!editing.has(r.build)&&M.operationalAvailable(r.build,!r.evacuating,true);
   const available=r=>!!r?.ready&&open(r);
   function editBlocked(build){
@@ -314,10 +315,12 @@ const ParkRides=(()=>{
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=fee;g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
+   delete g.rideUnloading;
    const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;Needs.priceFeedback(g,'goodValue',M,r.build,g.rideFare,g.rideValueTolerance);delete g.rideValueTolerance;delete g.quotedPrice;delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
    onCompleted?.(g,r);
   }
   function leaveWithoutRide(g,node,thought='rideClosed'){
+   delete g.rideUnloading;
    Patience.clear(g);delete g.rideCarrier;delete g.rideFare;delete g.rideValueTolerance;delete g.quotedPrice;
    Object.assign(g,center(M.tilePosition(node)),{y:0,node,target:null,previous:-1,stage:'wandering',
     rideId:null,thought,cooldown:5,seat:-1,accessibleSeat:false,rideBasis:null});
@@ -412,10 +415,41 @@ const ParkRides=(()=>{
    }
    return manifest.length-before;
   }
+  // Completed passengers retain ride ownership until their timed exit.
+  // Fleet boats transfer passengers to a logical dock manifest to preserve
+  // the certified travel / berth schedule independently of staff efficiency.
+  function queueUnload(r,guest,detached=false){
+   (r.unloading??=[]).push(guest);
+   if(detached){
+    guest.rideUnloading=true;delete guest.rideCarrier;
+    guest.rideBasis=null;guest.seat=-1;guest.accessibleSeat=false;
+   }
+  }
+  function advanceUnloading(r,dt){
+   const pending=r.unloading;
+   if(!pending?.length)return;
+   const rate=r.attendantState?.read().unloadingSpeedMultiplier??1,configured=r.def.unloadInterval;
+   const interval=Number.isFinite(configured)&&configured>0?configured:DEFAULT_UNLOAD_INTERVAL;
+   r.unloadProgress=(r.unloadProgress??0)+dt*(Number.isFinite(rate)?Math.max(1,Math.min(2,rate)):1);
+   while(pending.length&&r.unloadProgress+1e-8>=interval){
+    r.unloadProgress=Math.max(0,r.unloadProgress-interval);
+    const g=pending.shift(),i=r.riders.indexOf(g);
+    if(i>=0)r.riders.splice(i,1);
+    discharge(g,r);
+   }
+   if(!pending.length){
+    r.unloadProgress=0;
+    if(r.phase==='unloading'){
+     r.phase='loading';r.time=0;r.sinceBoarding=0;
+     r.stationarySeats?.reset();
+    }
+   }
+  }
   function tickWheel(r,dt,onPayment){
    const w=r.def.wheel,step=2*Math.PI/w.cars;
    r.wheelSteps??=0;r.wheelDwell??=0;
    if(r.evacuating)clearQueue(r,dt);else if(open(r))advanceQueue(r,dt);
+   if(r.unloading?.length)return;
    if(r.phase==='running'){
     r.time=Math.min(w.moveSeconds,r.time+dt);
     const t=r.time/w.moveSeconds,ease=t*t*(3-2*t);
@@ -424,10 +458,11 @@ const ParkRides=(()=>{
     if(t<1)return;
     r.wheelSteps++;r.angle=(r.wheelSteps%w.cars)*step;r.phase='loading';r.time=0;r.wheelDwell=0;
     // Only the returning gondola unloads; all other passengers stay aboard.
-    for(let i=r.riders.length-1;i>=0;i--){
-     const g=r.riders[i];if(g.wheelExitStep>r.wheelSteps)continue;
-     delete g.wheelExitStep;discharge(g,r);r.riders.splice(i,1);
+    for(const g of r.riders){
+     if(g.wheelExitStep>r.wheelSteps)continue;
+     delete g.wheelExitStep;queueUnload(r,g);
     }
+    if(r.unloading?.length)r.phase='unloading';
     if(r.wheelSteps%w.cars===0){r.cycles++}
     return;
    }
@@ -448,8 +483,8 @@ const ParkRides=(()=>{
      g.money=M.roundGuestMoney(g.money+fare);r.revenue=M.roundGuestMoney(r.revenue-fare);
      if(fare)onPayment(-fare);
      leaveWithoutRide(g,r.exitKey);
-    }else discharge(g,r);
-    r.riders.splice(r.riders.indexOf(g),1);
+    }else queueUnload(r,g,true);
+    const i=r.riders.indexOf(g);if(i>=0)r.riders.splice(i,1);
    }
    carrier.riders.length=0;
    Fleet.release(r.fleet,carrier);
@@ -478,7 +513,7 @@ const ParkRides=(()=>{
    if(r.evacuating)clearQueue(r,dt);
    if(accepting){
     advanceQueue(r,dt);
-    if(r.queue[0]?.queueS>=r.lane.length-.03){
+    if(!r.unloading?.length&&r.queue[0]?.queueS>=r.lane.length-.03){
      const delay=r.fleetPlan.dispatch/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
      station=Fleet.reserve(fleet,delay);
      if(station){
@@ -489,7 +524,7 @@ const ParkRides=(()=>{
      }
     }
    }
-   r.phase=fleet.carriers.some(carrier=>carrier.state==='travelling')?'running':'loading';
+   r.phase=fleet.carriers.some(carrier=>carrier.state==='travelling')?'running':r.unloading?.length?'unloading':'loading';
    if(r.evacuating&&!hasGuests(r))r.evacuating=false;
   }
   function tick(dt,onPayment,parkOpen=true){
@@ -497,12 +532,20 @@ const ParkRides=(()=>{
     if(!r.ready)continue;
     if((!parkOpen||M.isDown(r.build))&&hasGuests(r))r.evacuating=true;
     advanceIndividualExits(r,dt);
+    advanceUnloading(r,dt);
     if(r.fleet){tickFleet(r,dt,onPayment,parkOpen);continue}
     if(r.def.wheel){tickWheel(r,dt,onPayment);continue}
     if(r.phase==='running'){
      r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
      if(!r.stationarySeats)for(const g of r.riders)Object.assign(g,seat(r,g.seat,g.rideCarrier));
-     if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.stationarySeats?.reset();r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++}
+     if(r.time>=r.duration){
+      r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++;
+      if(r.def.motion==='stationary'){for(const g of r.riders)discharge(g,r);r.riders=[];r.stationarySeats?.reset();}
+      else if(r.riders.length){
+       for(const g of r.riders){queueUnload(r,g);Object.assign(g,seat(r,g.seat,g.rideCarrier));}
+       r.phase='unloading';
+      }
+     }
     }
     if(r.evacuating){
      clearQueue(r,dt);

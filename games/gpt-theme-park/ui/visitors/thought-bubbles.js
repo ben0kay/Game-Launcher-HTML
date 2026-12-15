@@ -15,7 +15,7 @@ const ParkThoughtBubbles=(()=>{
   function clear(){for(const id of visible.keys())release(id);active.clear();pending.clear();mode=null;lastScan=-Infinity;lastSelected=null}
   function changed(guest){if(mode==='change')pending.set(guest.id,guest)}
   function removed(guest){pending.delete(guest.id);active.delete(guest.id);release(guest.id)}
-  function eligible(g){return g.stage!=='gone'&&!(g.externalDelay>0)&&!(g.stage==='shopInside'&&g.shopSeat==null)}
+  function eligible(g){return !g.rideUnloading&&g.stage!=='gone'&&!(g.externalDelay>0)&&!(g.stage==='shopInside'&&g.shopSeat==null)}
   function position(g,project,box,selected){
    if(!eligible(g))return null;
    const head=g.rideBasis?.up,h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;

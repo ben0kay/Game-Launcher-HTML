@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.478
+# GPT Theme Park — v0.5.479
+
+OPS-03I — v0.5.479: shared unloading interval defaults to 0.4 simulation seconds per completed passenger. On-post qualification speed multipliers 1.2/1.4/1.6/1.8/2.0 apply including walk-up rides. Full-cycle and indexed rides hold their station until the pending manifest drains, preserving seated presentation. Independent fleets release completed carriers on schedule into a hidden logical dock manifest, preventing new boarding while pending exits drain but preserving existing launches and travel. Completed guests retain ride ownership until one-time discharge. Pre-dispatch refunds and stationary shows unchanged. Inspector and guide updated. No new saved state, pathfinding or passenger walking animation. Focused isolated actual-lifecycle tests passed all grades, closure, wheel and fleet with mock model dependencies; full CI and live checks pending.
 
 RES-UI-04C — v0.5.478: discovery notices use a one-shot glowing entrance, model reveal, 24 edge confetti/ribbon pieces and two eight-spark bursts, using the ride celebration palette in the DOM rather than the 3D construction renderer. Effects clean up after 1.95 seconds or on dismissal, host change or park reset. Reduced-motion/game motion preferences suppress particles; original sound, queue and blueprint actions retained. Random mode shows Unknown research; explicit fields retain category labels. Focused actual-panel fixtures passed in isolation; full CI and desktop/mobile visual checks pending.
 
