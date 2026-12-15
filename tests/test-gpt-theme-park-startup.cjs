@@ -30,6 +30,7 @@ for(const name of ['coaster','miniature-railway']){
  before('assets/models/rides/'+name+'.js','rendering/scene.js');
 }
 before('assets/tracks/presets.js','simulation/rides/motion.js');
+before('rendering/gpu-timer.js','rendering/scene.js');
 const exterior='assets/models/environment/transport/';
 for(const family of ['parking','coach','port','bridge','roads'])before(exterior+family+'/definition.js',exterior+'definitions.js');
 before(exterior+'definitions.js','maps/configuration.js');

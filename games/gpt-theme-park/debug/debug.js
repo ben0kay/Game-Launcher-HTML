@@ -107,7 +107,7 @@ const ParkDebug=(()=>{
   function format(value){const hours=Math.floor(value/3600),minutes=Math.floor(value/60)%60,secs=value%60;return [hours,minutes,secs].map(n=>String(n).padStart(2,'0')).join(':')}
   return {reset,seconds,format};
  }
- function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},onBreakdown=()=>{},invalidate,configuration}){
+ function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},onBreakdown=()=>{},invalidate,configuration,createGpuCapture}){
   const panel=document.createElement('aside');panel.id='park-debug';panel.hidden=true;
   panel.setAttribute('aria-label','Temporary developer controls');
   const style=document.createElement('style');style.textContent=`
@@ -269,7 +269,7 @@ const ParkDebug=(()=>{
   }
   cheats.append(cheatNav,cheatBody,status);selectCheatCategory('overview');
   let securityRefresh=0;
-  const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration});
+  const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration,createGpuCapture});
   let tab='cheats';
   const cheatTab=button('Cheats',()=>selectTab('cheats')),profTab=button('Profiler',()=>selectTab('profiler')),visitorTab=button('Visitors',()=>selectTab('visitors'));
   for(const b of [cheatTab,profTab,visitorTab])b.setAttribute('role','tab');profTab.disabled=!perf;visitorTab.disabled=!lab;

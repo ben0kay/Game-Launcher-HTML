@@ -89,3 +89,13 @@ console.log('SIM-PROF-02B: frame attribution, unknown IDs, spikes and boundary a
  q.record({});q.cancel();assert(!q.begin(14000));assert(!q.recording);
 }
 console.log('SIM-PROF-02C: default off, temporary capture, live stop and boundary-only configuration passed.');
+
+{
+ let created=0,polls=0,closed=0,cancelled=0;
+ const q=P.create({clock:()=>0,createGpuCapture:()=>{created++;return {begin(){},end(){},poll(){polls++},finish(){closed++;return {averageMs:9.25,validSamples:3}},cancel(){cancelled++}}}});
+ q.setActive(true);q.begin(0);assert.equal(q.gpuCapture,null);q.finish({drawn:true});assert.equal(created,0);
+ q.record({});q.begin(100);assert(q.gpuCapture);q.finish({drawn:true});
+ q.begin(10100);q.finish({drawn:true});assert.equal(q.report.gpuMs,9.25);assert.equal(q.report.gpuTiming.validSamples,3);assert.equal(closed,1);assert.equal(polls,2);
+ q.record({});q.cancel();q.record({});q.reset();assert.equal(cancelled,2);
+}
+console.log('PERF-GPU-01: GPU session owned only by recording; report, cancellation and reset integration passed.');

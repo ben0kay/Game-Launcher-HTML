@@ -1,5 +1,5 @@
 'use strict';
-// Optional CPU instrumentation. No GPU synchronization or saved settings.
+// Optional CPU and capture-only asynchronous GPU instrumentation. No forced GPU synchronization or saved settings.
 const ParkPerformance=(()=>{
  const Mechanics=typeof module!=='undefined'?require('./simulation-profile.js'):typeof ParkSimulationProfile!=='undefined'?ParkSimulationProfile:null;
  const frameLabels={frameSetup:'Frame setup / presentation',debugTick:'Debug tick',construction:'Construction / rebuild',utilities:'Utilities',wear:'Building wear',operatingStats:'Operating statistics',audio:'Park audio / cues',clockUI:'Clock UI',environmentFX:'Environment / animation',cameraInteraction:'Camera / interaction',linkOverlay:'Assignment link overlay',staffWorldMarkers:'Staff world markers',cctv:'CCTV panel',metricsCollection:'Performance statistics',profileBookkeeping:'Profiler bookkeeping'};
@@ -85,9 +85,9 @@ const ParkPerformance=(()=>{
    triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),
    uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
  }
- function create({clock=()=>performance.now(),onUpdate=()=>{}}={}){
+ function create({clock=()=>performance.now(),onUpdate=()=>{},createGpuCapture=null}={}){
   let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null,pendingPlacement=[],placement=null,postSample=null,postStart=null;
-  function reset(){postSample=null;postStart=null;active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null;pendingPlacement=[];placement=null}
+  function reset(){capture?.gpu?.cancel();postSample=null;postStart=null;active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null;pendingPlacement=[];placement=null}
   function setActive(value){value=!!value;if(active===value)return;active=value;if(!active){live=[];liveStart=null;lastUpdate=null;if(!capture)pendingPlacement=[]}}
   function begin(now){
    if(!active&&!capture)return false;
@@ -101,6 +101,7 @@ const ParkPerformance=(()=>{
   function finish(data){
    if(!current)return;
    const finishStart=clock(),{configuration,...metrics}=data;
+   capture?.gpu?.poll();
    const mechanics=capture?.mechanics?.finishFrame();
    const s={...current,...metrics,...(mechanics?{simulationMechanics:mechanics}:{})};
    end('profileBookkeeping',finishStart);const boundary=clock();s.cpu=Math.max(0,boundary-current.start);current=null;
@@ -109,7 +110,7 @@ const ParkPerformance=(()=>{
    live.push(s);
    let completed=false;
    if(capture){if(capture.start===null)capture.start=s.now;capture.samples.push(s);
-    if(s.now-capture.start>=10000){const endConfiguration=capture.endConfig?capture.endConfig():configuration;report={...summarize(capture.samples,s.now-capture.start,true),configuration:capture.configuration,endConfiguration};capture=null;completed=true}}
+    if(s.now-capture.start>=10000){const endConfiguration=capture.endConfig?capture.endConfig():configuration;const gpuTiming=capture.gpu?.finish()??null;report={...summarize(capture.samples,s.now-capture.start,true),gpuMs:gpuTiming?.averageMs??null,gpuTiming,configuration:capture.configuration,endConfiguration};capture=null;completed=true}}
    if(lastUpdate===null)lastUpdate=s.now;
    if(completed||s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
   }
@@ -121,30 +122,31 @@ const ParkPerformance=(()=>{
    try{return fn()}finally{event.ms=Math.max(0,clock()-start);placement=null;const list=current?current.placementEvents:pendingPlacement;if(list.length<128)list.push(event)}
   }
   function placementStage(kind,fn){if(!placement)return fn();const event=placement,start=clock();try{return fn()}finally{event.stages[kind]=(event.stages[kind]??0)+Math.max(0,clock()-start)}}
-  function record(configuration,endConfig=null){if(capture)return false;pendingPlacement=[];capture={start:null,samples:[],configuration,endConfig,mechanics:configuration?.diagnostics?.simulationMechanicsProfiling&&Mechanics?Mechanics.create({clock}):null};report=null;return true}
-  function cancel(){postSample=null;postStart=null;capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
-  return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get simulation(){return current?capture?.mechanics??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
+  function record(configuration,endConfig=null){if(capture)return false;pendingPlacement=[];capture={start:null,samples:[],configuration,endConfig,gpu:createGpuCapture?.()??null,mechanics:configuration?.diagnostics?.simulationMechanicsProfiling&&Mechanics?Mechanics.create({clock}):null};report=null;return true}
+  function cancel(){capture?.gpu?.cancel();postSample=null;postStart=null;capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
+  return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get simulation(){return current?capture?.mechanics??null:null},get gpuCapture(){return current?capture?.gpu??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
  }
- function mount({document,host,enabled,invalidate,configuration}){
+ function mount({document,host,enabled,invalidate,configuration,createGpuCapture}){
   const flags=freshFlags();let liveEnabled=false,visible=false;
   const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
   const summary=el('output','Profiling off · Record 10s for a temporary capture'),table=el('div');table.className='debug-timings';
   const rows=Object.fromEntries(Object.entries(labels).map(([key,label])=>{const row=el('div'),name=el('span',label),value=el('b','—');row.append(name,value);table.append(row);return [key,value]}));
-  const counters=el('output',''),notice=el('output','CPU timings; GPU execution not measured.');
+  const counters=el('output',''),notice=el('output','GPU execution timing is collected only during Record 10s, if supported.');
+  const gpuSummary=el('output','GPU execution · Record 10s to measure');
   const mode=el('button','Profiling OFF · Enable live');mode.type='button';mode.className='debug-profiler-mode';mode.title='Enable continuous live profiling, or stop all profiling including an active recording. Record 10s works independently while off.';mode.setAttribute('aria-pressed','false');
   const actions=el('div');actions.className='debug-actions';
   const record=el('button','Record 10s'),copy=el('button','Copy report');record.type=copy.type='button';actions.append(record,copy);
   const toggles=el('div');toggles.className='debug-toggles';toggles.append(el('strong','Diagnostic switches'));
   const checks={};
   const getConfig=()=>({...configuration(),diagnostics:{...flags}});
-  const profiler=create({onUpdate:(s,r,progress)=>{
+  const profiler=create({createGpuCapture,onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
    for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
    counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads · '+s.gpuInstanceUploadsPerFrame+' uploads/frame · '+s.gpuVisitorsPerBatch+' people/batch · '+s.gpuGeometryGroups+' geometry groups · '+s.gpuAtlasPages+' atlas pages ('+s.gpuAtlasOccupancyPercent+'% filled, '+s.gpuAtlasPartialPages+' partial, '+s.gpuSingletonPages+' singleton visible)'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
    const m=s.visitorMovement;
    counters.textContent+=' · Walking '+(m.selectedHz?m.selectedHz+' Hz':'Original')+' / '+m.effectiveHz+' Hz actual · '+m.updates+' updates / '+m.deferred+' deferred / '+m.transitionFlushes+' flushes';
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
-   if(r)notice.textContent='10-second capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';
+   if(r){notice.textContent='10-second capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';const g=r.gpuTiming;gpuSummary.textContent=g?.validSamples?'GPU '+g.averageMs.toFixed(2)+' ms avg · p95 '+g.p95Ms.toFixed(2)+' · peak '+g.peakMs.toFixed(2)+' · '+g.validSamples+'/'+g.attempted+' samples ('+g.status+')':'GPU timing '+(g?.status??'unavailable')+' · no valid samples';}
    paintMode();
   }});
   function paintMode(){
@@ -156,11 +158,11 @@ const ParkPerformance=(()=>{
   function setVisible(value){visible=!!value;syncMonitoring()}
   mode.addEventListener('click',()=>{
    if(!enabled())return;
-   if(liveEnabled||profiler.recording){liveEnabled=false;profiler.cancel();syncMonitoring();summary.textContent='Profiling off · Record 10s for a temporary capture';notice.textContent=profiler.report?'Profiling off · previous report retained.':'Profiling stopped. No frame timings are collected.'}
+   if(liveEnabled||profiler.recording){liveEnabled=false;profiler.cancel();syncMonitoring();summary.textContent='Profiling off · Record 10s for a temporary capture';notice.textContent=profiler.report?'Profiling off · previous report retained.':'Profiling stopped. No frame timings are collected.';if(!profiler.report)gpuSummary.textContent='GPU execution · Record 10s to measure'}
    else{liveEnabled=true;syncMonitoring();summary.textContent='Waiting for live frames…';notice.textContent='Live profiling active.'}
    invalidate();
   });
-  record.addEventListener('click',()=>{if(enabled()&&!profiler.recording&&profiler.record(getConfig(),getConfig)){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';paintMode();invalidate()}});
+  record.addEventListener('click',()=>{if(enabled()&&!profiler.recording&&profiler.record(getConfig(),getConfig)){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';gpuSummary.textContent='GPU execution · collecting asynchronous samples…';paintMode();invalidate()}});
   copy.addEventListener('click',async()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
@@ -205,8 +207,8 @@ const ParkPerformance=(()=>{
   const restore=el('button','Restore default switches');restore.type='button';
   function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);needsSelect.value=String(flags.visitorNeedsHz);displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
-  host.append(mode,summary,actions,table,counters,toggles,notice);
-  function reset(){liveEnabled=false;visible=false;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
+  host.append(mode,summary,gpuSummary,actions,table,counters,toggles,notice);
+  function reset(){liveEnabled=false;visible=false;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
   return {profiler,flags,reset,getConfig,setVisible};
  }
  return {create,summarize,freshFlags,mount};
