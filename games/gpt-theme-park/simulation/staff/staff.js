@@ -534,7 +534,8 @@ const ParkStaff=(()=>{
     const site=waste.nextRequest();
     if(!site||localClaimed(waste.requested,site.build)||!site.access)continue;
     const worker=nearestJanitor(janitors,site.route,site.access.entry,w=>!waste.known(w)&&
-     (!w.job||w.job.provider.id==='ground-cleaning'||w.job.provider.id===waste.bin.id));
+     // Finish an active pickup/mop/bin emptying before diverting to a toilet.
+     (!w.job||(w.job.phase!=='work'&&(w.job.provider.id==='ground-cleaning'||w.job.provider.id===waste.bin.id))));
     if(!worker)continue;
     const match=waste.toiletRequest(site,worker.target??worker.node);
     if(!match)continue;

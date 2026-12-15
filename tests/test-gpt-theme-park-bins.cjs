@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),Bins=require('../games/gpt-theme-park/simulation/waste/bins.js');
 const tagged={id:'future_bin',tags:['waste-disposal']},def=Bins.resolveDefinition(tagged);
-assert.equal(def.capacity,100);assert.equal(def.emptyingThreshold,1);assert(Object.isFrozen(def));
+assert.equal(def.capacity,100);assert.equal(def.emptyingThreshold,.85);assert(Object.isFrozen(def));
 const custom=Bins.resolveDefinition({...tagged,wasteDisposal:{capacity:3,emptyingThreshold:.5}});
 assert.equal(custom.capacity,3);assert.equal(Bins.resolveDefinition({id:'tree'}),undefined);
 for(const raw of [{capacity:0},{capacity:1.2},{emptyingThreshold:0},{emptyingThreshold:1.1},{unexpected:true}])
@@ -17,7 +17,9 @@ const service=Bins.create(model),graph=net([6,7,8,11,13,16,17,18],[6,7,8,11,13,1
 for(let rot=0;rot<4;rot++){b.rot=rot;service.sync([b,other,tree],graph);assert.deepEqual(service.siteFor(b).access,[7,11,13,17]);}
 assert.equal(service.siteFor(tree),null);assert.equal(service.at(13).length,2);assert(Object.isFrozen(service.at(13)));
 const site=service.siteFor(b),list=service.at(7);
-assert.equal(service.tryDeposit(site,7,99),'accepted');assert.equal(service.tryDeposit(site,11,1),'accepted');
+assert.equal(service.tryDeposit(site,7,84),'accepted');assert(!service.inspect(b).due);assert(!service.take(site,7,()=>true));
+assert.equal(service.tryDeposit(site,7,1),'accepted');assert(service.inspect(b).due);assert(!service.inspect(b).full);
+assert.equal(service.tryDeposit(site,7,14),'accepted');assert.equal(service.tryDeposit(site,11,1),'accepted');
 assert.equal(service.tryDeposit(site,13,1),'full');assert.equal(service.tryDeposit(site,17,2),'full');assert.equal(b.wasteFill,100);assert.equal(other.wasteFill,undefined);
 assert.equal(service.tryDeposit(site,6,1),'unavailable');assert.equal(service.tryDeposit(site,7,-1),'invalid');
 assert(service.inspect(b).full);assert(service.inspect(b).due);assert.equal(service.inspect(other).fill,0);

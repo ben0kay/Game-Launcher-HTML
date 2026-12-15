@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/mo
 const Geometry=require('../games/gpt-theme-park/assets/models/geometry.js'),Detail=require('../games/gpt-theme-park/assets/models/model-detail.js'),Models=require('../games/gpt-theme-park/assets/models/facilities.js');
 const Sanitation=require('../games/gpt-theme-park/simulation/waste/facility-state.js');
 const Shops=require('../games/gpt-theme-park/simulation/facilities/shops.js'),Movement=require('../games/gpt-theme-park/simulation/movement.js');
-const variants=[['outhouse',1,1,1,0,7],['premium_restroom',6,5,24,12,33]];
+const variants=[['outhouse',1,1,1,0,17],['premium_restroom',6,5,24,12,130]];
 let vertices=[];const geo=Geometry.create(()=>vertices),models=Models.create(geo,M).models;
 for(const [id,w,h,capacity,waiting,uses] of variants){
  const item=M.items[id];assert.equal(item.w,w);assert.equal(item.h,h);assert.equal(item.service.capacity,capacity);assert.equal(item.service.queueCapacity,waiting);assert.equal(item.service.price,0);assert(M.catalogue.facilities.groups.find(g=>g.key==='hygiene').ids.includes(id));

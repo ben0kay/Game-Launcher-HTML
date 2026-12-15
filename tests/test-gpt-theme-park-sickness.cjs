@@ -26,7 +26,7 @@ const crowded=guest(7);for(let k=0;k<9;k++)if(!mess.at(k))mess.place('litter',k)
 sim.rideCompleted(crowded,thrill);sim.advance(5);assert.equal(crowded.stage,S.stage);assert.equal(mess.count(),9);assert.equal(mess.count('vomit'),1);
 const job=C.create(()=>mess).target(mess.at(4));assert.equal(job.label,'Vomit');assert.equal(job.presentation,'mop');job.complete();assert.equal(mess.count('vomit'),0);
 const saved={builds:[{x:1,z:1}]};G.restore(saved,{groundMess:[{id:1,tile:4,type:'vomit'}]},{...model,publicPath:()=>true});
-assert.equal(saved.groundMess[0].type,'vomit');assert.equal(G.type('vomit').cleaningMinutes,10);
+assert.equal(saved.groundMess[0].type,'vomit');assert.equal(G.type('vomit').cleaningMinutes,5);
 console.log('SICK-01 trait gate, delay, roll, movement interruption, physical tile, cancellation, capacity and generic cleaner passed.');
 
  // Category-specific conditional probabilities, including legacy ride appeal.

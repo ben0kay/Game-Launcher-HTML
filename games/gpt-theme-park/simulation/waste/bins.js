@@ -2,7 +2,7 @@
 // LITTER-02A: one state owner (the placed building), one derived access index.
 // No visitor search, timers, worker claims, route fields or rendering here.
 const ParkWasteBins=(()=>{
- const defaults=Object.freeze({capacity:100,emptyingThreshold:1});
+ const defaults=Object.freeze({capacity:100,emptyingThreshold:.85});
  const tagged=item=>item?.tags?.includes('waste-disposal')===true;
  function resolveDefinition(item){
   const raw=item.wasteDisposal;

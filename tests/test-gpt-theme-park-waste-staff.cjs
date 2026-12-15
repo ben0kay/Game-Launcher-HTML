@@ -24,10 +24,20 @@ const ground=visitors.groundMess.place('litter',tile(19,36));
 assert(ground);
 until(()=>!!near.job);
 assert.equal(near.job.provider.id,'ground-cleaning','ground rubbish takes priority over even a full bin');
+until(()=>near.job?.phase==='work');
+const activeGround=near.job;
+for(let i=0;i<33;i++)State.recordUse(toilet,M.items.restroom.sanitation);
+const protectedSite=visitors.shops.shops.get(M.ownerKey(toilet));visitors.shops.toiletRequests.add(protectedSite);
+// Keep the second worker hidden: the active ground job must complete, not restart.
+for(let i=0;i<8;i++){park.minutes+=.1;crew.tick(.1);assert.equal(near.job,activeGround,'active cleaning cannot be preempted');}
 until(()=>!visitors.groundMess.at(ground.tile));
+until(()=>near.job?.provider.id==='requested-toilet');
+until(()=>!toilet.sanitationClosed);
+// Reposition at a non-bin-access path to exercise approach-only interruption below.
+place(near,19,36);
 until(()=>!!near.job);
 assert.equal(near.job.provider.id,'bin-emptying');
-const startedBin=near.job;
+const startedBin=near.job;assert.equal(startedBin.phase,'approach');
 let pings=0;
 const found=new Set([tile(19,35),tile(19,36)]);
 const local=Local.create([{id:'memory-fixture',roleIds:['janitor'],priority:1,localKey:key=>key,
@@ -53,7 +63,7 @@ local.tick(.1);assert.equal(observers.filter(w=>local.discover(w,visitors.networ
 assert.equal(pings,burstPings);
 
 // Threshold crossing uses the same state transition as a completed toilet visit.
-for(let i=0;i<9;i++)State.recordUse(toilet,M.items.restroom.sanitation);
+for(let i=0;i<33;i++)State.recordUse(toilet,M.items.restroom.sanitation);
 assert(!M.operationalAvailable(toilet));
 const toiletSite=visitors.shops.shops.get(M.ownerKey(toilet));
 visitors.shops.toiletRequests.add(toiletSite);
@@ -65,7 +75,7 @@ assert(!request.target.safe(),'a changed frontage cannot clean from the old acce
 toiletSite.access=priorAccess;
 until(()=>near.job?.provider.id==='requested-toilet');
 assert.notEqual(near.job,startedBin);
-assert.equal(bin.wasteFill,100,'preemption does not empty the bin');
+assert.equal(bin.wasteFill,100,'approach-only preemption does not empty the bin');
 M.setDownReason(toilet,'manual',true);
 until(()=>!toilet.sanitationClosed);
 assert.equal(toilet.toiletCleanliness,undefined,'five-star cleaning restores 100%');
@@ -83,7 +93,7 @@ park.cash=funds;
 until(()=>near.job?.provider.id==='waste-delivery');
 near.stamina=0;
 place(other,19,34);
-for(let i=0;i<9;i++)State.recordUse(toilet,M.items.restroom.sanitation);
+for(let i=0;i<33;i++)State.recordUse(toilet,M.items.restroom.sanitation);
 visitors.shops.toiletRequests.add(toiletSite);
 until(()=>other.job?.provider.id==='requested-toilet');
 assert(park.wasteLoads?.length||receiver.wasteReceived===100);
@@ -100,4 +110,4 @@ assert.equal(load.owner,null);
 assert.equal(M.normalize(park).wasteLoads[0].id,load.id);
 until(()=>receiver.wasteReceived===200,800);
 assert(!park.wasteLoads);
-console.log('Remembered ground-first work, toilet preemption, atomic pickup, marker invalidation, saved loads and nearest eligible toilet dispatch passed.');
+console.log('Remembered ground-first work, protected active cleaning, approach-only toilet preemption, atomic pickup, marker invalidation, saved loads and nearest eligible toilet dispatch passed.');

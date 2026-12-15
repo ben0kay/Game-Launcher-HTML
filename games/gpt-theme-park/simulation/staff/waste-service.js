@@ -6,7 +6,7 @@ const ParkStaffWasteService=(()=>{
  const Routes=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Repairs=typeof ParkRideRepairs!=='undefined'?ParkRideRepairs:require('./ride-repairs.js');
  const qualification=Repairs.qualification;
- const toiletQuality=Object.freeze([70,77.5,85,92.5,100]);
+ const toiletQuality=Object.freeze([90,92.5,95,97.5,100]);
  const emptyMinutes=4;
  function create(M,park,getWaste){
   let net,receivers=new Map();
@@ -117,7 +117,7 @@ const ParkStaffWasteService=(()=>{
     ready:()=>!site.indoorGuests.length&&!site.line.length&&!site.departing.length,
     advance(w,minutes){elapsed+=minutes;return elapsed>=def.minutes*qualification(w).duration;},
     complete(w){
-     getWaste().shops.cleanToilet(site,toiletQuality[w.stars-1]??85);
+     getWaste().shops.cleanToilet(site,toiletQuality[w.stars-1]??95);
     }}};
   }
   let recoveryCursor=0,recoveryField=null;

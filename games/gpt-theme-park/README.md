@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.542
+# GPT Theme Park — v0.5.543
+
+Sanitation balance — v0.5.543: outhouse dirt/use 4, universal 2, premium 0.5; closure remains at 35% hygiene. Base cleaning minutes 4/6/10 respectively; qualification hygiene targets 90/92.5/95/97.5/100%. Ground litter 2.5 min, vomit 5 min, default bin emptying threshold 85% of capacity (actual capacity and full marker unchanged). Toilet dispatch can still redirect approaching janitors but cannot interrupt active ground work or bin emptying; existing waste delivery, welfare and save behavior unchanged. Focused threshold, duration and dispatch eligibility checks passed in isolated harness; integration/browser verification pending. No visitor trait or waste generation changes.
 
 VAL-01G rooftop fixture follow-up: Maintenance Depot and Trauma Centre share rooftop ventilation geometry. A fixed 1.10 × 1.80 world-unit tilted solar panel mesh is available for future rooftop upgrades. No panels installed, electricity effects, research, save fields or per-frame work added. Focused regression added; full CI and live checks pending.
 
