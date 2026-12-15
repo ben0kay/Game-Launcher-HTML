@@ -1178,16 +1178,58 @@
           },
           {
             "id": "gpt-park-extra-06",
-            "title": "Idea 06 — Trauma & Medical Centre",
+            "title": "Idea 06 — Trauma Centre, medics & medical response",
             "items": [
-              "Add a small first-aid station and a larger Trauma/Medical Centre with distinct footprints, treatment capacity and operating costs. Visitors and staff with occasional minor illness or injuries seek reachable care; more serious cases use the centre. Reuse the facility/service system, keep incidents rare and non-graphic, and provide safe departure/assistance if care is unavailable."
-            ]
-          },
-          {
-            "id": "gpt-park-extra-07",
-            "title": "Idea 07 — Medical staff",
-            "items": [
-              "Add recruitable medics or nurses with qualifications, wages, shifts and welfare needs using the existing staff framework. Assign them to medical facilities or nearby assistance calls; care should require available staffing, with clear treatment capacity, response status and workload. Keep medical simulation light."
+              "Build upon the existing game rather than recreating it. Consolidates former Ideas 06 and 07 into one medical plan; Idea 06 keeps its existing stable ID, Idea 07 is retired and later idea numbers stay unchanged. Implement only the selected phase.",
+              "Use one buildable Trauma Centre in Medical & Emergency initially. No separate first-aid station, hospital, ambulance building, nurses, staff injuries, fatality or graphical injury content. Future weather, illness, slips and other medical triggers may register incidents through the same contract without a new treatment engine.",
+              "Reuse staff recruitment, payroll, welfare, patrols, job reservations, visitor safe egress, facility access, park-time conversions, save infrastructure and existing notifications. Keep Original and experimental visitor update modes compatible; no per-frame full-population medical scans."
+            ],
+            "subphases": [
+              {
+                "id": "med-01",
+                "title": "MED-01 — Injury, medic & first-aid foundation (Codex)",
+                "items": [
+                  "Establish one data-driven medical incident/severity registry with stable incident and patient IDs, source, location, severity, timestamps, status, exclusive staff claims and cancellation/resolution hooks. Use the shared staff dispatch/job lifecycle where feasible; coordinate with security without mixing medical and misconduct outcomes. Make all three severities expressible, but gate major/critical random incidents until their complete response and recovery pipeline is operational in MED-03.",
+                  "Add one seeded injury roll per completed visitor ride after normal safe unloading and exit, not per tick or per vehicle. Starting illustrative category defaults per visitor ride: thrill 0.05%, gentle 0.005%, children 0.0025%, scenic 0.001%; registry overrides permitted. Severity distribution after all treatments are enabled: minor 90%, major 9%, critical 1%. Preserve unrelated gameplay RNG and do not make ordinary breakdowns automatically injure riders. Debug triggers for enabled severities only; support deterministic test fixtures for future severities.",
+                  "Activate the existing medic role in the shared staff catalogue with five qualification levels, wages, applicants and basic uniform; reuse recruitment, patrol/roaming, rest, welfare and staff highlighting. Use shared dispatcher travel-time selection, medical severity priority and exclusive claims. Pilot a complete minor incident: visitor waits at a reachable safe public exit-side point, one medic treats on scene with both stationary, then releases the visitor back to ordinary activities. Baseline 20 park minutes; illustrative skill speed multipliers 0.75/0.90/1.00/1.20/1.50. No centre dependency for on-site minor care.",
+                  "Add one authoritative patient state and integrate it with normal activity, queue/ride reservation, needs, departure, closure and save/load boundaries. Use existing event hooks and park-time conversions; preserve patient welfare while waiting and prevent double treatment or departure mid-care. For unstaffed, disconnected or interrupted cases, define bounded nonfatal safe release/assisted departure fallback with an unmet-care outcome; no permanently stranded patient or employee. Test seeded incidence, dispatch, payroll/rest, closures, removal, pause/speed, backward saves and one working minor case end to end. Document the reusable provider contract and focused tests."
+                ]
+              },
+              {
+                "id": "med-02",
+                "title": "MED-02 — Trauma Centre building & medical presentation (ChatGPT)",
+                "items": [
+                  "Author one modular Trauma Centre model and registry asset under Medical & Emergency, suggested 7 × 5 footprint and six beds, configurable cost, capacity and operating profile. Use existing construction animation, utilities, catalogue, Codex, asset height and safe rotated access standards. Provide public patient admission/egress and optional medic standby anchors; no separate first-aid station or new facility engine.",
+                  "Register capacity, treatment eligibility, bed reservation and occupancy descriptors through the MED-01 contract and existing facility provider interfaces. Expose a compact inspector with capacity, status and connected access; show empty/unavailable beds accurately. Do not enable major/critical random injuries until MED-03. If operational integration needs substantial changes, leave those changes explicitly to MED-03 rather than duplicating the facility system.",
+                  "Polish the medic uniform and reusable first-aid kit, medical icon and patient waiting/treatment indicators using existing character builders and meaningful-only feedback; no per-frame mesh rebuilds. Verify placement, construction, rotation, demolition, safe access, startup/offline and mobile inspector layout."
+                ]
+              },
+              {
+                "id": "med-03",
+                "title": "MED-03 — Major/critical response, coordinated transport & recovery (Codex)",
+                "items": [
+                  "Extend the existing dispatcher with a reusable bounded coordinated-job/group reservation contract only where necessary. Major: one medic stabilizes the visitor and escorts them to a reachable Trauma Centre at a controlled pace; recovery 1–2 park hours. Critical: first medic stabilizes, second joins, both transport the patient as one coordinated stretcher movement to a reserved bed; recovery 3–5 park hours. Critical > major > minor priority; avoid deadlocks and duplicate patient/worker/bed claims. Use actual path reachability and one shared route for the moving group. Two medics initially; no third required.",
+                  "Make centre admission, recovery, staffing and discharge authoritative using the existing facility, staff, clock and persistence systems. Care requires eligible staffing, with medics released from escort/carrying after safe handover and available for other jobs when not required for care. Major patients may resume or leave after recovery; critical patients safely leave after discharge. Handle full/closed/disconnected centre, missing second medic, interruptions, welfare, payroll, park closing, movement/topology edits, dismissal, save/load and bounded nonfatal assisted departure when care cannot be delivered. Never teleport through invalid routes or leave a half-claimed team.",
+                  "Expose a render-only group pose/transport anchor contract for MED-04; use minimal placeholder representation to verify the actual movement lifecycle now. Enable all severity rolls only when the relevant end-to-end response and safe fallback are verified. Test simultaneous cases, bed capacity, priorities, reservation cleanup, clock acceleration, saves, Original/staggered needs and movement modes, and synthetic scale with no full-population scans. Document reusable coordinated transport and treatment contracts."
+                ]
+              },
+              {
+                "id": "med-04",
+                "title": "MED-04 — Stretcher visuals, care animation & management UI (ChatGPT)",
+                "items": [
+                  "Use MED-03's authoritative group/pose contract to author a reusable stretcher mesh, lying patient pose, synchronized front/rear medic carrying poses and treatment/escort visuals. Keep minor treatment stationary, transport poses consistent through turns and release safely at admission; reuse character/crowd templates and renderer batching, not separate movement logic or per-frame geometry construction.",
+                  "Extend existing Trauma Centre and medic inspectors, staff management overlays and notification centre with active cases, severity, pending dispatch, assigned team, bed occupancy, treatment/recovery progress, daily resolved/unmet cases and response times. Reuse staff highlighting and shared map overlays; show warnings for unavailable medics or beds without spam. Add debug manual triggers for all enabled severities and focused visual/lifecycle checks on desktop/mobile."
+                ]
+              },
+              {
+                "id": "med-05",
+                "title": "MED-05 — Safety balance, visitor experience & verification (ChatGPT; Codex only for cross-system fixes)",
+                "items": [
+                  "After measuring the baseline, optionally connect bounded ride condition, safety retrofit and weather risk modifiers through existing shared hooks; default neutral for unimplemented inputs. Balance rare incidence against actual completed rides, not attendance or frame rate. Keep ordinary rides operational without mandatory medical coverage. Do not add new incident types in this pass.",
+                  "Feed actual treatment outcomes, unmet care, injury severity and recovery into existing visitor happiness, bounded experience memory and evidence-based rating systems without double-counting. Consider temporary thrill avoidance after injury and safe departure for severe cases. Keep all outcomes nonfatal and avoid automatic major reputation penalties for every minor case.",
+                  "Validate seeded normal operations and forced rare cases, provider lifecycle, saves, offline startup and shared needs/movement modes; use matched 1,000-visitor capture and optional larger FOUND-04E scenarios, measure active-case and dispatch costs and do not claim unmeasured FPS. Update Park Guide, relevant docs and release notes on implementation, record actual CI/device blockers and preserve stable IDs. Use Codex only if significant shared architecture defects are found."
+                ]
+              }
             ]
           },
           {
