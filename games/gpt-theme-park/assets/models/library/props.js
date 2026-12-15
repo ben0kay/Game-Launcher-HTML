@@ -79,6 +79,12 @@ const ParkModelProps=(()=>{
   geo.rod(end(-1),end(1),.20,geo.surface(metal,'paintedMetal'),10);
   for(const sign of [-1,1])geo.rod(end(sign),head.map((v,i)=>v+side[i]*sign*.29),.21,gripColor,10);
  }
- return {mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ // Fixed-size temporary safety equipment, visual only.
+ function trafficCone(geo,x,y,z){
+  geo.box(x,y,z,.36,.065,.36,'#363d42');
+  geo.cylinder(x,y+.065,z,.145,.043,.43,'#f47d20',10);
+  geo.cylinder(x,y+.24,z,.105,.079,.11,'#fff1d8',10);
+ }
+ return {trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;

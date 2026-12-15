@@ -1567,7 +1567,7 @@
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)frames.dirty=true;
  const hadGrowth=!!growthFrame;growthFrame=inPark?growthFX.frame(now,settings.pathMotion):null;if(growthFrame||hadGrowth)frames.dirty=true;
  if(inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()||S.coasterAnimating?.()||S.immersiveDetailPending?.()))frames.dirty=true;
- const ambientMotion=inPark&&run&&settings.motion&&!reduced&&(S.waterAnimating?.()||S.upgradeAnimating?.()||S.immersiveDetailAnimating?.());
+ const ambientMotion=inPark&&run&&settings.motion&&!reduced&&(S.waterAnimating?.()||S.upgradeAnimating?.()||S.immersiveDetailAnimating?.()||S.smokeAnimating?.());
  const transportMotion=inPark&&run&&settings.pathMotion&&settings.motion&&!reduced&&S.transportConstructionAnimating?.();
  if(transportMotion||inPark&&run&&securityCameras?.hasActive())frames.dirty=true;
  if(inPark&&S.immersiveDetailPending?.())frames.dirty=true;

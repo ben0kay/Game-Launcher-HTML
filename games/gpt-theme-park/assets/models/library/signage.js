@@ -138,6 +138,13 @@ const ParkModelSignage=(()=>{
    geo.sphere(...p,radius,radius,radius,geo.surface(colors[i%colors.length],'emissive'),8,5);
   }
  }
- return {marqueeBulbs,segmentedMeter,wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
+ // Local +Z faces the approach. Reuse the existing glyph renderer.
+ function doNotCross(geo,x,y,z){
+  geo.box(x,y,z,1.12,.45,.07,'#343b43');
+  geo.box(x,y+.025,z+.037,1.06,.40,.012,'#b9282b');
+  welfareText(geo,x,y+.235,z+.046,'DO NOT',.035,'#fff9ea');
+  welfareText(geo,x,y+.040,z+.046,'CROSS',.035,'#fff9ea');
+ }
+ return {doNotCross,marqueeBulbs,segmentedMeter,wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelSignage;

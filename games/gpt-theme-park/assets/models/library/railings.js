@@ -62,6 +62,19 @@ const ParkModelRailings=(()=>{
    geo.rod(at(a,y+.75),at(b,y),.013,wire,4);
   }
  }
- return {rodRails,postAndRodRails,boxPickets,krakenPost,bracedSpan,cappedPost,boxRailPanel,crossBracedFence};
+ // Crossed flat warning ribbons, local +Z faces approach.
+ function warningTapeCross(geo,length,{bottom=.26,top=1.18,z=.11,width=.11}={}){
+  const half=length/2-.12,segments=12;
+  for(const direction of [-1,1]){
+   const depth=z+(direction===1?.012:0),dx=2*half,dy=(top-bottom)*direction,len=Math.hypot(dx,dy);
+   const ox=-dy/len*width/2,oy=dx/len*width/2;
+   const at=t=>[-half+dx*t,(direction===1?bottom:top)+dy*t];
+   for(let i=0;i<segments;i++){
+    const a=at(i/segments),b=at((i+1)/segments);
+    geo.quad([a[0]+ox,a[1]+oy,depth],[a[0]-ox,a[1]-oy,depth],[b[0]-ox,b[1]-oy,depth],[b[0]+ox,b[1]+oy,depth],i%2?'#fff3db':'#d93831');
+   }
+  }
+ }
+ return {warningTapeCross,rodRails,postAndRodRails,boxPickets,krakenPost,bracedSpan,cappedPost,boxRailPanel,crossBracedFence};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelRailings;

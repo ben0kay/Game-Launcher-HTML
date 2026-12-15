@@ -9,6 +9,39 @@ const ParkConstructionRenderer=(()=>{
  const confettiColors=['#ffce45','#ff557e','#59e5ef','#a88cff','#70ef94','#fff5cc'];
  const isRide=b=>{const item=ParkModel.items[b.id];return item?.cat==='rides'||item?.catalogueCategory==='rides'};
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
+ // Shared low-poly cloud; no particle objects, recurring uploads or simulation state.
+ const SMOKE_SITES=6,SMOKE_PUFFS=5,SMOKE_LIFE=6;
+ let smokeSites=[],smokeMesh=null,smokeVisible=false,smokeKey='';
+ const smokePose={x:0,y:0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]};
+ function clearSmoke(){if(smokeMesh)releaseMesh(smokeMesh);smokeMesh=null;smokeSites=[];smokeKey='';smokeVisible=false;}
+ function smokeAnimating(){return smokeVisible;}
+ function smokeSource(b){
+  const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),tile=ParkModel.TILE??2;
+  return {x:(f.x+f.w/2)*tile,z:(f.z+f.h/2)*tile,y:Math.max(3.0,(ParkModel.items[b.id].height??5)*.72),phase:((Math.imul(b.x+1,73856093)^Math.imul(b.z+1,19349663))>>>0)/4294967296};
+ }
+ function drawSmoke(draw,minutes,animate,visible=null,mainView=true){
+  if(mainView)smokeVisible=false;
+  let sites=0;
+  for(const s of smokeSites){
+   if(visible&&!visible(s.x+1.8,s.y+3.5,s.z,6.7))continue;
+   if(sites++>=SMOKE_SITES)break;
+   if(mainView)smokeVisible=true;
+   smokeMesh??=upload(()=>{
+    geo.sphere(0,0,0,.58,.50,.55,'#303238',8,4,true);
+    geo.sphere(-.34,.14,.04,.38,.38,.39,'#3a3c41',6,4,true);
+    geo.sphere(.29,.18,-.13,.42,.42,.40,'#25272c',6,4,true);
+   });
+   const phase=animate?(((minutes/SMOKE_LIFE+s.phase)*SMOKE_PUFFS%1+1)%1)/SMOKE_PUFFS:.10;
+   for(let i=SMOKE_PUFFS-1;i>=0;i--){
+    const t=phase+i/SMOKE_PUFFS,opacity=.58*Math.min(1,t/.10)*Math.pow(1-t,1.35);
+    if(opacity<.018)continue;
+    const scale=.62+1.65*t,p=smokePose;
+    p.x=s.x+3.6*t*t;p.y=s.y+6.8*t;p.z=s.z+.22*Math.sin(t*9+s.phase*6.28);
+    p.side[0]=scale;p.up[1]=scale;p.forward[2]=scale;
+    draw(smokeMesh,p,opacity);
+   }
+  }
+ }
  function maintenanceBarrier(x,z,length,vertical=false){
   const piece=(offset,y,w,h,depth,color)=>{
    box(x+(vertical?0:offset),y,z+(vertical?offset:0),vertical?depth:w,h,vertical?w:depth,color);
@@ -95,16 +128,33 @@ const ParkConstructionRenderer=(()=>{
   }
  }
  function hoardingAnimating(){for(const site of hoardingMeshes.values())if(site.wallTime!==site.target)return true;return false}
- function closedBuildingBarriers(b,r){
+ function closedBuildingBarriers(b,r,broken=false){
   // Entrance safety barricade remains separate from the animated perimeter.
-  const start=r?.lane?.pts[0];
+  const start=r?.lane?.pts[0],tile=ParkModel.TILE??2;
+  let x,z,length,dx,dz;
   if(start&&r.entryKey>=0){
-   const entry=ParkModel.tilePosition(r.entryKey);
-   maintenanceBarrier(start.x,start.z,1.85,Math.abs(start.x-(entry.x*2+1))>Math.abs(start.z-(entry.z*2+1)));
+   const entry=ParkModel.tilePosition(r.entryKey),ex=(entry.x+.5)*tile-start.x,ez=(entry.z+.5)*tile-start.z;
+   x=start.x;z=start.z;length=1.85;
+   const vertical=Math.abs(ex)>Math.abs(ez);
+   dx=vertical?(Math.sign(ex)||1):0;dz=vertical?0:(Math.sign(ez)||1);
   }else{
    const p=ParkModel.buildingPorts(b).find(port=>port.role==='entrance');
-   if(p)maintenanceBarrier(p.x*2+1,p.z*2+1,1.75,!!p.dx);
+   if(!p)return;
+   x=(p.x+.5)*tile;z=(p.z+.5)*tile;length=1.75;
+   dx=p.dx||0;dz=p.dz||(!dx?1:0);
   }
+  maintenanceBarrier(x,z,length,!!dx);
+  if(!broken)return;
+  const Props=typeof ParkModelProps!=='undefined'?ParkModelProps:require('../assets/models/library/props.js');
+  const Railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../assets/models/library/railings.js');
+  const Signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../assets/models/library/signage.js');
+  geo.appendPose(()=>{
+   for(const side of [-1,1])box(side*(length/2-.09),.80,0,.11,.43,.12,'#cc7c33');
+   Railings.warningTapeCross(geo,length);
+   box(0,.72,.015,.075,.60,.075,'#343d46');
+   Signage.doNotCross(geo,0,1.12,.10);
+   Props.trafficCone(geo,length*.29,.045,.38);
+  },{x,y:0,z,side:[dz,0,-dx],up:[0,1,0],forward:[dx,0,dz]});
  }
  function clearStages(){
   for(const parts of constructionMeshes.values())for(const mesh of Object.values(parts))releaseMesh(mesh);
@@ -121,11 +171,16 @@ const ParkConstructionRenderer=(()=>{
   barrierRevision=revision;barrierCandidates=builds.filter(b=>ParkModel.items[b.id].cat!=='paths');
  }
  const closed=barrierCandidates.filter(b=>ParkModel.isDown(b)&&['closed','broken','hazard'].includes(ParkModel.buildingState(b,rides.get(ParkModel.ownerKey(b))||carnivals?.get(ParkModel.ownerKey(b)))));
- const closedSet=new Set(closed),nextBarrierKey=revision+':'+closed.map(ParkModel.ownerKey).join(',');
+ const broken=barrierCandidates.filter(b=>isRide(b)&&!ParkModel.constructing(b)&&ParkModel.hasBreakdown?.(b)===true);
+ const closedSet=new Set(closed),brokenSet=new Set(broken),nextBarrierKey=revision+':'+closed.map(b=>ParkModel.ownerKey(b)+(brokenSet.has(b)?'!':'')).join(',');
  if(barrierKey!==nextBarrierKey){
   barrierKey=nextBarrierKey;
-  barrierMesh=replace(barrierMesh,()=>{for(const b of closed)closedBuildingBarriers(b,rides.get(ParkModel.ownerKey(b)))});
+  barrierMesh=replace(barrierMesh,()=>{for(const b of closed)closedBuildingBarriers(b,rides.get(ParkModel.ownerKey(b)),brokenSet.has(b))});
  }
+ if(broken.length){
+  const key=revision+':'+broken.map(ParkModel.ownerKey).join(',');
+  if(key!==smokeKey){smokeKey=key;smokeSites=broken.map(smokeSource);}
+ }else if(smokeSites.length||smokeMesh)clearSmoke();
  // One cached, reversible perimeter animation for construction, setup and closure.
  // wallTime is the existing sink shader's timeline: 0 = up; HOARD_CLEAR = hidden.
  // The rise runs that timeline backwards, faster, and reversals never jump.
@@ -247,7 +302,7 @@ const ParkConstructionRenderer=(()=>{
   }
   for(const site of celebrations.values())drawCelebration(mesh,site);
  }
- return {hoardingPanels,hoardingAnimating,celebrationAnimating,clearCelebrations,clearStages,prune,update,drawBuilding,drawBarriers};
+ return {hoardingPanels,hoardingAnimating,celebrationAnimating,clearCelebrations,clearStages,prune,update,drawBuilding,drawBarriers,drawSmoke,smokeAnimating,clearSmoke};
  }
  return {create};
 })();

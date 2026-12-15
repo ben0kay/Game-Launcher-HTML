@@ -75,7 +75,7 @@ if(uSunEnabled>0.5 && uShadow.z<=0.0){
  }`:''}
 #endif
 vColor=mix(mix(surface,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected);}`;
- const fragment=`precision mediump float; varying vec3 vColor; varying mediump float vWaterDistance; varying mediump vec3 vLightTint; uniform float uWaterFlow; uniform float uWaterTime; uniform mediump vec3 uShadow; varying mediump float vCasterHeight; uniform mediump float uContact,uGroundLight;
+ const fragment=`precision mediump float; varying vec3 vColor; varying mediump float vWaterDistance; varying mediump vec3 vLightTint; uniform float uWaterFlow; uniform float uWaterTime; uniform float uSmokeOpacity; uniform mediump vec3 uShadow; varying mediump float vCasterHeight; uniform mediump float uContact,uGroundLight;
 #ifdef PARK_SUNLIGHT
 varying mediump vec3 vGround;
 uniform mediump float uGroundDetail;
@@ -109,7 +109,7 @@ if(uContact>0.0){vec2 p=vColor.xy;float d=vColor.z>0.0?max(abs(p.x),abs(p.y)):le
 #ifdef PARK_SUNLIGHT
 col=groundTint(col);
 #endif
-if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=smoothstep(0.49,0.70,p)*(1.0-smoothstep(0.70,0.88,p));col=mix(col,col*vec3(1.30,1.12,1.07),crest*0.55);}gl_FragColor=vec4(col,1.0);}`;
+if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=smoothstep(0.49,0.70,p)*(1.0-smoothstep(0.70,0.88,p));col=mix(col,col*vec3(1.30,1.12,1.07),crest*0.55);}gl_FragColor=vec4(col,uSmokeOpacity>0.0?uSmokeOpacity:1.0);}`;
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  function makeProgram(enhanced){
   const result=gl.createProgram(),stages=[];
