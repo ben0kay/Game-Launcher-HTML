@@ -1088,7 +1088,9 @@ MED-02 building pass — v0.5.477: buildable `trauma_centre` under Facilities �
 
 #### MED-03 — Major/critical response, coordinated transport & recovery (Codex)
 
-**Implemented in v0.5.485; focused CI passed, integration/edge-case verification pending** · `med-03`
+**Implemented in v0.5.485; P1 follow-up v0.5.488, broader verification pending** · `med-03`
+
+MED-03 follow-up — v0.5.488: unserved critical patients use the existing upright, nonfatal assisted departure path; only an assembled transport team can publish a stretcher pose. One bandaged-leg icon is shared across severity levels and medical states, retaining status colors and animation preferences. Logical interiors are accepted as-is. Regression coverage added for interrupted transport, missing medic, unstaffed departure and restored assistance; CI/live verification pending.
 
 MED-03 review — v0.5.485: CI run 49583217997 passed MED-01/02/03, Trauma Centre geometry and startup/cache checks; full Theme Park regression suite still reports 95 failures, as before MED-03. Review identified unstaffed critical assistance using a carrier-less stretcher pose, logical interior/discharge presentation and missing focused saturation/multi-centre/contention/topology coverage. See [medical review](docs/medical.md#review-of-v05485). Updated player guide and reusable medical, staff and facility contracts. Live browser/device and performance checks remain pending.
 

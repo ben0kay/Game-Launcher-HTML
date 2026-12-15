@@ -72,7 +72,7 @@ const ParkAdvancedMedical=(()=>{
   }
   function pose(i){
    const p=i.team.motion;
-   if((i.phase!=='transporting'&&i.phase!=='assisting')||!p)return null;
+   if(i.phase!=='transporting'||!p||!i.team.ready())return null;
    return {id:i.team.id,x:p.x,y:.16,z:p.z,heading:p.heading,moving:p.moving,offsets:p.offsets,critical:i.severity==='critical'};
   }
   function discharge(i,reason){
@@ -100,13 +100,15 @@ const ParkAdvancedMedical=(()=>{
     while(remaining-->0)gate=net.next[gate];
     if(!net.roots.includes(gate)){resolve('unmet','path-unavailable');return;}
     i.routePaths=net.paths;
-    team.start(guest,net.next,gate,i.severity==='critical'?stretcher:escort);
+    // Assisted departure is an upright nonfatal exit, never a staffed transport pose.
+    team.start(guest,net.next,gate,[{side:0,forward:0}]);
     i.assistanceGate=Movement.center(gate);
    }
    const arrived=team.step(dt,D.defaults.departurePace,i.assistanceGate),p=team.motion;
    i.entry=p.node;
    team.position(guest);
-   if(i.severity==='critical')carryPose(i,p);
+   delete guest.medicalBasis;
+   guest.y=0;
    if(arrived)resolve('unmet',i.dischargeReason);
   }
   function update(i,minutes,open,resolve,random){

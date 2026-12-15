@@ -6,6 +6,8 @@ const ParkVisitorIcons=(()=>{
  const ns='http://www.w3.org/2000/svg';
  const art=Object.freeze({
   'medical-cross':['M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'],
+  // Generic injured leg with a bandage/cast, shared by all medical severities.
+  'injured-leg':['M8 2h6l-1 7 2 5-1 4 5 1a2 2 0 0 1 1 3H10l-2-3 1-5-3-5z','M7 8l6-1m-5 4 6-2m-5 5 6-2m-6 5 5-2'],
   'price-high':['M3 4h8l10 10-7 7L3 10V4zM7 7h.1','M13 9v4m0 3h.1'],
   'price-good':['M3 4h8l10 10-7 7L3 10V4zM7 7h.1','M10 13l3 3 4-5'],
   coaster:['M2 19h20M4 19V9m7 10v-6m7 6v-9M2 9c4 0 5 5 9 5s5-8 11-8','M4 6h4l2 3-3 2-3-3z','M17 3v4m-2-2h4'],

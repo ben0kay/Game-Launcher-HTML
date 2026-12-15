@@ -126,12 +126,12 @@ const ParkMedicalIncidents=(()=>{
    needsProfile:()=> 'waiting',tick:(dt,open)=>update(Calendar.toParkMinutes(dt),open),
    thought:g=>g.stage===stage?g.thought:null,
    thoughts:{
-    medicalWaiting:{icon:'✚',art:'medical-cross',label:'Waiting for first aid',tone:'negative',color:'#f27979',persistent:true,pulse:'waiting'},
-    medicalResponding:{icon:'✚',art:'medical-cross',label:'Medic on the way',tone:'need',color:'#e5b65b',persistent:true,pulse:'waiting'},
-    medicalTransport:{icon:'✚',art:'medical-cross',label:'Going to the Trauma Centre',tone:'need',color:'#e5b65b',persistent:true},
-    medicalRecovery:{icon:'✚',art:'medical-cross',label:'Recovering in the Trauma Centre',tone:'positive',color:'#65bd84',persistent:true},
-    medicalDischarge:{icon:'✚',art:'medical-cross',label:'Leaving medical care',tone:'positive',color:'#65bd84',persistent:true},
-    medicalTreatment:{icon:'✚',art:'medical-cross',label:'Receiving first aid',tone:'positive',color:'#65bd84',persistent:true,pulse:'treatment'}
+    medicalWaiting:{icon:'🩹',art:'injured-leg',label:'Waiting for first aid',tone:'negative',color:'#f27979',persistent:true,pulse:'waiting'},
+    medicalResponding:{icon:'🩹',art:'injured-leg',label:'Medic on the way',tone:'need',color:'#e5b65b',persistent:true,pulse:'waiting'},
+    medicalTransport:{icon:'🩹',art:'injured-leg',label:'Going to the Trauma Centre',tone:'need',color:'#e5b65b',persistent:true},
+    medicalRecovery:{icon:'🩹',art:'injured-leg',label:'Recovering in the Trauma Centre',tone:'positive',color:'#65bd84',persistent:true},
+    medicalDischarge:{icon:'🩹',art:'injured-leg',label:'Leaving medical care',tone:'positive',color:'#65bd84',persistent:true},
+    medicalTreatment:{icon:'🩹',art:'injured-leg',label:'Receiving first aid',tone:'positive',color:'#65bd84',persistent:true,pulse:'treatment'}
    }
   };
   function snapshot(){
@@ -149,7 +149,7 @@ const ParkMedicalIncidents=(()=>{
    return {active:active.size,waiting:active.size-treating,assigned,treating,resolved,unmet,checks};
   }
   function hasTransport(){
-   for(const incident of active.values())if(incident.phase==='transporting'||incident.phase==='assisting')return true;
+   for(const incident of active.values())if(incident.phase==='transporting'&&incident.team?.ready()&&incident.team.motion)return true;
    return false;
   }
   function* transportPoses(){
