@@ -24,6 +24,8 @@ influence.registerStaffRole('fixture-role', {
 });
 ```
 
+For roles with qualification-specific coverage, pass `variants` as an array of channel tables and `variantFor(worker)` as a zero-based profile selector. The crew refreshes the profile in place when qualification changes. `strongest` optionally takes a fifth argument to filter candidates by tile. `valueAtSource(channel, id, distanceSquared)` reads a second channel from the same winning source.
+
 The crew calls `updateStaff(worker)` and `removeStaff(worker)` with the stable employee ID. Match the eligibility callback to the role's work and presence rules. Keep it read-only and cheap. Call the update at any new authoritative lifecycle mutation that moves or re-enables a source outside the existing crew path. A query rechecks eligibility and rejects a worker whose indexed tile no longer matches its current tile. A source with several channels occupies just one bucket.
 
 For non-staff emitters, call `registerSource(id, profile, tile, owner)`, `updateSource(id, tile)` and `removeSource(id)`. A profile supplies `channels`, an optional `eligible(owner)` callback, and optional `parkOpenOnly: true`. Pass a valid simulation tile key. Pass null to unindex an emitter temporarily. Use this interface for emitters that need dynamic updates. Static scenery and CCTV retain their existing layout and active-set caches.
@@ -34,7 +36,7 @@ For non-staff emitters, call `registerSource(id, profile, tile, owner)`, `update
 
 The index visits only nearby 16-tile buckets and uses squared distances before evaluating a profile. Guard detection and deterrence use one nearest-guard scan because all guards share the same profile. The security adapter applies those two channels to the existing coverage result and combines guard and CCTV deterrence multiplicatively. The index does not apply visitor effects, move employees, dispatch jobs or render overlays.
 
-OPS-10C registers entertainer channels here and applies bounded walking, welcome and queue encounters through visitor needs with a shared cooldown and stable source attribution. OPS-10D reads the same coverage for overlays and the actual encounter outcomes for statistics and guest memories; visual variants remain cosmetic. OPS-10E profiles the same index under representative load.
+[OPS-10C](entertainment.md) registers entertainer channels here and applies bounded walking, welcome and queue encounters through visitor needs with a shared cooldown and stable source attribution. OPS-10D reads the same coverage for overlays and the actual encounter outcomes for statistics and guest memories; visual variants remain cosmetic. OPS-10E profiles the same index under representative load.
 
 ## Query benchmark
 

@@ -152,7 +152,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park,cleanliness,securityOptions}={}){
+ function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park,cleanliness,securityOptions,enableEntertainment=false}={}){
   parkOpen??=gateAdmission?.isOpen??(()=>true);
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
@@ -173,6 +173,14 @@ const ParkVisitors=(()=>{
   const incidents=securityOptions?(typeof ParkSecurityIncidents!=='undefined'?ParkSecurityIncidents:require('../security/incidents.js')).create(M,{
    ...securityOptions,isOpen:parkOpen,queueEntry:guest=>rides.rides.get(guest.rideId)?.entryKey??null
   }):null;
+  const influence=incidents?.coverage.influence??(enableEntertainment?
+   (typeof ParkDynamicInfluence!=='undefined'?ParkDynamicInfluence:require('../influence/dynamic.js')).create(M,{isOpen:parkOpen}):null);
+  const entertainment=enableEntertainment?
+   (typeof ParkEntertainment!=='undefined'?ParkEntertainment:require('./entertainment.js')).create(M,influence,{
+    network:()=>net,isOpen:parkOpen,queueRide:guest=>rides.rides.get(guest.rideId)
+   }):null;
+  let entertainmentMinutes=0,entertainersActive=false;
+  const encounterMinute=()=>park?.minutes??entertainmentMinutes;
   function expel(guest){
    guest.departureReason='securityExpulsion';
    if(!guest.family)return;
@@ -406,12 +414,17 @@ const ParkVisitors=(()=>{
    if(result!==Frequency.arrived)return;
    if(g.external&&g.externalIndex<g.external.length){g.externalIndex++;if(g.externalIndex<g.external.length)return;g.external=null;if(g.stage==='outside'){recordDeparture(g);return}if(g.screening)security.arrive(g);return}
    if(g.stage==='outside'){recordDeparture(g);return}
-   if(g.stage==='arriving'){
+   const admitting=g.stage==='arriving';
+   if(admitting){
     if(gateAdmission&&!gateAdmission.admit(g,parkOpen())){g.stage='outside';g.target=null;g.thought='leaving';g.external=security?.cancel(g)??g.securityReturn??g.returnWalk??g.sideReturn??null;g.externalIndex=0;return}
     if(g.screening)security.release(g);
     g.stage='wandering';g.inside=true;arrivals++;if(g.arrivalGroup){transport?.recordAdmission(g.arrivalGroup);delete g.arrivalGroup}onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
    if(g.departureReason&&g.stage==='wandering')g.stage='leaving';
    walking.arrived(g);g.previous=g.node;g.node=g.target;g.target=null;
+   if(admitting&&entertainment){
+    g.entertainmentEntrance=g.node;
+    if(entertainersActive)entertainment.observe(g,encounterMinute(),true);
+   }
    chooseNext(g);
   }
   function recordDeparture(g){
@@ -435,6 +448,8 @@ const ParkVisitors=(()=>{
    g.lastDepartureCheck=g.visitTime;
    const service=activity?.departureService?.(g)??null;
    g.departureReason=departureDecision(g,service,open,random,balance);
+   if(entertainersActive)entertainment.observe(g,encounterMinute(),
+    g.stage==='wandering'||activity?.headingStage===g.stage);
   }
   function step(dt,prof,detailed=false,requestedHz=0,movementHz=0){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
@@ -450,6 +465,10 @@ const ParkVisitors=(()=>{
    demand.advance(dt);
    if(gateAdmission?.tick)gateAdmission.tick(dt,guests.length);
    const open=parkOpen(),closing=gateAdmission?.state==='closing',screeningOpen=open&&!!arrivalRoots().length;
+   if(entertainment){
+    entertainmentMinutes+=Calendar.toParkMinutes(dt);
+    entertainersActive=open&&entertainment.active();
+   }
    const rainActive=rainwear.active();if(rainActive)rainwear.advance(dt);
    security?.tick(dt,screeningOpen);
    incidents?.advance(Calendar.toParkMinutes(dt),open);
@@ -607,7 +626,7 @@ const ParkVisitors=(()=>{
    if(insights){result.insights=insights.snapshot();result.meanVisitSeconds=visitDurationSamples?visitDurationSum/visitDurationSamples:null;result.visitDurationSamples=visitDurationSamples;result.departureLabels=departureLabels;}
    return result;
   }
-  return {setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
+  return {setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

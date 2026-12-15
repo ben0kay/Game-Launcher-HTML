@@ -1,5 +1,17 @@
 'use strict';
 const ParkStaffCatalogue=(function(){
+ const entertainment=Object.freeze({
+  grades:Object.freeze([
+   {wage:25,radius:3,happiness:2,boredom:5},
+   {wage:35,radius:4,happiness:3,boredom:8},
+   {wage:45,radius:5,happiness:4,boredom:12},
+   {wage:60,radius:6,happiness:5,boredom:16},
+   {wage:80,radius:7,happiness:6,boredom:20}
+  ].map(Object.freeze)),
+  ages:Object.freeze({Child:1.5,Teen:.8,Adult:1,'Older adult':1.1}),
+  cooldownMinutes:45,welcomeMinutes:15,queueMinutes:8,queueEntryTiles:1.5,maxQueueRelief:.6,outcomeLimit:64,
+  falloff:(distance,radius)=>1-distance/(radius+1)
+ });
  function create(){
   // Role metadata is the single source for recruitment, job eligibility and staff appearance.
   const staffRoles=Object.freeze({
@@ -9,7 +21,7 @@ const ParkStaffCatalogue=(function(){
    medic:{id:'medic',patrolColor:'#f27979',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
    scientist:{id:'scientist',patrolColor:'#b8d4ed',name:'Scientist',icon:'⚗',description:'Work in connected Research Centres to discover new attractions and improvements.',qualification:'All qualifications; higher skill produces more research.',wages:Object.freeze([40,50,65,85,110]),recruitable:true,uniform:{shirt:'#f5f6ef',trousers:'#34435b',portrait:'#d9e6e9',tool:'clipboard'}},
    ride_attendant:{id:'ride_attendant',patrolColor:'#f0c45e',name:'Ride attendant',icon:'🎟',description:'Staff optional ride posts and remain at the station while on duty.',qualification:'All qualifications; higher skill increases queue patience (up to 20%) while stationed.',wages:Object.freeze([20,25,35,45,55]),recruitable:true,uniform:{shirt:'#e4b456',trousers:'#263d52',hat:'#263d52',hatStyle:'cap',portrait:'#ba8b42'}},
-   entertainer:{id:'entertainer',patrolColor:'#e88cc9',name:'Entertainer',icon:'★',description:'Bring energy and enjoyment to visitors.'}
+   entertainer:{id:'entertainer',patrolColor:'#e88cc9',name:'Entertainer',icon:'★',description:'Lift visitor spirits while roaming or patrolling public paths.',qualification:'Higher skill increases range, happiness and boredom relief.',wages:Object.freeze(entertainment.grades.map(grade=>grade.wage)),entertainment,recruitable:true,uniform:{shirt:'#be368c',trousers:'#37254e',hat:'#48316a',hatStyle:'cap',portrait:'#943171',shortSleeves:true}}
   });
   const staffCandidates=Object.freeze({
    maya:{roleId:'mechanic',name:'Maya Patel',age:29,stars:4,pace:2.2,hunger:18,cost:350,skin:'#b9815d',portrait:{hair:'#302337',light:'#d99e77',shirt:'#397f89',bg:'#345d72',style:'long'}},
@@ -32,6 +44,11 @@ const ParkStaffCatalogue=(function(){
    attendant_nina:{roleId:'ride_attendant',name:'Nina Costa',age:31,stars:3,pace:2.2,hunger:19,cost:320,skin:'#bf885f',portrait:{hair:'#45302b',light:'#e3aa7e',bg:'#6b604a',style:'curl'}},
    attendant_eli:{roleId:'ride_attendant',name:'Eli Brown',age:37,stars:4,pace:2.1,hunger:20,cost:450,skin:'#b47854',portrait:{hair:'#382e29',light:'#cf976f',bg:'#555746',style:'short',glasses:true}},
    attendant_rose:{roleId:'ride_attendant',name:'Rose Kim',age:44,stars:5,pace:2,hunger:22,cost:600,skin:'#d9a67e',portrait:{hair:'#292733',light:'#edbd96',bg:'#625b49',style:'long'}},
+   entertainer_ruby:{roleId:'entertainer',name:'Ruby Bell',age:22,stars:1,pace:2.35,hunger:16,cost:150,skin:'#e2b18b',portrait:{hair:'#623d2e',light:'#f0c49f',bg:'#724164',style:'long'}},
+   entertainer_isaac:{roleId:'entertainer',name:'Isaac Cole',age:26,stars:2,pace:2.25,hunger:18,cost:220,skin:'#a77650',portrait:{hair:'#302a28',light:'#c29269',bg:'#724164',style:'short'}},
+   entertainer_amara:{roleId:'entertainer',name:'Amara Okoye',age:31,stars:3,pace:2.2,hunger:19,cost:320,skin:'#875a43',portrait:{hair:'#45302b',light:'#ab7858',bg:'#724164',style:'curl'}},
+   entertainer_jules:{roleId:'entertainer',name:'Jules Martin',age:37,stars:4,pace:2.1,hunger:20,cost:450,skin:'#cf976c',portrait:{hair:'#382e29',light:'#ecc39d',bg:'#724164',style:'short'}},
+   entertainer_ren:{roleId:'entertainer',name:'Ren Sato',age:44,stars:5,pace:2,hunger:22,cost:600,skin:'#d9a67e',portrait:{hair:'#292733',light:'#edbd96',bg:'#724164',style:'long'}},
    scientist_priya:{roleId:'scientist',name:"Priya Raman",age:47,stars:5,pace:1.95,hunger:22,cost:900,skin:'#996647',portrait:{hair:'#30242d',light:'#ba8764',bg:'#45596e',style:'long',glasses:true}}
   });
   const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;

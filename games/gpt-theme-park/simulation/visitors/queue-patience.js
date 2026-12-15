@@ -27,6 +27,7 @@ const ParkQueuePatience=(()=>{
   return .95;
  }
  function enter(guest,def,settings=balance,serviceMultiplier=1,tierMultiplier=1){
+  delete guest.queueEntertainment;
   guest.rideQueueSeconds=0;
   // Snapshot tier and service modifiers for this visit; later changes never reroll it.
   guest.rideQueueTolerance=tolerance(guest,def,settings,tierMultiplier)*(Number.isFinite(serviceMultiplier)&&serviceMultiplier>0?serviceMultiplier:1);
@@ -34,6 +35,7 @@ const ParkQueuePatience=(()=>{
   guest.queueAbandoned=false;
  }
  function clear(guest){
+  delete guest.queueEntertainment;
   delete guest.rideQueueSeconds;delete guest.rideQueueTolerance;delete guest.rideQueueNextCheck;
  }
  function tick(guest,dt,random,settings=balance){

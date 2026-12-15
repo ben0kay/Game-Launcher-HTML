@@ -941,7 +941,7 @@
             "id": "ops-10",
             "title": "Phase 11 — Entertainers & dynamic staff influence (OPS-10)",
             "items": [
-              "Build upon the existing game rather than recreating it. Condensed plan: OPS-10B remains implemented; complete OPS-10C (Codex), OPS-10D (ChatGPT), then OPS-10E (Codex) before final OPS-09 shifts. Former OPS-10A and F are merged into C; the patrol behaviour portion of D also moves to C. Former E (statistics/memories) and G (cosmetics) merge into D; former H (verification) becomes E. Retired standalone IDs A/F/G/H are historical references only. Entertainment remains optional and free; parks without entertainers retain their existing behaviour.",
+              "Build upon the existing game rather than recreating it. Condensed plan: OPS-10B and OPS-10C are implemented. Complete OPS-10D (ChatGPT), then OPS-10E (Codex), before final OPS-09 shifts. Former OPS-10A and F are merged into C; the patrol behaviour portion of D also moves to C. Former E (statistics/memories) and G (cosmetics) merge into D; former H (verification) becomes E. Retired standalone IDs A/F/G/H are historical references only. Entertainment remains optional and free; parks without entertainers retain their existing behaviour.",
               "Reuse the entertainer role, shared recruitment, payroll, welfare, patrols, job eligibility, visitor needs/happiness, memories, overlays, crowd batching and park clock. Static scenery and moving staff influence remain separate effect channels; share only appropriate spatial utilities. No parallel staff, rating, navigation or needs engine. SHOW-06 consumes the same employees later."
             ],
             "subphases": [
@@ -958,6 +958,7 @@
                 "id": "ops-10c",
                 "title": "OPS-10C — Functional entertainers (Codex)",
                 "items": [
+                  "Implemented in v0.5.452. Recruitment, patrols, walking benefits, welcomes and queue relief use the shared influence index and one 45 park-minute visitor cooldown. OPS-10D can read the bounded encounter outcomes.",
                   "Activate the existing entertainer role ID through assets/staff/catalogue.js. Author five qualification levels, applicants, shared uniforms and daily wages; illustrative 1–5-star wage rates $25/$35/$45/$60/$80. Reuse roster, recruitment, hiring, payroll, needs and welfare. Use existing automatic roaming and reachable two-point patrols, no new staff building or required entertainer staffing.",
                   "Define one eligibility boundary for active, funded entertainers inside the park, excluding travel to welfare, breaks, dismissal, egress, other assigned jobs and future off-duty states. Preserve existing role IDs, saved employees and all other jobs; no shift implementation here.",
                   "Register happiness and boredom channels in the OPS-10B service and apply effects through the existing encounter rules.",

@@ -49,6 +49,23 @@ const ParkNeeds=(()=>{
  }
  const above=(value,threshold)=>Math.max(0,value-threshold);
 
+ const boredomDuration=guest=>guest.boredomSeconds>0&&Number.isFinite(guest.boredomSeconds)
+  ?guest.boredomSeconds:balance.defaultBoredomSeconds;
+ function applyEntertainment(guest,happiness,boredom){
+  flushRoutine(guest);
+  const mood=guest.mood,duration=boredomDuration(guest);
+  const before=clamp(guest.elapsed/duration*100);
+  applyEvent(guest,{moodBonus:happiness});
+  guest.elapsed=Math.max(0,guest.elapsed-boredom*duration/100);
+  guest.boredom=clamp(guest.elapsed/duration*100);
+  return {happinessRestored:guest.mood-mood,boredomRelieved:before-guest.boredom};
+ }
+ function queueRelief(guest,profileId){
+  const event=guest.queueEntertainment;
+  return event&&event.remaining>0&&event.budget>0&&profileId==='waiting'&&guest.stage==='queue'&&
+   guest.rideId===event.rideId&&!guest.departureReason&&event.isOpen()?event:null;
+ }
+
  function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false},experience=null){
   if(guest.routineNeeds?.elapsed>0)flushRoutine(guest);
   const before=guest.mood;
@@ -67,7 +84,7 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null){
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null,entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null){
   const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const profile=guest.personality,needRate=activity.needRate*(guest.needPace??1);
@@ -79,8 +96,7 @@ const ParkNeeds=(()=>{
   if(activity.accumulatesBoredom){
    guest.elapsed+=dt;
    // Walking and waiting share one age-specific boredom clock; queue patience is independent.
-   const boredomSeconds=guest.boredomSeconds>0&&Number.isFinite(guest.boredomSeconds)?guest.boredomSeconds:balance.defaultBoredomSeconds;
-   guest.boredom=clamp(guest.elapsed/boredomSeconds*100);
+   guest.boredom=clamp(guest.elapsed/boredomDuration(guest)*100);
   }
   guest.needWait=activity.waiting?(guest.needWait||0)+dt:0;
   const discomfort=Math.min(100,Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina)+(guest.securityDiscomfort??0));
@@ -101,7 +117,15 @@ const ParkNeeds=(()=>{
    ?Math.max(0,Math.min(1,sceneryInfluence))*Math.max(0,Math.min(.4,guest.sceneryAppreciation)):0;
   const moodRate=recovery+(activity.moodRecovery||0)+(staffLife?.leisure?.moodRecovery??0)-above(discomfort,balance.uncomfortable)*balance.discomfort
    -boredomPenalty*(1-sceneryRelief)-waitPenalty;
-  guest.mood=clamp(guest.mood+moodRate*dt-environmentLoss);
+  const mood=guest.mood+moodRate*dt-environmentLoss;
+  if(entertainment){
+   const seconds=Math.min(dt,entertainment.remaining);
+   const avoided=Math.min(entertainment.budget,waitPenalty*entertainment.fraction*seconds);
+   entertainment.remaining-=seconds;
+   entertainment.budget-=avoided;
+   guest.mood=clamp(mood+avoided);
+   entertainment.outcome.happinessRestored+=guest.mood-clamp(mood);
+  }else guest.mood=clamp(mood);
  }
 
  // Experiment: accumulate elapsed time using the visitor's actual needs profile.
@@ -111,7 +135,7 @@ const ParkNeeds=(()=>{
   if(!pending||pending.elapsed<=0)return false;
   const dt=pending.elapsed,scenery=pending.scenery/dt,loss=pending.environmentLoss??0;
   pending.elapsed=0;pending.scenery=0;pending.environmentLoss=0;
-  tick(guest,dt,pending.profileId,scenery,loss);
+  tick(guest,dt,pending.profileId,scenery,loss,null,pending.entertainment??null);
   pending.metrics.calls++;pending.metrics.flushes++;
   return true;
  }
@@ -120,16 +144,19 @@ const ParkNeeds=(()=>{
   if(!pending){
    // Stable, evenly distributed initial phases, independent of rendering and RNG.
    const phase=((guest.id%64+64)%64+1)/64;
-   pending=guest.routineNeeds={elapsed:0,scenery:0,remaining:phase/hz,metrics,profileId};
+   pending=guest.routineNeeds={elapsed:0,scenery:0,remaining:phase/hz,metrics,profileId,entertainment:null};
   }
   // Settle the old profile before accumulating time at the new rates.
-  if(pending.profileId!==profileId){flushRoutine(guest);pending.profileId=profileId;}
+  const entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null;
+  if(pending.profileId!==profileId||pending.entertainment!==entertainment){
+   flushRoutine(guest);pending.profileId=profileId;pending.entertainment=entertainment;
+  }
   pending.elapsed+=dt;pending.scenery+=scenery*dt;pending.environmentLoss=(pending.environmentLoss??0)+environmentLoss;pending.remaining-=dt;
   const due=pending.remaining<=1e-9;
   if(due){const period=1/hz;pending.remaining+=period*Math.max(1,Math.floor(-pending.remaining/period)+1);}
   if(force||due)flushRoutine(guest);else metrics.deferred++;
  }
  const tickStaff=(worker,dt,life)=>tick(worker,dt,sharedProfiles[worker.stage]??'staffIdle',0,0,life);
- return {tickStaff,applyEvent,registerEnvironment,environmentRate,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,priceFeedback:Memories.priceFeedback,priceThought:Memories.priceThought,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
+ return {tickStaff,applyEvent,applyEntertainment,registerEnvironment,environmentRate,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,priceFeedback:Memories.priceFeedback,priceThought:Memories.priceThought,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

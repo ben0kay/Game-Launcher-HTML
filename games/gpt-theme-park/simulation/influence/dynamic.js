@@ -29,10 +29,12 @@ const ParkDynamicInfluence=(()=>{
   const minBucketX=Math.floor(bounds.minX/bucketSize),maxBucketX=Math.floor((bounds.maxX-1)/bucketSize);
   const minBucketZ=Math.floor(bounds.minZ/bucketSize),maxBucketZ=Math.floor((bounds.maxZ-1)/bucketSize);
   let disposed=false;
-  function registerStaffRole(roleId,{eligible,channels}){
+  function registerStaffRole(roleId,{eligible,channels,variants,variantFor}){
    if(roles.has(roleId))throw new TypeError('Duplicate influence role: '+roleId);
-   const profile=compile({eligible,channels,parkOpenOnly:true});
-   roles.set(roleId,profile);
+   if(variants&&(!variants.length||typeof variantFor!=='function'))throw new TypeError('Invalid staff influence variants');
+   const variantProfiles=variants?.map(channels=>compile({eligible,channels,parkOpenOnly:true}));
+   const profile=variantProfiles?.[0]??compile({eligible,channels,parkOpenOnly:true});
+   roles.set(roleId,{profile,variantProfiles,variantFor,count:0});
    return profile;
   }
   function compile({eligible=()=>true,channels,parkOpenOnly=false}){
@@ -72,26 +74,33 @@ const ParkDynamicInfluence=(()=>{
   }
   function register(id,profile,owner,tile){
    if(typeof id!=='string'||!id||sources.has(id))throw new TypeError('Invalid or duplicate influence source: '+id);
-   const row={id,profile,owner,tile:undefined,bucket:null,x:0,z:0,bx:0,bz:0,staff:false};
+   const row={id,profile,owner,tile:undefined,bucket:null,x:0,z:0,bx:0,bz:0,staffRole:null};
    sources.set(id,row);
    move(row,tile);
    return row;
   }
   function updateStaff(worker,id=worker.id){
-   const profile=roles.get(worker.roleId);
-   if(disposed||!profile)return;
+   const role=roles.get(worker.roleId);
+   if(disposed||!role)return;
+   const profile=role.variantProfiles?.[role.variantFor(worker)]??role.profile;
    const tile=profile.eligible(worker)?worker.node:null;
    const row=sources.get(id);
-   if(row?.owner===worker)move(row,tile);
-   else if(!row&&model.MAP.validKey(tile))register(id,profile,worker,tile).staff=true;
+   if(row?.owner===worker){
+    row.profile=profile;
+    move(row,tile);
+   }else if(!row&&model.MAP.validKey(tile)){
+    register(id,profile,worker,tile).staffRole=role;
+    role.count++;
+   }
   }
   function remove(id){
    const row=sources.get(id);
    if(!row)return false;
+   if(row.staffRole)row.staffRole.count--;
    unindex(row);return sources.delete(id);
   }
   // A uniform profile (guards) can resolve both monotonic channels from one nearest-source scan.
-  function scan(x,z,radius,channel,profile,out){
+  function scan(x,z,radius,channel,profile,out,accept){
    let best=profile?Infinity:0,bestDistance=Infinity,bestId=null;
    if(out){out.sourceId=null;out.distanceSquared=Infinity;out.candidates=0;}
    if(!columns.size||radius===undefined||!Number.isFinite(x)||!Number.isFinite(z))return best;
@@ -113,10 +122,10 @@ const ParkDynamicInfluence=(()=>{
       if((profile&&row.profile!==profile)||(row.profile.parkOpenOnly&&!open))continue;
       const dx=row.x-x,dz=row.z-z,distance=dx*dx+dz*dz;
       if(distance>limit||(profile&&distance>=best))continue;
-      if((row.staff&&row.owner.node!==row.tile)||!row.profile.eligible(row.owner))continue;
+      if((row.staffRole&&row.owner.node!==row.tile)||!row.profile.eligible(row.owner))continue;
       if(profile){best=distance;continue;}
       const value=row.profile.effects.get(channel)?.valueAt(distance);
-      if(!(value>0))continue;
+      if(!(value>0)||(accept&&!accept(row.tile)))continue;
       if(value>best||(out&&value===best&&(row.id<bestId))){
        best=value;
        if(out){bestId=row.id;bestDistance=distance;}
@@ -136,11 +145,13 @@ const ParkDynamicInfluence=(()=>{
    },
    updateSource(id,tile){
     const row=sources.get(id);
-    if(!row||row.staff)return false;
+    if(!row||row.staffRole)return false;
     move(row,tile);return true;
    },
    removeSource:remove,
-   strongest:(channel,x,z,out)=>scan(x,z,radii.get(channel),channel,null,out),
+   hasStaffSources:roleId=>(roles.get(roleId)?.count??0)>0,
+   valueAtSource:(channel,id,distanceSquared)=>sources.get(id)?.profile.effects.get(channel)?.valueAt(distanceSquared)??0,
+   strongest:(channel,x,z,out,accept)=>scan(x,z,radii.get(channel),channel,null,out,accept),
    nearestDistanceSquared:(profile,x,z)=>scan(x,z,profile.radius,null,profile),
    dispose(){disposed=true;sources.clear();columns.clear();roles.clear();radii.clear();}
   };
