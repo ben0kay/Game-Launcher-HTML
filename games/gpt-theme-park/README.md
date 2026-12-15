@@ -1,4 +1,8 @@
-# GPT Theme Park — v0.5.565
+# GPT Theme Park — v0.5.566
+
+WILD-17A — Desktop **Play as a Visitor** uses the existing walking camera. Start on a path and look toward an available Water Blaster Race from its connected plaza frontage. Press E to pay the listed price from the $50 session wallet. Tap Space 12 times during the eight simulation seconds to earn one golden ticket. Escape leaves the booth, and Exit POV returns to management. The fee is collected on admission. Wallet and tickets reset when starting or loading a park.
+
+WILD-17B handover — `ui/pov/visitor-play.js` registers providers by stable ID. Implement `nearby(pose)` for bounded world-space prompt targets, `quote(candidate,wallet)` for price and eligibility, and `start(candidate,wallet)` for admission with a fresh eligibility check. The returned session supplies `position` (world x/y/z, heading and pitch), `input(action)`, `view()` (instructions and progress), `result()` (terminal message and optional tickets), and idempotent `cancel()`. Extend `ui/pov/water-blaster-play.js` for aiming and shot feedback, using `ui/pov/walking-view.js` for desktop input. `simulation/facilities/carnival.js` owns station occupancy, round timing, payment and release. Keep the provisional input logic and authored camera pose in the provider, and preserve the ordinary carnival round and save format.
 
 Documentation — Immersive POV authoring now explicitly requires the shared cached attendant body, separate clothing and motion, reusable prop/effect geometry and cross-asset cache verification. No runtime changes.
 

@@ -2963,7 +2963,10 @@ Build upon the existing game rather than recreating it. Reuse mature shared syst
 
 ### WILD-17 — Play as a visitor
 
-**Planned concept** · `gpt-park-wild-play-as-visitor`
+**WILD-17A implemented in v0.5.566** · `gpt-park-wild-play-as-visitor`
+
+- WILD-17A adds desktop Play as a Visitor, the shared interaction HUD and the Water Blaster Race pilot.
+- WILD-17B adds aiming and shot feedback to the Water Blaster Race provider. Planned.
 
 - Extend the existing POV and free-walking camera into an optional controllable guest mode: explore the live park, buy food, queue, board rides and play carnival games through the normal activity, admission and transaction systems. Return safely to management view; preserve simulation, saves and desktop/mobile controls.
 

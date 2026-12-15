@@ -8,9 +8,9 @@ const ParkWalkingPOV=(()=>{
    Number.isFinite(person.x)&&Number.isFinite(person.z)&&Number.isFinite(person.heading)&&Number.isFinite(person.scale);
  }
 
- function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false,freeButton,freeControls,paths,canFree,prepareFree}){
+ function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false,freeButton,freeControls,paths,canFree,prepareFree,playButton,canPlay,visitorPlay}){
   if(!enabled||!scene.available)return null;
-  let target=null,camera=null,indoors=false,free=null,selecting=false;
+  let target=null,camera=null,indoors=false,free=null,selecting=false,playing=false,playPosition=null,playRefresh=0;
   const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false;
   const lookTitle=lookButton.title;
 
@@ -82,14 +82,17 @@ const ParkWalkingPOV=(()=>{
 
   function stop(restoreFocus=true){
    if(free||selecting){
+    if(playing)visitorPlay.stop();
+    const returnTo=playing&&!playButton.hidden?playButton:freeButton;
+    playing=false;playPosition=null;playRefresh=0;
     free=null;selecting=false;keys.clear();held.clear();
     const pointer=freeDrag?.id;freeDrag=null;wasLocked=false;
     if(pointer!==undefined&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
     if(doc?.pointerLockElement===canvas)doc.exitPointerLock?.();
-    scene.setPerspective(null);screen.classList.remove('walking-pov','free-walking','free-pov-selecting');
-    freeButton.setAttribute('aria-pressed','false');lookButton.setAttribute('aria-pressed','false');lookButton.textContent='Look around';lookButton.title=lookTitle;
+    scene.setPerspective(null);screen.classList.remove('walking-pov','free-walking','free-pov-selecting','visitor-playing');
+    playButton?.setAttribute('aria-pressed','false');freeButton.setAttribute('aria-pressed','false');lookButton.setAttribute('aria-pressed','false');lookButton.textContent='Look around';lookButton.title=lookTitle;
     freeControls.hidden=true;lookButton.hidden=false;exitButton.textContent='Exit POV';activity.hidden=true;hud.hidden=true;
-    if(restoreFocus)freeButton.focus({preventScroll:true});invalidate();return;
+    if(restoreFocus)returnTo.focus({preventScroll:true});invalidate();return;
    }
    if(!target)return;
    const {id,source}=target;
@@ -112,9 +115,20 @@ const ParkWalkingPOV=(()=>{
    if(free){
     if(blocked){keys.clear();held.clear();return false;}
     const surface=paths();if(!surface.canStand(free.x,free.z)){stop();notify('The path under the camera is no longer available.');return true;}
+    if(playing){
+     if(!canPlay()){stop();return true;}
+     playRefresh-=dt;
+     if(playRefresh<=0){refreshPlay();playRefresh=.10;}
+     const seat=visitorPlay.position;
+     if(seat||playPosition){
+      const changed=seat!==playPosition;
+      playPosition=seat;
+      return changed&&setFreePose(seat??free);
+     }
+    }
     if(!keys.size&&!held.size)return false;
     const moves=new Set();for(const key of keys)moves.add(ParkFreeWalk.axes[key]);for(const direction of held.values())moves.add(direction);
-    return ParkFreeWalk.move(free,moves,dt,surface)&&camera.freePose(free,ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}));
+    return ParkFreeWalk.move(free,moves,dt,surface)&&setFreePose(free);
    }
    if(!target)return false;
    const person=target.source.find(target.id);
@@ -146,27 +160,36 @@ const ParkWalkingPOV=(()=>{
    if(!free||!canvas.requestPointerLock||doc?.pointerLockElement===canvas)return;
    try{const result=canvas.requestPointerLock();result?.catch?.(()=>{});}catch{}
   }
+  const eyeHeight=ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'});
+  const setFreePose=pose=>camera.freePose(pose,eyeHeight);
+  const playPose=()=>({...free,eyeHeight});
+  const refreshPlay=()=>visitorPlay.update(playPose());
   function freeLook(dx,dy){
-   if(!free||!ParkFreeWalk.look(free,dx,dy))return;
-   camera.freePose(free,ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}));invalidate();
+   if(!free||playing&&visitorPlay.position||!ParkFreeWalk.look(free,dx,dy))return;
+   setFreePose(free);invalidate();
   }
   if(freeButton){
-   freeButton.addEventListener('click',()=>{
+   function choosePath(asVisitor){
     if(free||selecting){stop();return;}
+    if(asVisitor&&!canPlay())return;
     if(!canFree()){notify('Finish or cancel the current tool before entering free POV.');return;}
     if(target)stop(false);
-    prepareFree();selecting=true;screen.classList.add('free-pov-selecting');
-    freeButton.setAttribute('aria-pressed','true');name.textContent='Choose a walking path';
+    prepareFree();selecting=true;playing=asVisitor;screen.classList.add('free-pov-selecting');
+    (playing?playButton:freeButton).setAttribute('aria-pressed','true');name.textContent='Choose a walking path';
     activity.textContent='Click a public path or queue tile · Escape to cancel';activity.hidden=false;
     exitButton.textContent='Cancel';lookButton.hidden=true;freeControls.hidden=true;hud.hidden=false;invalidate();
-   });
+   }
+   freeButton.addEventListener('click',()=>choosePath(false));
+   playButton?.addEventListener('click',()=>choosePath(true));
    canvas.addEventListener('click',event=>{
     if(!selecting)return;
+    if(playing&&(!canPlay()||event.pointerType==='touch')){stop();return;}
     event.preventDefault();const point=scene.pick(event.clientX,event.clientY),position=point&&paths().spawn(point.x,point.z);
     if(!position){notify('Choose a public path or queue tile.');return;}
     selecting=false;free=position;screen.classList.remove('free-pov-selecting');screen.classList.add('walking-pov','free-walking');
-    camera??=ParkPerspectiveCamera.create(canvas,land);camera.freePose(free,ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}));
-    onEnter();scene.setPerspective(camera,null,'free-walking');name.textContent='Free POV';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
+    camera??=ParkPerspectiveCamera.create(canvas,land);setFreePose(free);
+    if(playing){screen.classList.add('visitor-playing');visitorPlay.enter();refreshPlay();}
+    onEnter();scene.setPerspective(camera,null,'free-walking');name.textContent=playing?'Play as a Visitor':'Free POV';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
     exitButton.textContent='Exit POV';lookButton.hidden=false;lookButton.textContent='Mouse look';lookButton.title='Lock mouse for full look, or drag the view';
     freeControls.hidden=false;exitButton.focus({preventScroll:true});requestLock();invalidate();
    });
@@ -174,7 +197,11 @@ const ParkWalkingPOV=(()=>{
     if(!free)return;
     const locked=doc.pointerLockElement===canvas;
     lookButton.setAttribute('aria-pressed',String(locked));
-    if(wasLocked&&!locked){stop();return;}wasLocked=locked;
+    if(wasLocked&&!locked){
+     if(!playing){stop();return;}
+     keys.clear();visitorPlay.cancel();refreshPlay();invalidate();
+    }
+    wasLocked=locked;
    });
    doc.addEventListener('mousemove',e=>{if(free&&doc.pointerLockElement===canvas)freeLook(e.movementX,e.movementY);});
    canvas.addEventListener('pointerdown',e=>{
@@ -186,13 +213,28 @@ const ParkWalkingPOV=(()=>{
    doc.addEventListener('keydown',e=>{
     if(!free&&!selecting)return;
     if(doc.querySelector('dialog[open]'))return;
-    const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();stop();return;}
+    const k=e.key.toLowerCase();
+    if(k==='escape'){
+     e.preventDefault();e.stopImmediatePropagation();
+     if(!e.repeat){if(playing&&visitorPlay.cancel()){refreshPlay();invalidate();}else stop();}
+     return;
+    }
+    if(free&&playing&&canPlay()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+     if(k==='e'||k===' '&&(visitorPlay.position||e.target?.tagName!=='BUTTON')){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(e.repeat)return;
+      if(k==='e'&&visitorPlay.interact(playPose())){keys.clear();held.clear();}
+      if(k===' ')visitorPlay.input('primary');
+      refreshPlay();invalidate();return;
+     }
+     if(visitorPlay.position)return;
+    }
     const direction=ParkFreeWalk.axes[k];if(!free||!direction||e.ctrlKey||e.metaKey||e.altKey)return;
     e.preventDefault();e.stopImmediatePropagation();keys.add(k);invalidate();
    },true);
    doc.addEventListener('keyup',e=>{if(free)keys.delete(e.key.toLowerCase());},true);
    const clearInput=()=>{keys.clear();held.clear();freeDrag=null;};
-   doc.defaultView?.addEventListener('blur',clearInput);doc.addEventListener('visibilitychange',()=>{if(doc.hidden)clearInput();});
+   doc.defaultView?.addEventListener('blur',clearInput);doc.addEventListener('visibilitychange',()=>{if(doc.hidden){clearInput();if(playing&&visitorPlay.cancel())refreshPlay();}});
    for(const button of freeControls.querySelectorAll('[data-walk]')){
     button.addEventListener('pointerdown',e=>{if(!free)return;e.preventDefault();held.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}invalidate();});
     for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,e=>held.delete(e.pointerId));

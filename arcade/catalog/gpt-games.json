@@ -2925,6 +2925,8 @@
             "id": "gpt-park-wild-play-as-visitor",
             "title": "WILD-17 — Play as a visitor",
             "items": [
+              "WILD-17A implemented in v0.5.566: desktop visitor mode, shared interaction HUD and Water Blaster Race pilot.",
+              "WILD-17B planned: aiming and shot feedback for Water Blaster Race.",
               "Extend the existing POV and free-walking camera into an optional controllable guest mode: explore the live park, buy food, queue, board rides and play carnival games through the normal activity, admission and transaction systems. Return safely to management view; preserve simulation, saves and desktop/mobile controls."
             ]
           }

@@ -50,3 +50,13 @@ body:has(#park-screen.free-walking) :is(#toast,#research-notice,#coaster-validat
  #park-screen.free-walking #walking-pov-hud > div:first-child,
  #park-screen.free-walking #walking-pov-look {display:none}
 }
+
+#play-as-visitor[hidden], #visitor-play-hud[hidden], #visitor-play-progress[hidden] {display:none}
+#park-screen.free-walking.visitor-playing #walking-pov-hud {visibility:visible;pointer-events:auto}
+#park-screen.visitor-playing #walking-pov-hud > div:first-child {display:none}
+#visitor-play-hud {display:grid;gap:3px;min-width:235px;padding:2px 8px 2px 0}
+.visitor-play-balance {display:flex;gap:16px;color:#c4d6e8;font-size:.8rem}
+.visitor-play-balance strong {color:#ffe3a0}
+#visitor-play-progress {width:100%;accent-color:#6be1ce}
+#visitor-play-name:empty, #visitor-play-result:empty {display:none}
+#visitor-play-instructions {color:#c4d6e8}

@@ -531,7 +531,7 @@
   setParkUpdates(false);assignmentPrompt.reset();assignmentSelection.reset();
   const park=M.normalize(s);
   if(!park){toast('This saved park could not be loaded');return}
-  cctvPanel.close();walkingPOV?.stop(false);researchNotice.clear();catalogueGlow.reset();showInsight(null);stopParkAudio();resetThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
+  cctvPanel.close();walkingPOV?.stop(false);visitorPlay.reset();researchNotice.clear();catalogueGlow.reset();showInsight(null);stopParkAudio();resetThoughts();mapDialogs.setCurrentMap(name);renderCount=0;perfStart=0;
   visitors.influence?.dispose();
   transportUI?.reset();state=park;cameraAssignment=null;cameraLinkOverlay.clear();ParkFinance.enable(state);M.utilities.bind(state);financePanel.reset();placementChanges.revisions.layout++;debug?.reset(true);researchUnread.refresh();parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
@@ -1481,8 +1481,20 @@
  function undoPatrolPoint(){if(!patrolDraft?.points.length)return false;const points=patrolDraft.points.slice(0,-1);patrolDraft={points,plan:points.length?crew.previewPatrol(staffSelection(),points,patrolDraft.plan):null};paintStaff();invalidate();return true;}
  $('recruitment-close').onclick=()=>recruitmentDialog.close();
  let freeSurface=null,freeSurfaceRevision=-1;
+ const desktopPlay=matchMedia('(hover: hover) and (pointer: fine)');
+ const canPlay=()=>desktopPlay.matches&&!phone.matches;
+ const playButton=$('play-as-visitor');
+ const syncPlayButton=()=>{playButton.hidden=!canPlay()};
+ desktopPlay.addEventListener('change',syncPlayButton);phone.addEventListener('change',syncPlayButton);syncPlayButton();
+ const visitorPlay=ParkVisitorPlay.create({
+  providers:[ParkWaterBlasterPlay.create({model:M,carnival:ParkCarnival,getSimulation:()=>visitors.carnival,
+   isOpen:()=>gateAdmission.isOpen(),isRunning:()=>state.speed>0&&debug?.diagnostics?.simulation!==false,
+   pay:fee=>guestPayment(fee,'attraction')})],
+  paint:ParkVisitorPlay.hud({root:$('visitor-play-hud'),wallet:$('visitor-play-wallet'),tickets:$('visitor-play-tickets'),
+   name:$('visitor-play-name'),instructions:$('visitor-play-instructions'),result:$('visitor-play-result'),progress:$('visitor-play-progress')})
+ });
  const walkingPOV=typeof ParkWalkingPOV==='undefined'?null:ParkWalkingPOV.connect({
-  freeButton:$('free-pov'),freeControls:$('free-pov-controls'),
+  playButton,canPlay,visitorPlay,freeButton:$('free-pov'),freeControls:$('free-pov-controls'),
   canFree:()=>inPark&&S.available&&!editMode()&&!eyedropper&&!patrolDraft&&!pointers.size&&!document.querySelector('dialog[open]'),
   prepareFree:()=>{setParkUpdates(false);S.cancelFocus?.();assetHover.clear();closeGuest();closeStaff();closeStructure();showInsight(null);},
   paths:()=>{
