@@ -55,24 +55,26 @@ console.log('Film pacing, upright cabins, cached detail and original title parit
 const Cinema=require('../games/gpt-theme-park/ui/menu/cinematic.js');
 const Anim=require('../games/gpt-theme-park/ui/menu/title-animations.js');
 const film=Anim.shots[1].film;
-assert.equal(film.duration,16);
+const lap=D.coaster.lapSeconds;
+assert.equal(lap,9);
+assert.equal(film.duration,8+lap);
 assert.equal(film.sample(0).shot.id,'plaza-walk');
 assert.equal(film.sample(7.999).shot.id,'plaza-walk');
 assert.equal(film.sample(8).shot.id,'coaster-run');
 assert.equal(film.sample(8).fade,1);
-assert.equal(film.sample(16).shot.id,'plaza-walk');
-for(let t=0;t<8;t+=.025){
- const p=D.filmTrainPose(t),q=D.coasterCameraPose(t),r=D.filmTrainPose(t+8);
+assert.equal(film.sample(film.duration).shot.id,'plaza-walk');
+for(let t=0;t<lap;t+=.025){
+ const p=D.filmTrainPose(t),q=D.coasterCameraPose(t),r=D.filmTrainPose(t+lap);
  assert([q.x,q.y,q.z,q.heading,q.pitch].every(Number.isFinite));
  assert(Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<1);
  assert(Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z)<1e-6);
  assert(Math.abs(Math.hypot(...p.forward)-1)<1e-6);
  assert(Math.abs(q.pitch)<=Math.PI/2&&q.basis.up.every(Number.isFinite));
 }
-let clipNext,look,clipTime,camPose,caption={};
+let clipNext,look,clipTime,coasterTime,camPose,caption={};
 const stage={style:{setProperty(){}}},screen={dataset:{},style:{setProperty(){}}};
 const controller=Anim.create({canvas:{parentElement:stage,getBoundingClientRect:()=>({left:0,top:0,width:800,height:450})},screen,caption,
- button:{setAttribute(){},addEventListener:(event,fn)=>{clipNext=fn}},scene:{available:true,setTitleCamera:(camera,l,t)=>{look=l;clipTime=t}},
+ button:{setAttribute(){},addEventListener:(event,fn)=>{clipNext=fn}},scene:{available:true,setTitleCamera:(camera,l,t,c)=>{look=l;clipTime=t;coasterTime=c}},
  invalidate(){},cameraFactory:()=>({freePose:p=>{camPose=p},project:()=>({x:400,y:100})})});
 clipNext();controller.update(0,true);
 assert.equal(look.layout,'inset');
@@ -81,17 +83,21 @@ controller.update(8,true);
 assert.match(caption.textContent,/COASTER RUN/);
 assert.equal(clipTime,8);
 assert.deepEqual(camPose,D.coasterCameraPose(0));
-controller.update(8,true);assert.match(caption.textContent,/DAY AT THE PARK/);
-controller.update(8,true);controller.update(0,false);assert.match(caption.textContent,/DAY AT THE PARK/);
+controller.update(lap,true);assert.match(caption.textContent,/DAY AT THE PARK/);
+controller.update(8,true);assert.equal(coasterTime,0);assert.deepEqual(camPose,D.coasterCameraPose(0));
+controller.update(3,true);assert.equal(coasterTime,3);assert.deepEqual(camPose,D.coasterCameraPose(3));
+const aligned=[];prepared.draw((m,...args)=>aligned.push(args[5]),.15*clipTime,false,true,clipTime,coasterTime);
+const trainPose=D.filmTrainPose(coasterTime);assert(aligned.some(p=>p&&Math.hypot(p.x-trainPose.x,p.y-trainPose.y,p.z-trainPose.z)<1e-8),'rendered train matches POV after playlist repeat');
+controller.update(0,false);assert.match(caption.textContent,/DAY AT THE PARK/);
 clipNext();assert.equal(look,null);assert.equal(screen.dataset.filmLayout,undefined);
-console.log('16-second cinematic timeline, track-aligned POV, captions, loop and motion preference passed.');
+console.log('17-second cinematic timeline, track-aligned POV, captions, loop and motion preference passed.');
 
 assert.equal(film.shots[0].fov,58);assert.equal(film.shots[1].fov,73);
 const P=require('../games/gpt-theme-park/rendering/pov/perspective-camera.js');
 const rect={left:0,top:0,width:1000,height:562.5};
 const lens=P.create({getBoundingClientRect:()=>rect},scene.panoramaBounds,{fov:73});
 let visible=0,frames=0,minHeight=Infinity,maxHeight=-Infinity,upSpeed=0,downSpeed=0,upCount=0,downCount=0;
-for(let t=.6;t<7.15;t+=.05){
+for(let t=.6;t<lap-.85;t+=.05){
  const p=D.coasterCameraPose(t),a=D.filmTrainPose(t),b=D.filmTrainPose(t+.02);
  lens.freePose(p,.01);
  minHeight=Math.min(minHeight,p.y);maxHeight=Math.max(maxHeight,p.y);
@@ -109,7 +115,7 @@ console.log('Panorama ride lens, elevated camera, visible landmark coverage and 
 
 let upsideDown=0,steep=0,banked=0,peak=0,previous=null;
 const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
-for(let t=0;t<8;t+=.01){
+for(let t=0;t<lap;t+=.01){
  const p=D.filmTrainPose(t),q=D.coasterCameraPose(t),n=D.filmTrainPose(t+.01);
  const speed=Math.hypot(n.x-p.x,n.y-p.y,n.z-p.z)/.01;peak=Math.max(peak,speed);
  if(p.up[1]<-.7)upsideDown++;if(p.forward[1]<-.65)steep++;if(Math.abs(p.side[1])>.65&&p.up[1]>0)banked++;

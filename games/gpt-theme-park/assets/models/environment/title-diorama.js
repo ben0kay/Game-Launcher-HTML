@@ -413,7 +413,7 @@ const ParkTitleDiorama=(()=>{
   const trees=swayingTrees.map(([, ,s])=>upload(()=>tree(0,0,s)));
   const car=upload(()=>roadVehicle(false,'#d9685c')),coach=upload(()=>roadVehicle(true,'#4a88a7'));
   let filmMeshes=null;
-  function draw(mesh,angle,compact=false,expanded=false,filmSeconds=angle/.15){
+  function draw(mesh,angle,compact=false,expanded=false,filmSeconds=angle/.15,coasterSeconds=filmSeconds){
    const phase=wrap(angle/TAU),place=(m,p)=>mesh(m,0,-1,0,[0,0],0,p);
    mesh(base);
    if(expanded){
@@ -452,7 +452,7 @@ const ParkTitleDiorama=(()=>{
     const lift=.5-.5*Math.cos(angle*5);
     place(filmMeshes.tower,pose(tower.x,.7+lift*13.1,tower.z));
     place(filmMeshes.swing,pose(swing.x,.04,swing.z,angle*6));
-    for(let i=0;i<3;i++)place(train,filmTrainPose(filmSeconds,i));
+    for(let i=0;i<3;i++)place(train,filmTrainPose(coasterSeconds,i));
     for(let i=0;i<(compact?10:filmGuests.length);i++){
      const v=filmGuests[i],progress=walkProgress(v.route,filmSeconds,v.speed,v.offset),p=walkingPose(v.route,progress);
      if(v.route===plazaLoop){p.x-=.38;p.z+=.16}

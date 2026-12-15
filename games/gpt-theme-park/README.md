@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.455
+# GPT Theme Park — v0.5.456
+
+MENU-POV-06 pace refinement — v0.5.456: The menu coaster runs about 11% slower, completing the same steep climb, drop, inversion and banked turns in nine seconds instead of eight. The walk stays eight seconds, making the playlist 17 seconds. The camera and visible train stay synchronized on repeat while other park scenery retains its independent clock. Shared lap duration drives the shot; an explicit shot-local coaster clock prevents phase drift after playlist repetition. Track geometry, bank, lighting and gameplay unchanged. Focused timing and synchronization checks passed in isolation; live visual testing pending.
 
 OPS-10D.1 — The entertainer inspector and park map show selected coverage and optional patrol coverage. Delivered entertainment drives session-only daily totals and visitor feedback. See the [encounter contract](docs/entertainment.md).
 

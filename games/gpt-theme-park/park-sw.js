@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.455';
+const CACHE = PREFIX + 'v0.5.456';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -191,8 +191,8 @@ const assets = new Set([
   'assets/models/environment/terrain.js?v=6',
   'assets/models/environment/paths.js?v=5',
   'assets/models/environment/vehicles.js?v=1',
-  'assets/models/environment/title-coaster-course.js?v=1',
-  'assets/models/environment/title-diorama.js?v=9',
+  'assets/models/environment/title-coaster-course.js?v=2',
+  'assets/models/environment/title-diorama.js?v=10',
   'assets/models/rides/custom-track.js?v=4',
   'assets/models/characters/hair.js?v=1',
   'assets/models/characters/clothing.js?v=1',
@@ -222,7 +222,7 @@ const assets = new Set([
   'assets/models/rides/custom-coaster-station.js?v=5',
   'rendering/vehicle-batches.js?v=1',
   'rendering/transport-construction.js?v=2',
-  'rendering/scene.js?v=141',
+  'rendering/scene.js?v=142',
   'audio/audio.js?v=11',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
@@ -275,7 +275,7 @@ const assets = new Set([
   'persistence/map-dialogs.js?v=1',
   'ui/placement/demolition.js?v=2',
   'ui/menu/cinematic.js?v=6',
-  'ui/menu/title-animations.js?v=8',
+  'ui/menu/title-animations.js?v=9',
   'ui/menu/title-animations.css?v=7',
   'runtime/frame-loop.js?v=2',
   'ui/staff/assignment-selection.js?v=2',

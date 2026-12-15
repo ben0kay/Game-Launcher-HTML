@@ -14,7 +14,7 @@ const ParkMenuAnimations=(()=>{
  }
  const film=Cinema.timeline('clear-day',[
   {id:'plaza-walk',seconds:duration,pose:walkPose,eyeHeight:.96,caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK'},
-  {id:'coaster-run',seconds:duration,pose:Diorama.coasterCameraPose,eyeHeight:.01,fov:73,fadeIn:.35,fadeOut:.60,caption:'SUNSHINE MEADOWS  ·  COASTER RUN'}
+  {id:'coaster-run',seconds:Diorama.coaster.lapSeconds,pose:Diorama.coasterCameraPose,eyeHeight:.01,fov:73,fadeIn:.35,fadeOut:.60,caption:'SUNSHINE MEADOWS  ·  COASTER RUN'}
  ]);
  const shots=Object.freeze([
   Object.freeze({id:'overview',label:'Park overview',caption:'✦ SUNSHINE MEADOWS · CONCEPT PARK'}),
@@ -60,7 +60,10 @@ const ParkMenuAnimations=(()=>{
     canvas.parentElement.style.setProperty('--film-sky-roll',Math.round(angle*2)/2+'deg');
     canvas.parentElement.style.setProperty('--film-sky-shift',Math.round(forward[1]*18)+'%');
    }
-   scene.setTitleCamera(camera,Cinema.profiles[film.profileId],moving?worldSeconds:still);
+   // The train uses shot-local time so it stays aligned on every playlist repeat,
+   // even when the lap length differs from the walk. Other scenery keeps its clock.
+   const coasterSeconds=frame.shot.id==='coaster-run'?frame.time:frame.time-film.shots[0].seconds;
+   scene.setTitleCamera(camera,Cinema.profiles[film.profileId],moving?worldSeconds:still,coasterSeconds);
    cinematic.aimSun(film.profileId,camera,{...pose,y:pose.y+frame.shot.eyeHeight},canvas);
   }
   button.disabled=!scene.available;
