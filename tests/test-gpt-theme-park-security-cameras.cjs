@@ -26,6 +26,9 @@ assert.deepEqual([def.w,def.h,def.cost,def.utilities.electricityKw,def.securityC
 const geo=require(root+'assets/models/geometry.js'),verts=[];
 require(root+'assets/models/facilities.js').create(geo.create(()=>verts),model).models.security_camera.build({x:0,z:0});
 assert(verts.length&&verts.every(Number.isFinite));
+assert.equal(def.height,4.08);assert.equal(def.securityCamera.viewHeight,3.63);
+let top=0;for(let i=1;i<verts.length;i+=10)top=Math.max(top,verts[i]);
+assert(Math.abs(top-def.height)<1e-6,'CCTV artwork matches the declared height');
 for(let i=0;i<verts.length;i+=10){assert(Math.abs(verts[i])<=1.000001);assert(verts[i+1]>=0&&verts[i+1]<=def.height+1e-6);assert(Math.abs(verts[i+2])<=1.000001);}
 const Optics=require(root+'rendering/pov/perspective-camera.js');
 const config=items.camera.securityCamera;

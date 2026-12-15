@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.452
+# GPT Theme Park — v0.5.453
+
+SEC-02C visual refinement — CCTV height 4.08 world units (up 20%); lens height 3.63. Square mast, cabinet, swivel bracket and distinct bullet camera housing replace the lamp-like silhouette. Shared rotating head and preview use the same geometry and optical metadata. Footprint, range, scan, cost and save format unchanged.
 
 OPS-10C — v0.5.452. Hire five qualifications of entertainer from the Recruitment Centre. Shared roaming and patrols carry their influence across public paths. Entertainers welcome admitted guests, lift spirits and ease boredom on walks, and soften the waiting mood penalty near ride queue entrances. See [the encounter contract](docs/entertainment.md) for OPS-10D.
 

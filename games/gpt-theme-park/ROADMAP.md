@@ -978,6 +978,8 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 
 **Implemented in v0.5.450** · `sec-02c`
 
+- v0.5.453 visual refinement: 20% taller square CCTV mast with a distinct directional camera housing, aligned lens height and unchanged security mechanics.
+
 - Live office-only feeds reuse the authoritative rotating pose and existing park renderer with one shared offscreen target, sequential 2/4/6 captures per second, camcorder-style monitor, enlarged individual view and shared dialog maximize. No feed work when closed; no recording storage. Fixed perspective camera basis initialization. Device/browser verification outstanding.
 
 - Requires SEC-02B and the existing rendering/POV foundation. Add a Camera Feeds action to each office inspector. Show only its explicitly linked cameras in a compact scrollable grid of small, low-resolution, grainy CCTV POVs; show clear offline states, camera labels and a click-to-enlarge view.
