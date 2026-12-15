@@ -3307,3 +3307,8 @@ Future indoor exhibitions and experiences are asset/model additions through the 
 ### DEV-TUNE-01 — Developer balance controls
 
 **Implemented v0.5.560 — focused checks; full CI/live browser verification pending.** Settings Developer tab uses `ParkSettings.developerFields` and normalized device-local `developerTuning` preferences. Staff-only continuous drain/recovery and hunger/thirst/toilet multipliers default to 1×. New and loaded parks use the same device preference getter, no saved park fields. Independent reset and global Defaults restore neutral tuning. Extend registry and the owning simulation hook for future mechanics; do not create additional polling or duplicate settings panels. Before shipping a player-only release, remove/hide the Developer controls and neutralize persisted developer overrides as appropriate; not a multiplayer/security boundary.
+
+
+### DEV-TUNE-02 — Developer categories and visitor needs
+
+**Implemented v0.5.564 — focused regression coverage; full CI/live verification pending.** Generate one category button and grouped controls per distinct developer registry group. Staff and Visitors retain independent 0–3× rates and category/all reset; prior staff preferences migrate by stable IDs. Visitor tuning affects continuous needs in the same shared integrator, including original and staggered profiles; pending elapsed time retains its former tuning snapshot until flushed. No new visitor scan or scheduler. Future categories use the same registry and explicitly connect their controls to the appropriate engine.

@@ -3,13 +3,18 @@ const ParkSettings=(function(){
  const ATLAS_BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]),DEFAULT_ATLAS_BUDGET_MIB=256;
  const atlasBudgetMiB=value=>ATLAS_BUDGET_OPTIONS_MIB.includes(value)?value:DEFAULT_ATLAS_BUDGET_MIB;
  // Trusted, data-driven control definitions. All current settings multiply
- // continuous staff needs; add future sections here rather than hardcoding UI.
+ // continuous staff and visitor needs; add future sections here rather than hardcoding UI.
  const developerFields=Object.freeze([
   {id:'staffStaminaDrain',group:'Staff',label:'Stamina consumption',description:'Energy used while walking or working'},
   {id:'staffStaminaRecovery',group:'Staff',label:'Stamina recovery',description:'Energy restored during rest and leisure'},
   {id:'staffHunger',group:'Staff',label:'Hunger accumulation',description:'How quickly employees become hungry'},
   {id:'staffThirst',group:'Staff',label:'Thirst accumulation',description:'How quickly employees become thirsty'},
-  {id:'staffToilet',group:'Staff',label:'Toilet need accumulation',description:'How quickly employees need the toilet'}
+  {id:'staffToilet',group:'Staff',label:'Toilet need accumulation',description:'How quickly employees need the toilet'},
+  {id:'visitorStaminaDrain',group:'Visitors',label:'Stamina consumption',description:'Energy used while walking, waiting or riding'},
+  {id:'visitorStaminaRecovery',group:'Visitors',label:'Stamina recovery',description:'Energy regained during rest and dining'},
+  {id:'visitorHunger',group:'Visitors',label:'Hunger accumulation',description:'How quickly visitors become hungry'},
+  {id:'visitorThirst',group:'Visitors',label:'Thirst accumulation',description:'How quickly visitors become thirsty'},
+  {id:'visitorToilet',group:'Visitors',label:'Toilet need accumulation',description:'How quickly visitors need the toilet'}
  ].map(field=>Object.freeze({...field,min:0,max:3,step:.05,defaultValue:1})));
  function normalizeDeveloper(raw){
   return Object.fromEntries(developerFields.map(({id,min,max,step,defaultValue})=>{

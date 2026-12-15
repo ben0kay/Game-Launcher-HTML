@@ -212,7 +212,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park,cleanliness,securityOptions,enableEntertainment=false,medicalOptions={}}={}){
+ function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park,cleanliness,securityOptions,enableEntertainment=false,medicalOptions={},getDeveloperTuning=()=>null}={}){
   parkOpen??=gateAdmission?.isOpen??(()=>true);
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
@@ -641,6 +641,7 @@ const ParkVisitors=(()=>{
    routineMetrics.calls=0;routineMetrics.flushes=0;routineMetrics.deferred=0;
    // Flush before providers run when the owner changes or restores a mode.
    if(routineHz!==requestedHz){if(routineHz)for(const g of guests){Needs.flushRoutine(g);g.routineNeeds=null}routineHz=requestedHz;}
+   const visitorTuning=getDeveloperTuning();
    const mechanics=prof?.simulation;
    const arrivalMark=prof?.mark();
    demand.advance(dt);
@@ -714,10 +715,10 @@ const ParkVisitors=(()=>{
      // Critical need timing remains per-step near the departure threshold.
      const threshold=balance.criticalThreshold-2;
      const urgent=!open||!!g.departureReason||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold;
-     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics,needsProfile,environmentLoss);
+     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics,needsProfile,environmentLoss,visitorTuning);
     }else{
      if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
-     if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery,environmentLoss);if(prof)routineMetrics.calls++}
+     if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery,environmentLoss,null,undefined,undefined,null,visitorTuning);if(prof)routineMetrics.calls++}
     }
     probe?.end('visitor.needs',probeMark);
     detail?.end('visitorNeeds',detailMark);detailMark=detail?.mark();

@@ -85,18 +85,21 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null,entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null,minute=entertainment?.clock(),staffTuning=null){
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null,entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null,minute=entertainment?.clock(),staffTuning=null,visitorTuning=null){
   const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const profile=guest.personality,needRate=activity.needRate*(guest.needPace??1);
   let hungerDelta=hungerRate*needRate*(profile?.appetite??1)*dt,thirstDelta=thirstRate*needRate*dt,toiletDelta=toiletRate*needRate*dt;
   const effort=activity.staminaRate<0?(profile?.staminaUse??1):(profile?.recovery??1);
   let staminaDelta=activity.staminaRate*effort*dt;
-  // Only the staff tick supplies normalized tuning. Visitor arithmetic and
-  // all one-off service relief remain unchanged.
+  // Only the corresponding engine supplies its normalized tuning snapshot.
+  // One-off service relief and age/personality multipliers remain unchanged.
   if(staffTuning){
    hungerDelta*=staffTuning.staffHunger;thirstDelta*=staffTuning.staffThirst;toiletDelta*=staffTuning.staffToilet;
    staminaDelta*=activity.staminaRate<0?staffTuning.staffStaminaDrain:staffTuning.staffStaminaRecovery;
+  }else if(visitorTuning){
+   hungerDelta*=visitorTuning.visitorHunger;thirstDelta*=visitorTuning.visitorThirst;toiletDelta*=visitorTuning.visitorToilet;
+   staminaDelta*=activity.staminaRate<0?visitorTuning.visitorStaminaDrain:visitorTuning.visitorStaminaRecovery;
   }
   guest.hunger=clamp(guest.hunger+hungerDelta);
   guest.thirst=clamp(guest.thirst+thirstDelta);
@@ -145,24 +148,24 @@ const ParkNeeds=(()=>{
   if(!pending||pending.elapsed<=0)return false;
   const dt=pending.elapsed,scenery=pending.scenery/dt,loss=pending.environmentLoss??0;
   pending.elapsed=0;pending.scenery=0;pending.environmentLoss=0;
-  tick(guest,dt,pending.profileId,scenery,loss,null,pending.entertainment??null,pending.entertainmentMinute);
+  tick(guest,dt,pending.profileId,scenery,loss,null,pending.entertainment??null,pending.entertainmentMinute,null,pending.visitorTuning??null);
   pending.metrics.calls++;pending.metrics.flushes++;
   return true;
  }
- function accumulateRoutine(guest,dt,hz,scenery,force,metrics,profileId='walking',environmentLoss=0){
+ function accumulateRoutine(guest,dt,hz,scenery,force,metrics,profileId='walking',environmentLoss=0,visitorTuning=null){
   let pending=guest.routineNeeds;
   if(!pending){
    // Stable, evenly distributed initial phases, independent of rendering and RNG.
    const phase=((guest.id%64+64)%64+1)/64;
-   pending=guest.routineNeeds={elapsed:0,scenery:0,remaining:phase/hz,metrics,profileId,entertainment:null};
+   pending=guest.routineNeeds={elapsed:0,scenery:0,remaining:phase/hz,metrics,profileId,entertainment:null,visitorTuning};
   }
   // Settle the old profile before accumulating time at the new rates.
   const entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null;
   const minute=entertainment?.clock();
-  if(pending.profileId!==profileId||pending.entertainment!==entertainment||
+  if(pending.profileId!==profileId||pending.entertainment!==entertainment||pending.visitorTuning!==visitorTuning||
      entertainment&&Math.floor(pending.entertainmentMinute/Calendar.MINUTES_PER_DAY)!==Math.floor(minute/Calendar.MINUTES_PER_DAY)){
    flushRoutine(guest);pending.profileId=profileId;pending.entertainment=entertainment;
-   pending.entertainmentMinute=minute;
+   pending.entertainmentMinute=minute;pending.visitorTuning=visitorTuning;
   }
   pending.elapsed+=dt;pending.scenery+=scenery*dt;pending.environmentLoss=(pending.environmentLoss??0)+environmentLoss;pending.remaining-=dt;
   const due=pending.remaining<=1e-9;

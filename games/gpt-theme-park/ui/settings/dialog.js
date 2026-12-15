@@ -15,20 +15,43 @@ const ParkSettingsDialog=(()=>{
   // Render only when the Developer panel exists. The trusted static registry
   // owns labels, bounds and defaults; no additional per-frame UI work.
   const developerInputs=[];
+  const developerGroups=[...new Set(Developer.developerFields.map(field=>field.group))];
+  let developerGroup=developerGroups[0];
+  function selectDeveloperGroup(group){
+   if(!developerGroups.includes(group))return;
+   developerGroup=group;
+   for(const name of developerGroups){
+    const button=$('developer-group-'+name),panel=$('developer-fields-'+name),selected=name===group;
+    if(button){button.classList.toggle('primary',selected);button.setAttribute?.('aria-pressed',String(selected));}
+    if(panel)panel.hidden=!selected;
+   }
+  }
   function bindDeveloper(){
    if(!developerRoot)return;
-   let group=null,markup='';
-   for(const field of Developer.developerFields){
-    if(field.group!==group){group=field.group;markup+='<h3>'+group+'</h3>';}
-    markup+='<label class="setting"><span>'+field.label+'<small>'+field.description+' · <b id="developer-value-'+field.id+'">1.00×</b></small></span><input type="range" id="developer-'+field.id+'" min="'+field.min+'" max="'+field.max+'" step="'+field.step+'" value="'+field.defaultValue+'" aria-label="'+field.label+'" style="width:110px"></label>';
+   let markup='<div class="park-dialog-tabs" role="group" aria-label="Developer categories">';
+   for(const group of developerGroups)markup+='<button type="button" id="developer-group-'+group+'" aria-pressed="'+(group===developerGroup)+'" aria-controls="developer-fields-'+group+'">'+group+'</button>';
+   markup+='</div>';
+   for(const group of developerGroups){
+    markup+='<div id="developer-fields-'+group+'" role="group" aria-label="'+group+' statistics"'+(group===developerGroup?'':' hidden')+'>';
+    for(const field of Developer.developerFields.filter(field=>field.group===group)){
+     markup+='<label class="setting"><span>'+field.label+'<small>'+field.description+' · <b id="developer-value-'+field.id+'">1.00×</b></small></span><input type="range" id="developer-'+field.id+'" min="'+field.min+'" max="'+field.max+'" step="'+field.step+'" value="'+field.defaultValue+'" aria-label="'+field.label+'" style="width:110px"></label>';
+    }
+    markup+='</div>';
    }
    developerRoot.innerHTML=markup;
+   for(const group of developerGroups)$('developer-group-'+group)?.addEventListener('click',()=>selectDeveloperGroup(group));
+   selectDeveloperGroup(developerGroup);
    for(const field of Developer.developerFields){
     const input=$('developer-'+field.id),value=$('developer-value-'+field.id);
     if(!input||!value)continue;
     developerInputs.push({field,input,value});
     input.addEventListener('input',()=>applySettings({developerTuning:{...getSettings().developerTuning,[field.id]:Number(input.value)}}));
    }
+   $('reset-developer-group')?.addEventListener('click',()=>{
+    const next={...getSettings().developerTuning};
+    for(const field of Developer.developerFields)if(field.group===developerGroup)next[field.id]=field.defaultValue;
+    applySettings({developerTuning:next});
+   });
    $('reset-developer-tuning')?.addEventListener('click',()=>applySettings({developerTuning:Developer.normalizeDeveloper(null)}));
   }
   function syncDeveloperControls(){
