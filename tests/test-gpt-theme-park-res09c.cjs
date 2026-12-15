@@ -5,25 +5,45 @@ const R=require('../games/gpt-theme-park/simulation/progression/retrofit.js');
 const Welfare=require('../games/gpt-theme-park/simulation/staff/welfare.js');
 const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
-const upgrades=[["reinforced_machinery","engineering_reinforced_machinery",{"conditionDecayMultiplier":0.8},800,450],["precision_components","engineering_precision_components",{"breakdownRiskMultiplier":0.75},1200,650],["improved_service_equipment","engineering_improved_service_equipment",{"serviceSpeedMultiplier":1.2},600,250],["expanded_staff_seating","engineering_expanded_staff_seating",{"staffWelfareCapacityMultiplier":1.25},null,300],["premium_staff_furnishings","engineering_premium_staff_furnishings",{"staffLeisureReliefMultiplier":1.2},650,350]];
+const upgrades=[["rapid_loading","engineering_rapid_loading",{"boardingSpeedMultiplier":1.2},950,75],["reinforced_machinery","engineering_reinforced_machinery",{"conditionDecayMultiplier":0.8},450,60],["precision_components","engineering_precision_components",{"breakdownRiskMultiplier":0.75},650,75],["improved_service_equipment","engineering_improved_service_equipment",{"serviceSpeedMultiplier":1.2},250,45],["expanded_staff_seating","engineering_expanded_staff_seating",{"staffWelfareCapacityMultiplier":1.25},300,45],["premium_staff_furnishings","engineering_premium_staff_furnishings",{"staffLeisureReliefMultiplier":1.2},350,45]];
 const park=M.defaults();assert.equal(M.upgrades.all.length,6);
-for(const [id,bp,stats,fee,cost] of upgrades){
- const d=M.upgrades.get(id);assert(d.compatibleAssets.length);assert.equal(d.installation.cost,cost);
- assert(!M.acquireBlueprint(park,bp).ok);
- assert(M.recordProgression(park,'research',bp));const cash=park.cash;
- if(fee!==null)assert(M.acquireBlueprint(park,bp).ok);
- assert.equal(park.cash,cash-(fee??0));
- assert(!M.acquireBlueprint(park,bp).ok);
- const asset=d.compatibleAssets[0],build={id:asset,installedUpgrades:[id]};
+assert(!M.recordProgression(park,'research','engineering_precision_components'));
+for(const [id,technology,stats,cost,duration] of upgrades){
+ const d=M.upgrades.get(id);assert(d.compatibleAssets.length);assert.equal(d.installation.cost,cost);assert.equal(d.installation.duration,duration);
+ assert.equal(d.research,technology);assert.equal(d.blueprint,undefined);
+ const asset=d.compatibleAssets[0],empty={id:asset};
+ assert.equal(M.upgradeState.status(park,empty,id).state,'undiscovered');
+ assert(!M.acquireBlueprint(park,technology).ok);
+ assert(M.recordProgression(park,'research',technology));const cash=park.cash;
+ assert(!M.acquireBlueprint(park,technology).ok);
+ assert.equal(park.cash,cash);
+ assert(M.upgradeState.status(park,empty,id).available);
+ const row=M.upgradeState.rows(park,empty).find(row=>row.id===id);
+ assert.equal(row.research,technology);assert.equal(row.blueprintFee,undefined);
+ const build={id:asset,installedUpgrades:[id]};
  for(const [key,v] of Object.entries(stats)){assert.equal(M.upgradeEffects.factor(build,key),v);assert.equal(M.upgradeEffects.factor({id:asset},key),1);}
  assert(M.upgradeState.validated(asset,build,park.progression));
+ const work={id,paidCost:cost,duration,elapsed:7};
+ const paid={id:asset,upgradeWork:work};
+ assert.deepEqual(M.upgradeState.validated(asset,paid,park.progression),{upgradeWork:work});
+ const oldProgress={...park.progression,acquiredBlueprints:[technology]};
+ assert.deepEqual(M.upgradeState.validated(asset,paid,oldProgress),{upgradeWork:work});
+ assert.deepEqual(M.upgradeState.validated(asset,build,oldProgress),{installedUpgrades:[id]});
+ for(const [key] of Object.entries(stats))assert.equal(M.upgradeEffects.factor(paid,key),1);
 }
+assert.equal(park.progression.acquiredBlueprints,undefined,'research-only discoveries never mint blueprints');
+const legacyProgress=M.normalize({...M.defaults(),progression:{...park.progression,acquiredBlueprints:upgrades.map(u=>u[1])}}).progression;
+assert.deepEqual(legacyProgress.acquiredBlueprints,upgrades.map(u=>u[1]),'preserve historic paid blueprints');
+const newAsset=M.defaults(),newAssetId='unlock_ferris_wheel';
+assert(M.recordProgression(newAsset,'research',newAssetId));assert(!M.assetAvailability(newAsset,'ferris_wheel').available);
+const assetCash=newAsset.cash;assert(M.acquireBlueprint(newAsset,newAssetId).ok);assert.equal(newAsset.cash,assetCash-1200);assert(M.assetAvailability(newAsset,'ferris_wheel').available);
+assert(!M.acquireBlueprint(newAsset,newAssetId).ok);assert.equal(newAsset.cash,assetCash-1200);
 assert(M.upgrades.forAsset('cyclone').some(d=>d.id==='rapid_loading'));assert(!M.upgrades.forAsset('garden').length);
 assert(!M.upgrades.forAsset('restroom').some(d=>d.id==='improved_service_equipment'));
 const ride={id:'coaster',condition:90,wearMultiplier:1},reinforced={...ride,installedUpgrades:['reinforced_machinery']};
 M.tickWear([ride,reinforced],1440,()=>.99999);assert(Math.abs((90-reinforced.condition)/(90-ride.condition)-.8)<1e-8);
 const standalone=M.defaults(),shop={id:'burger',x:8,z:8,rot:0};standalone.builds.push(shop);
-const bp='engineering_improved_service_equipment';assert(M.recordProgression(standalone,'research',bp));assert(M.acquireBlueprint(standalone,bp).ok);
+const bp='engineering_improved_service_equipment';assert(M.recordProgression(standalone,'research',bp));assert(!M.acquireBlueprint(standalone,bp).ok);
 const site={build:shop,access:{entry:4},route:new Int32Array(8),front:{x:0,z:0,dx:0,dz:1,edge:1},line:[{}],indoorGuests:[],departing:[],browseClaims:new Set()};
 let finished=0;const retrofit=R.create(M,standalone,()=>finished++);
 retrofit.provider.sync(standalone.builds,null,null,{shops:new Map([[M.ownerKey(shop),site]])});
@@ -38,7 +58,7 @@ const w=Welfare.create(M,{frontagePath:()=>entry,walkTo:()=>true,placeAtEntrance
 w.sync([lounge],net,[]);assert.equal(w.info(lounge).capacity,10);
 lounge.installedUpgrades=['expanded_staff_seating','premium_staff_furnishings'];w.refreshUpgrade(lounge);assert.equal(w.info(lounge).capacity,13);assert(Math.abs(w.retrofitSite(lounge).leisure.boredomRelief-2.4)<1e-8);
 delete lounge.installedUpgrades;
-console.log('RES-09C: discovery and purchase, compatible effects, real wear, paid shop drain and live lounge refresh passed.');
+console.log('RES-09E: all six direct discoveries, unchanged costs and effects, paid/installed legacy validation, catalogue purchase, shop drain and live lounge refresh passed.');
 
 // The discovery-only pilot uses the real Staff Lounge mechanic work site.
 const pilot=M.defaults(),pilotId='expanded_staff_seating',researchId='engineering_expanded_staff_seating';

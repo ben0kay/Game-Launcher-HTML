@@ -743,7 +743,7 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 #### RES-09E — Discovery-unlocked retrofits and physical upgrades (Codex)
 
-**Shared foundation and internal retrofit pilot delivered; five content migrations remaining** · `res-09e`
+**All six internal upgrades and physical add-on foundation implemented; integrated verification outstanding** · `res-09e`
 
 RES-09E.P (ChatGPT, v0.5.522): direct-discovery R&D presentation, notice and shared inspector preparation delivered. Focused research-panel regression passed in CI.
 
@@ -753,7 +753,7 @@ RES-09E.P2 (ChatGPT, v0.5.526): authoritative physical add-on discovery gate del
 
 **Review:** 27 isolated assertions passed using actual pilot registry, upgrade state/effects, progression, blueprint acquisition and research-view modules with minimal asset fixtures. Covered undiscovered rejection, discovery-only eligibility, no purchase/extra charge, cash/construction blockers, paid work bounds and no premature effect, installed/legacy ownership restoration, mixed legacy entry support, genuine building blueprint gate and invalid dual/fee-bearing reference validation. Codex added a real Staff Lounge mechanic completion/reload test to `tests/test-gpt-theme-park-res09c.cjs`; full execution not independently verified at review time because CI logs were not yet available. Build, migration-check and organization-audit reported success for the pilot commit; broad CI and live browser verification remain outstanding. Prior physical add-on, research-panel and linked-building regressions passed in CI on `087d770`; repository-wide checks there also had other failures.
 
-**Next — ChatGPT content migration:** migrate Rapid loading, Reinforced machinery, Precision components (change its reinforced-machinery prerequisite to `research:engineering_reinforced_machinery`), Improved service equipment and Premium staff furnishings. Change the descriptor from `blueprint` to `research` and remove the corresponding `acquisitionFee`, keeping stable IDs and all other balancing/effects. Update targeted regression expectations and verify installed/pending save compatibility and the genuine building blueprint path. No additional Codex foundation planned; no remaining engineering blueprint fees at final acceptance. SEC-02D follows after migration verification.
+**RES-09E.P4 — ChatGPT content migration delivered (v0.5.534):** all five remaining engineering definitions now use `research` and have no acquisition fee. Precision Components requires completed Reinforced Machinery research rather than its blueprint. All six existing retrofits preserve stable IDs, installation cost/duration, compatibility and effects; no new engine or save schema. Historic engineering blueprint ownership remains valid saved history and does not count as a purchasable design in R&D. New public asset blueprint fees unchanged. Codex's pilot mechanic completion, registry/state, research UI, physical add-on and startup tests passed in its CI logs. The existing ride-retrofit integration fixture had a pre-existing failure at queue joining; updated its old blueprint assumptions without changing queue behavior. Migration fixtures extend all-six eligibility, costs, effects, old paid/installed records, prerequisite and genuine catalogue purchases; current integrated verification remains outstanding. Next: verify migration, then SEC-02D server room content. No additional Codex foundation needed.
 
 **Build upon the existing game rather than recreating it.**
 
