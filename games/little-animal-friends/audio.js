@@ -1,5 +1,5 @@
 'use strict';
-// Real animal recordings, with one current selection and a bounded decoded-audio cache.
+// Real sound recordings, with one current selection and a bounded decoded-audio cache.
 (function(root){
  const MIX=Object.freeze({animal:.72,voice:.35,rate:.96,pitch:1});
  function selectVoice(voices){
@@ -19,17 +19,18 @@
    cache.set(animal.id,task);task.then(buffer=>{if(!buffer&&cache.get(animal.id)===task)cache.delete(animal.id);});return task;
   }
   function prepare(animals){unlock();if(!muted)for(const animal of animals)load(animal);}
-  function fallback(animal,token,onUnavailable){
+  function fallback(animal,token,onUnavailable,remaining){
    if(token!==sequence||muted)return;
    if(typeof win.Audio!=='function'){onUnavailable?.();return;}
    let index=0;const urls=[animal.recording.ogg,animal.recording.mp3];
-   function tryNext(){if(token!==sequence||muted)return;if(index>=urls.length){onUnavailable?.();return;}const clip=new win.Audio();media=clip;clip.preload='auto';clip.volume=MIX.animal;clip.referrerPolicy='no-referrer';let failed=false;const fail=()=>{if(failed||token!==sequence)return;failed=true;try{clip.pause();}catch{}tryNext();};clip.onerror=fail;clip.ontimeupdate=()=>{if(animal.recording.maxSeconds&&clip.currentTime>=animal.recording.maxSeconds){clip.pause();if(media===clip)media=null;}};clip.onended=()=>{if(media===clip)media=null;};clip.src=urls[index++];try{const p=clip.play();if(p&&p.catch)p.catch(fail);}catch{fail();}}
+   function tryNext(){if(token!==sequence||muted)return;if(index>=urls.length){onUnavailable?.();return;}const clip=new win.Audio();media=clip;clip.preload='auto';clip.volume=MIX.animal;clip.referrerPolicy='no-referrer';let failed=false;const fail=()=>{if(failed||token!==sequence)return;failed=true;try{clip.pause();}catch{}tryNext();};clip.onerror=fail;clip.ontimeupdate=()=>{if(animal.recording.maxSeconds&&clip.currentTime>=animal.recording.maxSeconds){clip.pause();if(media===clip)media=null;}};clip.onended=()=>{if(media===clip)media=null;repeat(animal,token,remaining,()=>fallback(animal,token,onUnavailable,remaining-1));};clip.src=urls[index++];try{const p=clip.play();if(p&&p.catch)p.catch(fail);}catch{fail();}}
    tryNext();
   }
-  async function sound(animal,token,pending,onUnavailable){
+  function repeat(animal,token,remaining,next){if(remaining<=1||token!==sequence||muted)return;timer=win.setTimeout(()=>{timer=null;if(token===sequence&&!muted)next();},animal.recording.repeatGapMs??160);}
+  async function sound(animal,token,pending,onUnavailable,remaining=animal.recording.repeat??1){
    const buffer=await pending;if(token!==sequence||muted)return;
-   if(buffer&&context?.state==='running'){try{const source=context.createBufferSource();source.buffer=buffer;source.connect(master);node=source;source.onended=()=>{if(node===source)node=null;source.disconnect();};if(animal.recording.maxSeconds)source.start(0,0,Math.min(buffer.duration,animal.recording.maxSeconds));else source.start();return;}catch{}}
-   fallback(animal,token,onUnavailable);
+   if(buffer&&context?.state==='running'){try{const source=context.createBufferSource();source.buffer=buffer;source.connect(master);node=source;source.onended=()=>{if(node===source)node=null;source.disconnect();repeat(animal,token,remaining,()=>sound(animal,token,pending,onUnavailable,remaining-1));};if(animal.recording.maxSeconds)source.start(0,0,Math.min(buffer.duration,animal.recording.maxSeconds));else source.start();return;}catch{}}
+   fallback(animal,token,onUnavailable,remaining);
   }
   function play(animal,onUnavailable){stop();if(muted)return;unlock();const token=sequence,pending=load(animal);let done=false;
    function finish(){if(done||token!==sequence)return;done=true;if(timer!==null){win.clearTimeout(timer);timer=null;}sound(animal,token,pending,onUnavailable);}

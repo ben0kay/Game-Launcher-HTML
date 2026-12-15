@@ -1,4 +1,4 @@
-# Little Animal Friends GPT — Roadmap
+# Little Sound Friends GPT — Roadmap
 
 **Build upon the existing game rather than recreating it.**
 
@@ -14,3 +14,6 @@ Future content is not scheduled; add animals through the existing catalogue when
 
 ## v0.3 — Animal and audio expansion
 Six additional illustrated animals with sourced recordings; revised sound/voice mix and device voice selection. Device audio verification pending.
+
+## v0.4 — Sound discovery categories
+Implemented a reusable Animals/Machinery category menu, one car engine startup recording and a repeated real farm pig oink. Future categories use the same item renderer and audio engine. Browser and device audio checks pending.
