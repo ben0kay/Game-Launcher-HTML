@@ -8,7 +8,7 @@ const ParkSettingsDialog=(()=>{
    contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength'),groundDetail:$('ground-detail')
   };
   const graphicsPreset=$('graphics-preset'),atlasBudget=$('gpu-atlas-budget');
-  const motion=$('motion'),menuMotion=$('menu-motion'),pathMotion=$('path-motion'),headBob=$('pov-head-bob'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings');
+  const motion=$('motion'),menuMotion=$('menu-motion'),pathMotion=$('path-motion'),headBob=$('pov-head-bob'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),staffStatusIcons=$('staff-status-icons'),settingsDialog=$('settings');
   let audioEnabled,audioVolume;
   function setGraphicsDependency(id,supported,enabled){
    const row=$(id);
@@ -52,14 +52,14 @@ const ParkSettingsDialog=(()=>{
    const settings=getSettings();
    soundtrack().sync();const audioSettings=getAudioSettings();audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
    $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;menuMotion.checked=settings.menuMotion;
-   pathMotion.checked=settings.pathMotion;headBob.checked=settings.povHeadBob;thoughtDisplay.value=settings.thoughtDisplay;
+   pathMotion.checked=settings.pathMotion;headBob.checked=settings.povHeadBob;thoughtDisplay.value=settings.thoughtDisplay;if(staffStatusIcons)staffStatusIcons.checked=settings.staffStatusIcons;
    syncGraphicsControls();settingsDialog.showModal();invalidate();
   }
   function applySettings(overrides={}){
-   const settings=getSettings(),before=settings.thoughtDisplay;
-   const next=M.prefs({...settings,motion:motion.checked,menuMotion:menuMotion.checked,pathMotion:pathMotion.checked,povHeadBob:headBob.checked,thoughtDisplay:thoughtDisplay.value,...overrides},reduced);
+   const settings=getSettings(),before=settings.thoughtDisplay,beforeStaff=settings.staffStatusIcons;
+   const next=M.prefs({...settings,motion:motion.checked,menuMotion:menuMotion.checked,pathMotion:pathMotion.checked,povHeadBob:headBob.checked,thoughtDisplay:thoughtDisplay.value,staffStatusIcons:staffStatusIcons?.checked??settings.staffStatusIcons,...overrides},reduced);
    setSettings(next);
-   if(before!==next.thoughtDisplay)clearThoughts();
+   if(before!==next.thoughtDisplay||beforeStaff!==next.staffStatusIcons)clearThoughts();
    if(!M.write(store,M.PREF,next))toast('Settings applied for this session only');
    syncGraphicsControls();invalidate();
   }
@@ -72,11 +72,11 @@ const ParkSettingsDialog=(()=>{
    }
    graphicsPreset.addEventListener('change',()=>applySettings(M.graphicsPreset(graphicsPreset.value,phone.matches)));
    atlasBudget.addEventListener('change',()=>applySettings({gpuAtlasBudgetMiB:Number(atlasBudget.value)}));
-   for(const input of [motion,menuMotion,pathMotion,headBob,thoughtDisplay])input.addEventListener('change',()=>applySettings());
+   for(const input of [motion,menuMotion,pathMotion,headBob,thoughtDisplay,staffStatusIcons].filter(Boolean))input.addEventListener('change',()=>applySettings());
    $('done-settings').addEventListener('click',()=>{settingsDialog.close();invalidate()});
    $('reset-settings').addEventListener('click',()=>{
     audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();soundtrack().reset();
-    motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;headBob.checked=!reduced;thoughtDisplay.value=M.prefs(null,reduced).thoughtDisplay;
+    motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;headBob.checked=!reduced;thoughtDisplay.value=M.prefs(null,reduced).thoughtDisplay;if(staffStatusIcons)staffStatusIcons.checked=M.prefs(null,reduced).staffStatusIcons;
     applySettings({...M.graphicsPreset('classic',phone.matches),gpuAtlasBudgetMiB:M.prefs(null,reduced).gpuAtlasBudgetMiB});
    });
   }

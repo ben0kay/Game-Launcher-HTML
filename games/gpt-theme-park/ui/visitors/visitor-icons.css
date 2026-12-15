@@ -23,3 +23,9 @@
 .guest-thought[data-pulse="treatment"] .visitor-icon-svg{animation:medical-pulse 1.8s ease-in-out infinite}
 @keyframes medical-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.68;transform:scale(.86)}}
 @media(prefers-reduced-motion:reduce){.guest-thought[data-pulse] .visitor-icon-svg{animation:none}}
+
+/* Staff status uses the same pooled bubble and vector renderer. */
+.guest-thought.staff-status-bubble[data-tone="security"]{color:#23639b;background:#edf7ff;border-color:#95bde5}
+.guest-thought.staff-status-bubble[data-tone="security"]:after{background:inherit;border-color:inherit}
+.guest-thought.staff-status-bubble[data-pulse="radio"] .visitor-icon-svg{animation:medical-pulse .85s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.guest-thought.staff-status-bubble[data-pulse="radio"] .visitor-icon-svg{animation:none}}

@@ -5,6 +5,9 @@ const ParkVisitorIcons=(()=>{
  const T=typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('../../simulation/visitors/thought-definitions.js');
  const ns='http://www.w3.org/2000/svg';
  const art=Object.freeze({
+  'staff-radio':['M8 7h8v14H8zM10 7V2m0 9h4m-4 3h4m-4 4h4','M18 4q4 3 0 6'],
+  'staff-shield':['M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z'],
+  'staff-shield-check':['M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z','M8 12l3 3 5-6'],
   'medical-cross':['M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'],
   // Generic injured leg with a bandage/cast, shared by all medical severities.
   'injured-leg':['M8 2h6l-1 7 2 5-1 4 5 1a2 2 0 0 1 1 3H10l-2-3 1-5-3-5z','M7 8l6-1m-5 4 6-2m-5 5 6-2m-6 5 5-2'],

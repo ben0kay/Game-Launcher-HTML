@@ -5,7 +5,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let transportUI=null;
- let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
+ let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,onJobPresentation:staffStatus.event,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
  const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:patrolColor});
  const cameraLinkOverlay=ParkCameraLinkOverlay.create({doc:document,svg:$('camera-link-overlay'),scene:S,canvas,tile:M.TILE,footprint:M.footprint,items:M.items,officeCapacity:b=>({assigned:securityCameras?.assigned(b)??0,capacity:securityOffices?.info(b)?.capacity??M.items[b.id]?.securityOffice?.cameraCapacity})});
  function patrolColor(worker){return ParkStaffPatrol.color(M.staffRoles[worker.roleId]);}
@@ -844,7 +844,9 @@
  // Thought history is independent of visible DOM nodes: panning away or
  // exceeding the bubble cap never retriggers an unchanged thought.
  const thoughtBubbles=ParkThoughtBubbles.create({document,host:$('guest-thoughts'),canvas,projector:rect=>S.projector(rect)});
- function clearThoughts(){thoughtBubbles.clear()}
+ const staffStatus=ParkStaffStatusIcons.create(M.items);
+ const staffBubbles=ParkThoughtBubbles.create({document,host:$('guest-thoughts'),canvas,projector:rect=>S.projector(rect),thoughtId:staffStatus.thought,personVisible:ParkCrowdRenderer.visibleGuest,headHeight:g=>2.55*(g.scale||1),profilePrefix:'staffStatus'});
+ function clearThoughts(){thoughtBubbles.clear();staffBubbles.clear();staffStatus.clear()}
  let framePose=null,poseProfiler=null,poseSamples=0,lastPoseMode='',poseOwner=null;
  function profiledMovementPose(g){
   if((poseSamples++&31)!==0)return visitors.movementPose(g);
@@ -856,6 +858,8 @@
  function paintThoughts(now,prof){
   if(!inPark||!S.available){clearThoughts();return}
   thoughtBubbles.paint({now,guests:visitors.guests,display:settings.thoughtDisplay,selected:selectedGuest,max:phone.matches?12:24,motion:settings.motion&&!reduced,thoughtInfo:visitors.thoughtInfo,prof,pose:framePose});
+   const showStaff=settings.staffStatusIcons&&active()&&!placementActive()&&!patrolDraft&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]');
+   staffBubbles.paint({now,guests:crew.workers,display:showStaff?'always':'hidden',selected:selectedStaff?.id??null,max:phone.matches?6:12,motion:settings.motion&&!reduced,thoughtInfo:ParkStaffStatusIcons.info,prof,pose:framePose});
  }
  function inspectAt(p){
   // Vacant/constructing security slots are intentional purchase targets even
@@ -1591,13 +1595,13 @@
  if(transportMotion||inPark&&run&&securityCameras?.hasActive())frames.dirty=true;
  if(inPark&&S.immersiveDetailPending?.())frames.dirty=true;
  if(inPark&&run&&(S.hoardingAnimating?.()||S.celebrationAnimating?.()||ambientMotion))frames.dirty=true;
- if(walkingPOV?.active){if(walkingPOV.step(dt,paused||loadDialog.open))frames.dirty=true}
+ if(walkingPOV?.active){staffBubbles.clear();if(walkingPOV.step(dt,paused||loadDialog.open))frames.dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
  if(cameraAssignment&&refreshCameraAssignment(false,now)){previewCameraAssignment();frames.dirty=true;}
  assetHover.validate();transportUI.validate();cursorHint.refresh();
  if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage(),cameras=visibleCameraCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards||cameras){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,guards,cameras,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
- else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
+ else if(inPark&&!walkingPOV?.active&&(settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork||staffBubbles.hasWork)){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(active()&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]')){
   const motion=settings.motion&&!reduced;
   if(cameraAssignment){

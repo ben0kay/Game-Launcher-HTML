@@ -67,7 +67,7 @@ const ParkStaff=(()=>{
   return true;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings,securityCoverage,influence=securityCoverage?.influence,onRetention=()=>{}}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings,securityCoverage,influence=securityCoverage?.influence,onRetention=()=>{},onJobPresentation=()=>{}}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
@@ -292,6 +292,7 @@ const ParkStaff=(()=>{
      job.target.complete?.(job.worker);
      Needs.applyEvent(job.worker,{moodBonus:life.policy.workMoodBonus});
      job.worker.lastWorkBoost=state.minutes;
+     onJobPresentation(job.worker,job.provider.id,'completed');
     }
     else job.target.cancel?.(job.worker);
    }
@@ -393,6 +394,7 @@ const ParkStaff=(()=>{
     const claim=(worker,job)=>{
      if(job.provider.exclusiveBuilding)exclusive.add(job.target.build);
      job.worker=worker;worker.job=job;job.index=0;setJobPhase(job,'approach');
+     onJobPresentation(worker,job.provider.id,'assigned');
     };
     if(provider.engineeringPriority){
      if(engineeringDispatched)continue;
@@ -544,7 +546,7 @@ const ParkStaff=(()=>{
       typeof target.advance!=='function'||!target.safe())return;
    const job={local:true,provider,target,route,index:0,key,worker,phase:'approach',waitingSince:state.minutes};
    providerJobs.get(provider.id).set(key,job);jobs.add(job);worker.job=job;
-   target.assignmentChanged?.(job);
+   target.assignmentChanged?.(job);onJobPresentation(worker,provider.id,'assigned');
   }
   function stepLocalJob(worker,dt){
    const job=worker.job,{target,route}=job;

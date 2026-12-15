@@ -70,3 +70,8 @@ SEC-03B CCTV world visualization (v0.5.472): `securityCameras.coverageView(selec
 
 
 v0.5.482 CCTV balance: the base `securityCamera.deterrence` is 0.75 (previously 0.35) across its unchanged 12-tile circular radius. The strongest eligible CCTV source applies, without stacking; guards combine multiplicatively. With a guard at 80% deterrence, the combined reduction is 95%. Detection cone, scan timing and eligibility are unchanged.
+
+
+SEC-03C.1 — v0.5.494: shared overhead bubble renderer now accepts a person-state selector, visibility predicate and head anchor. Staff reuse visitor need glyphs, with welfare thresholds derived from staff facility definitions; separate local visibility toggle, 12 desktop/6 phone cap plus selection. Guard radio, travel, intervention and completion follow real job assignments and completions; no simulation balance, movement or save changes. Full CI and live browser verification pending.
+
+`ui/staff/status-icons.js` derives staff display state from existing welfare definitions and active jobs. `ParkThoughtBubbles.create` accepts presentation adapters; the staff channel uses the same SVG host, artwork and bounded renderer, independent of role tracking circles. `onJobPresentation(worker, providerId, kind)` is an optional notification from shared job assignment/completion; the presentation clock holds radio and completion for three real seconds. Job cancellation does not emit a completed outcome. No new save fields or movement cadence changes.
