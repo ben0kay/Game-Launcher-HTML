@@ -24,4 +24,7 @@ assert.equal(F.serviceCategory({catalogueGroup:'food'}),'food_drink');
 assert.equal(F.serviceCategory({catalogueCategory:'attractions'}),'attraction');
 const legacy={cash:5};F.change(legacy,'wages',-2);assert.deepEqual(legacy,{cash:3});
 const metrics=F.createMetrics();let reads=0;metrics.register('payroll',()=>++reads);assert.equal(reads,0);assert.deepEqual(metrics.snapshot(),{payroll:1});assert.throws(()=>metrics.register('payroll',()=>0));
+const decimalPark={cash:10,minutes:540};F.enable(decimalPark);
+F.change(decimalPark,'food_drink',3.55);F.change(decimalPark,'food_drink',.15);F.change(decimalPark,'refunds',-.7);
+assert.equal(decimalPark.cash,13);assert.equal(F.snapshot(decimalPark).income,3.7);assert.equal(F.snapshot(decimalPark).expenses,.7);
 console.log('OPS-08A: transaction categories, cash, profit, optional utilities, history, reload, independent parks and lazy metric providers passed.');

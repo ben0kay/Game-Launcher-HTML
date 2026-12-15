@@ -396,7 +396,7 @@ const ParkRides=(()=>{
   }
   function boardGuest(r,g,slot,fee,onPayment,carrier=null){
    Patience.clear(g);g.queueAbandoned=false;
-   g.money-=fee;g.rideFare=fee;onPayment(fee);r.revenue+=fee;
+   g.money=M.roundGuestMoney(g.money-fee);g.rideFare=fee;onPayment(fee);r.revenue=M.roundGuestMoney(r.revenue+fee);
    Object.assign(g,{stage:'riding',rideId:r.id,node:null,target:null,seat:slot,accessibleSeat:!!(r.slots??r.def.slots)[slot].accessible,thought:'riding'});
    if(r.def.wheel)g.wheelExitStep=r.wheelSteps+r.def.wheel.cars;
    if(carrier){g.rideCarrier=carrier.id;carrier.riders.push(g)}
@@ -444,7 +444,7 @@ const ParkRides=(()=>{
    for(const g of carrier.riders){
     if(refund){
      const fare=g.rideFare??0;
-     g.money+=fare;r.revenue-=fare;
+     g.money=M.roundGuestMoney(g.money+fare);r.revenue=M.roundGuestMoney(r.revenue-fare);
      if(fare)onPayment(-fare);
      leaveWithoutRide(g,r.exitKey);
     }else discharge(g,r);
@@ -509,7 +509,7 @@ const ParkRides=(()=>{
       // Riders already seated before dispatch get their fare back.
       for(const g of r.riders){
        const refund=g.rideFare??0;
-       g.money+=refund;r.revenue-=refund;
+       g.money=M.roundGuestMoney(g.money+refund);r.revenue=M.roundGuestMoney(r.revenue-refund);
        if(refund)onPayment(-refund);
        leaveWithoutRide(g,r.exitKey);
       }

@@ -83,7 +83,7 @@ const ParkShops=(()=>{
    if(!Number.isFinite(g.money)||g.money<fee||!Merchandise.acquire(g,shop.def.merchandise,weather)){g.shopCooldown=6;return false;}
   }
   if(shop.def.takeaway&&waste&&!waste.purchase(g,shop.def.takeaway,effects,servedThought))return false;
-  g.money-=fee;
+  g.money=M.roundGuestMoney(g.money-fee);
   for(const [need,effect] of Object.entries(effects)){
    const deferred=shop.def.takeaway&&waste&&(need==='hunger'||need==='thirst')&&Number.isFinite(effect.relief)&&effect.relief>0;
    if(!deferred)Needs.relieve(g,need,effect.relief);
@@ -91,7 +91,7 @@ const ParkShops=(()=>{
   const reward=shop.def.recreation?{...shop.def,moodBonus:(shop.def.moodBonus??0)*M.assetTier(shop.build.id).happinessMultiplier}:shop.def;
   Needs.applyEvent(g,reward,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
-  shop.served++;shop.revenue+=fee;
+  shop.served++;shop.revenue=M.roundGuestMoney(shop.revenue+fee);
   if(fee)pay(fee,Finance.serviceCategory(M.items[shop.build.id]));
   return true;
  }

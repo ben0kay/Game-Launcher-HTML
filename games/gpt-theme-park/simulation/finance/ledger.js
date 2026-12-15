@@ -65,7 +65,7 @@ const ParkFinance=(()=>{
    }
    add(ledger.totals,id,index,amount);add(row.amounts,id,index,amount);
   }
-  park.cash+=delta;return park.cash;
+  park.cash=(cents(park.cash)+cents(delta))/100;return park.cash;
  }
  // Optional future utility/budget consumers can use this after their own
  // authoritative billing-period/idempotency check. No supplier is created here.

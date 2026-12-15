@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.439
+# GPT Theme Park — v0.5.440
+
+SPEND-01A — v0.5.440: Independent guest prices use catalogue-relative percentage sliders and cent-accurate selling prices. Free defaults retain absolute pricing; existing overrides, accepted shop/ride quotes and saved revenue are preserved. Happiness-based willingness remains planned for SPEND-01B; no visitor decision changes in this phase.
 
 SEC-01 visuals / SEC-02A — v0.5.439: guards use descriptor-driven navy uniforms, short sleeves, cap, shield badges, epaulettes, belt and shoulder radio in the existing cached character mesh. The 4×3 Security Office ($3,500, 3 kW, 12 park-minute generic assembly) is available under Facilities → Security. `simulation/security/offices.js` derives per-office and total camera capacity from connected operational buildings, with a future power hook and cached query; each active office supports ten cameras. Shared inspector reports available capacity, shared utilities meter electricity. No CCTV assets, detection effects, new staff assignments, save fields or confrontation animations. SEC-02B remains planned; focused fixture and syntax checks passed, live browser/device and full CI verification pending.
 

@@ -263,6 +263,7 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 /* Shared guest pricing controls, with a generous touch target. */
 .guest-price-control{display:grid;grid-template-columns:minmax(0,1fr) auto 30px;align-items:center;gap:2px 8px;margin:4px 0 6px;padding:5px 8px;background:var(--control);border:1px solid var(--border);border-radius:6px;font-size:11px}
 .guest-price-control[hidden]{display:none}
+.guest-price-control small{grid-column:1/-1;color:#afc9dd;font-size:10px;font-variant-numeric:tabular-nums}
 .guest-price-control label{color:#afc9dd;font-weight:700}
 .guest-price-control output{font-size:15px;font-weight:800;color:#a8e4bd;font-variant-numeric:tabular-nums}
 .guest-price-control button{min-height:28px;padding:0;border:1px solid var(--border);border-radius:5px;background:#213c53;color:var(--ink);font-size:18px}

@@ -139,8 +139,8 @@ const ParkCarnival=(()=>{
    game.time=0;game.flash=0;game.winner=-1;
    const rates=entries.map(()=>.62+random()*.38),fastest=Math.max(...rates);
    game.players=entries.map(({person},slot)=>{
-    const cost=price(game);person.money-=cost;if(cost)pay(cost);
-    game.revenue+=cost;game.build.carnivalRevenue=game.revenue;requests.delete(person);
+    const cost=price(game);person.money=M.roundGuestMoney(person.money-cost);if(cost)pay(cost);
+    game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;requests.delete(person);
     person.stage='carnivalPlay';person.thought='carnivalPlay';
     return {person,slot,rate:rates[slot]/fastest,progress:0,settled:false};
    });

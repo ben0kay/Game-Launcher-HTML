@@ -24,4 +24,21 @@ for(const id of ['carousel','ferris_wheel','coaster','splash','carnival_water_bl
 }
 const ride={build:{id:'carousel',price:17},def:M.items.carousel.ride};assert.equal(R.create().price(ride),17);
 assert.equal(Games.price({build:{id:'carnival_water_blaster',price:0},def:M.items.carnival_water_blaster.carnival}),0);
+// Model-only fixture avoids depending on the available placement footprint.
+const drink={id:'lemonade'};
+assert.equal(M.guestPriceAdjustment(drink),0);
+assert(M.setGuestPriceAdjustment(drink,20));assert.equal(M.guestPrice(drink),3.6);
+assert(Math.abs(M.guestPriceAdjustment(drink)-20)<1e-9);
+assert(M.setGuestPriceAdjustment(drink,-15));assert.equal(M.guestPrice(drink),2.55);
+assert(M.setGuestPriceAdjustment(drink,-100));assert.equal(M.guestPrice(drink),0);
+assert(M.setGuestPrice(drink,3.456));assert.equal(M.guestPrice(drink),3.46);
+assert(!M.setGuestPriceAdjustment({id:'restroom'},20));
+assert.equal(M.guestPriceAdjustment({id:'restroom'}),null);
+assert(M.setGuestPrice(a,5.55));assert.equal(M.normalize(JSON.parse(JSON.stringify(s))).builds.find(x=>x.id==='burger'&&x.x===a.x).price,5.55);
+assert(M.setGuestPriceAdjustment(a,20));const buyer=guest(6);assert(shops.join(buyer,shop));M.setGuestPrice(a,25.25);
+let decimalPaid=0;for(let i=0;i<100&&shop.served===1;i++)shops.tick(.1,fee=>decimalPaid+=fee);
+assert.equal(buyer.money,0);assert.equal(decimalPaid,6);
+assert(M.setGuestPrice(a,5.55));const centsBuyer=guest(5.55);assert(shops.join(centsBuyer,shop));M.setGuestPrice(a,7);
+let centsPaid=0;for(let i=0;i<100&&shop.served===2;i++)shops.tick(.1,fee=>centsPaid+=fee);
+assert.equal(centsBuyer.money,0);assert.equal(centsPaid,5.55);
 console.log('Individual prices: defaults, independent buildings, free visits, affordability, accepted shop quotes, saves, moves and reset passed.');

@@ -5,20 +5,36 @@ const ParkInspectorShared=(()=>{
  function create({$,text,M,paint,actions}){
   function priceSection(capability,id){
    const root=id+'-control';
+   const money=value=>value?'$'+value.toFixed(2):'Free';
+   const percent=value=>{const n=Math.round(value*100)/100;return (n>0?'+':'')+n+'%';};
+   let selected=null,upper=100;
    return {id,root,matches:({b,i})=>!!i[capability]&&M.defaultGuestPrice(b)!==null,
     bind(on){
-     $(id).max=M.PRICE_MAX;
-     on(id,'input',({b},input)=>{if(M.setGuestPrice(b,input.valueAsNumber))paint();});
+     on(id,'input',({b},input)=>{
+      const value=input.valueAsNumber;
+      if(M.defaultGuestPrice(b)>0?M.setGuestPriceAdjustment(b,Math.round(value)):M.setGuestPrice(b,value))paint();
+     });
      on(id+'-reset','click',({b})=>{if(M.resetGuestPrice(b))paint();});
     },
     paint({b,i}){
-     const value=M.guestPrice(b),display=value?'$'+value:'Free',defaultPrice=M.defaultGuestPrice(b);
-     // A refresh must not disturb the current slider interaction.
-     if($(id).value!==String(value))$(id).value=String(value);
+     const value=M.guestPrice(b),display=money(value),defaultPrice=M.defaultGuestPrice(b);
+     const adjustment=M.guestPriceAdjustment(b),relative=adjustment!==null,input=$(id);
+     if(selected!==b){
+      selected=b;
+      // Keep legacy prices outside the ordinary +/-100% range reachable without silently changing them.
+      upper=relative?Math.min(100*(M.PRICE_MAX/defaultPrice-1),Math.max(100,Math.ceil(adjustment))):M.PRICE_MAX;
+     }
+     if(relative)upper=Math.min(100*(M.PRICE_MAX/defaultPrice-1),Math.max(upper,Math.ceil(adjustment)));
+     input.min=relative?-100:0;input.max=relative?upper:M.PRICE_MAX;input.step=relative?'any':.01;
+     const sliderValue=relative?adjustment:value;
+     if(input.value!==String(sliderValue))input.value=String(sliderValue);
      text(id+'-value',display);
-     $(id).setAttribute('aria-valuetext',display);
+     const detail=relative?'Default '+money(defaultPrice)+' · '+percent(adjustment):'Default Free · absolute price';
+     text(id+'-baseline',detail);
+     input.setAttribute('aria-valuetext',display+(relative?' ('+percent(adjustment)+' from default)':''));
+     input.setAttribute('aria-label',relative?'Price adjustment from default':'Guest price');
      $(id+'-reset').disabled=value===defaultPrice;
-     $(id+'-reset').title='Restore default ($'+defaultPrice+')';
+     $(id+'-reset').title='Restore default ('+money(defaultPrice)+')';
      if(capability==='service'){
       const label=$(root).querySelector('label');
       const name=i.service.indoor?'Visit fee':'Price per '+(i.service.unit||'item');
