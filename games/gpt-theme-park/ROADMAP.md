@@ -927,6 +927,55 @@ The full ideas list remains in the Arcade catalogue. Former Idea 01 is consolida
 
 Visitor litter, functional disposal bins and janitor cleaning now live exclusively under [Major Plan 3 OPS-05](#phase-5--janitors-litter--cleanliness-ops-05), including LITTER-00–06. This is a historical cross-reference, not an active implementation phase. Remaining idea numbers are unchanged.
 
+### Idea 02 — Park security, guards & CCTV
+
+**Planned** · `gpt-park-extra-02`
+
+Build upon the existing game rather than recreating it. One shared security system for rare visitor misconduct, guard patrols and responses, warnings/expulsions, security offices, CCTV detection and deterrence. No fighting/confrontation animations, video feeds or per-frame surveillance. All phases planned; execute only when requested. Idea 13 cross-references CCTV here; Idea 21 owns physical damage and repairs; GATE-17 owns checkpoint staffing.
+
+Condensed the proposed SEC-01–10 into five deliverable packages: initial SEC-01–04 and guard deterrence → SEC-01; office/CCTV → SEC-02; coverage and management UI → SEC-03; research → SEC-04; checkpoint integration → SEC-05. These are new planned subphase IDs; existing Idea 02/13/21 IDs remain intact.
+
+#### SEC-01 — Shared security and guard response foundation (Codex)
+
+**Planned** · `sec-01`
+
+- Prerequisite: existing visitor decision/needs, staff roles/jobs, patrol, payroll, welfare and departure systems. Activate the existing security role with hireable 1–5-star guards, wages and shared uniform; use existing roaming and assigned patrol routes, no mandatory office.
+- Register stable incident definitions, occurrence IDs, severity, detection, exclusive claims, resolution/cancellation, warning counts and source hooks. Assign a spawn-time behaviour trait (75/20/4/1% well-behaved/general/disruptive/troublemaker); sample eligible decisions at a bounded cadence with cooldowns and context (frustration, boredom, comfort), independent of age. Target roughly 3–8 incidents per 1,000 admissions before deterrence; all values provisional. Initial content: queue-jumping attempt, disruptive behaviour, deliberate litter via existing waste API, and non-animated visitor dispute; expose vandalism hooks for Idea 21. Do not corrupt FIFO or treat ordinary litter/low mood as misconduct.
+- Detect via nearby guards or bounded visitor reports; dispatch nearest reachable funded eligible guard using the shared job provider, reserve one incident, follow/revalidate the moving target safely, stand nearby for 5–15 park minutes (skill/severity), warn or expel serious/repeat offenders through safe existing departure/queue-release logic. No interruptions of occupied rides or unsafe egress; handle families, closure, breaks, dismissal and inaccessible targets. Use existing walking/idle only.
+- Expose bounded local deterrence and detection channels for dynamic guards and future static CCTV; strongest source within each class, no overlap stacking. Proposed guard deterrence 80/50/20% at 0–5/6–10/11–15 tiles. Reuse spatial infrastructure and OPS-10B if available; no guest × guard scans, per-frame queries or navigation rebuilds. Publish modest local mood/comfort and witnessed MEM/RATING evidence once/bounded exposure; avoid double penalties.
+- Deliver a working incident → guard → warning/expulsion pilot, compact debug counters and extension recipe (registry, provider, coverage and lifecycle ownership, save/recovery hooks). Use park time, bounded history and existing save normalization; no live actor serialization outside SAVE-01. Test seeded rates, no-guard behavior, exclusive dispatch, warning/expulsion, safety, deterrence, reset/legacy saves and unchanged queues/waste/payroll.
+
+#### SEC-02 — Security office and CCTV (ChatGPT)
+
+**Planned** · `sec-02`
+
+- Requires SEC-01. Register a 4×3 Security Office ($3,500, 10 cameras) and 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security via existing asset/model, build, inspector and utility contracts. Guards remain recruited through Recruitment Centre and rest in Staff Lounge; offices coordinate CCTV capacity, not a required guard base or staffing gate.
+- Only completed, operational, powered cameras assigned to an eligible office detect incidents automatically and deter by a provisional 35%; guards resolve them. Allocate office capacity deterministically by stable IDs, handle closing, demolition, movement, capacity overflow and power state without orphaning jobs. Use current unlimited utility metering; future outages use same operational hook. Multiple cameras do not stack; combine guard and camera reductions multiplicatively (80% + 35% gives 87%).
+- Cache static tile coverage on relevant asset/operational revisions, no camera rendering, live views, raycasts or per-visitor camera scans. Shared inspectors expose coverage, status and capacity. Test no office, capacity limits, overlap, disable/restore, detection/dispatch and existing construction/save behavior.
+
+#### SEC-03 — Security management, coverage and alerts (ChatGPT)
+
+**Planned** · `sec-03`
+
+- Requires SEC-01/02. Add a compact right-side Security insight using existing maximize, roster, map-focus, QOL overlay and refresh contracts. Show guard states, camera/office counts and capacity, active/recent incidents, response times, warnings, expulsions and measured security score; expose provisional balance and actual outcomes without fabricated rating.
+- Display small optional incident markers and guard-response status; toggle cached guard/CCTV coverage and reuse existing patrol assignment tools (extend only if needed). No confrontation animations. Keep desktop/mobile layout compact, hide overlays during conflicting placement/POV, and avoid per-frame DOM rebuilds. Test controls, selection, stale references, closure/load and crowded map readability.
+
+#### SEC-04 — Security progression and balancing (ChatGPT)
+
+**Planned** · `sec-04`
+
+- Requires SEC-02 and existing R&D. Keep basic office/camera available initially; register advanced office capacity and longer-range/improved-deterrence cameras via existing tier, discovery and one-time blueprint contracts. Use data-only capability overrides where possible; no second research tree or surveillance engine.
+- Playtest provisional costs, wages, frequency, deterrence, response durations and visitor/reputation effects at representative attendance. Ensure no security remains playable, overlapping cameras cannot eliminate all incidents, and guests are not punished twice by rating. Test research locks, payment, legacy saves, registered content and bounded work; defer device-scale profiling to existing performance roadmap and report actual checks.
+
+#### SEC-05 — Entrance and vandalism integration (ChatGPT / Codex if cross-system changes needed)
+
+**Planned** · `sec-05`
+
+- Requires SEC-01 and relevant GATE-17/Idea 21 foundations. Link optional checkpoint posts through GATE-17 and shared staffing without changing unstaffed scanner operation, existing FIFO or entrance purchasing. Link vandalism occurrence detection/expulsion to Idea 21's authoritative damage/repair lifecycle, not a second damage store. Do not implement these external plans twice.
+- Verify competing guard jobs, optional checkpoint staffing, reachable routes, vandalism detection, existing maintenance claims, incident recovery, save compatibility, pause/speed and clean teardown. Update guide, README, roadmap/Ideas and release notes as implementation lands; run focused and repository checks, report actual browser/device/CI status.
+
+Idea 13 — Security cameras is a historical cross-reference to SEC-02/03; Idea 21 — Vandalism & damaged property retains damage and repair ownership; GATE-17 retains checkpoint staffing.
+
 ### POV-01 — Perspective camera foundation
 
 **Implemented in v0.5.175.**

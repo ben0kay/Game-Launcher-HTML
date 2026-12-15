@@ -1030,9 +1030,55 @@
         "phases": [
           {
             "id": "gpt-park-extra-02",
-            "title": "Idea 02 — Security guards",
+            "title": "Idea 02 — Park security, guards & CCTV",
             "items": [
-              "Add hireable security guards through the existing staff recruitment system, with wages, stamina, shifts and optional patrol zones. Guards respond to occasional vandalism, disruptive visitors or unsafe situations; use a small incident/job system with clear alerts and modest effects on guest comfort."
+              "One shared security system for rare visitor misconduct, guard patrols and responses, warnings/expulsions, security offices, CCTV detection and deterrence. No fighting/confrontation animations, video feeds or per-frame surveillance. All phases planned; execute only when requested. Idea 13 cross-references CCTV here; Idea 21 owns physical damage and repairs; GATE-17 owns checkpoint staffing."
+            ],
+            "subphases": [
+              {
+                "id": "sec-01",
+                "title": "SEC-01 — Shared security and guard response foundation (Codex)",
+                "items": [
+                  "Prerequisite: existing visitor decision/needs, staff roles/jobs, patrol, payroll, welfare and departure systems. Activate the existing security role with hireable 1–5-star guards, wages and shared uniform; use existing roaming and assigned patrol routes, no mandatory office.",
+                  "Register stable incident definitions, occurrence IDs, severity, detection, exclusive claims, resolution/cancellation, warning counts and source hooks. Assign a spawn-time behaviour trait (75/20/4/1% well-behaved/general/disruptive/troublemaker); sample eligible decisions at a bounded cadence with cooldowns and context (frustration, boredom, comfort), independent of age. Target roughly 3–8 incidents per 1,000 admissions before deterrence; all values provisional. Initial content: queue-jumping attempt, disruptive behaviour, deliberate litter via existing waste API, and non-animated visitor dispute; expose vandalism hooks for Idea 21. Do not corrupt FIFO or treat ordinary litter/low mood as misconduct.",
+                  "Detect via nearby guards or bounded visitor reports; dispatch nearest reachable funded eligible guard using the shared job provider, reserve one incident, follow/revalidate the moving target safely, stand nearby for 5–15 park minutes (skill/severity), warn or expel serious/repeat offenders through safe existing departure/queue-release logic. No interruptions of occupied rides or unsafe egress; handle families, closure, breaks, dismissal and inaccessible targets. Use existing walking/idle only.",
+                  "Expose bounded local deterrence and detection channels for dynamic guards and future static CCTV; strongest source within each class, no overlap stacking. Proposed guard deterrence 80/50/20% at 0–5/6–10/11–15 tiles. Reuse spatial infrastructure and OPS-10B if available; no guest × guard scans, per-frame queries or navigation rebuilds. Publish modest local mood/comfort and witnessed MEM/RATING evidence once/bounded exposure; avoid double penalties.",
+                  "Deliver a working incident → guard → warning/expulsion pilot, compact debug counters and extension recipe (registry, provider, coverage and lifecycle ownership, save/recovery hooks). Use park time, bounded history and existing save normalization; no live actor serialization outside SAVE-01. Test seeded rates, no-guard behavior, exclusive dispatch, warning/expulsion, safety, deterrence, reset/legacy saves and unchanged queues/waste/payroll."
+                ]
+              },
+              {
+                "id": "sec-02",
+                "title": "SEC-02 — Security office and CCTV (ChatGPT)",
+                "items": [
+                  "Requires SEC-01. Register a 4×3 Security Office ($3,500, 10 cameras) and 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security via existing asset/model, build, inspector and utility contracts. Guards remain recruited through Recruitment Centre and rest in Staff Lounge; offices coordinate CCTV capacity, not a required guard base or staffing gate.",
+                  "Only completed, operational, powered cameras assigned to an eligible office detect incidents automatically and deter by a provisional 35%; guards resolve them. Allocate office capacity deterministically by stable IDs, handle closing, demolition, movement, capacity overflow and power state without orphaning jobs. Use current unlimited utility metering; future outages use same operational hook. Multiple cameras do not stack; combine guard and camera reductions multiplicatively (80% + 35% gives 87%).",
+                  "Cache static tile coverage on relevant asset/operational revisions, no camera rendering, live views, raycasts or per-visitor camera scans. Shared inspectors expose coverage, status and capacity. Test no office, capacity limits, overlap, disable/restore, detection/dispatch and existing construction/save behavior."
+                ]
+              },
+              {
+                "id": "sec-03",
+                "title": "SEC-03 — Security management, coverage and alerts (ChatGPT)",
+                "items": [
+                  "Requires SEC-01/02. Add a compact right-side Security insight using existing maximize, roster, map-focus, QOL overlay and refresh contracts. Show guard states, camera/office counts and capacity, active/recent incidents, response times, warnings, expulsions and measured security score; expose provisional balance and actual outcomes without fabricated rating.",
+                  "Display small optional incident markers and guard-response status; toggle cached guard/CCTV coverage and reuse existing patrol assignment tools (extend only if needed). No confrontation animations. Keep desktop/mobile layout compact, hide overlays during conflicting placement/POV, and avoid per-frame DOM rebuilds. Test controls, selection, stale references, closure/load and crowded map readability."
+                ]
+              },
+              {
+                "id": "sec-04",
+                "title": "SEC-04 — Security progression and balancing (ChatGPT)",
+                "items": [
+                  "Requires SEC-02 and existing R&D. Keep basic office/camera available initially; register advanced office capacity and longer-range/improved-deterrence cameras via existing tier, discovery and one-time blueprint contracts. Use data-only capability overrides where possible; no second research tree or surveillance engine.",
+                  "Playtest provisional costs, wages, frequency, deterrence, response durations and visitor/reputation effects at representative attendance. Ensure no security remains playable, overlapping cameras cannot eliminate all incidents, and guests are not punished twice by rating. Test research locks, payment, legacy saves, registered content and bounded work; defer device-scale profiling to existing performance roadmap and report actual checks."
+                ]
+              },
+              {
+                "id": "sec-05",
+                "title": "SEC-05 — Entrance and vandalism integration (ChatGPT / Codex if cross-system changes needed)",
+                "items": [
+                  "Requires SEC-01 and relevant GATE-17/Idea 21 foundations. Link optional checkpoint posts through GATE-17 and shared staffing without changing unstaffed scanner operation, existing FIFO or entrance purchasing. Link vandalism occurrence detection/expulsion to Idea 21's authoritative damage/repair lifecycle, not a second damage store. Do not implement these external plans twice.",
+                  "Verify competing guard jobs, optional checkpoint staffing, reachable routes, vandalism detection, existing maintenance claims, incident recovery, save compatibility, pause/speed and clean teardown. Update guide, README, roadmap/Ideas and release notes as implementation lands; run focused and repository checks, report actual browser/device/CI status."
+                ]
+              }
             ]
           },
           {
@@ -1151,7 +1197,7 @@
             "id": "gpt-park-extra-13",
             "title": "Idea 13 — Security cameras",
             "items": [
-              "Add placeable CCTV cameras on poles or buildings with a visible coverage overlay and optional live camera view. Cameras detect nearby security incidents and alert existing guards through their job system; they do not replace guards. Keep surveillance checks lightweight and use existing security alerts."
+              "Consolidated into Idea 02 SEC-02 (security office, CCTV detection and deterrence) and SEC-03 (coverage overlay and alerts). Retain this original idea ID as a cross-reference only; no separate implementation, surveillance engine or live camera view."
             ]
           },
           {
@@ -1403,7 +1449,7 @@
             "id": "gpt-park-extra-21",
             "title": "Idea 21 — Vandalism & damaged property",
             "items": [
-              "Add occasional vandalism incidents that can damage park scenery, benches, bins, signs and suitable facility fixtures, with visible damage variants and modest local happiness effects. Integrate with the existing planned crime, security guard and CCTV systems: camera coverage can detect incidents, guards investigate/respond, and existing maintenance staff repair damaged assets through shared job reservations. Use stable asset IDs, persist damage and repair state, avoid destroying essential path access, and balance incident frequency so security investment is useful without constant disruption."
+              "Add occasional vandalism that damages suitable benches, bins, signs, scenery or facility fixtures, with visible damage variants and modest local effects. Reuse Idea 02 SEC-01 incident registry/guard response, SEC-02 CCTV detection and SEC-05 integration; this idea owns only authoritative damage, visuals and maintenance repair jobs. Preserve stable asset IDs, damage/repair persistence, essential path access and bounded incident frequency; no duplicate security or happiness system."
             ]
           },
           {
