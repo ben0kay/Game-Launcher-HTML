@@ -103,7 +103,7 @@ const ParkAssetRegistry=(()=>{
    {key:'medical',title:'Medical',symbol:'facility-medical',future:['First aid stall','Medical building']},
    {key:'waste',title:'Waste',symbol:'facility-waste'},
    {key:'utilities',title:'Utilities',symbol:'facility-utilities',future:['Power','Water']},
-   {key:'security',title:'Security',symbol:'facility-security',future:['CCTV station','Security cameras']}
+   {key:'security',title:'Security',symbol:'facility-security',future:['Security cameras']}
   ]},
   manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}
  };
@@ -257,6 +257,10 @@ const ParkAssetRegistry=(()=>{
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
     if(!capabilityValidators[name](value))throw new Error('Invalid capability for '+id+': '+name);
    }
+   if(item.securityOffice!==undefined){
+    const office=item.securityOffice;
+    if(cat!=='staff'||capabilities.access!=='publicFrontage'||!office||typeof office!=='object'||Array.isArray(office)||Object.keys(office).some(key=>key!=='cameraCapacity')||!Number.isSafeInteger(office.cameraCapacity)||office.cameraCapacity<1||office.cameraCapacity>1000)throw new Error('Invalid security office capacity for '+id);
+   }
    if(item.researchPosts!==undefined&&(!Number.isInteger(item.researchPosts)||item.researchPosts<1||item.researchPosts>8||capabilities.access!=='publicFrontage'))throw new Error('Invalid research posts for '+id);
    if(item.sceneryInfluence!==undefined){
     const s=item.sceneryInfluence;
@@ -312,6 +316,7 @@ const ParkAssetRegistry=(()=>{
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
    if(utilities!==undefined)items[id]={...items[id],utilities};
+   if(item.securityOffice)items[id]={...items[id],securityOffice:Object.freeze({...item.securityOffice})};
    const pairedPlay=resolvePairedPlay(item);
    if(pairedPlay)items[id]={...items[id],service:Object.freeze({...items[id].service,pairedPlay})};
    const walkthrough=resolveWalkthrough(item);

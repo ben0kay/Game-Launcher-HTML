@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),M=ParkModel,S=ParkScene,canvas=$('world'),store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
- const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
+ const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),securityOffices=null,selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let transportUI=null;
@@ -396,6 +396,7 @@
  }
  function refreshOperatingStatistics(utilitySampled=false){
   if(utilitySampled!==true)M.utilities.sample();
+  securityOffices?.sample();
   parkStatistics.refreshFacilities(visitors.facilities.all());
   lastOperatingSample=state.minutes;
   evaluateMilestones();
@@ -424,6 +425,7 @@
   syncCoasterRevision();
   if(scope.rides||kind==='building')buildingProjects=state.builds.filter(M.constructing);
   visitors.updateNetwork(state.builds,scope,placementStage,state);
+  securityOffices?.sync(state.builds,visitors.network);
   placementStage('statistics',()=>{M.utilities.sync(state.builds);refreshOperatingStatistics(true)});
   if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides,{shops:visitors.shops.shops,carnival:visitors.carnival.games}));paintGuests()}
   else if(insight==='cleanliness')cleanlinessPanel.paint();
@@ -452,6 +454,7 @@
    gateAdmission,onPayment:guestPayment,
    onGateCrossing(entered){parkStatistics.gateCrossed(entered);if(entered)evaluateMilestones();}
   });
+  securityOffices=ParkSecurityOffices.create(M);
   crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,
    groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors,jobProviders:[visitors.securityResponse],
    securityCoverage:visitors.securityIncidents.coverage});
@@ -1175,7 +1178,7 @@
  function trashStructure(){if(selectedStructure)requestDemolition([selectedStructure],false)}
  const structureInspector=ParkStructureInspector.create({
   document,model:M,carnival:ParkCarnival,getBuilding:()=>selectedStructure,
-  getRuntime:()=>({state,visitors,crew}),preview:S.preview,constructionETA,
+  getRuntime:()=>({state,visitors,crew,securityOffices}),preview:S.preview,constructionETA,
   actions:{invalidate,locateEngineeringStaff:worker=>locateStaff(worker,true),locateEngineeringBuild:b=>{
    if(!state.builds.includes(b))return;
    selectStructure(b);

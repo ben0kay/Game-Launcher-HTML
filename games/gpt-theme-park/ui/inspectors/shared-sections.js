@@ -115,7 +115,13 @@ const ParkInspectorShared=(()=>{
     return status+' · '+(info?.received??0).toLocaleString()+' waste received'+
      (info?.pending?' · '+info.pending+' loads awaiting recovery'+(info.blocked?' ('+info.blocked+' disconnected)':''):'');
    }};
-  return [utilities,sanitation,receiver,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
+  const securityOffice={id:'security-office',matches:({i})=>!!i.securityOffice,paint(){},
+   summary:({b,i,construction,securityOffices})=>{
+    const row=securityOffices?.info(b);
+    const status=construction?'Under construction':!row?.connected?'Connect a public path':row.available?'Operational':'Offline';
+    return status+' · '+(row?.activeCapacity??0)+' / '+i.securityOffice.cameraCapacity+' camera capacity · CCTV coming in SEC-02B';
+   }};
+  return [utilities,sanitation,receiver,securityOffice,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
  return {create};
 })();

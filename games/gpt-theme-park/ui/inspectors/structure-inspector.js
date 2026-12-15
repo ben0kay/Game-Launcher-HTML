@@ -24,8 +24,8 @@ const ParkStructureInspector=(()=>{
   function context(){
    const b=getBuilding();
    if(!b)return null;
-   const {state,visitors,crew}=getRuntime();
-   return Object.assign(Object.create(contextPrototype),{b,i:M.items[b.id],key:M.ownerKey(b),state,visitors,crew,values:Object.create(null)});
+   const {state,visitors,crew,securityOffices}=getRuntime();
+   return Object.assign(Object.create(contextPrototype),{b,i:M.items[b.id],key:M.ownerKey(b),state,visitors,crew,securityOffices,values:Object.create(null)});
   }
   registerContext('construction',({b,state})=>M.constructionStatus(b,state.minutes));
   registerContext('operational',ctx=>{

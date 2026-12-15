@@ -733,7 +733,59 @@ const ParkFacilityModels=(()=>{
   box(x,2.02,z+1.66,1.85,.25,.12,'#274969');
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
    }
+ // Static control office; no live monitor textures or bespoke animation.
+ function securityOffice(x,z){
+  const navy=surface('#293e5b','paintedMetal'),trim=surface('#e0dfd5','concrete'),base=surface('#a9b6bd','concrete');
+  const glass=surface('#709caf','glass'),dark=surface('#1c2b3c','paintedMetal'),blue=surface('#456d9d','paintedMetal');
+  box(x,.02,z,7.84,.12,5.84,base);
+  box(x,.14,z,7.60,.065,5.60,'#d7d9d3');
+  box(x,.205,z-.38,6.78,2.52,4.35,navy);
+  box(x,.205,z-.38,6.86,.27,4.43,trim);
+  box(x,2.725,z-.38,7.06,.18,4.61,trim);
+  box(x,2.905,z-.38,6.82,.10,4.36,dark);
+  for(const side of [-1,1]){
+   box(x+side*3.37,.205,z-.38,.18,2.50,4.40,trim);
+   box(x+side*2.96,.49,z+1.81,.20,1.95,.12,trim);
+   box(x+side*1.14,.49,z+1.81,.16,1.95,.12,trim);
+   box(x+side*2.06,.64,z+1.84,1.58,1.47,.07,dark);
+   box(x+side*2.06,.72,z+1.89,1.42,1.31,.04,glass);
+   box(x+side*2.06,.70,z+1.92,.045,1.35,.04,dark);
+   box(x+side*2.06,2.20,z+1.99,1.76,.16,.50,blue);
+   for(const offset of [-.34,.34]){
+    box(x+side*2.06+offset,.82,z+1.922,.41,.35,.025,'#405c70');
+    box(x+side*2.06+offset,.92,z+1.938,.32,.18,.012,'#91bcc9');
+   }
+   box(x+side*3.43,.87,z-.55,.06,1.02,1.64,dark);
+   box(x+side*3.47,.94,z-.55,.04,.88,1.48,glass);
+   box(x+side*3.49,.94,z-.55,.025,.88,.055,trim);
+   box(x+side*.99,1.39,z+1.97,.15,.44,.12,dark);
+   box(x+side*.99,1.47,z+2.04,.085,.27,.035,'#f6e3b4');
+   box(x+side*2.49,.20,z+2.43,2.01,.28,.65,trim);
+   for(const off of [-.61,0,.61])sphere(x+side*2.49+off,.51,z+2.43,.32,.28,.28,'#5d8d48',6,3);
+  }
+  box(x,.205,z+1.82,1.66,2.04,.12,dark);
+  for(const side of [-1,1]){
+   box(x+side*.40,.28,z+1.89,.72,1.85,.045,glass);
+   box(x+side*.13,1.02,z+1.95,.055,.27,.045,trim);
+  }
+  box(x,2.28,z+2.02,2.40,.19,.64,blue);
+  box(x,2.50,z+1.91,2.28,.77,.19,trim);
+  box(x,2.56,z+2.025,2.04,.65,.05,navy);
+  const P=(u,v)=>[x+u,2.89+v,z+2.064];
+  tri(P(-.25,.22),P(-.20,-.07),P(0,-.23),'#e9c66a');
+  tri(P(-.25,.22),P(0,-.23),P(.25,.22),'#e9c66a');
+  tri(P(.25,.22),P(0,-.23),P(.20,-.07),'#e9c66a');
+  box(x-.035,2.84,z+2.078,.22,.10,.025,'#344f74');
+  box(x+.11,2.81,z+2.078,.055,.15,.025,'#344f74');
+  box(x-1.57,3.005,z-.85,1.48,.42,1.00,base);
+  for(let i=0;i<4;i++)box(x-1.57,3.07+i*.065,z-.335,1.15,.027,.028,dark);
+  cylinder(x+1.78,3.005,z-.96,.27,.27,.13,trim,8);
+  rod([x+1.78,3.13,z-.96],[x+1.78,3.92,z-.96],.037,dark,5);
+  rod([x+1.39,3.60,z-.96],[x+2.17,3.60,z-.96],.028,dark,5);
+  box(x+1.78,3.86,z-.96,.10,.07,.10,'#a9bcd1');
+ }
   return {restroomSign,restroom,models:{
+   security_office:{build:({x,z})=>securityOffice(x,z)},
    recycling_centre:{build:({x,z})=>recyclingCentre(x,z)},
    maintenance_depot:{build:({x,z})=>maintenanceDepot(x,z)},
    staff_training_centre:{build:({x,z})=>staffTrainingCentre(x,z)},

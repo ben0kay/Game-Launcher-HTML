@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.438
+# GPT Theme Park — v0.5.439
+
+SEC-01 visuals / SEC-02A — v0.5.439: guards use descriptor-driven navy uniforms, short sleeves, cap, shield badges, epaulettes, belt and shoulder radio in the existing cached character mesh. The 4×3 Security Office ($3,500, 3 kW, 12 park-minute generic assembly) is available under Facilities → Security. `simulation/security/offices.js` derives per-office and total camera capacity from connected operational buildings, with a future power hook and cached query; each active office supports ten cameras. Shared inspector reports available capacity, shared utilities meter electricity. No CCTV assets, detection effects, new staff assignments, save fields or confrontation animations. SEC-02B remains planned; focused fixture and syntax checks passed, live browser/device and full CI verification pending.
 
 SEC-01 — v0.5.438: Recruit five qualifications of security guard through the existing Recruitment Centre. Guards patrol, deter misconduct and respond to witnessed or reported incidents. First minor offences receive warnings. Repeat and serious offences use the existing guest departure flow, including safe queue and ride exits. The [security contract](docs/security.md) documents incident definitions, coverage channels, dispatch and save ownership.
 

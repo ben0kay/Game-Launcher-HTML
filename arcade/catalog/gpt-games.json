@@ -1032,7 +1032,7 @@
             "id": "gpt-park-extra-02",
             "title": "Idea 02 — Park security, guards & CCTV",
             "items": [
-              "SEC-01 implemented in v0.5.438. Guards deter and respond to visitor misconduct. SEC-02–05 remain planned for offices and CCTV, the management interface, research and checkpoint integration."
+              "SEC-01 implemented in v0.5.438; guard visuals and SEC-02A office capacity implemented in v0.5.439. SEC-02B CCTV and SEC-03–05 remain planned."
             ],
             "subphases": [
               {
@@ -1042,16 +1042,33 @@
                   "Five guard qualifications use the existing Recruitment Centre, payroll, staff welfare, roaming and assigned patrols. Guards work independently of offices.",
                   "Four incident types use age-independent behavioural traits, staggered park-time decisions, context and cooldowns. Queue jumping is recorded as an attempt and leaves FIFO intact. Deliberate litter uses the shared ground-mess service.",
                   "Guard proximity and bounded visitor reports detect incidents. The shared dispatcher reserves a route for the nearest reachable eligible guard within its search budget. The response issues a warning or requests safe departure for serious and repeat offences. Closure, staff interruption and visitor availability revalidate assignments.",
-                  "Guard deterrence falls off by tile distance. Category queries, incident snapshots and office availability/capacity hooks are documented in the security contract. Debug counters use the existing Cheats tab."
+                  "Guard deterrence falls off by tile distance. Category queries, incident snapshots and office availability/capacity hooks are documented in the security contract. Debug counters use the existing Cheats tab.",
+                  "SEC-01 visuals implemented in v0.5.439: shared cached navy uniform, cap, shield badges, radio, belt and epaulettes. No new animations."
                 ]
               },
               {
                 "id": "sec-02",
                 "title": "SEC-02 — Security office and CCTV (ChatGPT)",
                 "items": [
-                  "Requires SEC-01. Register a 4×3 Security Office ($3,500, 10 cameras) and 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security via existing asset/model, build, inspector and utility contracts. Guards remain recruited through Recruitment Centre and rest in Staff Lounge; offices coordinate CCTV capacity, not a required guard base or staffing gate.",
-                  "Only completed, operational, powered cameras assigned to an eligible office detect incidents automatically and deter by a provisional 35%; guards resolve them. Allocate office capacity deterministically by stable IDs, handle closing, demolition, movement, capacity overflow and power state without orphaning jobs. Use current unlimited utility metering; future outages use same operational hook. Multiple cameras do not stack; combine guard and camera reductions multiplicatively (80% + 35% gives 87%).",
-                  "Cache static tile coverage on relevant asset/operational revisions, no camera rendering, live views, raycasts or per-visitor camera scans. Shared inspectors expose coverage, status and capacity. Test no office, capacity limits, overlap, disable/restore, detection/dispatch and existing construction/save behavior."
+                  "Partial in v0.5.439: SEC-02A office and capacity implemented; SEC-02B cameras remain planned."
+                ],
+                "subphases": [
+                  {
+                    "id": "sec-02a",
+                    "title": "SEC-02A — Security office (ChatGPT)",
+                    "items": [
+                      "Implemented in v0.5.439. Build a 4×3 Security Office for $3,500 under Facilities → Security; shared assembly takes 12 park minutes and uses 3 kW. Each connected operational office contributes ten camera slots through the cached office service. Shared inspector displays capacity; no new save fields."
+                    ]
+                  },
+                  {
+                    "id": "sec-02b",
+                    "title": "SEC-02B — CCTV cameras (ChatGPT)",
+                    "items": [
+                      "Requires SEC-02A. Register a 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security. Reuse the existing office capacity API; guards remain independent of offices.",
+                      "Only completed, operational, powered cameras assigned to an eligible office detect incidents automatically and deter by a provisional 35%; guards resolve them. Allocate office capacity deterministically by stable IDs, handle closing, demolition, movement, capacity overflow and power state without orphaning jobs. Use current unlimited utility metering; future outages use same operational hook. Multiple cameras do not stack; combine guard and camera reductions multiplicatively (80% + 35% gives 87%).",
+                      "Cache static tile coverage on relevant asset/operational revisions, no camera rendering, live views, raycasts or per-visitor camera scans. Shared inspectors expose coverage, status and capacity. Test no office, capacity limits, overlap, disable/restore, detection/dispatch and existing construction/save behavior."
+                    ]
+                  }
                 ]
               },
               {

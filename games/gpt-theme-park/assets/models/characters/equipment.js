@@ -22,6 +22,13 @@ const ParkCharacterEquipment=(()=>{
    for(const dx of [-.085,0,.085])box(low[0]+dx*s,low[1]-.115*s,low[2]+.055*s,.065*s,.13*s,.18*s,'#e8dfc3');
   }
  };
+  // Worn radio shares the cached torso and crowd batch.
+  function shoulderRadio(s,y){
+   box(.15*s,y+.39*s,.18*s,.105*s,.155*s,.075*s,'#202b36');
+   box(.15*s,y+.50*s,.225*s,.064*s,.028*s,.013*s,'#efad55');
+   for(let i=0;i<3;i++)box(.15*s,y+(.414+i*.020)*s,.224*s,.065*s,.008*s,.012*s,'#667785');
+   rod([.18*s,y+.53*s,.20*s],[.20*s,y+.63*s,.20*s],.014*s,'#263441',4);
+  }
   // Static local attachments share the body mesh, LOD and existing crowd batch.
   const merchandiseModels={
    balloon(item,s,bodyY){
@@ -42,7 +49,7 @@ const ParkCharacterEquipment=(()=>{
    }
   };
   function merchandise(item,s,bodyY){merchandiseModels[item?.model]?.(item,s,bodyY)}
-  return {wheelchair,cane,staffTools,merchandise};
+  return {wheelchair,cane,staffTools,merchandise,shoulderRadio};
  }
  return {create};
 })();

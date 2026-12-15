@@ -946,11 +946,23 @@ Condensed the proposed SEC-01–10 into five deliverable packages: initial SEC-0
 - Guard proximity and bounded visitor reports detect incidents. The shared dispatcher reserves a route for the nearest reachable eligible guard within its search budget. The response issues a warning or requests safe departure for serious and repeat offences. Closure, staff interruption and visitor availability revalidate assignments.
 - Guard deterrence falls off by tile distance. Category queries, incident snapshots and office availability/capacity hooks are documented in the [security contract](docs/security.md). Debug counters use the existing Cheats tab.
 
+SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, badges, radio, belt and epaulettes through the cached shared character model. No new movement or confrontation animations.
+
 #### SEC-02 — Security office and CCTV (ChatGPT)
 
-**Planned** · `sec-02`
+**Partial in v0.5.439** · `sec-02`
 
-- Requires SEC-01. Register a 4×3 Security Office ($3,500, 10 cameras) and 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security via existing asset/model, build, inspector and utility contracts. Guards remain recruited through Recruitment Centre and rest in Staff Lounge; offices coordinate CCTV capacity, not a required guard base or staffing gate.
+##### SEC-02A — Security office
+
+**Implemented in v0.5.439** · `sec-02a`
+
+- 4×3, $3,500, 3 kW, 12 park-minute shared assembly; ten camera slots per connected operational office. Cached capacity and shared inspector; guards do not require an office. No new save fields.
+
+##### SEC-02B — CCTV cameras and detection
+
+**Planned** · `sec-02b`
+
+- Requires SEC-01 and SEC-02A. Register a 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security via existing asset/model, build, inspector and utility contracts; reuse the implemented office capacity service. Guards remain recruited through Recruitment Centre and rest in Staff Lounge; offices coordinate CCTV capacity, not a required guard base or staffing gate.
 - Only completed, operational, powered cameras assigned to an eligible office detect incidents automatically and deter by a provisional 35%; guards resolve them. Allocate office capacity deterministically by stable IDs, handle closing, demolition, movement, capacity overflow and power state without orphaning jobs. Use current unlimited utility metering; future outages use same operational hook. Multiple cameras do not stack; combine guard and camera reductions multiplicatively (80% + 35% gives 87%).
 - Cache static tile coverage on relevant asset/operational revisions, no camera rendering, live views, raycasts or per-visitor camera scans. Shared inspectors expose coverage, status and capacity. Test no office, capacity limits, overlap, disable/restore, detection/dispatch and existing construction/save behavior.
 
