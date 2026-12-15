@@ -40,10 +40,17 @@ const ParkUpgradeRegistry=(()=>{
   const assets=Object.entries(items);
   for(const [id,d] of Object.entries(definitions)){
    if(!stable.test(id))fail(id,'Invalid stable ID');
-   shape(d,['name','description','blueprint','compatibility','requirements','requiresInstalled','exclusiveGroup','family','level','installation','effects'],id,'definition');
+   shape(d,['name','description','research','blueprint','compatibility','requirements','requiresInstalled','exclusiveGroup','family','level','installation','effects'],id,'definition');
    if(typeof d.name!=='string'||!d.name.trim()||typeof d.description!=='string'||!d.description.trim())fail(id,'Missing name or description');
-   if(typeof d.blueprint!=='string'||!known.research.has(d.blueprint)||!Number.isSafeInteger(progression.research[d.blueprint].acquisitionFee)||progression.research[d.blueprint].acquisitionFee<0)
-    fail(id,'Blueprint must reference purchasable research');
+   const usesBlueprint=d.blueprint!==undefined;
+   if(usesBlueprint===(d.research!==undefined))fail(id,'Specify exactly one research or blueprint reference');
+   const technology=usesBlueprint?d.blueprint:d.research;
+   const definition=known.research.has(technology)?progression.research[technology]:null;
+   if(usesBlueprint){
+    if(!Number.isSafeInteger(definition?.acquisitionFee)||definition.acquisitionFee<0)
+     fail(id,'Blueprint must reference purchasable research');
+   }else if(!definition||definition.acquisitionFee!==undefined||definition.purchaseRequirements!==undefined)
+    fail(id,'Research must reference a discovery without blueprint acquisition');
    shape(d.compatibility,['assets','traits'],id,'compatibility');
    const explicit=list(d.compatibility.assets,stable,id,'asset IDs');
    if(explicit.some(a=>!Object.hasOwn(items,a)))fail(id,'Unknown compatible asset');
@@ -79,7 +86,7 @@ const ParkUpgradeRegistry=(()=>{
    const capabilities=list(d.effects.capabilities,key,id,'capability effects');
    const visuals=list(d.effects.visuals,key,id,'visual effects');
    if(!Object.keys(stats).length&&!capabilities.length&&!visuals.length)fail(id,'Empty effects');
-   const entry=Object.freeze({id,name:d.name,description:d.description,blueprint:d.blueprint,
+   const entry=Object.freeze({id,name:d.name,description:d.description,research:d.research,blueprint:d.blueprint,
     compatibleAssets:compatible,requirements:rule,requiresInstalled:required,
     exclusiveGroup:d.exclusiveGroup,family:d.family,level:d.level,
     installation:Object.freeze({...d.installation}),
@@ -126,13 +133,20 @@ const ParkUpgradeRegistry=(()=>{
   const empty=Object.freeze([]);
   for(const values of byAsset.values())Object.freeze(values);
   const all=Object.freeze([...entries.values()]);
+  function unlockBlocker(id,progress){
+   const d=entries.get(id);
+   if(!d||!progress?.completedResearch?.includes(d.research??d.blueprint))return 'undiscovered';
+   if(d.blueprint!==undefined&&!progress?.acquiredBlueprints?.includes(d.blueprint))return 'blueprint';
+   return null;
+  }
   function status(assetId,id,progress,installed=[]){
    const d=entries.get(id);
    if(!d||!d.compatibleAssets.includes(assetId))return {available:false,reason:'incompatible'};
    const ids=new Set(Array.isArray(installed)?installed:[]);
+   const blocker=unlockBlocker(id,progress);
+   if(blocker==='undiscovered')return {available:false,reason:blocker};
    if(ids.has(id))return {available:false,reason:'installed'};
-   if(!progress?.completedResearch?.includes(d.blueprint))return {available:false,reason:'undiscovered'};
-   if(!progress?.acquiredBlueprints?.includes(d.blueprint))return {available:false,reason:'blueprint'};
+   if(blocker)return {available:false,reason:blocker};
    const unmet=R.unmet(d.requirements,progress);
    if(unmet)return {available:false,reason:'requirements',unmet};
    const missing=[...closures.get(id)].filter(p=>!ids.has(p));
@@ -141,7 +155,7 @@ const ParkUpgradeRegistry=(()=>{
     return {available:false,reason:'exclusive'};
    return {available:true,reason:'available'};
   }
-  return Object.freeze({all,get:id=>entries.get(id),forAsset:id=>byAsset.get(id)??empty,status});
+  return Object.freeze({all,get:id=>entries.get(id),forAsset:id=>byAsset.get(id)??empty,status,unlockBlocker});
  }
  return Object.freeze({create});
 })();

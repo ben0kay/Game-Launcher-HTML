@@ -25,7 +25,7 @@ const ParkUpgradeDefinitions=Object.freeze({
  },
  expanded_staff_seating:{
   name:"Expanded staff seating",description:"Increases staff lounge capacity by 25% (rounded to a whole space).",
-  blueprint:'engineering_expanded_staff_seating',compatibility:{"traits":{"staffRest.capacity":true,"staffWelfare.leisure":true}},
+  research:'engineering_expanded_staff_seating',compatibility:{"traits":{"staffRest.capacity":true,"staffWelfare.leisure":true}},
   installation:{cost:300,duration:45},effects:{stats:{"staffWelfareCapacityMultiplier":1.25}}
  },
  premium_staff_furnishings:{

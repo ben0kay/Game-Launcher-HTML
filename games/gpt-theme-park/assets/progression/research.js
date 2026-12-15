@@ -40,7 +40,7 @@ const ParkResearchDefinitions=Object.freeze({
   engineering_reinforced_machinery:{title:"Reinforced machinery",field:'engineering',description:"Reduces condition deterioration by 20%.",work:3000,weight:1,acquisitionFee:800},
   engineering_precision_components:{title:"Precision components",field:'engineering',description:"Reduces random breakdown hazard by 25%.",work:4200,weight:1,acquisitionFee:1200,prerequisites:'blueprint:engineering_reinforced_machinery'},
   engineering_improved_service_equipment:{title:"Improved service equipment",field:'engineering',description:"Increases service speed by 20%; service time is divided by 1.2.",work:2400,weight:1,acquisitionFee:600},
-  engineering_expanded_staff_seating:{title:"Expanded staff seating",field:'engineering',description:"Increases staff lounge capacity by 25% (rounded to a whole space).",work:2100,weight:1,acquisitionFee:500},
+  engineering_expanded_staff_seating:{title:"Expanded staff seating",field:'engineering',description:"Increases staff lounge capacity by 25% (rounded to a whole space).",work:2100,weight:1},
   engineering_premium_staff_furnishings:{title:"Premium staff furnishings",field:'engineering',description:"Increases boredom relief during lounge breaks by 20%.",work:2400,weight:1,acquisitionFee:650},
   engineering_staff_recreation:{title:'Staff recreation facilities',field:'engineering',description:'Unlocks a physical recreation pavilion for Staff Lounges, improving happiness and boredom recovery.',work:2400,weight:1}
  })

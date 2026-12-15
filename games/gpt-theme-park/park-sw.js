@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.530';
+const CACHE = PREFIX + 'v0.5.531';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -50,12 +50,12 @@ const assets = new Set([
   'simulation/utilities/manager.js?v=2',
   'assets/registry.js?v=45',
   'assets/progression/milestones.js?v=1',
-  'assets/progression/research.js?v=9',
+  'assets/progression/research.js?v=10',
   'assets/progression/definitions.js?v=3',
-  'assets/progression/upgrades.js?v=3',
+  'assets/progression/upgrades.js?v=4',
   'simulation/progression/requirements.js?v=2',
   'simulation/progression/upgrade-effects.js?v=3',
-  'simulation/progression/upgrade-registry.js?v=3',
+  'simulation/progression/upgrade-registry.js?v=4',
   'simulation/progression/research-work.js?v=5',
   'simulation/progression/blueprint-acquisition.js?v=2',
   'simulation/progression/state.js?v=6',
@@ -81,7 +81,7 @@ const assets = new Set([
   'assets/models/environment/transport/security/definition.js?v=4',
   'assets/models/environment/transport/definitions.js?v=2',
   'maps/configuration.js?v=9',
-  'simulation/progression/upgrade-state.js?v=2',
+  'simulation/progression/upgrade-state.js?v=3',
   'simulation/limits.js?v=1',
   'simulation/staff/patrol.js?v=3',
   'simulation/staff/life.js?v=5',

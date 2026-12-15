@@ -3,7 +3,6 @@
 // Per-building upgrade persistence and read-only installation eligibility.
 // RES-08 owns the paid transaction, safe closure and actual mechanic work.
 const ParkUpgradeState=(()=>{
- const owns=(progress,id)=>progress?.completedResearch?.includes(id)&&progress?.acquiredBlueprints?.includes(id);
  const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
  function create(registry,effects,blueprintAvailability,constructing){
   function validated(assetId,source,progress){
@@ -17,7 +16,7 @@ const ParkUpgradeState=(()=>{
    }
    const ids=[...unique].sort();
    const resolved=effects.resolve({id:assetId,installedUpgrades:ids}).installed;
-   if(resolved.length!==ids.length||ids.some(id=>!owns(progress,registry.get(id)?.blueprint)))return null;
+   if(resolved.length!==ids.length||ids.some(id=>registry.unlockBlocker(id,progress)))return null;
    const result=ids.length?{installedUpgrades:[...ids]}:{};
    if(work!==undefined){
     if(!record(work)||Object.keys(work).some(k=>!['id','paidCost','duration','elapsed'].includes(k))||
@@ -39,10 +38,9 @@ const ParkUpgradeState=(()=>{
   function status(park,b,id){
    const d=registry.get(id);
    if(!d||!d.compatibleAssets.includes(b?.id))return {state:'incompatible',available:false};
-   const p=park?.progression;
-   if(!p?.completedResearch?.includes(d.blueprint))return {state:'undiscovered',available:false};
    const installed=effects.resolve(b).installed;
-   const eligibility=registry.status(b.id,id,p,installed);
+   const eligibility=registry.status(b.id,id,park?.progression,installed);
+   if(eligibility.reason==='undiscovered')return {state:'undiscovered',available:false};
    if(eligibility.reason==='installed')return {state:'installed',available:false};
    if(b.upgradeWork?.id===id&&eligibility.available)return {state:'installing',available:false};
    if(!eligibility.available)return {state:eligibility.reason==='blueprint'?'discovered':'blocked',available:false,reason:eligibility.reason,missing:eligibility.missing,unmet:eligibility.unmet};
@@ -59,12 +57,13 @@ const ParkUpgradeState=(()=>{
    for(const d of entries){
     const s=status(park,b,d.id);
     if(s.state==='undiscovered'){hidden=true;continue;}
-    const purchase=blueprintAvailability(park,d.blueprint);
+    const purchase=d.blueprint===undefined?null:blueprintAvailability(park,d.blueprint);
+    const unlock=purchase?{blueprint:d.blueprint,blueprintFee:purchase.fee,acquired:purchase.acquired}:{research:d.research};
     const preview=s.state==='installed'?current:effects.preview(b,d.id);
     // A blocked dependency/exclusive choice cannot be previewed as installed.
     const proposed=preview.installed.includes(d.id)?preview:null;
-    result.push({...s,id:d.id,name:d.name,description:d.description,blueprint:d.blueprint,
-     blueprintFee:purchase.fee,acquired:purchase.acquired,installationCost:d.installation.cost,
+    result.push({...s,id:d.id,name:d.name,description:d.description,...unlock,
+     installationCost:d.installation.cost,
      duration:s.state==='installing'?b.upgradeWork.duration:d.installation.duration,
      paidCost:s.state==='installing'?b.upgradeWork.paidCost:null,
      progress:s.state==='installing'?Math.min(100,Math.floor(b.upgradeWork.elapsed/b.upgradeWork.duration*100)):null,
