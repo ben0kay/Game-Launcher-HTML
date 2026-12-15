@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.468
+# GPT Theme Park — v0.5.469
+
+RES-UI-04A — v0.5.469: the live Research overview labels undiscovered projects with their registered field (e.g. Unknown Shops & Dining research), including the actual active field in All Fields — Random. The project identity and artwork remain secret; the tree and locked catalogue remain unchanged. Focused actual-panel mock checks passed for category changes and idle labels; full CI and browser verification pending.
 
 STAFF-UI-01B — lightweight role-coloured overhead circles replace the proposed silhouette pass at owner request. One clipped SVG groups visible employees into one path per role; follows rendered character positions, preserves constant screen size, skips hidden/interior and offscreen staff, and hides during incompatible modes or when the hub is closed. No crowd shader or simulation changes. Full browser/device verification pending.
 

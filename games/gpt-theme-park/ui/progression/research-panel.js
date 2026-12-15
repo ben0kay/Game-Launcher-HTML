@@ -150,10 +150,11 @@ const ParkResearchPanel=(()=>{
    root.replaceChildren(rows.length?branches:node('p',empty,'research-empty'));
    thumbnails.observe?.(root,previews);
   }
-  let rowsForDetails=[];
+  let rowsForDetails=[],fieldTitles=new Map();
   function refresh(){
    const park=getPark(),{rows,fields,work,selectedField}=view.snapshot(park,readWork());
    rowsForDetails=rows;
+   fieldTitles=new Map(fields.map(group=>[group.id,group.title]));
    if(fundingOptions)find('funding').value=work.fundingId;
    const savedFilter=filter.value;
    filter.replaceChildren(option('All fields',''));
@@ -193,7 +194,8 @@ const ParkResearchPanel=(()=>{
    const bar=find('progress-bar');bar.value=progress;
    find('progress-number').textContent=progress+'%';
    const active=rowsForDetails.find(r=>r.id===work.activeId);
-   find('current-title').textContent=active?(active.discovered?active.title:'Unknown research'):'Awaiting research';
+   const category=active&&fieldTitles.get(active.field);
+   find('current-title').textContent=active?(active.discovered?active.title:category?'Unknown '+category+' research':'Unknown research'):'Awaiting research';
    const key=JSON.stringify([work.capacity,work.output,work.breakthroughChance,work.ordinaryChance,work.setbackChance,work.latestOutcome,work.setbacks,work.funding]);
    if(key===lastMetrics)return;
    lastMetrics=key;

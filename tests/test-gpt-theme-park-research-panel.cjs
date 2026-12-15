@@ -122,15 +122,21 @@ noticeRoot.querySelector('#research-notice-view').onclick();assert.deepEqual(ope
 notice.clear();assert.deepEqual(reveal,['wheel']);
 
 const secretPark={cash:1000,progression:engine.normalize()};
-let previewRequests=[];
-const secretPanel=Panel.create({dialog,model,view:graph,thumbnails:{get:id=>{previewRequests.push(id);return null;},observe:(root,entries)=>previewRequests.push(...entries.map(e=>e.id))},tabs:{select(){}},getPark:()=>secretPark,readWork:()=>({activeId:'wheel',progress:'42%'}),showMilestones(){},onChange(){}});
+let previewRequests=[],secretWork={activeId:'wheel',progress:'42%'};
+const secretPanel=Panel.create({dialog,model,view:graph,thumbnails:{get:id=>{previewRequests.push(id);return null;},observe:(root,entries)=>previewRequests.push(...entries.map(e=>e.id))},tabs:{select(){}},getPark:()=>secretPark,readWork:()=>secretWork,showMilestones(){},onChange(){}});
 dialog.open=false;secretPanel.open();
 const flatten=n=>[n,...n.children.flatMap(flatten)];
 const secretNodes=flatten(dialog.querySelector('#research-tree-nodes'));
 assert(secretNodes.some(n=>n.textContent==='Unknown research'));
 assert(!secretNodes.some(n=>n.textContent?.includes('Wheel design')||n.dataset.researchId==='wheel'));
-assert.equal(dialog.querySelector('#research-current-title').textContent,'Unknown research');
+assert.equal(dialog.querySelector('#research-current-title').textContent,'Unknown Rides research');
 assert.equal(previewRequests.length,0);
+assert(engine.selectField(secretPark,'all'));
+secretWork={activeId:'trim',progress:'5%'};secretPanel.live();
+assert.equal(dialog.querySelector('#research-current-title').textContent,'Unknown Engineering & Upgrades research');
+secretWork={activeId:undefined,progress:'0%'};secretPanel.live();
+assert.equal(dialog.querySelector('#research-current-title').textContent,'Awaiting research');
+secretWork={activeId:'wheel',progress:'42%'};secretPanel.live();
 secretPanel.openAsset('tree');assert(dialog.querySelector('#research-detail').hidden);
 assert(engine.record(secretPark,'research','wheel'));secretPanel.refresh();
 assert(flatten(dialog.querySelector('#research-discoveries-nodes')).some(n=>n.textContent==='Wheel design'));
