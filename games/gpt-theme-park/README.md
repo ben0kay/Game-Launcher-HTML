@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.409
+# GPT Theme Park — v0.5.410
+
+v0.5.410 — Environmental comfort visitor guide: documented the live age-dependent rain penalties using shared balance values, umbrella and indoor protection, current activity exemptions and frozen happiness during departure walks. Existing Visitors topic and chart IDs preserved. Guide text only; no gameplay or save changes.
 
 ENV-01A/B — v0.5.409: Light rain adds age-sensitive environmental happiness loss to existing visitor needs integration (child 0.12, teen 0.05, adult 0.08, older adult 0.15, age 75+ 0.20 points per park minute). Equipped rainwear and enclosed indoor visits are protected; riding and carnival play are exempt in this pilot pending exposure metadata. Departing visitors retain frozen needs. Existing litter loss remains additive; no new guest timers, scans, save fields or changes to umbrella purchase chances. Focused regression fixture added; full CI and browser playtesting pending.
 
