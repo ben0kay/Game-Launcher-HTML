@@ -301,26 +301,26 @@ Use the existing `staff_lounge`, `recruitment` and `research_centre` definitions
 
 Author upgrade data separately in [assets/progression/upgrades.js](../assets/progression/upgrades.js). The shared registry is exposed as `ParkModel.upgrades`. Do not duplicate the building asset or research system. Live upgrades require validated effect handlers and a supported mechanic work site.
 
-Example (schema only; the blueprint and effect handlers must be authored in their own registries before activation):
+Working research-only pilot (RES-09E; author the discovery and registered effects before activation):
 
 ```js
-reinforced_machinery: {
-  name: 'Reinforced machinery',
-  description: 'Reduces wear and reinforces the machinery housing.',
-  blueprint: 'engineering_reinforced_machinery',
-  compatibility: {traits: {'capabilities.maintenance': 'condition'}},
-  installation: {cost: 1200, duration: 90},
-  effects: {stats: {conditionDecayMultiplier: 0.8}, visuals: ['reinforced_supports']}
+expanded_staff_seating: {
+  name: 'Expanded staff seating',
+  description: 'Increases staff lounge capacity by 25% (rounded to a whole space).',
+  research: 'engineering_expanded_staff_seating',
+  compatibility: {traits: {'staffRest.capacity': true, 'staffWelfare.leisure': true}},
+  installation: {cost: 300, duration: 45},
+  effects: {stats: {staffWelfareCapacityMultiplier: 1.25}}
 }
 ```
 
-- Stable snake_case upgrade ID; nonblank name and description; blueprint must identify existing research with a nonnegative safe-integer acquisition fee.
+- Stable snake_case upgrade ID; nonblank name and description. New retrofits use `research` referencing a discovery in `assets/progression/research.js` with no `acquisitionFee` or `purchaseRequirements`. Exactly one of `research` and `blueprint` is accepted. `blueprint` is temporary compatibility for legacy engineering definitions during RES-09E, not the authoring pattern for new upgrades. Public catalogue asset designs still use their existing blueprint purchase gates. Never add a zero-cost blueprint as a discovery substitute.
 - Compatibility: `assets` is an optional list of existing asset IDs; `traits` is an optional object of own-property paths such as `ride: true`, `track: true`, or `'capabilities.maintenance': 'condition'`. All traits must match; explicit IDs are additional alternatives. True means present and not false/null; other scalar values compare exactly. Empty or unmatched selectors are rejected. Prefer traits for reusable upgrades.
 - `requirements` optionally uses the existing research/blueprint/milestone ALL/ANY contract. `requiresInstalled` is a list of upgrade IDs that must already be installed on this same building. Unknown IDs, cycles and incompatible prerequisite chains are rejected.
 - Optional `family` and positive integer `level` are additive tiers with unique family/level pairs; level 2+ must directly require the previous level. Optional `exclusiveGroup` prevents installing alternatives together. Levels do not replace earlier upgrades; RES-07B must define stacking for the selected effects.
 - `installation.cost` is a nonnegative safe integer; `installation.duration` is positive finite game minutes. Installation scheduling and mechanic work come later.
 - `effects.stats` maps named effect keys to finite numbers; `effects.capabilities` and `effects.visuals` are arrays of unique registered-style IDs. RES-07B validates stat/capability handler existence, numeric ranges and all compatible assets. RES-07C validates visual IDs and resolves supported visual extras separately from gameplay compatibility. New track pieces, actual gameplay handlers and visual attachments need their respective feature implementations.
-- `all`, `get(id)` and `forAsset(assetId)` expose immutable definition metadata for engine use. `status(assetId,id,progress,installedIds)` checks compatible asset, discovery, acquisition, park requirements, installed prerequisites and exclusivity. It is not a purchase or installation transaction and does not check cash or active work. The UI must conceal undiscovered designs; no raw registry data should be exposed directly to the player. Save schema is unchanged in RES-07A.
+- `all`, `get(id)` and `forAsset(assetId)` expose immutable definition metadata for engine use. `status(assetId,id,progress,installedIds)` checks compatible asset, discovery, legacy acquisition where applicable, park requirements, installed prerequisites and exclusivity. `unlockBlocker(id,progress)` is the shared discovery/acquisition check also used in saved installed-upgrade validation. It is not a purchase or installation transaction and does not check cash or active work. The UI must conceal undiscovered designs; no raw registry data should be exposed directly to the player. Save schema is unchanged in RES-07A.
 
 
 **RES-07B effect contract** — register new stat/capability consumers in [upgrade-effects.js](../simulation/progression/upgrade-effects.js) rather than writing asset-specific checks.
@@ -357,7 +357,7 @@ Coordinates are local world units relative to the unrotated footprint centre; ya
 
 Unknown visual IDs fail definition validation. Mixed gameplay/visual upgrades retain gameplay eligibility even if an optional visual is unsupported; a visual-only purchase must have at least one applicable effect on each eligible asset. Visual IDs are deduplicated and sourced only from completed installed upgrades. Static additions and finishes run before normal model transforms, in world/selected meshes and inspector previews, never in custom construction stages. Motion geometry is uploaded once per effect and released when unused; the renderer uses the existing pose uniform and scene revision. Future installation/removal must advance that revision through app rebuild/invalidate; the inspector refreshes when visual IDs change. Custom geometry or genuine structural/track changes still need their own appropriate handlers. No automatic inference of attachment points or arbitrary model recoloring, while keeping visual effects opt-in.
 
-**RES-07D state and inspector** — `ParkModel.upgradeState.rows(park,build)` provides discovery-safe compatible rows, current/proposed effect factors and separate fees. Use existing blueprint acquisition, never targeted research. `installedUpgrades` is an optional array of completed stable IDs. `upgradeWork` is an optional `{id,paidCost,duration,elapsed}` object in game minutes; cost and original duration survive balance changes. `upgradeState.copy(target,source,progress)` validates known compatible purchased IDs, dependency chains, exclusivity and work bounds without mutating the source. Invalid paid state rejects save load or relocation. RES-08 owns payment, safe shutdown, worker scheduling and completion and uses existing render invalidation. Do not grant effects from active work. No upgrade-specific fields are required in ordinary asset definitions.
+**RES-07D state and inspector** — `ParkModel.upgradeState.rows(park,build)` provides discovery-safe compatible rows, current/proposed effect factors and installation fees. A research-only row has `research` and no `blueprintFee`; a transitional blueprint-backed row retains `blueprint`, `blueprintFee` and `acquired`. Use the shared autonomous research system, never targeted research. `installedUpgrades` is an optional array of completed stable IDs. `upgradeWork` is an optional `{id,paidCost,duration,elapsed}` object in game minutes; cost and original duration survive balance changes. `upgradeState.copy(target,source,progress)` validates known compatible unlocked IDs, dependency chains, exclusivity and work bounds without mutating the source. Invalid paid state rejects save load or relocation. RES-08 owns payment, safe shutdown, worker scheduling and completion and uses existing render invalidation. Do not grant effects from active work. No upgrade-specific fields are required in ordinary asset definitions.
 
 ### 1F. Shared ground lighting (LIGHT-01)
 
@@ -691,4 +691,4 @@ MED-02 medical facility metadata: `medicalFacility:{capacity,severities,door,bed
 
 ### RES-09E — Research-gated linked add-ons
 
-For new researched extensions, set `linkedAddon.research` to a stable research-only technology ID registered in `assets/progression/research.js` (no `acquisitionFee` or `purchaseRequirements`). The shared linked engine validates this reference on creation and checks `completedResearch` through the existing requirements engine when authorizing new placements. `M.linked.researchStatus(park,id)` is the inspector/action query; `M.checkAddon` and `M.placeAddon` enforce the same gate. Never apply this gate to existing attached buildings during load, relocation or completion: legacy investments retain their benefits. Discovery does not grant the effects; completed construction still does. Staff recreation facilities is the working pilot. No independent blueprint or add-on currency. Internal retrofit migration is separate and remains planned.
+For new researched extensions, set `linkedAddon.research` to a stable research-only technology ID registered in `assets/progression/research.js` (no `acquisitionFee` or `purchaseRequirements`). The shared linked engine validates this reference on creation and checks `completedResearch` through the existing requirements engine when authorizing new placements. `M.linked.researchStatus(park,id)` is the inspector/action query; `M.checkAddon` and `M.placeAddon` enforce the same gate. Never apply this gate to existing attached buildings during load, relocation or completion: legacy investments retain their benefits. Discovery does not grant the effects; completed construction still does. Staff recreation facilities is the working pilot. No independent blueprint or add-on currency. Internal retrofit foundation is now implemented with Expanded staff seating as its pilot; five legacy blueprint-backed definitions remain to be migrated. For internal migrations retain both stable technology and upgrade IDs; replace `blueprint` with `research` and remove the technology acquisition fee. Change obsolete blueprint prerequisites on migrated technologies to completed research. Do not change existing installation costs, effects, work timing or historical `acquiredBlueprints` records.
