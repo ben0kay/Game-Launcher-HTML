@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.517
+# GPT Theme Park — v0.5.518
+
+RES-09E / SEC-02D roadmap (planning only): research discovery directly unlocks internal retrofits and physical add-ons, with no subsequent blueprint purchase. Only new public catalogue asset discoveries retain blueprint fees. Existing retrofit/construction costs and saved investments must be preserved. Pilot with Staff Lounge Recreation Add-on; follow with a researched server room expanding Security Office capacity from ten to sixteen. Implementation and gameplay changes remain planned.
 
 MED-04D follow-up: medical incidents wake the existing requested-job dispatcher on the next funded simulation tick; idle medical providers are skipped, unresolved work retains bounded half-second retries. Lead arrival/lost claims wake further response slots. Medical approach pace is now 2×, with unchanged route selection, treatment, transport and patrol pace. Shared opt-in subscribeWake contract. Focused checks passed; full integration/browser verification pending.
 
