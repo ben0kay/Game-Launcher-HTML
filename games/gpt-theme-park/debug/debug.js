@@ -3,7 +3,14 @@
 const ParkDebug=(()=>{
  const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../simulation/finance/ledger.js');
  const CASH=100000,TOTAL=500,BATCH=5,INTERVAL=.25,CEILING=536;
- const SPAWN_OPTIONS=Object.freeze([500,1000,2000,5000]),MAX_PEOPLE=SPAWN_OPTIONS.at(-1)+36;
+ const SPAWN_OPTIONS=Object.freeze([10,50,100,250,500,1000,2000,5000]),MAX_PEOPLE=SPAWN_OPTIONS.at(-1)+36;
+ const SPAWN_PACES=Object.freeze({
+  trickle:Object.freeze({label:'Trickle · 1/s',batch:1,interval:1}),
+  gentle:Object.freeze({label:'Gentle · 10/s',batch:5,interval:.5}),
+  standard:Object.freeze({label:'Original · adaptive',batch:null,interval:INTERVAL}),
+  fast:Object.freeze({label:'Fast · 100/s',batch:25,interval:.25}),
+  stress:Object.freeze({label:'Stress · 500/s',batch:50,interval:.1})
+ });
  function grantAll(park,model){
   const progress=park.progression??{},ids=Object.values(model.catalogue).flatMap(c=>c.ids??[]);
   const locked=ids.filter(id=>!model.assetAvailability(park,id).available);
@@ -11,25 +18,26 @@ const ParkDebug=(()=>{
   return locked.length;
  }
  function createSpawner(){
-  let pending=0,elapsed=0,total=0,ceiling=CEILING,batch=BATCH;
-  function start(count=TOTAL,population=0){
-   if(pending||!SPAWN_OPTIONS.includes(count)||!Number.isSafeInteger(population)||population<0||population>=MAX_PEOPLE)return false;
+  let pending=0,elapsed=0,total=0,ceiling=CEILING,batch=BATCH,interval=INTERVAL,pace='standard',paused=false;
+  function start(count=TOTAL,population=0,paceId='standard'){
+   if(pending||!SPAWN_OPTIONS.includes(count)||!Number.isSafeInteger(population)||population<0||population>=MAX_PEOPLE||!Object.hasOwn(SPAWN_PACES,paceId))return false;
    total=Math.min(count,MAX_PEOPLE-population);
    ceiling=Math.min(MAX_PEOPLE,Math.max(count+36,population+total));
-   batch=Math.max(BATCH,Math.ceil(count/100));pending=total;elapsed=0;return true;
+   const profile=SPAWN_PACES[paceId];pace=paceId;interval=profile.interval;batch=profile.batch??Math.max(BATCH,Math.ceil(count/100));pending=total;elapsed=0;paused=false;return true;
   }
-  function reset(){pending=0;elapsed=0;total=0;ceiling=CEILING;batch=BATCH}
+  function reset(){pending=0;elapsed=0;total=0;ceiling=CEILING;batch=BATCH;interval=INTERVAL;pace='standard';paused=false}
+  function setPaused(value){paused=!!value&&pending>0;return paused}
   function tick(dt,spawn){
-   if(!pending||!Number.isFinite(dt)||dt<=0)return 0;
+   if(!pending||paused||!Number.isFinite(dt)||dt<=0)return 0;
    // Keep a fractional remainder, never catch up with multiple batches per frame.
-   elapsed=Math.min(INTERVAL*2,elapsed+dt);
-   if(elapsed+1e-8<INTERVAL)return 0;
-   elapsed=Math.max(0,Math.min(INTERVAL,elapsed-INTERVAL));
+   elapsed=Math.min(interval*2,elapsed+dt);
+   if(elapsed+1e-8<interval)return 0;
+   elapsed=Math.max(0,Math.min(interval,elapsed-interval));
    const requested=Math.min(batch,pending),n=spawn(requested,ceiling);
    if(!Number.isSafeInteger(n)||n<0||n>requested)throw Error('Invalid debug guest count');
-   pending-=n;return n;
+   pending-=n;if(!pending)paused=false;return n;
   }
-  return {start,reset,tick,get pending(){return pending},get total(){return total},get ceiling(){return ceiling},get batch(){return batch}};
+  return {start,reset,tick,setPaused,get pending(){return pending},get total(){return total},get ceiling(){return ceiling},get batch(){return batch},get interval(){return interval},get pace(){return pace},get paused(){return paused}};
  }
  // Real elapsed session time, independent of simulation dt, speed and frame cadence.
  function createSessionClock(now=()=>performance.now()){
@@ -48,6 +56,15 @@ const ParkDebug=(()=>{
 #park-debug .debug-tabs,#park-debug .debug-actions{display:flex;gap:5px}#park-debug .debug-tabs button,#park-debug .debug-actions button{flex:1;text-align:center}
 #park-debug .debug-tabs [aria-selected=true]{background:#47627c;border-color:#a2bfd5}
 #park-debug .debug-page{display:grid;gap:6px;min-height:180px}
+#park-debug[data-tab=cheats]{width:min(460px,calc(100vw - 20px))}
+#park-debug .debug-cheats{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:5px}
+#park-debug .debug-cheat-column,#park-debug .debug-cheat-group{display:grid;gap:5px;min-width:0}
+#park-debug .debug-cheat-group{border:1px solid #425a70;border-radius:5px;padding:6px;background:#14243780}
+#park-debug .debug-cheat-group>strong{font-size:11px;color:#f3c982}
+#park-debug .debug-cheat-status{grid-column:1/-1}
+#park-debug .debug-pace{display:grid;gap:3px;color:#b8cfe4;font-size:11px}
+#park-debug .debug-pace select{min-width:0;width:100%;padding:5px 3px;background:#23394e;color:#eef5ff;border:1px solid #506980;border-radius:4px;font:11px system-ui,sans-serif}
+#park-debug .debug-cheats button{min-height:26px;padding:4px;font-size:11px}
 #park-debug .debug-spawn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#park-debug .debug-spawn-grid button{text-align:center}
 #park-debug .debug-timings{display:grid;gap:3px;font-size:11px}#park-debug .debug-timings>div{display:flex;justify-content:space-between;gap:4px}#park-debug .debug-timings b{font-variant-numeric:tabular-nums;white-space:nowrap}
 #park-debug .debug-toggles{display:grid;gap:3px;border-top:1px solid #526c82;padding-top:5px}#park-debug .debug-toggles label{display:flex;align-items:center;gap:5px;font-size:11px}#park-debug textarea{width:100%;height:110px;box-sizing:border-box}
@@ -74,11 +91,14 @@ const ParkDebug=(()=>{
   }
   const cash=button('+$100,000',()=>{const park=getPark();Finance.change(park,'debug',CASH);onCash();status.textContent='Added $100,000';invalidate()});
   const spawnStatus=document.createElement('output');spawnStatus.setAttribute('aria-live','polite');spawnStatus.textContent='Choose a staggered arrival batch';
-  const spawnTitle=document.createElement('strong');spawnTitle.textContent='Spawn extra visitors';
   const spawnGrid=document.createElement('div');spawnGrid.className='debug-spawn-grid';
   const fmt=n=>n.toLocaleString('en-US');
+  const paceLabel=document.createElement('label');paceLabel.className='debug-pace';paceLabel.textContent='Arrival pace';
+  const paceSelect=document.createElement('select');paceSelect.title='Approximate debug arrivals per second; original pace scales with batch size';
+  for(const [id,profile] of Object.entries(SPAWN_PACES)){const option=document.createElement('option');option.value=id;option.textContent=profile.label;paceSelect.append(option)}
+  paceSelect.value='standard';paceLabel.append(paceSelect);
   const spawnButtons=SPAWN_OPTIONS.map(count=>button('+'+fmt(count),()=>{
-   if(!spawner.start(count,getVisitors().guests.length)){spawnStatus.textContent='Stress-test limit reached ('+fmt(MAX_PEOPLE)+')';return}
+   if(!spawner.start(count,getVisitors().guests.length,paceSelect.value)){spawnStatus.textContent='Stress-test limit reached ('+fmt(MAX_PEOPLE)+')';return}
    setSpawnBusy(true);paintSpawn('Starting');invalidate();
   }));
   spawnGrid.append(...spawnButtons);
@@ -86,10 +106,12 @@ const ParkDebug=(()=>{
    const done=spawner.total-spawner.pending;spawner.reset();setSpawnBusy(false);
    spawnStatus.textContent='Cancelled · '+fmt(done)+' spawned';invalidate();
   });cancel.disabled=true;
-  function setSpawnBusy(busy){for(const b of spawnButtons)b.disabled=busy;cancel.disabled=!busy}
+  const pause=button('Pause arrivals',()=>{spawner.setPaused(!spawner.paused);pause.textContent=spawner.paused?'Resume':'Pause arrivals';paintSpawn(spawner.paused?'Paused':'Arriving');invalidate()});pause.disabled=true;
+  function setSpawnBusy(busy){for(const b of spawnButtons)b.disabled=busy;paceSelect.disabled=busy;cancel.disabled=pause.disabled=!busy;if(!busy)pause.textContent='Pause arrivals'}
   function paintSpawn(prefix=''){
    const sim=getVisitors(),done=spawner.total-spawner.pending;
-   spawnStatus.textContent=(prefix?prefix+' · ':'')+fmt(done)+' / '+fmt(spawner.total)+' spawned · '+fmt(sim.guests.length)+' active';
+   const message=(prefix?prefix+' · ':'')+fmt(done)+' / '+fmt(spawner.total)+' spawned · '+fmt(sim.guests.length)+' active';
+   if(spawnStatus.textContent!==message)spawnStatus.textContent=message;
   }
   const unlock=button('Unlock all assets',()=>{
    const n=grantAll(getPark(),model);onUnlock();
@@ -99,14 +121,19 @@ const ParkDebug=(()=>{
   const cheats=document.createElement('div'),perfPage=document.createElement('div'),visitorPage=document.createElement('div');
   visitorPage.className='debug-page';visitorPage.hidden=true;
   const lab=typeof ParkVisitorLab==='undefined'?null:ParkVisitorLab.mount({document,host:visitorPage,getVisitors,enabled,invalidate});
-  const weatherTitle=document.createElement('strong');weatherTitle.textContent='Set today’s weather';
   const weatherGrid=document.createElement('div');weatherGrid.className='debug-spawn-grid';
   for(const weather of Object.values(model.weather?.types??{}))weatherGrid.append(button(weather.name,()=>{
    if(!model.weather.setToday(getPark(),weather.id))return;
    onWeather();status.textContent=weather.name+' · Random weather resumes tomorrow';invalidate();
   }));
   const weatherHint=document.createElement('output');weatherHint.textContent='Override for today only; each new day is random.';
-  cheats.className=perfPage.className='debug-page';cheats.append(cash,unlock,status,weatherTitle,weatherGrid,weatherHint,spawnTitle,spawnGrid,cancel,spawnStatus);
+  cheats.className='debug-page debug-cheats';perfPage.className='debug-page';
+  function group(heading,...children){const g=document.createElement('section');g.className='debug-cheat-group';const title=document.createElement('strong');title.textContent=heading;g.append(title,...children);return g}
+  function column(...children){const c=document.createElement('div');c.className='debug-cheat-column';c.append(...children);return c}
+  const arrivalActions=document.createElement('div');arrivalActions.className='debug-actions';arrivalActions.append(pause,cancel);
+  const spawnGroup=group('Spawn extra visitors',spawnGrid,paceLabel,arrivalActions,spawnStatus);
+  const parkGroup=group('Park cheats',cash,unlock),weatherGroup=group('Set today’s weather',weatherGrid,weatherHint);
+  status.className='debug-cheat-status';
   const securityStatus=document.createElement('output');
   const medicalStatus=document.createElement('output');
   const injure=['minor','major','critical'].map(severity=>button('Trigger '+severity+' injury',()=>{
@@ -114,7 +141,8 @@ const ParkDebug=(()=>{
    status.textContent=incident?(incident.pending?'First aid will trigger at the next path tile for ':'First aid requested for ')+incident.guest.name:'No eligible visitor on public paving';
    securityRefresh=0;invalidate();
   }));
-  cheats.append(securityStatus,...injure,medicalStatus);
+  const incidentGroup=group('Medical & security',...injure,medicalStatus,securityStatus);
+  cheats.append(column(spawnGroup,parkGroup),column(weatherGroup,incidentGroup),status);
   let securityRefresh=0;
   const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration});
   let tab='cheats';
@@ -123,7 +151,7 @@ const ParkDebug=(()=>{
   function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.profiler.setActive(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
   tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
   document.getElementById('park-screen').append(panel);
-  function reset(active=false){inPark=active;sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
+  function reset(active=false){inPark=active;sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);paceSelect.value='standard';spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
   function tick(dt){
    const visible=enabled();if(panel.hidden===visible)panel.hidden=!visible;
    if(!visible){perf?.profiler.setActive(false);return}paintSessionTime();if(tab==='profiler')perf?.profiler.setActive(true);
@@ -139,7 +167,7 @@ const ParkDebug=(()=>{
      securityStatus.textContent=active+' active incidents · '+detected+' detected · '+warnings+' warnings · '+expulsions+' expulsions';
     }
    }
-   if(!spawner.pending)return;
+   if(!spawner.pending||spawner.paused||dt<=0)return;
    const sim=getVisitors();
    const n=spawner.tick(dt,(count,ceiling)=>sim.spawnGuests(count,ceiling));
    if(n){onSpawn();paintSpawn(spawner.pending?'Arriving':'Complete');if(!spawner.pending)setSpawnBusy(false)}
@@ -148,6 +176,6 @@ const ParkDebug=(()=>{
   }
   return {reset,tick,profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get configuration(){return perf?.getConfig()}};
  }
- return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,MAX_PEOPLE,grantAll,createSpawner,createSessionClock,connect};
+ return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,SPAWN_PACES,MAX_PEOPLE,grantAll,createSpawner,createSessionClock,connect};
 })();
 if(typeof module!=='undefined')module.exports=ParkDebug;

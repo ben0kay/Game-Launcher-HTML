@@ -14,13 +14,30 @@ for(let i=0;i<99;i++)s.tick(.25,spawn);
 assert.equal(made,500);assert.equal(s.pending,0);
 assert(s.start());s.tick(.25,()=>0);assert.equal(s.pending,500);s.reset();assert.equal(s.pending,0);
 for(const count of D.SPAWN_OPTIONS){
- const batch=D.createSpawner();assert(batch.start(count,0));assert.equal(batch.total,count);assert.equal(batch.batch,count/100);
+ const batch=D.createSpawner();assert(batch.start(count,0));assert.equal(batch.total,count);assert.equal(batch.batch,Math.max(5,Math.ceil(count/100)));
  let total=0;for(let i=0;i<100;i++)batch.tick(.25,(n,ceiling)=>{assert(n<=50);assert(ceiling<=D.MAX_PEOPLE);total+=n;return n});
  assert.equal(total,count);assert.equal(batch.pending,0);
 }
 const bounded=D.createSpawner();assert(!bounded.start(750));assert(!bounded.start(500,D.MAX_PEOPLE));assert(bounded.start(5000,500));assert.equal(bounded.total,4536);assert.equal(bounded.ceiling,5036);
 assert.equal(bounded.tick(10,n=>n),50,'no multiple batches in a frame');assert.equal(bounded.pending,4486);bounded.reset();assert.equal(bounded.pending,0);
 assert(bounded.start(500,1000));assert.equal(bounded.ceiling,1500);assert.equal(bounded.total,500);
+// Configurable injection profiles share the original scheduler and safety cap.
+for(const [id,profile] of Object.entries(D.SPAWN_PACES)){
+ const s=D.createSpawner();assert(s.start(100,0,id));assert.equal(s.pace,id);assert.equal(s.interval,profile.interval);
+ assert.equal(s.batch,profile.batch??5);
+ const sizes=[];const inject=(n,ceiling)=>{assert(n<=50);assert(ceiling<=D.MAX_PEOPLE);sizes.push(n);return n};
+ assert.equal(s.tick(profile.interval/2,inject),0);
+ assert.equal(s.setPaused(true),true);assert.equal(s.tick(100,inject),0);
+ assert.equal(s.setPaused(false),false);
+ assert.equal(s.tick(profile.interval/2,inject),s.batch);
+ assert.equal(s.tick(100,inject),Math.min(s.batch,100-sizes[0]));
+ while(s.pending)s.tick(profile.interval,inject);
+ assert.equal(sizes.reduce((a,b)=>a+b,0),100);
+ assert.equal(s.paused,false);assert.equal(s.setPaused(true),false);
+}
+const invalid=D.createSpawner();assert(!invalid.start(10,0,'invalid'));assert(!invalid.start(10,0,'__proto__'));
+assert(invalid.start(10,5030,'stress'));assert.equal(invalid.total,6);assert.equal(invalid.tick(.1,n=>n),6);
+assert(invalid.start(50,0,'trickle'));invalid.setPaused(true);invalid.reset();assert.equal(invalid.paused,false);assert.equal(invalid.pace,'standard');
 const v=V.create({cap:36,random:()=>.4});
 assert.equal(v.spawnGuests(5,536),0);
 v.updateNetwork([{id:'garden',x:19,z:39}]);

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.502
+# GPT Theme Park — v0.5.503
+
+Debug arrival controls: eight registered injection counts (10–5,000), five pace profiles (1/s, 10/s, original adaptive, nominal 100/s and 500/s), and pause/resume/cancel in a compact two-column Cheats tab. Other debug tabs retain their prior width. Existing `createSpawner` retains one batch per tick, 50-per-batch maximum, 5,036 population ceiling, and the normal debug walk-in route. Paused gameplay and paused injection do not accumulate new credit; actual rates depend on frame cadence and gate availability. Temporary state only; no visitor simulation, normal arrivals or save changes. Focused regression extended; full CI and live visual checks pending.
 
 VAL-01B shares the existing WC strokes through `assets/models/library/signage.js`. The three restroom models retain their authored sign sizes and mounts. [Authoring example](docs/building-creation.md#shared-model-components).
 
