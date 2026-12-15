@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-animal-friends-expansion","date":"2026-12-14","area":"Arcade","summary":"Little Animal Friends GPT adds six animals and adjusts audio with louder calls, quieter narration and natural-paced English voice selection.","href":"games/little-animal-friends/index.html"},
   {"id":"2026-12-14-little-animal-friends-real-sounds","date":"2026-12-14","area":"Arcade","summary":"Little Animal Friends GPT replaces synthesized animal effects with six real Wikimedia Commons recordings; spoken names and touch controls are unchanged.","href":"games/little-animal-friends/index.html"},
   {"id":"2026-12-14-little-animal-friends","date":"2026-12-14","area":"Arcade","summary":"Added Little Animal Friends GPT, a simple 2D animal sound activity with six illustrated animals, spoken names, synthesized calls and large touch controls.","href":"games/little-animal-friends/index.html"},
   {"id":"2026-12-14-gpt-starfall-continent-scale","date":"2026-12-14","area":"Arcade","summary":"GPT Starfall v0.2.3 adds distinct continental mountain systems, more enclosed lakes, broader lowlands and smaller pine forests while preserving the ocean coastline.","href":"games/gpt-starfall/index.html"},

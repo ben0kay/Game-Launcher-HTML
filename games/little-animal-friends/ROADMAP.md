@@ -11,3 +11,6 @@
 - Verify on Android and iOS for available voice, speech/call order, fast taps, orientation and embed behavior.
 
 Future content is not scheduled; add animals through the existing catalogue when requested.
+
+## v0.3 — Animal and audio expansion
+Six additional illustrated animals with sourced recordings; revised sound/voice mix and device voice selection. Device audio verification pending.

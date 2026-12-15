@@ -9,3 +9,6 @@ A standalone 2D animal-discovery activity. Open `index.html` from a static serve
 - `ROADMAP.md`: scope and verification status.
 
 No external art assets, required build, storage or game telemetry. Audio is loaded from Wikimedia Commons. Browser speech may use a system-provided voice; a local English voice is preferred when available.
+
+## v0.3
+Twelve animals; call gain 0.72, narration volume 0.35, rate 0.96 and neutral pitch. Enhanced local English voices preferred when available; device-specific voice quality varies. Longer goat and lion clips are limited to five and six seconds respectively during playback.
