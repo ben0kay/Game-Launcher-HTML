@@ -103,6 +103,7 @@ const ParkCarnival=(()=>{
   }
   function reserveAt(person,game,party=person.id){
    if(requests.has(person)||!available(game)||game.waiting.length>=limit(game)||!qualifies(person,game))return false;
+   if(!M.acceptsPrice(person,game.build,random)){person.carnivalCooldown=Math.max(person.carnivalCooldown??0,6);return false;}
    const booking={person,party,game,remaining:32,arrival:false,settled:false};
    game.waiting.push(booking);requests.set(person,booking);
    person.carnivalId=game.id;person.stage='headingCarnival';person.thought='carnivalWait';

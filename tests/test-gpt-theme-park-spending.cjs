@@ -1,0 +1,37 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js');
+const drink={id:'lemonade'},gift={id:'balloon_shop'},ride={id:'carousel'},game={id:'carnival_water_blaster'},toilet={id:'restroom'};
+const near=(a,b)=>assert(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+for(const [m,t] of [[0,-20],[25,-10],[50,0],[75,10],[100,20]])near(M.priceTolerance({mood:m}),t);
+M.setGuestPriceAdjustment(drink,20);
+for(const [m,p] of [[0,.2],[25,.4],[50,.6],[75,.8],[100,1]])near(M.priceAcceptance({mood:m,thirst:60},drink,'thirst'),p);
+M.setGuestPriceAdjustment(gift,20);M.setGuestPriceAdjustment(ride,20);M.setGuestPriceAdjustment(game,20);
+assert(M.priceAcceptance({mood:50},gift)<M.priceAcceptance({mood:50},ride));
+assert(M.priceAcceptance({mood:50},game)<M.priceAcceptance({mood:50},ride));
+assert(M.priceAcceptance({mood:50,thirst:85},drink,'thirst')>M.priceAcceptance({mood:50,thirst:60},drink,'thirst'));
+M.setGuestPriceAdjustment(drink,100);near(M.priceAcceptance({mood:0,thirst:95},drink,'thirst'),1);
+M.setGuestPrice(toilet,50);near(M.priceAcceptance({mood:0},toilet),1);
+M.setGuestPriceAdjustment(drink,-100);near(M.priceAcceptance({mood:0},drink),1);
+let draws=0;assert(M.acceptsPrice({mood:0},drink,()=>{draws++;return .9}));assert.equal(draws,0);
+M.setGuestPriceAdjustment(drink,20);assert(!M.acceptsPrice({mood:50,thirst:60},drink,()=>{draws++;return .9},'thirst'));assert.equal(draws,1);
+assert(M.acceptsPrice({mood:100,thirst:60},drink,()=>{draws++;return .9},'thirst'));assert.equal(draws,1);
+// Real shop records and reachable cached entrances: one rejected price,
+ // then the next eligible shop, without another random draw.
+const Shops=require('../games/gpt-theme-park/simulation/facilities/shops.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const s=M.defaults(),p=(x,z)=>({x,z});
+assert(M.placePaths(s,'plaza',p(16,37),p(22,37)).ok);
+assert(M.placePaths(s,'garden',p(19,38),p(19,39)).ok);
+const a=M.place(s,'burger',16,35).build,b=M.place(s,'burger',20,35).build;
+assert(a&&b);M.setGuestPriceAdjustment(a,100);s.minutes+=6;M.finishConstruction(s.builds,s.minutes);
+let fallbackRolls=0;const shops=Shops.create(()=>{fallbackRolls++;return .9});shops.sync(s.builds,V.graph(s.builds));
+const expensive=shops.shops.get(M.ownerKey(a)),normal=shops.shops.get(M.ownerKey(b));
+const visitor={...V.center(expensive.access.entry),node:expensive.access.entry,stage:'wandering',pace:2,stamina:100,walk:0,money:20,mood:50,hunger:60,thirst:10,boredom:0,elapsed:0,patience:60};
+assert.equal(shops.priceDestination(visitor,expensive,'hunger',true),normal);
+assert.equal(fallbackRolls,1);assert.equal(shops.priceDestination(visitor,normal,'hunger',true),normal);assert.equal(fallbackRolls,1);
+M.setGuestPriceAdjustment(b,100);
+assert.equal(shops.priceDestination(visitor,expensive,'hunger',true),null);assert.equal(fallbackRolls,2);
+visitor.mood=100;M.setGuestPriceAdjustment(a,20);
+assert.equal(shops.priceDestination(visitor,expensive,'hunger',true),expensive);assert.equal(fallbackRolls,2);
+assert(shops.join(visitor,expensive));assert.equal(fallbackRolls,2);assert.equal(visitor.shopQuote,6);
+console.log('SPEND-01B: happiness tolerance, price curves, category sensitivity, critical needs, free and toilet exceptions, bounded decision RNG passed.');

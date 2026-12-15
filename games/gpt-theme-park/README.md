@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.440
+# GPT Theme Park — v0.5.441
+
+SPEND-01B — v0.5.441: Visitors evaluate the actual catalogue-relative price at new activity decisions using their current happiness (−20 to +20 percentage points of tolerance). Food/drink and rides use moderate sensitivity, merchandise and carnival games higher sensitivity; urgent food/drink progressively relax refusal, toilets and zero-price defaults are exempt. Refused shops can fall back to the nearest eligible acceptable alternative using the same draw. No repeated price rolls during travel, queueing or service; affordability and existing accepted quotes remain authoritative. SPEND-01C visitor price feedback remains planned.
 
 SPEND-01A — v0.5.440: Independent guest prices use catalogue-relative percentage sliders and cent-accurate selling prices. Free defaults retain absolute pricing; existing overrides, accepted shop/ride quotes and saved revenue are preserved. Happiness-based willingness remains planned for SPEND-01B; no visitor decision changes in this phase.
 

@@ -4,13 +4,16 @@ const ParkRecreationChannels=(()=>{
  const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./recreation-policy.js');
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const rideEligible=g=>g.cooldown<=0&&!(g.rideDecisionCooldown>0);
- function create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels=[]}){
+ function create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels=[],Model}){
   const handlers={
    ride:{
     eligible:rideEligible,
     offer:rides.recreationOffer,
     select:(g,offer,settings)=>rides.chooseRecreation(g,offer,random,settings),
     admit(g,ride){
+     if(Model?.acceptsPrice&&!Model.acceptsPrice(g,ride.build,random)){
+      g.rideDecisionCooldown=Balance.decisions.rideDecisionRetry;return false;
+     }
      g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;chooseNext(g);return true;
     },
     afterDecision(g,offer){
@@ -26,6 +29,7 @@ const ParkRecreationChannels=(()=>{
     offer:shops.browseOffer,
     select(_g,{pool}){return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]},
     admit(g,shop){
+     if(shops.priceDestination){shop=shops.priceDestination(g,shop,null,false,'browse');if(!shop){g.shopCooldown=6;return false;}}
      if(!shops.reserveBrowse(g,shop))return false;
      g.browseTrip=true;
      if(headToShop(g,shop))return true;

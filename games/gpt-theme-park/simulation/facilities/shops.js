@@ -226,14 +226,14 @@ const ParkShops=(()=>{
   function weatherTripAvailable(g,shop){
    return !!shop&&available(shop)&&eligible(g,shop.def)&&Number.isFinite(g.money)&&g.money>=price(shop)&&Merchandise.isWeatherItem(shop.def.merchandise)&&Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())&&!g.rainwearTripCancelled;
   }
-  function weatherDestination(g){
-   return nearest(g,weatherShops,shop=>weatherTripAvailable(g,shop)&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
+  function weatherDestination(g,allowed=()=>true){
+   return nearest(g,weatherShops,shop=>allowed(shop)&&weatherTripAvailable(g,shop)&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
   }
   // The same candidate/weight computation drives live selection and lab previews.
-  function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null){
+  function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null,allowed=()=>true){
    if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
-   const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canEnterCurrent(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
+   const choices=candidates.filter(shop=>allowed(shop)&&(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canEnterCurrent(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
    if(need){const shop=nearest(g,choices);return shop?[{shop,weight:1,distance:proximity(g,shop)}]:[];}
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
    if(together)return [{shop:together,weight:1}];
@@ -245,6 +245,28 @@ const ParkShops=(()=>{
    if(indoor&&!indoorShops.length)return null;
    const choices=serviceChoices(g,indoor);
    return nearest(g,choices.map(c=>c.shop));
+  }
+  // One acceptance draw per new trip, shared by all alternatives. No roll in
+  // canEnter, join or the heading/queue lifecycle. Keep the normal nearest policy.
+  function priceDestination(g,preferred,need=null,early=g.earlyService===true,kind='service'){
+   if(!preferred)return null;
+   const chance=M.priceAcceptance(g,preferred.build,need);
+   if(chance>=1)return preferred;
+   const roll=random();
+   if(roll<chance)return preferred;
+   const allowed=shop=>shop!==preferred&&M.priceAcceptance(g,shop.build,need)>roll;
+   if(kind==='weather')return weatherDestination(g,allowed);
+   if(kind==='browse'){
+    const pool=preferred.def.recreation?attractions.get(preferred.def.recreation):indoorShops;
+    return nearest(g,pool??[],shop=>allowed(shop)&&browseRoom(shop)>0&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
+   }
+   if(!need){
+    // Rerouting a service keeps the most urgent relevant need rather than
+    // accidentally substituting a souvenir or a different need.
+    for(const key of Object.keys(preferred.def.effects??{}))
+     if(!need||(g[key]??0)>(g[need]??0))need=key;
+   }
+   return serviceChoices(g,false,early,need,allowed)[0]?.shop??null;
   }
   function audit(g,selected){
    if(!demand)return;
@@ -391,7 +413,7 @@ const ParkShops=(()=>{
    Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
    toiletRequests.delete(shop);onSanitation?.(shop,true);
   }
-  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,priceDestination,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();
