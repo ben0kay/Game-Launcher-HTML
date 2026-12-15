@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.467
+# GPT Theme Park — v0.5.468
+
+STAFF-UI-01B — lightweight role-coloured overhead circles replace the proposed silhouette pass at owner request. One clipped SVG groups visible employees into one path per role; follows rendered character positions, preserves constant screen size, skips hidden/interior and offscreen staff, and hides during incompatible modes or when the hub is closed. No crowd shader or simulation changes. Full browser/device verification pending.
 
 RES-09D — v0.5.467: daily funded project checkpoints now choose breakthrough, ordinary progress or setback using the existing seeded RNG. Active scientist reliability is weighted by contribution; qualification multipliers are 0.75/0.875/1/1.125/1.25 and setback risks are 12/9/6/3/1%. Each setback removes 5% of accumulated progress, at most twice per project; 100% work still guarantees discovery. Saved setback counts and latest outcome normalize backward-compatibly. The Research tab shows conditional current-progress odds and latest result. No staffing, centre limits, project selection, funding, blueprint or retrofit changes. Focused actual-module checks passed in isolation; full CI and live play pending.
 

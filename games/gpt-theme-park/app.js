@@ -289,6 +289,7 @@
  const staffDashboard=ParkOperationsPanel.create({$,doc:document,getData:()=>parkOperations?.snapshot().staff,onTab:()=>paintStaffRoster(),onCleanliness:()=>showInsight('cleanliness'),onLocate:row=>{if(row.build&&state.builds.includes(row.build)){const f=M.footprint(row.build.id,row.build.x,row.build.z,row.build.rot);showInsight(null);closeGuest();closeStaff();selectStructure(row.build);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate()}else if(row.worker&&crew.workers.includes(row.worker))locateStaff(row.worker,true);else if(Number.isInteger(row.entry)&&visitors.network.paths.has(row.entry)){insightMaximize.restore(false);const pt=M.tilePosition(row.entry);S.focusAt((pt.x+.5)*M.TILE,(pt.z+.5)*M.TILE,settings.motion&&!reduced);invalidate()}}});
  const staffHub=ParkStaffManagementHub.create({doc:document,root:$('staff-hub-roles'),toggle:$('staff-toggle'),roles:M.staffRoles,
   onChoose(category){if(placementActive())return;if(category.panel==='staff')openStaffRoster(null,category.id);else showInsight(category.panel);}});
+ const staffWorldMarkers=ParkStaffWorldMarkers.create({doc:document,svg:$('staff-world-markers'),scene:S,canvas,roles:M.staffRoles,visible:ParkCrowdRenderer.visibleGuest});
  function showInsight(next,focus=false){
   if((next==='cleanliness'||next==='parkmap')&&placementActive())return;
   const previous=insight;
@@ -300,7 +301,7 @@
    $(name+'-window').hidden=name!==next;
    $(name+'-toggle').setAttribute('aria-expanded',String(name===next));
   }
-  staffHub.sync(next,staffRole);
+  staffHub.sync(next,staffRole);staffWorldMarkers.hide();
   if(next==='happiness'&&previous!=='happiness')guestInsights.reset();
   if(next==='cleanliness')cleanlinessPanel.paint();
   else if(next==='finance')financePanel.paint();
@@ -1597,6 +1598,10 @@
    }else if(cameraLinkOverlay.visible)cameraLinkOverlay.clear();
   }else if(cameraLinkOverlay.visible)cameraLinkOverlay.clear();
  }else if(cameraLinkOverlay.visible)cameraLinkOverlay.hide();
+ const markerRole=staffHub.highlightRole;
+ if(markerRole!==null&&active()&&!placementActive()&&!patrolDraft&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]')){
+  if(drawn||!staffWorldMarkers.visible){const mark=prof?.mark();staffWorldMarkers.paint(crew.workers,markerRole,framePose);prof?.end('staffWorldMarkers',mark);}
+ }else staffWorldMarkers.hide();
  if(cctvPanel.active){const mark=prof?.mark();cctvPanel.tick(now,()=>sceneArgs(null,diag));prof?.end('cctv',mark);}
  if(framePose&&prof)prof.count('interpolationAttempts',poseSamples);
  poseProfiler=null;

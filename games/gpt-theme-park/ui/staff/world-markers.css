@@ -1,0 +1,4 @@
+/* Fixed-size role markers stay legible through dense crowds and at distant zoom. */
+#staff-world-markers{position:fixed;z-index:2;pointer-events:none;overflow:hidden}
+#staff-world-markers[hidden]{display:none!important}
+.staff-world-dot{stroke:#102336;stroke-width:1.7;stroke-linejoin:round;opacity:.98}
