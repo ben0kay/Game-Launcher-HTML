@@ -3,6 +3,22 @@
 // update a single SVG transform; no pathfinding or all-worker scan in paint.
 const ParkPatrolOverlay=(()=>{
  const ns='http://www.w3.org/2000/svg';
+ // One union path per strength band: overlapping guards do not multiply deterrence.
+ function bandLayers(bands){
+  let opacity=0;
+  return [...bands].sort((a,b)=>b.radius-a.radius).map(b=>{
+   const target=Math.min(.65,Math.max(opacity,b.strength*.45));
+   const alpha=(target-opacity)/(1-opacity);opacity=target;
+   return {radius:b.radius,opacity:alpha};
+  });
+ }
+ function circlePath(points,radius){
+  if(!(radius>0))return '';
+  let d='';
+  for(const {x,z} of points)d+='M'+(x-radius)+' '+z+'a'+radius+' '+radius+' 0 1 0 '+(2*radius)+' 0a'+radius+' '+radius+' 0 1 0 '+(-2*radius)+' 0Z';
+  return d;
+ }
+ function guardMode(overview,selected){return overview?'all':selected?.roleId==='security'?'selected':null;}
  function create({doc,svg,scene,canvas,color}){
   const node=(tag,attrs={})=>{const el=doc.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));return el;};
   const defs=node('defs'),gradient=node('radialGradient',{id:'staff-entertainment-falloff'});
@@ -10,7 +26,17 @@ const ParkPatrolOverlay=(()=>{
   gradient.append(center,edge);defs.append(gradient);
   const coverage=node('g'),radius=node('circle',{fill:'url(#staff-entertainment-falloff)',stroke:'none'});
   const planned=node('path',{fill:'none','stroke-linecap':'round','stroke-linejoin':'round','stroke-opacity':.16});
-  coverage.append(planned,radius);
+  const guardCoverage=node('g',{'data-layer':'guard-coverage'});coverage.append(planned,radius,guardCoverage);
+  let guardBands=null,guardKey='',guardPaths=[];
+  function paintGuards(view){
+   const bands=view?.bands??null,points=view?.points;
+   if(!points?.length||!bands){guardCoverage.style.display='none';guardKey='';return;}
+   guardCoverage.style.display='';
+   if(bands!==guardBands){guardBands=bands;guardPaths=bandLayers(bands).map(b=>({radius:b.radius,path:node('path',{fill:'#55e889','fill-opacity':b.opacity,stroke:'none','fill-rule':'nonzero'})}));guardCoverage.replaceChildren(...guardPaths.map(b=>b.path));guardKey='';}
+   const key=points.map(p=>p.x+':'+p.z).join('|')+'@'+view.tile;
+   if(key===guardKey)return;guardKey=key;
+   for(const entry of guardPaths)entry.path.setAttribute('d',circlePath(points,entry.radius*view.tile));
+  }
   const world=node('g'),routes=node('g'),labels=node('g');world.append(coverage,routes);svg.append(defs,world,labels);
   let lastCoverage='',lastPlan=null;
   function paintCoverage(view){
@@ -34,9 +60,9 @@ const ParkPatrolOverlay=(()=>{
   radius.style.display=planned.style.display='none';
   let lastPlans=null,lastRevision=-1,lastSelected=null,lastDraft=null,lastOverview=false,lastCamera='',labelPoints=[];
   function hide(){svg.setAttribute('hidden','');}
-  function paint({overview,selected,draft,plans,revision,entertainment}){
-   if(!scene.available||(!overview&&!draft&&!entertainment?.active&&!entertainment?.planned)){hide();return;}
-   paintCoverage(entertainment);
+  function paint({overview,selected,draft,plans,revision,entertainment,guards}){
+   if(!scene.available||(!overview&&!draft&&!entertainment?.active&&!entertainment?.planned&&!guards?.points?.length)){hide();return;}
+   paintCoverage(entertainment);paintGuards(guards);
    const changed=plans!==lastPlans||revision!==lastRevision||selected!==lastSelected||draft!==lastDraft||overview!==lastOverview;
    if(changed){
     lastPlans=plans;lastRevision=revision;lastSelected=selected;lastDraft=draft;lastOverview=overview;
@@ -63,7 +89,7 @@ const ParkPatrolOverlay=(()=>{
     if(overview){for(const [worker,plan] of plans)if(worker!==selected)add(worker,plan);if(selected&&!draft)add(selected,plans.get(selected));}
     if(draft&&selected)add(selected,draft,true);
    }
-   if(!routes.childNodes.length&&!labelPoints.length&&!entertainment?.active&&!(entertainment?.planned&&entertainment.plan?.d)){hide();return;}
+   if(!routes.childNodes.length&&!labelPoints.length&&!entertainment?.active&&!(entertainment?.planned&&entertainment.plan?.d)&&!guards?.points?.length){hide();return;}
    const r=canvas.getBoundingClientRect();if(!r.width||!r.height){hide();return;}
    const project=scene.projector(r),a=project(0,.22,0),b=project(1,.22,0),c=project(0,.22,1);
    if(!a||!b||!c){hide();return;}
@@ -80,6 +106,6 @@ const ParkPatrolOverlay=(()=>{
   }
   return {paint,hide};
  }
- return {create};
+ return {create,bandLayers,circlePath,guardMode};
 })();
 if(typeof module!=='undefined')module.exports=ParkPatrolOverlay;

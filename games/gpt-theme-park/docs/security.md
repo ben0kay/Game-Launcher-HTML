@@ -59,3 +59,6 @@ CCTV assignment presentation (v0.5.458): the placement tool no longer pauses the
 
 
 v0.5.460: office markers use `securityCameras.assigned` (including assigned but inactive cameras) and `securityOffices.info.capacity` (declared slots, not active slots). The same transient SVG supports a read-only connected mode using `securityCameras.info(selectedCamera).office`. The selected connection remains green but is dashed and labelled when inactive. Selection, tool changes, modal visibility and park teardown hide or clear it; no persistent overlay or extra simulation timer.
+
+
+SEC-03B guard visualization (v0.5.464): `coverage.guardView` exposes the existing OPS-10B indexed source and eligibility; `visualBands` derives from the same compiled policy inputs. The existing patrol SVG draws one union path per deterrence band, using the strongest guard rather than accumulating overlapping circles. The app samples only the selected guard or the roster while the Security panel is open; positions are tile-centred to match the simulation. Selecting a guard from the all-guard view closes Security; opening Security again shows all. Resting, hidden, disconnected, payroll-paused, dismissed and park-closed guards have no active overlay. Conflicting placement, modal, maximized or POV views suppress it. CCTV and map-layer work remains planned; no simulation or save changes.

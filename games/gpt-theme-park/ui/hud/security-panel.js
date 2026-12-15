@@ -37,6 +37,7 @@ const ParkSecurityPanel=(()=>{
    const root=$('security-'+tab),focused=doc.activeElement?.dataset?.guardId;root.replaceChildren();
    if(tab==='overview'){
     const guard=group(root,'Guard coverage');line(guard,'Employed guards',data.guards.filter(g=>g.status!=='Leaving staff').length);line(guard,'On duty',data.onDuty);line(guard,'Patrolling',data.patrolling);line(guard,'Responding',data.responding);if(!data.open)guard.append(element('p','Park closed · staff influence inactive.'));
+    else {const bands=input.incidents?.coverage?.visualBands??[];if(bands.length)guard.append(element('p','Green zones · '+bands.map(b=>b.radius+' tiles: '+Math.round(b.strength*100)+'%').join(' · ')+' deterrence. Overlaps use the strongest guard.'));}
     const cctv=group(root,'CCTV & offices');line(cctv,'Operational offices',data.operational+' / '+data.offices);line(cctv,'Active cameras',data.active+' / '+data.cameras);line(cctv,'Assigned cameras',data.assigned);line(cctv,'Operational camera slots',data.capacity);
     const totals=group(root,'Session incidents');line(totals,'Active incidents',data.incidents.length);line(totals,'Recorded incidents',data.created);line(totals,'Detected',data.detected);line(totals,'Prevented attempts',data.deterrences);line(totals,'Warnings',data.warnings);line(totals,'Expulsions',data.expulsions);line(totals,'Cancelled / expired',data.cancelled);
    }else if(tab==='guards'){

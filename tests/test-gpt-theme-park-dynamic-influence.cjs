@@ -16,6 +16,11 @@ const first=guard('staff:a',15,15);
 const second=guard('staff:b',13,15);
 coverage.updateGuard(first);
 coverage.updateGuard(second);
+assert.deepEqual(coverage.visualBands,[{radius:5,strength:.8},{radius:10,strength:.5},{radius:15,strength:.2}]);
+const guardView={};
+assert(coverage.guardView(first,guardView).active);
+assert.deepEqual([guardView.x,guardView.z,guardView.radius],[15,15,15]);
+first.rest={};assert(!coverage.guardView(first,guardView).active);delete first.rest;
 for(const [x,z,detected,strength] of [
  [18,19,true,.8],[19,19,false,.5],[21,23,false,.5],[22,23,false,.2],
  [24,27,false,.2],[25,27,false,0]

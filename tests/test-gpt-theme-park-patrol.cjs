@@ -84,3 +84,18 @@ events.pointerdown(ev());events.pointermove(ev(30));events.pointerup(ev(30));ass
 events.pointerdown(ev());events.pointercancel(ev());assert.equal(undos,1);
 input.patrolDraft=null;events.pointerdown(ev());events.pointerup(ev());assert.equal(toolUndo,1);
 console.log('PATROL-01 refinement: shared role colours, closed fills, right-click undo and orbit preservation passed.');
+
+// SEC-03B: combined green coverage is independent of patrol-route visibility.
+assert.equal(Overlay.guardMode(false,{roleId:'security'}),'selected');
+assert.equal(Overlay.guardMode(true,{roleId:'security'}),'all');
+assert.equal(Overlay.guardMode(false,{roleId:'entertainer'}),null);
+const guardBands=[{radius:5,strength:.8},{radius:10,strength:.5},{radius:15,strength:.2}];
+const guardCoverageView={bands:guardBands,tile:2,points:[{x:10,z:20},{x:12,z:20}]};
+const guardContext={overview:false,selected:null,draft:null,plans:new Map(),revision:2,guards:guardCoverageView};
+overlay.paint(guardContext);assert(!('hidden' in svg.attrs));
+const guardGroup=world.childNodes[0].childNodes[2];
+assert.equal(guardGroup.childNodes.length,3);
+assert.equal((guardGroup.childNodes[0].attrs.d.match(/Z/g)||[]).length,2);
+assert.equal(guardGroup.childNodes[0].attrs['fill-rule'],'nonzero');
+const oldGuardPath=guardGroup.childNodes[0].attrs.d;guardCoverageView.points[0].x=14;overlay.paint(guardContext);assert.notEqual(guardGroup.childNodes[0].attrs.d,oldGuardPath);
+overlay.paint({...guardContext,guards:null});assert('hidden' in svg.attrs);

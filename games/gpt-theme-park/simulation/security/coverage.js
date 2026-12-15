@@ -12,6 +12,11 @@ const ParkSecurityCoverage=(()=>{
   const channels=Definitions.guardInfluence(policy);
   const profile=influence.registerStaffRole('security',{eligible:onDuty,channels});
   const deterrence=profile.effects.get('security-deterrence');
+  const visualBands=Object.freeze(channels['security-deterrence'].bands.map(b=>Object.freeze({radius:b.radius,strength:b.strength})));
+  function guardView(worker,out){
+   if(worker?.roleId!=='security'){out.active=false;return out;}
+   return influence.staffCoverage(worker,'security-deterrence',out);
+  }
   const detection=profile.effects.get('security-detection');
   const legacyIds=new WeakMap();
   let serial=0;
@@ -52,7 +57,7 @@ const ParkSecurityCoverage=(()=>{
    }
    return detail?Object.freeze({detected,deterrence:1-remaining,channels:Object.freeze(channels)}):remaining;
   }
-  return {influence,registerCategory,updateGuard,removeGuard,multiplier:read,query:tile=>read(tile,true)};
+  return {influence,visualBands,guardView,registerCategory,updateGuard,removeGuard,multiplier:read,query:tile=>read(tile,true)};
  }
  return {create,onDuty};
 })();

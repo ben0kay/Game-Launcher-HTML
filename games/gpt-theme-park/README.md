@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.463
+# GPT Theme Park — v0.5.464
+
+SEC-03B guard overlay: selecting a guard shows that guard only; opening Security shows all active guards. Reuses `staffCoverage`, authoritative deterrence bands, and the existing projected patrol SVG. Combined band paths avoid false stacking and remain hidden outside the two views or during conflicting tools/POV. CCTV coverage and park-map layers remain separate planned work. No simulation or saved-state changes.
 
 OPS-10E.1 — Stagger first entertainment checks over five park minutes in 50 stable visitor-ID phases; repeat checks keep the existing mood-based intervals and 45-minute cooldown. Admission welcomes use the same schedule. No visitor capacity cap or balance changes. A fixed diagnostic ring, early channel rejection and a cheap non-performer render guard reduce work. Isolated actual-module stress fixtures at 500/1,000/2,500/5,000 co-located visitors reduced peak encounters per 0.1 simulation-second slice from 500/1,000/2,500/5,000 to 10/20/50/100 with identical delivered totals. This is an operation-count result, not measured FPS. Debug captures include query, candidate and encounter counts and frame peaks. Full park/device profiling and balance remain open.
 

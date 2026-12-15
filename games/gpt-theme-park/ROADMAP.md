@@ -1008,7 +1008,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 **In progress — SEC-03A implemented in v0.5.449** · `sec-03`
 
 - SEC-03A — compact/maximized Security insight, guard roster and map focus, CCTV/office capacity, incident counters and bounded active/recent lists. Read-only, visible-only sampling; no fabricated park security rating. Detection delay is labeled separately from response duration.
-- SEC-03B (planned) — live guard and CCTV coverage overlay using OPS-10B and existing camera caches.
+- SEC-03B (in progress) — guard coverage implemented v0.5.464: selected guard only, or all active guards with Security insight open; shared OPS-10B profiles and projected patrol SVG. CCTV coverage, gaps and optional park-map layer remain planned.
 - SEC-03C (planned) — incident map markers, alerts and response tracking; extend authoritative timing if required.
 
 - Requires SEC-01/02. Add a compact right-side Security insight using existing maximize, roster, map-focus, QOL overlay and refresh contracts. Show guard states, camera/office counts and capacity, active/recent incidents, response times, warnings, expulsions and measured security score; expose provisional balance and actual outcomes without fabricated rating.

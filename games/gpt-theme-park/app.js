@@ -248,6 +248,20 @@
  const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.()});
  const securityPanel=ParkSecurityPanel.create({$,getData:()=>inPark?{workers:crew.workers,builds:state.builds,items:M.items,incidents:visitors.securityIncidents,offices:securityOffices,cameras:securityCameras,open:gateAdmission?.isOpen()===true}:null,onLocate:id=>{const worker=crew.workers.find(w=>w.id===id);if(worker)locateStaff(worker,true);}});
  const parkMap=ParkMapPanel.create({$,M,presets:ParkTrackPresets,getPark:()=>inPark?state:null,onLocate:b=>{if(!state.builds.includes(b))return;const f=M.footprint(b.id,b.x,b.z,b.rot);showInsight(null);closeGuest();closeStaff();selectStructure(b);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate();}});
+ const guardCoverage={bands:null,tile:M.TILE,points:[]},guardPointPool=[],guardSample={};
+ function visibleGuardCoverage(){
+  const mode=ParkPatrolOverlay.guardMode(insight==='security',selectedStaff);
+  if(!mode||!active()||placementActive()||patrolDraft||loadDialog.open||insightMaximize.active||document.querySelector('dialog[open]'))return null;
+  const service=visitors.securityIncidents?.coverage;if(!service)return null;
+  guardCoverage.bands=service.visualBands;const points=guardCoverage.points;let count=0;
+  function add(worker){
+   if(worker?.roleId!=='security'||!service.guardView(worker,guardSample).active)return;
+   const point=guardPointPool[count]??(guardPointPool[count]={x:0,z:0});
+   point.x=(guardSample.x+.5)*M.TILE;point.z=(guardSample.z+.5)*M.TILE;points[count++]=point;
+  }
+  if(mode==='all'){for(const worker of crew.workers)add(worker);}else add(selectedStaff);
+  points.length=count;return count?guardCoverage:null;
+ }
  const entertainerCoverage={};
  function selectedEntertainment(){
   const service=visitors.entertainment,worker=selectedStaff;
@@ -872,6 +886,7 @@
   invalidate();
  }
  function selectStaff(worker){
+  if(worker.roleId==='security'&&insight==='security')showInsight(null);
   closeGuest();closeStructure();selectedStaff=worker;patrolDraft=null;
   $('staff-inspector').hidden=false;layoutGuestCard();paintStaff();parkMap.refreshLayer('entertainer');invalidate();
  }
@@ -1563,7 +1578,7 @@
  else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
  if(cameraAssignment&&refreshCameraAssignment(false,now)){previewCameraAssignment();frames.dirty=true;}
  assetHover.validate();transportUI.validate();cursorHint.refresh();
- if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment();if(insight==='staff'||patrolDraft?.plan||coverage){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,guards,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(active()&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]')){
