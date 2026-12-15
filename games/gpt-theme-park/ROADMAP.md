@@ -2155,6 +2155,45 @@ PARKMAP-01 — v0.5.451: the right HUD opens a maximizable read-only Canvas2D ma
 - Requires PARKMAP-01 and the relevant UTIL network phases. Display actual power lines, water pipes, supply nodes, service coverage and disconnected/overloaded infrastructure using the same layer registry. Hide unavailable layers or label them planned until authoritative network data exists.
 - Reuse utility topology and status; no duplicate connectivity, power simulation, save data or map editor. Verify network changes, layer coexistence and large-park performance.
 
+
+### Idea 36 — Immersive POV building detail
+
+**Planned** · `gpt-park-extra-36`
+
+- Build upon the existing game rather than recreating it. Introduce optional, proximity-based visual detail for live visitor POV and free-walking POV only. Preserve the existing base model in every camera; use additive static and animated detail layers by default, with optional registered alternate visual meshes only when the asset requires them. Explicitly exclude management, staff/ride-specific POV unless the selected visitor is walking, CCTV (including simultaneous feeds), title cinematics, map, previews and thumbnails. No new gameplay, staffing, navigation, collisions or saved building state. IPD-01 is Codex's foundation; the lemonade stand is the first ChatGPT art pilot.
+
+#### IPD-01 — Shared immersive detail foundation (Codex)
+
+**Planned** · `ipd-01`
+
+- Read latest main, root/local AGENTS.md, lessons learned.md, building-creation and runtime standards, Idea 36, existing assets/model registry, static-chunks, mesh-buffers, rendering/scene.js, rendering/pov/perspective-camera.js, rendering/pov/feed-target.js, ui/pov/walking-view.js and free-walk.js. Audit actual camera session identity and simultaneous CCTV capture path; reuse current render ownership, geometry/material builders, GPU buffer lifecycle and camera state. Do not infer eligibility from perspective projection alone.
+- Register opt-in providers by stable asset ID/capability, with asset-local static detail builders, optional bounded cosmetic animated builders and optional replacement mesh support (only if the existing base can be safely suppressed per eligible pass without rebuilding global static chunks; otherwise document as deferred). Use authoritative building ID, position, rotation, height and visual/layout revisions; gate details on construction completion and appropriate operating state. No asset-ID branches in the scene or second asset catalogue.
+- Use an explicit render-pass/camera intent contract: live walking visitor POV and free-walk opt in; all other modes and offscreen CCTV captures opt out even during immersive POV. Preserve the ordinary model, projection, state and shadow/GL restoration. No duplicate scene, global camera mutation, separate simulation or permanent per-building geometry. Keep details absent from thumbnails, previews, title, map and management.
+- Select nearby eligible buildings through existing spatial/layout infrastructure where suitable, at a bounded cadence with hysteresis and conservative view culling. Initial configurable trial distances in tiles: animated detail within 12, static within 24; outside use base only. Use shared/cached geometry and materials, lazy creation, bounded pooled or reusable resources, activation/build budgets and cold eviction; avoid full-park scans per frame, global static chunk rebuilds on camera motion, per-frame uploads of static detail, and updates for inactive animations. Handle mode exit, pause/reduced motion, move/rotate, removal, construction, closure, load/reset and context disposal. Reuse profiler counters or add capture-scoped active meshes, builds/uploads, CPU cost and resource counts.
+- Add device-local Immersive POV Detail Off/Low/Medium/High through the existing graphics settings; choose conservative defaults and document tier budgets. Off and excluded passes incur no detail preparation or draw work. Preserve mobile controls, PWA/script order, CommonJS tests and settings compatibility. Provide a minimal existing-asset pilot on the lemonade stand (one simple counter prop, optionally a bounded idle transform) to prove the full path; defer detailed interior, worker art and purchase animations to IPD-02.
+- Document the provider authoring recipe, coordinate/visibility contracts, lifecycle, resource limits and how future service events can drive cosmetic animations without gameplay mutations. Add focused regressions for eligible/excluded modes, simultaneous CCTV, distance hysteresis, limits, rotation/placement lifecycle, disabled/reduced-motion behavior, cleanup, repeated entry/exit and base parity. Run focused checks and node core/check.cjs; compare matched management/POV profiler captures and browser desktop/mobile where available; report actual tests and device gaps. Update roadmap, Ideas, README, scoped instructions and game release notes. Do not begin IPD-02.
+
+#### IPD-02 — Lemonade stand immersive pilot (ChatGPT)
+
+**Planned** · `ipd-02`
+
+- Requires verified IPD-01 provider contract. Preserve the existing lemonade stand exterior, placement and service access; use the registered local detail layer to furnish the serving counter with lemonade dispensers/liquid, paper cups, lemons, preparation surface, shelves, cash register and a menu board showing the authoritative price.
+- Add one cosmetic shop attendant behind the counter using shared character primitives and cached templates. No recruitment, payroll, needs, pathfinding, independent AI or gameplay staff requirement. Use subtle idle movement and bounded serving animation driven by real successful lemonade transactions where supported; no fake transactions, offscreen animation work or simulation effects. Closed/unavailable shops should show appropriate inactive detail.
+- Check close-up first-person composition, rotated copies, construction/closure, toggling POV and graphics tiers, CCTV exclusion and matched management/POV CPU, frame times, triangles, draws and memory on desktop/mobile where available. Adjust detail budgets using evidence before wider rollout.
+
+#### IPD-03 — Immersive asset expansion (ChatGPT)
+
+**Planned** · `ipd-03`
+
+- Requires IPD-02 visual and performance acceptance. Add localized providers incrementally for burger stand (grill, cook, ingredients), balloon shop (racks and assistant), restaurant (visible furnishings), carnival games (prizes/operator), ride stations (controls), and selected facilities such as Trauma Centre, research centre and security office (interiors only in eligible player POV). Reuse shared prop/character libraries, never add bespoke global render logic.
+- Keep all additions optional, bounded and cosmetic; respect the existing footprint, access, operations and state. Use alternate visual mesh only when necessary and supported by IPD-01. Test each asset independently and monitor aggregate budgets in dense parks.
+
+#### IPD-04 — Immersive atmosphere (future ChatGPT)
+
+**Planned** · `ipd-04`
+
+- After the pilot and asset expansion, consider nearby spatial ambience (grills, machinery, shop activity), small animated machinery and environmental effects. Reuse existing audio mixer, positional audio if available, motion settings and IPD lifecycle/budgets. Limit concurrent emitters and update only eligible nearby assets; exclude CCTV and management, clean up on exit and preserve gameplay, saves and controls. Any actual playable visitor interactions remain WILD-17, not this visual system.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`

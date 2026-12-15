@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.483
 
+Roadmap planning only — Major Plan 5 Idea 36 (IPD-01–04): optional proximity-based building details in live visitor walking POV and free-walk only, explicitly excluding CCTV and management. Codex establishes the reusable render foundation and minimal lemonade stand fixture; ChatGPT authors the full lemonade stand pilot before wider asset expansion. No gameplay, save or version changes. Arcade Ideas mirror regenerated.
+
 MED-02B/C — v0.5.483: Trauma Centre preparation complete. Shared medical facility registry exposes central reachable public entrance/exit, rotated door, six indoor logical bed anchors, four painted standby posts, zero occupancy and disabled admissions. Compact inspector shows access, physical readiness and planned bed capacity. Medics use existing uniform details and a cached handheld first-aid kit; persistent red/amber/green patient crosses pulse through the bounded thought-bubble pool with motion settings respected. No injury risk, dispatch, bed claims, standby movement, treatment duration or save changes. MED-03 owns actual admission and coordinated response. Focused regression added; live browser/device and CI verification pending.
 
 SEC-02B balance — CCTV deterrence increased from 35% to 75% across its unchanged 12-tile circular range. Overlapping cameras use the strongest source; guard deterrence still combines multiplicatively (95% reduction with an 80% guard). Directional detection, scan timing, office capacity, costs and saves are unchanged.
