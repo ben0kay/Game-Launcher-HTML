@@ -34,7 +34,7 @@ For non-staff emitters, call `registerSource(id, profile, tile, owner)`, `update
 
 The index visits only nearby 16-tile buckets and uses squared distances before evaluating a profile. Guard detection and deterrence use one nearest-guard scan because all guards share the same profile. The security adapter applies those two channels to the existing coverage result and combines guard and CCTV deterrence multiplicatively. The index does not apply visitor effects, move employees, dispatch jobs or render overlays.
 
-OPS-10C can register entertainer channels here and apply encounter effects through visitor needs. D reads the same coverage for overlays, E uses the real winning source for statistics, F reuses that source and the encounter cooldown, G keeps visual variants cosmetic, and H profiles the same index under representative load.
+OPS-10C registers entertainer channels here and applies bounded walking, welcome and queue encounters through visitor needs with a shared cooldown and stable source attribution. OPS-10D reads the same coverage for overlays and the actual encounter outcomes for statistics and guest memories; visual variants remain cosmetic. OPS-10E profiles the same index under representative load.
 
 ## Query benchmark
 

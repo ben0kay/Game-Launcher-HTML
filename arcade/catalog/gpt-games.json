@@ -941,18 +941,10 @@
             "id": "ops-10",
             "title": "Phase 11 — Entertainers & dynamic staff influence (OPS-10)",
             "items": [
-              "Build upon the existing game rather than recreating it. Implement OPS-10A–H before the final OPS-09 shift layer; the phase number is stable, not the execution order. Keep entertainment optional and free to guests; parks without entertainers retain their existing behaviour.",
+              "Build upon the existing game rather than recreating it. Condensed plan: OPS-10B remains implemented; complete OPS-10C (Codex), OPS-10D (ChatGPT), then OPS-10E (Codex) before final OPS-09 shifts. Former OPS-10A and F are merged into C; the patrol behaviour portion of D also moves to C. Former E (statistics/memories) and G (cosmetics) merge into D; former H (verification) becomes E. Retired standalone IDs A/F/G/H are historical references only. Entertainment remains optional and free; parks without entertainers retain their existing behaviour.",
               "Reuse the entertainer role, shared recruitment, payroll, welfare, patrols, job eligibility, visitor needs/happiness, memories, overlays, crowd batching and park clock. Static scenery and moving staff influence remain separate effect channels; share only appropriate spatial utilities. No parallel staff, rating, navigation or needs engine. SHOW-06 consumes the same employees later."
             ],
             "subphases": [
-              {
-                "id": "ops-10a",
-                "title": "OPS-10A — Recruitment, qualifications & wages",
-                "items": [
-                  "Activate the existing entertainer role ID through assets/staff/catalogue.js. Author five qualification levels, applicants, shared uniforms and daily wages; illustrative 1–5-star wage rates $25/$35/$45/$60/$80. Reuse roster, recruitment, hiring, payroll, needs and welfare. Use existing automatic roaming and reachable two-point patrols, no new staff building or required entertainer staffing.",
-                  "Define one eligibility boundary for active, funded entertainers inside the park, excluding travel to welfare, breaks, dismissal, egress, other assigned jobs and future off-duty states. Preserve existing role IDs, saved employees and all other jobs; no shift implementation here."
-                ]
-              },
               {
                 "id": "ops-10b",
                 "title": "OPS-10B — Shared dynamic spatial influence",
@@ -964,56 +956,43 @@
               },
               {
                 "id": "ops-10c",
-                "title": "OPS-10C — Happiness, boredom & age appreciation",
+                "title": "OPS-10C — Functional entertainers (Codex)",
                 "items": [
+                  "Activate the existing entertainer role ID through assets/staff/catalogue.js. Author five qualification levels, applicants, shared uniforms and daily wages; illustrative 1–5-star wage rates $25/$35/$45/$60/$80. Reuse roster, recruitment, hiring, payroll, needs and welfare. Use existing automatic roaming and reachable two-point patrols, no new staff building or required entertainer staffing.",
+                  "Define one eligibility boundary for active, funded entertainers inside the park, excluding travel to welfare, breaks, dismissal, egress, other assigned jobs and future off-duty states. Preserve existing role IDs, saved employees and all other jobs; no shift implementation here.",
                   "Register happiness and boredom channels in the OPS-10B service and apply effects through the existing encounter rules.",
-                  "Use bounded encounters with one guest-wide entertainment cooldown (initial proposal 45 park minutes via Calendar.toSimulationSeconds, tune with H), no per-entertainer cooldown exploit. Apply via shared needs/event path; settle deferred needs first so FOUND-04 modes cannot duplicate or lose effects. Walking visitors receive distance-scaled happiness and boredom relief; do not satisfy hunger, thirst, toilet, fatigue or reset visit length. Preserve departure and activity policies.",
-                  "Illustrative 1–5-star radius in tiles: 3/4/5/6/7; happiness points: +2/+3/+4/+5/+6; boredom relief points: 5/8/12/16/20. Age appreciation: Child 1.5×, Teen 0.8×, Adult 1×, Older adult 1.1×. Clamp actual mood and boredom to 0–100; reduce underlying exploring elapsed consistently with current boredom formula, not just the displayed value. No full boredom reset, free money, park-wide mood bonus or artificial rating. Values provisional, centralized and measurable."
+                  "Use bounded encounters with one guest-wide entertainment cooldown (initial proposal 45 park minutes via Calendar.toSimulationSeconds, tune with OPS-10E), no per-entertainer cooldown exploit. Apply via shared needs/event path; settle deferred needs first so FOUND-04 modes cannot duplicate or lose effects. Walking visitors receive distance-scaled happiness and boredom relief; do not satisfy hunger, thirst, toilet, fatigue or reset visit length. Preserve departure and activity policies.",
+                  "Illustrative 1–5-star radius in tiles: 3/4/5/6/7; happiness points: +2/+3/+4/+5/+6; boredom relief points: 5/8/12/16/20. Age appreciation: Child 1.5×, Teen 0.8×, Adult 1×, Older adult 1.1×. Clamp actual mood and boredom to 0–100; reduce underlying exploring elapsed consistently with current boredom formula, not just the displayed value. No full boredom reset, free money, park-wide mood bonus or artificial rating. Values provisional, centralized and measurable.",
+                  "Reuse existing two-point staff patrol route and selection APIs. Allow automatic roaming or selected reachable patrol endpoints, including inside gate plaza, queue approaches, family zones and long paths. Reuse desktop/mobile placement and overlay interactions; cancel safely, preserve previous assignment, validate path edits and resume patrol after welfare. No automatic new zoning engine.",
+                  "Use the OPS-10B source and the same encounter cooldown for welcomes and queue entertainment.",
+                  "Reward gate patrols through one actual welcome encounter per admitted guest, only inside the park and in active influence shortly after entry; no benefit to rejected guests, no extra fee, no duplicate rewards with the ordinary encounter. Preserve ticket transaction and gate routing. Use the same cooldown, source attribution and age effects; welcome memory is optional evidence.",
+                  "For physically present queued visitors within reach, offer a bounded temporary reduction in queue-related mood penalty rather than altering queue tolerance, capacity, boarding or dispatch. Preserve attendant tolerance snapshots and existing abandonment checks. No wall/indoor entertainment through inaccessible geometry where existing cheap access checks can exclude it; no per-guest LOS raycasts. Exclude riding, indoor, outside and departing guests from new encounters. Reuse shared visitor state and needs paths.",
+                  "Expose one bounded, source-attributed encounter outcome contract for OPS-10D statistics and guest memories; use one deterministic winning source per encounter, not independent sources for each effect. Include focused regressions and a working end-to-end hire/patrol/encounter pilot. Defer special costumes, custom overlays and full scale balancing."
                 ]
               },
               {
                 "id": "ops-10d",
-                "title": "OPS-10D — Patrol assignment & coverage overlay",
+                "title": "OPS-10D — Management, statistics & visuals (ChatGPT)",
                 "items": [
                   "Read OPS-10B profiles and active sources for the coverage overlay.",
-                  "Reuse existing two-point staff patrol route and selection APIs. Allow automatic roaming or selected reachable patrol endpoints, including inside gate plaza, queue approaches, family zones and long paths. Reuse desktop/mobile placement and overlay interactions; cancel safely, preserve previous assignment, validate path edits and resume patrol after welfare. No automatic new zoning engine.",
-                  "Selected entertainer shows current influence radius and optional planned patrol coverage using shared batched overlays. Distinguish active coverage from planned route, disconnected and absent states. Do not display permanent circles for every employee or add per-frame mesh rebuilds."
+                  "Selected entertainer shows current influence radius and optional planned patrol coverage using shared batched overlays. Distinguish active coverage from planned route, disconnected and absent states. Do not display permanent circles for every employee or add per-frame mesh rebuilds.",
+                  "Attribute real encounters to the OPS-10B winning source.",
+                  "Record actual successful encounters, happiness/boredom points restored, distinct visitors served per park day (bounded per-guest/source accounting, no unbounded history), and current patrol status. Separate encounters from unique people and planned coverage from actual results. Reuse staff inspector/roster, park-day clock and existing aggregation; reset daily metrics correctly and avoid fake samples.",
+                  "Register bounded positive entertainment/welcome memories and thoughts via existing visitor experience registry. Record only actual meaningful outcomes, not every tick; attribution must match the source applied. Feed future ratings/reviews only through real observed evidence; no direct rating or arrival bonus. Support OPS-08 coverage without a second dashboard or economy.",
+                  "Read existing staff activity for visual cues and keep OPS-10B influence independent of cosmetics.",
+                  "Author a distinctive entertainer uniform and optional cosmetic mascot/jester/magician variants through existing character templates, role metadata and crowd batching; select appearance once, use cached equipment/poses and subtle waves or juggling gestures while working. Keep all motion and visual effects cosmetic, respect reduced-motion and device settings.",
+                  "Costume-specific preferences and show staffing are optional later extensions; no new gameplay dependencies or individual draw calls. SHOW-06 later uses real staff at registered performer posts and disables roaming influence while assigned there.",
+                  "Requires completed OPS-10C; consume its real encounter results and existing overlays, staff inspector and crowd renderer. No parallel simulation or new staff jobs."
                 ]
               },
               {
                 "id": "ops-10e",
-                "title": "OPS-10E — Staff statistics & guest experience",
-                "items": [
-                  "Attribute real encounters to the OPS-10B winning source.",
-                  "Record actual successful encounters, happiness/boredom points restored, distinct visitors served per park day (bounded per-guest/source accounting, no unbounded history), and current patrol status. Separate encounters from unique people and planned coverage from actual results. Reuse staff inspector/roster, park-day clock and existing aggregation; reset daily metrics correctly and avoid fake samples.",
-                  "Register bounded positive entertainment/welcome memories and thoughts via existing visitor experience registry. Record only actual meaningful outcomes, not every tick; attribution must match the source applied. Feed future ratings/reviews only through real observed evidence; no direct rating or arrival bonus. Support OPS-08 coverage without a second dashboard or economy."
-                ]
-              },
-              {
-                "id": "ops-10f",
-                "title": "OPS-10F — Entrance welcomes & queue entertainment",
-                "items": [
-                  "Use the OPS-10B source and the same encounter cooldown for welcomes and queue entertainment.",
-                  "Reward gate patrols through one actual welcome encounter per admitted guest, only inside the park and in active influence shortly after entry; no benefit to rejected guests, no extra fee, no duplicate rewards with the ordinary encounter. Preserve ticket transaction and gate routing. Use the same cooldown, source attribution and age effects; welcome memory is optional evidence.",
-                  "For physically present queued visitors within reach, offer a bounded temporary reduction in queue-related mood penalty rather than altering queue tolerance, capacity, boarding or dispatch. Preserve attendant tolerance snapshots and existing abandonment checks. No wall/indoor entertainment through inaccessible geometry where existing cheap access checks can exclude it; no per-guest LOS raycasts. Exclude riding, indoor, outside and departing guests from new encounters. Reuse shared visitor state and needs paths."
-                ]
-              },
-              {
-                "id": "ops-10g",
-                "title": "OPS-10G — Costumes, gestures & visual polish",
-                "items": [
-                  "Read existing staff activity for visual cues and keep OPS-10B influence independent of cosmetics.",
-                  "Author a distinctive entertainer uniform and optional cosmetic mascot/jester/magician variants through existing character templates, role metadata and crowd batching; select appearance once, use cached equipment/poses and subtle waves or juggling gestures while working. Keep all motion and visual effects cosmetic, respect reduced-motion and device settings.",
-                  "Costume-specific preferences and show staffing are optional later extensions; no new gameplay dependencies or individual draw calls. SHOW-06 later uses real staff at registered performer posts and disables roaming influence while assigned there."
-                ]
-              },
-              {
-                "id": "ops-10h",
-                "title": "OPS-10H — Balance, performance & integrated verification",
+                "title": "OPS-10E — Performance, balancing & integrated verification (Codex)",
                 "items": [
                   "Profile the shared OPS-10B index with representative staff and guest populations.",
                   "Test no-entertainer parity, all qualification/age combinations, distance falloff, overlapping sources, shared cooldown, boredom elapsed consistency, queue vs attendant independence, gate admissions, patrol routing, breaks, payroll suspension, dismissal, closure, saves/old saves, pause and 1×/2×/4×. Test all routine-needs modes and independent parks; do not introduce offline rewards or save compatibility regressions.",
-                  "Compare actual visitor happiness, unhappy departures, park-time stay, encounters per wage, overlap and queue outcomes for gate/plaza/queue/quiet-area patrols. Tune provisional values without making unmet needs irrelevant. Measure warmed 1,000+ guest desktop/mobile simulation and crowd cost; no claimed FPS without evidence. Run focused tests and core/check.cjs; document results and outstanding checks. Keep OPS-09 shifts and SHOW-06 venue staffing separate."
+                  "Compare actual visitor happiness, unhappy departures, park-time stay, encounters per wage, overlap and queue outcomes for gate/plaza/queue/quiet-area patrols. Tune provisional values without making unmet needs irrelevant. Measure warmed 1,000+ guest desktop/mobile simulation and crowd cost; no claimed FPS without evidence. Run focused tests and core/check.cjs; document results and outstanding checks. Keep OPS-09 shifts and SHOW-06 venue staffing separate.",
+                  "Requires OPS-10C/D. Preserve actual test results and document any device/CI limitations."
                 ]
               }
             ]

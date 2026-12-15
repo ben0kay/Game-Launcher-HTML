@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.450
 
+Roadmap planning only — Major Plan 3 OPS-10: retain implemented OPS-10B and condense the remaining entertainer work into OPS-10C functional entertainers, OPS-10D management/statistics/visuals and OPS-10E performance/balancing. Former A/F/G/H are merged or retired as documented in the roadmap. SHOW-06 and OPS-09 remain separate. No gameplay, save or version changes.
+
 SEC-02C — `ui/pov/cctv-panel.js` owns the office-linked CCTV monitor, quality scheduler and live view lifecycle; `rendering/pov/feed-target.js` owns a reusable offscreen colour/depth target and flipped pixel readback. `rendering/scene.js` renders the existing park from each authoritative feedPose, without placement overlays or shadow passes. The monitor uses a total budget of 2/4/6 captures per second (not per camera), enlarges one selected feed, and releases the target on close. Fixed the shadowed perspective basis in walking/ride POV. No security balance, simulation or save changes. Browser and device performance verification outstanding.
 
 Roadmap planning only — Major Plan 5 Idea 35 (PARKMAP-01–03): right-HUD interactive 2D map with simplified paths and colour-coded building footprints, reusable staff/management overlays and later utility networks. Reuse QOL-04, OPS-10B, SEC-03 and UTIL data. Ideas mirror regenerated; no gameplay, save or game version changes.
