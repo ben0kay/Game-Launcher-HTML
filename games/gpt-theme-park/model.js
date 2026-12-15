@@ -422,17 +422,24 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const {isDown,downReasons,hasBreakdown,available:operationalAvailable,buildingState,resolve:operationalState}=Operational.create({constructing,implicitBreakdown});
  const Utilities=typeof ParkUtilities!=='undefined'?ParkUtilities:require('./simulation/utilities/manager.js');
  const utilities=Utilities.create({items,available:operationalAvailable});
- function setDownReason(b,reason,active,park,worker){
+ function setDownReason(b,reason,active,park,worker,severity){
   if(!maintainable(b)||!(reason==='maintenance'?mechanicRepair(b):shutdownReasons.includes(reason)))return false;
   if(reason==='manual')b.open=!active;
   else if(active){
    if(b[reason]!==true){
     b[reason]=true;
     if(reason==='breakdown'&&!implicitBreakdown(b))Maintenance.record(b,'breakdowns',park,worker);
+    if(reason==='breakdown'&&severity!==undefined)maintenance.startBreakdown(b,severity);
     if(reason==='maintenance')Maintenance.record(b,'maintenanceClosures',park,worker);
    }
   }
-  else {delete b[reason];if(reason==='breakdown')delete b.repairWork;}
+  else {
+   if(reason==='breakdown'){
+    if(maintenance.teamBreakdown(b))return false;
+    delete b.repairWork;delete b.breakdownIncident;
+   }
+   delete b[reason];
+  }
   return true;
  }
  const WasteFacilityState=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('./simulation/waste/facility-state.js');
@@ -446,8 +453,9 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   if(Number.isFinite(source.wearMultiplier))b.wearMultiplier=Math.max(.8,Math.min(2.25,source.wearMultiplier));
   for(const reason of ['breakdown','hazard'])if(source[reason]===true)b[reason]=true;
   Maintenance.copyService(b,source);
+  Maintenance.copyBreakdown(b,source,items[b.id]);
   if(!mechanicRepair(b)){delete b.serviceWork;delete b.serviceQuality;}
-  if(b.breakdown&&mechanicRepair(b)&&Number.isFinite(source.repairWork))
+  if(b.breakdown&&mechanicRepair(b)&&!maintenance.awaitingApproval(b)&&Number.isFinite(source.repairWork))
    b.repairWork=Math.max(0,Math.min(1,source.repairWork));
  }
  function newBuild(s,id,x,z,rot){

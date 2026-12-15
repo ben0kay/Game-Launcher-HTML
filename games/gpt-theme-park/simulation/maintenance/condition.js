@@ -2,6 +2,30 @@
 
 const ParkConditionMaintenance=(()=>{
  const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
+ const breakdownSeverities=Object.freeze({
+  breakdown:Object.freeze({label:'Breakdown',weight:70,mechanics:1,duration:1}),
+  major_breakdown:Object.freeze({label:'Major Breakdown',weight:25,mechanics:2,duration:2}),
+  critical_breakdown:Object.freeze({label:'Critical Breakdown',weight:5,mechanics:3,duration:4,partsRate:.10,minimumParts:100})
+ });
+ const ordinary='breakdown';
+ const severityEntries=Object.entries(breakdownSeverities);
+ const totalSeverityWeight=severityEntries.reduce((sum,[,def])=>sum+def.weight,0);
+ function rollSeverity(random){
+  let draw=random()*totalSeverityWeight;
+  for(const [id,def] of severityEntries){draw-=def.weight;if(draw<0)return id;}
+  return severityEntries.at(-1)[0];
+ }
+ function copyBreakdown(build,source,item){
+  const input=source.breakdownIncident;
+  if(!build.breakdown||!item?.ride||!item.conditionProfile?.mechanic||!input||
+     !Object.hasOwn(breakdownSeverities,input.severity)||!Number.isSafeInteger(input.id)||input.id<1)return;
+  const {id,severity}=input,def=breakdownSeverities[severity];
+  if(!def.partsRate){build.breakdownIncident=Object.freeze({id,severity});return;}
+  const quote=Number.isSafeInteger(input.quote)&&input.quote>=def.minimumParts?input.quote:
+   Math.max(def.minimumParts,Math.ceil(item.cost*def.partsRate));
+  const paid=input.approval==='approved'&&input.paid===quote&&input.quote===quote;
+  build.breakdownIncident=Object.freeze({id,severity,quote,approval:paid?'approved':input.approval==='declined'?'declined':'pending',paid:paid?quote:0});
+ }
  const policies=Object.freeze({
   reactive:Object.freeze({label:'Reactive',threshold:null}),
   economy:Object.freeze({label:'Economy',threshold:65}),
@@ -62,7 +86,8 @@ const ParkConditionMaintenance=(()=>{
   if(cost)measure(build,'spending',cost,park);
   if(!Number.isFinite(park.minutes))return;
   const history=park.maintenanceHistory??=[];
-  history.push({type:id,asset:build.id,minute:park.minutes,staff:worker?.record?.id,stars:worker?.stars??0,cost});
+  const staff=worker?.record?.id;
+  history.push({type:id,asset:build.id,minute:park.minutes,...(staff===undefined?{}:{staff}),stars:worker?.stars??0,cost});
   if(history.length>24)history.shift();
  }
  function measure(build,id,amount,park){
@@ -166,19 +191,45 @@ const ParkConditionMaintenance=(()=>{
     if(!exposure||(!p.failure&&b.condition>threshold))continue;
     const weatherRisk=weather?weatherFactor(weather.breakdownRiskMultiplier):1;
     const hazardPerHour=failureHazard(p,b.condition)*factor(resistance(b))*upgradeEffects.factor(b,'breakdownRiskMultiplier')*weatherRisk*exposure;
-    if(hazardPerHour>0&&random()<-Math.expm1(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true,park);
+    if(hazardPerHour>0&&random()<-Math.expm1(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true,park,null,p.mechanic&&items[b.id].ride?rollSeverity(random):ordinary);
    }
   }
+  function startBreakdown(b,severity){
+   if(!b.breakdown||b.breakdownIncident||!items[b.id]?.ride||!mechanicRepair(b)||!Object.hasOwn(breakdownSeverities,severity))return;
+   const def=breakdownSeverities[severity],id=b.maintenanceCounts?.breakdowns??1;
+   const parts=def.partsRate?{quote:Math.max(def.minimumParts,Math.ceil(items[b.id].cost*def.partsRate)),approval:'pending',paid:0}:{};
+   b.breakdownIncident=Object.freeze({id,severity,...parts});
+  }
+  function breakdownInfo(b){
+   const incident=b.breakdown&&b.breakdownIncident;
+   const severity=incident?.severity??ordinary;
+   return {incident,severity,...breakdownSeverities[severity],approval:incident?.approval,quote:incident?.quote??0};
+  }
+  const teamBreakdown=b=>!!b.breakdown&&b.breakdownIncident?.severity!==undefined&&b.breakdownIncident.severity!==ordinary;
+  const awaitingApproval=b=>!!(b.breakdown&&b.breakdownIncident?.quote&&b.breakdownIncident.approval!=='approved');
+  function approveBreakdown(b,park,expected,accept=true){
+   if(!expected||b?.breakdownIncident!==expected||!awaitingApproval(b)||!park?.builds?.includes(b))
+    return {ok:false,reason:'This repair approval is no longer available'};
+   const {quote}=expected;
+   if(accept&&(!Number.isFinite(park.cash)||!Finance.tryExpense(park,'maintenance',quote)))
+    return {ok:false,reason:'Insufficient funds for repair parts'};
+   b.breakdownIncident=Object.freeze({...expected,approval:accept?'approved':'declined',paid:accept?quote:0});
+   if(accept){recordPaidRepair(park,quote);measure(b,'spending',quote,park);}
+   return {ok:true};
+  }
   const repairCost=b=>profile(b)?.fixedRepairCost??Math.max(10,Math.ceil((items[b.id]?.cost??0)*.12*(100-condition(b))/100));
-  function finishRepair(b,park=null,worker=null,cost=0){
-   if(!profile(b)||constructing(b))return false;
+  function finishRepair(b,park=null,worker=null,cost=0,expected=null){
+   if(!profile(b)||constructing(b)||teamBreakdown(b)&&
+      (expected!==b.breakdownIncident||awaitingApproval(b)||b.repairWork!==1))return false;
+   if(expected&&(!b.breakdown||b.breakdownIncident!==expected))return false;
+   delete b.breakdownIncident;
    b.condition=100;delete b.serviceWork;delete b.serviceQuality;
    setDownReason(b,'breakdown',false);
    record(b,'repairs',park,worker,cost);
    return true;
   }
   function repairBuilding(b,state){
-   if(engineeringClaims.has(b)||!profile(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
+   if(teamBreakdown(b)||engineeringClaims.has(b)||!profile(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
    const cost=repairCost(b);
    Finance.change(state,'maintenance',-cost);recordPaidRepair(state,cost);return finishRepair(b,state,null,cost);
   }
@@ -191,8 +242,8 @@ const ParkConditionMaintenance=(()=>{
    record(build,'services',park,worker);
    return true;
   }
-  return {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding,finishService,claim,claimed,policies,policyId,setPolicy,measure};
+  return {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding,startBreakdown,breakdownInfo,teamBreakdown,awaitingApproval,approveBreakdown,finishService,claim,claimed,policies,policyId,setPolicy,measure};
  }
- return {resolveProfile,create,failureHazard,servicePolicy,policies,copyService,copyPark,record};
+ return {resolveProfile,create,breakdownSeverities,copyBreakdown,failureHazard,servicePolicy,policies,copyService,copyPark,record};
 })();
 if(typeof module!=='undefined')module.exports=ParkConditionMaintenance;

@@ -60,13 +60,19 @@ const ParkInspectorShared=(()=>{
      if(showBase)text(root+'-baseline','Base '+formatRate(baseline,unit));
     }
    }};
+  let approvalShown=null;
   const maintenance={id:'maintenance',root:'building-maintenance',matches:({b})=>M.maintainable(b),
    bind(on){
     on('building-manual','click',({b})=>{
      if(M.setDownReason(b,'manual',b.open!==false)){actions.refreshOperatingStatistics?.();paint();actions.invalidate();}
     });
     on('building-repair','click',({b,state})=>{
-     if(M.repairBuilding(b,state)){actions.refreshOperatingStatistics?.();actions.paintClock();paint();actions.invalidate();}
+     const repaired=M.maintenance.awaitingApproval(b)?
+      M.maintenance.approveBreakdown(b,state,approvalShown).ok:M.repairBuilding(b,state);
+     if(repaired){actions.refreshOperatingStatistics?.();actions.paintClock();paint();actions.invalidate();}
+    });
+    on('building-repair-decline','click',({b,state})=>{
+     if(M.maintenance.approveBreakdown(b,state,approvalShown,false).ok){paint();actions.invalidate();}
     });
    },
    paint({b,i,r,game,construction,crew,state,operational}){
@@ -78,7 +84,8 @@ const ParkInspectorShared=(()=>{
     meter.style.width=condition+'%';meter.dataset.rating=rating.id;
     meter.parentElement.setAttribute('aria-valuenow',String(condition));
     meter.parentElement.setAttribute('aria-valuetext',conditionLabel.textContent);
-    const status=reasons.map(reason=>closureLabels[reason]).join(' · ')||'No shutdown reasons';
+    const breakdown=M.maintenance.breakdownInfo(b);
+    const status=reasons.map(reason=>reason==='breakdown'?breakdown.label:closureLabels[reason]).join(' · ')||'No shutdown reasons';
     const policy=M.mechanicRepair(b)?M.maintenance.policies[M.maintenance.policyId(state,b)]:null;
     text('building-down-reasons',policy?status+' · '+policy.label+(policy.threshold===null?'':' '+policy.threshold+'%'):status);
     const history=b.maintenanceCounts??{},metrics=b.maintenanceMetrics??{};
@@ -92,6 +99,8 @@ const ParkInspectorShared=(()=>{
     $('building-manual').hidden=!!r||!!game;
     text('building-manual',b.open===false?'Open building':'Close building');
     const automatic=M.mechanicRepair(b)&&reasons.includes('breakdown'),cost=M.repairCost(b);
+    const pending=M.maintenance.awaitingApproval(b);
+    approvalShown=pending?breakdown.incident:null;
     const service=!automatic&&crew?.serviceInfo?.(b);
     $('building-repair-status').hidden=!automatic&&!service;
     if(service){
@@ -102,7 +111,13 @@ const ParkInspectorShared=(()=>{
       connected?'Service due · waiting for a mechanic':'Service due · connect public access';
      text('building-repair-status',status);
     }
-    if(automatic){
+    if(pending){
+     text('building-repair-status',breakdown.approval==='declined'?'Parts declined · approval can be reconsidered':'Awaiting approval for repair parts');
+    }else if(automatic&&breakdown.mechanics>1){
+     const {assigned,present,connected,progress,minutes}=crew.repairInfo(b);
+     const status=connected?present+'/'+breakdown.mechanics+' mechanics at the work site · '+assigned+' assigned':'Connect the building’s public access';
+     text('building-repair-status',status+' · '+Math.floor(progress*100)+'% · '+minutes+' park min of work');
+    }else if(automatic){
      const {worker,phase,connected,progress,minutes,severity}=crew.repairInfo(b);
      const status=worker?({approach:worker.name+' is on the way',waiting:'Waiting for guests to clear',
       enter:worker.name+' is walking to the work site',work:worker.name+' · '+worker.stars+'★ repairing · '+Math.floor(progress*100)+'%',
@@ -111,9 +126,11 @@ const ParkInspectorShared=(()=>{
      text('building-repair-status',status+' · '+minutes+' park min of work · '+severity.toFixed(1)+'× complexity');
     }
     const repair=$('building-repair');
-    repair.hidden=!!game||automatic;
-    text('building-repair','Repair · $'+cost.toLocaleString('en-US'));
-    repair.disabled=automatic||M.maintenance?.claimed(b)||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
+    const decline=$('building-repair-decline');
+    decline.hidden=!pending||breakdown.approval==='declined';
+    repair.hidden=!pending&&(!!game||automatic);
+    text('building-repair',pending?'Approve parts · $'+breakdown.quote.toLocaleString('en-US'):'Repair · $'+cost.toLocaleString('en-US'));
+    repair.disabled=pending?state.cash<breakdown.quote:automatic||M.maintenance?.claimed(b)||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
      condition>=100&&!b.breakdown||state.cash<cost;
    }};
   const sanitation={id:'toilet-cleanliness',matches:({i})=>!!i.sanitation,paint(){},

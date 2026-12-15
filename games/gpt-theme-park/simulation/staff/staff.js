@@ -392,7 +392,7 @@ const ParkStaff=(()=>{
    const elapsed=Math.max(0,state.minutes-lastEngineeringMinute);
    lastEngineeringMinute=state.minutes;
    if(elapsed>0)for(const job of jobs){
-    if(job.provider.engineeringPriority&&!job.worker&&job.target.route)
+    if(job.provider.engineeringPriority&&!job.worker&&job.target.route&&(!job.target.team||job.key.index===0))
      M.maintenance.measure(job.target.build,'waitingMinutes',elapsed,state);
    }
    refreshJobs();
@@ -404,7 +404,7 @@ const ParkStaff=(()=>{
     if(provider.localAt)continue;
     if(provider.requested){requestSchedule.run(provider,()=>dispatchRequested(provider,available),true);continue;}
     const entries=providerJobs.get(provider.id);
-    const free=job=>!job.worker&&!!job.target.route&&(!job.provider.exclusiveBuilding||!exclusive.has(job.target.build));
+    const free=job=>!job.worker&&!!job.target.route&&(!job.target.valid||job.target.valid())&&(!job.provider.exclusiveBuilding||!exclusive.has(job.target.build));
     const eligible=(worker,job)=>free(job)&&!worker.job&&job.provider.roleIds.includes(worker.roleId)&&
      (!job.provider.eligible||job.provider.eligible(worker,job.target));
     const claim=(worker,job)=>{
@@ -415,16 +415,34 @@ const ParkStaff=(()=>{
     if(provider.engineeringPriority){
      if(engineeringDispatched)continue;
      engineeringDispatched=true;
-     const ranked=[[],[],[],[],[]];
+     const ranked=[[],[],[],[],[]],teamJobs=new Map();
      // After two park hours, lower-priority work joins the urgent tier.
      for(const job of jobs){
       if(!job.provider.engineeringPriority||!free(job))continue;
+      const team=job.target.team;
+      if(team){
+       if(!teamJobs.has(team))teamJobs.set(team,[]);
+       teamJobs.get(team).push(job);
+       if(job.key.index!==0)continue;
+      }
       const priority=job.provider.engineeringPriority(job.target);
       ranked[state.minutes-job.waitingSince>=120?Math.max(3,priority):priority].push(job);
      }
      const mechanics=available.filter(w=>w.roleId==='mechanic');
      for(let priority=4;priority>0;priority--){
-      DispatchChoice.nearestPairs(mechanics,ranked[priority],eligible,approachSeconds,claim);
+      DispatchChoice.nearestPairs(mechanics,ranked[priority],eligible,approachSeconds,(worker,job)=>{
+       const team=job.target.team;
+       if(!team){claim(worker,job);return;}
+       const slots=teamJobs.get(team).filter(slot=>slot!==job);
+       if(slots.length!==team.info.mechanics-1)return;
+       // All slots share a public route. Reserve the whole reachable crew atomically.
+       const candidates=mechanics.filter(other=>other!==worker&&eligible(other,job))
+        .map(other=>({worker:other,eta:approachSeconds(other,job.target)}))
+        .filter(candidate=>Number.isFinite(candidate.eta)).sort((a,b)=>a.eta-b.eta);
+       if(candidates.length<slots.length)return;
+       claim(worker,job);
+       slots.forEach((slot,index)=>claim(candidates[index].worker,slot));
+      });
      }
      const baseJobs=providerJobs.get(repairs.depot.id);
      const remaining=ranked.flat().filter(free);
@@ -596,6 +614,10 @@ const ParkStaff=(()=>{
   function stepJob(worker,dt){
    if(worker.job.local){stepLocalJob(worker,dt);return;}
    const job=worker.job,{target}=job;
+   if(job.phase!=='exit'&&target.valid&&!target.valid()){
+    if(insideJob(job))beginExit(job);
+    else {releaseJob(job);return;}
+   }
    // Stationary posts must not admit staff into a newly closed site between
    // dispatch refreshes. Finite repair/retrofit jobs retain their wait rules.
    if(job.provider.stationary&&job.phase!=='exit'&&
@@ -640,17 +662,22 @@ const ParkStaff=(()=>{
    worker.stage='staffWalking';
    if(!walkServicePath(worker,job,dt,-1))return;
    worker.node=target.entry;worker.previous=null;worker.target=null;
-   if(job.provider.safeDismissal&&!job.provider.engineeringPriority&&job.provider.id!==repairs.depot.id&&!net.paths.has(worker.node))placeAtEntrance(worker);
+   if(job.provider.safeDismissal&&(target.team||!job.provider.engineeringPriority&&job.provider.id!==repairs.depot.id)&&!net.paths.has(worker.node))placeAtEntrance(worker);
    releaseJob(job,job.completed);
    worker.welfareCheck=0;dispatchIn=0;
   }
   function engineeringInfo(){
    const mechanics=workers.filter(worker=>worker.roleId==='mechanic'&&!worker.pendingDismissal);
-   const work=[];
+   const work=[],reported=new Set();
    for(const job of jobs){
     const {provider,worker,target,phase}=job;
     if(!provider.engineeringPriority)continue;
-    const b=target.build,progress=provider.id===repairs.provider.id?(b.repairWork??0):
+    const b=target.build;
+    if(target.team){
+     if(reported.has(target.team))continue;
+     reported.add(target.team);
+    }
+    const progress=provider.id===repairs.provider.id?(b.repairWork??0):
      provider.id===repairs.service.id?repairs.serviceProgress(b):b.upgradeWork?.elapsed/b.upgradeWork?.duration||0;
     const status=worker?({approach:'On the way',waiting:'Waiting for guests to clear',enter:'Entering',work:'In progress',exit:'Leaving'})[phase]:
      target.route?'Awaiting mechanic':'Access unavailable';
@@ -671,8 +698,10 @@ const ParkStaff=(()=>{
   }
   function repairInfo(b){
    const job=providerJobs.get(repairs.provider.id).get(b),worker=job?.worker;
-   return {worker,phase:job?.phase,connected:!!job?.target.route,progress:b.repairWork??0,
-    minutes:Math.ceil((1-(b.repairWork??0))*repairs.minutes(b,worker)),severity:repairs.severity(b)};
+   const info=repairs.crewInfo(b);
+   return {...info,worker,phase:job?.phase,connected:info.mechanics>1?info.connected:!!job?.target.route,progress:b.repairWork??0,
+    minutes:info.mechanics>1?info.minutes:Math.ceil((1-(b.repairWork??0))*repairs.minutes(b,worker)),
+    severity:repairs.severity(b),severityId:info.severity};
   }
   function finishDismissals(){
    if(!pendingDismissals)return;
@@ -839,6 +868,7 @@ const ParkStaff=(()=>{
     const {provider,target,worker,phase,key}=job,build=target.build??(key&&typeof key==='object'&&typeof key.id==='string'?key:null);
     const id=provider.id+':'+(build?M.ownerKey(build):String(key));
     const category=provider.id===Retrofit.id?'retrofits':provider.engineeringPriority?'maintenance':provider.roleIds.includes('janitor')?'cleaning':provider.stationary?'posts':'other';
+    if(target.team&&seen.has(id))continue;
     const status=worker?({approach:'On the way',waiting:'Waiting for clearance',enter:'Entering',work:'In progress',exit:'Leaving'})[phase]??'Assigned':target.route?'Waiting for staff':'Access unavailable';
     rows.push({id,category,build,worker,entry:target.entry,label:provider.label,name:target.label??M.items[build?.id]?.name??'Public path',status,waitingSince:job.waitingSince,stationary:!!provider.stationary});seen.add(id);
    }
