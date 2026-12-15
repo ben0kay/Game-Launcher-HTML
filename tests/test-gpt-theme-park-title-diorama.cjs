@@ -56,7 +56,7 @@ const Cinema=require('../games/gpt-theme-park/ui/menu/cinematic.js');
 const Anim=require('../games/gpt-theme-park/ui/menu/title-animations.js');
 const film=Anim.shots[1].film;
 const lap=D.coaster.lapSeconds;
-assert.equal(lap,9);
+assert.equal(lap,10);
 assert.equal(film.duration,8+lap);
 assert.equal(film.sample(0).shot.id,'plaza-walk');
 assert.equal(film.sample(7.999).shot.id,'plaza-walk');
@@ -90,7 +90,7 @@ const aligned=[];prepared.draw((m,...args)=>aligned.push(args[5]),.15*clipTime,f
 const trainPose=D.filmTrainPose(coasterTime);assert(aligned.some(p=>p&&Math.hypot(p.x-trainPose.x,p.y-trainPose.y,p.z-trainPose.z)<1e-8),'rendered train matches POV after playlist repeat');
 controller.update(0,false);assert.match(caption.textContent,/DAY AT THE PARK/);
 clipNext();assert.equal(look,null);assert.equal(screen.dataset.filmLayout,undefined);
-console.log('17-second cinematic timeline, track-aligned POV, captions, loop and motion preference passed.');
+console.log('18-second cinematic timeline, track-aligned POV, captions, loop and motion preference passed.');
 
 assert.equal(film.shots[0].fov,58);assert.equal(film.shots[1].fov,73);
 const P=require('../games/gpt-theme-park/rendering/pov/perspective-camera.js');

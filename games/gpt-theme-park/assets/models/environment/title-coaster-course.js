@@ -4,7 +4,7 @@
 // progressively shift along Z so the entrance and exit do not intersect.
 const ParkTitleCoasterCourse=(()=>{
  const TAU=Math.PI*2,wrap=n=>((n%1)+1)%1;
- const coaster=Object.freeze({lapSeconds:9});
+ const coaster=Object.freeze({lapSeconds:10});
  const knots=[
   {p:[39,13,-33],v:[-8,8,0],bank:0},
   {p:[27,23,-33],v:[-9,0,0],bank:0},
