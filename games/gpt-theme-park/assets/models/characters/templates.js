@@ -31,12 +31,14 @@ const ParkCharacterTemplates=(()=>{
   const guestTemplates=new Map();
  function guestTemplate(g,detail='high',retire,gesture=0){
   if(!Object.hasOwn(bodies,detail))detail='high';
-  const seated=ParkCharacterBody.seatedPose(g),pose=seated?'seated':'normal';
+  const lying=!!g.medicalBasis&&!g.role;
+  const medicalCarry=g.role&&['front','rear','escort'].includes(g.medicalCarry)?g.medicalCarry:null;
+  const seated=!lying&&ParkCharacterBody.seatedPose(g),pose=seated?'seated':'normal';
   gesture=!seated&&detail!=='low'&&g.uniform?.gesture&&Number.isInteger(gesture)&&gesture>=1&&gesture<=6?gesture:0;
   const owned=g.role?undefined:g.merchandise,top=owned?.top,item=owned?.carry,rainwear=owned?.weatherCarry?g.rainwearEquipped:null;
   const active=rainwear??item;
-  const carry=active&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?active:null;
-  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'');
+  const carry=active&&!lying&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?active:null;
+  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(lying?':medical-lying':medicalCarry?':medical-'+medicalCarry:'')+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'');
   const {visitorBody,legacyBody,merchandise}=bodies[detail];
   let cached=guestTemplates.get(g.id);
   if(cached?.guest!==g){cached={guest:g,top,item,rainwear};guestTemplates.set(g.id,cached)}
@@ -54,14 +56,16 @@ const ParkCharacterTemplates=(()=>{
    if(rainwear)cached.rainwear=rainwear;
   }
   if(cached[cacheKey])return cached[cacheKey];
-  verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=ParkCharacterBody.torsoHeight(s,seated,chair);
+  // Omit mobility equipment from the lying mesh only; the visitor retains it.
+  const visual=lying?{...g,mobility:'walking'}:g;
+  verts=[];const s=g.scale,chair=visual.mobility==='wheelchair',bodyY=ParkCharacterBody.torsoHeight(s,seated,chair);
   if(g.appearance&&!g.role){
    // Only on cache miss: overlay clothing data without changing base appearance.
-   const dressed=top?.model==='garment'?{...g,appearance:{...g.appearance,top:top.top,topColor:top.color}}:g;
+   const dressed=top?.model==='garment'?{...visual,appearance:{...visual.appearance,top:top.top,topColor:top.color}}:visual;
    visitorBody(dressed,s,bodyY,seated,chair);
   }
   else{
-  legacyBody(g,s,bodyY,seated,chair,gesture);
+  legacyBody(visual,s,bodyY,seated,chair,gesture);
   }
   if(carry)merchandise(carry,s,bodyY);
   const data=new Float32Array(verts);verts=[];cached[cacheKey]=data;return data;

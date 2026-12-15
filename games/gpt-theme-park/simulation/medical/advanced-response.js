@@ -5,11 +5,12 @@ const ParkAdvancedMedical=(()=>{
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const escort=Object.freeze([{side:-.4,forward:0},{side:.4,forward:0}].map(Object.freeze));
- const stretcher=Object.freeze([{side:0,forward:0},{side:0,forward:.85},{side:0,forward:-.85}].map(Object.freeze));
+ const stretcher=Object.freeze([{side:0,forward:0},{side:0,forward:1.20},{side:0,forward:-1.20}].map(Object.freeze));
  function create(facilities,network,reachable){
   function initialize(i,row){
    i.phase='response';i.team=Team.create('medical:'+i.id,i.requiredStaff);i.generation=0;
-   i.carryBasis={right:[1,0,0],up:[0,0,1],forward:[0,-1,0]};
+   i.carryBasis={right:[-1,0,0],up:[0,0,1],forward:[0,1,0]};
+   i.visualWorkers=[];
    i.recovery=row?.recovery??0;i.recoveryTime=row?.recoveryTime??0;i.careWait=row?.careWait??0;i.retry=0;
    i.assistanceTime=row?.assistanceTime??0;
    if(row?.phase==='assisting'){
@@ -33,6 +34,8 @@ const ParkAdvancedMedical=(()=>{
    if(Math.hypot(position.x-center.x,position.z-center.z)<=7)Object.assign(i.guest,position);
   }
   function stop(i){
+   for(const worker of i.visualWorkers)if(worker)delete worker.medicalCarry;
+   i.visualWorkers.length=0;
    if(i.team.motion){
     const p=i.team.motion;
     // The team can resume from its last public node; the patient retains the
@@ -63,6 +66,8 @@ const ParkAdvancedMedical=(()=>{
     status:()=>i.phase==='transporting'?'Transporting patient':team.jobs[slot]?.phase==='work'?
      i.progress<D.severities[i.severity].stabilization?'Stabilizing patient':'Waiting for transport':null,
     assignmentChanged(job){
+     const previous=team.jobs[slot]?.worker;
+     if(previous&&previous!==job?.worker)delete previous.medicalCarry;
      team.attach(slot,job);
      if(current()&&i.phase==='response')guest.thought=assigned()?'medicalResponding':'medicalWaiting';
     },
@@ -86,8 +91,23 @@ const ParkAdvancedMedical=(()=>{
   }
   function carryPose(i,p){
    const g=i.guest,basis=i.carryBasis,c=Math.cos(p.heading),s=Math.sin(p.heading);
-   basis.right[0]=c;basis.right[2]=-s;basis.up[0]=s;basis.up[2]=c;
-   g.medicalBasis=basis;g.x-=s*.70;g.z-=c*.70;g.y=.87;g.walk=0;
+   basis.right[0]=-c;basis.right[2]=s;basis.up[0]=s;basis.up[2]=c;
+   // Face upwards, centre the body along the pad and clear its surface.
+   const scale=g.scale||1;
+   g.medicalBasis=basis;g.x-=s*.75*scale;g.z-=c*.75*scale;g.y=.90+.27*scale;g.walk=0;
+  }
+  function transportPresentation(i){
+   const {guest:g,team}=i,p=team.motion,critical=i.severity==='critical';
+   const [patient,...staff]=p.offsets;
+   team.position(g,patient.side,patient.forward);
+   if(critical)carryPose(i,p);else g.y=.15;
+   for(let slot=0;slot<team.jobs.length;slot++){
+    const worker=team.jobs[slot].worker,offset=staff[slot];
+    team.position(worker,offset.side,offset.forward);
+    worker.y=.15;
+    worker.medicalCarry=critical?(slot===0?'front':'rear'):'escort';
+    i.visualWorkers[slot]=worker;
+   }
   }
   function stepAssistance(i,minutes,dt,resolve){
    const net=network(),{team,guest}=i;
@@ -151,14 +171,7 @@ const ParkAdvancedMedical=(()=>{
     }
     const arrived=team.step(dt,def.transportPace,site.door);
     i.entry=p.node;
-    const [patient,...staff]=p.offsets;
-    team.position(g,patient.side,patient.forward);
-    if(i.severity==='critical')carryPose(i,p);else g.y=.15;
-    for(let slot=0;slot<team.jobs.length;slot++){
-     const worker=team.jobs[slot].worker,offset=staff[slot];
-     team.position(worker,offset.side,offset.forward);
-     worker.y=.15;
-    }
+    transportPresentation(i);
     if(arrived&&facilities.admit(claim)){
      stop(i);i.phase='recovering';i.recoveryTime||=def.recovery[0]+random()*(def.recovery[1]-def.recovery[0]);
      Object.assign(g,site.beds[claim.bed],{medicalIndoor:true,node:site.entry,target:null});
@@ -180,6 +193,7 @@ const ParkAdvancedMedical=(()=>{
    i.routePaths=network().paths;
    team.start(g,route,site.entry,i.severity==='critical'?stretcher:escort);
    i.phase='transporting';g.thought='medicalTransport';
+   transportPresentation(i);
   }
   function saved(i){
    if(!i.team)return {};

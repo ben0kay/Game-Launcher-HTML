@@ -46,3 +46,20 @@ assert.equal(sums.high,686464);assert.equal(sums.medium,444288);assert.equal(sum
 const G=vm.runInNewContext(scripts.join('\n')+'\nParkGeometry');
 let v=[];const geo=G.create(()=>v);geo.sphere(0,0,0,1,1,1,'#ffffff',8,5);const full=v.slice();v=[];geo.sphere(0,0,0,1,1,1,'#ffffff',8,5,false);assert.deepEqual(v,full);v=[];geo.sphere(0,0,0,1,1,1,'#ffffff',8,5,true);assert.equal(v.length/30,64);const expected=[];for(let j=0;j<5;j++)for(let i=0;i<8;i++){const offset=(j*8+i)*60;if(j<4)expected.push(...full.slice(offset,offset+30));if(j>0)expected.push(...full.slice(offset+30,offset+60));}assert.deepEqual(v,expected);
 console.log('All reduced LOD profiles and exact nondegenerate sphere faces verified.');
+
+// Medical poses use the same bounded template cache and preserve ordinary art.
+const medic={id:'medic-test',role:'Medic',scale:1,stage:'staffWalking',mobility:'walking',shirt:'#b5354a',skin:'#e0a77d',hair:'#4d392f',uniform:{tool:'medicalKit',trousers:'#405474'}};
+const normalMedic=api.guestTemplate(medic);
+for(const pose of ['front','rear','escort']){
+ medic.medicalCarry=pose;
+ const mesh=api.guestTemplate(medic);
+ assert.notEqual(mesh,normalMedic);assert(mesh.every(Number.isFinite));assert.equal(mesh.length%30,0);
+ assert.equal(api.guestTemplate(medic),mesh);
+}
+delete medic.medicalCarry;assert.equal(api.guestTemplate(medic),normalMedic);
+const patient={...rows[0],id:'patient-test',stage:'medicalPatient',mobility:'wheelchair'};
+const chair=api.guestTemplate(patient);
+patient.medicalBasis={right:[-1,0,0],up:[0,0,1],forward:[0,1,0]};
+const lying=api.guestTemplate(patient);
+assert.notEqual(lying,chair);assert.equal(patient.mobility,'wheelchair');assert(lying.every(Number.isFinite));
+delete patient.medicalBasis;assert.equal(api.guestTemplate(patient),chair);

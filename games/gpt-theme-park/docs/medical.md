@@ -1,6 +1,6 @@
 # Medical response and Trauma Centre care
 
-MED-01 through MED-03 are implemented. Recruit medics at the Recruitment Centre; all five qualifications share payroll, welfare, patrol, staff assignment and ordinary public-path movement. Medical incidents are nonfatal. MED-04 owns detailed transport artwork and management presentation; MED-05 owns additional risk/experience balance and scale verification.
+MED-01 through MED-03 are implemented. Recruit medics at the Recruitment Centre; all five qualifications share payroll, welfare, patrol, staff assignment and ordinary public-path movement. Medical incidents are nonfatal. MED-04A provides lightweight transport artwork; remaining MED-04 work owns management presentation; MED-05 owns additional risk/experience balance and scale verification.
 
 ## Injury and treatment balance
 
@@ -42,7 +42,7 @@ One on-duty medic at the doorway supervises all occupied beds at that site. Reco
 
 `simulation/staff/coordinated-job.js` groups independently claimed requested-job slots. `create(id,requiredStaff)` exposes `key(slot)`, `attach(slot,job)`, `ready()`, `start(person,next,destination,offsets)`, `step(dt,speed,finalPoint)`, `position(person,side,forward)`, `stop()` and `motion`. Only the ordinary dispatcher owns exclusive worker claims. The group moves with one route, node, target, heading, walk phase and position; callers position participants using offsets rather than independent path searches. The optional requested target `controlled()` suppresses independent movement while a group owns it. Generation checks invalidate obsolete claims when transport stops.
 
-`medical.hasTransport()` and `medical.transportPoses()` expose only active, fully staffed transport poses: group ID, x/y/z, heading, moving, offsets and critical flag. Major offsets are ±0.4 sideways. Critical patient is centered and medics are ±0.85 longitudinally. The current crowd renderer uses `medicalBasis` for a lying patient; the scene lazily uploads a shared placeholder stretcher and culls it by view. MED-04 should consume these authoritative poses and improve carrying/escort poses without a second simulation. Since v0.5.488, assisted departure never exposes a transport pose or lying patient basis; an unserved patient leaves upright along the existing public exit route.
+`medical.hasTransport()` and `medical.transportPoses()` expose only active, fully staffed transport poses: group ID, x/y/z, heading, moving, offsets and critical flag. Major offsets are ±0.4 sideways. Critical patient is centered and medics are ±1.20 longitudinally. The crowd renderer uses `medicalBasis` for a face-up lying patient; the scene lazily uploads the shared framed stretcher and culls it by view. Cached character templates use transient `medicalCarry` front/rear/escort variants and suppress the handheld kit while hands are occupied. Lying templates omit mobility equipment without changing the visitor's mobility. Group motion sets presentation immediately on transport start; stop clears carrier markers and patient basis. No new save fields or movement controller. Since v0.5.488, assisted departure never exposes a transport pose or lying patient basis; an unserved patient leaves upright along the existing public exit route.
 
 ## Interruption, save and debug
 

@@ -43,7 +43,7 @@ const ParkCharacterStaff=(()=>{
   }
   if(u.radio)equipment.shoulderRadio(s,bodyY);
   if(u.pouch)box(-.25*s,bodyY+.015*s,-.02*s,.16*s,.20*s,.20*s,u.pouch);
-  staffTools[u.tool]?.(s,bodyY);
+  if(!g.medicalCarry)staffTools[u.tool]?.(s,bodyY);
  }
  // All costume geometry shares the staff template and LOD pipeline.
  function performerUniform(u,s,y){
@@ -84,6 +84,22 @@ const ParkCharacterStaff=(()=>{
    ball(0,1.04,-.035,.085,.085,.085,u.accent);
   }
  }
+ // Static, cached carrying/escort arms. Walking legs use the crowd pipeline.
+ function medicalArms(g,s,y){
+  const pose=g.medicalCarry;
+  if(!g.role||!['front','rear','escort'].includes(pose))return false;
+  for(const side of [-1,1]){
+   const shoulder=[side*.25*s,y+.46*s,0];
+   const carrying=pose!=='escort',reach=carrying?(pose==='front'?-.20:.20):.07;
+   const hand=carrying?[side*.29*s,y+.07*s,reach*s]:
+    side<0?[-.57*s,y+.26*s,.035*s]:[.34*s,y+.12*s,.06*s];
+   const elbow=[side*(carrying?.31:.32)*s,y+.23*s,reach*.45*s];
+   rod(shoulder,elbow,.085*s,g.skin,5);
+   rod(elbow,hand,.075*s,g.skin,5);
+   sphere(...hand,.078*s,.080*s,.078*s,g.skin,6,3);
+  }
+  return true;
+ }
  const lift=[.25,.70,1,.82,.95,.35];
  function performerArms(g,s,y,frame){
   const u=g.uniform;if(!u?.costume)return false;
@@ -110,7 +126,7 @@ const ParkCharacterStaff=(()=>{
   }
   return true;
  }
-  return {staffUniform,performerArms};
+  return {staffUniform,performerArms,medicalArms};
  }
  return {create};
 })();

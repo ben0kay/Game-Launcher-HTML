@@ -977,8 +977,19 @@ const ParkFacilityModels=(()=>{
    mesh(cameraHeadMesh,0,-1,0,undefined,tint,{x,y:0,z,side:[c,0,-s],up:[0,1,0],forward:[s,0,c]});
   }};
   function medicalStretcher(){
-   box(0,.54,0,.66,.12,1.85,'#37576a');
-   box(0,.66,0,.56,.08,1.56,'#e7ebdf');
+   // One reusable carried litter, local +Z toward the head.
+   const metal='#aebdc5',grip='#344955',pad='#e0e8e2';
+   box(0,.58,0,.66,.08,1.78,'#37576a');
+   box(0,.66,0,.60,.08,1.72,pad);
+   box(0,.74,.63,.48,.045,.30,'#f0f3ec');
+   for(const side of [-1,1]){
+    rod([side*.29,.64,-1.00],[side*.29,.64,1.00],.035,metal,6);
+    for(const end of [-1,1]){
+     rod([side*.29,.64,end*.90],[side*.29,.64,end*1.02],.048,grip,6);
+     rod([side*.29,.58,end*.67],[side*.29,.48,end*.67],.025,metal,6);
+    }
+   }
+   for(const end of [-1,1])rod([-.29,.58,end*.67],[.29,.58,end*.67],.025,metal,6);
   }
   return {restroomSign,restroom,medicalStretcher,models:{
    security_camera:{build:({x,z,b,preview})=>securityCamera(x,z,!b||preview||ParkModel.constructing(b)),motion:cameraMotion},
