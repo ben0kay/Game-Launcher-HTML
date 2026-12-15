@@ -341,6 +341,17 @@ The tuples are absolute bottom-Y, width, height and depth; x/z are the center. P
 
 VAL-01D: the signage library now also exposes `restroomPictograms(geo,x,y,z,dx,dz,{offset,scale,color,divider})` for the Universal Toilet's existing pair of icons. Pass a cardinal face direction, local origin and intentional sign scale; the existing four-sided pylon calls this same emitter on each face. WC-only assets retain WC. Do not add or replace signs without an approved visual change. `welfareText` and `shopText` share 3×5 glyph data but retain their different supported character sets, spacing and primitive order. `strokePaths` and `strokeSegments` accept the caller's original font and point mapping (including pen lifts), radius, color and rod sides. `framedPanel(geo,x,frame,inset)` takes two ordered [bottomY,z,width,height,depth,material] tuples; unique caps, poles, emblems and mounts may remain local. The lemonade price variant, its key formatting, provider and visibility/pose contracts remain in shops.js. Load the signage library before all consumers in classic HTML, offline manifest and standalone export. Focused exact stream fixtures: `tests/test-gpt-theme-park-signage-library.cjs`.
 
+VAL-01E: `ParkModelRailings` in `assets/models/library/railings.js` provides static fence spans through the existing geometry sink. Choose an existing construction family, not a new collision system. For example:
+
+```js
+ParkModelRailings.postAndRodRails(geo,x,z,ax,az,bx,bz,{
+  spacing:2,post:[.12,.12,.83,.12],postColor:steel,
+  heights:[.35,.88],radius:.035,railColor:steel,sides:4
+});
+```
+
+Endpoints are local to x/z; spacing is the maximum distance used by ceil subdivision; post tuple is bottom Y, width, height, depth. The optional worldFirst preserves railway legacy arithmetic; keep default for new art. `boxPickets` emits internal bars only; optional origin preserves local-addition order. `rodRails`, `bracedSpan`, `krakenPost`, `cappedPost`, `boxRailPanel` and `crossBracedFence` retain specific existing profiles and primitive order. Keep perimeter traversal, entrance/exit gaps, layout-derived light positions, deduplication, stage/track branching and delay marks in the owning model. Do not use these helpers to alter access, fencing collision, moving ride rails, queue centerlines or contact shadows. Existing roundedPost/bevelTrim remain the underlying detail primitives. Load the library before its consumers in HTML and offline manifest. See `tests/test-gpt-theme-park-railings-library.cjs` for focused direct component parity.
+
 Give future windows, doors and furniture fixed dimensions in world units. Repeat window modules as frontage grows. For visual-only migrations, capture ordered vertex and construction-delay fingerprints before moving the geometry. Load shared model modules before their consumers in the HTML and offline manifest.
 
 

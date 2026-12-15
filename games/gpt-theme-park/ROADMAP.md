@@ -2835,9 +2835,9 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### VAL-01E — Fences, railings & structural trim (ChatGPT)
 
-**Planned** · `val-01e`
+**Implemented in v0.5.508** · `val-01e`
 
-- Audit and migrate repeated posts, rails, infill, fence runs, corners, openings, gate frames, deck rails and comparable structural elements. Prioritize Kraken and Skyloop; preserve their respective theme, post count/spacing, width/height, endpoints, opening geometry, material and primitive order. Extend to other rides, facilities, queue or environment consumers only where the audit proves actual reuse.
+- Migrated Kraken and Skyloop fence spans/posts/caps, stage and railway rod railings, tennis cross-braced fencing and Recycling Centre pickets through `assets/models/library/railings.js`. Preserved local endpoints, opening geometry, materials, spacing, corner/deduplication behavior and construction-delay ownership. 144 direct before/after fence fixtures matched exactly, including representative Skyloop panel delays; full model/CI/live validation pending. Curved queue rails, title-film bay ordering and permanent perimeter walls stay with their specialized owners.
 - No new collision, fence placement rules, queue/path blocking or access geometry. Preserve assembly animation and construction/preview parts; do not replace bespoke fences with visually different generic ones.
 
 ### VAL-01F — Vegetation & natural structure migration (ChatGPT)

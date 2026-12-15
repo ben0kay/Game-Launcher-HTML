@@ -1,6 +1,7 @@
 'use strict';
 // Little Meadow Railway station, track and rolling stock artwork.
 const ParkMiniatureRailwayModels=(()=>{
+ const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../library/railings.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('../library/furniture.js');
  function create(geo,ParkModel,railway,ParkRides){
  const {box,rod,sphere,cylinder,quad,tri,vertexCount,appendPose}=geo;
@@ -48,10 +49,7 @@ const ParkMiniatureRailwayModels=(()=>{
     if(delays)railway.placement.appendDelays(delays,start,vertexCount(),railway.placement.delay(i));
    }
    const start=vertexCount();
-   const fence=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.6);
-    for(let i=0;i<=n;i++){const t=i/n;box(x+a[0]+(b[0]-a[0])*t,.05,z+a[1]+(b[1]-a[1])*t,.11,.72,.11,green)}
-    for(const h of [.23,.61])rod([x+a[0],h,z+a[1]],[x+b[0],h,z+b[1]],.045,green,4);
-   };
+   const fence=(a,b)=>railings.postAndRodRails(geo,x,z,...a,...b,{spacing:1.6,post:[.05,.11,.72,.11],postColor:green,heights:[.23,.61],radius:.045,railColor:green,sides:4,worldFirst:true});
    for(const [a,b] of [[[-9.8,-7.75],[9.8,-7.75]],[[-9.8,-7.75],[-9.8,7.75]],[[9.8,-7.75],[9.8,7.75]],[[-9.8,7.75],[-6.2,7.75]],[[-3.8,7.75],[3.8,7.75]],[[6.2,7.75],[9.8,7.75]]])fence(a,b);
    for(const X of [-3.1,0,3.1]){
     box(x+X,.05,z,1.8,.15,1.5,'#b3a18b');box(x+X,.20,z,1.60,.045,1.30,'#6e9556');

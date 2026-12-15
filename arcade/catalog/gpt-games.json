@@ -2907,7 +2907,7 @@
             "id": "val-01e",
             "title": "VAL-01E — Fences, railings & structural trim (ChatGPT)",
             "items": [
-              "Audit and migrate repeated posts, rails, infill, fence runs, corners, openings, gate frames, deck rails and comparable structural elements. Prioritize Kraken and Skyloop; preserve their respective theme, post count/spacing, width/height, endpoints, opening geometry, material and primitive order. Extend to other rides, facilities, queue or environment consumers only where the audit proves actual reuse.",
+              "Implemented in v0.5.508. Shared railing spans, posts, caps, braces and pickets across Kraken, Skyloop, Open-air Stage, railway, tennis and Recycling Centre. 144 direct fence component captures matched exactly; existing gaps, themes and construction-delay ownership retained.",
               "No new collision, fence placement rules, queue/path blocking or access geometry. Preserve assembly animation and construction/preview parts; do not replace bespoke fences with visually different generic ones."
             ]
           },

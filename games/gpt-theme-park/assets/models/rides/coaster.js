@@ -1,5 +1,6 @@
 'use strict';
 const ParkCoasterModels=(()=>{
+ const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../library/railings.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../library/signage.js');
  function create(geo,ParkModel,ParkCoaster,ParkRides){
  const {box,rod,sphere,cylinder,quad,tri,roof,disk,vertexCount,appendPose}=geo;
@@ -99,15 +100,13 @@ const ParkCoasterModels=(()=>{
   // The catalogue is also the source of the visible fixture positions and colours.
   const lamps=new Map((item.lights??[]).map(light=>[lightKey(light.x,light.z),light.color]));
   for(const [i,panel] of fence.entries()){
-   const start=vertexCount(),[ax,az]=panel.a,[bx,bz]=panel.b,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
+   const start=vertexCount(),[ax,az]=panel.a,[bx,bz]=panel.b,dx=bx-ax,dz=bz-az;
    const A=[x+ax,z+az],B=[x+bx,z+bz],metal='#31556b',cap='#e1ab52';
    for(const P of [A,B]){
     const key=P.map(v=>v.toFixed(4)).join(':');if(posts.has(key))continue;posts.add(key);
-    box(P[0],.04,P[1],.15,.16,.15,'#a59e88');geo.roundedPost(P[0],.20,P[1],.06,.93,metal);const color=lamps.get(lightKey(P[0]-x,P[1]-z));geo.bevelTrim(P[0],1.13,P[1],.16,.09,.16,color?geo.surface(color,'emissive'):cap);
+    const color=lamps.get(lightKey(P[0]-x,P[1]-z));railings.cappedPost(geo,P[0],P[1],{metal,cap:color?geo.surface(color,'emissive'):cap});
    }
-   for(const h of [.39,1.02])box((A[0]+B[0])/2,h,(A[1]+B[1])/2,Math.abs(dx)||.075,.08,Math.abs(dz)||.075,metal);
-   const bars=Math.ceil(len/.54);
-   for(let j=1;j<bars;j++){const t=j/bars;box(A[0]+dx*t,.43,A[1]+dz*t,.055,.59,.055,'#456b80')}
+   railings.boxRailPanel(geo,A,B,dx,dz,metal);
    assignDelay(start,.12+2.38*i/Math.max(1,fence.length-1));
   }
   const plantingStart=vertexCount();

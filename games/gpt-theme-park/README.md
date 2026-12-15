@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.507
+# GPT Theme Park — v0.5.508
+
+VAL-01E: shared `assets/models/library/railings.js` provides static rod/box rails, spaced posts and pickets, braced spans, decorative Kraken posts, illuminated Skyloop caps and cross-braced court fencing. Kraken (both sizes), Skyloop, both stage models, railway, tennis and Recycling Centre use the helpers, with local layout/port and construction ownership retained. Direct comparisons of the original and extracted fence source blocks matched 144 cases and 12,487,968 finite ordered mesh/delay values across six profiles and four origins (representative Skyloop panels and legacy stage layout; Kraken both widths). Focused regression added; full placed-model/preview/device checks and CI outstanding. Queue curves and permanent perimeter walls remain specialized.
 
 Debug cheat categories: `debug/debug.js` owns stable category/action metadata, a shared submenu renderer and a handler map. Overview preserves existing controls; Visitors, Staff and Park incidents display 24 action previews, of which only Break a random ride is enabled. It selects one ready, operational, mechanic-repairable live ride and calls `ParkModel.setDownReason` to record a normal breakdown without forcing condition or removing riders. Existing safe unloading/repair providers remain authoritative. Planned controls cannot execute. No changes to simulation engines or save schema; debug action's ordinary breakdown persists if saved. Focused regression added; CI/browser verification pending.
 

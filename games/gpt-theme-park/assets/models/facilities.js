@@ -1,5 +1,6 @@
 'use strict';
 const ParkFacilityModels=(()=>{
+ const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('./library/railings.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
  // Authored dimensions in world units, independent of the building footprint.
@@ -634,15 +635,8 @@ const ParkFacilityModels=(()=>{
   // Fencing is baked into this mesh. Leave the centre and outer front
   // access tiles unobstructed; these are not independent placeables.
   function fence(ax,az,bx,bz){
-   const length=Math.hypot(bx-ax,bz-az),n=Math.ceil(length/2.3);
-   for(let i=0;i<=n;i++){
-    const t=i/n;B(ax+(bx-ax)*t,.18,az+(bz-az)*t,.13,1.91,.13,dark);
-   }
-   for(const Y of [.57,1.66])line([ax,Y,az],[bx,Y,bz],.045,steel);
-   for(let i=1;i<Math.ceil(length/.62);i++){
-    const t=i/Math.ceil(length/.62),X=ax+(bx-ax)*t,Z=az+(bz-az)*t;
-    B(X,.56,Z,.045,1.10,.045,steel);
-   }
+   railings.postAndRodRails(geo,x,z,ax,az,bx,bz,{spacing:2.3,post:[.18,.13,1.91,.13],postColor:dark,heights:[.57,1.66],radius:.045,railColor:steel,sides:5});
+   railings.boxPickets(geo,ax,az,bx-ax,bz-az,{spacing:.62,y:.56,width:.045,height:1.10,depth:.045,color:steel,origin:[x,z]});
   }
   fence(-7.70,-13.68,7.70,-13.68);
   fence(-7.70,-13.68,-7.70,13.38);

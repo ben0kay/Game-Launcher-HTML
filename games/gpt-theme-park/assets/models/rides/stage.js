@@ -2,6 +2,7 @@
 // SHOW-02/03: stage geometry and a shared pre-baked cosmetic dance.
 // The audience layout is authoritative in the asset definition; no performer is a guest or worker.
 const ParkStageModels=(()=>{
+ const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../library/railings.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('../library/furniture.js');
  // Local authored presets; the compact stage's existing outer pose scale is retained.
  const seatStyles={
@@ -128,11 +129,7 @@ const ParkStageModels=(()=>{
     },pose(x+seat.x,0,z+seat.z,Math.PI-seat.heading));
    }
    // Side and rear fencing, front rails interrupted at the two port centers.
-   const rail=(ax,az,bx,bz)=>{
-    const length=Math.hypot(bx-ax,bz-az),n=Math.ceil(length/2);
-    for(let i=0;i<=n;i++){const t=i/n;B(ax+(bx-ax)*t,.12,az+(bz-az)*t,.12,.83,.12,steel)}
-    for(const y of [.35,.88])rod([x+ax,y,z+az],[x+bx,y,z+bz],.035,steel,4);
-   };
+   const rail=(ax,az,bx,bz)=>railings.postAndRodRails(geo,x,z,ax,az,bx,bz,{spacing:2,post:[.12,.12,.83,.12],postColor:steel,heights:[.35,.88],radius:.035,railColor:steel,sides:4});
    rail(-edgeX,-9.6,-edgeX,9.65);rail(edgeX,-9.6,edgeX,9.65);rail(-edgeX,-9.6,edgeX,-9.6);
    const ports=item.ports.map(p=>((p.x+.5)*2-item.w)/scale).sort((a,b)=>a-b),gap=1.05/scale;
    let from=-edgeX;

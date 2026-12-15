@@ -1,5 +1,6 @@
 'use strict';
 const ParkShopModels=(()=>{
+ const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('./library/railings.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
  function create(geo,ParkModel){
@@ -495,19 +496,7 @@ const ParkShopModels=(()=>{
   box(x,.96,z,9.6,.07,.075,line);
   for(let i=0;i<=24;i++)box(x-4.8+i*.4,.23,z,.022,.74,.025,'#435b63');
   for(let i=0;i<4;i++)box(x,.26+i*.19,z,9.6,.022,.025,'#435b63');
-  function fence(ax,az,bx,bz){
-   const length=Math.hypot(bx-ax,bz-az),n=Math.ceil(length/1.2);
-   const at=(t,y)=>[x+ax+(bx-ax)*t,y,z+az+(bz-az)*t];
-   const post=t=>{const p=at(t,.07);box(p[0],p[1],p[2],.11,2.40,.11,metal)};
-   for(let j=0;j<=n;j++)if(j===0||j===n||j%2===0)post(j/n);
-   rod(at(0,2.42),at(1,2.42),.038,metal,4);
-   rod(at(0,.14),at(1,.14),.025,metal,4);
-   for(let j=0;j<n;j++)for(let row=0;row<3;row++){
-    const a=j/n,b=(j+1)/n,y=.15+row*.75;
-    rod(at(a,y),at(b,y+.75),.013,wire,4);
-    rod(at(a,y+.75),at(b,y),.013,wire,4);
-   }
-  }
+  const fence=(ax,az,bx,bz)=>railings.crossBracedFence(geo,x,z,ax,az,bx,bz,{metal,wire});
   fence(-6.86,-10.86,6.86,-10.86);fence(-6.86,-10.86,-6.86,10.86);
   fence(6.86,-10.86,6.86,10.86);fence(-6.86,10.86,-1.12,10.86);fence(1.12,10.86,6.86,10.86);
   box(x,.071,z+10.35,2.15,.026,1.25,surface('#bfc5b6','concrete'));

@@ -1,5 +1,6 @@
 'use strict';
 const ParkKrakenModels=(()=>{
+ const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../library/railings.js');
  function create(geo,ParkModel,ParkRides){
  const {palette,disk,cylinder,rod,box,sphere,quad,tri}=geo;
  // Kraken: cached, faceted sea-monster meshes with size-aware platform and arm geometry.
@@ -36,32 +37,9 @@ const ParkKrakenModels=(()=>{
   cylinder(x,.90,z,root+.04,root-.04,.36,slate,24);
  }
  function krakenFence(x,z,half,opening){
-  const edge=half-.38,ground=.15;
-  const post=(X,Z,major=false)=>{
-   const w=major?.37:.14,top=major?1.97:1.48;
-   box(x+X,ground,z+Z,w+.12,.17,w+.12,slate);
-   box(x+X,ground+.17,z+Z,w,top-ground-.17,w,ink);
-   box(x+X,top-.13,z+Z,w+.08,.10,w+.08,bronze);
-   cylinder(x+X,top,z+Z,major?.24:.105,.008,major?.47:.30,ink,4);
-   if(major){
-    box(x+X,top-.55,z+Z,.39,.28,.39,'#4b4133');
-    box(x+X,top-.50,z+Z,.40,.16,.40,amber);
-    box(x+X,top-.32,z+Z,.43,.07,.43,ink);
-   }
-  };
-  const span=(ax,az,bx,bz)=>{
-   const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
-   for(const y of [.48,1.24]){
-    rod([x+ax,y,z+az],[x+bx,y,z+bz],.052,metal,6);
-   }
-   const count=Math.ceil(len/1.15);
-   for(let i=1;i<count;i++)post(ax+dx*i/count,az+dz*i/count);
-   // Short iron diagonal braces between every other pair of pickets.
-   for(let i=0;i<count;i+=2){
-    const t=i/count,u=Math.min(i+1,count)/count;
-    rod([x+ax+dx*t,.48,z+az+dz*t],[x+ax+dx*u,1.24,z+az+dz*u],.035,metal,5);
-   }
-  };
+  const edge=half-.38;
+  const post=(X,Z,major=false)=>railings.krakenPost(geo,x+X,z+Z,major,{slate,ink,bronze,amber});
+  const span=(ax,az,bx,bz)=>railings.bracedSpan(geo,x,z,ax,az,bx,bz,{metal,post});
   for(const sign of [-1,1]){
    const Z=sign*edge;
    span(-edge,Z,opening-1.18,Z);span(opening+1.18,Z,edge,Z);
@@ -195,3 +173,4 @@ const ParkKrakenModels=(()=>{
  }
  return {create};
 })();
+if(typeof module!=='undefined')module.exports=ParkKrakenModels;
