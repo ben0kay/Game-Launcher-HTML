@@ -1388,7 +1388,7 @@ RATING-02 pilot — v0.5.407: every 20 park minutes, baseline car/coach chances 
 
 **01B implemented v0.5.421:** separate Carousel and Mini Swing Roundabout into individual visual modules using the unchanged shared spinner helper. Scene/script/cache wiring and focused regressions updated; full CI/browser verification pending.
 
-**01C planned:** isolate Skyloop and Little Meadow Railway artwork and preset definitions in a subsequent bounded pass.
+**01C implemented v0.5.425:** independently authored railway and Skyloop artwork/circuits, registry-based motion lookup, updated scene/test loaders and preset-specific audit. Existing Skyloop module paths retained. No layout, timing, asset ID or save changes. Full CI/browser verification pending.
 
 ### CYCLONE-01 — Cyclone
 

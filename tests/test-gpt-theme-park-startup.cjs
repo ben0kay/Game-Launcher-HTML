@@ -24,6 +24,12 @@ const names=scripts.map(url=>url.split('?')[0]);
 const before=(a,b)=>assert(names.indexOf(a)>=0&&names.indexOf(a)<names.indexOf(b),a+' must precede '+b);
 for(const target of ['simulation/tracks/profiles.js','simulation/tracks/coaster-construction.js','model.js'])before('simulation/tracks/track-core.js',target);
 before('simulation/tracks/coaster-construction.js','model.js');
+for(const name of ['coaster','miniature-railway']){
+ before('simulation/tracks/track-core.js','assets/tracks/'+name+'.js');
+ before('assets/tracks/'+name+'.js','assets/tracks/presets.js');
+ before('assets/models/rides/'+name+'.js','rendering/scene.js');
+}
+before('assets/tracks/presets.js','simulation/rides/motion.js');
 const exterior='assets/models/environment/transport/';
 for(const family of ['parking','coach','port','bridge','roads'])before(exterior+family+'/definition.js',exterior+'definitions.js');
 before(exterior+'definitions.js','maps/configuration.js');

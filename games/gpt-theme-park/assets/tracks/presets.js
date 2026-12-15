@@ -4,6 +4,7 @@
 const ParkTrackPresets=(()=>{
  const T=typeof ParkTrackCore!=='undefined'?ParkTrackCore:require('../../simulation/tracks/track-core.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:require('./coaster.js');
+ const R=typeof ParkMiniatureRailwayTrack!=='undefined'?ParkMiniatureRailwayTrack:require('./miniature-railway.js');
  function create(entries){
   const presets=Object.create(null);
   for(const [key,circuit] of Object.entries(entries)){
@@ -28,7 +29,7 @@ const ParkTrackPresets=(()=>{
   function validate(items){for(const item of Object.values(items))timelineFor(item.construction)}
   return Object.freeze({get,timelineFor,progress,validate});
  }
- const registry=create({skyloop:C,miniature_railway:C.miniatureRailway});
+ const registry=create({skyloop:C,miniature_railway:R});
  if(typeof ParkModel!=='undefined')registry.validate(ParkModel.items);
  return Object.freeze({...registry,create});
 })();

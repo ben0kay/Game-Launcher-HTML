@@ -167,7 +167,7 @@ function timeSamples(item,stage,steps){
  return [...times].filter(t=>t>=0&&t<=d).sort((a,b)=>a-b);
 }
 function audit(options={}){
- const model=options.model??require('../model.js'),motion=options.motion??require('../simulation/rides/motion.js'),coaster=options.coaster??require('../assets/tracks/coaster.js');
+ const model=options.model??require('../model.js'),motion=options.motion??require('../simulation/rides/motion.js'),presets=options.presets??require('../assets/tracks/presets.js');
  const balance=options.balance??require('../simulation/visitors/behaviour-settings.js'),scale=Math.max(...balance.ageProfiles.map(p=>p.scale));
  const probe=options.probe??createRideProbe(model),steps=options.steps??128,assetId=options.assetId??null;
  if(!Number.isInteger(steps)||steps<16||steps>2048)throw Error('Steps must be 16–2048');
@@ -218,7 +218,8 @@ function audit(options={}){
    if(!first.length)throw Error('No moving mesh for '+item.id);
    const cache=new Map(),meshPoints=m=>{if(!cache.has(m.verts))cache.set(m.verts,points(m.verts));return cache.get(m.verts)};
    const parts=first.map(m=>({localPoints:meshPoints(m).map(p=>m.pose?p:local(p,b,model))}));
-   const proof=analyticParts(item,parts,coaster,scale);
+   const preset=mode==='coaster'?(item.construction.trackPreset==='skyloop'&&options.coaster?options.coaster:presets.get(item.construction.trackPreset)):null;
+   const proof=analyticParts(item,parts,preset,scale);
    if(mode==='custom-track'){routeProfile=proof;continue}
    if(proof)merge(continuous,proof);
    for(const t of times.concat(mode==='stationary'?[-1]:[])){

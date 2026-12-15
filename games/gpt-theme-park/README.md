@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.424
+# GPT Theme Park — v0.5.425
+
+CORE-RIDE-ORG-01C — isolate Little Meadow Railway artwork and circuit in dedicated `miniature-railway.js` modules. Skyloop retains its existing `coaster.js` paths and exports; preset lookup uses the shared registry with no Skyloop fallback. Preserve compiled geometry, assembly timeline, rolling stock, pose and existing IDs. CPU scene loaders and fixed-track audit now resolve the appropriate registered circuit. Focused regression coverage extended; full CI/browser verification pending.
 
 MENU-POV-05 — v0.5.424: The summer cinematic is now an inset widescreen background on the right, with feathered edges and a gradual left fade into the navy menu. Its loop fades into the menu colour instead of full-screen black. Portrait phones use a smaller upper scene. The original animated overview and live park are unchanged. The reusable cinematic profile opts into `layout:'inset'`; a single masked stage contains sky, canvas and projected atmosphere, with the existing frame owner automatically resizing the canvas to the CSS viewport. The stage uses display:contents outside the inset menu. Controls remain independent of loop opacity. Focused layout lifecycle, sun projection, fade and cache checks passed; live browser visual checks pending.
 
@@ -664,7 +666,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `ui/styles/navy.css` — compact dark game skin.
 - `simulation/tracks/track.js` — existing Splash Ride planning, curved routing and vehicle transforms.
 - `simulation/tracks/track-core.js` — independent 3D cubic sampling, pillar curves, closed-circuit arc length, speed profile, frames and vehicle/seat transforms.
-- `assets/tracks/coaster.js` — authored Skyloop track and perimeter definition; delegates motion to Track Core.
+- `assets/tracks/coaster.js`, `miniature-railway.js` — independently authored Skyloop and Little Meadow Railway circuits; `presets.js` registers them and delegates motion to Track Core.
 - `assets/definitions.js` — build and save-only asset definitions.
 - `assets/registry.js` — validation and derived build catalogue.
 - `assets/layouts.js` — current layout numbers and legacy asset IDs.
@@ -687,7 +689,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `assets/models/geometry.js` and `assets/models/scenery-tools.js` — shared mesh primitives, materials and scenery helpers.
 - `assets/models/registry.js` — validated placeable visual registration.
 - `assets/models/{trees,flowers,shrubs,furniture,decor,shops,facilities}.js` — static model families and saved variants.
-- `assets/models/rides/carousel.js`, `roundabout.js`, `kraken.js`, `cyclone.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors; `spinners.js` is the shared rotating-platform visual helper.
+- `assets/models/rides/carousel.js`, `roundabout.js`, `kraken.js`, `cyclone.js`, `ferris.js`, `coaster.js`, `miniature-railway.js`, `splash.js` — ride models, construction stages and moving-part descriptors; `spinners.js` is the shared rotating-platform visual helper.
 - `assets/models/carnival.js` — Water Blaster booth, water jets and winner flash.
 - `rendering/scene.js` — WebGL startup, model wiring, revision scheduling and draw order.
 - `rendering/{mesh-buffers,crowd,construction,overlays,placed-models,preview}.js` — mesh packing, crowd batches, construction caches, placement guides, model transforms and thumbnails.

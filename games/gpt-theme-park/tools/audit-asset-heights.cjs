@@ -10,9 +10,9 @@ function createCpuProbe(model,tail){
  if(!scripts.length||start<0||end<=start)throw Error('CPU model setup changed; update the authoring probe');
  const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
  const body=scripts.join('\n')+'\nconst vertexStride='+STRIDE+';\n'+scene.slice(start,end)+object+tail;
- return new Function('ParkModel','ParkRides','ParkCoaster','ParkCarnival','ParkTrack',body)(
+ return new Function('ParkModel','ParkRides','ParkCoaster','ParkCarnival','ParkTrack','ParkTrackPresets',body)(
   model,require('../simulation/rides/rides.js'),require('../assets/tracks/coaster.js'),
-  require('../simulation/facilities/carnival.js'),require('../simulation/tracks/track.js'));
+  require('../simulation/facilities/carnival.js'),require('../simulation/tracks/track.js'),require('../assets/tracks/presets.js'));
 }
 function createMeshProbe(model){
  return createCpuProbe(model,';return ({b,level,smooth,base,queueLink})=>{verts=[];geo.setModelProfile(ParkModelDetail.profile(level,smooth));if(queueLink){queueTile(b,(b.x+.5)*2,(b.z+.5)*2,queueLink)}else object(b,null,base,null);return verts};');

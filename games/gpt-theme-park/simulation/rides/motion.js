@@ -4,7 +4,7 @@
 const ParkRideMotion=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../tracks/track.js');
- const C=typeof ParkCoaster!=='undefined'?ParkCoaster:require('../../assets/tracks/coaster.js');
+ const Presets=typeof ParkTrackPresets!=='undefined'?ParkTrackPresets:require('../../assets/tracks/presets.js');
  const Custom=typeof ParkCustomCoasterCircuit!=='undefined'?ParkCustomCoasterCircuit:require('../tracks/coaster-circuit.js');
  const customCircuits=Custom.create(M.coaster),customPoses=new WeakMap();
  // The lifecycle supplies the compiled circuit only after readiness checks.
@@ -192,10 +192,7 @@ const ParkRideMotion=(()=>{
   },
   coaster:{
    pose:(b,r,_part,index)=>{
-    const item=M.items[b.id],key=item.construction?.trackPreset??'skyloop';
-    const registry=typeof ParkTrackPresets!=='undefined'?ParkTrackPresets:typeof require==='function'?require('../../assets/tracks/presets.js'):null;
-    const preset=registry?registry.get(key):key==='skyloop'?C:null;
-    if(!preset)throw new Error('Missing ride preset '+key);
+    const item=M.items[b.id],preset=Presets.get(item.construction.trackPreset);
     return preset.pose(b,index,runningProgress(r,r?.def?.duration??item.ride.duration));
    },
    seat(b,r,slot){return seated(this.pose(b,r,'car',slot.car),slot)}
