@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.497
+# GPT Theme Park — v0.5.498
 
 PERSON-UI-01 — v0.5.497: `ui/inspectors/person/inspector.js` owns shared person cards, selection and refresh. Visitor and staff section modules preserve existing activity, needs and controls. The entertainer panel registers its role-specific presentation through the same section contract. See [person inspectors](docs/person-inspectors.md).
 
