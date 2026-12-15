@@ -14,3 +14,11 @@ clock.reset(true);assert.equal(clock.seconds(),0);
 time+=120000;assert.equal(clock.format(clock.seconds()),'00:02:00');
 clock.reset();time+=9000;assert.equal(clock.seconds(),0);
 console.log('Debug session clock checks passed');
+
+const fs=require('node:fs'),path=require('node:path');
+const debugSource=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/debug/debug.js'),'utf8');
+assert.match(debugSource,/minimize\.setAttribute\('aria-controls',debugBody\.id\)/);
+assert.match(debugSource,/debugBody\.hidden=!!value/);
+assert.match(debugSource,/minimize\.setAttribute\('aria-expanded',String\(!value\)\)/);
+const minimizeBody=debugSource.split('function setMinimized(value){')[1].split('  }')[0];
+assert(!/reset\(|selectTab\(|setVisible\(|cancel\(/.test(minimizeBody),'minimize preserves active debug tools');

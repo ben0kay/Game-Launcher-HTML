@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.562
+# GPT Theme Park — v0.5.563
+
+Fixed upgrade drawer and debug minimize: the independent absolute-positioned drawer opens on the left without participating in the main inspector or footer grid. The larger Upgrades action sits in the shared preview column above Utilities. Narrow screens overlap the inspector rather than resizing it. The desktop debug header can collapse and restore its content without changing active tab, simulation flags or ongoing tools. Focused regressions added; full CI and live layout verification pending.
 
 IPD-04 review: immersive viewer stops safely on failed draws, suspends zero-sized viewports until resize, resets stale touch pointers on hide, and updates accessible mode labels. Preview capture rejects non-finite sample/pose values and respects animated-only layer semantics; detail uploads reject invalid/empty inputs. Prior v0.5.561 dedicated immersive, asset-viewer, thumbnail and startup CI tests passed; Pages deployment succeeded. New isolated viewer lifecycle harness passed 38 checks; expanded production-registry capture and GPU lifecycle regression checks await CI. Overall prior CI still has 100 failing Theme Park files, outside the passing dedicated preview tests. No gameplay or model art changes; actual phone/browser acceptance remains pending.
 

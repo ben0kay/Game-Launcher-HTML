@@ -795,6 +795,8 @@ v0.5.547 UI follow-up: merged the redundant global Upgrades tab into the Researc
 
 #### RES-09C — Meaningful upgrade catalogue (ChatGPT)
 
+v0.5.563 UI correction: keep main inspector geometry unchanged when opening the independent left upgrade drawer; move larger shortcut below preview and above Utilities, with narrow-screen overlap fallback. Desktop debug window has presentation-only minimize/restore.
+
 v0.5.549 UI follow-up: building-local Upgrades drawer reuses the existing retrofit and linked add-on rows. Sticky inspector shortcut, separate scrolling desktop panel, compact phone overlay and selection reset; no gameplay changes.
 
 **Implemented in v0.5.436** · `res-09c`

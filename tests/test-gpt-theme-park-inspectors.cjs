@@ -167,6 +167,11 @@ fire('carnival-open','click');assert.equal(game.open,false);
 
 select(lounge);
 assert.equal(hidden('building-upgrades-open'),false,'compatible building offers upgrade shortcut');
+assert.equal($('building-upgrades-open').parentElement,$('structure-utilities').parentElement,'upgrades share preview column');
+assert.equal($('building-upgrades-open').parentElement.children[1],$('building-upgrades-open'),'upgrades sit directly after preview');
+const upgradeCss=fs.readFileSync(path.join(__dirname,root,'ui/inspectors/upgrade-section.css'),'utf8');
+assert.match(upgradeCss,/#upgrade-inspector\{position:absolute/);
+assert(!upgradeCss.includes('grid-template-columns'),'drawer never changes footer grid tracks');
 assert.equal(hidden('upgrade-inspector'),true,'drawer starts closed');
 fire('building-upgrades-open','click');
 assert.equal(hidden('upgrade-inspector'),false);

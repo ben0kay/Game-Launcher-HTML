@@ -153,6 +153,9 @@ const ParkDebug=(()=>{
 #park-debug .debug-timings{display:grid;gap:3px;font-size:11px}#park-debug .debug-timings>div{display:flex;justify-content:space-between;gap:4px}#park-debug .debug-timings b{font-variant-numeric:tabular-nums;white-space:nowrap}
 #park-debug .debug-toggles{display:grid;gap:3px;border-top:1px solid #526c82;padding-top:5px}#park-debug .debug-toggles label{display:flex;align-items:center;gap:5px;font-size:11px}#park-debug textarea{width:100%;height:110px;box-sizing:border-box}
 #park-debug header{font-weight:750;color:#f3c982;font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#park-debug #park-debug-body{display:grid;gap:5px;min-width:0}
+#park-debug[data-minimized=true]{width:min(245px,calc(100vw - 20px));max-height:none;overflow:visible;padding:5px 7px}
+#park-debug #park-debug-minimize{min-width:28px;min-height:27px;padding:2px 5px;text-align:center;font-size:15px;line-height:1;flex:none}
 #park-debug .debug-session-time{font:700 11px system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;color:#b8cfe4;white-space:nowrap;text-transform:none}
 #park-debug button{min-height:29px;text-align:left;padding:5px 7px;border:1px solid #506980;border-radius:4px;background:#2b4157;color:#eef5ff;font:600 12px system-ui,sans-serif;cursor:pointer}
 #park-debug button:hover:not(:disabled){background:#38566f}#park-debug button:disabled{opacity:.6;cursor:default}
@@ -280,7 +283,17 @@ const ParkDebug=(()=>{
   const cheatTab=button('Cheats',()=>selectTab('cheats')),profTab=button('Profiler',()=>selectTab('profiler')),visitorTab=button('Visitors',()=>selectTab('visitors'));
   for(const b of [cheatTab,profTab,visitorTab])b.setAttribute('role','tab');profTab.disabled=!perf;visitorTab.disabled=!lab;
   function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.setVisible(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
-  tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
+  const debugBody=document.createElement('div');debugBody.id='park-debug-body';
+  const minimize=button('−',()=>setMinimized(!debugBody.hidden));
+  minimize.id='park-debug-minimize';minimize.setAttribute('aria-controls',debugBody.id);
+  function setMinimized(value){
+   debugBody.hidden=!!value;panel.dataset.minimized=String(!!value);
+   minimize.textContent=value?'+':'−';minimize.title=value?'Restore debug window':'Minimize debug window';
+   minimize.setAttribute('aria-label',minimize.title);minimize.setAttribute('aria-expanded',String(!value));
+   invalidate();
+  }
+  title.append(minimize);tabs.append(cheatTab,profTab,visitorTab);
+  debugBody.append(tabs,cheats,perfPage,visitorPage);panel.append(title,debugBody);selectTab('cheats');setMinimized(false);
   document.getElementById('park-screen').append(panel);
   function reset(active=false){inPark=active;timePreview.reset();paintTimePreview();sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);paceSelect.value='standard';spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectCheatCategory('overview');selectTab('cheats')}
   function tick(dt){
