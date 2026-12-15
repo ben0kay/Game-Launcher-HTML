@@ -792,6 +792,10 @@
   thoughtBubbles.paint({now,guests:visitors.guests,display:settings.thoughtDisplay,selected:selectedGuest,max:phone.matches?12:24,motion:settings.motion&&!reduced,thoughtInfo:visitors.thoughtInfo,prof,pose:framePose});
  }
  function inspectAt(p){
+  // Vacant/constructing security slots are intentional purchase targets even
+  // when waiting visitors project onto the same screen pixels.
+  const scanner=transportUI?.hit(p);
+  if(scanner?.type==='security_checkpoint'&&M.infrastructure.status(state,scanner.id).state!=='completed'){closeStaff();closeGuest();closeStructure();showInsight(null);transportUI.select(scanner);return}
   let nearest=null,best=24;
   for(const g of worldPeople()){if(!ParkCrowdRenderer.visibleGuest(g))continue;const visual=framePose?framePose(g):g,q=S.project(visual.x,(visual.y||0)+1*visual.scale,visual.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
   if(nearest?.role){selectStaff(nearest);return}
@@ -1094,6 +1098,8 @@
   document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;gateInspector.open(tab);syncViewport();invalidate();
  }
  function inspectStructure(p){
+  const scanner=transportUI?.hit(p);
+  if(scanner?.type==='security_checkpoint'){closeStructure();showInsight(null);transportUI.select(scanner);return}
   const hit=S.hitStructure(p.x,p.y,state.builds,gateTarget);if(hit===gateTarget){openGate();return}
   const b=hit||structureAt(p);
   if(!b){const site=transportUI?.hit(p);if(site){closeStructure();showInsight(null);transportUI.select(site);return}if(selectedStructure||gateInspector.active||transportUI?.selected)closeStructure();return}

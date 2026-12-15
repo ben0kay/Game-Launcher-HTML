@@ -1,12 +1,14 @@
 'use strict';
 const ParkExteriorSecurityMesh=(()=>{
+ const Definition=typeof ParkExteriorSecurityDefinition!=='undefined'?ParkExteriorSecurityDefinition:require('./definition.js');
  function create({basis,box,isShadowsOnly}){
   const steel='#344e68',trim='#8298a6',panel='#c6d3d7',glass='#789dac',mark='#a3ada8';
-  function checkpoint(s){
+  function checkpoint(s,part,force=false){
+   const show=n=>part===undefined||part===n;
    const g=basis(s),d=s.dimensions,w=d.width,p=d.passageWidth,depth=d.depth;
-   if(!s.installed)return;
+   if(!s.installed&&!force)return;
    const post=(w-p)/2;
-   for(const side of [-1,1]){
+   if(show(0))for(const side of [-1,1]){
     const u=side*(p/2+post/2);
     g.box(u,.15,0,post,.17,depth-.12,'#a9b3b4');
     g.box(u,.32,0,post-.08,d.height-.66,depth-.28,steel);
@@ -15,11 +17,11 @@ const ParkExteriorSecurityMesh=(()=>{
     g.box(u,2.52,0,post-.02,.22,depth-.08,trim);
     g.box(side*(p/2+.07),1.05,-.62,.10,.12,1.1,trim);
    }
-   g.box(0,d.height-.28,0,w,.28,depth,steel);
+   if(show(1)){g.box(0,d.height-.28,0,w,.28,depth,steel);
    g.box(0,d.height-.10,0,w,.10,depth,trim);
    g.box(0,d.height-.23,depth/2-.025,.88,.13,.05,'#b8c6ce');
-   g.box(w/2-.22,d.height-.20,depth/2-.03,.14,.13,.06,'#9ba7aa');
-   if(!isShadowsOnly()){
+   g.box(w/2-.22,d.height-.20,depth/2-.03,.14,.13,.06,'#9ba7aa');}
+   if(show(2)&&!isShadowsOnly()){
     g.box(0,.155,0,p,.018,depth-.12,'#b0b9b7');
     for(const v of [-1.12,1.12])g.box(0,.177,v,p-.12,.008,.09,'#e6d9a9');
    }
@@ -56,8 +58,8 @@ const ParkExteriorSecurityMesh=(()=>{
     }
    }
   }
-  function plaza(s){
-   for(const w of s.walls??[])securityWall(w);
+  function plaza(s,completed){
+   for(const w of Definition.wallsFor(s,completed))securityWall(w);
    for(const portal of s.exitPortals??(s.exitPortal?[s.exitPortal]:[]))exitPortal(portal);
    if(!isShadowsOnly()){
     for(const f of s.waitingSections){

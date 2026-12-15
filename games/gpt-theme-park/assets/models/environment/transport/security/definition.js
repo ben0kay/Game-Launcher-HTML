@@ -14,6 +14,8 @@ const ParkExteriorSecurityDefinition=(()=>{
     finite(s.rowOffset)&&s.rowOffset>0&&integer(s.slots)&&s.slots>=2&&s.slots<=16&&Array.isArray(s.starterSlots)&&s.starterSlots.length>0&&
     new Set(s.starterSlots).size===s.starterSlots.length&&s.starterSlots.every(i=>integer(i)&&i>=0&&i<s.slots)&&
     finite(s.screenSeconds)&&s.screenSeconds>0&&finite(s.spacing)&&s.spacing>=.85&&s.spacing<=3,'security plaza identity');
+   const price=s.scannerPrice??10000,constructionMinutes=s.scannerConstructionMinutes??60;
+   requireMap(integer(price)&&price>0&&finite(constructionMinutes)&&constructionMinutes>0,'security purchase settings');
    ids.add(s.id);used.add(g.id);
    const point=(u,v)=>Object.freeze({x:g.x+g.dz*u+g.dx*v,z:g.z-g.dx*u+g.dz*v});
    const rect=(u0,u1,v0,v1,label)=>{
@@ -35,6 +37,7 @@ const ParkExteriorSecurityDefinition=(()=>{
     const footprint=rect(u-d.width/2,u+d.width/2,v-d.depth/2,v+d.depth/2,'checkpoint footprint');
     requireMap(encloses(area,footprint)&&!bypasses.some(b=>overlaps(b,footprint))&&v-d.departure>=s.area.minV&&v+d.approach<=s.area.maxV,'security checkpoint placement');
     return Object.freeze({id:s.id+':lane-'+(i+1),type:'security_checkpoint',entranceId:g.id,index:i,installed:s.starterSlots.includes(i),
+     label:'Security scanner '+(i+1),price,constructionMinutes,capacity:1,requires:Object.freeze([]),operationalOnCompletion:true,
      axis:g.dx===0?'x':'z',sign:g.dx===0?g.dz:g.dx,along:g.dx===0?p.x:p.z,edge:g.dx===0?p.z:p.x,footprint,
      entry:point(u,v+d.approach),scan:p,exit:point(u,v-d.departure),dimensions:d,screenSeconds:s.screenSeconds});
    }));
@@ -74,10 +77,10 @@ const ParkExteriorSecurityDefinition=(()=>{
     let u=screeningMin;
     // A purchased lane simply removes its own infill; IDs/sockets are stable.
     for(const slot of slots){
-     if(!slot.installed)continue;
      const center=(slot.index-(s.slots-1)/2)*d.pitch,left=center-d.width/2,right=center+d.width/2;
-     requireMap(left>u&&right<screeningMax,'security wall opening');
-     wall(u,v,left,v,'screening');u=right;
+     requireMap(left>screeningMin&&right<screeningMax,'security wall opening');
+     if(!slot.installed)continue;
+     requireMap(left>u,'security wall opening');wall(u,v,left,v,'screening');u=right;
     }
     wall(u,v,screeningMax,v,'screening');
     for(const b of exits){
@@ -89,6 +92,24 @@ const ParkExteriorSecurityDefinition=(()=>{
     capacity:positions.length,starterCount:s.starterSlots.length,exitBypass:exitRoutes.at(-1)});
   }));
  }
- return {dimensions,compile};
+ // Split only screening infill at completed lane footprints, preserving starter walls.
+ function wallsFor(plaza,completed){
+  const walls=plaza.walls??[],openings=plaza.slots.filter(s=>!s.installed&&completed?.has(s.id));
+  if(!openings.length)return walls;
+  const result=[];
+  for(const wall of walls){
+   if(wall.kind!=='screening'){result.push(wall);continue}
+   const b=wall.bounds,horizontal=b.maxX-b.minX>b.maxZ-b.minZ;
+   const lo=horizontal?'minX':'minZ',hi=horizontal?'maxX':'maxZ',crossLo=horizontal?'minZ':'minX',crossHi=horizontal?'maxZ':'maxX';
+   const cuts=openings.map(s=>s.footprint).filter(f=>f[lo]<b[hi]&&f[hi]>b[lo]&&f[crossLo]<b[crossHi]&&f[crossHi]>b[crossLo]).sort((a,b)=>a[lo]-b[lo]);
+   if(!cuts.length){result.push(wall);continue}
+   let start=b[lo],i=0;
+   const emit=end=>{if(end>start+1e-7)result.push({...wall,id:wall.id+':'+i++,bounds:{...b,[lo]:start,[hi]:end}})};
+   for(const cut of cuts){emit(Math.min(cut[lo],b[hi]));start=Math.max(start,cut[hi])}
+   emit(b[hi]);
+  }
+  return result;
+ }
+ return {dimensions,compile,wallsFor};
 })();
 if(typeof module!=='undefined')module.exports=ParkExteriorSecurityDefinition;

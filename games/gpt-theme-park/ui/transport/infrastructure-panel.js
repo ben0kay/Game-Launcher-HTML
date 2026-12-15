@@ -4,7 +4,7 @@
 const ParkInfrastructurePanel=(()=>{
  const ns='http://www.w3.org/2000/svg';
  const number=n=>n.toLocaleString('en-US'),money=n=>'$'+number(n);
- const units=Object.freeze({parking:['parking space','parking spaces'],coach:['coach bay','coach bays'],port:['passenger berth','passenger berths']});
+ const units=Object.freeze({parking:['parking space','parking spaces'],coach:['coach bay','coach bays'],port:['passenger berth','passenger berths'],security_checkpoint:['screening lane','screening lanes']});
  const messages=Object.freeze({'unknown-site':'Site unavailable.','linked-site':'Included with the associated car park.','already-owned':'Already owned.','dependency':'Complete the required infrastructure first.','insufficient-funds':'Insufficient funds.','payment-failed':'Payment failed.','invalid-construction-time':'Construction cannot start at this time.'});
  function parent(I,site){return site?.parkingSiteId?I.siteFor(site.parkingSiteId):site??null}
  function dryFootprint(site){const f=site.footprint;return site.type==='port'?{...f,minX:Math.max(f.minX,site.quayX+1)}:f}
@@ -33,7 +33,7 @@ const ParkInfrastructurePanel=(()=>{
    if(!hovered||!lastHoverPoint||hovered===selected){tip.hidden=true;return}
    const park=getPark(),state=I.status(park,hovered.id),quote=I.quote(park,hovered.id);
    set('transport-hover-name',hovered.label);
-   set('transport-hover-detail',state.state==='unpurchased'?capacity(hovered)+' · '+money(quote.price):state.state==='under-construction'?'Under construction · '+Math.ceil(state.remaining)+' park min':'Built · activation pending');
+   set('transport-hover-detail',state.state==='unpurchased'?capacity(hovered)+' · '+money(quote.price):state.state==='under-construction'?'Under construction · '+Math.ceil(state.remaining)+' park min':hovered.operationalOnCompletion?'Built · ready for screening':'Built · activation pending');
    tip.dataset.affordable=String(quote.affordable===true||state.state!=='unpurchased');
    tip.hidden=false;
    const r=canvas.getBoundingClientRect(),p=lastHoverPoint,half=Math.min(120,r.width/2);
@@ -55,18 +55,18 @@ const ParkInfrastructurePanel=(()=>{
   }
   function refresh(){
    if(!selected||!allowed())return;
-   const park=getPark(),state=I.status(park,selected.id),quote=I.quote(park,selected.id),unpurchased=state.state==='unpurchased';
+   const park=getPark(),state=I.status(park,selected.id),quote=I.quote(park,selected.id),unpurchased=state.state==='unpurchased',operational=selected.operationalOnCompletion===true;
    panel.dataset.state=state.state;
-   set('transport-site-name',selected.label);set('transport-site-capacity',capacity(selected)+' · future capacity');
+   set('transport-site-name',selected.label);set('transport-site-capacity',capacity(selected)+(operational?(state.state==='completed'?' · Installed':' · Opens after construction'):' · future capacity'));
    set('transport-site-price',money(quote.price));$('transport-site-price').dataset.affordable=String(quote.affordable||!unpurchased);
    set('transport-site-duration',number(selected.constructionMinutes)+' park min');
    set('transport-site-status',unpurchased?'Unpurchased':state.state==='under-construction'?'Under construction':'Completed');
    $('transport-site-progress').hidden=state.state!=='under-construction';
    $('transport-site-meter').value=Math.round(state.progress*100);
    set('transport-site-remaining',Math.round(state.progress*100)+'% · '+Math.ceil(state.remaining)+' park min remaining'+(park.speed===0?' · Paused':''));
-   $('transport-site-test-row').hidden=!unpurchased;toggle.checked=test;buy.hidden=!unpurchased;buy.disabled=!unpurchased||!test||!quote.ok;
+   $('transport-site-test-row').hidden=!unpurchased||operational;toggle.checked=test;buy.hidden=!unpurchased;buy.disabled=!unpurchased||(!operational&&!test)||!quote.ok;
    set('transport-site-buy','Purchase · '+money(quote.price));
-   set('transport-site-message',!unpurchased?(state.state==='completed'?'Construction complete. Transport activation is a later phase.':'Progress follows the park clock. Transport activation is a later phase.') : !quote.ok?(messages[quote.reason]??'Purchase unavailable.') : !test?'Enable test purchases to try construction before transport activation.':'Playtest purchase spends real park cash. This site will not increase transport capacity yet.');
+   set('transport-site-message',operational?(!unpurchased?(state.state==='completed'?'Installed. Screens visitors when the park is open.':'The wall remains closed until construction completes.'):!quote.ok?(messages[quote.reason]??'Purchase unavailable.'):'Purchase adds a screening lane after construction. Screening time: '+number(selected.screenSeconds)+' sec.') : !unpurchased?(state.state==='completed'?'Construction complete. Transport activation is a later phase.':'Progress follows the park clock. Transport activation is a later phase.') : !quote.ok?(messages[quote.reason]??'Purchase unavailable.') : !test?'Enable test purchases to try construction before transport activation.':'Playtest purchase spends real park cash. This site will not increase transport capacity yet.');
    panel.hidden=false;syncMarkers();
   }
   function select(site){
@@ -74,7 +74,7 @@ const ParkInfrastructurePanel=(()=>{
    selected=target;clearHover();emphasis();lastPanelTime=-Infinity;refresh();layout(panel);$('transport-site-close').focus({preventScroll:true});invalidate();return true;
   }
   function purchase(){
-   if(!selected||!allowed()||!test||I.status(getPark(),selected.id).state!=='unpurchased')return false;
+   if(!selected||!allowed()||(!selected.operationalOnCompletion&&!test)||I.status(getPark(),selected.id).state!=='unpurchased')return false;
    const result=I.purchase(getPark(),selected.id);
    if(!result.ok){notify(messages[result.reason]??'Purchase unavailable.');refresh();return false}
    refresh();onPurchase(result);notify(selected.label+' · Construction started');invalidate();return true;

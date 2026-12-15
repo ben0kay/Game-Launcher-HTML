@@ -1105,11 +1105,25 @@ GATE-08B — v0.5.353: live normal passenger screening uses the compiled plaza, 
 
 #### GATE-09 — Checkpoint purchases & throughput upgrades
 
-**Planned** · `gate-09`
+**Partial — GATE-09A implemented v0.5.435; GATE-09B planned** · `gate-09`
+
+GATE-09A — v0.5.435: Purchase any of six additional security scanner slots for $10,000 each. Construction takes 60 park minutes; the wall stays closed until the new scanner joins the existing screening queue. Two starter scanners and the one-second screening duration are unchanged. Vacant scanner descriptors share the infrastructure registry, finance, save deadlines, world purchase panel and staged mesh renderer. Scanner purchases are normal gameplay (no test checkbox). Completion removes only the corresponding screening wall infill in both colour and shadow batches; the existing admission controller appends a lane to the same FIFO without resetting active claims. Map settings are scannerPrice/scannerConstructionMinutes. Existing saves default to two starter scanners; no new save fields. Lane controls and throughput upgrades remain GATE-09B. Isolated definition/ownership/admission/mesh checks passed; full regression and live visuals pending.
 
 - Let players purchase vacant checkpoint slots and upgrade screening throughput using shared validated finance/upgrade contracts, per-entrance configuration and actual completed capacity. Prices, screening duration and max slots are tunable, not fixed gameplay requirements; starter lanes can operate automatically without staff. Support individual lane open/close, safe drain, queue reassignment and refunds only under existing transaction rules.
 
 - Persist durable installed lanes/settings; derive transient queue and service claims on load. Change throughput without rebuilding paths unless geometry or connectivity actually changes.
+
+#### GATE-09A — Purchase and construct additional scanners
+
+**Implemented — v0.5.435; live/device verification pending** · `gate-09a`
+
+- Purchase any of six additional security scanner slots for $10,000 each. Construction takes 60 park minutes; the wall stays closed until the new scanner joins the existing screening queue. Two starter scanners and the one-second screening duration are unchanged. Reuse the GATE-06 infrastructure purchase/ownership/rendering API; actual lanes activate only on completion. Preserve starter lanes, FIFO, bypasses and save compatibility.
+
+#### GATE-09B — Individual lane controls & throughput upgrades
+
+**Planned** · `gate-09b`
+
+- Add per-lane open/close with safe drain, configurable throughput upgrades, durable settings and compact management UI. Reuse existing admission claims and finance/upgrade contracts; do not rebuild visitor routes or replace the queue.
 
 #### GATE-10 — Activate preset parking expansions
 

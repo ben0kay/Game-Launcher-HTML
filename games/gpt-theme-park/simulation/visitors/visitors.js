@@ -178,7 +178,7 @@ const ParkVisitors=(()=>{
   const exitEntrances=new Map(M.MAP.entrances.flatMap(entrance=>entrance.keys.map(key=>[key,entrance])));
   gateAdmission?.syncAccess(net);
   const plaza=gateAdmission?.main&&M.MAP.securityPlazas?.find(p=>p.entranceId===gateAdmission.main.descriptor.id);
-  const security=plaza?(typeof ParkSecurityAdmission!=='undefined'?ParkSecurityAdmission:require('../transport/security-admission.js')).create(plaza,gateAdmission.main.descriptor,{random}):null;
+  const security=plaza?(typeof ParkSecurityAdmission!=='undefined'?ParkSecurityAdmission:require('../transport/security-admission.js')).create(plaza,gateAdmission.main.descriptor,{random,getCompleted:()=>M.infrastructure?.completedAssets(park)}):null;
   const arrivalRoots=()=>gateAdmission?.main?(gateAdmission.main.available?gateAdmission.accessFor():[]):net.roots;
   const blockedDepartures=new Set();
   const EVACUATION_BATCH=12;

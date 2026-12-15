@@ -29,11 +29,13 @@ const ParkTransportSiteModels=(()=>{
   const security=Security.create(context);
   function drawSite(site,part){
    if(site.recipe==='main-bay-stop')coachStop(site.along,shadowsOnly,part);
+   else if(site.type==='security_checkpoint')security.checkpoint(site,part,true);
    else builders[site.type]?.(site,part);
   }
   function drawCompleted(assets=[]){
    for(const asset of assets)drawSite(asset);
-   for(const plaza of model.MAP.securityPlazas)security.plaza(plaza);
+   const installed=new Set(assets.filter(a=>a.type==='security_checkpoint').map(a=>a.id));
+   for(const plaza of model.MAP.securityPlazas)security.plaza(plaza,installed);
   }
   function drawCompletedShadows(assets){
    shadowsOnly=true;

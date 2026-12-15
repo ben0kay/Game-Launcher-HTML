@@ -2,10 +2,18 @@
 // Live admission is transient; the existing gate owns tickets and the visit lifecycle.
 const ParkSecurityAdmission=(()=>{
  const Queue=typeof ParkVirtualWaitingZone!=='undefined'?ParkVirtualWaitingZone:require('../visitors/virtual-waiting-zone.js');
- function create(plaza,entrance,{random=Math.random}={}){
+ function create(plaza,entrance,{random=Math.random,getCompleted=()=>null}={}){
   const queue=Queue.create(plaza.waitingPositions,{random}),people=new Map();
   let available=false;
   const lanes=plaza.slots.filter(s=>s.installed).map(slot=>({slot,guest:null,phase:'idle',seconds:0}));
+  const known=new Set(lanes.map(l=>l.slot.id)),slotById=new Map(plaza.slots.map(s=>[s.id,s]));let previous=null;
+  function syncInstalled(){
+   const completed=getCompleted();if(completed===previous)return false;previous=completed;
+   let changed=false;
+   for(const asset of completed??[]){const slot=slotById.get(asset.id);if(!slot||known.has(slot.id))continue;known.add(slot.id);lanes.push({slot,guest:null,phase:'idle',seconds:0});changed=true;}
+   return changed;
+  }
+  syncInstalled();
   const point=(u,v)=>({x:entrance.x+entrance.dz*u+entrance.dx*v,z:entrance.z-entrance.dx*u+entrance.dz*v});
   const local=p=>({u:(p.x-entrance.x)*entrance.dz-(p.z-entrance.z)*entrance.dx,v:(p.x-entrance.x)*entrance.dx+(p.z-entrance.z)*entrance.dz});
   const exits=plaza.exitRoutes??[plaza.exitBypass];
@@ -65,7 +73,7 @@ const ParkSecurityAdmission=(()=>{
    const s=g.screening;if(s?.phase==='called')queue.leaveSpot(g.id);
   }
   function tick(dt,open){
-   available=!!open;if(!available)return;
+   syncInstalled();available=!!open;if(!available)return;
    for(const lane of lanes){
     if(lane.phase==='screening'){
      lane.seconds=Math.min(lane.slot.screenSeconds,lane.seconds+dt);

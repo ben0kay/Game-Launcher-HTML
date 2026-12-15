@@ -6,6 +6,7 @@ const ParkTransportConstructionRenderer=(()=>{
   coach:Object.freeze([[0,.04,.25,.40],[1,.32,.52,.16],[2,.60,.94,3.0]].map(Object.freeze)),
   'main-bay-stop':Object.freeze([[1,.10,.42,.16],[2,.55,.93,2.5]].map(Object.freeze)),
   pedestrian_bridge:Object.freeze([[0,.20,.43,3.0],[1,.46,.76,3.5],[2,.78,.98,1.2]].map(Object.freeze)),
+  security_checkpoint:Object.freeze([[0,.10,.53,3.4],[1,.56,.84,2.5],[2,.86,.98,.12]].map(Object.freeze)),
   port:Object.freeze([[0,.04,.32,.70],[1,.34,.57,1.0],[2,.61,.98,5.0]].map(Object.freeze))
  });
  const empty=Object.freeze([]),profile=site=>profiles[site.recipe]??profiles[site.type]??empty;

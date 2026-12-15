@@ -3,7 +3,9 @@
 const ParkTransportInfrastructure=(()=>{
  const EMPTY=Object.freeze([]);
  function create(map,finance,construction){
-  const sites=map.transportSites;
+  // Merge vacant scanner slots into the existing shared ownership registry.
+  const scanners=(map.securityPlazas??[]).flatMap(p=>p.slots.filter(slot=>!slot.installed));
+  const sites=scanners.length?Object.freeze([...map.transportSites,...scanners]):map.transportSites;
   const byId=new Map(sites.map(site=>[site.id,site]));
   const bridges=new Map();
   for(const bridge of map.pedestrianBridges){
