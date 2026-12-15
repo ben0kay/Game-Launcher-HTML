@@ -956,7 +956,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 
 #### SEC-02 — Security office and CCTV (ChatGPT)
 
-**Partial in v0.5.439** · `sec-02`
+**SEC-02A/B implemented; SEC-02C planned** · `sec-02`
 
 ##### SEC-02A — Security office
 
@@ -966,11 +966,19 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 
 ##### SEC-02B — CCTV cameras and detection
 
-**Planned** · `sec-02b`
+**Implemented in v0.5.444** · `sec-02b`
 
-- Requires SEC-01 and SEC-02A. Register a 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security via existing asset/model, build, inspector and utility contracts; reuse the implemented office capacity service. Guards remain recruited through Recruitment Centre and rest in Staff Lounge; offices coordinate CCTV capacity, not a required guard base or staffing gate.
-- Only completed, operational, powered cameras assigned to an eligible office detect incidents automatically and deter by a provisional 35%; guards resolve them. Allocate office capacity deterministically by stable IDs, handle closing, demolition, movement, capacity overflow and power state without orphaning jobs. Use current unlimited utility metering; future outages use same operational hook. Multiple cameras do not stack; combine guard and camera reductions multiplicatively (80% + 35% gives 87%).
-- Cache static tile coverage on relevant asset/operational revisions, no camera rendering, live views, raycasts or per-visitor camera scans. Shared inspectors expose coverage, status and capacity. Test no office, capacity limits, overlap, disable/restore, detection/dispatch and existing construction/save behavior.
+- Implemented v0.5.444: 1×1 pole CCTV ($250, 0.1 kW, 4 park-minute construction), twelve-tile circular coverage, 35% deterrence and automatic detection through the existing incident service. Overlapping cameras do not stack; guard and CCTV modifiers combine multiplicatively.
+- Placement pauses and highlights operational Security Offices with spare capacity; the player chooses a building explicitly. Each office supports ten links. Cancel leaves a new camera inactive or retains its existing link. The camera inspector supports reassignment; the office inspector shows assigned and active counts.
+- Persist the office owner reference using the existing building key convention; remap on office relocation, clear on demolition, sanitize on load. Closed, disconnected, under-construction or unpowered offices/cameras cannot contribute coverage. No automatic office reassignment or staffing requirement. Cached coverage rebuilds only when the active source set changes.
+- Camera metadata exposes placed rotation, position and lens height/pitch for future feeds. No actual feed rendering or line-of-sight simulation in SEC-02B.
+
+##### SEC-02C — Office CCTV feeds (ChatGPT / Codex if renderer foundation required)
+
+**Planned** · `sec-02c`
+
+- Requires SEC-02B and the existing rendering/POV foundation. Add a Camera Feeds action to each office inspector. Show only its explicitly linked cameras in a compact scrollable grid of small, low-resolution, grainy CCTV POVs; show clear offline states, camera labels and a click-to-enlarge view.
+- Use camera pose/rotation metadata and shared scene rendering. Limit simultaneous refreshes, stagger render-to-texture work, expose quality controls and stop all feed rendering when the window is closed. No continuous offscreen rendering, no new incident detection logic, and do not claim the radial gameplay coverage exactly matches visible geometry.
 
 #### SEC-03 — Security management, coverage and alerts (ChatGPT)
 

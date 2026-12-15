@@ -103,7 +103,7 @@ const ParkAssetRegistry=(()=>{
    {key:'medical',title:'Medical & Emergency',symbol:'facility-medical',future:['First aid stall','Medical building','Fire station','Ambulance station','Emergency shelter']},
    {key:'waste',title:'Waste',symbol:'facility-waste'},
    {key:'utilities',title:'Utilities',symbol:'facility-utilities',future:['Power','Water']},
-   {key:'security',title:'Security',symbol:'facility-security',future:['Security cameras']},
+   {key:'security',title:'Security',symbol:'facility-security'},
    {key:'transport',title:'Transport',symbol:'facility-transport',future:['Monorail station','Cable car station','Railway station','Shuttle boat terminal']},
    {key:'logistics',title:'Industrial & Logistics',symbol:'facility-logistics',future:['Central warehouse','Delivery depot','Central kitchen','Vehicle depot']},
    {key:'hospitality',title:'Hospitality',symbol:'facility-hospitality',future:['Hotel','Holiday cabins','VIP lounge','Conference centre']},
@@ -261,6 +261,10 @@ const ParkAssetRegistry=(()=>{
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
     if(!capabilityValidators[name](value))throw new Error('Invalid capability for '+id+': '+name);
    }
+   if(item.securityCamera!==undefined){
+    const c=item.securityCamera;
+    if(cat!=='staff'||!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).some(k=>!['radius','deterrence','viewHeight','viewPitch'].includes(k))||!Number.isSafeInteger(c.radius)||c.radius<1||c.radius>32||!Number.isFinite(c.deterrence)||c.deterrence<0||c.deterrence>=1||!Number.isFinite(c.viewHeight)||c.viewHeight<=0||c.viewHeight>item.height||!Number.isFinite(c.viewPitch)||Math.abs(c.viewPitch)>Math.PI/2||item.facing!==true)throw new Error('Invalid security camera definition for '+id);
+   }
    if(item.securityOffice!==undefined){
     const office=item.securityOffice;
     if(cat!=='staff'||capabilities.access!=='publicFrontage'||!office||typeof office!=='object'||Array.isArray(office)||Object.keys(office).some(key=>key!=='cameraCapacity')||!Number.isSafeInteger(office.cameraCapacity)||office.cameraCapacity<1||office.cameraCapacity>1000)throw new Error('Invalid security office capacity for '+id);
@@ -321,6 +325,7 @@ const ParkAssetRegistry=(()=>{
     ...(construction===undefined?{}:{construction}),conditionProfile};
    if(utilities!==undefined)items[id]={...items[id],utilities};
    if(item.securityOffice)items[id]={...items[id],securityOffice:Object.freeze({...item.securityOffice})};
+   if(item.securityCamera)items[id]={...items[id],securityCamera:Object.freeze({...item.securityCamera})};
    const pairedPlay=resolvePairedPlay(item);
    if(pairedPlay)items[id]={...items[id],service:Object.freeze({...items[id].service,pairedPlay})};
    const walkthrough=resolveWalkthrough(item);

@@ -9502,7 +9502,7 @@ const GAMES = [
             "id": "gpt-park-extra-02",
             "title": "Idea 02 — Park security, guards & CCTV",
             "items": [
-              "SEC-01 implemented in v0.5.438; guard visuals and SEC-02A office capacity implemented in v0.5.439. SEC-02B CCTV and SEC-03–05 remain planned."
+              "SEC-01, guard visuals, SEC-02A office and SEC-02B manually assigned CCTV implemented. SEC-02C live camera feeds, SEC-03–05 remain planned."
             ],
             "subphases": [
               {
@@ -9520,7 +9520,7 @@ const GAMES = [
                 "id": "sec-02",
                 "title": "SEC-02 — Security office and CCTV (ChatGPT)",
                 "items": [
-                  "Partial in v0.5.439: SEC-02A office and capacity implemented; SEC-02B cameras remain planned."
+                  "SEC-02A/B implemented; SEC-02C office camera feeds planned."
                 ],
                 "subphases": [
                   {
@@ -9534,9 +9534,18 @@ const GAMES = [
                     "id": "sec-02b",
                     "title": "SEC-02B — CCTV cameras (ChatGPT)",
                     "items": [
-                      "Requires SEC-02A. Register a 1×1 pole CCTV ($250, 12-tile radius) under Facilities → Security. Reuse the existing office capacity API; guards remain independent of offices.",
-                      "Only completed, operational, powered cameras assigned to an eligible office detect incidents automatically and deter by a provisional 35%; guards resolve them. Allocate office capacity deterministically by stable IDs, handle closing, demolition, movement, capacity overflow and power state without orphaning jobs. Use current unlimited utility metering; future outages use same operational hook. Multiple cameras do not stack; combine guard and camera reductions multiplicatively (80% + 35% gives 87%).",
-                      "Cache static tile coverage on relevant asset/operational revisions, no camera rendering, live views, raycasts or per-visitor camera scans. Shared inspectors expose coverage, status and capacity. Test no office, capacity limits, overlap, disable/restore, detection/dispatch and existing construction/save behavior."
+                      "Implemented v0.5.444: 1×1 pole CCTV ($250, 0.1 kW, 4 park-minute construction), twelve-tile circular coverage, 35% deterrence and automatic detection through the existing incident service. Overlapping cameras do not stack; guard and CCTV modifiers combine multiplicatively.",
+                      "Placement pauses and highlights operational Security Offices with spare capacity; the player chooses a building explicitly. Each office supports ten links. Cancel leaves a new camera inactive or retains its existing link. The camera inspector supports reassignment; the office inspector shows assigned and active counts.",
+                      "Persist the office owner reference using the existing building key convention; remap on office relocation, clear on demolition, sanitize on load. Closed, disconnected, under-construction or unpowered offices/cameras cannot contribute coverage. No automatic office reassignment or staffing requirement. Cached coverage rebuilds only when the active source set changes.",
+                      "Camera metadata exposes placed rotation, position and lens height/pitch for future feeds. No actual feed rendering or line-of-sight simulation in SEC-02B."
+                    ]
+                  },
+                  {
+                    "id": "sec-02c",
+                    "title": "SEC-02C — Office CCTV feeds (ChatGPT / Codex if needed)",
+                    "items": [
+                      "Requires SEC-02B and the existing rendering/POV foundation. Add a Camera Feeds action to each office inspector. Show only its explicitly linked cameras in a compact scrollable grid of small, low-resolution, grainy CCTV POVs; show clear offline states, camera labels and a click-to-enlarge view.",
+                      "Use camera pose/rotation metadata and shared scene rendering. Limit simultaneous refreshes, stagger render-to-texture work, expose quality controls and stop all feed rendering when the window is closed. No continuous offscreen rendering, no new incident detection logic, and do not claim the radial gameplay coverage exactly matches visible geometry."
                     ]
                   }
                 ]
@@ -9683,7 +9692,7 @@ const GAMES = [
             "id": "gpt-park-extra-13",
             "title": "Idea 13 — Security cameras",
             "items": [
-              "Consolidated into Idea 02 SEC-02 (security office, CCTV detection and deterrence) and SEC-03 (coverage overlay and alerts). Retain this original idea ID as a cross-reference only; no separate implementation, surveillance engine or live camera view."
+              "Consolidated into Idea 02: SEC-02B implements manual CCTV links, detection and deterrence; SEC-02C plans live per-office camera feeds; SEC-03 plans coverage and alerts. No separate security engine."
             ]
           },
           {

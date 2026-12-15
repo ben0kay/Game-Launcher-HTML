@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.443
+# GPT Theme Park — v0.5.444
+
+SEC-02B — v0.5.444: Place a 1×1 pole CCTV camera ($250, 0.1 kW, four park-minute construction) and select a highlighted Security Office with free capacity. Ten explicit links per office, saved through building ownership keys; moving offices preserves links, demolition clears them, and closure temporarily disables coverage. Camera and office inspectors show assignment and operating state. Cached circular 12-tile coverage provides automatic detection and 35% nonstacking deterrence through SEC-01. No guard staffing requirement or video rendering. `simulation/security/cameras.js` owns links, derived status and feed pose metadata; SEC-02C plans grainy per-office live feeds. Focused isolated fixture and syntax checks passed; integrated CI/browser verification pending.
 
 FAC-CATALOGUE — v0.5.443: Facilities adds Transport, Industrial & Logistics, Hospitality and Guest Services as catalogue-only groups; Medical becomes Medical & Emergency with its existing stable key. Move the Information booth placeholder from Staff to Guest Services. All planned cards reuse the disabled future-item renderer; no asset definitions, prices, footprints, placement, research, jobs, simulation or save changes. Existing scrollable tabs keep the groups readable. New icons and offline shell versions aligned.
 

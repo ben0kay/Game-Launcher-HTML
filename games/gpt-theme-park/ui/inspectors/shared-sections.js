@@ -132,12 +132,17 @@ const ParkInspectorShared=(()=>{
      (info?.pending?' · '+info.pending+' loads awaiting recovery'+(info.blocked?' ('+info.blocked+' disconnected)':''):'');
    }};
   const securityOffice={id:'security-office',matches:({i})=>!!i.securityOffice,paint(){},
-   summary:({b,i,construction,securityOffices})=>{
+   summary:({b,i,construction,securityOffices,securityCameras})=>{
     const row=securityOffices?.info(b);
     const status=construction?'Under construction':!row?.connected?'Connect a public path':row.available?'Operational':'Offline';
-    return status+' · '+(row?.activeCapacity??0)+' / '+i.securityOffice.cameraCapacity+' camera capacity · CCTV coming in SEC-02B';
+    return status+' · '+(securityCameras?.assigned(b)??0)+' / '+i.securityOffice.cameraCapacity+' cameras assigned · '+(securityCameras?.active(b)??0)+' active';
    }};
-  return [utilities,sanitation,receiver,securityOffice,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
+  const securityCamera={id:'security-camera',matches:({i})=>!!i.securityCamera,paint(){},
+   summary:({b,i,construction,securityCameras})=>{
+    const row=securityCameras?.info(b),office=row?.office;
+    return (construction?'Under construction':row?.status??'Unassigned')+' · '+(office?'Office '+office.x+', '+office.z:'No assigned office')+' · '+i.securityCamera.radius+' tile radius · '+Math.round(i.securityCamera.deterrence*100)+'% deterrence when active';
+   }};
+  return [utilities,sanitation,receiver,securityOffice,securityCamera,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
  return {create};
 })();

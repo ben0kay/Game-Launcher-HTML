@@ -424,7 +424,9 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   return true;
  }
  const WasteFacilityState=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('./simulation/waste/facility-state.js');
+ const SecurityCameras=typeof ParkSecurityCameras!=='undefined'?ParkSecurityCameras:require('./simulation/security/cameras.js');
  function copyLifecycle(b,source){
+  SecurityCameras.copyLink(b,source,items);
   WasteFacilityState.copyBuild(b,source,items[b.id]);
   if(!maintainable(b))return;
   if(Number.isFinite(source.condition))b.condition=condition(source);
@@ -520,7 +522,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  }
  function placeQueue(s,a,b){const r=queuePlan(s,a,b);if(r.ok){s.builds.push(...r.tiles);Finance.change(s,'construction',-r.cost)}return r}
  function removalReason(s,b){if(b?.upgradeWork)return 'Finish the paid retrofit before removing this building';if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
- function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;const plan=demolitionPlan(s,[s.builds[n]]);if(!plan.ok)return false;s.builds=plan.builds;linked.sync(s.builds);return true}
+ function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;const plan=demolitionPlan(s,[s.builds[n]]);if(!plan.ok)return false;s.builds=plan.builds;SecurityCameras.clearRemoved(s.builds,plan.removed,items,ownerKey);linked.sync(s.builds);return true}
  // Pure selection and dependency planning: no mutation until the UI confirms.
  // A rectangle includes both occupancy layers and entire intersected objects.
  function demolitionSelection(s,a,b){
@@ -680,6 +682,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   out.builds.push(entry);
   register(map,entry,index);
  }
+ SecurityCameras.sanitize(out.builds,items,ownerKey);
  if(!linked.sync(out.builds))return null;
  const access=accessMap(out);for(const b of out.builds)if((items[b.id].cat==='scenery'||items[b.id].linkedAddon)&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};

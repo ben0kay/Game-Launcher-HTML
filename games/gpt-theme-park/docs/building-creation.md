@@ -515,3 +515,7 @@ Outdoor frontage-connected visuals may declare `ground:'authored'` in the regist
 ### Security office capacity (SEC-02A)
 
 Staff facilities with public frontage can declare `securityOffice:{cameraCapacity:10}` (positive safe integer, at most 1,000). The shared office service derives capacity from completed, connected, operational and powered buildings. Use ordinary assembly, existing utility metadata, and a static registered model. Camera assignments and coverage belong to SEC-02B; never persist derived capacity or add per-frame office scans.
+
+### Security camera capability (SEC-02B)
+
+Declare `securityCamera:{radius:12,deterrence:.35,viewHeight:3.05,viewPitch:-.28}` on a directional staff-category facility with an authored static model facing local +Z. The registry validates radius (1–32 tiles), deterrence (0–1 exclusive), lens height within the declared asset height and finite pitch within ±π/2. `securityOfficeKey` is runtime link intent, never asset metadata. Use the shared placement and manual office-selection flow, not an automatic allocator or separate visitor scan. Feed rendering remains separate.
