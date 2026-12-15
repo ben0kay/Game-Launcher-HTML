@@ -68,7 +68,8 @@ const ParkMedicalFacilities=(()=>{
    return {id,assetId:build.id,build,kind:'medical',price:0,duration:0,effects:{},capacity:def.capacity,
     slots:beds,door,standby,severities:def.severities,entry,exit,connected,ready:open,occupied,reserved,
     bedStatus:site.claims.map((c,index)=>({index,state:c?(c.occupied?'occupied':'reserved'):'available',
-     patient:c?.incident.guest.name,progress:c?.incident.recovery})),
+     patient:c?.incident.guest.name,patientId:c?.incident.patientId,severity:c?.incident.severity,
+     phase:c?.incident.phase,progress:c?.incident.recovery,recoveryTime:c?.incident.recoveryTime})),
     status:!connected?'disconnected':!open?'unavailable':full?'full':'available',
     careStaff:careReady(site)?.name,available:open&&!full,busy:full,eligible:()=>false};
   }

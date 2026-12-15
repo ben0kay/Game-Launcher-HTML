@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {bedView,create}=require('../games/gpt-theme-park/ui/inspectors/medical-section.js');
+assert.deepEqual(bedView(null,false),{state:'available',severity:'',progress:0,status:'Available',patient:'',active:false});
+assert.equal(bedView({state:'reserved',severity:'critical',phase:'transporting'},true).status,'Incoming');
+assert.equal(bedView({state:'occupied',severity:'major',phase:'recovering',progress:40,recoveryTime:80},true).progress,50);
+assert.equal(bedView({state:'occupied',phase:'recovering',progress:90,recoveryTime:80},false).status,'Care paused');
+assert.equal(bedView({state:'occupied',phase:'recovering',progress:90,recoveryTime:80},false).progress,100);
+assert.equal(bedView({state:'occupied',phase:'discharging'},true).active,false);
+const nodes=new Map();
+function el(){return {children:[],dataset:{},style:{},hidden:false,textContent:'',append(...a){for(const n of a){n.parentElement=this;this.children.push(n)}},setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]}}}
+const $=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)};
+$('medical-capacity-meter').parentElement=el();
+let motion=true;
+const section=create({$,text:(id,v)=>{$(id).textContent=String(v)},doc:{createElement:el},actions:{motion:()=>motion}})[0];
+const info={ready:true,connected:true,occupied:1,reserved:1,careStaff:'Medic',bedStatus:[{state:'occupied',severity:'major',phase:'recovering',progress:40,recoveryTime:80,patient:'Guest'},{state:'reserved',severity:'critical',phase:'transporting'}]};
+const ctx={b:{},i:{medicalFacility:{capacity:3}},state:{speed:1},visitors:{facilities:{medical:{info:()=>info}},medical:{statistics:()=>({active:2,waiting:0,resolved:9,unmet:1}),inspection:()=>[{patient:'Guest',severity:'major',status:'recovering',team:[]}]}}};
+section.paint(ctx);assert.equal($('medical-bed-status').children.length,3);
+const first=$('medical-bed-status').children[0];assert.equal(first.dataset.active,'yes');assert.equal($('medical-park-resolved').textContent,'9');
+assert.equal($('medical-capacity-meter').parentElement['aria-valuenow'],'66');
+info.careStaff=null;motion=false;section.paint(ctx);assert.equal($('medical-bed-status').children[0],first);assert.equal(first.dataset.active,'no');assert.equal($('medical-capacity-controls').dataset.motion,'off');
+assert.equal($('medical-capacity-controls').dataset.status,'warning');section.deactivate();assert.equal($('medical-capacity-controls').dataset.running,'no');
+console.log('Medical dashboard bed state, recovery, stable nodes and motion lifecycle passed.');

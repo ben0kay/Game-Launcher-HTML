@@ -1,0 +1,31 @@
+/* MED-04B: medical-specific presentation inside the shared inspector. */
+#medical-capacity-controls[hidden]{display:none}
+.medical-dashboard{--med-accent:#75ddc9;display:grid;gap:7px;padding:8px;border:1px solid #3c6875;border-radius:9px;background:linear-gradient(145deg,#183a49,#142635 68%);color:#e8f3f4;min-width:0;font-size:11px}
+.medical-dashboard[data-status=offline]{--med-accent:#9baebd}.medical-dashboard[data-status=full],.medical-dashboard[data-status=warning]{--med-accent:#efba72}
+.medical-hero{display:flex;align-items:center;gap:8px;min-width:0}
+.medical-emblem{width:42px;height:42px;flex:none;display:grid;place-items:center;color:var(--med-accent);border-radius:50%;background:radial-gradient(circle,#34706770,transparent 75%)}
+.medical-emblem svg{width:40px;height:40px}.medical-hero-copy{min-width:0;flex:1;display:grid;gap:2px}.medical-hero-copy strong{font-size:12px;letter-spacing:.09em;color:var(--med-accent)}
+.medical-dashboard small{color:#a9c1cc;font-size:10px;line-height:1.3}.medical-monitor{width:90px;height:34px;flex:none;overflow:hidden;position:relative;background:linear-gradient(#64cbb719 1px,transparent 1px),linear-gradient(90deg,#64cbb719 1px,transparent 1px),#122b38;background-size:9px 9px;border:1px solid #355966;border-radius:5px;color:var(--med-accent)}
+.medical-monitor svg{width:100%;height:100%;display:block}.medical-monitor:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#a6ffe53b,transparent);opacity:0}
+.medical-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.medical-metrics>div{padding:5px 7px;border:1px solid #38525f;border-radius:5px;background:#112632;display:grid;gap:2px;min-width:0}.medical-metrics b{font-size:17px;color:#edf7f6;font-variant-numeric:tabular-nums}
+.medical-capacity-track{height:5px;border-radius:5px;background:#0c202a;display:flex;overflow:hidden}.medical-capacity-track i{display:block;background:#73d3be;width:0;flex-shrink:0}.medical-capacity-track i+i{background:#7eace7}
+.medical-ward-head,.medical-response-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}.medical-ward-head strong,.medical-response-head strong{color:#c3eee6;font-size:11px}
+.medical-ward{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.medical-bed{--bed-color:#73bea6;min-width:0;padding:5px 6px;border:1px solid #365666;border-radius:7px;background:#122a37;display:grid;gap:3px;grid-template-columns:1fr;position:relative}
+.medical-bed[data-state=reserved]{--bed-color:#8bb7ed;border-color:#527eb0}.medical-bed[data-state=occupied]{--bed-color:#efbd76;border-color:#8f7350}.medical-bed[data-severity=critical]{--bed-color:#f28f99;border-color:#a05c6b}
+.medical-bed-title{font-size:10px;letter-spacing:.04em;color:#d2e6ee}.medical-bed-state{font-size:10px;font-weight:700;color:var(--bed-color);overflow-wrap:anywhere}
+.medical-bed-art{height:26px;position:relative;overflow:hidden;max-width:76px;width:100%;margin:0 auto}
+.medical-bed-art i{position:absolute;display:block}.medical-bed-frame{left:7%;right:7%;bottom:4px;height:17px;border:2px solid var(--bed-color);border-top:0;border-radius:0 0 3px 3px;background:#223f4b}.medical-bed-frame:before,.medical-bed-frame:after{content:"";position:absolute;bottom:-5px;width:3px;height:5px;background:var(--bed-color)}.medical-bed-frame:before{left:0}.medical-bed-frame:after{right:0}
+.medical-bed-pillow{left:13%;top:7px;width:18%;height:10px;background:#d8ede8;border-radius:3px}
+.medical-bed-patient{left:17%;top:8px;width:9px;height:9px;border-radius:50%;background:#e3b39b;opacity:0}.medical-bed-blanket{left:30%;right:13%;top:9px;height:11px;border-radius:4px 4px 2px 2px;background:var(--bed-color);opacity:.24}
+.medical-bed[data-state=occupied] .medical-bed-patient{opacity:1}.medical-bed[data-state=occupied] .medical-bed-blanket{opacity:.95}.medical-bed[data-state=reserved] .medical-bed-blanket{opacity:.65;background:repeating-linear-gradient(135deg,var(--bed-color) 0 3px,transparent 3px 6px)}
+.medical-bed-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.medical-recovery-track{height:4px;border-radius:4px;background:#0b1e28;overflow:hidden}.medical-recovery-fill{display:block;width:0;height:100%;background:var(--bed-color);border-radius:4px}.medical-bed-progress{font-variant-numeric:tabular-nums}.medical-bed [hidden],.medical-cases [hidden]{display:none}
+.medical-cases{border-top:1px solid #365666;padding-top:4px}.medical-cases summary{cursor:pointer;color:#c3eee6;font-weight:700;padding:4px 0}.medical-case-row{display:grid;gap:2px;padding:5px;border-left:2px solid #73bea6;background:#142d39;margin:3px 0}.medical-case-row[data-severity=major]{border-color:#efbd76}.medical-case-row[data-severity=critical]{border-color:#f28f99}
+@keyframes medical-monitor-sweep{0%{transform:translateX(-100%);opacity:0}25%{opacity:.8}100%{transform:translateX(100%);opacity:0}}
+@keyframes medical-care-glow{0%,100%{opacity:1}50%{opacity:.58}}
+@media(prefers-reduced-motion:no-preference){
+ #structure-panel:not([hidden]) .medical-dashboard:not([hidden])[data-motion=on][data-running=yes] .medical-recovery-fill{transition:width .35s ease}
+ #structure-panel:not([hidden]) .medical-dashboard:not([hidden])[data-motion=on][data-running=yes][data-active=yes] .medical-monitor:after{animation:medical-monitor-sweep 3s linear infinite}
+ #structure-panel:not([hidden]) .medical-dashboard:not([hidden])[data-motion=on][data-running=yes] .medical-bed[data-active=yes] .medical-bed-blanket{animation:medical-care-glow 2.7s ease-in-out infinite}
+}
+@media(max-width:600px){.medical-dashboard{padding:6px;gap:5px}.medical-monitor{width:50px}.medical-emblem{width:30px;height:30px}.medical-emblem svg{width:30px;height:30px}.medical-ward{grid-template-columns:repeat(2,minmax(0,1fr))}.medical-metrics>div{padding:4px}.medical-metrics b{font-size:14px}.medical-bed{padding:4px}.medical-hero-copy strong{font-size:10px}}

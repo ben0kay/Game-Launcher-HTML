@@ -1298,7 +1298,7 @@
  const structureInspector=ParkStructureInspector.create({
   document,model:M,carnival:ParkCarnival,getBuilding:()=>selectedStructure,
   getRuntime:()=>({state,visitors,crew,securityOffices,securityCameras}),preview:S.preview,constructionETA,
-  actions:{invalidate,locateEngineeringStaff:worker=>locateStaff(worker,true),locateEngineeringBuild:b=>{
+  actions:{motion:()=>settings.motion&&!reduced,invalidate,locateEngineeringStaff:worker=>locateStaff(worker,true),locateEngineeringBuild:b=>{
    if(!state.builds.includes(b))return;
    selectStructure(b);
    const f=M.footprint(b.id,b.x,b.z,b.rot);

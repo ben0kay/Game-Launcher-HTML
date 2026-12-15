@@ -61,3 +61,7 @@ Review dispositions and remaining checks:
 - P2 accepted by owner: recovery/discharge uses logical indoor positions and the doorway. Interior traversal is intentionally outside the current scope, not a defect.
 - Medium: dedicated tests do not yet cover six-bed saturation with a seventh patient, multiple reachable centres, explicit higher-severity contention, care interrupted by payroll/welfare, or actual topology edits during transport. Expand focused coverage before asserting full resilience.
 - Live browser/phone appearance, matched large-park FPS/CPU measurements and comprehensive cross-system regression testing remain outstanding. No performance improvement is claimed.
+
+## MED-04B — medical dashboard
+
+The registered `ParkInspectorMedical` section matches the medical capability. Its read-only view uses the selected facility's bed status (severity, phase, elapsed/total recovery and name), current duty medic and bounded park-wide incident inspection. It distinguishes occupied, reserved, available, unavailable and paused care. The medical incident `inspection()` projection returns only active case fields and assigned worker names; no persistence snapshot or visitor scan. Outcome totals are cumulative; daily counts and response-time tracking are not yet implemented. CSS motion is gated by inspector visibility, simulation speed and existing game/OS motion settings. Individual medic presentation and map/notifications remain future work.

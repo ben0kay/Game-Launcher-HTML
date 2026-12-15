@@ -1102,7 +1102,7 @@ MED-03 review — v0.5.485: CI run 49583217997 passed MED-01/02/03, Trauma Centr
 
 #### MED-04 — Stretcher visuals, care animation & management UI (ChatGPT)
 
-**MED-04A implemented in v0.5.490; management UI and overlays remain planned.** · `med-04`
+**MED-04A implemented in v0.5.490; MED-04B building dashboard implemented in v0.5.492; individual medic presentation, daily statistics and overlays remain planned.** · `med-04`
 
 - Use MED-03's authoritative group/pose contract to author a reusable stretcher mesh, lying patient pose, synchronized front/rear medic carrying poses and treatment/escort visuals. Keep minor treatment stationary, transport poses consistent through turns and release safely at admission; reuse character/crowd templates and renderer batching, not separate movement logic or per-frame geometry construction.
 - Extend existing Trauma Centre and medic inspectors, staff management overlays and notification centre with active cases, severity, pending dispatch, assigned team, bed occupancy, treatment/recovery progress, daily resolved/unmet cases and response times. Reuse staff highlighting and shared map overlays; show warnings for unavailable medics or beds without spam. Add debug manual triggers for all enabled severities and focused visual/lifecycle checks on desktop/mobile.

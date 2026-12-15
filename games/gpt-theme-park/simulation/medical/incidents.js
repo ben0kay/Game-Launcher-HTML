@@ -148,6 +148,12 @@ const ParkMedicalIncidents=(()=>{
    }
    return {active:active.size,waiting:active.size-treating,assigned,treating,resolved,unmet,checks};
   }
+  // Bounded read-only management projection; no save snapshot or population scan.
+  function inspection(){
+   return [...active.values()].map(i=>({id:i.id,patientId:i.patientId,patient:i.guest.name,severity:i.severity,
+    status:i.status,waiting:i.waiting,centre:i.bed?.site.id,
+    team:(i.team?i.team.jobs:[i.job]).filter(Boolean).map(j=>j.worker?.name).filter(Boolean)}));
+  }
   function hasTransport(){
    for(const incident of active.values())if(incident.phase==='transporting'&&incident.team?.ready()&&incident.team.motion)return true;
    return false;
@@ -166,7 +172,7 @@ const ParkMedicalIncidents=(()=>{
    if(incident.phase==='discharging'||incident.phase==='assisting')return false;
    return finish(incident,'unmet',reason);
   }
-  return {register,rideCompleted,activity,provider,eligible,snapshot,statistics,hasTransport,transportPoses,cancel,
+  return {register,rideCompleted,activity,provider,eligible,snapshot,statistics,inspection,hasTransport,transportPoses,cancel,
    recent:()=>history.slice()};
  }
  return {create,stage};
