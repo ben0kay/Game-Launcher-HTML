@@ -26,3 +26,8 @@ b.onclick();assert.equal(m.active,null);assert(!toolbar.inert&&!controls.inert&&
 assert.equal(b.attrs['aria-pressed'],'false');assert(!rail.classList.contains('insight-expanded'));
 staff.hidden=false;finance.hidden=true;assert(m.maximize('staff'));assert(m.restore(false));assert.equal(changes,4);
 console.log('Theme park insight maximize: shared controls, visibility, focus, inert restoration and lifecycle.');
+
+const modal=node('research-dialog'),toggle=node();const events={};modal.addEventListener=(k,fn)=>events[k]=fn;
+let modalChanges=0;const dialogMax=Max.connectDialog({dialog:modal,button:toggle,title:'Research',onChange:()=>modalChanges++});
+assert.equal(toggle.attrs['aria-pressed'],'false');toggle.onclick();assert(dialogMax.active&&modal.classList.contains('insight-dialog-maximized'));
+assert.equal(toggle.attrs['aria-label'],'Restore Research');events.close();assert(!dialogMax.active&&!modal.classList.contains('insight-dialog-maximized'));assert.equal(modalChanges,2);

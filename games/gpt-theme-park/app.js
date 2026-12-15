@@ -1257,7 +1257,8 @@
  function openResearch(){refreshOperatingStatistics();researchPanel.open();invalidate()}
  function openUpgradeResearch(id){refreshOperatingStatistics();researchPanel.openDiscovery(id);markDiscoveriesViewed();invalidate()}
  $('research-toggle').onclick=openResearch;
- $('research-done').onclick=()=>researchDialog.close();
+ ParkInsightMaximize.connectDialog({dialog:researchDialog,button:$('research-maximize'),title:'Research & Development',onChange:invalidate});
+ $('research-close').onclick=$('research-done').onclick=()=>researchDialog.close();
  const assetViewer=ParkAssetViewer.create({document,model:M,preview:S.preview,thumbnails:sceneryThumbs,guide:guideDialog,
   allowed:id=>!researchView.assetHidden(inPark?state:null,id)});
  let guideBuilt=false,guideCodexProgress;

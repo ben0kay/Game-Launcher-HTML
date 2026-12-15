@@ -50,6 +50,15 @@ const ParkInsightMaximize=(()=>{
   }
   return {maximize,restore,get active(){return active}};
  }
- return {create};
+ // Native modal dialogs already isolate background focus; reuse the same
+ // maximize state and controls without applying rail-specific inert handling.
+ function connectDialog({dialog,button,title,onChange=()=>{}}){
+  let expanded=false;
+  function sync(next){expanded=next;dialog.classList.toggle('insight-dialog-maximized',expanded);button.textContent=expanded?'❐':'□';button.title=(expanded?'Restore ':'Maximize ')+title;button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(expanded));}
+  button.onclick=()=>{sync(!expanded);onChange();};
+  dialog.addEventListener('close',()=>{if(expanded){sync(false);onChange();}});sync(false);
+  return {restore(){if(expanded){sync(false);onChange();}},get active(){return expanded}};
+ }
+ return {create,connectDialog};
 })();
 if(typeof module!=='undefined')module.exports=ParkInsightMaximize;

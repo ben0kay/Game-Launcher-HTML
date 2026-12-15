@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.428
+# GPT Theme Park — v0.5.429
+
+RES-09B — v0.5.429: split R&D into Research, Research Tree, Discoveries, Upgrades and Milestones. `ui/progression/research-tree.js` lays out the registered prerequisite graph once per UI refresh, uses solid discovery and dashed blueprint dependency lines, includes filtered cross-field prerequisites, and shares cached model thumbnails only for discovered nodes. Compact list uses the same cards (default on narrow screens), and `ParkInsightMaximize.connectDialog` handles native modal maximize/restore. The existing field selection, funding, secrecy, purchase, retrofit and save contracts are unchanged; tree inspection never selects projects. Focused tests updated; full CI and live browser/device verification pending.
 
 RES-09A — v0.5.428: reorganized the six research fields (stable commercial/engineering IDs, new Attractions, retired unused Infrastructure) and registered five discoverable blueprints for existing assets. Starter necessities remain available, and existing structures retain normal operation and relocation even when newly gated. Discovery remains autonomous; acquisition is a one-time fee per park and construction remains separately priced. Phase 7 now has four focused passes and optional laboratory polish. Focused regression fixtures updated; full CI and browser/device verification pending.
 

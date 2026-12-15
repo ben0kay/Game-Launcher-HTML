@@ -136,3 +136,44 @@
 
 /* Compact building-local upgrade rows reuse the inspector and research controls. */
 .building-upgrade-list{list-style:none;padding:0;margin:4px 0;display:grid;gap:5px}.upgrade-inspector-row{min-width:0;display:grid;gap:3px;padding:6px 7px;border:1px solid #45647f;border-radius:6px;background:#1b2c43}.upgrade-inspector-row[hidden]{display:none}.upgrade-inspector-row strong{font-size:11px;color:#e3edf5}.upgrade-inspector-row small{font-size:10px;line-height:1.35;color:#a4bdd6;overflow-wrap:anywhere}.upgrade-inspector-row button{justify-self:start;max-width:100%;white-space:normal}.upgrade-inspector-row[data-state=installed] strong{color:#9be5bf}
+
+/* RES-09B — separate control overview and read-only, scrollable dependency graph. */
+#research-dialog{width:min(960px,calc(100vw - 24px))}
+#research-dialog .research-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#research-dialog .research-header h2{margin:0}
+#research-dialog .research-header button{min-width:36px;min-height:36px;border-radius:6px;background:var(--control);color:var(--ink);border:1px solid var(--border)}
+#research-dialog .research-overview-summary{font-size:.8rem;color:var(--muted);margin:8px 0 12px}
+#research-dialog .research-explainer{font-size:.8rem;line-height:1.4;color:var(--muted);margin:8px 0}
+#research-dialog .research-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+#research-dialog .research-tree-toolbar{align-items:flex-end}
+.research-tree-key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.72rem;color:var(--muted);margin:0 0 7px}
+.research-tree-key span{display:inline-flex;align-items:center;gap:5px}
+.research-tree-key i{display:inline-block;width:20px;border-top:2px solid #7195ae}
+.research-tree-key .blueprint-key{border-top-style:dashed;border-color:#d4b16a}
+.research-tree-scroll{max-width:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #354e62;border-radius:10px;background:#142638;scrollbar-width:thin}
+.research-tree-stage{position:relative;isolation:isolate}
+.research-tree-links{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:visible}
+.research-edge{fill:none;stroke:#7195ae;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.research-edge-blueprint{stroke:#d4b16a;stroke-dasharray:5 4}
+.research-tree-tier{position:absolute;top:9px;width:224px;font-size:.72rem;font-weight:750;color:#a5bdce;text-align:center}
+#research-dialog .research-tree-node{position:absolute;z-index:1;width:224px;height:108px;box-sizing:border-box;margin:0;padding:7px;gap:7px;overflow:hidden}
+#research-dialog .research-tree-node .research-node-art{width:58px;height:55px}
+#research-dialog .research-tree-node .asset-secret-emblem{width:42px;height:42px}
+#research-dialog .research-tree-node strong{font-size:.8rem;line-height:1.15;overflow-wrap:anywhere}
+#research-dialog .research-tree-node small{font-size:.68rem;line-height:1.15;margin-top:3px}
+#research-dialog .research-tree-node[data-status=available]{border-color:#67b995;background:#1c413d}
+#research-dialog .research-tree-node[data-status=acquired-blocked]{border-color:#8ca9c9}
+#research-dialog .research-tree-requirement{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#research-dialog .research-tree-node:focus-visible{outline:2px solid #91d9ed;outline-offset:1px}
+.research-list .research-tree-stage{width:auto!important;height:auto!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;padding:8px}
+.research-list .research-tree-links,.research-list .research-tree-tier{display:none}
+#research-dialog .research-list .research-tree-node{position:relative;left:auto!important;top:auto!important;width:100%;height:auto;min-height:96px;overflow:visible}
+#research-dialog .research-list .research-tree-requirement{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #research-dialog .research-header h2{font-size:18px}
+ #research-dialog .park-dialog-tabs{overflow-x:auto;scrollbar-width:thin}
+ #research-dialog .park-dialog-tabs button{flex:1 0 78px;min-height:38px}
+ #research-dialog .research-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #research-dialog .research-list .research-tree-stage{grid-template-columns:1fr}
+ #research-dialog .research-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -58,21 +58,22 @@ assert.deepEqual(live.rows.map(row=>row.id),["unlock_ferris_wheel","engineering_
 assert(M.selectResearchField(M.defaults(),'rides'));
 
 function element(){
- return {children:[],dataset:{},value:'',attributes:{},hidden:false,
+ return {children:[],dataset:{},style:{},value:'',attributes:{},hidden:false,
   append(...items){this.children.push(...items)},
   replaceChildren(...items){this.children=items},
   setAttribute(key,value){this.attributes[key]=value},
   classList:{toggle(){}},querySelectorAll(){return []},focus(){}};
 }
-const elements=new Map(),doc={createElement:element};
+const elements=new Map(),doc={createElement:element,createElementNS:element};
 const dialog={ownerDocument:doc,open:false,showModal(){this.open=true},querySelector(id){
- if(!elements.has(id))elements.set(id,element());
+ if(!elements.has(id)){const el=element();el.ownerDocument=doc;elements.set(id,el);}
  return elements.get(id);
 }};
+let activeTab=-1;
 const panel=Panel.create({dialog,model,view:graph,thumbnails:{get:()=>null},
- tabs:{select(){}},getPark:()=>park,showMilestones(){},onChange(){}});
+ tabs:{select(i){activeTab=i;}},getPark:()=>park,showMilestones(){},onChange(){}});
 panel.open();
-assert(dialog.open);
+assert(dialog.open);assert.equal(activeTab,0,'Research overview opens first');
 const field=dialog.querySelector('#research-field');
 assert.equal(field.value,'engineering');
 assert(field.children.find(option=>option.value==='scenery').disabled);
@@ -80,12 +81,12 @@ field.value='rides';field.onchange();
 assert.equal(park.progression.researchField,'rides');
 const tree=dialog.querySelector('#research-tree-nodes');
 const wheel=tree.children[0].children[0].children.find(el=>el.dataset.researchId==='wheel');
-wheel.onclick();
+wheel.onclick();assert.equal(activeTab,1,'tree card opens read-only inspection');
 assert.equal(park.progression.researchField,'rides','inspecting a node changes no research target');
 const detail=dialog.querySelector('#research-detail');
 assert(detail.children[0].children.some(el=>el.textContent==='Blueprint acquisition $350'));
 assert(detail.children[0].children.some(el=>el.textContent==='Tree · Construction $350'));
-assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);
+assert(!detail.children[0].children.some(el=>el.textContent==='Acquire blueprint · $350'));detail.children[0].children.find(el=>el.textContent==='Review discovery & blueprint').onclick();assert.equal(activeTab,2);assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);
 park.cash=350;panel.refresh();const buy=detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350');assert(!buy.disabled);buy.onclick();assert.equal(park.cash,0);assert(park.progression.acquiredBlueprints.includes('wheel'));buy.onclick();assert.equal(park.cash,0);assert(detail.children[0].children.some(el=>el.textContent==='Blueprint owned · no repeat acquisition fee.'));
 const discover=dialog.querySelector('#research-discoveries-nodes');
 const historyCard=discover.children[0].children[0].children[0];
@@ -138,3 +139,13 @@ assert(engine.selectField(park,'all'));panel.refresh();
 assert.equal(field.value,'all');
 assert(field.children.some(option=>option.value==='all'&&option.textContent==='All Fields — Random'));
 assert(dialog.querySelector('#research-field-status').children.some(tile=>tile.className.includes('research-field-random')&&tile.attributes['aria-pressed']==='true'));
+
+const Tree=require('../games/gpt-theme-park/ui/progression/research-tree.js');
+const full=Tree.layout(graph.snapshot(park).rows),filtered=Tree.layout(graph.snapshot(park).rows,'rides');
+assert.equal(full.links.length,2);assert.equal(filtered.links.length,2,'cross-field prerequisite remains visible');
+assert(filtered.visible.some(r=>r.id==='trim'));
+const liveTree=Tree.layout(live.rows,'rides');assert.equal(liveTree.links.length,2);assert(liveTree.links.every(l=>l.kind==='blueprint'));
+assert(liveTree.visible.every(r=>r.field==='rides'));
+assert(liveTree.links.every(l=>/^M [\d.]+ [\d.]+ H [\d.]+ V [\d.]+ H [\d.]+$/.test(l.d)));
+const layoutButton=dialog.querySelector('#research-layout');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'true');layoutButton.onclick();assert.equal(layoutButton.attributes['aria-pressed'],'false');
+console.log('RES-09B: separate tabs, read-only graph, cross-field links, blueprint edge styles, purchase routing and list toggle.');

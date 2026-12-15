@@ -628,7 +628,9 @@ LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and
 
 #### RES-09B — R&D presentation & visual tree (ChatGPT)
 
-**Planned** · `res-09b`
+**Implemented in v0.5.429** · `res-09b`
+
+v0.5.429: five separate tabs, a read-only data-driven dependency graph (including cross-field prerequisites), anonymous unknown nodes, compact list fallback, shared lazy previews, discovery-only purchase actions and shared native-dialog maximize/restore. No research mechanics or save changes. Focused UI and graph fixtures added; full CI and live desktop/mobile verification remain outstanding.
 
 - Fold RES-UI-03 into this pass: default Research overview for field selection, funding, scientist output and unknown project progress; separate read-only Research Tree, Discoveries, Upgrades and Milestones tabs. Use dependency lines, anonymous undiscovered nodes, existing model previews and mobile list fallback.
 - Keep one-time blueprint acquisition in Discoveries and building-specific retrofit installation in the existing inspector. Do not select individual projects from the tree or reveal undiscovered identities. Reuse the shared maximize foundation where appropriate.

@@ -16,3 +16,13 @@
  .insight-maximized .visitor-card-head h2{font-size:17px}
  .insight-maximized .visitor-card-head button{min-width:44px;height:40px}
 }
+
+/* Modal variant: native dialog handles focus isolation and Escape. */
+dialog.park-tab-dialog.insight-dialog-maximized[open]{
+ inset:0;margin:0;width:100vw!important;max-width:none;height:100dvh;max-height:none;
+ border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;
+ padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+.insight-dialog-maximized>.park-dialog-content{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+.insight-dialog-maximized>.park-dialog-tabs,.insight-dialog-maximized>.dialog-actions{flex:none}
+@media(max-width:600px){dialog.park-tab-dialog.insight-dialog-maximized[open]{padding:max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}}
