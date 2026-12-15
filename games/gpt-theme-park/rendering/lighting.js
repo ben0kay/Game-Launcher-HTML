@@ -68,9 +68,10 @@ const ParkLighting=(()=>{
   return true;
  }
  const state={lighting:null,sun:null,directional:false,reflection:0,ground:0};
- function apply(menu,minutes,graphics,lightingSupported,height,span){
- const lighting=daylight(menu?720:minutes),sun=sunlight(menu?720:minutes,graphics?.sunBearing??0);
- const directional=lightingSupported&&graphics?.directionalSunlight===true;
+ function apply(menu,minutes,graphics,lightingSupported,height,span,film=null){
+ const look=menu?film:null;
+ const lighting=look?{ambient:look.ambient,night:0,phase:'Sunset'}:daylight(menu?720:minutes),sun=look?{direction:look.direction,day:1,shadow:{x:0,z:0,alpha:0}}:sunlight(menu?720:minutes,graphics?.sunBearing??0);
+ const directional=lightingSupported&&(!!look||graphics?.directionalSunlight===true);
  const reflection=lightingSupported&&(graphics?.reflections??0)>0?(graphics.reflections===2?.92:.48)*(graphics.reflectionStrength??.65):0;
  const ground=!menu&&graphicsSupport.ground&&graphics?.groundDetail&&prepareGroundTexture()?graphics.groundDetail:0;
  gl.uniform1f(loc.uContact,0);
@@ -81,9 +82,9 @@ const ParkLighting=(()=>{
   gl.uniform1f(loc.uReflections,reflection);
   gl.uniform1f(loc.uGroundDetail,ground);
   gl.uniform1f(loc.uGroundPixels,height/(2*span));
-  gl.uniform1f(loc.uSoftDiffuse,graphics?.softDiffuse?1:0);
-  gl.uniform1f(loc.uSkyFill,graphics?.ambientFill??1);
-  gl.uniform4f(loc.uSunLight,...sun.direction,sun.day*(graphics?.sunIntensity??.75));
+  gl.uniform1f(loc.uSoftDiffuse,look||graphics?.softDiffuse?1:0);
+  gl.uniform1f(loc.uSkyFill,look?.fill??graphics?.ambientFill??1);
+  gl.uniform4f(loc.uSunLight,...sun.direction,sun.day*(look?.intensity??graphics?.sunIntensity??.75));
  }gl.clearColor(.09,.15,.25,lighting.night*.86);
  state.lighting=lighting;state.sun=sun;state.directional=directional;state.reflection=reflection;state.ground=ground;
  return state;

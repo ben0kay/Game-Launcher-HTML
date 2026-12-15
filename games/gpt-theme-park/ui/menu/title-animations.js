@@ -4,14 +4,14 @@ const ParkMenuAnimations=(()=>{
  const Cinema=typeof ParkMenuCinematic!=='undefined'?ParkMenuCinematic:require('./cinematic.js');
  const duration=8;
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
- // Deliberate slow walk and tilt toward the Ferris wheel; stay on the east plaza path.
+ // A slow east-plaza tracking shot reveals the wider skyline on the right.
  function walkPose(seconds){
   const t=clamp(seconds/duration,0,1),ease=Cinema.smooth(t);
-  return {x:20.82+.06*Math.sin(t*Math.PI),y:.13+.009*Math.sin(seconds*Math.PI*3.2),
+  return {x:20.96+.05*Math.sin(t*Math.PI),y:.13+.011*Math.sin(seconds*Math.PI*3.2),
    z:20.7-6.55*(.87*t+.13*ease),
-   heading:Math.PI+.36-.33*ease,pitch:.065+.205*ease};
+   heading:Math.PI-.35+.12*ease,pitch:.10+.10*ease};
  }
- const film=Cinema.timeline('warm-film',[
+ const film=Cinema.timeline('golden-hour',[
   {id:'plaza-walk',seconds:duration,pose:walkPose,eyeHeight:.96}
  ]);
  const shots=Object.freeze([
@@ -19,7 +19,7 @@ const ParkMenuAnimations=(()=>{
   Object.freeze({id:'visitor-walk',label:'Visitor walk',caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK',duration,film})
  ]);
  function fadeAt(seconds){
-  const p=Cinema.profiles['warm-film'];
+  const p=Cinema.profiles['golden-hour'];
   return Math.max(1-Cinema.smooth(seconds/p.fadeIn),1-Cinema.smooth((duration-seconds)/p.fadeOut));
  }
  function create({canvas,screen,button,caption,scene,invalidate,cameraFactory=ParkPerspectiveCamera.create}){
@@ -41,12 +41,14 @@ const ParkMenuAnimations=(()=>{
   function update(dt,moving){
    const film=shots[index].film;
    if(!film)return;
-   camera??=cameraFactory(canvas,{minX:0,maxX:28,minZ:0,maxZ:32});
+   camera??=cameraFactory(canvas,{minX:-24,maxX:58,minZ:-38,maxZ:32});
    if(moving)elapsed=(elapsed+Math.max(0,dt))%film.duration;
    const frame=film.sample(moving?elapsed:film.duration*.4);
-   camera.freePose(frame.shot.pose(frame.time),frame.shot.eyeHeight);
-   scene.setTitleCamera(camera);
+   const pose=frame.shot.pose(frame.time);
+   camera.freePose(pose,frame.shot.eyeHeight);
+   scene.setTitleCamera(camera,Cinema.profiles[film.profileId]);
    cinematic.apply(film.profileId,moving?frame.fade:0);
+   cinematic.aimSun(film.profileId,camera,{...pose,y:pose.y+frame.shot.eyeHeight},canvas);
   }
   button.disabled=!scene.available;
   button.addEventListener('click',next);

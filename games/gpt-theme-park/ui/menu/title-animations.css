@@ -41,3 +41,35 @@ body:not(.park-active):has(#title-screen[data-cinematic="warm-film"]:not([hidden
 @media(max-height:500px) and (orientation:landscape){
  #title-screen[data-cinematic="warm-film"]{--film-bar:22px}
 }
+
+/* Golden-hour trailer look: sun is projected from the same world direction as the shader.
+   One composited atmosphere layer, no video, blur, animated texture or extra WebGL pass. */
+body:not(.park-active):has(#title-screen[data-cinematic="golden-hour"]:not([hidden])){
+ background:radial-gradient(ellipse at 72% 18%,#fff0b2 0%,#efca90 14%,transparent 48%),linear-gradient(180deg,#79a4bb 0%,#c7d6c4 38%,#f2d4a0 64%,#d6bf8a 100%);
+}
+body:not(.park-active):has(#title-screen[data-cinematic="golden-hour"]:not([hidden])) #world{
+ filter:contrast(1.14) saturate(1.02) sepia(.09);
+}
+#title-screen[data-cinematic="golden-hour"]{
+ --film-bar:clamp(26px,8.5vh,94px);
+ --film-sun-x:75%;--film-sun-y:15%;--film-sun-strength:1;
+ background:linear-gradient(90deg,#06101eec 0%,#0a1928c9 24%,#0a182946 42%,transparent 67%);
+}
+#title-screen[data-cinematic="golden-hour"]::after{
+ content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background:
+  linear-gradient(to bottom,#030509 0 var(--film-bar),transparent var(--film-bar) calc(100% - var(--film-bar)),#030509 calc(100% - var(--film-bar)) 100%),
+  radial-gradient(ellipse at 65% 42%,transparent 35%,rgba(5,12,20,.13) 65%,rgba(5,12,20,.56) 100%),
+  radial-gradient(ellipse at var(--film-sun-x) var(--film-sun-y),rgba(255,250,208,calc(.93 * var(--film-sun-strength))) 0%,rgba(255,232,160,calc(.47 * var(--film-sun-strength))) 2%,rgba(255,194,97,calc(.25 * var(--film-sun-strength))) 12%,transparent 43%),
+  conic-gradient(from 0deg at var(--film-sun-x) var(--film-sun-y),transparent 0deg 95deg,rgba(255,228,158,calc(.14 * var(--film-sun-strength))) 104deg,transparent 115deg 128deg,rgba(255,226,160,calc(.19 * var(--film-sun-strength))) 140deg,transparent 151deg 163deg,rgba(255,226,160,calc(.13 * var(--film-sun-strength))) 170deg,transparent 182deg 195deg,rgba(255,228,165,calc(.17 * var(--film-sun-strength))) 207deg,transparent 222deg 360deg),
+  linear-gradient(180deg,rgba(255,228,177,.12) 12%,rgba(247,216,159,.15) 48%,transparent 86%);
+}
+#title-screen[data-cinematic="golden-hour"]::before{background:#030509}
+#title-screen[data-cinematic="golden-hour"] .scene-caption{
+ bottom:calc(var(--film-bar) + 16px);right:clamp(24px,4vw,64px);background:none;border:0;box-shadow:none;
+ color:#fff0c8;font-size:10px;letter-spacing:.19em;font-weight:650;text-shadow:0 1px 5px #000;padding:0;
+}
+@media(max-width:760px) and (orientation:portrait){
+ #title-screen[data-cinematic="golden-hour"]{--film-bar:clamp(18px,5vh,42px);background:linear-gradient(0deg,#081626f5 0%,#0a192ce6 29%,#0a192c52 52%,transparent 76%)}
+}
+@media(max-height:500px) and (orientation:landscape){#title-screen[data-cinematic="golden-hour"]{--film-bar:22px}}

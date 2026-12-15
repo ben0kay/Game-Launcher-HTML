@@ -4,7 +4,10 @@ const ParkMenuCinematic=(()=>{
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  const smooth=n=>{n=clamp(n,0,1);return n*n*(3-2*n)};
  const profiles=Object.freeze({
-  'warm-film':Object.freeze({id:'warm-film',fadeIn:.9,fadeOut:.85})
+  'warm-film':Object.freeze({id:'warm-film',fadeIn:.9,fadeOut:.85}),
+  'golden-hour':Object.freeze({id:'golden-hour',fadeIn:.9,fadeOut:.85,expanded:true,
+   lighting:Object.freeze({direction:Object.freeze([.437,.342,-.832]),ambient:Object.freeze([1,.96,.86]),intensity:1.85,fill:.82}),
+   sunRays:true})
  });
  function timeline(profileId,definitions){
   const profile=profiles[profileId];
@@ -31,7 +34,7 @@ const ParkMenuCinematic=(()=>{
   return Object.freeze({profileId,duration,shots:Object.freeze(shots),sample});
  }
  function create(screen){
-  let lastProfile=null,lastFade=null;
+  let lastProfile=null,lastFade=null,lastSun='';
   function apply(profileId,fade=0){
    if(profileId!==null&&!profiles[profileId])throw Error('Unknown cinematic look: '+profileId);
    if(profileId!==lastProfile){
@@ -42,7 +45,19 @@ const ParkMenuCinematic=(()=>{
    const next=Math.round(clamp(fade,0,1)*100)/100;
    if(next!==lastFade){screen.style.setProperty('--title-clip-fade',String(next));lastFade=next}
   }
-  return {apply,clear:()=>apply(null,0)};
+  // Project a fixed world-space sun into the current camera, so shafts follow every cut.
+  function aimSun(profileId,camera,pose,canvas){
+   const profile=profiles[profileId];if(!profile?.sunRays)return;
+   const d=profile.lighting.direction,p=camera.project(pose.x+d[0]*120,pose.y+d[1]*120,pose.z+d[2]*120),r=canvas.getBoundingClientRect();
+   const visible=!!p&&r.width>0&&r.height>0;
+   const x=visible?Math.round(clamp((p.x-r.left)/r.width*100,-30,130)*2)/2:75;
+   const y=visible?Math.round(clamp((p.y-r.top)/r.height*100,-35,100)*2)/2:10;
+   const strength=visible?clamp(1-Math.max(0,-x,x-100,-y,y-100)/35,0,1):0;
+   const key=[x,y,strength.toFixed(2)].join(':');if(key===lastSun)return;lastSun=key;
+   screen.style.setProperty('--film-sun-x',x+'%');screen.style.setProperty('--film-sun-y',y+'%');
+   screen.style.setProperty('--film-sun-strength',strength.toFixed(2));
+  }
+  return {apply,aimSun,clear:()=>{apply(null,0);lastSun=''}};
  }
  return Object.freeze({profiles,timeline,create,smooth});
 })();

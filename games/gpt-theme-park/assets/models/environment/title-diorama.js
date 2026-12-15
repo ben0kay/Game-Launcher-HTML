@@ -120,6 +120,80 @@ const ParkTitleDiorama=(()=>{
   }
   sphere(14,1.25,16.7,.15,.22,.15,palette.blue,8,5);
  }
+ // Optional film-only park district: the original title base and its motion stay intact.
+ // World layout and all mesh builders are deterministic; only rigid transforms animate.
+ const filmGuests=Array.from({length:12},(_,i)=>({
+  route:i<8?plazaLoop:entranceLoop,offset:(i*.618+.13)%1,color:i%3,scale:.82+(i%4)*.06
+ }));
+ const filmNorthLoop=loop([[2,-2],[38,-2],[38,-13],[2,-13]]);
+ const filmTrees=[[27,17,2.8],[26,12,2.4],[24.8,3.8,2.6],[29,8,3.1],[31,14,2.6],
+  [1.8,15,2.6],[3.2,10,2.5],[1.5,3,3.1],[-3,-4,2.9],[43,-5,3.7],
+  [46,-15,3.3],[41,-25,3.4],[37,-35,3.4],[8,-34,3.2],[-5,-30,3.9],[-9,-14,3.5],
+  [47,8,3.6],[47,22,3.0],[-7,8,3.4],[-9,22,3.3]];
+ const tower={x:34,z:-8,height:15.5},swing={x:6,z:-7,height:5.8};
+ const coaster={x:20,z:-24,rx:15,rz:7.8};
+ function filmTrack(t){
+  const {x,z,rx,rz}=coaster;
+  return [x+rx*Math.cos(t),4.8+2.65*Math.sin(t)+1.35*Math.sin(2*t+.5),z+rz*Math.sin(t)];
+ }
+ function filmTrainPose(t){
+  const p=filmTrack(t),q=filmTrack(t+.001),d=q.map((v,i)=>v-p[i]),len=Math.hypot(...d),h=Math.hypot(d[0],d[2]);
+  const forward=d.map(v=>v/len),side=[d[2]/h,0,-d[0]/h];
+  return {x:p[0],y:p[1]+.15,z:p[2],side,forward,up:[forward[1]*side[2],forward[2]*side[0]-forward[0]*side[2],-forward[1]*side[0]]};
+ }
+ function filmStatic(){
+  // Extend the ground to the north and both sides without overlapping the original island.
+  box(14,-.84,-19,76,.84,38,'#6a9e55');
+  box(-12,-.84,14,24,.84,28,'#6a9e55');box(43,-.84,14,30,.84,28,'#6a9e55');
+  for(let i=0;i<9;i++)for(let j=0;j<4;j++)box(-20+i*8,.002,-34+j*8,8,.026,8,(i+j)%2?'#82b65e':'#89bd64');
+  path(20,-2,43,2.6);path(20,-13,43,2.6);path(38,-7.5,2.6,11);path(2,-7.5,2.6,11);
+  path(14,-6,3.1,12);path(32,12,3,24);path(42,9,3,22);
+  for(const [x,z,s] of filmTrees)tree(x,z,s);
+  for(const [x,z] of [[10,-2],[25,-2],[31,-2],[38,-13],[2,-13],[32,7],[32,18],[42,1],[42,19]])lamp(x,z);
+  for(const [x,z] of [[11,-6],[26,-7],[42,4],[36,16]]){kiosk(x,z);flower(x+1.3,z+1.7)}
+  // Decorative distant pavilions and flags.
+  for(const [x,z,c] of [[-3,-9,palette.red],[43,-11,palette.teal],[43,15,palette.gold],[-5,-22,palette.teal]]){
+   box(x,.05,z,4.2,2.9,3.5,palette.cream);roof(x,2.95,z,4.8,4.1,1.35,c);
+   for(const dx of [-1.35,1.35])box(x+dx,.72,z+1.76,.76,1.15,.10,'#80b6c2');
+   rod([x,4.2,z],[x,5.2,z],.045,palette.dark,5);
+   tri([x,5.17,z],[x+1.05,4.94,z],[x,4.65,z],c);
+  }
+  // Large steel coaster in the distant skyline.
+  for(let i=0;i<112;i++){
+   const a=i*TAU/112,b=(i+1)*TAU/112;
+   function rail(t,k){const p=filmTrack(t),dx=-coaster.rx*Math.sin(t),dz=coaster.rz*Math.cos(t),h=Math.hypot(dx,dz);return [p[0]+k*dz/h,p[1],p[2]-k*dx/h]}
+   for(const k of [-.31,.31])rod(rail(a,k),rail(b,k),.068,'#d77b45',5);
+   if(i%2===0)rod(rail(a,-.40),rail(a,.40),.053,palette.dark,5);
+   if(i%7===0){const [x,y,z]=filmTrack(a);rod([x,.07,z],[x,y-.09,z],.13,'#50676b',6);box(x,.025,z,.70,.18,.70,'#a9aca0')}
+  }
+  // Tall drop tower: mast, crown and cable guide.
+  cylinder(tower.x,.04,tower.z,2.6,2.6,.22,palette.edge,20);
+  for(const dx of [-.48,.48])for(const dz of [-.48,.48])rod([tower.x+dx,.25,tower.z+dz],[tower.x+dx,tower.height,tower.z+dz],.13,'#4b626b',6);
+  for(let y=1;y<tower.height;y+=1.5){box(tower.x,y,tower.z,1.08,.13,1.08,palette.gold);rod([tower.x-.48,y,tower.z+.48],[tower.x+.48,y+1.3,tower.z+.48],.055,palette.dark,5)}
+  cylinder(tower.x,tower.height,tower.z,1.2,.9,.5,palette.red,16);sphere(tower.x,tower.height+.85,tower.z,.43,.45,.43,palette.gold,12,8);
+  // Chair swing ride: animated seats hang beneath a striped canopy.
+  cylinder(swing.x,.04,swing.z,3.1,3.1,.25,palette.edge,24);
+  cylinder(swing.x,.29,swing.z,.42,.42,swing.height,palette.teal,16);
+  sphere(swing.x,swing.height+.47,swing.z,.24,.28,.24,palette.gold,10,6);
+  for(let i=0;i<20;i++){const a=i*TAU/20,b=(i+1)*TAU/20;tri([swing.x,swing.height+.35,swing.z],[swing.x+2.8*Math.cos(b),swing.height-.5,swing.z+2.8*Math.sin(b)],[swing.x+2.8*Math.cos(a),swing.height-.5,swing.z+2.8*Math.sin(a)],i%2?palette.red:palette.cream)}
+  // Static soft-edged, elongated ground shadow accents, matching the golden-hour sun direction.
+  // Layered ground-coloured ellipses remain cosmetic; no shadow maps or new render pass.
+  for(const [x,z,s] of filmTrees.filter(([x,z])=>x>=28||x<0||z<0)){
+   disk(x-.65*s,z+1.25*s,1.0*s,.45*s,'#769e54',.036);
+  }
+ }
+ function towerCar(){
+  cylinder(0,0,0,1.04,1.04,.18,palette.gold,16);
+  for(let i=0;i<8;i++){const a=i*TAU/8,x=Math.cos(a)*.93,z=Math.sin(a)*.93;
+   box(x,.18,z,.32,.34,.32,palette.red);sphere(x,.67,z,.11,.13,.11,'#e6bd95',8,5)}
+ }
+ function swingSeats(){
+  for(let i=0;i<8;i++){const a=i*TAU/8,c=Math.cos(a),s=Math.sin(a),x=3.25*c,z=3.25*s;
+   rod([2.45*c,swing.height-.5,2.45*s],[x,2.05,z],.032,palette.dark,5);
+   box(x,1.92,z,.39,.16,.42,i%2?palette.blue:palette.red);
+   sphere(x,2.30,z,.11,.14,.11,'#e6bd95',8,5)}
+ }
+
  // Upload once. All motion is a small set of existing shader transforms;
  // no visitor simulation, path searches or dynamic mesh uploads on the title screen.
  function prepare(upload,roadVehicle){
@@ -127,7 +201,8 @@ const ParkTitleDiorama=(()=>{
   const people=[palette.red,palette.blue,palette.gold].map(c=>[-1,1].map(s=>upload(()=>visitorModel(c,s))));
   const trees=swayingTrees.map(([, ,s])=>upload(()=>tree(0,0,s)));
   const car=upload(()=>roadVehicle(false,'#d9685c')),coach=upload(()=>roadVehicle(true,'#4a88a7'));
-  function draw(mesh,angle,compact=false){
+  let filmMeshes=null;
+  function draw(mesh,angle,compact=false,expanded=false){
    const phase=wrap(angle/TAU),place=(m,p)=>mesh(m,0,-1,0,[0,0],0,p);
    mesh(base);mesh(wheel,angle);mesh(carouselMesh,0,-1,-angle*2,[7.8,7.1]);mesh(water,0,-1,angle*3,[14,16.7]);
    for(let i=0;i<3;i++)place(train,trackPose(phase*3*trackLength-i*.92));
@@ -139,6 +214,25 @@ const ParkTitleDiorama=(()=>{
    for(let i=0;i<trees.length;i++){
     const [x,z]=swayingTrees[i],sway=.025*Math.sin(angle*3+i*Math.PI),c=Math.cos(sway),s=Math.sin(sway);
     place(trees[i],{x,y:0,z,side:[c,s,0],up:[-s,c,0],forward:[0,0,1]});
+   }
+   if(expanded){
+    // Allocate the film district on its first use only, then reuse the same buffers.
+    filmMeshes??={base:upload(filmStatic),tower:upload(towerCar),swing:upload(swingSeats)};
+    mesh(filmMeshes.base);
+    const lift=.5-.5*Math.cos(angle*5);
+    place(filmMeshes.tower,pose(tower.x,.7+lift*13.1,tower.z));
+    place(filmMeshes.swing,pose(swing.x,.04,swing.z,angle*6));
+    for(let i=0;i<3;i++)place(train,filmTrainPose(angle*4-i*.09));
+    for(let i=0;i<(compact?7:filmGuests.length);i++){
+     const v=filmGuests[i],progress=phase*(v.route===plazaLoop?1:3)+v.offset,p=walkingPose(v.route,progress);
+     if(v.route===plazaLoop){p.x-=.38;p.z+=.16}
+     p.side=p.side.map(n=>n*v.scale);p.up=p.up.map(n=>n*v.scale);p.forward=p.forward.map(n=>n*v.scale);
+     place(people[v.color][Math.floor(wrap(progress)*v.route.total/.42)%2],p);
+    }
+    for(let i=0;i<(compact?3:6);i++){
+     const p=walkingPose(filmNorthLoop,phase*2+i/6);
+     place(people[i%3][Math.floor(wrap(phase*2+i/6)*filmNorthLoop.total/.42)%2],p);
+    }
    }
    // Passes are staggered; vehicles stay inside the road while visible and
    // enter/leave beyond the two ends, never intersecting the garden paths.
