@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.414
+# GPT Theme Park — v0.5.415
+
+MENU-POV-02 — v0.5.415: The optional visitor POV now has a film-style letterbox, warm colour grade, subtle vignette, smoother camera movement and a soft fade through black. A reusable shot timeline supports different camera poses, timed fades and hard cuts; the original menu and live park remain unchanged. `ui/menu/cinematic.js` owns registered looks and validated multi-shot timelines (set fadeIn/fadeOut to zero for a hard cut); `title-animations.js` supplies the demonstration walk and `title-animations.css` owns film compositing. New scenes reuse the same camera and title frame owner. The first film contains only one eight-second shot. Reduced-motion mode uses a still frame without fades. Focused timeline, camera, profile reset and cache checks passed; live browser/device visual and GPU performance verification pending.
 
 UTIL-01C — v0.5.414: Building inspectors show current electricity and water demand beneath the structure preview, within the same narrow column. Unused resources are hidden; closed or unfinished buildings show zero current demand and their baseline. Existing Finance Utilities tab remains the park-wide view. No billing or gameplay changes. Registered shared inspector section uses selected-building demand, hides zero-baseline rows and reuses the existing refresh cadence. Preview wrapper stays in the existing 112px desktop / 76px mobile grid track; values wrap within it. Focused section/markup checks; browser/device and full integration verification pending.
 
