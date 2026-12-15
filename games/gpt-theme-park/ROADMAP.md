@@ -931,21 +931,20 @@ Visitor litter, functional disposal bins and janitor cleaning now live exclusive
 
 ### Idea 02 — Park security, guards & CCTV
 
-**Planned** · `gpt-park-extra-02`
+**In progress · SEC-01 implemented** · `gpt-park-extra-02`
 
-Build upon the existing game rather than recreating it. One shared security system for rare visitor misconduct, guard patrols and responses, warnings/expulsions, security offices, CCTV detection and deterrence. No fighting/confrontation animations, video feeds or per-frame surveillance. All phases planned; execute only when requested. Idea 13 cross-references CCTV here; Idea 21 owns physical damage and repairs; GATE-17 owns checkpoint staffing.
+Build upon the existing game rather than recreating it. One shared security system for rare visitor misconduct, guard patrols and responses, warnings/expulsions, security offices, CCTV detection and deterrence. SEC-02–05 are planned; execute only when requested. Idea 13 cross-references CCTV here; Idea 21 owns physical damage and repairs; GATE-17 owns checkpoint staffing.
 
 Condensed the proposed SEC-01–10 into five deliverable packages: initial SEC-01–04 and guard deterrence → SEC-01; office/CCTV → SEC-02; coverage and management UI → SEC-03; research → SEC-04; checkpoint integration → SEC-05. These are new planned subphase IDs; existing Idea 02/13/21 IDs remain intact.
 
 #### SEC-01 — Shared security and guard response foundation (Codex)
 
-**Planned** · `sec-01`
+**Implemented in v0.5.438** · `sec-01`
 
-- Prerequisite: existing visitor decision/needs, staff roles/jobs, patrol, payroll, welfare and departure systems. Activate the existing security role with hireable 1–5-star guards, wages and shared uniform; use existing roaming and assigned patrol routes, no mandatory office.
-- Register stable incident definitions, occurrence IDs, severity, detection, exclusive claims, resolution/cancellation, warning counts and source hooks. Assign a spawn-time behaviour trait (75/20/4/1% well-behaved/general/disruptive/troublemaker); sample eligible decisions at a bounded cadence with cooldowns and context (frustration, boredom, comfort), independent of age. Target roughly 3–8 incidents per 1,000 admissions before deterrence; all values provisional. Initial content: queue-jumping attempt, disruptive behaviour, deliberate litter via existing waste API, and non-animated visitor dispute; expose vandalism hooks for Idea 21. Do not corrupt FIFO or treat ordinary litter/low mood as misconduct.
-- Detect via nearby guards or bounded visitor reports; dispatch nearest reachable funded eligible guard using the shared job provider, reserve one incident, follow/revalidate the moving target safely, stand nearby for 5–15 park minutes (skill/severity), warn or expel serious/repeat offenders through safe existing departure/queue-release logic. No interruptions of occupied rides or unsafe egress; handle families, closure, breaks, dismissal and inaccessible targets. Use existing walking/idle only.
-- Expose bounded local deterrence and detection channels for dynamic guards and future static CCTV; strongest source within each class, no overlap stacking. Proposed guard deterrence 80/50/20% at 0–5/6–10/11–15 tiles. Reuse spatial infrastructure and OPS-10B if available; no guest × guard scans, per-frame queries or navigation rebuilds. Publish modest local mood/comfort and witnessed MEM/RATING evidence once/bounded exposure; avoid double penalties.
-- Deliver a working incident → guard → warning/expulsion pilot, compact debug counters and extension recipe (registry, provider, coverage and lifecycle ownership, save/recovery hooks). Use park time, bounded history and existing save normalization; no live actor serialization outside SAVE-01. Test seeded rates, no-guard behavior, exclusive dispatch, warning/expulsion, safety, deterrence, reset/legacy saves and unchanged queues/waste/payroll.
+- Five guard qualifications use the existing Recruitment Centre, payroll, staff welfare, roaming and assigned patrols. Guards work independently of offices.
+- Four incident types use age-independent behavioural traits, staggered park-time decisions, context and cooldowns. Queue jumping is recorded as an attempt and leaves FIFO intact. Deliberate litter uses the shared ground-mess service.
+- Guard proximity and bounded visitor reports detect incidents. The shared dispatcher reserves a route for the nearest reachable eligible guard within its search budget. The response issues a warning or requests safe departure for serious and repeat offences. Closure, staff interruption and visitor availability revalidate assignments.
+- Guard deterrence falls off by tile distance. Category queries, incident snapshots and office availability/capacity hooks are documented in the [security contract](docs/security.md). Debug counters use the existing Cheats tab.
 
 #### SEC-02 — Security office and CCTV (ChatGPT)
 

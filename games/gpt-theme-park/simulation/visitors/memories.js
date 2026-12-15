@@ -11,6 +11,8 @@ const ParkVisitorMemories=(()=>{
   toilet:['Used','positive'],rest:['Rested on','positive'],
   carnival:['Played','positive'],carnivalWin:['Won at','positive'],
   dirtySurroundings:['Noticed','negative'],dirtyToilet:['Used a dirty','negative'],
+  securityIncident:['Witnessed','negative'],securityWarning:['Received a warning for','negative'],
+  securityExpulsion:['Expelled for','negative'],
   serviceUnavailable:['Could not get service','negative'],needMiss:['Unmet need','negative']
  });
  function record(guest,{kind,subject='',detail='',delta=null,thoughtId=null}={}){

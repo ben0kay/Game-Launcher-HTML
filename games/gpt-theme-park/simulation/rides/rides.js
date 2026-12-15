@@ -334,10 +334,10 @@ const ParkRides=(()=>{
     const before=g.queueS,limit=leader?leader.queueS+QUEUE_SPACING:-distance;
     g.queueS=Math.min(before,Math.max(limit,before-Needs.walkingPace(g)*dt));
     g.walk+=(before-g.queueS)*5;
-    g.thought='unhappy';
+    g.thought=g.departureReason?'leaving':'unhappy';
     if(g.queueS<=-distance){
-     leaveWithoutRide(g,r.entryKey,'unhappy');
-     g.fullRide=r.id;g.fullRideCooldown=getQueueSettings().retrySeconds;
+     leaveWithoutRide(g,r.entryKey,g.thought);
+     if(!g.departureReason){g.fullRide=r.id;g.fullRideCooldown=getQueueSettings().retrySeconds;}
      continue;
     }
     if(g.queueS<0){
@@ -354,8 +354,9 @@ const ParkRides=(()=>{
    r.exiting.length=write;
   }
   function abandonQueue(r,g){
-   g.stage='queueExit';g.queueAbandoned=true;g.thought='unhappy';
-   Patience.clear(g);Needs.applyEvent(g,Needs.events.rideQueueAbandoned,{kind:'queueAbandoned',subject:M.items[r.build.id]?.name});
+   g.stage='queueExit';g.queueAbandoned=!g.departureReason;g.thought=g.departureReason?'leaving':'unhappy';
+   Patience.clear(g);
+   if(!g.departureReason)Needs.applyEvent(g,Needs.events.rideQueueAbandoned,{kind:'queueAbandoned',subject:M.items[r.build.id]?.name});
    (r.exiting??=[]).push(g);
   }
   function clearQueue(r,dt){
@@ -386,7 +387,7 @@ const ParkRides=(()=>{
    const settings=getQueueSettings();let write=0;
    for(let i=0;i<r.queue.length;i++){
     const g=r.queue[i];
-    if(Patience.tick(g,dt,random,settings)){abandonQueue(r,g);continue}
+    if(g.departureReason==='securityExpulsion'||g.departureReason==='securityFamilyDeparture'||Patience.tick(g,dt,random,settings)){abandonQueue(r,g);continue}
     const limit=write===0?r.lane.length:Math.max(0,r.queue[write-1].queueS-QUEUE_SPACING);
     const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
     r.queue[write++]=g;

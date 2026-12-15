@@ -1,6 +1,6 @@
 # Staff jobs
 
-Declare role IDs, uniforms and recruits in `model.js`. Create a provider in `simulation/staff/` and pass it through the crew's `ParkStaff.create(park, random, {jobProviders})` configuration where the game creates the crew. Built-in repair and research use the same registry. Add scripts before `simulation/staff/staff.js` in the page and offline precache.
+Declare role IDs, uniforms and recruits in `assets/staff/catalogue.js`. Create a provider in `simulation/staff/` and pass it through the crew's `ParkStaff.create(park, random, {jobProviders})` configuration where the game creates the crew. Built-in repair and research use the same registry. Add scripts before `simulation/staff/staff.js` in the page and offline precache.
 
 A provider declares a stable `id`, a roster `label`, and one or more existing `roleIds`. Higher numeric `priority` gets first choice of available workers, with ties in registration order. The dispatcher picks the nearest eligible worker by travel time. Supply `eligible(worker, target)` for job-specific qualifications and `sync(builds, network, rides)` to cache sites and routes on world changes.
 
@@ -72,3 +72,7 @@ OPS-06F: `ParkStaffLife.builtinCourses` registers stable named role courses in e
 PATROL-01: ordered `record.patrol` tile keys remain the single durable intent (2–12 distinct points). `ParkStaffPatrol.valid/compile` validate and build the existing public next-hop maps plus compressed closed world-space outlines. `crew.previewPatrol`, `setPatrol`, `clearPatrol`, and `patrolOverview` are the shared authoring/inspection APIs. Assignment and graph changes update the cached plans; the existing movement chooser advances the goal modulo point count. A disconnected circuit has no active plan but retains intent. Existing jobs, payroll, welfare and role restrictions remain authoritative. `ParkPatrolOverlay` renders only assigned valid circuits when Staff Management is open, or the selected draft while editing; it consumes cached geometry and does not search the graph.
 
 PATROL-01 presentation refinement: declare `patrolColor` on the stable role metadata in `assets/staff/catalogue.js`. The staff roster and world overlay resolve the same colour by role ID, not employee ID. Fill uses the cached closed route with an even-odd rule; it represents an enclosed planned circuit, not a guarantee of work coverage. Overlapping routes can deepen the tint. Right-click (not right-drag) invokes the same draft undo action as the existing button, without mutating assigned patrol intent.
+
+## Requested public-path work
+
+Use `requested:{limit,routeBudget}` with `requests()` and `target(request)` for bounded event-driven work on public paving. The shared dispatcher checks worker availability, reserves an exclusive target key and uses the nearest reachable worker within the search budget. A target declares `entry`, `safe`, `advance` and the ordinary finite-job callbacks. The optional `ready` callback delays work after arrival. Invalidate stale moving targets through `safe` and let the next dispatch acquire a fresh route. SEC-01 is the initial consumer. See the [security contract](security.md).

@@ -43,9 +43,22 @@ before('simulation/transport/security-admission.js','simulation/visitors/visitor
 const context=vm.createContext({console});
 for(const name of names){
  vm.runInContext(read(name),context,{filename:name});
- if(name==='simulation/rides/rides.js')break;
+ if(name==='simulation/staff/staff.js')break;
 }
 assert(vm.runInContext('typeof ParkModel !== "undefined" && !!ParkModel.defaults() && typeof ParkCoasterConstruction.create === "function" && typeof ParkRides.create === "function"',context),'classic browser model must initialize without CommonJS');
+assert(vm.runInContext(`(() => {
+ const park = ParkModel.defaults();
+ const visitors = ParkVisitors.create({park,securityOptions:{}});
+ const crew = ParkStaff.create(park, Math.random,{
+  jobProviders:[visitors.securityResponse],
+  securityCoverage:visitors.securityIncidents.coverage
+ });
+ visitors.updateNetwork(park.builds);
+ crew.sync(park.builds,visitors.network);
+ visitors.tick(.1);
+ crew.tick(.1);
+ return visitors.securityIncidents.statistics().active === 0;
+})()`,context),'SEC-01 must initialize in classic script order without CommonJS');
 const shared=read('ui/inspectors/shared-sections.js');
 assert(shared.includes('cost=M.repairCost(b)')&&shared.includes("cost.toLocaleString('en-US')"),'repair price must be intact');
 console.log('Theme park startup: all referenced scripts parse, cache versions match, core functions are not duplicated.');

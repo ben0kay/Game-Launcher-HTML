@@ -4,7 +4,7 @@ const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-them
 const point=(x,z)=>({x,z}),key=(x,z)=>M.tileKey(point(x,z));
 assert.equal(M.staffApplicants('mechanic').length,3);
 assert.equal(M.staffApplicants('janitor').length,3);
-assert.equal(M.staffApplicants('security').length,0);
+assert.equal(M.staffApplicants('security').length,5);
 assert.equal(M.staffRoleFor('maya').id,'mechanic');
 const park=M.defaults(),office=M.place(park,'recruitment',16,34).build;
 park.minutes+=12;M.finishConstruction(park.builds,park.minutes);

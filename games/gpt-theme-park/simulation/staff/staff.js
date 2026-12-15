@@ -4,6 +4,7 @@ const ParkStaff=(()=>{
  const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const V=typeof ParkVisitors!=='undefined'?ParkVisitors:require('../visitors/visitors.js');
+ const RequestedJobs=typeof ParkStaffRequestedJobs!=='undefined'?ParkStaffRequestedJobs:require('./requested-jobs.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const PersonRoute=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('../visitors/route-preview.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
@@ -64,7 +65,7 @@ const ParkStaff=(()=>{
   return true;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings,onRetention=()=>{}}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[],groundMess=null,wasteFacilities=null,localJobPolicy,lifeSettings,securityCoverage,onRetention=()=>{}}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
@@ -178,6 +179,7 @@ const ParkStaff=(()=>{
     worker.routes=patrolRoutes(worker);
    }
    for(const provider of providers)provider.sync?.(builds,net,rideOperations,facilities);
+   if(securityCoverage)for(const worker of workers)securityCoverage.updateGuard(worker);
    refreshJobs();
   }
 
@@ -284,7 +286,7 @@ const ParkStaff=(()=>{
   function refreshJobs(){
    const active=new Set();
    for(const provider of providers){
-    if(provider.localAt)continue;
+    if(provider.localAt||provider.requested)continue;
     const entries=providerJobs.get(provider.id);
     for(const site of provider.sites(builds,rideOperations)){
      const target=provider.target(site);
@@ -344,6 +346,20 @@ const ParkStaff=(()=>{
    let engineeringDispatched=false;
    for(const provider of providers){
     if(provider.localAt)continue;
+    if(provider.requested){
+     const candidates=available.filter(worker=>!worker.job&&provider.roleIds.includes(worker.roleId));
+     if(!candidates.length)continue;
+     let attempts=0;
+     for(const request of provider.requests()){
+      if(attempts++>=provider.requested.limit)break;
+      const target=provider.target(request);
+      if(!target||localClaimed(provider,target.key)||!target.safe())continue;
+      const eligible=candidates.filter(worker=>!worker.job&&(!provider.eligible||provider.eligible(worker,target)));
+      const match=RequestedJobs.nearest(net,target.entry,eligible,provider.requested.routeBudget);
+      if(match)claimLocal(match.worker,provider,{target,route:match.route});
+     }
+     continue;
+    }
     const entries=providerJobs.get(provider.id);
     const free=job=>!job.worker&&!!job.target.route&&(!job.provider.exclusiveBuilding||!exclusive.has(job.target.build));
     const eligible=(worker,job)=>free(job)&&!worker.job&&job.provider.roleIds.includes(worker.roleId)&&
@@ -500,7 +516,7 @@ const ParkStaff=(()=>{
    const key=target.key;
    if(key===undefined||localClaimed(provider,key)||!net.paths.has(target.entry)||typeof target.safe!=='function'||
       typeof target.advance!=='function'||!target.safe())return;
-   const job={local:true,provider,target,route,index:0,key,worker,phase:'approach'};
+   const job={local:true,provider,target,route,index:0,key,worker,phase:'approach',waitingSince:state.minutes};
    providerJobs.get(provider.id).set(key,job);jobs.add(job);worker.job=job;
    target.assignmentChanged?.(job);
   }
@@ -629,6 +645,7 @@ const ParkStaff=(()=>{
      }
      welfare.step(worker,dt,false);
      if(!worker.job&&!worker.rest)worker.stage='staffIdle';
+     securityCoverage?.updateGuard(worker);
     }
     lastEngineeringMinute=state.minutes;finishDismissals();dispatchIn=0;return;
    }
@@ -675,6 +692,7 @@ const ParkStaff=(()=>{
      if(worker.target===null&&(!worker.rest||worker.rest.phase==='approach'))choose(worker);
      if(!welfare.step(worker,dt,true,parkMinutes))walkPublic(worker,dt);
     }
+    securityCoverage?.updateGuard(worker);
     const visit=worker.rest;
     const occupied=visit?.phase==='resting'||visit?.phase==='serving';
     lifeContext.leisure=occupied&&(visit.kind==='leisure'||visit.phase==='resting')?visit.site.leisure:null;
@@ -708,7 +726,7 @@ const ParkStaff=(()=>{
     else releaseJob(worker.job);
    }
    welfare.cancel(worker);
-   worker.pendingDismissal=reason;worker.roaming=null;storePatrol(worker,null);
+   worker.pendingDismissal=reason;worker.roaming=null;storePatrol(worker,null);securityCoverage?.removeGuard(worker);
    pendingDismissals++;
    state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;
    finishDismissals();

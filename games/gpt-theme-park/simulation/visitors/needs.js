@@ -83,7 +83,7 @@ const ParkNeeds=(()=>{
    guest.boredom=clamp(guest.elapsed/boredomSeconds*100);
   }
   guest.needWait=activity.waiting?(guest.needWait||0)+dt:0;
-  const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina);
+  const discomfort=Math.min(100,Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina)+(guest.securityDiscomfort??0));
   const recovery=discomfort<=balance.comfortable?balance.recovery:0;
   const waitPenalty=activity.waiting?Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate):0;
   if(staffLife){
