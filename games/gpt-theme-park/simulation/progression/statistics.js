@@ -1,6 +1,7 @@
 'use strict';
 
 const ParkStatistics=(()=>{
+ const Attractiveness=typeof ParkAttractiveness!=='undefined'?ParkAttractiveness:require('./attractiveness.js');
  const metrics=Object.freeze({
   visitorsInside:{label:'Guests inside',description:'Guests who entered through the gate and have yet to cross back out.',peak:true},
   peakVisitors:{label:'Guests inside',currentMetric:'visitorsInside'},
@@ -34,6 +35,7 @@ const ParkStatistics=(()=>{
  function create(park,items){
   const totals=park.statistics??=normalize();
   const current=Object.fromEntries(peaks.map(id=>[id,0]));
+  let attractiveness=Attractiveness.empty;
 
   function setCurrent(id,value){
    current[id]=value;
@@ -54,15 +56,18 @@ const ParkStatistics=(()=>{
    function ticketTurnaway(){totals.ticketTurnaways=safe((totals.ticketTurnaways??0)+1)}
  function refreshFacilities(facilities){
    let operating=0,gentle=0,thrill=0;
+   const collector=Attractiveness.createCollector(items);
    for(const facility of facilities){
     if(!facility.available)continue;
     operating++;
+    collector.add(facility);
     if(facility.kind!=='ride')continue;
     const asset=items[facility.assetId];
     const group=asset?.catalogueGroup??items[facility.assetId.replace(/_legacy$/,'')]?.catalogueGroup;
     if(group==='gentle')gentle++;
     if(group==='thrill')thrill++;
    }
+   attractiveness=collector.snapshot();
    setCurrent('operatingAssets',operating);
    setCurrent('gentleRides',gentle);
    setCurrent('thrillRides',thrill);
@@ -73,7 +78,7 @@ const ParkStatistics=(()=>{
     ticketRevenue:totals.ticketRevenue??0,ticketTurnaways:totals.ticketTurnaways??0,refunds:totals.refunds,paidRepairs:totals.paidRepairs,operatingProfit:totals.grossSales-totals.refunds-totals.paidRepairs,best:{...totals.best}};
   }
 
-  return {gateCrossed,guestPayment,ticketTurnaway,refreshFacilities,snapshot};
+  return {gateCrossed,guestPayment,ticketTurnaway,refreshFacilities,snapshot,attractiveness:()=>attractiveness};
  }
  return {metrics,normalize,recordPaidRepair,create};
 })();

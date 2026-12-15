@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.474';
+const CACHE = PREFIX + 'v0.5.475';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -60,7 +60,8 @@ const assets = new Set([
   'simulation/time-climate/weather-types.js?v=2',
   'simulation/time-climate/climate-profiles.js?v=2',
   'simulation/time-climate/weather-system.js?v=2',
-  'simulation/progression/statistics.js?v=2',
+  'simulation/progression/attractiveness.js?v=1',
+  'simulation/progression/statistics.js?v=3',
   'simulation/progression/park-rating.js?v=2',
   'simulation/maintenance/cleanliness.js?v=6',
   'simulation/progression/milestones.js?v=2',
@@ -126,7 +127,7 @@ const assets = new Set([
   'simulation/rides/motion.js?v=12',
   'simulation/rides/fleet.js?v=2',
   'simulation/rides/rides.js?v=70',
-  'simulation/transport/arrival-demand.js?v=3',
+  'simulation/transport/arrival-demand.js?v=4',
   'simulation/transport/transport.js?v=23',
   'simulation/facilities/paired-activity.js?v=1',
   'simulation/facilities/shops.js?v=62',
@@ -295,8 +296,8 @@ const assets = new Set([
   'ui/staff/world-markers.js?v=1',
   'ui/finance/finance-view.js?v=3',
   'ui/finance/finance-panel.js?v=3',
-  'ui/inspectors/gate-inspector.js?v=3',
-  'app.js?v=232',
+  'ui/inspectors/gate-inspector.js?v=4',
+  'app.js?v=233',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

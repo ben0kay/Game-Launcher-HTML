@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.474
+# GPT Theme Park — v0.5.475
+
+RATING-02B — v0.5.475: `simulation/progression/attractiveness.js` owns category rules, canonical ride types, 10% duplicates and interpolated 0/1/3/5/8/12/15 percentage-point curve at 0/1/3/5/10/20/40 effective rides. The existing statistics traversal counts available rides (including busy rides) and caches the derived snapshot; the arrival scheduler samples it with confirmed rating at each 20-minute opportunity. No bonus while unrated; effective car odds capped at 98%. Coach odds, fixed-rate callers, quality rating and saves unchanged. Rating inspector shows last sampled unique/duplicate counts, potential/applied bonus and probabilities. Future attractions can extend source rules. Focused isolated checks passed; full CI and live browser balancing pending.
 
 MED-01 — Recruit medics at the Recruitment Centre to treat rare minor ride injuries on public paths. The shared dispatcher picks a reachable medic by travel time. Patients wait safely, receive qualification-adjusted first aid, and resume their visit. Active patients and treatment progress survive reload. Debug → Cheats can trigger a test injury. See the [medical simulation contract](docs/medical.md).
 

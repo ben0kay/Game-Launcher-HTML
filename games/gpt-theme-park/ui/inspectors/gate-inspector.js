@@ -28,7 +28,18 @@ const ParkGateInspector=(()=>{
    $('gate-blocked').hidden=!visitors.blockedDepartures;
    text('gate-blocked',visitors.blockedDepartures+' waiting for a connected exit.');text('gate-inside',remaining);text('gate-admissions',stats.lifetimeAdmissions);text('gate-departures',visitors.departures);text('gate-current-price',cash(gate.price()))});
   register('tickets',({stats,gate},force)=>{if(force){$('gate-price').value=String(gate.price())}text('gate-ticket-current',cash(gate.price()));text('gate-ticket-revenue',cash(stats.ticketRevenue));text('gate-ticket-admissions',stats.lifetimeAdmissions);text('gate-ticket-turnaways',stats.ticketTurnaways)});
-  register('rating',({rating})=>{if(!rating)return;text('gate-rating-rank',rating.title);text('gate-rating-stars','★'.repeat(rating.stars)+'☆'.repeat(10-rating.stars));text('gate-rating-score',rating.score===null?'Awaiting visitor feedback':rating.score+'/100');text('gate-rating-evidence',rating.completed+' completed visits · '+rating.evidence+' observations');const score=rating.components.find(c=>c.id==='satisfaction')?.score;text('gate-rating-satisfaction',score==null?'Not enough data':Math.round(score)+'%')});
+  register('rating',({rating,visitors})=>{if(!rating)return;text('gate-rating-rank',rating.title);text('gate-rating-stars','★'.repeat(rating.stars)+'☆'.repeat(10-rating.stars));text('gate-rating-score',rating.score===null?'Awaiting visitor feedback':rating.score+'/100');text('gate-rating-evidence',rating.completed+' completed visits · '+rating.evidence+' observations');const score=rating.components.find(c=>c.id==='satisfaction')?.score;text('gate-rating-satisfaction',score==null?'Not enough data':Math.round(score)+'%');
+   if($('gate-demand-rides')){
+    const demand=visitors?.transport?.stats().demand,sample=demand?.demandSample;
+    const pct=value=>Number.isFinite(value)?(value*100).toFixed(1)+'%':'—';
+    text('gate-demand-rides',sample?sample.unique+' unique · '+sample.duplicates+' duplicate':'Awaiting demand check');
+    text('gate-demand-potential',sample?'+'+(sample.bonus*100).toFixed(1)+' pts':'—');
+    text('gate-demand-applied',sample?'+'+(sample.appliedBonus*100).toFixed(1)+' pts':'—');
+    text('gate-demand-car',pct(demand?.currentCarChance));
+    text('gate-demand-coach',pct(demand?.currentCoachChance));
+    text('gate-demand-rating',sample?(sample.ratingScore===null?'Unrated · no bonus':sample.ratingScore+'% rating influence'):'Updated at each 20-minute arrival check');
+   }
+  });
   // Finance is a shortcut to the global panel, never a second accounting view.
   return {open,close,paint,choose,register,get active(){return !root.hidden},get tab(){return active}};
  }

@@ -1438,6 +1438,10 @@ RATING-01 — v0.5.273: `simulation/progression/park-rating.js` owns a validated
 
 RATING-02 pilot — v0.5.407: every 20 park minutes, baseline car/coach chances are 40%/3%, rising linearly to 90%/18% at a confirmed 100 rating. Provisional parks use baseline; cached rating is sampled only at request opportunities. The starter coach, capacity, no backlog, explicit fixed-rate test settings and save format remain unchanged. Long-term reputation smoothing and live balancing remain planned.
 
+**RATING-02B — Ride attractiveness implemented.**
+
+RATING-02B — v0.5.475: `simulation/progression/attractiveness.js` owns category rules, canonical ride types, 10% duplicates and interpolated 0/1/3/5/8/12/15 percentage-point curve at 0/1/3/5/10/20/40 effective rides. The existing statistics traversal counts available rides (including busy rides) and caches the derived snapshot; the arrival scheduler samples it with confirmed rating at each 20-minute opportunity. No bonus while unrated; effective car odds capped at 98%. Coach odds, fixed-rate callers, quality rating and saves unchanged. Rating inspector shows last sampled unique/duplicate counts, potential/applied bonus and probabilities. Future attractions can extend source rules. Focused isolated checks passed; full CI and live browser balancing pending.
+
 #### RATING-03 — Management feedback & balancing
 
 **Partial — rating balance pilot v0.5.416; further feedback and balancing planned** · `rating-03`
