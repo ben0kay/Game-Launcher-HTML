@@ -35,7 +35,8 @@ allowed=false;ui.validate();assert($('transport-site-panel').hidden);assert('hid
 allowed=true;park={cash:20000,minutes:100,speed:1};ui.reset();ui.paint(1000);ui.select(port);assert(!$('transport-site-test').checked);assert($('transport-site-buy').disabled);assert.equal(lotMark.attrs['data-state'],'unpurchased');
 assert.equal(UI.capacity(port),'1 passenger berth');assert(layouts>0);assert(notices>0);
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8'),sw=fs.readFileSync(path.join(dir,'park-sw.js'),'utf8');
-assert(html.indexOf('ui/transport/infrastructure-panel.js?v=1')<html.indexOf('app.js?v=211'));
-for(const url of ['ui/transport/infrastructure-panel.js?v=1','ui/transport/infrastructure-panel.css?v=1','app.js?v=211'])assert(sw.includes("'"+url+"'"));
+const urls=['ui/transport/infrastructure-panel.js','ui/transport/infrastructure-panel.css','app.js'].map(file=>html.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=\\d+'))?.[0]);
+assert(urls.every(Boolean));assert(html.indexOf(urls[0])<html.indexOf(urls[2]));
+for(const url of urls)assert(sw.includes("'"+url+"'"));
 assert.match(app,/assetHover:worldHover,cameraChange/);assert.match(app,/transportUI\?\.hit\(p\)/);assert.match(app,/transportUI\.paint\(now\)/);
 console.log('GATE-06B.3A: marker projection/cache, bridge selection, affordability, opt-in purchase, progress, completion, reset and integration hooks passed.');
