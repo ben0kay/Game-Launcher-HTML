@@ -20,3 +20,15 @@ Read `visitors.entertainment.recent()` for chronological snapshots of the latest
 | `parkTimestamp` | Park minute when the encounter began |
 
 Queue rows accumulate only delivered relief and can initially be zero. Consumers should reconcile updates to the same encounter by its visitor ID and timestamp. Repeated reads return fresh snapshots. The ring, cooldowns and temporary queue relief are session-derived. They add no saved fields or permanent accounting. OPS-10D owns statistics, guest memories, overlays and presentation.
+
+## Review and OPS-10D integration requirements
+
+Source review of v0.5.452: dedicated entertainer, dynamic influence and CCTV fixtures passed in CI run 883; the broader Theme Park suite reported 89 failures, unchanged from run 882. Full FOUND-04 mode coverage, live device checks and scale measurements remain outstanding. Implemented does not mean fully verified.
+
+The current qualification values and timing are in `assets/staff/catalogue.js`. The falloff is `1 - distance / (radius + 1)` inside the inclusive radius, so the edge still has a positive effect. Queue eligibility requires the guest within 1.5 tiles of the connected queue mouth; the source must reach it within the maximum seven path steps. The initial queue outcome may remain zero; `Needs.tick` accumulates only actual avoided mood loss. The session ring can evict encounters before a consumer reads them, and is not a complete daily ledger. `hasStaffSources` is a cheap registered-source gate, not an authoritative active coverage count; queries recheck eligibility.
+
+Do not calculate daily totals by polling recent() (64-row diagnostic ring). Extend the existing encounter owner with synchronous, bounded delivered-outcome notifications and stable encounter identity; count only meaningful delivered benefits, distinguish start from incremental queue relief, and deduplicate unique visitors by staff and park day. Attribute queue increments to the day delivered, handle midnight, dismissal and session reset, and label session-only data honestly. Do not fabricate or backfill unavailable history.
+
+Reuse the implemented PARKMAP-01 provider/layer registry when adding optional selected-entertainer coverage to the 2D map; coordinate with PARKMAP-02 and SEC-03B without implementing their unrelated layers. Read authoritative active source eligibility and qualification radius; distinguish active coverage from saved patrol geometry.
+
+Before presenting outcomes, verify full/zero mood and boredom encounters, saturated boredom elapsed, cooldown overlap, deferred queue relief at transitions, and active-source eligibility. Preserve OPS-10C balance unless a demonstrated defect requires a focused correction. Add focused tests including more than 64 encounters and repeated reads.

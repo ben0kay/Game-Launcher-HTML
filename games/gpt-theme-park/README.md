@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.453
+# GPT Theme Park — v0.5.454
+
+OPS-10C documentation review — Park Guide now explains entertainer recruitment, local effects, cooldown and queue limits. Focused entertainer, shared influence and CCTV fixtures passed in CI run 883; broader Theme Park regression failures remained 89 (same as run 882). OPS-10D must aggregate delivered outcomes rather than polling the 64-row diagnostic ring. No gameplay or save changes.
 
 SEC-02C visual refinement — CCTV height 4.08 world units (up 20%); lens height 3.63. Square mast, cabinet, swivel bracket and distinct bullet camera housing replace the lamp-like silhouette. Shared rotating head and preview use the same geometry and optical metadata. Footprint, range, scan, cost and save format unchanged.
 
