@@ -2859,9 +2859,9 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### VAL-01G — Building fixtures & remaining shared families (ChatGPT)
 
-**Planned** · `val-01g`
+**Implemented in v0.5.515** · `val-01g`
 
-- Use the audit matrix to migrate proven recurring counters, windows, shelves, doors, lamps, worktops, cabinets, structural panels, support posts, decorative trims, service equipment and other common submodels in independently reviewable groups. Keep building and ride identity, layout, part-specific geometry and motion intact. Expand only helpers with real consumers; retain unique hero meshes and existing specialized engines.
+- Migrated repeated framed windows (22 fixed styles), picture/station panels, doors/leaves (11 styles), ribbed shutters, solid wall/plinths, flat roofs/eaved gables, pergolas, vent units, service counters and kiosk lamps through four focused modules in `assets/models/library/architecture/`. Facility, restaurant, kiosk and Skyloop station consumers retain their exact authored dimensions, colors, parts and access. 864 direct before/after captures matched exactly. Unique segmented walls, bare glazing, complex dome/barrel roofs, bespoke shelves/cabinets and equipment remain with their owners where no meaningful shared assembly was established; full CI/live checks remain pending.
 - Reuse exact legacy presets and parity fixtures. If a proposed extraction requires substantial cross-system changes, isolate a Codex foundation rather than forcing broad migration. No new content, decorative additions, material redesign or global rendering changes.
 
 ### VAL-01H — Immersive POV library integration (ChatGPT)

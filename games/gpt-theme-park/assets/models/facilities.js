@@ -1,5 +1,9 @@
 'use strict';
 const ParkFacilityModels=(()=>{
+ const windowArt=typeof ParkModelWindows!=='undefined'?ParkModelWindows:require('./library/architecture/windows.js');
+ const doors=typeof ParkModelDoors!=='undefined'?ParkModelDoors:require('./library/architecture/doors.js');
+ const shells=typeof ParkModelShells!=='undefined'?ParkModelShells:require('./library/architecture/shells.js');
+ const fixtures=typeof ParkModelFixtures!=='undefined'?ParkModelFixtures:require('./library/architecture/fixtures.js');
  const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('./library/vegetation.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('./library/railings.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
@@ -32,13 +36,11 @@ const ParkFacilityModels=(()=>{
      box(x+side*.95,.25,z+1.77-i*.38,.67,.035,.29,'#e6eee4');
     }
    }
-   box(x,.19,z+.69,.86,2.08,.10,'#344e68');
-   box(x,.19,z+.58,.70,1.94,.09,'#547f85');
+   doors.glazed(geo,'publicRecessed',[[x,z+.69],[x,z+.58]],['#344e68','#547f85']);
    box(x,2.27,z+.76,3.48,.34,.20,dark);
   }
   if(part!=='station'){
-   box(x,2.61,z-.37,3.72,.19,2.83,teal);
-   roof(x,2.80,z-.37,3.75,2.85,.38,dark);
+   shells.eavedGable(geo,x,z-.37,[2.61,3.72,.19,2.83,teal],[2.80,3.75,2.85,.38,dark]);
    box(x,2.16,z+1.08,1.42,.12,.66,teal);
    box(x,2.35,z+.91,1.26,.48,.11,'#f3f5e8');
    signage.wcLetters(geo,x,2.47,z+.98,wcStyles.universal);
@@ -57,14 +59,12 @@ const ParkFacilityModels=(()=>{
    for(let i=0;i<5;i++)box(x+side*.741,.19,z-.66+i*.28,.025,1.99,.025,'#70563d');
   }
   for(let i=0;i<5;i++)box(x-.57+i*.285,.19,z-.85,.025,1.99,.025,'#70563d');
-  box(x,.145,z+.66,1.02,1.94,.07,trim);
-  box(x,.19,z+.706,.86,1.83,.045,surface('#b28b63','wood'));
+  doors.glazed(geo,'outhouseTimber',[[x,z+.66],[x,z+.706]],[trim,surface('#b28b63','wood')]);
   for(let i=1;i<4;i++)box(x-.43+i*.215,.21,z+.732,.015,1.77,.012,'#806143');
   box(x+.31,1.04,z+.745,.10,.045,.08,'#d3b57b');
   box(x,1.68,z+.741,.49,.24,.035,'#e9dfc4');
   signage.wcLetters(geo,x,1.73,z+.766,wcStyles.outhouse);
-  box(x,2.245,z-.08,1.70,.10,1.71,trim);
-  roof(x,2.345,z-.08,1.84,1.80,.375,roofColor);
+  shells.eavedGable(geo,x,z-.08,[2.245,1.70,.10,1.71,trim],[2.345,1.84,1.80,.375,roofColor]);
  }
  // Premium washroom: open forecourt accommodates the existing two-column
  // FIFO waiting positions. The actual indoor service stays invisible.
@@ -72,22 +72,17 @@ const ParkFacilityModels=(()=>{
   const stone=surface('#e5e3db','concrete'),base=surface('#b7c5c3','concrete'),navy=surface('#294b61','paintedMetal'),glass=surface('#78aab4','glass'),wood=surface('#ac895c','wood');
   box(x,.025,z,11.82,.105,9.80,'#b9c4c3');
   box(x,.13,z,11.58,.06,9.56,'#dbe2df');
-  box(x,.19,z-1.35,11.14,3.42,6.90,stone);
-  box(x,.19,z-1.35,11.22,.42,6.94,base);
+  shells.solidWall(geo,x,z-1.35,[.19,11.14,3.42,6.90,stone],[.19,11.22,.42,6.94,base]);
   // Central entry is set back 2.9 wu from the front edge.
-  box(x,.19,z+2.12,2.18,2.65,.12,navy);
-  box(x,.22,z+2.19,1.80,2.40,.055,'#385464');
-  box(x,2.64,z+2.20,1.98,.13,.08,'#93b9c0');
+  doors.glazed(geo,'premiumEntry',[[x,z+2.12],[x,z+2.19],[x,z+2.20]],[navy,'#385464','#93b9c0']);
   for(const side of [-1,1]){
    for(let i=0;i<3;i++){
     const X=x+side*(2.00+i*1.18);
-    box(X,1.75,z+2.13,.95,1.07,.09,navy);
-    box(X,1.83,z+2.19,.80,.91,.045,glass);
+    windowArt.framed(geo,'premiumPrivacyFront',[[X,z+2.13],[X,z+2.19]],[navy,glass]);
    }
    for(let i=0;i<3;i++){
     const Z=z-3.55+i*1.65;
-    box(x+side*5.60,1.82,Z,.10,.94,1.14,navy);
-    box(x+side*5.66,1.88,Z,.045,.82,1.01,glass);
+    windowArt.framed(geo,'premiumPrivacySide',[[x+side*5.60,Z],[x+side*5.66,Z]],[navy,glass]);
    }
    furniture.blockBench(geo,x+side*5.45,z+3.38,{base:[.19,.50,.46,2.24],seat:[.65,.45,.08,2.15],baseColor:base,seatColor:wood});
    box(x+side*3.55,.19,z+4.05,.20,2.99,.20,navy);
@@ -95,11 +90,9 @@ const ParkFacilityModels=(()=>{
    box(x+side*4.91,.19,z+4.01,.60,.47,.62,base);
    box(x+side*4.91,.66,z+4.01,.50,.07,.52,'#719d78');
   }
-  box(x,3.61,z-1.35,11.58,.19,7.12,navy);
-  box(x,3.80,z-1.35,11.30,.18,6.90,stone);
+  shells.flatRoof(geo,x,z-1.35,[3.61,11.58,.19,7.12,navy],[3.80,11.30,.18,6.90,stone]);
   // Overhang remains inside the facility footprint, with clear waiting lanes.
-  box(x,3.18,z+3.30,7.62,.24,2.52,navy);
-  box(x,3.42,z+3.30,7.76,.10,2.62,stone);
+  shells.flatRoof(geo,x,z+3.30,[3.18,7.62,.24,2.52,navy],[3.42,7.76,.10,2.62,stone]);
   for(const side of [-1,1])box(x+side*1.65,3.14,z+3.35,.92,.045,.16,surface('#f4e6b5','emissive'));
   box(x,3.98,z+1.20,3.36,.68,.68,navy);
   box(x,4.66,z+1.20,3.50,.06,.78,'#d9bf88');
@@ -126,18 +119,13 @@ const ParkFacilityModels=(()=>{
    // Recessed central lobby with two symmetrical stone office wings.
    for(const side of [-1,1]){
     const X=x+side*2.88;
-    box(X,.21,z-.42,3.34,3.01,3.98,stone);
-    box(X,.21,z-.42,3.42,.35,4.02,'#a8a8a0');
+    shells.solidWall(geo,X,z-.42,[.21,3.34,3.01,3.98,stone],[.21,3.42,.35,4.02,'#a8a8a0']);
     for(let i=0;i<3;i++){
      const xx=X+(i-1)*1.02;
-     box(xx,.84,z+1.59,.88,1.64,.08,navy);
-     box(xx,.92,z+1.65,.75,1.48,.055,glass);
-     box(xx,1.62,z+1.69,.78,.055,.045,trim);
-     box(xx,.92,z+1.69,.046,1.48,.045,trim);
+     windowArt.framed(geo,'corporateNarrow',[[xx,z+1.59],[xx,z+1.65],[xx,z+1.69],[xx,z+1.69]],[navy,glass,trim,trim]);
     }
     for(const Z of [-1.35,.10]){
-     box(x+side*4.57,.84,z+Z,.065,1.65,1.12,navy);
-     box(x+side*4.62,.92,z+Z,.045,1.48,.98,glass);
+     windowArt.framed(geo,'corporateSide',[[x+side*4.57,z+Z],[x+side*4.62,z+Z]],[navy,glass]);
     }
     box(X,2.71,z+1.62,3.36,.11,.12,trim);
     box(x+side*1.22,.21,z+1.45,.18,3.02,.28,navy);
@@ -158,16 +146,14 @@ const ParkFacilityModels=(()=>{
    // Stepped flat roof, inset mechanical detail, and broad floating entrance canopy.
    for(const side of [-1,1]){
     const X=x+side*2.88;
-    box(X,3.22,z-.42,3.60,.18,4.22,navy);
-    box(X,3.40,z-.42,3.34,.11,3.98,'#b7c5c8');
+    shells.flatRoof(geo,X,z-.42,[3.22,3.60,.18,4.22,navy],[3.40,3.34,.11,3.98,'#b7c5c8']);
     for(const Z of [-2.35,1.51])box(X,3.51,z+Z,3.34,.17,.12,navy);
     for(const xx of [-1.61,1.61])box(X+xx,3.51,z-.42,.12,.17,3.98,navy);
    }
    box(x,3.22,z-.45,2.56,.46,4.10,navy);
    box(x,3.68,z-.45,2.70,.12,4.18,trim);
    box(x,3.80,z-.45,1.72,.22,1.40,'#a0aeb1');
-   box(x,2.65,z+2.04,2.78,.17,1.70,navy);
-   box(x,2.82,z+2.04,2.78,.07,1.70,gold);
+   shells.flatRoof(geo,x,z+2.04,[2.65,2.78,.17,1.70,navy],[2.82,2.78,.07,1.70,gold]);
    box(x,2.62,z+2.91,2.56,.18,.09,'#f3e6bb');
    mark(start,.10);
    start=vertexCount();
@@ -207,8 +193,7 @@ const ParkFacilityModels=(()=>{
     B(side*4.43,.27,-1.26,.24,2.70,2.10,cream);
     const X=side*2.80;
     B(X,.27,-.17,3.14,.56,.18,sage);
-    B(X,.83,-.17,3.14,1.93,.16,frame);
-    for(const dx of [-.77,.77])B(X+dx,.92,-.065,1.39,1.75,.045,glass);
+    windowArt.picture(geo,x+X,z-.17,[.83,3.14,1.93,.16],frame,[-.77,.77].map(dx=>[x+(X+dx),z-.065]),[.92,1.39,1.75,.045],glass);
     B(X,2.76,-.17,3.14,.21,.18,wood);
     // Two sofas face the open terrace, not a serving counter.
     const C=side*2.76;
@@ -225,10 +210,7 @@ const ParkFacilityModels=(()=>{
    }
    // Clear central approach, recessed glass door and staff keycard reader.
    B(0,.27,-.17,2.37,2.70,.20,cream);
-   B(0,.30,-.025,1.48,2.25,.12,frame);
-   B(0,.37,.045,1.30,2.10,.055,glass);
-   B(0,.37,.085,.055,2.10,.035,wood);
-   B(.43,1.12,.10,.065,.26,.045,oak);
+   doors.glazed(geo,'loungeGlazed',[[x+(0),z+(-.025)],[x+(0),z+(.045)],[x+(0),z+(.085)],[x+(.43),z+(.10)]],[frame,glass,wood,oak]);
    B(1.02,1.10,.015,.13,.24,.09,frame);
    B(1.02,1.24,.07,.07,.06,.025,'#a0d99a');
    B(0,2.60,.04,2.98,.37,.16,teal);
@@ -237,8 +219,7 @@ const ParkFacilityModels=(()=>{
   }
   if(part!=='station'){
    // Slatted shade keeps outdoor seating readable from the park camera.
-   B(0,2.97,-1.19,9.54,.22,2.82,wood);
-   B(0,3.19,-1.19,9.30,.12,2.60,'#596f63');
+   shells.flatRoof(geo,x+(0),z+(-1.19),[2.97,9.54,.22,2.82,wood],[3.19,9.30,.12,2.60,'#596f63']);
    B(0,3.31,-1.19,8.88,.075,2.24,sage);
    B(0,2.98,.43,9.45,.16,.22,oak);
    for(const side of [-1,1]){
@@ -246,7 +227,7 @@ const ParkFacilityModels=(()=>{
     B(side*4.48,.323,2.70,.17,2.66,.17,wood);
     B(side*2.80,3.13,-1.35,1.42,.045,1.10,glass);
    }
-   for(let i=0;i<9;i++)B(-4.38+i*1.095,3.13,1.60,.115,.14,2.42,oak);
+   fixtures.pergolaSlats(geo,x,z+1.60,{start:-4.38,step:1.095,count:9,y:3.13,width:.115,height:.14,depth:2.42,color:oak});
    B(0,2.98,2.69,9.16,.16,.18,wood);
    for(const X of [-2.6,0,2.6])B(X,2.94,2.64,.14,.045,.12,light);
   }
@@ -264,9 +245,8 @@ const ParkFacilityModels=(()=>{
   B(0,.305,-2.51,5.30,.34,.06,sage);
   for(const X of [-2.62,2.62])for(const Z of [-2.55,.02,2.55])B(X,.305,Z,.16,2.49,.16,wood);
   for(const X of [-2.62,2.62])B(X,2.795,0,.18,.15,5.45,oak);
-  B(0,2.795,-1.30,5.50,.18,2.83,wood);
-  B(0,2.975,-1.30,5.40,.11,2.72,teal);
-  for(let i=0;i<7;i++)B(-2.43+i*.81,2.795,1.35,.12,.16,2.63,oak);
+  shells.flatRoof(geo,x+(0),z+(-1.30),[2.795,5.50,.18,2.83,wood],[2.975,5.40,.11,2.72,teal]);
+  fixtures.pergolaSlats(geo,x,z+1.35,{start:-2.43,step:.81,count:7,y:2.795,width:.12,height:.16,depth:2.63,color:oak});
   B(0,2.795,2.63,5.45,.18,.17,wood);
   B(0,2.48,2.68,1.80,.30,.12,teal);
   welfareSign(x,2.52,z+2.746,'GAMES',.046);
@@ -304,17 +284,13 @@ const ParkFacilityModels=(()=>{
    box(x,.17,z+.15,11.40,.07,7.30,'#dce2dc');
    for(const side of [-1,1]){
     const X=x+side*3.50;
-    box(X,.24,z-.45,4.28,3.36,5.50,stone);
-    box(X,.24,z-.45,4.36,.40,5.56,navy);
+    shells.solidWall(geo,X,z-.45,[.24,4.28,3.36,5.50,stone],[.24,4.36,.40,5.56,navy]);
     // Recessed-looking lab window bands and vertical mullions.
     for(const dx of [-1.36,0,1.36]){
-     box(X+dx,.93,z+2.32,1.23,1.92,.10,navy);
-     box(X+dx,1.02,z+2.39,1.07,1.74,.06,glass);
-     box(X+dx,1.86,z+2.43,1.10,.07,.05,metal);
+     windowArt.framed(geo,'laboratoryTall',[[X+dx,z+2.32],[X+dx,z+2.39],[X+dx,z+2.43]],[navy,glass,metal]);
     }
     for(const dz of [-2.05,-.30,1.45]){
-     box(x+side*5.66,1.06,z+dz,.08,1.65,1.40,navy);
-     box(x+side*5.71,1.13,z+dz,.05,1.50,1.24,glass);
+     windowArt.framed(geo,'laboratorySide',[[x+side*5.66,z+dz],[x+side*5.71,z+dz]],[navy,glass]);
     }
     box(X,3.13,z+2.36,4.18,.17,.12,teal);
    }
@@ -334,16 +310,14 @@ const ParkFacilityModels=(()=>{
   if(part!=='station'){
    for(const side of [-1,1]){
     const X=x+side*3.50;
-    box(X,3.60,z-.45,4.48,.20,5.68,navy);
-    box(X,3.80,z-.45,4.17,.12,5.36,'#c7d3d1');
+    shells.flatRoof(geo,X,z-.45,[3.60,4.48,.20,5.68,navy],[3.80,4.17,.12,5.36,'#c7d3d1']);
     for(const Z of [-3.05,2.15])box(X,3.92,z+Z,4.17,.17,.13,teal);
     box(X,3.92,z-1.60,1.50,.47,1.12,metal);
     for(let i=0;i<4;i++)box(X-.51+i*.34,4.39,z-1.60,.13,.045,.81,navy);
     box(X,3.92,z+.55,2.65,.18,1.56,navy);
     for(const dx of [-.66,.66])box(X+dx,4.10,z+.55,1.20,.10,1.38,glass);
    }
-   box(x,4.18,z-.46,2.96,.22,4.91,navy);
-   box(x,4.40,z-.46,2.68,.11,4.64,teal);
+   shells.flatRoof(geo,x,z-.46,[4.18,2.96,.22,4.91,navy],[4.40,2.68,.11,4.64,teal]);
    // Low domed scientific observation housing and a slim vent.
    cylinder(x,4.51,z-.88,.91,.91,.18,metal,16);
    sphere(x,4.69,z-.88,.84,.79,.84,glass,16,8);
@@ -368,33 +342,24 @@ const ParkFacilityModels=(()=>{
   const dark='#354d55',cream='#dedbd0',glass=surface('#82aeb5','glass'),metal=surface('#a2b0ad','paintedMetal');
   const front=d/2-.95,depth=d-.95;
   box(x,.025,z,w-.22,.12,d-.22,'#b5b5a9');
-  box(x,.145,z-.40,w-.56,wallHeight,depth-.20,cream);
-  box(x,.145,z-.40,w-.48,.35,depth-.12,accent);
+  shells.solidWall(geo,x,z-.40,[.145,w-.56,wallHeight,depth-.20,cream],[.145,w-.48,.35,depth-.12,accent]);
   // Recessed-looking central door, framed and marked for employees.
-  box(x,.26,z+front,1.30,2.12,.13,dark);
-  box(x,.32,z+front+.08,1.10,1.98,.07,glass);
-  box(x,.32,z+front+.125,.055,1.98,.035,metal);
-  box(x+.39,1.17,z+front+.13,.055,.24,.045,'#d9bd80');
+  doors.glazed(geo,'staffGlazed',[[x,z+front],[x,z+front+.08],[x,z+front+.125],[x+.39,z+front+.13]],[dark,glass,metal,'#d9bd80']);
   box(x+ .81,1.25,z+front+.08,.13,.23,.08,dark);
   box(x+.81,1.39,z+front+.13,.07,.055,.025,'#a0d99a');
   for(const side of [-1,1]){
    if(windows){
     for(const offset of [1.70,2.80]){
-     box(x+side*offset,.83,z+front,1.0,1.22,.12,dark);
-     box(x+side*offset,.91,z+front+.07,.85,1.06,.06,glass);
-     box(x+side*offset,1.41,z+front+.11,.87,.045,.035,metal);
+     windowArt.framed(geo,'staffOffice',[[x+side*offset,z+front],[x+side*offset,z+front+.07],[x+side*offset,z+front+.11]],[dark,glass,metal]);
     }
    }else{
-    box(x+side*1.25,1.72,z+front,.56,.42,.11,dark);
-    box(x+side*1.25,1.77,z+front+.065,.44,.32,.05,'#96b7b6');
+    windowArt.framed(geo,'staffPrivacy',[[x+side*1.25,z+front],[x+side*1.25,z+front+.065]],[dark,'#96b7b6']);
    }
    box(x+side*.88,.145,z+front+.54,.10,2.16,.10,dark);
   }
   const roofY=.145+wallHeight;
-  box(x,roofY,z-.40,w-.28,.18,depth+.08,dark);
-  box(x,roofY+.18,z-.40,w-.48,.10,depth-.18,accent);
-  box(x,2.31,z+front+.40,2.08,.14,.91,dark);
-  box(x,2.45,z+front+.40,2.08,.06,.91,accent);
+  shells.flatRoof(geo,x,z-.40,[roofY,w-.28,.18,depth+.08,dark],[roofY+.18,w-.48,.10,depth-.18,accent]);
+  shells.flatRoof(geo,x,z+front+.40,[2.31,2.08,.14,.91,dark],[2.45,2.08,.06,.91,accent]);
   box(x,2.53,z+front+.09,w-.80,.42,.12,dark);
   welfareSign(x,2.60,z+front+.16,label,label.length>8?.065:.070);
  }
@@ -405,12 +370,9 @@ const ParkFacilityModels=(()=>{
   const frame='#354d55',glass=surface('#91becb','glass'),gold='#c8ac73';
   for(const side of [-1,1]){
    for(const Z of [-2.5,-.9,.7]){
-    B(side*4.75,1.02,Z,.10,1.56,1.13,frame);
-    B(side*4.81,1.10,Z,.035,1.38,.95,glass);
-    B(side*4.84,1.72,Z,.025,.055,1.0,gold);
+    windowArt.framed(geo,'academySide',[[x+(side*4.75),z+(Z)],[x+(side*4.81),z+(Z)],[x+(side*4.84),z+(Z)]],[frame,glass,gold]);
    }
-   B(side*3.75,1.02,3.07,1.02,1.60,.10,frame);
-   B(side*3.75,1.10,3.13,.84,1.42,.035,glass);
+   windowArt.framed(geo,'academyFront',[[x+(side*3.75),z+(3.07)],[x+(side*3.75),z+(3.13)]],[frame,glass]);
    B(side*3.75,.145,3.52,1.32,.27,.54,'#73867e');
    B(side*3.75,.415,3.52,1.14,.19,.42,'#78965c');
   }
@@ -449,9 +411,7 @@ const ParkFacilityModels=(()=>{
   B(3.83,.19,1.88,3.42,.34,.12,dark);
   // Tall framed ribbed garage shutters, each with overhead safety stripe.
   for(const X of [-3.65,.05]){
-   B(X,.19,1.89,3.32,2.78,.19,dark);
-   B(X,.25,2.01,3.05,2.60,.10,steel);
-   for(let i=0;i<10;i++)B(X,.37+i*.24,2.075,3.03,.035,.028,'#52636a');
+   doors.shutter(geo,x+X,z+1.89,z+2.01,z+2.075,{frame:[.19,3.32,2.78,.19,dark],panel:[.25,3.05,2.60,.10,steel],rib:[.37,.24,3.03,.035,.028,'#52636a'],count:10});
    B(X,.31,2.075,3.05,.10,.035,dark);
    B(X,2.82,2.075,3.32,.20,.14,amber);
    for(let i=0;i<6;i++)B(X-1.37+i*.55,2.83,2.16,.25,.17,.025,dark);
@@ -464,28 +424,18 @@ const ParkFacilityModels=(()=>{
    B(X+1.45,.191,2.95,.075,.016,1.25,amber);
   }
   // Office door faces the same public frontage and has its own clear approach.
-  B(3.20,.20,1.89,1.35,2.40,.17,dark);
-  B(3.20,.27,2.00,1.14,2.18,.075,glass);
-  B(3.20,.27,2.05,.055,2.18,.035,dark);
-  B(3.61,1.21,2.06,.07,.24,.045,amber);
-  B(4.73,1.10,1.89,1.26,1.25,.14,dark);
-  B(4.73,1.17,1.99,1.08,1.11,.065,glass);
-  B(4.73,1.68,2.04,1.10,.055,.04,dark);
-  B(3.76,2.72,2.26,3.48,.15,.88,dark);
-  B(3.76,2.87,2.26,3.48,.09,.88,amber);
+  doors.glazed(geo,'workshopGlazed',[[x+(3.20),z+(1.89)],[x+(3.20),z+(2.00)],[x+(3.20),z+(2.05)],[x+(3.61),z+(2.06)]],[dark,glass,dark,amber]);
+  windowArt.framed(geo,'workshopFront',[[x+(4.73),z+(1.89)],[x+(4.73),z+(1.99)],[x+(4.73),z+(2.04)]],[dark,glass,dark]);
+  shells.flatRoof(geo,x+(3.76),z+(2.26),[2.72,3.48,.15,.88,dark],[2.87,3.48,.09,.88,amber]);
   // Side windows, corrugated cladding, low-pitched roof and vents.
   for(const side of [-1,1]){
    const X=side<0?-5.57:5.55;
    for(const Z of [-2.25,-.85,.55]){
-    B(X,1.65,Z,.12,.92,1.02,dark);
-    B(X+side*.075,1.72,Z,.035,.78,.86,glass);
-    B(X+side*.095,2.08,Z,.025,.045,.88,steel);
+    windowArt.framed(geo,'workshopSide',[[x+(X),z+(Z)],[x+(X+side*.075),z+(Z)],[x+(X+side*.095),z+(Z)]],[dark,glass,steel]);
    }
   }
-  B(-1.80,3.49,-.68,7.78,.17,5.28,dark);
-  roof(x-1.80,3.66,z-.68,7.76,5.24,.78,roofMetal);
-  B(3.83,3.07,-.68,3.56,.18,5.28,dark);
-  B(3.83,3.25,-.68,3.32,.12,5.00,roofMetal);
+  shells.eavedGable(geo,x+(-1.80),z+(-.68),[3.49,7.78,.17,5.28,dark],[3.66,7.76,5.24,.78,roofMetal]);
+  shells.flatRoof(geo,x+(3.83),z+(-.68),[3.07,3.56,.18,5.28,dark],[3.25,3.32,.12,5.00,roofMetal]);
   B(-1.80,4.43,-1.50,.64,.27,.85,steel); // measured top = 4.70 wu
   for(const X of [3.20,4.40]){
    B(X,3.37,-1.85,.92,.38,.76,steel);
@@ -521,30 +471,18 @@ const ParkFacilityModels=(()=>{
   B(-4.35,.203,2.22,4.15,.013,.08,white);
   // Main sorting hall occupies the rear-left part, not the entire site.
   B(-2.65,.165,-7.2,9.7,.16,10.9,concrete);
-  B(-2.65,.325,-7.2,9.30,3.94,10.3,light);
-  B(-2.65,.325,-7.2,9.38,.48,10.38,green);
-  B(-2.65,4.265,-7.2,9.70,.18,10.7,dark);
-  roof(x-2.65,4.445,z-7.2,9.70,10.7,.955,roofMetal);
+  shells.solidWall(geo,x+(-2.65),z+(-7.2),[.325,9.30,3.94,10.3,light],[.325,9.38,.48,10.38,green]);
+  shells.eavedGable(geo,x+(-2.65),z+(-7.2),[4.265,9.70,.18,10.7,dark],[4.445,9.70,10.7,.955,roofMetal]);
   // Front loading shutter, staff entrance and windows.
-  B(-3.65,.325,-1.98,3.7,3.15,.16,dark);
-  B(-3.65,.40,-1.87,3.40,2.95,.085,steel);
-  for(let i=0;i<10;i++)B(-3.65,.52+i*.27,-1.815,3.37,.045,.025,dark);
+  doors.shutter(geo,x-3.65,z-1.98,z-1.87,z-1.815,{frame:[.325,3.7,3.15,.16,dark],panel:[.40,3.40,2.95,.085,steel],rib:[.52,.27,3.37,.045,.025,dark],count:10});
   B(-3.65,3.40,-1.79,3.74,.16,.19,yellow);
-  B(.65,.325,-1.98,1.35,2.35,.16,dark);
-  B(.65,.41,-1.875,1.13,2.13,.06,glass);
-  B(.65,.41,-1.83,.055,2.13,.035,dark);
-  B(.98,1.32,-1.81,.07,.23,.04,yellow);
-  B(-.97,1.57,-1.98,1.05,1.07,.12,dark);
-  B(-.97,1.63,-1.90,.88,.91,.05,glass);
-  B(-.97,2.05,-1.86,.88,.055,.03,steel);
+  doors.glazed(geo,'industrialGlazed',[[x+(.65),z+(-1.98)],[x+(.65),z+(-1.875)],[x+(.65),z+(-1.83)],[x+(.98),z+(-1.81)]],[dark,glass,dark,yellow]);
+  windowArt.framed(geo,'industrialFront',[[x+(-.97),z+(-1.98)],[x+(-.97),z+(-1.90)],[x+(-.97),z+(-1.86)]],[dark,glass,steel]);
   for(const Z of [-10.2,-7.2,-4.2]){
-   B(-7.34,1.55,Z,.14,1.48,1.85,dark);
-   B(-7.43,1.62,Z,.06,1.31,1.65,glass);
-   B(-7.47,2.23,Z,.04,.055,1.65,steel);
+   windowArt.framed(geo,'industrialSide',[[x+(-7.34),z+(Z)],[x+(-7.43),z+(Z)],[x+(-7.47),z+(Z)]],[dark,glass,steel]);
   }
   // Shallow loading canopy, striped bollards and fascia.
-  B(-2.65,3.80,-.95,9.35,.16,2.30,green);
-  B(-2.65,3.96,-.95,9.35,.08,2.30,light);
+  shells.flatRoof(geo,x+(-2.65),z+(-.95),[3.80,9.35,.16,2.30,green],[3.96,9.35,.08,2.30,light]);
   for(const X of [-7.08,1.78])B(X,.325,-.02,.16,3.48,.16,dark);
   for(const X of [-5.57,-1.75]){
    B(X,.325,-.82,.17,.95,.17,yellow);
@@ -683,25 +621,19 @@ const ParkFacilityModels=(()=>{
   const glass=surface('#709caf','glass'),dark=surface('#1c2b3c','paintedMetal'),blue=surface('#456d9d','paintedMetal');
   box(x,.02,z,7.84,.12,5.84,base);
   box(x,.14,z,7.60,.065,5.60,'#d7d9d3');
-  box(x,.205,z-.38,6.78,2.52,4.35,navy);
-  box(x,.205,z-.38,6.86,.27,4.43,trim);
-  box(x,2.725,z-.38,7.06,.18,4.61,trim);
-  box(x,2.905,z-.38,6.82,.10,4.36,dark);
+  shells.solidWall(geo,x,z-.38,[.205,6.78,2.52,4.35,navy],[.205,6.86,.27,4.43,trim]);
+  shells.flatRoof(geo,x,z-.38,[2.725,7.06,.18,4.61,trim],[2.905,6.82,.10,4.36,dark]);
   for(const side of [-1,1]){
    box(x+side*3.37,.205,z-.38,.18,2.50,4.40,trim);
    box(x+side*2.96,.49,z+1.81,.20,1.95,.12,trim);
    box(x+side*1.14,.49,z+1.81,.16,1.95,.12,trim);
-   box(x+side*2.06,.64,z+1.84,1.58,1.47,.07,dark);
-   box(x+side*2.06,.72,z+1.89,1.42,1.31,.04,glass);
-   box(x+side*2.06,.70,z+1.92,.045,1.35,.04,dark);
+   windowArt.framed(geo,'monitorLegacyFront',[[x+side*2.06,z+1.84],[x+side*2.06,z+1.89],[x+side*2.06,z+1.92]],[dark,glass,dark]);
    box(x+side*2.06,2.20,z+1.99,1.76,.16,.50,blue);
    for(const offset of [-.34,.34]){
     box(x+side*2.06+offset,.82,z+1.922,.41,.35,.025,'#405c70');
     box(x+side*2.06+offset,.92,z+1.938,.32,.18,.012,'#91bcc9');
    }
-   box(x+side*3.43,.87,z-.55,.06,1.02,1.64,dark);
-   box(x+side*3.47,.94,z-.55,.04,.88,1.48,glass);
-   box(x+side*3.49,.94,z-.55,.025,.88,.055,trim);
+   windowArt.framed(geo,'monitorLegacySide',[[x+side*3.43,z-.55],[x+side*3.47,z-.55],[x+side*3.49,z-.55]],[dark,glass,trim]);
    box(x+side*.99,1.39,z+1.97,.15,.44,.12,dark);
    box(x+side*.99,1.47,z+2.04,.085,.27,.035,'#f6e3b4');
    box(x+side*2.49,.20,z+2.43,2.01,.28,.65,trim);
@@ -709,8 +641,7 @@ const ParkFacilityModels=(()=>{
   }
   box(x,.205,z+1.82,1.66,2.04,.12,dark);
   for(const side of [-1,1]){
-   box(x+side*.40,.28,z+1.89,.72,1.85,.045,glass);
-   box(x+side*.13,1.02,z+1.95,.055,.27,.045,trim);
+   doors.leaf(geo,'legacyLobby',[[x+side*.40,z+1.89],[x+side*.13,z+1.95]],[glass,trim]);
   }
   box(x,2.28,z+2.02,2.40,.19,.64,blue);
   box(x,2.50,z+1.91,2.28,.77,.19,trim);
@@ -721,8 +652,7 @@ const ParkFacilityModels=(()=>{
   tri(P(.25,.22),P(0,-.23),P(.20,-.07),'#e9c66a');
   box(x-.035,2.84,z+2.078,.22,.10,.025,'#344f74');
   box(x+.11,2.81,z+2.078,.055,.15,.025,'#344f74');
-  box(x-1.57,3.005,z-.85,1.48,.42,1.00,base);
-  for(let i=0;i<4;i++)box(x-1.57,3.07+i*.065,z-.335,1.15,.027,.028,dark);
+  fixtures.ventUnit(geo,x-1.57,z-.85,z-.335,{body:[3.005,1.48,.42,1.00,base],slat:[3.07,.065,1.15,.027,.028,dark],count:4});
   cylinder(x+1.78,3.005,z-.96,.27,.27,.13,trim,8);
   rod([x+1.78,3.13,z-.96],[x+1.78,3.92,z-.96],.037,dark,5);
   rod([x+1.39,3.60,z-.96],[x+2.17,3.60,z-.96],.028,dark,5);
@@ -737,23 +667,15 @@ const ParkFacilityModels=(()=>{
   B(0,.14,0,19.5,.06,17.5,'#e3e5e0');
   for(const side of [-1,1]){
    const cx=side*5.8;
-   B(cx,.20,-2,7.2,3.9,12,white);
-   B(cx,.20,-2,7.3,.32,12.1,navy);
-   B(cx,4.10,-2,7.45,.25,12.25,teal);
-   B(cx,4.35,-2,7.16,.12,11.95,stone);
+   shells.solidWall(geo,x+(cx),z+(-2),[.20,7.2,3.9,12,white],[.20,7.3,.32,12.1,navy]);
+   shells.flatRoof(geo,x+(cx),z+(-2),[4.10,7.45,.25,12.25,teal],[4.35,7.16,.12,11.95,stone]);
    B(cx,2.74,4.03,6.9,.20,.13,red);
    for(const off of [-2.35,0,2.35]){
     const a=cx+off;
-    B(a,.88,4.035,1.8,1.66,.13,navy);
-    B(a,.99,4.115,1.61,1.44,.035,glass);
-    B(a,.99,4.151,.065,1.44,.022,white);
-    B(a,1.58,4.151,1.59,.065,.022,white);
-    B(a,.88,4.2,1.91,.09,.25,stone);
+    windowArt.framed(geo,'wardFront',[[x+(a),z+(4.035)],[x+(a),z+(4.115)],[x+(a),z+(4.151)],[x+(a),z+(4.151)],[x+(a),z+(4.2)]],[navy,glass,white,white,stone]);
    }
    for(const b of [-6.1,-3.4,-.7,2]){
-    B(side*9.43,.95,b,.12,1.54,1.9,navy);
-    B(side*9.505,1.06,b,.035,1.32,1.68,glass);
-    B(side*9.533,1.06,b,.022,1.32,.07,white);
+    windowArt.framed(geo,'wardSide',[[x+(side*9.43),z+(b)],[x+(side*9.505),z+(b)],[x+(side*9.533),z+(b)]],[navy,glass,white]);
    }
    for(const b of [-5.6,0]){
     B(cx,4.47,b,2.4,.62,1.75,stone);
@@ -768,12 +690,10 @@ const ParkFacilityModels=(()=>{
    B(side*4.1,.92,7.75,.19,.16,.19,'#f5e4b1');
   }
   B(0,.20,-.55,4.8,5.82,12.65,white);
-  B(0,6.02,-.55,5.05,.24,12.9,teal);
-  B(0,6.26,-.55,4.7,.14,12.55,stone);
+  shells.flatRoof(geo,x+(0),z+(-.55),[6.02,5.05,.24,12.9,teal],[6.26,4.7,.14,12.55,stone]);
   B(0,.20,5.82,3.3,2.70,.16,navy);
   for(const side of [-1,1]){
-   B(side*.77,.29,5.925,1.42,2.40,.07,glass);
-   B(side*.10,1.12,5.982,.09,.32,.06,white);
+   doors.leaf(geo,'wardLobby',[[x+(side*.77),z+(5.925)],[x+(side*.10),z+(5.982)]],[glass,white]);
    B(side*1.95,.20,5.89,.25,5.8,.24,teal);
    B(side*1.48,.20,7.55,.25,2.62,.25,white);
   }
@@ -804,17 +724,13 @@ const ParkFacilityModels=(()=>{
   const R=(a,b,r,c,n=5)=>rod([x+a[0],a[1],z+a[2]],[x+b[0],b[1],z+b[2]],r,c,n);
   B(0,.02,0,13.84,.12,9.84,stone);
   B(0,.14,0,13.60,.065,9.60,'#d5d8d5');
-  B(0,.205,-.74,12.36,3.14,6.92,navy);
-  B(0,.205,-.74,12.46,.28,7.02,trim);
-  B(0,3.345,-.74,12.62,.20,7.16,trim);
-  B(0,3.545,-.74,12.32,.095,6.86,dark);
+  shells.solidWall(geo,x+(0),z+(-.74),[.205,12.36,3.14,6.92,navy],[.205,12.46,.28,7.02,trim]);
+  shells.flatRoof(geo,x+(0),z+(-.74),[3.345,12.62,.20,7.16,trim],[3.545,12.32,.095,6.86,dark]);
   B(0,.205,.01,4.28,4.56,7.74,navy);
-  B(0,4.765,.01,4.56,.22,7.98,trim);
-  B(0,4.985,.01,4.24,.10,7.64,dark);
+  shells.flatRoof(geo,x+(0),z+(.01),[4.765,4.56,.22,7.98,trim],[4.985,4.24,.10,7.64,dark]);
   B(0,.205,3.91,2.56,2.46,.13,dark);
   for(const side of [-1,1]){
-   B(side*.58,.30,4.00,1.06,2.18,.055,glass);
-   B(side*.14,1.06,4.058,.075,.35,.045,trim);
+   doors.leaf(geo,'securityLobby',[[x+(side*.58),z+(4.00)],[x+(side*.14),z+(4.058)]],[glass,trim]);
    B(side*1.51,.205,3.89,.24,4.54,.20,trim);
    B(side*1.15,2.94,3.905,.09,1.25,.075,trim);
   }
@@ -834,18 +750,14 @@ const ParkFacilityModels=(()=>{
   for(const side of [-1,1]){
    for(const off of [2.90,4.20,5.50]){
     const a=side*off;
-    B(a,.76,2.76,1.17,1.75,.12,dark);
-    B(a,.85,2.84,1.02,1.56,.055,glass);
-    B(a,.86,2.901,.045,1.53,.028,dark);
+    windowArt.framed(geo,'monitorFront',[[x+(a),z+(2.76)],[x+(a),z+(2.84)],[x+(a),z+(2.901)]],[dark,glass,dark]);
     B(a,.87,2.921,.82,.16,.025,'#496477');
     B(a-.24,1.06,2.925,.31,.25,.022,'#405b72');
     B(a+.24,1.06,2.925,.31,.25,.022,'#a3c9d1');
    }
    B(side*4.20,2.60,2.96,3.91,.18,.49,blue);
    B(side*6.05,.205,2.74,.21,3.14,.22,trim);
-   B(side*6.20,1.04,-1.32,.10,1.55,2.14,dark);
-   B(side*6.27,1.13,-1.32,.045,1.37,1.97,glass);
-   B(side*6.31,1.13,-1.32,.028,1.37,.06,trim);
+   windowArt.framed(geo,'monitorSide',[[x+(side*6.20),z+(-1.32)],[x+(side*6.27),z+(-1.32)],[x+(side*6.31),z+(-1.32)]],[dark,glass,trim]);
    B(side*4.39,.205,3.76,3.42,.30,.93,trim);
    B(side*4.39,.505,3.76,3.20,.045,.73,'#596e47');
    for(const off of [-1.14,-.57,0,.57,1.14]){
@@ -856,12 +768,9 @@ const ParkFacilityModels=(()=>{
    B(side*2.12,.72,4.42,.13,.15,.13,light);
    B(side*1.70,1.43,4.02,.18,.47,.14,dark);
    B(side*1.70,1.51,4.105,.10,.30,.04,light);
-   B(side*4.14,3.64,-1.23,1.54,.48,1.18,stone);
-   for(let i=0;i<5;i++)B(side*4.14,3.71+i*.075,-.628,1.22,.033,.027,dark);
+   fixtures.ventUnit(geo,x+side*4.14,z-1.23,z-.628,{body:[3.64,1.54,.48,1.18,stone],slat:[3.71,.075,1.22,.033,.027,dark],count:5});
   }
-  B(0,.205,-4.231,1.30,2.13,.12,dark);
-  B(0,.28,-4.305,1.12,1.91,.055,blue);
-  B(.40,1.13,-4.348,.08,.12,.04,trim);
+  doors.glazed(geo,'securityRear',[[x+(0),z+(-4.231)],[x+(0),z+(-4.305)],[x+(.40),z+(-4.348)]],[dark,blue,trim]);
   for(const a of [-4.7,4.7])B(a,1.21,-4.24,1.45,.65,.12,dark);
   cylinder(x+1.18,5.085,z-1.35,.25,.25,.12,stone,8);
   R([1.18,5.205,-1.35],[1.18,5.91,-1.35],.04,dark);

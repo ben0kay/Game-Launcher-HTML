@@ -1,5 +1,6 @@
 'use strict';
 const ParkCoasterModels=(()=>{
+ const windows=typeof ParkModelWindows!=='undefined'?ParkModelWindows:require('../library/architecture/windows.js');
  const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('../library/vegetation.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../library/railings.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../library/signage.js');
@@ -59,7 +60,7 @@ const ParkCoasterModels=(()=>{
   // Aero-themed station: a curved roof running along the long axis, layered eaves,
   // warm masonry, glazed end pavilions and clear entry/exit portals.
   box(x,.15,z+10.15,20.9,.31,3.42,'#b7a58c');box(x,.46,z+10.15,20.7,.25,3.34,cream);box(x,.71,z+10.15,20.7,.10,3.34,'#f4e5c4');
-  const panel=(X,Z,W,H)=>{box(x+X,1.43,z+Z,W+.18,H+.18,.09,navy);box(x+X,1.52,z+Z+.06,W,H,.05,'#5a9eb7');for(const dx of [-W*.25,W*.25])box(x+X+dx,1.52,z+Z+.10,.065,H,.035,'#b6d6de');box(x+X,1.52+H*.70,z+Z+.10,W,.08,.035,'#b6d6de')};
+  const panel=(X,Z,W,H)=>windows.stationPanel(geo,x+X,z+Z,W,H,navy);
   for(const X of [-9.4,9.4]){
    box(x+X,.81,z+10.27,2.45,2.8,2.95,'#d9c49d');box(x+X,.81,z+10.27,2.58,.27,3.06,'#af9d83');panel(X,11.76,1.45,1.08);
    for(const dx of [-1.08,1.08])box(x+X+dx,1.08,z+11.79,.16,2.36,.15,'#f3e5c7');

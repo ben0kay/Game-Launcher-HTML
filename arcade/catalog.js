@@ -11393,7 +11393,7 @@ const GAMES = [
             "id": "val-01g",
             "title": "VAL-01G — Building fixtures & remaining shared families (ChatGPT)",
             "items": [
-              "Use the audit matrix to migrate proven recurring counters, windows, shelves, doors, lamps, worktops, cabinets, structural panels, support posts, decorative trims, service equipment and other common submodels in independently reviewable groups. Keep building and ride identity, layout, part-specific geometry and motion intact. Expand only helpers with real consumers; retain unique hero meshes and existing specialized engines.",
+              "Implemented in v0.5.515. Shared building architecture: 22 framed window presets, 11 door/leaf presets, shutters, solid wall/plinth and roof assemblies, pergolas, vents, counters and lamps. 864 direct before/after captures matched exactly; existing styles, dimensions and access preserved. Full CI and live verification pending.",
               "Reuse exact legacy presets and parity fixtures. If a proposed extraction requires substantial cross-system changes, isolate a Codex foundation rather than forcing broad migration. No new content, decorative additions, material redesign or global rendering changes."
             ]
           },

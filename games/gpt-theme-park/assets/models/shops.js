@@ -1,5 +1,8 @@
 'use strict';
 const ParkShopModels=(()=>{
+ const windows=typeof ParkModelWindows!=='undefined'?ParkModelWindows:require('./library/architecture/windows.js');
+ const shells=typeof ParkModelShells!=='undefined'?ParkModelShells:require('./library/architecture/shells.js');
+ const fixtures=typeof ParkModelFixtures!=='undefined'?ParkModelFixtures:require('./library/architecture/fixtures.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('./library/railings.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
@@ -107,20 +110,15 @@ const ParkShopModels=(()=>{
    box(x,.03,z,17.78,.13,11.78,stone);
    box(x,.16,z+2.90,17.45,.055,5.65,'#e3cbb0');
    // Broad enclosed dining hall behind the open-air terrace.
-   box(x,.16,z-2.55,16.85,3.25,6.72,cream);
-   box(x,.16,z-2.55,16.96,.32,6.78,stone);
+   shells.solidWall(geo,x,z-2.55,[.16,16.85,3.25,6.72,cream],[.16,16.96,.32,6.78,stone]);
    const front=z+.86;
    for(const side of [-1,1]){
     for(let i=0;i<4;i++){
      const X=x+side*(2.05+i*1.72);
-     box(X,.80,front,1.42,1.70,.13,teal);
-     box(X,.90,front+.09,1.25,1.50,.05,glass);
-     box(X,1.57,front+.13,1.25,.06,.04,cream);
-     box(X-.04,.90,front+.13,.08,1.50,.04,cream);
+     windows.framed(geo,'diningFront',[[X,front],[X,front+.09],[X,front+.13],[X-.04,front+.13]],[teal,glass,cream,cream]);
     }
     for(const Z of [-4.2,-2.1,-.2]){
-     box(x+side*8.45,.80,z+Z,.10,1.60,1.44,teal);
-     box(x+side*8.51,.88,z+Z,.055,1.44,1.25,glass);
+     windows.framed(geo,'diningSide',[[x+side*8.45,z+Z],[x+side*8.51,z+Z]],[teal,glass]);
     }
     box(x+side*.79,.16,front+.10,.14,2.55,.20,teal);
    }
@@ -134,8 +132,7 @@ const ParkShopModels=(()=>{
    }
   }
   if(part!=='station'){
-   box(x,3.41,z-2.55,17.40,.28,7.10,teal);
-   roof(x,3.69,z-2.55,17.35,6.95,.82,red);
+   shells.eavedGable(geo,x,z-2.55,[3.41,17.40,.28,7.10,teal],[3.69,17.35,6.95,.82,red]);
    box(x,3.48,z+1.03,17.45,.13,.24,gold);
    for(let i=0;i<20;i++)box(x-8.08+i*.85,2.77,z+1.47,.83,.13,1.11,i%2?cream:teal);
    // Central restaurant emblem: plate with fork and knife.
@@ -168,12 +165,10 @@ const ParkShopModels=(()=>{
   }
  }
  function counter(x,z,y,width,trim){
-  box(x,y,z,width,.13,.42,surface(trim,'paintedMetal'));
-  box(x,y+.13,z+.02,width-.12,.045,.35,surface('#fff0d0','wood'));
+  fixtures.serviceCounter(geo,x,y,z,width,surface(trim,'paintedMetal'),surface('#fff0d0','wood'));
  }
  function kioskLamp(x,z,y){
-  box(x,y,z,1.02,.15,.19,surface('#493c30','paintedMetal'));
-  box(x,y+.02,z+.105,.90,.10,.035,surface('#ffdf95','emissive'));
+  fixtures.kioskLamp(geo,x,y,z,surface('#493c30','paintedMetal'),surface('#ffdf95','emissive'));
  }
  // Hemispherical bun, not a full ellipsoid that would obstruct the counter.
  function bunDome(x,z,y,r,h,color){

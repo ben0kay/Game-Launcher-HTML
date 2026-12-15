@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.514';
+const CACHE = PREFIX + 'v0.5.515';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -185,8 +185,12 @@ const assets = new Set([
   'assets/models/ground-mess.js?v=2',
   'assets/models/library/signage.js?v=2',
   'assets/models/library/railings.js?v=1',
-  'assets/models/shops.js?v=17',
-  'assets/models/facilities.js?v=24',
+  'assets/models/library/architecture/windows.js?v=1',
+  'assets/models/library/architecture/doors.js?v=1',
+  'assets/models/library/architecture/shells.js?v=1',
+  'assets/models/library/architecture/fixtures.js?v=1',
+  'assets/models/shops.js?v=18',
+  'assets/models/facilities.js?v=25',
   'assets/models/registry.js?v=5',
   'assets/models/rides/spinners.js?v=10',
   'assets/models/rides/carousel.js?v=1',
@@ -195,7 +199,7 @@ const assets = new Set([
   'assets/models/rides/cyclone.js?v=1',
   'assets/models/rides/drop-tower.js?v=1',
   'assets/models/rides/ferris.js?v=3',
-  'assets/models/rides/coaster.js?v=11',
+  'assets/models/rides/coaster.js?v=12',
   'assets/models/rides/miniature-railway.js?v=4',
   'assets/models/rides/splash.js?v=4',
   'assets/models/carnival.js?v=1',
