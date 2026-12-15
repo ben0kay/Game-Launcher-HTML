@@ -45,3 +45,8 @@ The `securityCamera` descriptor owns `scanHoldSeconds`, `scanTurnSeconds`, `scan
 ## SEC-03A management insight
 
 `ui/hud/security-panel.js` consumes the live staff roster, `ParkSecurityCoverage.onDuty`, `incidents.statistics()`, office snapshots and camera info. The panel is sampled only when selected; its compact and maximized modes share one view. Guard rows use stable employee IDs for the existing staff focus action. Detection delay is calculated from retained detected incidents in park minutes; a park-wide security rating and arrival-to-intervention response time are not invented. SEC-03B/C retain spatial overlays, incident markers and additional response timing. No save changes.
+
+
+## SEC-02C live CCTV monitor
+
+The office inspector opens `ui/pov/cctv-panel.js`. It reads `camerasFor(office)`, `info` and `feedPose`; inactive cameras have no render work. The monitor runs on the existing park frame loop, captures at most one visible feed per scheduled interval, and gives enlarged mode the full selected budget. Low/standard/high set total 2/4/6 captures per second at bounded resolutions; this is not a per-camera frame rate. The shared scene draws into `rendering/pov/feed-target.js`'s reusable framebuffer, copies vertically corrected RGBA pixels to each feed canvas, and restores its normal camera/viewport/counters. CCTV omits selection tint and stencil shadow passes. Closing the dialog, replacing the park or returning to title releases the target. Hidden documents do not run the frame loop. The LIVE timestamp is park time; no video recordings or persistent state are produced. Actual geometry is visible but the existing directional detection approximation is unchanged. Browser/device and GPU readback cost verification remain outstanding.

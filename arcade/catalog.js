@@ -9561,8 +9561,8 @@ const GAMES = [
                     "id": "sec-02c",
                     "title": "SEC-02C — Office CCTV feeds (ChatGPT / Codex if needed)",
                     "items": [
-                      "Requires SEC-02B and the existing rendering/POV foundation. Add a Camera Feeds action to each office inspector. Show only its explicitly linked cameras in a compact scrollable grid of small, low-resolution, grainy CCTV POVs; show clear offline states, camera labels and a click-to-enlarge view.",
-                      "Use the SEC-02B.1 live feedPose (heading, lens position, pitch, FOV and aspect) and shared scene rendering. Limit simultaneous refreshes, stagger render-to-texture work, expose quality controls and stop all feed rendering when the window is closed. No continuous offscreen rendering, no new incident detection logic, and do not claim horizontal detection sectors exactly match visible geometry or occlusion."
+                      "Implemented in v0.5.450: office inspector Camera Feeds opens an office-linked CCTV grid with live lens views, grain, timestamps, camera IDs, offline indicators, click to enlarge and maximize.",
+                      "Shared park scene and feedPose; one reusable framebuffer and staggered total budget of 2/4/6 captures per second. Stop all feed rendering when closed. No recording storage or security logic changes. Browser/device verification outstanding."
                     ]
                   }
                 ]

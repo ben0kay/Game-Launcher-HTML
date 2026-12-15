@@ -43,7 +43,7 @@ const ParkPerspectiveCamera=(()=>{
   function follow(person,eyeHeight,dt=null,headBob=false){
    pitch=0;basis=null;
    const riding=person.stage==='riding';
-   const basis=riding?person.rideBasis:null;
+   basis=riding?person.rideBasis??null:null;
    const up=basis?.up,forward=basis?.forward;
    const eyeX=person.x+(up?eyeHeight*up[0]:0);
    let eyeY=(person.y||0)+eyeHeight*(up?up[1]:1);

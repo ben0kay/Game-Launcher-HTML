@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.449
+# GPT Theme Park — v0.5.450
+
+SEC-02C — `ui/pov/cctv-panel.js` owns the office-linked CCTV monitor, quality scheduler and live view lifecycle; `rendering/pov/feed-target.js` owns a reusable offscreen colour/depth target and flipped pixel readback. `rendering/scene.js` renders the existing park from each authoritative feedPose, without placement overlays or shadow passes. The monitor uses a total budget of 2/4/6 captures per second (not per camera), enlarges one selected feed, and releases the target on close. Fixed the shadowed perspective basis in walking/ride POV. No security balance, simulation or save changes. Browser and device performance verification outstanding.
 
 Roadmap planning only — Major Plan 5 Idea 35 (PARKMAP-01–03): right-HUD interactive 2D map with simplified paths and colour-coded building footprints, reusable staff/management overlays and later utility networks. Reuse QOL-04, OPS-10B, SEC-03 and UTIL data. Ideas mirror regenerated; no gameplay, save or game version changes.
 
