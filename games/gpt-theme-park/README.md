@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.544
+# GPT Theme Park — v0.5.545
+
+Catalogue discovery glow — v0.5.545: existing research completion event highlights newly revealed public catalogue categories with three 1.4-second warm-gold pulses. Matching group tabs wait until first shown and resume rather than restart if rebuilt. Reduced-motion mode uses a 4.2-second steady tint. No simulation polling, save changes, blueprint replay or upgrade-only highlighting. Focused regression added; full CI and browser/device verification pending.
 
 RED-03: removed blanket high-detail overrides for riding, ride-basis, accessible-seat, wheelchair and cane characters. Explicit selection still forces high detail; nearby characters follow existing 40/16 CSS-pixel thresholds, hysteresis and transition budget. Existing seated poses, mobility models, ride-basis transforms, CPU/GPU template paths, simulation and saves unchanged. Representative seated passenger 268→156 triangles at low detail; wheelchair/accessible passenger 412→156; cane 264→150. Focused mesh and routing checks passed in isolated JavaScript runtime; live visual/FPS and full CI verification pending.
 

@@ -396,7 +396,50 @@ const ParkResearchPanel=(()=>{
   function viewed(){delete getPark().progression.unreadResearch;refresh();}
   return {add,viewed,refresh};
  }
- return {create,createNotice,createUnread};
+ // Transient, discovery-only catalogue presentation. A group waits until first shown;
+ // a rebuilt tab resumes the existing pulse rather than starting it again.
+ function createCatalogueGlow({catalogue,hidden,root,motion=()=>true,now=()=>performance.now()}){
+  const duration=1400,iterations=3,total=duration*iterations;
+  const groups=new Map(),animations=new WeakMap();
+  const glow={boxShadow:'inset 0 0 0 2px #f0d08b, inset 0 0 24px #e7bd6977, 0 0 10px #e7bd6966'};
+  function pulse(button,elapsed=0){
+   if(!button||typeof button.animate!=='function'||elapsed>=total)return;
+   animations.get(button)?.cancel();
+   const animation=motion()?button.animate([{},glow,{}],{duration,iterations,easing:'ease-in-out'}):
+    button.animate([glow,glow],{duration:total});
+   animation.currentTime=elapsed;animations.set(button,animation);
+  }
+  function notify(before,after){
+   const revealed=id=>hidden(before,id)&&!hidden(after,id);
+   for(const [key,entry] of Object.entries(catalogue)){
+    const button=root.querySelector('[data-cat="'+key+'"]');
+    if(!button)continue;
+    const matches=(entry.groups??[]).filter(g=>g.ids.some(revealed));
+    if(!matches.length&&!(entry.ids??[]).some(revealed))continue;
+    pulse(button);
+    if(matches.length){
+     let pending=groups.get(key);
+     if(!pending)groups.set(key,pending=new Map());
+     for(const g of matches)pending.set(g.key,null);
+    }
+   }
+  }
+  function group(category,key,button){
+   const pending=groups.get(category);
+   if(!pending?.has(key))return;
+   const time=now(),start=pending.get(key)??time,elapsed=Math.max(0,time-start);
+   if(elapsed>=total){pending.delete(key);if(!pending.size)groups.delete(category);return;}
+   pending.set(key,start);pulse(button,elapsed);
+  }
+  function reset(){
+   groups.clear();
+   for(const button of root.querySelectorAll('[data-cat],.scenery-tab')){
+    animations.get(button)?.cancel();animations.delete(button);
+   }
+  }
+  return {notify,group,reset};
+ }
+ return {create,createNotice,createUnread,createCatalogueGlow};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkResearchPanel;
