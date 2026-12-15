@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.538
+# GPT Theme Park — v0.5.539
+
+RED-01/02: lowered existing character sphere/ring/rod caps from 10/5/5, 6/3/3, 4/2/3 to 7/4/4, 5/3/3, 3/2/3; thin shirt and jacket decoration boxes replaced with existing front quads (12 to 2 triangles each). No new rendering path, cache, settings, timers or per-frame work. Ordinary standing walking-visitor fixture totals: high 80,192→72,384 (-9.74%), medium 60,736→55,648 (-8.38%), low 45,664→41,760 (-8.55%); wider standing/seated/mobility visitor fixture totals: high 686,464→561,536, medium 444,288→403,520, low 312,896→284,352. Existing LOD nominal thresholds 32/12→40/16 CSS pixels; retain 15% hysteresis, 12 transition limit and protected selected/riding/accessibility detail. Character/world geometry ownership, movement and save contracts unchanged. Mesh fixture counts verified; browser appearance and FPS not yet measured.
 
 RES-09D cadence adjustment: the shared research outcome checkpoint is now 1,080 active park minutes (18 hours), configured in `assets/progression/research.js`; funding still uses 1,440-minute days. Odds, setback limits, project weights, output and guaranteed completion unchanged. Save normalization derives the next checkpoint from existing active time without retroactive rolls, preserving points, seed, setbacks and funding carry. Research overview wording and focused tests updated.
 

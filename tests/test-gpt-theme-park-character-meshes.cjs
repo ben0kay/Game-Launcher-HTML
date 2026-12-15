@@ -29,8 +29,8 @@ for(const g of rows){
  }
  api.clear();
 }
-// Intentional character-only visual revision; previous high-detail baseline was 3957228 vertices, hash 1978139109.
-assert.equal(total,3102570);assert.equal(hash>>>0,785974285);
+// RED-01 intentional character-only reduction; previous baseline: 3102570 vertices, hash 785974285.
+assert.equal(total,2533320);assert.equal(hash>>>0,2175135283);
 const g=rows[0],h=rows[1];g.stage=h.stage='wandering';
 const standing=api.guestTemplate(g);api.guestTemplate(h);
 api.prune(new Set([g.id]));assert.equal(api.cache.size,1);assert.equal(api.guestTemplate(g),standing);
@@ -39,9 +39,10 @@ api.clear();assert.equal(api.cache.size,0);
 console.log('Character reduced mesh fingerprint and cache lifecycle: '+rows.length+' appearance/mobility fixtures passed.');
 
 // All profiles remain strictly ordered across the authored appearance and pose fixtures.
-let sums={high:0,medium:0,low:0};
-for(const g of rows){for(const stage of ['wandering','riding']){g.stage=stage;let last=Infinity;for(const detail of ['high','medium','low']){const mesh=api.guestTemplate(g,detail);assert(mesh.length<last);assert(mesh.length%30===0&&mesh.every(Number.isFinite));last=mesh.length;if(!g.role)sums[detail]+=mesh.length/30;}}api.clear()}
-assert.equal(sums.high,686464);assert.equal(sums.medium,444288);assert.equal(sums.low,312896);
+let sums={high:0,medium:0,low:0},walking={high:0,medium:0,low:0};
+for(const g of rows){for(const stage of ['wandering','riding']){g.stage=stage;let last=Infinity;for(const detail of ['high','medium','low']){const mesh=api.guestTemplate(g,detail);assert(mesh.length<last);assert(mesh.length%30===0&&mesh.every(Number.isFinite));last=mesh.length;if(!g.role){sums[detail]+=mesh.length/30;if(g.mobility==='walking'&&stage==='wandering')walking[detail]+=mesh.length/30;}}}api.clear()}
+assert.deepEqual(sums,{high:561536,medium:403520,low:284352});
+assert.deepEqual(walking,{high:72384,medium:55648,low:41760});
 // Character pole omission removes only degenerate faces; the default world primitive is unchanged.
 const G=vm.runInNewContext(scripts.join('\n')+'\nParkGeometry');
 let v=[];const geo=G.create(()=>v);geo.sphere(0,0,0,1,1,1,'#ffffff',8,5);const full=v.slice();v=[];geo.sphere(0,0,0,1,1,1,'#ffffff',8,5,false);assert.deepEqual(v,full);v=[];geo.sphere(0,0,0,1,1,1,'#ffffff',8,5,true);assert.equal(v.length/30,64);const expected=[];for(let j=0;j<5;j++)for(let i=0;i<8;i++){const offset=(j*8+i)*60;if(j<4)expected.push(...full.slice(offset,offset+30));if(j>0)expected.push(...full.slice(offset+30,offset+60));}assert.deepEqual(v,expected);

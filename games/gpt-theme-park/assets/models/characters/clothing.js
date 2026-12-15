@@ -10,9 +10,9 @@ const ParkCharacterClothing=(()=>{
  function upperDetails(g,s,bodyY,w,depth){
   const a=g.appearance;
   const long=['hoodie','cardigan','jacket'].includes(a.top);
-  if(a.top==='polo'||a.top==='blouse')box(0,bodyY+.49*s,depth*.49,.14*s,.11*s,.035*s,a.accent);
+  if(a.top==='polo'||a.top==='blouse')quad([-.07*s,bodyY+.49*s,depth*.49+.018*s],[.07*s,bodyY+.49*s,depth*.49+.018*s],[.07*s,bodyY+.60*s,depth*.49+.018*s],[-.07*s,bodyY+.60*s,depth*.49+.018*s],a.accent);
   if(a.top==='hoodie')sphere(0,bodyY+.51*s,-depth*.48,.21*s,.17*s,.12*s,a.topColor,6,3);
-  if(a.top==='cardigan'||a.top==='jacket')box(0,bodyY+.06*s,depth*.50,.12*s,.46*s,.035*s,a.accent);
+  if(a.top==='cardigan'||a.top==='jacket')quad([-.06*s,bodyY+.06*s,depth*.50+.018*s],[.06*s,bodyY+.06*s,depth*.50+.018*s],[.06*s,bodyY+.52*s,depth*.50+.018*s],[-.06*s,bodyY+.52*s,depth*.50+.018*s],a.accent);
   for(const side of [-1,1]){
    const shoulder=[side*(w/2+.025*s),bodyY+.46*s,0],elbow=[side*(w/2+.085*s),bodyY+.25*s,.035*s],hand=[side*(w/2+.105*s),bodyY+.12*s,.06*s];
    rod(shoulder,long?hand:elbow,.083*s,a.topColor,5);

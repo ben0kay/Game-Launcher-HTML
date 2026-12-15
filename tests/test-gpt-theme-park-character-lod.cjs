@@ -10,7 +10,7 @@ assert(high.length>medium.length&&medium.length>low.length);
 for(const mesh of [high,medium,low]){assert.equal(mesh.length%30,0);assert(mesh.every(Number.isFinite))}
 assert.equal(api.guestTemplate(g),high);assert.equal(api.guestTemplate(g,'low'),low);
 g.stage='riding';assert.notEqual(api.guestTemplate(g,'low'),low);g.stage='wandering';assert.equal(api.guestTemplate(g,'low'),low);
-assert.equal(C.chooseLOD(40),'high');assert.equal(C.chooseLOD(30,'high'),'high');assert.equal(C.chooseLOD(26,'high'),'medium');assert.equal(C.chooseLOD(33,'medium'),'medium');assert.equal(C.chooseLOD(38,'medium'),'high');assert.equal(C.chooseLOD(8,'medium'),'low');assert.equal(C.chooseLOD(13,'low'),'low');assert.equal(C.chooseLOD(15,'low'),'medium');assert.equal(C.chooseLOD(Infinity),'high');
+assert.equal(C.chooseLOD(40),'high');assert.equal(C.chooseLOD(39),'medium');assert.equal(C.chooseLOD(16),'medium');assert.equal(C.chooseLOD(15),'low');assert.equal(C.chooseLOD(34,'high'),'high');assert.equal(C.chooseLOD(33,'high'),'medium');assert.equal(C.chooseLOD(45,'medium'),'medium');assert.equal(C.chooseLOD(46,'medium'),'high');assert.equal(C.chooseLOD(13,'medium'),'low');assert.equal(C.chooseLOD(14,'medium'),'medium');assert.equal(C.chooseLOD(18,'low'),'low');assert.equal(C.chooseLOD(19,'low'),'medium');assert.equal(C.chooseLOD(Infinity),'high');
 assert(C.protectedDetail(g,[1]));assert(C.protectedDetail({...g,mobility:'cane'}));assert(C.protectedDetail({...g,stage:'riding'}));assert(!C.protectedDetail(g,[]));
 const renderer=C.create({createBuffer:()=>({}),bufferUpload(){}},0,G,T,B),counts={},prof={mark:()=>0,end(){},count(k,v){counts[k]=v}};
 const projectedHeight=()=>4,lod={projectedHeight,selected:[]};

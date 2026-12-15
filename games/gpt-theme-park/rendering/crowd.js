@@ -7,7 +7,7 @@ const ParkCrowdRenderer=(()=>{
  const characterRadius=g=>Number.isFinite(g.scale)&&g.scale>0?2.5*Math.max(1,g.scale):Infinity;
  const inView=(g,test)=>!test||test(g.x,g.y??0,g.z,characterRadius(g));
  // Estimated CSS-pixel body height, independent of device pixel ratio.
- const lodThresholds=Object.freeze({high:32,medium:12,hysteresis:.15});
+ const lodThresholds=Object.freeze({high:40,medium:16,hysteresis:.15});
  // Bound camera-driven changes, not first appearances or protected close-up poses.
  const lodTransitionLimit=12;
  function chooseLOD(pixels,previous,thresholds=lodThresholds){

@@ -36,7 +36,7 @@ const ParkCharacterTemplates=(()=>{
   // CPU-only scratch mesh, independent of the scene's active world buffer.
   let verts=[];
   const geo=geometry.create(()=>verts,vertexStride);
-  const profiles={high:detailGeometry(geo,10,5,5),medium:detailGeometry(geo,6,3,3),low:detailGeometry(geo,4,2,3)};
+  const profiles={high:detailGeometry(geo,7,4,4),medium:detailGeometry(geo,5,3,3),low:detailGeometry(geo,3,2,3)};
   const bodies=Object.fromEntries(Object.entries(profiles).map(([key,geometry])=>{
    const equipment=ParkCharacterEquipment.create(geometry);
    return [key,{...ParkCharacterBody.create(geometry,ParkCharacterClothing.create(geometry),ParkCharacterHair.create(geometry),equipment,ParkCharacterStaff.create(geometry,equipment)),merchandise:equipment.merchandise}];
