@@ -7,7 +7,7 @@
  let transportUI=null;
  let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
  const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:patrolColor});
- const cameraLinkOverlay=ParkCameraLinkOverlay.create({doc:document,svg:$('camera-link-overlay'),scene:S,canvas,tile:M.TILE,footprint:M.footprint,items:M.items});
+ const cameraLinkOverlay=ParkCameraLinkOverlay.create({doc:document,svg:$('camera-link-overlay'),scene:S,canvas,tile:M.TILE,footprint:M.footprint,items:M.items,officeCapacity:b=>({assigned:securityCameras?.assigned(b)??0,capacity:securityOffices?.info(b)?.capacity??M.items[b.id]?.securityOffice?.cameraCapacity})});
  function patrolColor(worker){return ParkStaffPatrol.color(M.staffRoles[worker.roleId]);}
  const recruitmentDialog=$('recruitment-dialog');
  const assignmentSelection=ParkAssignmentSelection.create(()=>crew,(id,x,z,rot)=>({...M.footprint(id,x,z,rot),height:M.items[id]?.height}));
@@ -1174,7 +1174,7 @@
   $('guest-route-arrows').setAttribute('d',arrows);
  }
  function closeStructure(){
-  transportUI?.close();selectedStructure=null;gateInspector.close();structureInspector.reset();$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
+  transportUI?.close();selectedStructure=null;if(!cameraAssignment)cameraLinkOverlay.clear();gateInspector.close();structureInspector.reset();$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
  }
  function structureAt(p){
   let b=S.hitStructure(p.x,p.y,state.builds);
@@ -1566,11 +1566,17 @@
  if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment();if(insight==='staff'||patrolDraft?.plan||coverage){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
- if(cameraAssignment){
-  if(active()&&!loadDialog.open&&!insightMaximize.active){
-   if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paint({camera:cameraAssignment.camera,targets:cameraAssignment.targets,pointer:lastPointer,hover:cameraOfficeAt(lastPointer),motion:settings.motion&&!reduced});
-  }else cameraLinkOverlay.hide();
- }
+ if(active()&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]')){
+  const motion=settings.motion&&!reduced;
+  if(cameraAssignment){
+   if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paint({camera:cameraAssignment.camera,targets:cameraAssignment.targets,pointer:lastPointer,hover:cameraOfficeAt(lastPointer),motion});
+  }else if(!placementActive()&&!patrolDraft&&selectedStructure&&M.items[selectedStructure.id]?.securityCamera){
+   const connection=securityCameras?.info(selectedStructure);
+   if(connection?.office&&selectedStructure.securityOfficeKey===M.ownerKey(connection.office)){
+    if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paint({camera:selectedStructure,connection,motion});
+   }else if(cameraLinkOverlay.visible)cameraLinkOverlay.clear();
+  }else if(cameraLinkOverlay.visible)cameraLinkOverlay.clear();
+ }else if(cameraLinkOverlay.visible)cameraLinkOverlay.hide();
  if(cctvPanel.active){const mark=prof?.mark();cctvPanel.tick(now,()=>sceneArgs(null,diag));prof?.end('cctv',mark);}
  if(framePose&&prof)prof.count('interpolationAttempts',poseSamples);
  poseProfiler=null;

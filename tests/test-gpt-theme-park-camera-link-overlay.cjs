@@ -13,3 +13,8 @@ const fs=require('node:fs'),pathModule=require('node:path');
 const app=fs.readFileSync(pathModule.join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
 assert(!/const paused=[^;]*cameraAssignment/.test(app),'camera assignment must not pause simulation');
 console.log('CCTV live assignment: target membership, bounded electric path and non-pausing integration passed.');
+
+assert.equal(Link.capacityLabel({assigned:0,capacity:10}),'0/10');
+assert.equal(Link.capacityLabel({assigned:3,capacity:10}),'3/10');
+assert.equal(Link.capacityLabel({assigned:8,capacity:15}),'8/15');
+assert.equal(Link.capacityLabel(null),'—');

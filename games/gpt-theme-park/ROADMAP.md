@@ -977,6 +977,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 - Persist the office owner reference using the existing building key convention; remap on office relocation, clear on demolition, sanitize on load. Closed, disconnected, under-construction or unpowered offices/cameras cannot contribute coverage. No automatic office reassignment or staffing requirement. Cached CCTV coverage rebuilds only when the active source set changes. Guard influence uses OPS-10B.
 - Camera metadata exposes placed rotation, position and lens height/pitch for future feeds. No actual feed rendering or line-of-sight simulation in SEC-02B.
 
+- v0.5.460: live linked-camera/capacity badge on office markers; selecting a linked camera shows its green animated connection, with inactive state labelled and dashed.
 - v0.5.458 assignment polish: live park time, animated electric link, available-office markers and live eligibility refresh. Existing assignment validation and cancellation remain authoritative.
 
 ##### SEC-02B.1 — Rotating CCTV and directional detection

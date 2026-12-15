@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.459
+# GPT Theme Park — v0.5.460
+
+SEC-02B connection indicators — Office markers show assigned/declared camera capacity from the existing cached security services. Selecting a linked camera reuses the electric overlay in read-only connected mode, anchored to its assigned office; inactive links are dashed and labelled. No new simulation work or saved state. Focused helper and overlay checks passed in isolation; live visual verification outstanding.
 
 OPS-10D.2 — OPS-10D.2 adds four stable costumes and six cached gesture poses using the existing character pipeline. Active entertainers cheer, wave, juggle or flourish a wand. Low detail and reduced motion suppress gestures. No gameplay or save changes. D.1 patrol SVG fixture updated to inspect the new routes group. Staged geometry, cache, eligibility and CPU/GPU template routing checks passed in isolation; browser visual and full CI verification remain outstanding.
 

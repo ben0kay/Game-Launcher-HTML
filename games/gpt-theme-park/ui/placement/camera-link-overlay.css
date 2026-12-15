@@ -19,3 +19,11 @@
 @keyframes camera-link-pulse{0%{transform:scale(.8);opacity:.95}100%{transform:scale(1.45);opacity:0}}
 .camera-link-static .camera-link-flow,.camera-link-static .camera-link-pulse{animation:none}
 @media(prefers-reduced-motion:reduce){.camera-link-flow,.camera-link-pulse{animation:none}}
+
+.camera-office-count-box{fill:#153a30;stroke:#95ffb2;stroke-width:1.25}
+.camera-office-count{font:800 12px system-ui,sans-serif;fill:#effff4;font-variant-numeric:tabular-nums;pointer-events:none}
+.camera-office-hover .camera-office-count-box{fill:#27865c;stroke:#e9fff0}
+/* A saved link remains green even when the camera is offline; only operational links carry the bright moving signal. */
+.camera-link-offline .camera-link-flow{animation:none;opacity:.3}
+.camera-link-offline .camera-link-core{stroke-dasharray:5 5;opacity:.72}
+.camera-link-offline .camera-link-pulse{animation:none;opacity:.5}
