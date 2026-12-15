@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.561
+# GPT Theme Park — v0.5.562
+
+IPD-04 review: immersive viewer stops safely on failed draws, suspends zero-sized viewports until resize, resets stale touch pointers on hide, and updates accessible mode labels. Preview capture rejects non-finite sample/pose values and respects animated-only layer semantics; detail uploads reject invalid/empty inputs. Prior v0.5.561 dedicated immersive, asset-viewer, thumbnail and startup CI tests passed; Pages deployment succeeded. New isolated viewer lifecycle harness passed 38 checks; expanded production-registry capture and GPU lifecycle regression checks await CI. Overall prior CI still has 100 failing Theme Park files, outside the passing dedicated preview tests. No gameplay or model art changes; actual phone/browser acceptance remains pending.
 
 IPD-04 — Park Guide immersive model viewer: full-screen asset inspection gains an automatic Standard/Immersive toggle for registered detailed assets and optional Play/Stop animation. Existing touch orbit, pinch, keyboard and zoom remain intact. Burger, Lemonade and Water Blaster Race reuse their actual immersive layers, default prices and isolated demonstration clocks. Cached local buffers are transformed with shader uniforms; no per-frame mesh rebuilds, live park transactions, audio or visitor interaction. Standard thumbnails and triangle counts unchanged. Isolated actual-model, rest/active/winner pose, base parity, GPU upload and disposal checks passed with a mock WebGL context. Live desktop/mobile visual and full CI validation pending.
 

@@ -15,3 +15,17 @@ for(const id of Object.values(M.catalogue).flatMap(c=>c.ids)){
 }
 assert.equal(uploads,before,'CPU previews must not upload GPU buffers');
 console.log('All registered model thumbnails fit canvas; nonvisual land returns false; no GPU uploads.');
+
+// Use actual scene registry, production model defaults and capture sink (not a fake asset catalogue).
+for(const id of ['lemonade','burger','carnival_water_blaster']){
+ const b={id,x:0,z:0,rot:0},base=S.preview.capture(b);
+ assert.equal(S.preview.hasImmersive(id),true);
+ const art=S.preview.captureImmersive(b,M.items[id]);assert.ok(art&&art.animated,id);
+ const rest=art.frame(null),active=art.frame(.8),winner=art.frame(9);
+ assert.equal(rest.filter(Boolean).length,{lemonade:5,burger:6,carnival_water_blaster:8}[id],id+' rest layers');
+ assert.notEqual(JSON.stringify(rest),JSON.stringify(active),id+' animation');
+ for(const poses of [rest,active,winner])for(const p of poses.filter(Boolean))assert.ok(Object.values(p).flat().every(Number.isFinite));
+ assert.deepEqual(S.preview.capture(b),base,id+' standard mesh unchanged');
+}
+assert.equal(uploads,before,'immersive capture must remain CPU only');
+console.log('Production registry immersive preview captures passed.');

@@ -81,7 +81,9 @@ void main(){
    }
    // Upload each local mesh once on first immersive selection; retain until close.
    function setDetail(value){
-    if(disposed||!value||detail)return !!detail;
+    if(disposed)return false;
+    if(detail)return true;
+    if(!value||!Array.isArray(value.parts)||!value.parts.length||typeof value.frame!=='function')return false;
     const made=[];
     try{
      for(const vertices of value.parts){

@@ -60,7 +60,7 @@ const ParkModelPreview=(()=>{
    const building={id:b.id,x:0,z:0,rot:0,condition:100},demo=art.demo?.(building);
    const services=demo?.services,parts=[],descriptors=[art.static,art.animated,...(art.attachments??[])].filter(Boolean);
    const centerX=asset.w,centerZ=asset.h; // TILE=2; same footprint center as placed-models.
-   const allowed=(layer,seconds)=>!(seconds==null&&layer.pose&&!layer.rest)&&layer.visible?.(building,null,services)!==false;
+   const allowed=(layer,seconds)=>!(seconds==null&&(layer===art.animated||layer.pose)&&!layer.rest)&&layer.visible?.(building,null,services)!==false;
    const variant=layer=>layer.variant?layer.variant(building,null,services):undefined;
    const valid=(layer,key)=>!layer.variant||typeof key==='string'||typeof key==='number'&&Number.isFinite(key);
    const profile=geo.getModelProfile();
@@ -68,7 +68,7 @@ const ParkModelPreview=(()=>{
     geo.setModelProfile(detail.profile());
     for(const layer of descriptors){
      const keys=new Set();
-     for(const seconds of [null,...(demo?.samples??[]).slice(0,8)]){
+     for(const seconds of [null,...(demo?.samples??[]).slice(0,8).filter(t=>Number.isFinite(t)&&t>=0)]){
       demo?.seek(seconds);
       if(!allowed(layer,seconds))continue;
       const key=variant(layer);
@@ -81,15 +81,17 @@ const ParkModelPreview=(()=>{
     }
    }finally{geo.setModelProfile(profile)}
    if(!parts.length)return null;
-   const animated=!!demo&&parts.some(p=>typeof p.layer.pose==='function');
+   const animated=!!demo&&parts.some(p=>p.layer===art.animated||typeof p.layer.pose==='function'||p.layer.visible||p.layer.variant);
    // Each frame only evaluates existing visibility/pose callbacks. All vertices
    // stay in their local cached buffers; shader uniforms handle rigid poses.
    function frame(seconds){
+    seconds=Number.isFinite(seconds)&&seconds>=0?seconds:null;
     demo?.seek(seconds);
     return parts.map(({layer,key})=>{
      if(!allowed(layer,seconds)||!Object.is(variant(layer),key))return null;
      const offset={x:layer.anchor?.x??0,y:layer.anchor?.y??0,z:layer.anchor?.z??0,yaw:0,pitch:0};
      if(seconds!=null)layer.pose?.(offset,building,null,seconds*2,services);
+     if(![offset.x,offset.y,offset.z,offset.yaw,offset.pitch].every(Number.isFinite))return null;
      const c=Math.cos(offset.yaw),s=Math.sin(offset.yaw),cp=Math.cos(offset.pitch),sp=Math.sin(offset.pitch);
      return {origin:[centerX+offset.x,offset.y,centerZ+offset.z],side:[c,0,s],up:[-s*sp,cp,c*sp],forward:[-s*cp,-sp,c*cp]};
     });

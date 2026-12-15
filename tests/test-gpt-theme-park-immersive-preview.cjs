@@ -23,11 +23,14 @@ for(const asset of Object.values(M.items)){
  const noop=()=>{},gl={createShader:()=>({}),shaderSource:noop,compileShader:noop,getShaderParameter:()=>true,deleteShader:noop,createProgram:()=>({}),attachShader:noop,linkProgram:noop,getProgramParameter:()=>true,deleteProgram:()=>deleted++,createBuffer:()=>({}),deleteBuffer:()=>deleted++,bindBuffer:noop,bufferData:()=>uploads++,useProgram:noop,getAttribLocation:()=>1,enableVertexAttribArray:noop,vertexAttribPointer:noop,getUniformLocation:()=>({}),enable:noop,clearColor:noop,uniform3fv:noop,uniform1f:noop,uniform2f:noop,isContextLost:()=>false,viewport:noop,clear:noop,drawArrays:()=>draws++,getExtension:()=>({loseContext:()=>lost++})};
  const canvas={width:0,height:0,getContext:()=>{contexts++;return gl}},engine=O.create(canvas,base);
  assert.ok(engine);assert.equal(uploads,1);assert.equal(contexts,1);
+ assert.equal(engine.setDetail({parts:[],frame(){}}),false);
+ assert.equal(engine.setDetail({parts:q.parts}),false);
  assert.ok(engine.setDetail(q));const count=uploads;
+ assert.ok(engine.setDetail(q));assert.equal(uploads,count,'repeat mode switch reuses buffers');
  engine.draw(O.camera(),400,800,3,false,null);assert.equal(draws,1);
  engine.draw(O.camera(),400,800,3,true,null);assert.equal(draws,2+rest.filter(Boolean).length);
  for(let t=0;t<12;t+=.1)engine.draw(O.camera(t),400,800,3,true,t);
  assert.equal(uploads,count,'no mesh upload during animation');
- engine.dispose();assert.equal(deleted,count+1);assert.equal(lost,1);
+ engine.dispose();engine.dispose();assert.equal(deleted,count+1);assert.equal(lost,1);assert.equal(engine.setDetail(q),false);
 }
 console.log('Immersive asset preview: three registered asset demos, base parity, rest/active/winner poses, single WebGL context, cached geometry and disposal passed.');

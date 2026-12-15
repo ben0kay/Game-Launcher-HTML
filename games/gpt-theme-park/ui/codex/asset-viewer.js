@@ -33,9 +33,14 @@ const ParkAssetViewer=(()=>{
    function schedule(){
     if(closed||!engine||frame!==null||doc.hidden)return;
     frame=view.requestAnimationFrame(now=>{frame=null;if(closed||!engine||doc.hidden)return;
-     if(playing){if(lastTime!==null)elapsed+=Math.min(.1,Math.max(0,(now-lastTime)/1000));lastTime=now;}
      const rect=viewport.getBoundingClientRect();
-     engine.draw(state,rect.width,rect.height,view.devicePixelRatio||1,immersive,playing?elapsed:null);
+     // Mobile orientation changes can briefly collapse the viewport. Resume
+     // through the existing resize observer instead of drawing a zero-sized canvas.
+     if(!(rect.width>0&&rect.height>0)){lastTime=null;return;}
+     if(playing){if(lastTime!==null)elapsed+=Math.min(.1,Math.max(0,(now-lastTime)/1000));lastTime=now;}
+     try{
+      if(engine.draw(state,rect.width,rect.height,view.devicePixelRatio||1,immersive,playing?elapsed:null)===false){fallback();return;}
+     }catch(error){fallback();return;}
      if(playing)schedule();
     });
    }
@@ -58,7 +63,7 @@ const ParkAssetViewer=(()=>{
      detailLoaded=true;canAnimate=detail.animated;
     }
     immersive=!immersive;playing=false;elapsed=0;lastTime=null;
-    mode.textContent=immersive?'Standard':'Immersive';mode.setAttribute('aria-pressed',String(immersive));
+    mode.textContent=immersive?'Standard':'Immersive';mode.title=immersive?'Show standard model':'Show immersive detail';mode.setAttribute('aria-label',mode.title);mode.setAttribute('aria-pressed',String(immersive));
     play.hidden=!immersive||!canAnimate;play.textContent='Play animation';play.setAttribute('aria-pressed','false');
     status.textContent=immersive?'Immersive detail · Drag to orbit · Pinch or scroll to zoom':'Drag to orbit · Pinch or scroll to zoom';
     schedule();
@@ -103,7 +108,7 @@ const ParkAssetViewer=(()=>{
     const actions={ArrowLeft:()=>rotate(40,0),ArrowRight:()=>rotate(-40,0),ArrowUp:()=>rotate(0,32),ArrowDown:()=>rotate(0,-32),'+':()=>zoom(1.25),'=':()=>zoom(1.25),'-':()=>zoom(.8),Home:reset};
     if(!engine||!actions[e.key])return;e.preventDefault();e.stopPropagation();actions[e.key]();
    },opts);
-   doc.addEventListener('visibilitychange',()=>{lastTime=null;if(doc.hidden){if(frame!==null)view.cancelAnimationFrame(frame);frame=null;}else schedule();},opts);
+   doc.addEventListener('visibilitychange',()=>{lastTime=null;if(doc.hidden){points.clear();if(frame!==null)view.cancelAnimationFrame(frame);frame=null;}else schedule();},opts);
    view.addEventListener('resize',schedule,opts);
    try{
     doc.body.append(dialog);dialog.showModal();
