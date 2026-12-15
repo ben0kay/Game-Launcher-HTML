@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const B=require('../games/gpt-theme-park/rendering/vehicle-batches.js');
+const T=require('../games/gpt-theme-park/simulation/transport/transport.js'),M=require('../games/gpt-theme-park/model.js');
+assert.equal(T.physicalLimit,M.PARKING_SLOTS.filter(s=>!s.accessible).length+1);
+assert(T.physicalLimit>8);
+let builds=0,releases=0,draws=0,models=0;
+const batches=B.create({upload:make=>{make();return ++builds},release:()=>releases++,appendPose:(make,p)=>{assert(Number.isFinite(p.x));make()},roadVehicle:()=>models++,colors:T.colors});
+const a={id:1,type:'car',state:'parked',x:1,z:1,color:0},b={...a,id:2,x:3},c={...a,id:3,x:31};
+batches.sync([a,b,c]);assert.equal(builds,2);assert.equal(models,3);batches.draw(()=>draws++);assert.equal(draws,2);
+batches.sync([a,b,c]);assert.equal(builds,2);
+batches.draw(()=>draws++,()=>false);assert.equal(draws,2);
+a.state='outbound';batches.sync([a,b,c]);assert.equal(builds,3);assert.equal(releases,1);
+batches.sync([a,c]);assert.equal(releases,2);batches.clear();assert.equal(releases,3);assert.equal(batches.size,0);
+let unloaded=0;const fleet=T.create({limit:T.physicalLimit,random:()=>.5,arrivalDemand:{interval:1,carChance:1,coachChance:0}});
+for(let i=0;i<60000;i++)fleet.tick(.1,{gate:true,groupPresent:()=>true,unload:v=>{unloaded++;return v.count}});
+const cars=fleet.vehicles.filter(v=>v.type==='car');assert(cars.length>8);assert.equal(new Set(cars.map(v=>v.slot)).size,cars.length);assert(cars.every(v=>!v.slot.accessible));assert.equal(cars.length,T.physicalLimit-1);assert.equal(unloaded,cars.length);
+console.log('Transport physical capacity, unique stall reservation and parked batch reuse/culling passed.');

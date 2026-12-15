@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.410
+# GPT Theme Park — v0.5.411
+
+Transport capacity follow-up — v0.5.411: normal gameplay uses the compiled ordinary starter parking stall count plus one active coach, identical on desktop and mobile. Reserved accessibility stalls remain excluded. Explicit finite transport limits for legacy/test callers remain. Parked cars are rendered as static 24-world-unit chunks, rebuilt on occupancy/pose changes and culled using the existing camera visibility test; moving vehicles retain original meshes. Car group counts update at unload/removal rather than scanning all guests per parked car. Serialized car movements, coach capacity and screening remain; no added sites or saved state. Focused tests; integrated/device verification pending.
 
 v0.5.410 — Environmental comfort visitor guide: documented the live age-dependent rain penalties using shared balance values, umbrella and indoor protection, current activity exemptions and frozen happiness during departure walks. Existing Visitors topic and chart IDs preserved. Guide text only; no gameplay or save changes.
 

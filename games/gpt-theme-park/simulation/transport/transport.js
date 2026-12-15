@@ -8,6 +8,8 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
  const colors=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'];
  function route(points){const result=[points[0]];for(let i=1;i<points.length-1;i++){const a=points[i-1],b=points[i],c=points[i+1],r=Math.min(2.1,dist(a,b)*.38,dist(b,c)*.38);if(r<.01)continue;const p=point(b.x+(a.x-b.x)*r/dist(a,b),b.z+(a.z-b.z)*r/dist(a,b)),q=point(b.x+(c.x-b.x)*r/dist(b,c),b.z+(c.z-b.z)*r/dist(b,c));result.push(p);for(let j=1;j<=5;j++){const t=j/5,u=1-t;result.push(point(u*u*p.x+2*u*t*b.x+t*t*q.x,u*u*p.z+2*u*t*b.z+t*t*q.z))}}result.push(points.at(-1));return result}
  const {roadZ,bayZ,roadFar,bayFar,taperLeft,taperRight,bayLeft,bayRight,gateX,gateZ,parkingX}=F;
+ const regularSlots=M.PARKING_SLOTS.filter(s=>!s.accessible).sort((a,b)=>Math.abs(a.x-parkingX)+a.z*.18-Math.abs(b.x-parkingX)-b.z*.18);
+ const physicalLimit=regularSlots.length+1;
  const carLane=roadZ+F.roadWidth/4,coachLane=roadZ-F.roadWidth/4,drivewayEntry=(roadFar+F.parkingNear)/2;
  function carIn(s){return [point(M.LAND.minX-8,carLane),point(s.drive-7,carLane),point(s.drive,drivewayEntry),point(s.drive,s.aisle),point(s.x,s.aisle),point(s.x,s.z)]}
  // Opposite lanes follow the same optional east bend as the static road.
@@ -35,7 +37,7 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
   }
   function dispatchCar(free){
    if(vehicles.length>=limit||free<2||busy()||clock<2||vehicles.filter(v=>v.type==='car').length>=limit-1)return false;
-   const occupied=new Set(vehicles.filter(v=>v.slot).map(v=>v.slot));const choices=M.PARKING_SLOTS.filter(s=>!occupied.has(s)&&!s.accessible).sort((a,b)=>Math.abs(a.x-parkingX)+a.z*.18-Math.abs(b.x-parkingX)-b.z*.18);if(!choices.length)return false;
+   const occupied=new Set(vehicles.filter(v=>v.slot).map(v=>v.slot));const choices=regularSlots.filter(s=>!occupied.has(s));if(!choices.length)return false;
    const slot=pick(choices.slice(0,Math.min(choices.length,12))),count=Math.min(free,2+Math.floor(random()*4)),v={id:++serial,type:'car',color:Math.floor(random()*colors.length),count,slot,unloaded:false,wait:0,walk:walkCar(slot)};start(v,carIn(slot),'inbound');vehicles.push(v);carCount++;return true;
   }
   function tick(dt,{room=demand?Infinity:0,admissionRoom=Infinity,gate=false,unload=()=>0,groupPresent=()=>false}={}){
@@ -75,6 +77,6 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
   }
   return {tick,recordAdmission:group=>demand?.admitted(group),get vehicles(){return vehicles},stats:()=>({cars:carCount,coaches:coachCount,passengers,parked:vehicles.filter(v=>v.state==='parked'&&v.type==='car').length,...(demand?{demand:demand.stats()}: {})})}
  }
- return {createForMap,create,colors,carIn,carOut,coachIn,coachOut,walkCar,walkCoach,route};
+ return {createForMap,create,colors,physicalLimit,carIn,carOut,coachIn,coachOut,walkCar,walkCoach,route};
 })();
 if(typeof module!=='undefined')module.exports=ParkTransport;

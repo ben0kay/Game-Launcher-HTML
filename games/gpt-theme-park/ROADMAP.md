@@ -1103,6 +1103,8 @@ GATE-08B — v0.5.353: live normal passenger screening uses the compiled plaza, 
 - Extend the existing car/coach arrivals, parking slots, public frontage, exterior routes and return-to-car behavior with simple traffic yielding and spacing at shared conflict points. Preserve map metadata and physical vehicle/parking capacity and safe admissions (RATING-00 removes fixed normal guest caps; do not reintroduce them); use bounded reservations rather than a full road-traffic simulation.
 - Add coach pickup schedules and safe passenger regrouping/departure, reusing Plan 2 companion intent and Idea 18 park closing. Scale arrivals modestly with demand, reputation and available transport capacity; avoid stranded guests, deadlocks, double admissions or uncontrolled visitor growth. Show transport occupancy and waiting reasons; test disconnected access, closing, save/load and mobile performance. Coordinate RATING-00/00B/02: use the shared demand scheduler and report throughput bottlenecks; progressively replace artificial vehicle-count or serialized movement restrictions with safe physical reservations where needed, not a second arrival scheduler or a fixed population target.
 
+Transport capacity follow-up (v0.5.411): normal gameplay replaces the artificial 8/5 vehicle limit with real ordinary starter stall count plus one coach. Cache static parked-car chunks and cull off-screen traffic; track car groups incrementally. Parallel traffic and additional operational sites remain planned.
+
 ### Idea 23 — Fantasy, spooky & space-themed asset collections
 
 **Planned** · `gpt-park-extra-23`

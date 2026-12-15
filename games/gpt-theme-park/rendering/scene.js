@@ -88,6 +88,8 @@ const ParkScene=(()=>{
  const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,()=>gate(false),()=>{parking();transportSiteModels.drawPreview()},perimeter);
  const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
+ const carColors=ParkTransport.colors;
+ const parkedCars=ParkVehicleBatches.create({upload,release:releaseMesh,appendPose:geo.appendPose,roadVehicle,colors:carColors});
  const titleDiorama=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
  const {channel,waterFlow,trackGhost,coasterSection}=ParkCustomTrackModels.create(geo,ParkModel,ParkTrack);
  const visuals=ParkVisualRegistry.create(ParkModel.items,
@@ -132,7 +134,7 @@ const ParkScene=(()=>{
   const uniformNames=['uRight','uUp','uForward','uCenter','uScale','uOffset','uClip','uAngle','uBuildProgress','uBuildMotion','uWallClear','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient','uFixtureGlow','uGroundLight','uSunEnabled','uSoftDiffuse','uSkyFill','uSunLight','uReflections','uGroundDetail','uGroundPixels','uGroundNoise','uContact','uShadow','uWaterFlow','uWaterTime'];
   for(const key of uniformNames)loc[key]=gl.getUniformLocation(program,key);
   ParkVisualRegistry.prepare(visuals,ParkModel.items,upload);
-  carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));
+  carMeshes=carColors.map(color=>upload(()=>roadVehicle(false,color)));
   coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));
   for(const plaza of ParkModel.MAP?.securityPlazas??[])for(const slot of plaza.slots)if(slot.installed){const states={};for(const phase of ['idle','called','closed'])states[phase]=upload(()=>transportSiteModels.securitySignal(slot,phase));states.screening=Array.from({length:5},(_,i)=>upload(()=>transportSiteModels.securitySignal(slot,'screening',i/4)));states.exiting=Array.from({length:5},(_,i)=>upload(()=>transportSiteModels.securitySignal(slot,'idle',i/4)));securitySignals.set(slot.id,states)}
   titleMeshes=titleDiorama.prepare(upload,roadVehicle);
@@ -225,7 +227,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){if(rideMeshes.size)clearRideMeshes();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
+ if(menu){parkedCars.clear();if(rideMeshes.size)clearRideMeshes();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}if(coasterDraftMesh){releaseMesh(coasterDraftMesh);coasterDraftMesh=null}coasterDraftRevision=null;buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  wasteRenderer.sync(waste?.groundMess,waste?.bins);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
@@ -423,10 +425,13 @@ const ParkScene=(()=>{
  drawLeaves(mesh,gateDoor);
  for(const lane of waste?.security?.lanes??[]){const states=securitySignals.get(lane.slot.id);if(!states)continue;const phase=!waste.security.available?'closed':lane.phase;if(phase==='screening')mesh(states.screening[Math.min(4,Math.floor(lane.seconds*8))]);else if(phase==='exiting')mesh(states.exiting[Math.max(0,4-Math.floor((lane.seconds-lane.slot.screenSeconds)*8))]);else mesh(states[phase])}
  if(landTool)mesh(plotMesh);
+ const vehicleVisibility=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h);
+ parkedCars.sync(vehicles);
+ parkedCars.draw(mesh,vehicleVisibility);
  for(const v of vehicles){
-  const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);
-  mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,
-   {x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]});
+  if(v.type==='car'&&v.state==='parked')continue;
+  if(vehicleVisibility&&!vehicleVisibility(v.x,1.5,v.z,v.type==='coach'?5:3))continue;
+  mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,ParkVehicleBatches.pose(v));
  }
  if(showGrid)overlay(gridMesh);
  const drawStatic=()=>{staticChunks.draw(mesh);mesh(detailsMesh)};
@@ -494,6 +499,6 @@ const ParkScene=(()=>{
  return Math.round(triangles);
 
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

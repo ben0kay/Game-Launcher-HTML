@@ -167,6 +167,8 @@ const ParkVisitors=(()=>{
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
+  // Count car passengers from unloading through exterior departure.
+  const carGroups=new Map();
   // Only weather transitions scan the population; decisions reuse the existing loop.
   function setWeather(weather){
    currentWeather=weather;
@@ -214,7 +216,9 @@ const ParkVisitors=(()=>{
     g.entranceId=gateAdmission?.main?.descriptor.id;g.groupId=v.id;if(arrivalGroup)g.arrivalGroup=arrivalGroup;g.arrivalType=v.type;g.family=family;g.external=v.walk.map(p=>({...p}));g.externalIndex=0;g.externalDelay=i*.48;
     g.x=g.external[0].x+(i%2?.28:-.28);g.z=g.external[0].z;g.stage='arriving';g.target=root;
     if(security){security.reserve(g,v,OUTSIDE)}else if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
-   }return v.count;
+   }
+   if(v.type==='car')carGroups.set(v.id,v.count);
+   return v.count;
   }
   const pendingConfiguration=new Set();
   const configuration={
@@ -425,12 +429,8 @@ const ParkVisitors=(()=>{
    security?.tick(dt,screeningOpen);
    let releases=EVACUATION_BATCH;
    if(transport){
-    // A single parked-car query can short-circuit without a full scan or Set.
-    // Multiple queries share a tick-local snapshot; unload invalidates both.
-    let groups=null,queried=false;
     transport.tick(dt,{room:arrivalDemand?Infinity:Math.max(0,activeCap-guests.length),admissionRoom:security?.freeCount??Infinity,gate:screeningOpen,
-     unload:v=>{const n=unload(v);groups=null;queried=false;return n},
-     groupPresent:id=>{if(!queried){queried=true;return guests.some(g=>g.groupId===id&&g.stage!=='gone')}if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
+     unload,groupPresent:id=>carGroups.has(id)});
    }
    else {const roots=arrivalRoots();spawnClock=open?spawnClock+dt:0;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(roots),undefined,true))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
    prof?.end('visitorArrivals',arrivalMark);
@@ -552,7 +552,7 @@ const ParkVisitors=(()=>{
    const cleanupMark=prof?.mark();
    // Providers can mark guests gone, including ones visited earlier in the loop.
    // Check the final population rather than relying solely on movement events.
-   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);blockedDepartures.delete(g);security?.release(g);onVisitorRemoved?.(g);return false});
+   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);blockedDepartures.delete(g);security?.release(g);if(g.arrivalType==='car'&&carGroups.has(g.groupId)){const remaining=carGroups.get(g.groupId)-1;if(remaining>0)carGroups.set(g.groupId,remaining);else carGroups.delete(g.groupId)}onVisitorRemoved?.(g);return false});
    prof?.end('visitorCleanup',cleanupMark);
    if(prof?.count){
     const m=cadence.metrics;
