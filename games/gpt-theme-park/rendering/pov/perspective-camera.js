@@ -13,7 +13,13 @@ const ParkPerspectiveCamera=(()=>{
   const depthOffset=-2*far*near/(far-near);
   const fov=Number.isFinite(options.fov)?Math.max(35,Math.min(95,options.fov))*Math.PI/180:verticalFov;
   const halfHeight=Math.tan(fov/2);
-  let x=0,y=0,z=0,heading=0,sin=0,cos=1,pitch=0,sp=0,cp=1,turning=false;
+  let x=0,y=0,z=0,heading=0,sin=0,cos=1,pitch=0,sp=0,cp=1,turning=false,basis=null;
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  function coordinates(px,py,pz){
+   const dx=px-x,dy=py-y,dz=pz-z;
+   if(basis){const d=[dx,dy,dz];return [-dot(d,basis.side),dot(d,basis.up),dot(d,basis.forward)]}
+   const along=dx*sin+dz*cos;return [-dx*cos+dz*sin,dy*cp-along*sp,along*cp+dy*sp];
+  }
 
   let wasRiding=false,lastSeatHeading=0,lookYaw=0;
   let previousX=null,previousZ=null,phase=0;
@@ -30,12 +36,12 @@ const ParkPerspectiveCamera=(()=>{
   const shortestTurn=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
   function freePose(person,eyeHeight){
-   const changed=x!==person.x||y!==person.y+eyeHeight||z!==person.z||heading!==person.heading||pitch!==person.pitch||lookYaw!==0;
-   x=person.x;y=person.y+eyeHeight;z=person.z;heading=person.heading;pitch=person.pitch;lookYaw=0;turning=false;
+   const changed=x!==person.x||y!==person.y+eyeHeight||z!==person.z||heading!==person.heading||pitch!==person.pitch||lookYaw!==0||basis!== (person.basis??null);
+   x=person.x;y=person.y+eyeHeight;z=person.z;heading=person.heading;pitch=person.pitch;basis=person.basis??null;lookYaw=0;turning=false;
    wasRiding=false;previousX=null;previousZ=null;phase=0;updateFacing();return changed;
   }
   function follow(person,eyeHeight,dt=null,headBob=false){
-   pitch=0;
+   pitch=0;basis=null;
    const riding=person.stage==='riding';
    const basis=riding?person.rideBasis:null;
    const up=basis?.up,forward=basis?.forward;
@@ -76,9 +82,15 @@ const ParkPerspectiveCamera=(()=>{
   }
 
   function applyProjection(gl,loc,width,height){
-   gl.uniform3f(loc.uRight,-cos,0,sin);
-   if(pitch)gl.uniform3f(loc.uUp,-sin*sp,cp,-cos*sp);else gl.uniform3f(loc.uUp,0,1,0);
-   gl.uniform3f(loc.uForward,-sin*cp,pitch?-sp:0,-cos*cp);
+   if(basis){
+    gl.uniform3f(loc.uRight,...basis.side.map(v=>-v));
+    gl.uniform3f(loc.uUp,...basis.up);
+    gl.uniform3f(loc.uForward,...basis.forward.map(v=>-v));
+   }else{
+    gl.uniform3f(loc.uRight,-cos,0,sin);
+    if(pitch)gl.uniform3f(loc.uUp,-sin*sp,cp,-cos*sp);else gl.uniform3f(loc.uUp,0,1,0);
+    gl.uniform3f(loc.uForward,-sin*cp,pitch?-sp:0,-cos*cp);
+   }
    gl.uniform3f(loc.uCenter,x,y,z);
    gl.uniform2f(loc.uScale,height/(width*halfHeight),1/halfHeight);
    gl.uniform2f(loc.uOffset,0,0);
@@ -87,11 +99,11 @@ const ParkPerspectiveCamera=(()=>{
 
   function project(px,py,pz){
    const rect=canvas.getBoundingClientRect();
-   const dx=px-x,dy=py-y,dz=pz-z,along=dx*sin+dz*cos,depth=along*cp+dy*sp;
+   const [right,up,depth]=coordinates(px,py,pz);
    if(!rect.width||!rect.height||depth<near||depth>far)return null;
    const pixels=rect.height/(2*depth*halfHeight);
-   return {x:rect.left+rect.width/2+(-dx*cos+dz*sin)*pixels,
-    y:rect.top+rect.height/2-(dy*cp-along*sp)*pixels,span:depth*halfHeight};
+   return {x:rect.left+rect.width/2+right*pixels,
+    y:rect.top+rect.height/2-up*pixels,span:depth*halfHeight};
   }
 
   function sphereVisibility(width,height,marginPixels=8){
@@ -99,6 +111,8 @@ const ParkPerspectiveCamera=(()=>{
    const horizontal=halfHeight*(width/height+margin),vertical=halfHeight*(1+margin);
    const sideNormal=Math.hypot(1,horizontal),topNormal=Math.hypot(1,vertical);
    return (px,py,pz,radius)=>{
+    // Preserve the allocation-free default path for gameplay culling.
+    if(basis){const [right,up,depth]=coordinates(px,py,pz);return !(depth+radius<near||depth-radius>far||Math.abs(right)>depth*horizontal+radius*sideNormal||Math.abs(up)>depth*vertical+radius*topNormal)}
     const dx=px-x,dy=py-y,dz=pz-z,along=dx*sin+dz*cos,depth=along*cp+dy*sp;
     return !(depth+radius<near||depth-radius>far||
      Math.abs(-dx*cos+dz*sin)>depth*horizontal+radius*sideNormal||
@@ -107,7 +121,7 @@ const ParkPerspectiveCamera=(()=>{
   }
 
   function projectedHeight(person,height){
-   const depth=((person.x-x)*sin+(person.z-z)*cos)*cp+((person.y||0)-y)*sp;
+   const depth=basis?coordinates(person.x,person.y||0,person.z)[2]:((person.x-x)*sin+(person.z-z)*cos)*cp+((person.y||0)-y)*sp;
    const conservativeDepth=depth-2.5*Math.max(1,person.scale);
    return conservativeDepth>near&&height>0&&person.scale>0?height*1.8*person.scale/(2*conservativeDepth*halfHeight):Infinity;
   }

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.436
+# GPT Theme Park — v0.5.437
+
+MENU-POV-06 inversion refinement — v0.5.437: The eight-second coaster cinematic now features a much taller climb, steep plunge, full three-dimensional vertical loop, and heavily banked turns. Rails, train and camera share the authored course; the camera and sky follow the ride's orientation through the inversion. The panoramic park, original walk, menu layout and gameplay remain intact. `assets/models/environment/title-coaster-course.js` owns the continuous Hermite course, precomputed distance/time table, parallel-transported banked frames and seat-local POV. The optional full camera basis is used only by the cinematic; normal gameplay culling retains its original path. The sky uses an approximate rolling compositor layer rather than a 3D skybox. Focused sampled course, inversion, projection, geometry and cache checks passed; browser appearance and FPS remain unverified.
 
 Roadmap planning only — Major Plan 5 Idea 02 (SEC-01–05) consolidates guard misconduct/response, security office, CCTV detection/deterrence, management coverage, progression and integration into one Codex foundation and four follow-ups. Idea 13 cross-references CCTV; Idea 21 retains damage/repairs and GATE-17 retains checkpoint staffing. No confrontation animations, camera video, runtime, save schema or game version changes. Ideas mirror regenerated; full repository/CI verification pending.
 

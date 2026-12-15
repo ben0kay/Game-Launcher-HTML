@@ -67,7 +67,7 @@ for(let t=0;t<8;t+=.025){
  assert(Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<1);
  assert(Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z)<1e-6);
  assert(Math.abs(Math.hypot(...p.forward)-1)<1e-6);
- assert(Math.abs(q.pitch)<Math.PI/3);
+ assert(Math.abs(q.pitch)<=Math.PI/2&&q.basis.up.every(Number.isFinite));
 }
 let clipNext,look,clipTime,camPose,caption={};
 const stage={style:{setProperty(){}}},screen={dataset:{},style:{setProperty(){}}};
@@ -101,7 +101,25 @@ for(let t=.6;t<7.15;t+=.05){
  if(scene.panoramaLandmarks.some(([x,y,z])=>{const q=lens.project(x,y,z);return q&&q.x>350&&q.x<1000&&q.y>0&&q.y<562.5}))visible++;
  frames++;
 }
-assert(minHeight>6&&maxHeight>14,'elevated track');
-assert(visible/frames>.8,'at least one prominent park feature in unmasked portion of most coaster frames');
+assert(minHeight>4&&maxHeight>22,'elevated track');
+// Vertical and inverted moments intentionally face sky or ground rather than the horizon.
+assert(visible/frames>.35,'park visible through the cinematic outside the inversion');
 assert(downSpeed/downCount>upSpeed/upCount,'descents faster than climbs');
 console.log('Panorama ride lens, elevated camera, visible landmark coverage and grade pacing passed.');
+
+let upsideDown=0,steep=0,banked=0,peak=0,previous=null;
+const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+for(let t=0;t<8;t+=.01){
+ const p=D.filmTrainPose(t),q=D.coasterCameraPose(t),n=D.filmTrainPose(t+.01);
+ const speed=Math.hypot(n.x-p.x,n.y-p.y,n.z-p.z)/.01;peak=Math.max(peak,speed);
+ if(p.up[1]<-.7)upsideDown++;if(p.forward[1]<-.65)steep++;if(Math.abs(p.side[1])>.65&&p.up[1]>0)banked++;
+ for(const a of [p.side,p.up,p.forward])assert(Math.abs(Math.hypot(...a)-1)<1e-6);
+ assert(Math.abs(dot(p.side,p.forward))<1e-6&&Math.abs(dot(p.up,p.forward))<1e-6);
+ if(previous)assert(dot(previous,p.up)>.96,'continuous orientation');
+ previous=p.up;
+ lens.freePose(q,.01);
+ const eye=[q.x,q.y+.01,q.z],ahead=eye.map((v,i)=>v+q.basis.forward[i]*4),projected=lens.project(...ahead);
+ assert(projected&&Math.abs(projected.x-500)<1e-5&&Math.abs(projected.y-281.25)<1e-5,'full-basis projection');
+}
+assert(upsideDown>10&&steep>10&&banked>10&&peak>20,'inverted, steep, banked and faster');
+console.log('Full inversion, continuous bank, steep drop, fast course and 3D camera projection passed.');

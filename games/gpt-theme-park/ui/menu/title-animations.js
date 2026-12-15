@@ -14,7 +14,7 @@ const ParkMenuAnimations=(()=>{
  }
  const film=Cinema.timeline('clear-day',[
   {id:'plaza-walk',seconds:duration,pose:walkPose,eyeHeight:.96,caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK'},
-  {id:'coaster-run',seconds:duration,pose:Diorama.coasterCameraPose,eyeHeight:.01,fov:73,fadeIn:.55,fadeOut:.85,caption:'SUNSHINE MEADOWS  ·  COASTER RUN'}
+  {id:'coaster-run',seconds:duration,pose:Diorama.coasterCameraPose,eyeHeight:.01,fov:73,fadeIn:.35,fadeOut:.60,caption:'SUNSHINE MEADOWS  ·  COASTER RUN'}
  ]);
  const shots=Object.freeze([
   Object.freeze({id:'overview',label:'Park overview',caption:'✦ SUNSHINE MEADOWS · CONCEPT PARK'}),
@@ -37,7 +37,7 @@ const ParkMenuAnimations=(()=>{
   function next(){
    if(!scene.available)return;
    index=(index+1)%shots.length;elapsed=0;worldSeconds=0;lastShotId=null;labels();
-   if(!shots[index].film){scene.setTitleCamera(null,null);cinematic.clear()}
+   if(!shots[index].film){scene.setTitleCamera(null,null);cinematic.clear();delete screen.dataset.filmShot}
    invalidate();
   }
   function update(dt,moving){
@@ -47,13 +47,19 @@ const ParkMenuAnimations=(()=>{
    // Reduced motion always presents the original calm walk still.
    const still=film.shots[0].seconds*.4;
    const frame=film.sample(moving?elapsed:still);
-   if(frame.shot.id!==lastShotId){caption.textContent=frame.shot.caption||shots[index].caption;lastShotId=frame.shot.id}
+   if(frame.shot.id!==lastShotId){caption.textContent=frame.shot.caption||shots[index].caption;lastShotId=frame.shot.id;screen.dataset.filmShot=frame.shot.id}
    // Cache one lens per authored field of view. The walk retains its original lens.
    if(!cameras.has(frame.shot.fov))cameras.set(frame.shot.fov,cameraFactory(canvas,{minX:-46,maxX:82,minZ:-70,maxZ:50},{fov:frame.shot.fov}));
    camera=cameras.get(frame.shot.fov);
    const pose=frame.shot.pose(frame.time);
    cinematic.apply(film.profileId,moving?frame.fade:0,moving);
    camera.freePose(pose,frame.shot.eyeHeight);
+   if(pose.basis&&canvas.parentElement){
+    const {side,up,forward}=pose.basis;
+    const angle=Math.atan2(-side[1],up[1])*180/Math.PI;
+    canvas.parentElement.style.setProperty('--film-sky-roll',Math.round(angle*2)/2+'deg');
+    canvas.parentElement.style.setProperty('--film-sky-shift',Math.round(forward[1]*18)+'%');
+   }
    scene.setTitleCamera(camera,Cinema.profiles[film.profileId],moving?worldSeconds:still);
    cinematic.aimSun(film.profileId,camera,{...pose,y:pose.y+frame.shot.eyeHeight},canvas);
   }

@@ -1,52 +1,8 @@
 'use strict';
 const ParkTitleDiorama=(()=>{
- const coaster=Object.freeze({x:20,z:-24,rx:15,rz:7.8,lapSeconds:8,startAngle:-.30});
+ const Course=typeof ParkTitleCoasterCourse!=='undefined'?ParkTitleCoasterCourse:require('./title-coaster-course.js');
+ const {coaster,filmTrack,filmTrainPose,coasterCameraPose}=Course;
  const turn=Math.PI*2;
- const filmWrap=n=>((n%1)+1)%1;
- function filmTrack(t){
-  const {x,z,rx,rz}=coaster;
-  return [x+rx*Math.cos(t),11.4+3.25*Math.sin(t)+1.65*Math.sin(2*t+.5),z+rz*Math.sin(t)];
- }
- const filmArc=Array.from({length:257},(_,i)=>({t:coaster.startAngle+i*turn/256,distance:0,travel:0}));
- for(let i=1;i<filmArc.length;i++){
-  const a=filmTrack(filmArc[i-1].t),b=filmTrack(filmArc[i].t);
-  const length=Math.hypot(...b.map((v,j)=>v-a[j]));
-  filmArc[i].distance=filmArc[i-1].distance+length;
-  // Weight the running time by grade: climbs take longer, descents less.
-  filmArc[i].travel=filmArc[i-1].travel+length*(1+.75*(b[1]-a[1])/length);
- }
- const filmLength=filmArc[filmArc.length-1].distance;
- function filmAngle(distance){
-  const d=filmWrap(distance/filmLength)*filmLength;
-  let lo=0,hi=filmArc.length-1;
-  while(hi-lo>1){const mid=(lo+hi)>>1;if(filmArc[mid].distance<=d)lo=mid;else hi=mid}
-  const a=filmArc[lo],b=filmArc[hi];
-  return a.t+(b.t-a.t)*(d-a.distance)/(b.distance-a.distance);
- }
- function filmDistance(seconds){
-  // Invert the precomputed grade-weighted time table; all cars and the camera
-  // share one continuous eight-second lap and retain distance-based spacing.
-  const t=filmWrap(seconds/coaster.lapSeconds)*filmArc[filmArc.length-1].travel;
-  let lo=0,hi=filmArc.length-1;
-  while(hi-lo>1){const mid=(lo+hi)>>1;if(filmArc[mid].travel<=t)lo=mid;else hi=mid}
-  const a=filmArc[lo],b=filmArc[hi];
-  return a.distance+(b.distance-a.distance)*(t-a.travel)/(b.travel-a.travel);
- }
- function filmTrainPose(seconds,car=0){
-  const t=filmAngle(filmDistance(seconds)-car*.92);
-  const p=filmTrack(t),q=filmTrack(t+.001),d=q.map((v,i)=>v-p[i]),len=Math.hypot(...d),h=Math.hypot(d[0],d[2]);
-  const forward=d.map(v=>v/len),side=[d[2]/h,0,-d[0]/h];
-  return {x:p[0],y:p[1]+.15,z:p[2],side,forward,up:[forward[1]*side[2],forward[2]*side[0]-forward[0]*side[2],-forward[1]*side[0]]};
- }
- function coasterCameraPose(seconds){
-  const p=filmTrainPose(seconds),lead=filmTrainPose(seconds+.20);
-  // In front of the visible seated heads, above the nose. The up offset
-  // follows the seat basis; the camera looks down the next section of rail.
-  const eye=.76,front=.23;
-  const x=p.x+p.up[0]*eye+p.forward[0]*front,y=p.y+p.up[1]*eye+p.forward[1]*front,z=p.z+p.up[2]*eye+p.forward[2]*front;
-  const dx=lead.x-p.x,dy=lead.y-p.y,dz=lead.z-p.z;
-  return {x,y:y-.01,z,heading:Math.atan2(dx,dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))*.68-.19};
- }
  function create(geo,tree,flower,bench,lamp,kiosk,wheelRim){
  const {palette,tri,box,cylinder,sphere,rod,roof,disk}=geo;
  const TAU=Math.PI*2,wrap=n=>((n%1)+1)%1;
@@ -281,13 +237,32 @@ const ParkTitleDiorama=(()=>{
    rod([x,4.2,z],[x,5.2,z],.045,palette.dark,5);
    tri([x,5.17,z],[x+1.05,4.94,z],[x,4.65,z],c);
   }
-  // Large steel coaster in the distant skyline.
-  for(let i=0;i<112;i++){
-   const a=i*TAU/112,b=(i+1)*TAU/112;
-   function rail(t,k){const p=filmTrack(t),dx=-coaster.rx*Math.sin(t),dz=coaster.rz*Math.cos(t),h=Math.hypot(dx,dz);return [p[0]+k*dz/h,p[1],p[2]-k*dx/h]}
-   for(const k of [-.31,.31])rod(rail(a,k),rail(b,k),.068,'#d77b45',5);
-   if(i%2===0)rod(rail(a,-.40),rail(a,.40),.053,palette.dark,5);
-   if(i%7===0){const [x,y,z]=filmTrack(a);rod([x,.07,z],[x,y-.09,z],.13,'#50676b',6);box(x,.025,z,.70,.18,.70,'#a9aca0')}
+  // Continuous three-dimensional rails, cross ties and track spine share
+  // the same banked coordinate frames as the train.
+  const sections=240,rail=(q,k,h=0)=>q.p.map((v,i)=>v+q.side[i]*k+q.up[i]*h);
+  for(let i=0;i<sections;i++){
+   const a=Course.atDistance(i*Course.length/sections),b=Course.atDistance((i+1)*Course.length/sections);
+   for(const k of [-.31,.31])rod(rail(a,k),rail(b,k),.068,'#df7545',6);
+   rod(rail(a,0,-.21),rail(b,0,-.21),.085,'#426674',5);
+   if(i%2===0){
+    rod(rail(a,-.40),rail(a,.40),.052,palette.dark,5);
+    for(const k of [-.31,.31])rod(rail(a,k),rail(a,0,-.21),.04,'#426674',5);
+   }
+   // Place supports outboard and skip columns too near any other rail.
+   if(i%15===0){
+    const q=rail(a,0,-.29),horizontal=Math.hypot(a.side[0],a.side[2]);
+    if(horizontal>.3){
+     const sx=a.side[0]/horizontal,sz=a.side[2]/horizontal;
+     for(const sign of [-1,1]){
+      const x=q[0]+sign*sx*2.2,z=q[2]+sign*sz*2.2;
+      const blocked=Course.samples.some(s=>Math.hypot(s.p[0]-x,s.p[2]-z)<.95&&s.p[1]<q[1]+.4);
+      if(blocked||q[1]<1)continue;
+      rod([x,.07,z],[x,q[1]-.45,z],.13,'#50676b',6);
+      rod([x,q[1]-.45,z],q,.10,'#50676b',6);
+      box(x,.025,z,.72,.18,.72,'#a9aca0');
+     }
+    }
+   }
   }
   // Tall drop tower: mast, crown and cable guide.
   cylinder(tower.x,.04,tower.z,2.6,2.6,.22,palette.edge,20);
@@ -504,6 +479,6 @@ const ParkTitleDiorama=(()=>{
  }
  return {makeStatic,makeWheel,prepare,filmPace,walkProgress,panoramaBounds,panoramaLandmarks};
  }
- return {create,coaster,filmTrack,filmTrainPose,coasterCameraPose};
+ return {create,coaster,filmTrack,filmTrainPose,coasterCameraPose,course:Course};
 })();
 if(typeof module!=='undefined')module.exports=ParkTitleDiorama;
