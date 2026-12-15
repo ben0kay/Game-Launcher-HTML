@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.469
+# GPT Theme Park — v0.5.470
+
+OPS-03H.3 / LINK-UI-01 — v0.5.470: shared target-link overlay now serves CCTV and manual ride attendant assignment. Existing green 3D target outlines remain; reachable vacant rides display pulsing LINK RIDE markers, and a projected electric line follows the pointer or nearest visible target from the employee. Click/tap either a marker or a valid ride. One cached SVG renderer, shared hit testing, optional capacity badges, reduced-motion support and existing cleanup. CCTV retains live linking and connected/offline presentation; attendants retain paused assignment, exclusive claims, cancel/skip and saved intent. No simulation or save changes. Focused mock SVG tests added; browser/device verification pending.
 
 RES-UI-04A — v0.5.469: the live Research overview labels undiscovered projects with their registered field (e.g. Unknown Shops & Dining research), including the actual active field in All Fields — Random. The project identity and artwork remain secret; the tree and locked catalogue remain unchanged. Focused actual-panel mock checks passed for category changes and idle labels; full CI and browser verification pending.
 

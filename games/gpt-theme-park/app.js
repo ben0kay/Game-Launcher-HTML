@@ -1024,14 +1024,15 @@
   ghost=draft.ghost;
   return true;
  }
- function cameraOfficeAt(p){
-  if(!p||!cameraAssignment)return null;
+ function linkTargetAt(p,targets){
+  if(!p||!targets)return null;
   const marked=cameraLinkOverlay.pick(p);
-  if(marked&&cameraAssignment.targets.has(marked))return marked;
+  if(marked&&targets.has(marked))return marked;
   let b=structureAt(p);const t=tileAt(p);
-  if(!cameraAssignment.targets.has(b)&&t&&M.inside(t.x,t.z))b=state.builds[occupied.get(M.tileKey(t))];
-  return cameraAssignment.targets.has(b)?b:null;
+  if(!targets.has(b)&&t&&M.inside(t.x,t.z))b=state.builds[occupied.get(M.tileKey(t))];
+  return targets.has(b)?b:null;
  }
+ function cameraOfficeAt(p){return linkTargetAt(p,cameraAssignment?.targets);}
  function previewCameraAssignment(){
   if(!cameraAssignment)return;
   ghost=cameraAssignment.ghost;
@@ -1069,15 +1070,12 @@
  function previewAssignment(){
   const draft=assignmentSelection.draft;if(!draft)return;
   ghost=draft.ghost;
-  statusText('Assign '+draft.worker.name+' · '+(draft.targets.size?'Select a green outlined ride ('+draft.targets.size+' available)':'No reachable vacant rides')+(draft.worker.record.assignment?' · Cancel to retain assignment':' · Skip for automatic assignment'));
+  statusText('Assign '+draft.worker.name+' · '+(draft.targets.size?'Select a glowing ride or link icon ('+draft.targets.size+' available)':'No reachable vacant rides')+(draft.worker.record.assignment?' · Cancel to retain assignment':' · Skip for automatic assignment'));
  }
  function pickAssignment(p){
-  const draft=assignmentSelection.draft,tile=tileAt(p);
-  let build=structureAt(p);
-  if(!draft?.targets.has(build)&&tile&&M.inside(tile.x,tile.z)){
-   const ground=state.builds[occupied.get(M.tileKey(tile))];
-   if(draft?.targets.has(ground))build=ground;
-  }
+  const draft=assignmentSelection.draft;
+  if(!draft)return;
+  const build=linkTargetAt(p,draft.targets);
   const result=assignmentSelection.pick(build);
   if(!result.ok){toast(result.reason);return}
   finishAssignment(true);
@@ -1195,7 +1193,7 @@
   $('guest-route-arrows').setAttribute('d',arrows);
  }
  function closeStructure(){
-  transportUI?.close();selectedStructure=null;if(!cameraAssignment)cameraLinkOverlay.clear();gateInspector.close();structureInspector.reset();$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
+  transportUI?.close();selectedStructure=null;if(!cameraAssignment&&!assignmentSelection.active)cameraLinkOverlay.clear();gateInspector.close();structureInspector.reset();$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
  }
  function structureAt(p){
   let b=S.hitStructure(p.x,p.y,state.builds);
@@ -1591,6 +1589,9 @@
   const motion=settings.motion&&!reduced;
   if(cameraAssignment){
    if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paint({camera:cameraAssignment.camera,targets:cameraAssignment.targets,pointer:lastPointer,hover:cameraOfficeAt(lastPointer),motion});
+  }else if(assignmentSelection.active){
+   const draft=assignmentSelection.draft,worker=draft.worker;
+   if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paintTargets({sourcePoint:{x:worker.x,y:(worker.y??0)+1.7*(worker.scale??1),z:worker.z},targets:draft.targets,pointer:lastPointer,hover:linkTargetAt(lastPointer,draft.targets),motion,targetLabel:'LINK RIDE'});
   }else if(!placementActive()&&!patrolDraft&&selectedStructure&&M.items[selectedStructure.id]?.securityCamera){
    const connection=securityCameras?.info(selectedStructure);
    if(connection?.office&&selectedStructure.securityOfficeKey===M.ownerKey(connection.office)){

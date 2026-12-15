@@ -1,4 +1,4 @@
-/* Temporary world-space linking UI projected into a single clipped SVG. */
+/* Shared target-link UI projected into one clipped SVG. Legacy camera class names preserve the existing CCTV skin. */
 #camera-link-overlay{position:fixed;z-index:2;pointer-events:none;overflow:hidden;--link-color:#54dfff;--link-bright:#e4fcff}
 #camera-link-overlay[hidden]{display:none}
 #camera-link-overlay.camera-link-valid{--link-color:#75ff9a;--link-bright:#edfff2}
