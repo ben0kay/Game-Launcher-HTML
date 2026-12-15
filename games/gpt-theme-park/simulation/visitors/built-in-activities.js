@@ -259,6 +259,21 @@ const ParkVisitorActivities=(()=>{
    return recreationPolicy.start(chosen.channel,g,offers,settings);
   }
 
+  // Reuse access, availability, price and reservation gates at a public node.
+  function tryRecovery(g,need){
+   if(g.departureReason||g.stage!=='wandering')return null;
+   if(need==='stamina'){
+    const seat=rest.restOffer(g,true)?.best;
+    return seat?rest.reserve(g,seat,true):null;
+   }
+   const shop=shops.serviceChoices(g,false,true,need)[0]?.shop;
+   if(!shop){shops.audit(g);return null}
+   g.earlyService=true;
+   if(headToShop(g,shop,need))return true;
+   clearRejectedShop(g);
+   g.shopCooldown=Math.max(g.shopCooldown??0,getDecisions().recreationRetry);
+   return false;
+  }
   function tryUrgent(g){
    if(g.departureReason)return null;
    const need=g.toilet>=85?'toilet':g.thirst>=85?'thirst':g.hunger>=85?'hunger':null;
@@ -276,6 +291,7 @@ const ParkVisitorActivities=(()=>{
    }
    return need?false:null;
   }
+  const restRecoveryService=Object.freeze({effects:Object.freeze({stamina:1})});
   const priority={services:10,rest:20,recreation:30,carnival:40,rides:50};
   activities.register({id:'recreation',priority:priority.recreation,tryStart:startRecreation});
   for(const provider of [
@@ -284,7 +300,8 @@ const ParkVisitorActivities=(()=>{
     departureService:g=>{
      if(g.stage==='shopExit')return null;
      const shop=shops.shops.get(g.shopId);
-     return shop?.access&&!Model.isDown(shop.build)?shop.def:null;
+     return shop?.access&&!Model.isDown(shop.build)&&
+      (g.stage!=='headingShop'||(shops.canApproach??shops.canEnter)(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0))?shop.def:null;
     },
     onDeparture:g=>{
      if(g.stage!=='headingShop')return;
@@ -294,7 +311,8 @@ const ParkVisitorActivities=(()=>{
      if(shop)shops.cancel(g,shop,6);
     },tickPriority:10,tick:(dt,open)=>shops.tick(dt,onPayment,open)},
    {id:'rest',priority:priority.rest,
-    tryStart:()=>false,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick},
+    tryStart:()=>false,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick,
+    departureService:g=>{const site=rest.sites.get(g.restId);return site&&rest.open(site)?restRecoveryService:null}},
    {id:'carnival',priority:priority.carnival,leavesWhileHeading:true,
     tryStart:()=>false,advance:carnival.advance,
     tickPriority:30,tick:(dt,open)=>carnival.tick(dt,carnivalPayment,open)},
@@ -310,7 +328,7 @@ const ParkVisitorActivities=(()=>{
     route:(g,context)=>view.route(g,context,facilities,Model.items),
     publicRoute:g=>view.route(g,{},facilities,Model.items).next});
   }
-  return {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryWeatherPurchase};
+  return {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryRecovery,tryWeatherPurchase};
  }
  return {install,legacyRoute,profileFor};
 })();

@@ -12,8 +12,19 @@ const ParkVisitorBalance=(()=>{
  const takeawayDining={radius:8,elderAge:75,elderBonus:.15,seatedReliefMultiplier:1.1,seatedMoodBonus:2,reliefInterval:1};
  const visitBalance={
   checkSeconds:5,happyMood:65,happyCheckSeconds:10,veryHappyMood:85,veryHappyCheckSeconds:15,arrivalGrace:25,serviceGrace:24,criticalThreshold:96,criticalSeconds:15,
-  unhappyMood:40,urgentMood:15,plannedExtension:toSimulationSeconds(120),maxVisit:toSimulationSeconds(720),needPace:.65
+  unhappyMood:40,urgentMood:0,recoveryThreshold:65,recoverySeconds:60,recoveryAttempts:2,recoveryRetry:5,plannedExtension:toSimulationSeconds(120),maxVisit:toSimulationSeconds(720),needPace:.65
  };
+ // Shared continuous probability curve, per eligible departure check.
+ const departureCurve=[[0,1],[5,.75],[10,.45],[15,.25],[20,.15],[25,.08],[30,.04],[35,.015],[37,.009],[40,0]];
+ function unhappyChance(mood,visit=visitBalance){
+  if(!Number.isFinite(mood)||!(visit.unhappyMood>0)||mood>=visit.unhappyMood)return 0;
+  const value=Math.max(0,mood)*40/visit.unhappyMood;
+  for(let i=1;i<departureCurve.length;i++){
+   const a=departureCurve[i-1],b=departureCurve[i];
+   if(value<=b[0])return a[1]+(b[1]-a[1])*(value-a[0])/(b[0]-a[0]);
+  }
+  return 0;
+ }
  // Ordinary travel should not dominate fatigue during a full park outing.
  const walkingStaminaRate=-.065;
  const walking={needRate:1,staminaRate:walkingStaminaRate,exploring:true,accumulatesBoredom:true};
@@ -85,6 +96,6 @@ const ParkVisitorBalance=(()=>{
   const nextQueue={...queue};for(const [key,rule] of Object.entries(queueFields))nextQueue[key]=bounded(raw?.queue,key,rule,queue[key]);
   return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions,queue:nextQueue,urgency:normalizeUrgency(raw?.urgency)});
  }
- return deepFreeze({routineNeedsHzOptions,routineNeedsHz,ageProfiles,takeawayDining,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,environmentalComfort,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,accessibility,accessibilityFor,mobilityPace,ageFields,decisionFields,queueFields,normalizeTuning});
+ return deepFreeze({routineNeedsHzOptions,routineNeedsHz,ageProfiles,takeawayDining,visit:visitBalance,departureCurve,unhappyChance,needProfiles:profiles,rates,needs,events,paceProfiles,environmentalComfort,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,accessibility,accessibilityFor,mobilityPace,ageFields,decisionFields,queueFields,normalizeTuning});
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorBalance;

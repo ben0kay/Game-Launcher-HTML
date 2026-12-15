@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.460
+# GPT Theme Park — v0.5.461
+
+VISITOR departure recovery — v0.5.461: Visitors now use a gentler, continuous mood-based unhappy-departure chance and can try to satisfy severe needs before giving up. A bounded 60-second recovery opportunity uses existing food, drink, toilet and rest routing, with at most two new attempts and existing price, access and capacity rules. Other departure gates, ride queue patience and security screening remain in their existing owners. The Park Guide includes the new curve. The shared balance curve has 0% at 40% mood, 1.5% at 35%, 4% at 30%, 15% at 20%, 25% at 15% and 100% only at zero. Recovery state is session-only; existing decision cadence and public-path route ownership are retained. Critical-service grace accepts actual relief descriptors as well as legacy numeric effects. Focused policy and provider fixtures passed in isolation; full CI and browser playtest pending.
 
 SEC-02B connection indicators — Office markers show assigned/declared camera capacity from the existing cached security services. Selecting a linked camera reuses the electric overlay in read-only connected mode, anchored to its assigned office; inactive links are dashed and labelled. No new simulation work or saved state. Focused helper and overlay checks passed in isolation; live visual verification outstanding.
 

@@ -116,26 +116,81 @@ const ParkVisitors=(()=>{
   if(g.toilet>=threshold&&(!worst||g.toilet>g[worst]))worst='toilet';
   return worst;
  }
+ // Recovery episodes are bounded and never renewed by changing destinations.
+ const recoveryNeeds=['toilet','thirst','hunger','stamina'];
+ const severity=(g,need)=>need==='stamina'?100-g.stamina:g[need];
+ function worstRecoveryNeed(g,balance=visitBalance){
+  let need=null,max=balance.recoveryThreshold;
+  for(const id of recoveryNeeds){const n=severity(g,id);if(Number.isFinite(n)&&n>=balance.recoveryThreshold&&(need===null||n>max)){need=id;max=n}}
+  return need;
+ }
+ function serviceRelieves(service,need){
+  const effect=service?.effects?.[need];
+  return (typeof effect==='number'?effect:effect?.relief)>0;
+ }
+ function carriedRelief(g,need){
+  return !!g.waste?.some(item=>item.phase&&item.phase!=='finished'&&item.reliefs?.some(([id,amount])=>id===need&&amount>0));
+ }
+ function recoveryRelevant(g,balance){
+  return g.mood<balance.unhappyMood||!!criticalNeed(g,balance.criticalThreshold);
+ }
+ function recoveryStatus(g,service,open,balance=visitBalance){
+  if(!g.inside||g.screening||g.departureReason||!open||g.money<=0||g.visitTime>=balance.maxVisit||g.visitTime<balance.arrivalGrace||g.stage==='leaving'||g.stage==='outside'||g.stage==='gone')return null;
+  const worst=worstRecoveryNeed(g,balance);
+  if(!worst&&g.mood>=balance.unhappyMood){delete g.needRecovery;return null}
+  if(!worst||!recoveryRelevant(g,balance)||g.stage==='queue')return null;
+  const critical=criticalNeed(g,balance.criticalThreshold);
+  const active=recoveryNeeds.some(need=>severity(g,need)>=balance.recoveryThreshold&&(serviceRelieves(service,need)||carriedRelief(g,need)));
+  if(!g.needRecovery)g.needRecovery={until:g.visitTime+balance.recoverySeconds,attempts:0,nextAttempt:g.visitTime,exhausted:false};
+  const state=g.needRecovery;
+  if(state.exhausted||g.visitTime>=state.until)return null;
+  const pending=state.attempts<balance.recoveryAttempts;
+  if(!active&&!pending)return null;
+  // Existing admitted activities finish safely. Pending recovery does not
+  // suppress critical departure while riding or in unrelated queues.
+  const criticalService=critical&&(serviceRelieves(service,critical)||carriedRelief(g,critical));
+  return {unhappy:active||pending,critical:!!(criticalService||critical&&pending&&g.stage==='wandering')};
+ }
+ function recoveryAtNode(g,tryNeed,balance=visitBalance){
+  const state=g.needRecovery;
+  if(!state||state.exhausted||g.departureReason||g.stage!=='wandering'||g.visitTime>=state.until||g.visitTime<state.nextAttempt||state.attempts>=balance.recoveryAttempts||!recoveryRelevant(g,balance))return false;
+  const needs=recoveryNeeds.filter(id=>severity(g,id)>=balance.recoveryThreshold).sort((a,b)=>severity(g,b)-severity(g,a));
+  if(!needs.length)return false;
+  state.nextAttempt=g.visitTime+balance.recoveryRetry;
+  let deferred=false;
+  for(const need of needs){
+   if(carriedRelief(g,need))return false;
+   if(need==='stamina'?g.visitTime<(g.restRetry??0):(g.shopCooldown??0)>0){deferred=true;continue}
+   const result=tryNeed(g,need);
+   if(result===null)continue;
+   state.attempts++;
+   return result===true;
+  }
+  if(!deferred)state.exhausted=true;
+  return false;
+ }
  function departureInterval(g,parkOpen,balance=visitBalance){
   if(!parkOpen||g.money<=0||g.criticalNeed||g.visitTime>=balance.maxVisit)return balance.checkSeconds;
   if(g.mood>=balance.veryHappyMood)return balance.veryHappyCheckSeconds;
   if(g.mood>=balance.happyMood)return balance.happyCheckSeconds;
   return balance.checkSeconds;
  }
- function departureDecision(g,service,parkOpen,random,balance=visitBalance){
+ function departureDecision(g,service,parkOpen,random,balance=visitBalance,recovery=null){
   if(!parkOpen)return 'parkClosed';
   if(g.visitTime>=balance.maxVisit)return 'visitLimit';
   if(g.visitTime<balance.arrivalGrace)return null;
   const need=criticalNeed(g,balance.criticalThreshold);
-  const needsService=need&&service?.effects?.[need]>0;
+  const needsService=need&&serviceRelieves(service,need);
   const serviceGrace=needsService&&g.visitTime-g.serviceTripStart<balance.serviceGrace&&g.criticalFor<balance.criticalSeconds+balance.serviceGrace;
   if(serviceGrace)return null;
-  if(need&&g.criticalFor>=balance.criticalSeconds)return 'urgentNeed';
+  if(need&&g.criticalFor>=balance.criticalSeconds&&!recovery?.critical)return 'urgentNeed';
   // Ride queues own discretionary abandonment; security waiting has no patience cutoff.
   // Happiness still changes, but maximum boredom cannot directly interrupt waiting.
   if(g.stage==='queue'||g.screening?.phase==='waiting')return null;
-  if(g.mood<=balance.urgentMood)return 'unhappy';
-  if(g.mood<balance.unhappyMood&&random()<.12+.63*(balance.unhappyMood-g.mood)/(balance.unhappyMood-balance.urgentMood))return 'unhappy';
+  if(!recovery?.unhappy){
+   const chance=Balance.unhappyChance(g.mood,balance);
+   if(chance>=1||chance>0&&random()<chance)return 'unhappy';
+  }
   if(g.money<=0)return 'budget';
   const extension=balance.plannedExtension*Math.max(0,(g.mood-balance.unhappyMood)/(100-balance.unhappyMood));
   if(g.visitTime>=g.visitLength+extension)return 'visitComplete';
@@ -307,7 +362,7 @@ const ParkVisitors=(()=>{
    return n;
   }
   const activities=createActivityPlanner();
-  const {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryWeatherPurchase}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
+  const {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryRecovery,tryWeatherPurchase}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
    chooseNext,onPayment,random,Needs,Model:M,recreationChannels,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency});
   activities.register(waste.provider);
   // Queue forecasts are hypothetical and independent of gate connectivity, availability and RNG.
@@ -351,7 +406,8 @@ const ParkVisitors=(()=>{
   }
   function chooseNextBase(g){
    if(g.waste)waste.onPath(g);
-   if(parkOpen()&&!waste.isEating(g)&&(g.rainwearPending||g.rainwearTrip)&&tryWeatherPurchase(g))return;
+   const recoveringHere=g.stage==='wandering'&&g.needRecovery&&!g.needRecovery.exhausted&&g.visitTime<g.needRecovery.until&&g.needRecovery.attempts<balance.recoveryAttempts&&recoveryRelevant(g,balance);
+   if(parkOpen()&&!recoveringHere&&!waste.isEating(g)&&(g.rainwearPending||g.rainwearTrip)&&tryWeatherPurchase(g))return;
    const active=activities.forStage(g.stage);
    if(active?.headingStage===g.stage&&(!parkOpen()||active.advance?.(g)))return;
    if(g.stage==='leaving'){
@@ -363,6 +419,7 @@ const ParkVisitors=(()=>{
     else if(exit&&exit.side!=='south'){const p=center(g.node);g.external=[{x:p.x+exit.dx*7,z:p.z+exit.dz*7}];g.externalIndex=0}
     return}g.target=net.next[g.node];return}
    if(parkOpen()&&g.stage==='wandering'&&waste.beginPending(g,rest))return;
+   if(parkOpen()&&g.stage==='wandering'&&!waste.isEating(g)&&recoveryAtNode(g,tryRecovery,balance))return;
    if(parkOpen()&&!waste.isEating(g)&&activities.seek(g,active?.skipPrioritiesThrough))return;
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
@@ -448,7 +505,8 @@ const ParkVisitors=(()=>{
    if(g.visitTime-g.lastDepartureCheck+1e-6<departureInterval(g,open,balance))return;
    g.lastDepartureCheck=g.visitTime;
    const service=activity?.departureService?.(g)??null;
-   g.departureReason=departureDecision(g,service,open,random,balance);
+   const recovery=recoveryStatus(g,service,open&&parkOpen(),balance);
+   g.departureReason=departureDecision(g,service,open,random,balance,recovery);
    if(entertainersActive)entertainment.observe(g,encounterMinute(),
     g.stage==='wandering'||activity?.headingStage===g.stage);
   }
@@ -638,6 +696,6 @@ const ParkVisitors=(()=>{
   }
   return {setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
  }
- return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
+ return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,recoveryStatus,recoveryAtNode,visitBalance};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitors;

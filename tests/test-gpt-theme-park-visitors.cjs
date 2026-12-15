@@ -123,9 +123,12 @@ console.log('Final-age profiles, individual overlap, shared stamina rates and ac
 const intention=(changes={})=>({visitTime:50,visitLength:65,mood:80,money:12,thirst:25,hunger:20,toilet:30,criticalFor:0,...changes});
 const decide=(guest,service=null,open=true,roll=.99)=>V.departureDecision(guest,service,open,()=>roll);
 assert.equal(decide(intention({visitTime:20,mood:2})),null);
-assert.equal(decide(intention({mood:38}),null,true,.01),'unhappy');
+assert.equal(decide(intention({mood:38}),null,true,.005),'unhappy');
+assert.equal(decide(intention({mood:38}),null,true,.01),null);
 assert.equal(decide(intention({mood:38})),null);
-assert.equal(decide(intention({mood:12})),'unhappy');
+assert.equal(decide(intention({mood:12})),null);
+assert.equal(decide(intention({mood:12}),null,true,.36),'unhappy');
+assert.equal(decide(intention({mood:0})),'unhappy');
 const thirsty=intention({thirst:100,criticalFor:16,serviceTripStart:30});
 assert.equal(decide(thirsty,{effects:{thirst:40}}),null);
 assert.equal(decide(thirsty,{effects:{hunger:40}}),'urgentNeed');
