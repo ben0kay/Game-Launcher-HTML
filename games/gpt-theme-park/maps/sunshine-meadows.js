@@ -11,7 +11,7 @@ const ParkSunshineMeadows={
  frontage:{
   roadZ:114,roadWidth:8,debugWalkInOffset:7.5,eastRoadX:374,plazaWidth:108,interiorPromenadeWidth:24,bayX:40,bayZ:108,bayWidth:44,bayDepth:4,
   parkingX:40,parkingZ:148,parkingWidth:92,parkingDepth:44,
-  driveways:[4,76],coachStops:[27,53],activeCoachStop:1,
+  driveways:[4,76],coachStops:[53],activeCoachStop:0,
   parkingRows:[{z:129,aisle:0},{z:142,aisle:0},{z:154,aisle:1},{z:167,aisle:1}],
   parkingAisles:[135.5,160.5],stalls:{firstX:-2.5,count:28,spacing:3},
   eastReserve:{minX:384,maxX:436,minZ:-306,maxZ:92}
@@ -21,17 +21,16 @@ const ParkSunshineMeadows={
   area:{minU:-24,maxU:24,minV:3,maxV:25},
   waiting:[{minU:-19,maxU:-1,minV:14,maxV:24},{minU:1,maxU:19,minV:14,maxV:24}],
   bypasses:[{minU:-24,maxU:-20,minV:3,maxV:25},{minU:20,maxU:24,minV:3,maxV:25}]}],
- // GATE-06A art review only. GATE-06B replaces this preview with saved construction state.
- transportSitePreview:true,
  transportSites:[
-  {id:'parking-south-a',type:'parking',label:'South parking A',roadId:'south',along:130,recipe:'standard',price:6000},
-  {id:'parking-south-b',type:'parking',label:'South parking B',roadId:'south',along:207,recipe:'standard',price:6000},
-  {id:'parking-east-a',type:'parking',label:'East parking A',roadId:'east',along:-170,recipe:'standard',price:6000},
-  {id:'coach-west',type:'coach',label:'West coach lay-by',roadId:'south',side:'interior',along:-80,width:32,depth:10,price:1800},
-  {id:'coach-south-east',type:'coach',label:'South-east coach lay-by',roadId:'south',side:'interior',along:266,width:32,depth:10,price:1800},
-  {id:'coach-east-a',type:'coach',label:'East coach lay-by A',roadId:'east',side:'interior',along:-60,width:32,depth:10,price:1800},
-  {id:'coach-east-b',type:'coach',label:'East coach lay-by B',roadId:'east',side:'interior',along:35,width:32,depth:10,price:1800},
-  {id:'port-west',type:'port',label:'West passenger terminal',roadId:'south',along:-55,price:18000,
+  {id:'parking-south-a',type:'parking',label:'South parking A',roadId:'south',along:130,recipe:'standard',price:6000,constructionMinutes:60},
+  {id:'parking-south-b',type:'parking',label:'South parking B',roadId:'south',along:207,recipe:'standard',price:6000,constructionMinutes:60},
+  {id:'parking-east-a',type:'parking',label:'East parking A',roadId:'east',along:-170,recipe:'standard',price:6000,constructionMinutes:60},
+  {id:'coach-main-west',type:'coach',label:'Second main coach stop',roadId:'south',along:27,recipe:'main-bay-stop',price:1800,constructionMinutes:30},
+  {id:'coach-west',type:'coach',label:'West coach lay-by',roadId:'south',side:'interior',along:-80,width:32,depth:10,price:1800,constructionMinutes:30},
+  {id:'coach-south-east',type:'coach',label:'South-east coach lay-by',roadId:'south',side:'interior',along:266,width:32,depth:10,price:1800,constructionMinutes:30},
+  {id:'coach-east-a',type:'coach',label:'East coach lay-by A',roadId:'east',side:'interior',along:-60,width:32,depth:10,price:1800,constructionMinutes:30},
+  {id:'coach-east-b',type:'coach',label:'East coach lay-by B',roadId:'east',side:'interior',along:35,width:32,depth:10,price:1800,constructionMinutes:30},
+  {id:'port-west',type:'port',label:'West passenger terminal',roadId:'south',along:-55,price:18000,constructionMinutes:120,
    footprint:{minX:-130,maxX:-36,minZ:216,maxZ:272},quayX:-106,
    approachWidth:10,berthLength:42,terminal:{x:-73,z:244,width:28,depth:22}}
  ],

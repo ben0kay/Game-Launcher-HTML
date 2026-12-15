@@ -81,11 +81,11 @@ const ParkScene=(()=>{
  const shadowGeometry=ParkShadows.geometry(()=>verts,ParkModel);
  const {contactPatch}=shadowGeometry;
  const {grandEntrance,gateLeaf,perimeter}=ParkEntranceModels.create(geo,ParkModel,lamp,flower,contactPatch);
- const {gate}=ParkRoadModels.create(geo,ParkModel,grandEntrance);
+ const {gate,coachStop}=ParkRoadModels.create(geo,ParkModel,grandEntrance);
  const {parking}=ParkParkingModels.create(geo,ParkModel,lamp);
  const {arrivalGround}=ParkWaterfrontModels.create(geo,ParkModel);
- const transportSiteModels=ParkTransportSiteModels.create(geo,ParkModel,lamp,ParkParkingModels.create);
- const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,()=>gate(false),()=>{parking();transportSiteModels.drawPreview()},perimeter);
+ const transportSiteModels=ParkTransportSiteModels.create(geo,ParkModel,lamp,ParkParkingModels.create,coachStop);
+ const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,completed=>gate(false,completed),completed=>{parking();transportSiteModels.drawCompleted(completed)},perimeter);
  const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
  const carColors=ParkTransport.colors;
@@ -178,7 +178,7 @@ const ParkScene=(()=>{
   replace,upload,releaseBuffer,
   staticContact:(builds,parcels,high)=>shadowGeometry.staticContact(builds,parcels,high,perimeter),
   guestContact:(guests,high,pose)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest,pose),
-  boundary:parcels=>{gate(false);perimeter(ParkModel.boundary({parcels}));transportSiteModels.drawPreviewShadows()}
+  boundary:(parcels,completed)=>{gate(false,completed);perimeter(ParkModel.boundary({parcels}));transportSiteModels.drawCompletedShadows(completed)}
  });
  const staticChunks=ParkStaticChunks.create({upload,release:releaseMesh,vertexCount});
  const wasteRenderer=ParkGroundMessRenderer.create({upload,release:releaseMesh,models:ParkGroundMessModels.create(geo),model:ParkModel});
@@ -193,7 +193,8 @@ const ParkScene=(()=>{
   });
   for(const leaf of doorLeaves)mesh(leaf.mesh,0,-1,-leaf.side*(1-opening)*Math.PI,leaf.pivot);
  }
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null){
+ let transportArtKey=null;
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null,transportPark=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
@@ -237,9 +238,13 @@ const ParkScene=(()=>{
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  wasteRenderer.sync(waste?.groundMess,waste?.bins);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
+ const completed=ParkModel.infrastructure.completedAssets(transportPark);
+ if(landKey!==ownedKey||transportArtKey!==completed){
+  landMesh=replace(landMesh,()=>land(parcels,undefined,completed));
+  transportArtKey=completed;
+ }
  if(landKey!==ownedKey){
   landKey=ownedKey;
-  landMesh=replace(landMesh,()=>land(parcels));
   gridMesh=replace(gridMesh,()=>grid(parcels));
  }
  const availableKey=landTool?ownedKey+'+':'';
@@ -445,7 +450,7 @@ const ParkScene=(()=>{
  mesh(selectedMesh,0,-1,0,[0,0],.20);
  growthMeshes.draw(growth,mesh,selection,hover);
  const shadowMark=prof?.mark();
- const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,()=>{drawStatic();drawLeaves(mesh,gateDoor);mesh(coasterDraftMesh);drawCoasterAssembly(mesh)},selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
+ const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,()=>{drawStatic();drawLeaves(mesh,gateDoor);mesh(coasterDraftMesh);drawCoasterAssembly(mesh)},selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh),completed);
  shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh,pose);prof?.end('shadows',shadowMark);
  if(wasteRenderer.size)wasteRenderer.draw(mesh,(perspective||view).sphereVisibility(size.w,size.h));
  if(lighting.night>0)groundLights.draw(builds,revision,lighting.night,(perspective||view).sphereVisibility(size.w,size.h),mesh);

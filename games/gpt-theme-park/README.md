@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.425
+# GPT Theme Park — v0.5.426
+
+GATE-06B.2 — v0.5.426: Sunshine Meadows starts with the main car park and one active coach stop. Map transport expansions use a shared purchase, ownership and park-clock construction lifecycle. Completed parking includes its linked bridge. See [map configuration](docs/map-configuration.md) for selection, payment, save and rendering hooks.
 
 CORE-RIDE-ORG-01C — isolate Little Meadow Railway artwork and circuit in dedicated `miniature-railway.js` modules. Skyloop retains its existing `coaster.js` paths and exports; preset lookup uses the shared registry with no Skyloop fallback. Preserve compiled geometry, assembly timeline, rolling stock, pose and existing IDs. CPU scene loaders and fixed-track audit now resolve the appropriate registered circuit. Focused regression coverage extended; full CI/browser verification pending.
 

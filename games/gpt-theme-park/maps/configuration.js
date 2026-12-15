@@ -86,8 +86,7 @@ const ParkMapConfiguration=(()=>{
   const transportSites=compileTransportSites(def.transportSites,land,bounds,tile,frontage,arrival,arrivalShoreX);
   const pedestrianBridges=compilePedestrianBridges(def.pedestrianBridges,transportSites,frontage,land,bounds,tile);
   const securityPlazas=Exterior.security.compile(def.securityPlazas,entrances,frontage,land,{finite,integer,requireMap,rectangle,encloses});
-  requireMap(def.transportSitePreview===undefined||typeof def.transportSitePreview==='boolean','transport site preview');
-  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,transportSites,pedestrianBridges,securityPlazas,transportSitePreview:def.transportSitePreview===true,
+  return Object.freeze({id,tile,starter,starterTiles,bounds,land,entrances,frontage,arrival,parkingSlots,transportSites,pedestrianBridges,securityPlazas,
    keyCount,inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved,entranceEdge,arrivalShoreX});
  }
 
@@ -149,16 +148,30 @@ const ParkMapConfiguration=(()=>{
    return zs.every(z=>z<arrival.startZ||b.minX>=shore(z)-1e-7);
   };
   const point=(x,z)=>Object.freeze({x,z});
-  function claim(b,id,allowWater=false){
-   requireMap(encloses(land,b)&&!protectedAreas.some(p=>overlaps(b,p))&&!occupied.some(p=>overlaps(b,p))&&(allowWater||dry(b)),'transport site bounds/overlap '+id);
+  function claim(b,id,allowWater=false,areas=protectedAreas){
+   requireMap(encloses(land,b)&&!areas.some(p=>overlaps(b,p))&&!occupied.some(p=>overlaps(b,p))&&(allowWater||dry(b)),'transport site bounds/overlap '+id);
    occupied.push(b);
   }
-  return Object.freeze(raw.map(s=>{
+  const sites=raw.map(s=>{
    requireMap(s&&typeof s.id==='string'&&/^[a-z0-9-]+$/.test(s.id)&&!ids.has(s.id)&&typeof s.label==='string'&&s.label.length>0&&
-    Object.hasOwn(Exterior.types,s.type)&&integer(s.price)&&s.price>=0,'transport site identity');
+    Object.hasOwn(Exterior.types,s.type)&&Number.isSafeInteger(s.price*100)&&integer(s.price)&&s.price>=0,'transport site identity');
    ids.add(s.id);
    const r=f.roadSegments.find(r=>r.id===s.roadId);
    requireMap(r&&finite(s.along),'transport site road '+s.id);
+   const constructionMinutes=s.constructionMinutes??30,requires=s.requires??[];
+   requireMap(finite(constructionMinutes)&&constructionMinutes>0&&Array.isArray(requires)&&
+    requires.every(id=>typeof id==='string')&&new Set(requires).size===requires.length,'transport construction '+s.id);
+   const purchase={constructionMinutes,requires:Object.freeze([...requires])};
+   if(s.recipe==='main-bay-stop'){
+    requireMap(s.type==='coach'&&r.id==='south','transport starter bay recipe');
+    const footprint=Object.freeze({minX:s.along-5.6,maxX:s.along+5.6,minZ:f.bayNear-1,maxZ:f.bayFar});
+    requireMap(footprint.minX>=f.bayLeft+2&&footprint.maxX<=f.bayRight-2&&
+     f.coachStops.every(x=>Math.abs(s.along-x)>=11),'transport starter bay stop');
+    claim(footprint,s.id,false,protectedAreas.filter(area=>area!==starterBay));
+    return Object.freeze({...purchase,id:s.id,type:s.type,label:s.label,price:s.price,roadId:r.id,recipe:s.recipe,
+     along:s.along,footprint,capacity:1,stop:point(s.along,f.bayZ),roadAccess:point(s.along,f.roadNear),
+     pedestrianAccess:point(s.along,f.bayNear-1)});
+   }
    const side=s.side??'exterior';
    requireMap(side==='exterior'||(side==='interior'&&s.type==='coach'),'transport site side '+s.id);
    const sign=side==='interior'?-1:1,edge=r.center+sign*r.width/2,axis=r.axis;
@@ -170,7 +183,7 @@ const ParkMapConfiguration=(()=>{
    };
    const roadAccess=world(0,0);
    if(s.type==='port'){
-    return Exterior.port.compile(s,{axis,edge,r,roadAccess,finite,rectangle,requireMap,encloses,dry,arrival,shore,claim,point});
+    return Object.freeze({...Exterior.port.compile(s,{axis,edge,r,roadAccess,finite,rectangle,requireMap,encloses,dry,arrival,shore,claim,point}),...purchase});
    }
    const recipe=s.type==='parking'?Exterior.parking.recipeFor(s,requireMap):s;
    const {width,depth}=recipe;
@@ -178,12 +191,22 @@ const ParkMapConfiguration=(()=>{
     s.along-width/2>=r.from&&s.along+width/2<=r.to,'transport site dimensions '+s.id);
    const footprint=rect(-width/2,width/2,0,depth);
    claim(footprint,s.id);
-   const common={id:s.id,type:s.type,label:s.label,price:s.price,roadId:r.id,axis,side,sign,along:s.along,edge,width,depth,footprint,roadAccess};
+   const common={...purchase,id:s.id,type:s.type,label:s.label,price:s.price,roadId:r.id,axis,side,sign,along:s.along,edge,width,depth,footprint,roadAccess};
    if(s.type==='coach'){
     return Exterior.coach.compile(s,common,{world,sign,side,f,footprint,encloses,requireMap});
    }
    return Exterior.parking.compile(s,common,world,requireMap);
-  }));
+  });
+  const byId=new Map(sites.map(site=>[site.id,site])),checked=new Set(),visiting=new Set();
+  function validate(site){
+   requireMap(site&&!visiting.has(site.id),'transport site dependency');
+   if(checked.has(site.id))return;
+   visiting.add(site.id);
+   for(const id of site.requires)validate(byId.get(id));
+   visiting.delete(site.id);checked.add(site.id);
+  }
+  for(const site of sites)validate(site);
+  return Object.freeze(sites);
  }
 
  // A bridge is a fixed, non-operating pedestrian crossing linked to a parking
@@ -191,7 +214,7 @@ const ParkMapConfiguration=(()=>{
  function compilePedestrianBridges(raw,sites,f,land,bounds,tile){
   if(raw===undefined)return Object.freeze([]);
   requireMap(Array.isArray(raw)&&raw.length<=32,'pedestrian bridges');
-  const ids=new Set(),used=new Set(),occupied=[];
+  const ids=new Set(sites.map(site=>site.id)),used=new Set(),occupied=[];
   const build={minX:bounds.minX*tile,maxX:bounds.maxX*tile,minZ:bounds.minZ*tile,maxZ:bounds.maxZ*tile};
   const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
   return Object.freeze(raw.map(b=>{

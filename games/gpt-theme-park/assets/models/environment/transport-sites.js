@@ -1,8 +1,7 @@
 'use strict';
-// GATE-06A: authored transport site geometry. Pure mesh builders, no gameplay.
-// GATE-06B calls drawSite for completed sites and drawReserved for unbuilt ones.
+// Static mesh dispatch for completed transport assets and starter security.
 const ParkTransportSiteModels=(()=>{
- function create(geo,model,lamp,parkingFactory){
+ function create(geo,model,lamp,parkingFactory,coachStop){
   const Coach=typeof ParkExteriorCoachMesh!=='undefined'?ParkExteriorCoachMesh:require('./transport/coach/mesh.js');
   const Port=typeof ParkExteriorPortMesh!=='undefined'?ParkExteriorPortMesh:require('./transport/port/mesh.js');
   const Bridge=typeof ParkExteriorBridgeMesh!=='undefined'?ParkExteriorBridgeMesh:require('./transport/bridge/mesh.js');
@@ -28,24 +27,19 @@ const ParkTransportSiteModels=(()=>{
   const context={geo,basis,box,cylinder,lamp,isShadowsOnly:()=>shadowsOnly};
   const builders=Object.freeze({parking,coach:Coach.create(context),port:Port.create(context),pedestrian_bridge:Bridge.create(context)});
   const security=Security.create(context);
-  function drawSite(site){const fn=builders[site.type];if(fn)fn(site)}
-  function drawReserved(site){
-   const f=site.footprint,w=f.maxX-f.minX,d=f.maxZ-f.minZ,x=(f.minX+f.maxX)/2,z=(f.minZ+f.maxZ)/2;
-   // Minimal ground outline; port outline stays on the dry side of its quay.
-   const min=site.type==='port'?site.quayX+1:f.minX+.3,ww=f.maxX-min-.3,xx=min+ww/2;
-   for(const Z of [f.minZ+.3,f.maxZ-.3])box(xx,.065,Z,ww,.02,.18,'#b6a775');
-   for(const X of [min,f.maxX-.3])box(X,.065,z,.18,.02,d-.6,'#b6a775');
+  function drawSite(site){
+   if(site.recipe==='main-bay-stop')coachStop(site.along,shadowsOnly);
+   else builders[site.type]?.(site);
   }
-  function drawPreview(){
-   for(const s of model.MAP.transportSites??[])if(model.MAP.transportSitePreview)drawSite(s);else drawReserved(s);
-   if(model.MAP.transportSitePreview)for(const b of model.MAP.pedestrianBridges??[])drawSite(b);
-   for(const s of model.MAP.securityPlazas??[])security.plaza(s);
+  function drawCompleted(assets=[]){
+   for(const asset of assets)drawSite(asset);
+   for(const plaza of model.MAP.securityPlazas)security.plaza(plaza);
   }
-  function drawPreviewShadows(){
-   if(!model.MAP.transportSitePreview&&!model.MAP.securityPlazas?.length)return;
-   shadowsOnly=true;try{drawPreview()}finally{shadowsOnly=false}
+  function drawCompletedShadows(assets){
+   shadowsOnly=true;
+   try{drawCompleted(assets)}finally{shadowsOnly=false}
   }
-  return {drawSite,drawReserved,drawPreview,drawPreviewShadows,securitySignal:security.signal};
+  return {drawSite,drawCompleted,drawCompletedShadows,securitySignal:security.signal};
  }
  return {create};
 })();

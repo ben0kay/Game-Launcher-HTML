@@ -58,3 +58,6 @@ OPS-06G: existing optional `staff[].retention` (`tenure`, `lowMinutes`) remains 
 
 
 OPS-08A: optional `finance` ledger version 1 stores tracking start minute, opening cash in cents, categorized lifetime credit/debit pairs and at most 365 ordered park-day rows. Normalization validates and copies it without mutating the source; missing legacy history is valid, starts when the park opens, and does not invent prior payments. Existing statistics/payroll and actual cash remain authoritative. Old payload version remains 3. No utility liabilities are stored by this foundation.
+
+
+GATE-06B.2 adds optional `transportSites` records to the existing payload. A completed purchase stores `{id}`; active construction also stores `startedAt` and `completesAt` on the saved park clock. Missing records leave expansions unpurchased. Linked bridge state derives from the parent parking purchase. Normalization validates purchased IDs, dependencies, and deadlines, restores elapsed work at the saved clock, and retains the original deadline. Loading never charges again or advances work using wall time.

@@ -2,7 +2,7 @@
 const ParkTerrainModels=(()=>{
  function create(geo,ParkModel,arrivalGround,gate,parking,perimeter){
  const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface}=geo;
- function land(parcels=[],segments=ParkModel.boundary({parcels})){
+ function land(parcels=[],segments=ParkModel.boundary({parcels}),completed){
   const L=ParkModel.LAND,w=L.maxX-L.minX,end=ParkModel.ARRIVAL.startZ;
   box((L.minX+L.maxX)/2,-.85,(L.minZ+end)/2,w,.85,end-L.minZ,palette.ground);
   // Unowned meadow is muted; starter and purchased parcels retain the original bright overlay.
@@ -15,7 +15,8 @@ const ParkTerrainModels=(()=>{
   }
   const size=ParkModel.PLOT*ParkModel.TILE;
   for(const p of parcels)box(p.x*2+size/2,.037,p.z*2+size/2,size,.008,size,surface(palette.grass2,'meadow'));
-  gate();parking();perimeter(segments);
+  gate(completed);parking(completed);
+  perimeter(segments);
  }
  function grid(parcels=[]){
   const S=ParkModel.STARTER,T=ParkModel.TILE;

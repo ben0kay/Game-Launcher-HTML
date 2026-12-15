@@ -34,7 +34,7 @@ const ParkShadows=(()=>{
  }
  // Per-renderer caches. Scene decides when to execute these two ordered passes.
  function create(gl,loc,shadowSupported,{replace,upload,releaseBuffer,staticContact,guestContact,boundary}){
- let boundaryShadowMesh,boundaryShadowKey=null,contactMesh,contactGuests,contactKey=null;
+ let boundaryShadowMesh,boundaryShadowKey=null,transportShadowKey=null,contactMesh,contactGuests,contactKey=null;
  function beginGroundShade(clear){
   if(clear)gl.clear(gl.STENCIL_BUFFER_BIT);
   gl.enable(gl.STENCIL_TEST);
@@ -73,16 +73,16 @@ const ParkShadows=(()=>{
  }
  // Project existing silhouettes once per pixel. A stencil mask keeps the
  // overlapping triangles of each object from repeatedly darkening the ground.
- function drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh,drawTemporary=null){
+ function drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh,drawTemporary=null,completed=null){
   if(!dynamicShadows||!shadowSupported){
    if(boundaryShadowMesh){releaseBuffer(boundaryShadowMesh.buffer);boundaryShadowMesh=null;boundaryShadowKey=null}
    return;
   }
   const shadow=sun.shadow;
   if(!shadow.alpha)return;
-  if(boundaryShadowKey!==ownedKey){
-   boundaryShadowKey=ownedKey;
-   boundaryShadowMesh=replace(boundaryShadowMesh,()=>boundary(parcels));
+  if(boundaryShadowKey!==ownedKey||transportShadowKey!==completed){
+   boundaryShadowKey=ownedKey;transportShadowKey=completed;
+   boundaryShadowMesh=replace(boundaryShadowMesh,()=>boundary(parcels,completed));
   }
   beginGroundShade(true);
   gl.uniform3f(loc.uShadow,shadow.x,shadow.z,shadow.alpha);

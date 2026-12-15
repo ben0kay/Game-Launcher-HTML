@@ -27,3 +27,12 @@ Use the [map regression](../../../tests/test-gpt-theme-park-map-configuration.cj
 
 
 GATE-08B security balance — v0.5.420: starter scanners take 1 simulation second instead of 4. Security waiting has no individual queue-patience abandonment roll, even at maximum boredom; age-based boredom, existing wait frustration and needs continue unchanged. Existing closure/access-loss cancellation, critical needs and maximum exterior visit limit remain; general departure decisions before/after the waiting phase remain. Ride queue tolerance and its debug tuning are unchanged. FIFO, standing capacity, entry fees and exits unchanged. Walking to/from the scanner still occupies a lane, so 120 scans per simulation minute is only the theoretical service-only maximum. No new engine or save fields.
+
+
+## Transport infrastructure ownership
+
+Author each expansion in `transportSites` with a stable ID, a physical recipe, a whole-dollar price, and `constructionMinutes` in park minutes (default 30). Use optional `requires` for site IDs that must be completed before purchase. The compiler validates prerequisite references and cycles. A bridge's existing `parkingSiteId` links its purchase and completion to the lot. The `main-bay-stop` coach recipe uses the original bay paint and sign at its authored coordinate.
+
+`ParkModel.infrastructure` owns the lifecycle. Use `siteAt(x,z)` with world coordinates from the scene picker, or `siteFor(id)` for a stable selection. Use `footprints(id)` for world rectangles including linked geometry and approaches. Check `quote(park,id)` for price, affordability and a reason code, then call `purchase(park,id)` to revalidate, charge construction costs and start work. Successful purchases can refresh the HUD through the existing invalidation path. Select a linked bridge by its own ID and use the quote's `linkedTo` when offering its parent purchase. Read `status(park,id)` for state, remaining park minutes and fraction complete.
+
+The normal park tick calls `finishConstruction(park)`. The frozen list from `completedAssets(park)` doubles as the static art revision and feeds the existing terrain and shadow batches. The list includes each finished site's linked bridge. Vehicle providers continue using the original starter destinations.
