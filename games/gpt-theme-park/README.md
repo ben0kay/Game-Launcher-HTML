@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.564
 
+Roadmap planning — ORG-ASSET-01–04 extend Major Plan 1 with catalogue-aligned asset folders, a minimal Codex Lemonade Stand extraction pilot, ChatGPT migration batches and focused ownership/parity review. Shared registries, rendering, props and simulation remain in their existing owners; no runtime changes or version bump. Existing ORG-05 verification status retained.
+
 DEV-TUNE-02: Settings → Developer now has registry-generated Staff and Visitors category buttons, five independent visitor continuous need multipliers (stamina drain/recovery, hunger, thirst, toilet), and reset current category/all controls. Existing staff IDs and device preferences preserved. Default 1× retains original balance. Visitor engine reads one tuning snapshot per step; staggered needs retain the snapshot used for elapsed time and flush before switching to new tuning, with no new population scan. One-off service relief, age/personality, patience, thresholds and save format unchanged. Focused regressions added; full CI and live UI verification pending.
 
 Fixed upgrade drawer and debug minimize: the independent absolute-positioned drawer opens on the left without participating in the main inspector or footer grid. The larger Upgrades action sits in the shared preview column above Utilities. Narrow screens overlap the inspector rather than resizing it. The desktop debug header can collapse and restore its content without changing active tab, simulation flags or ongoing tools. Focused regressions added; full CI and live layout verification pending.

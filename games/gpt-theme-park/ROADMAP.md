@@ -186,9 +186,9 @@ The original Living Theme Park development plan is retired. The title/menu, navy
 
 ## Major Plan 1 — Code Organization & Structure
 
-**In progress — 5 phases (ORG-04 has 4 subphases)** · `gpt-park-code-organization`
+**In progress — 5 original phases + 4 asset organization phases (ORG-04 has 4 subphases)** · `gpt-park-code-organization`
 
-Five behavior-preserving technical passes to organize legacy root files, gradually simplify the model and app facades, and verify identical gameplay, visuals, saves, performance and offline behavior. No new features, tuning or engine rewrite. Builds on completed CORE/VIS foundations.
+Five original behavior-preserving technical passes plus four catalogue-aligned asset organization phases. Group unique building code by actual build catalogue category/subcategory while preserving shared foundations, gameplay, visuals, saves, performance and offline behavior. Codex handles only the Lemonade Stand foundation pilot; ChatGPT migrates remaining assets and verifies ownership.
 
 The original Living Theme Park plan remains retired. This is a new path with new stable IDs; it does not reuse old completion keys. CORE (Plan 7), completed VIS and active PERF/GFX retain their existing ownership. Execute ORG phases in order; each phase must preserve behavior independently.
 
@@ -260,6 +260,37 @@ Build upon the existing game rather than recreating it. This is strictly a behav
 - Verify the final folder inventory and document the public entry points and responsibility boundaries in README.md and relevant scoped AGENTS.md. Audit all relative paths, classic script dependency order, CommonJS exports, HTML/CSS URLs, tests, docs, service worker scope and precache/version alignment; add lightweight static regression checks where useful to prevent missing references or duplicate runtime modules. Keep public launch URLs, save keys and installed PWA scope intact.
 - Compare baseline and final seeded simulation, save round-trips, queue/ride/service/staff/research flows, construction, land, controls, screenshots and render metrics under equivalent settings. Verify desktop and portrait mobile, GPU/fallback, menu, debug, audio and offline cold/warm startup as tools permit. Run node core/check.cjs and relevant browser tests; report actual outcomes, benchmark variance and gaps, not inferred success.
 - Do not repeat completed CORE/VIS work or optimize as part of this plan; any discovered gameplay, visual or performance issue belongs in its owning plan unless it is a regression caused by ORG. Mark only verified phases implemented, retain stable IDs and keep each change independently reviewable/revertible.
+
+The catalogue-aligned asset extension builds on the existing ORG/CORE/VIS and shared visual library foundations. ORG-05 full parity remains outstanding; preserve that status. No requirement to finish unrelated device audits before the isolated pilot, but verify its relevant baseline first.
+
+### ORG-ASSET-01 — Catalogue-aligned asset foundation & Lemonade pilot (Codex)
+
+**Planned** · `gpt-park-org-asset-01`
+
+- Build upon the existing game rather than recreating it. Read latest main, root/local AGENTS, relevant lessons and building-creation ownership contract; inspect only Lemonade, kiosk aggregation, existing registry and loading/test dependencies. Use assets/buildings/<catalogueCategory>/<catalogueGroup>/<asset-slug>/ (omit group for ungrouped categories), using actual registry keys; folder names are not save IDs. Keep public IDs, registration/order and legacy aliases stable.
+- Extract only Lemonade Stand definition and visual ownership (normal model, immersive layers and unique motion; split files only where cohesive). Reuse existing shared primitives/props, shop service, visual registry and immersive engine. Keep existing category/model aggregators as thin composition adapters. Use current classic-script/CommonJS patterns; no new registry, loader, runtime discovery, framework, bundler, generated manifest or mass migration. Preserve exact geometry, bounds, construction, prices, service, pose callbacks and cache behavior.
+- Update only affected script order, CommonJS paths, precache/version references and focused tests; prove the pilot via existing registration/startup, standard/immersive asset preview and motion parity checks, including default/offline loading and stable save IDs. Record unavailable live checks. Add a concise canonical folder/ownership recipe and one migration checklist to existing building-creation standard; AGENTS links to it and directs AI to requested asset first. Stop after one working Lemonade pilot; no broader audit or future phases.
+
+### ORG-ASSET-02 — Shop & attraction migration (ChatGPT)
+
+**Planned** · `gpt-park-org-asset-02`
+
+- After verified ORG-ASSET-01, migrate Burger Stand first, then other shops and attractions in small independently reversible catalogue-group batches. Co-locate unique definitions, normal/immersive geometry, motion and existing asset-specific interaction declarations where present; shared service, activity and interaction engines stay in their current owners. Preserve model aliases and use existing aggregators. Do not invent new behavior or placeholder files.
+- Use the pilot checklist, focused asset/registry/preview/startup tests and required path/cache updates for each batch. Keep legacy variants or non-public linked add-ons beside the owning asset when appropriate; never expose them in the catalogue. Stop and isolate genuinely cross-system blockers instead of broad rewrites.
+
+### ORG-ASSET-03 — Ride, facility & scenery migration (ChatGPT)
+
+**Planned** · `gpt-park-org-asset-03`
+
+- Apply the proven pattern in small catalogue-group batches for rides, facilities and scenery. Keep genuinely shared visual families, track engines, geometry, staffing, maintenance, research/upgrade registries, inspectors and simulation in existing shared modules; local files contain unique authored content and capability declarations only. A shared model may serve multiple asset definitions without cloning it. Keep legacy footprints/model IDs and linked add-ons compatible; non-catalogue infrastructure remains with its current owner unless a clear local owner exists.
+- Use existing category keys and stable readable slugs, not UI labels or future placeholder groups. Avoid empty directories, compulsory index/animation/immersive files, or relocating shared libraries merely for symmetry. Repeat focused model/definition/preview/animation/startup and cache checks; defer substantial cross-system exceptions to a separately scoped Codex task only if needed.
+
+### ORG-ASSET-04 — Ownership cleanup & focused parity (ChatGPT)
+
+**Planned** · `gpt-park-org-asset-04`
+
+- Review migrated ownership and remove only proven obsolete adapters or duplicate implementations; retain needed public/legacy facades. Check catalogue IDs/order, registration coverage, aliases, classic/CommonJS loading, offline precache, docs and test paths with existing guards. Verify normal/immersive previews, construction, motion, saved legacy parks and desktop/mobile startup as available; run node core/check.cjs and distinguish baseline failures from migration regressions.
+- Keep the existing registry as the catalogue source of truth; do not create a second taxonomy. Add a lightweight ownership check only if existing tests cannot cover the invariant. Record migration exceptions and final authoring recipe. No feature, balance, visual or performance redesign; no claim of FPS or token savings without evidence.
 
 ## Major Plan 2 — Visitor Life, Families & All-Ages Park
 
