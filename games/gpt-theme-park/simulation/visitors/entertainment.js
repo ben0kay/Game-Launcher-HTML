@@ -12,6 +12,9 @@ const ParkEntertainment=(()=>{
   const welcomeWindow=Calendar.toSimulationSeconds(policy.welcomeMinutes);
   const queueDuration=Calendar.toSimulationSeconds(policy.queueMinutes);
   const output={},recent=[],statistics=Statistics.create();
+  const spread=Calendar.toSimulationSeconds(policy.checkSpreadMinutes),slots=policy.checkSpreadSlots;
+  const metrics={queries:0,encounters:0,candidates:0};
+  let recentCursor=0;
   let queueRoute=null,queueMouth=null;
   const maxRadius=Math.max(...policy.grades.map(grade=>grade.radius));
   function queueApproach(tile){
@@ -53,13 +56,16 @@ const ParkEntertainment=(()=>{
    if(!queued&&!walking)return false;
    const net=network(),ride=queued?queueRide(guest):null,tile=queued?ride?.entryKey:guest.node;
    if(!publicTile(net,tile))return false;
-   const {x,z}=model.tilePosition(tile);
    const guestX=guest.x/model.TILE-.5,guestZ=guest.z/model.TILE-.5;
-   // The connected queue mouth is the only public access for an entertainer.
-   if(queued&&(!ride.route||(guestX-x)**2+(guestZ-z)**2>policy.queueEntryTiles**2))return false;
+   // Only queues need the mouth coordinates.
+   if(queued){
+    const {x,z}=model.tilePosition(tile);
+    if(!ride.route||(guestX-x)**2+(guestZ-z)**2>policy.queueEntryTiles**2)return false;
+   }
    queueRoute=ride?.route;queueMouth=tile;
    const strength=influence.strongest(happiness,guestX,guestZ,output,queued?queueApproach:null);
    queueRoute=null;
+   metrics.queries++;metrics.candidates+=output.candidates;
    if(!strength)return false;
    const entrance=guest.entertainmentEntrance;
    let welcome=false;
@@ -87,11 +93,33 @@ const ParkEntertainment=(()=>{
    }
    guest.entertainmentReadyAt=guest.visitTime+cooldown;
    guest.entertainmentEntrance=null;
-   if(recent.length===policy.outcomeLimit)recent.shift();
-   recent.push(outcome);
+   if(recent.length<policy.outcomeLimit)recent.push(outcome);
+   else{recent[recentCursor]=outcome;recentCursor=(recentCursor+1)%policy.outcomeLimit;}
+   metrics.encounters++;
    return true;
   }
-  return {observe,coverage,statistics:statistics.read,hasActivity:()=>recent.length>0||influence.hasStaffSources(roleId),active:()=>influence.hasStaffSources(roleId),recent:()=>recent.map(row=>({...row}))};
+  // Offset the first check by stable visitor ID, independent of gameplay RNG.
+  // A synchronized debug spawn must not deliver every encounter in one step.
+  // Retain the existing mood-based check intervals and one guest-wide cooldown.
+  function observeDue(guest,parkTimestamp,walking,interval=spread){
+   const now=guest.visitTime;
+   if(guest.entertainmentNextCheck===undefined){
+    const phase=((guest.id-1)%slots+slots)%slots;
+    guest.entertainmentNextCheck=now+phase*spread/slots;
+   }
+   if(now+1e-6<guest.entertainmentNextCheck)return false;
+   const ready=guest.entertainmentReadyAt??0;
+   if(now<ready){guest.entertainmentNextCheck=ready;return false;}
+   guest.entertainmentNextCheck=now+interval;
+   if(!observe(guest,parkTimestamp,walking))return false;
+   guest.entertainmentNextCheck=Math.max(guest.entertainmentNextCheck,guest.entertainmentReadyAt);
+   return true;
+  }
+  function resetMetrics(){metrics.queries=metrics.encounters=metrics.candidates=0;}
+  function recentSnapshots(){
+   return Array.from({length:recent.length},(_,i)=>({...recent[(recentCursor+i)%recent.length]}));
+  }
+  return {observe,observeDue,metrics,resetMetrics,coverage,statistics:statistics.read,hasActivity:()=>recent.length>0||influence.hasStaffSources(roleId),active:()=>influence.hasStaffSources(roleId),recent:recentSnapshots};
  }
  return {create};
 })();

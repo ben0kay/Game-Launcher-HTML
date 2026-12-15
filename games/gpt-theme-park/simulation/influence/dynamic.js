@@ -122,9 +122,11 @@ const ParkDynamicInfluence=(()=>{
       if((profile&&row.profile!==profile)||(row.profile.parkOpenOnly&&!open))continue;
       const dx=row.x-x,dz=row.z-z,distance=dx*dx+dz*dz;
       if(distance>limit||(profile&&distance>=best))continue;
+      const channelEffect=profile?null:row.profile.effects.get(channel);
+      if(!profile&&(!channelEffect||distance>channelEffect.limit))continue;
       if((row.staffRole&&row.owner.node!==row.tile)||!row.profile.eligible(row.owner))continue;
       if(profile){best=distance;continue;}
-      const value=row.profile.effects.get(channel)?.valueAt(distance);
+      const value=channelEffect.valueAt(distance);
       if(!(value>0)||(accept&&!accept(row.tile)))continue;
       if(value>best||(out&&value===best&&(row.id<bestId))){
        best=value;

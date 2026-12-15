@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.462
+# GPT Theme Park — v0.5.463
+
+OPS-10E.1 — Stagger first entertainment checks over five park minutes in 50 stable visitor-ID phases; repeat checks keep the existing mood-based intervals and 45-minute cooldown. Admission welcomes use the same schedule. No visitor capacity cap or balance changes. A fixed diagnostic ring, early channel rejection and a cheap non-performer render guard reduce work. Isolated actual-module stress fixtures at 500/1,000/2,500/5,000 co-located visitors reduced peak encounters per 0.1 simulation-second slice from 500/1,000/2,500/5,000 to 10/20/50/100 with identical delivered totals. This is an operation-count result, not measured FPS. Debug captures include query, candidate and encounter counts and frame peaks. Full park/device profiling and balance remain open.
 
 LITTER cleanliness sensitivity — v0.5.462: Children, teenagers, adults and older adults now react differently to nearby litter and full bins (0.25×, 0.50×, 1.00× and 1.25× baseline happiness drain). Each visitor varies by ±10% relative to their age baseline. Existing detection, memory, disposal, absolute mood-loss cap and park cleanliness scoring remain unchanged. The Park Guide and Visitor Lab use the shared balance. Stable per-guest variation preserves existing RNG order; no additional searches, timers, or save fields. Focused profile, exposure, cap and unchanged rating checks passed in isolation; full CI and live gameplay pending.
 

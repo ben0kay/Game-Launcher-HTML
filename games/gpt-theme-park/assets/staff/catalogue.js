@@ -9,7 +9,7 @@ const ParkStaffCatalogue=(function(){
    {wage:80,radius:7,happiness:6,boredom:20}
   ].map(Object.freeze)),
   ages:Object.freeze({Child:1.5,Teen:.8,Adult:1,'Older adult':1.1}),
-  cooldownMinutes:45,welcomeMinutes:15,queueMinutes:8,queueEntryTiles:1.5,maxQueueRelief:.6,outcomeLimit:64,
+  cooldownMinutes:45,checkSpreadMinutes:5,checkSpreadSlots:50,welcomeMinutes:15,queueMinutes:8,queueEntryTiles:1.5,maxQueueRelief:.6,outcomeLimit:64,
   falloff:(distance,radius)=>1-distance/(radius+1)
  });
  // Stable cosmetic identity, independent of gameplay RNG and qualification.

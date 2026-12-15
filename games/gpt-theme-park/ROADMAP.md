@@ -752,8 +752,9 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 #### OPS-10E — Performance, balancing & integrated verification (Codex)
 
-**Planned** · `ops-10e`
+**In progress — OPS-10E.1 load smoothing implemented in v0.5.463; integrated performance/balance verification pending** · `ops-10e`
 
+- OPS-10E.1 — Stagger first entertainment checks over five park minutes in 50 stable visitor-ID phases; repeat checks keep the existing mood-based intervals and 45-minute cooldown. Admission welcomes use the same schedule. No visitor capacity cap or balance changes. A fixed diagnostic ring, early channel rejection and a cheap non-performer render guard reduce work. Isolated actual-module stress fixtures at 500/1,000/2,500/5,000 co-located visitors reduced peak encounters per 0.1 simulation-second slice from 500/1,000/2,500/5,000 to 10/20/50/100 with identical delivered totals. This is an operation-count result, not measured FPS. Debug captures include query, candidate and encounter counts and frame peaks. Full park/device profiling and balance remain open.
 - Profile the shared OPS-10B index with representative staff and guest populations.
 - Test no-entertainer parity, all qualification/age combinations, distance falloff, overlapping sources, shared cooldown, boredom elapsed consistency, queue vs attendant independence, gate admissions, patrol routing, breaks, payroll suspension, dismissal, closure, saves/old saves, pause and 1×/2×/4×. Test all routine-needs modes and independent parks; do not introduce offline rewards or save compatibility regressions.
 - Compare actual visitor happiness, unhappy departures, park-time stay, encounters per wage, overlap and queue outcomes for gate/plaza/queue/quiet-area patrols. Tune provisional values without making unmet needs irrelevant. Measure warmed 1,000+ guest desktop/mobile simulation and crowd cost; no claimed FPS without evidence. Run focused tests and core/check.cjs; document results and outstanding checks. Keep OPS-09 shifts and SHOW-06 venue staffing separate.

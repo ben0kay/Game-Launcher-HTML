@@ -153,7 +153,7 @@ const ParkCrowdRenderer=(()=>{
     }
    }
    if(previous!==detail)lodHistory.set(g,detail);
-   const gesture=Templates.gestureFrame?.(g,minute,animate,detail,entertainment,gestureCoverage)??0;
+   const gesture=g.uniform?.gesture?(Templates.gestureFrame?.(g,minute,animate,detail,entertainment,gestureCoverage)??0):0;
    const t=guestTemplate(g,detail,gpu?.retireTemplate,gesture);
    if(prof){const i=detail==='high'?0:detail==='medium'?1:2;lodCounts[i]++;lodTriangles[i]+=t.length/vertexStride/3}
    templates[index]=t;count+=t.length/vertexStride*gpuStride;

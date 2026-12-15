@@ -484,7 +484,7 @@ const ParkVisitors=(()=>{
    walking.arrived(g);g.previous=g.node;g.node=g.target;g.target=null;
    if(admitting&&entertainment){
     g.entertainmentEntrance=g.node;
-    if(entertainersActive)entertainment.observe(g,encounterMinute(),true);
+    if(entertainersActive)entertainment.observeDue(g,encounterMinute(),true,departureInterval(g,true,balance));
    }
    chooseNext(g);
   }
@@ -510,8 +510,6 @@ const ParkVisitors=(()=>{
    const service=activity?.departureService?.(g)??null;
    const recovery=recoveryStatus(g,service,open&&parkOpen(),balance);
    g.departureReason=departureDecision(g,service,open,random,balance,recovery);
-   if(entertainersActive)entertainment.observe(g,encounterMinute(),
-    g.stage==='wandering'||activity?.headingStage===g.stage);
   }
   function step(dt,prof,detailed=false,requestedHz=0,movementHz=0){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
@@ -529,6 +527,7 @@ const ParkVisitors=(()=>{
    const open=parkOpen(),closing=gateAdmission?.state==='closing',screeningOpen=open&&!!arrivalRoots().length;
    if(entertainment){
     entertainersActive=open&&entertainment.active();
+    entertainment.resetMetrics();
    }
    const rainActive=rainwear.active();if(rainActive)rainwear.advance(dt);
    security?.tick(dt,screeningOpen);
@@ -621,6 +620,8 @@ const ParkVisitors=(()=>{
       releases--;
      }
      checkDeparture(g,dt,gateAdmission?true:open,activity);
+     if(entertainersActive&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0))
+      entertainment.observeDue(g,encounterMinute(),g.stage==='wandering'||activity?.headingStage===g.stage,departureInterval(g,open,balance));
      if(g.waste){
       waste.update(g);
       if(g.stage==='wandering'||g.stage==='leaving'||activity?.headingStage===g.stage)waste.onPath(g);
@@ -673,6 +674,9 @@ const ParkVisitors=(()=>{
     const eligible=moveHz?m.eligible:m.updates;
     prof.count('movementFlushes',m.flushes);prof.count('movementEligibleTime',eligible*m.seconds);
     prof.count('movementEffectiveUpdates',eligible-m.deferred);
+   }
+   if(prof?.count&&entertainment){
+    const m=entertainment.metrics;prof.count('entertainmentQueries',m.queries);prof.count('entertainmentEncounters',m.encounters);prof.count('entertainmentCandidates',m.candidates);
    }
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
