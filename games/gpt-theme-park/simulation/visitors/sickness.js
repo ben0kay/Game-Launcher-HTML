@@ -12,7 +12,7 @@ const ParkVisitorSickness=(()=>{
   const events=new Map();
   function cancel(g){
    if(!events.delete(g))return false;
-   delete g.sicknessPending;
+   delete g.sicknessPending;delete g.sicknessProgress;
    if(g.stage===stage){g.stage='wandering';g.thought='curious';g.thinkIn=0;}
    return true;
   }
@@ -35,19 +35,19 @@ const ParkVisitorSickness=(()=>{
     if(!g.inside||g.departureReason||!canHold(g)||g.stage!==(event.active?stage:'wandering')){
      cancel(g);continue;
     }
-    if(clock+1e-9<event.due)continue;
+    if(clock+1e-9<event.due){if(event.active)g.sicknessProgress=Math.max(0,Math.min(1,1-(event.due-clock)/defaults.holdSeconds));continue;}
     if(event.active){cancel(g);continue;}
     const sick=roll()<defaults.chance,tile=sick?physicalTile(g):null;
     if(!sick||tile===null){cancel(g);continue;}
     delete g.sicknessPending;
     applyMood(g,-defaults.moodPenalty);
     mess.place('vomit',tile,g.id);
-    g.stage=stage;g.thought='motionSickness';
+    g.sicknessProgress=0;g.stage=stage;g.thought='motionSickness';
     event.active=true;event.due=clock+defaults.holdSeconds;
    }
   }
   const activity={id:'motion-sickness',priority:1000,managedStages:[stage],tryStart:()=>false,
-   needsProfile:()=> 'waiting',thoughts:{motionSickness:{icon:'!',label:'Feeling sick after a thrill ride',color:'orange'}}};
+   needsProfile:()=> 'waiting'};
   return {rideCompleted,advance,cancel,activity,get pendingCount(){return events.size;}};
  }
  return {create,defaults,stage,trait,eligibleRide};

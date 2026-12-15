@@ -1,6 +1,19 @@
 'use strict';
 const ParkCharacterTemplates=(()=>{
  // Carried items are visible in public travel/queue poses only, not inside service geometry.
+ const actionKind=g=>!g.role&&g.stage==='motionSickness'?'sickness':g.role&&g.uniform?.tool==='mop'&&g.job?.phase==='work'&&g.job.target?.presentation==='mop'?'mop':null;
+ const stationaryPose=g=>actionKind(g)!==null;
+ function actionFrame(g,minute,animate,detail){
+  const kind=actionKind(g);if(!kind)return 0;
+  if(!animate||detail==='low')return 2;
+  if(kind==='sickness'){
+   const p=g.sicknessProgress??0;
+   return p<.15||p>.85?1:p<.30||p>.70?2:3;
+  }
+  // Three cached stroke positions on the simulation clock; no wall-time timers.
+  const phase=((Number.isFinite(minute)?minute:0)%1.2+1.2)%1.2;
+  return phase<.3?1:phase<.6?2:phase<.9?3:2;
+ }
  const carryStages=new Set(['wandering','headingRide','headingShop','headingRest','headingCarnival','queue','queueExit','leaving','outside']);
  // Character-specific detail; never modify the shared world geometry settings.
  function detailGeometry(geo,segments,rings,rodSides){
@@ -29,16 +42,17 @@ const ParkCharacterTemplates=(()=>{
    return [key,{...ParkCharacterBody.create(geometry,ParkCharacterClothing.create(geometry),ParkCharacterHair.create(geometry),equipment,ParkCharacterStaff.create(geometry,equipment)),merchandise:equipment.merchandise}];
   }));
   const guestTemplates=new Map();
- function guestTemplate(g,detail='high',retire,gesture=0){
+ function guestTemplate(g,detail='high',retire,gesture=0,frame){
   if(!Object.hasOwn(bodies,detail))detail='high';
   const lying=!!g.medicalBasis&&!g.role;
   const medicalCarry=g.role&&['front','rear','escort'].includes(g.medicalCarry)?g.medicalCarry:null;
   const seated=!lying&&ParkCharacterBody.seatedPose(g),pose=seated?'seated':'normal';
+  const action=actionKind(g),actionPose=action?(Number.isInteger(frame)&&frame>=1&&frame<=3?frame:2):0;
   gesture=!seated&&detail!=='low'&&g.uniform?.gesture&&Number.isInteger(gesture)&&gesture>=1&&gesture<=6?gesture:0;
   const owned=g.role?undefined:g.merchandise,top=owned?.top,item=owned?.carry,rainwear=owned?.weatherCarry?g.rainwearEquipped:null;
   const active=rainwear??item;
   const carry=active&&!lying&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?active:null;
-  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(lying?':medical-lying':medicalCarry?':medical-'+medicalCarry:'')+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'');
+  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(lying?':medical-lying':medicalCarry?':medical-'+medicalCarry:'')+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'')+(action?':'+action+actionPose:'');
   const {visitorBody,legacyBody,merchandise}=bodies[detail];
   let cached=guestTemplates.get(g.id);
   if(cached?.guest!==g){cached={guest:g,top,item,rainwear};guestTemplates.set(g.id,cached)}
@@ -62,10 +76,10 @@ const ParkCharacterTemplates=(()=>{
   if(g.appearance&&!g.role){
    // Only on cache miss: overlay clothing data without changing base appearance.
    const dressed=top?.model==='garment'?{...visual,appearance:{...visual.appearance,top:top.top,topColor:top.color}}:visual;
-   visitorBody(dressed,s,bodyY,seated,chair);
+   visitorBody(dressed,s,bodyY,seated,chair,action==='sickness'?actionPose:0);
   }
   else{
-  legacyBody(visual,s,bodyY,seated,chair,gesture);
+  legacyBody(visual,s,bodyY,seated,chair,gesture,action==='sickness'?actionPose:0,action==='mop'?actionPose:0);
   }
   if(carry)merchandise(carry,s,bodyY);
   const data=new Float32Array(verts);verts=[];cached[cacheKey]=data;return data;
@@ -74,6 +88,6 @@ const ParkCharacterTemplates=(()=>{
  function clear(){guestTemplates.clear()}
   return {guestTemplate,cache:guestTemplates,prune,clear};
  }
- return {create,gestureFrame};
+ return {create,gestureFrame,actionFrame,stationaryPose};
 })();
 if(typeof module!=='undefined')module.exports=ParkCharacterTemplates;

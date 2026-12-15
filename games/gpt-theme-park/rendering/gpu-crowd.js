@@ -3,6 +3,7 @@
 // bounded float atlas, shared vertex-index streams, compact per-instance pose.
 const ParkGpuCrowd=(()=>{
  const Settings=typeof ParkSettings!=='undefined'?ParkSettings:require('../persistence/settings.js');
+ const Templates=typeof ParkCharacterTemplates!=='undefined'?ParkCharacterTemplates:require('../assets/models/characters/templates.js');
  const PAGE_SIZE=32,STRIDE=16,BUDGET=Settings.DEFAULT_ATLAS_BUDGET_MIB*1048576;
  const PAGE_OPTIONS=Object.freeze([32,64,128,256]),DESKTOP_PAGE_SIZE=128,COMPACT_LIMIT=8;
  const PAGE_CAPACITIES=Object.freeze([1,2,4,8,16,32,64,128,256]);
@@ -61,7 +62,7 @@ const ParkGpuCrowd=(()=>{
    (basis?Number.isFinite(g.y)&&finiteAxis(basis.right)&&finiteAxis(basis.up)&&finiteAxis(basis.forward):Number.isFinite(g.heading));
  }
  function writeInstance(dst,o,g,slot,animate){
-  const basis=g.rideBasis??g.medicalBasis,walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&Number.isFinite(g.walk);
+  const basis=g.rideBasis??g.medicalBasis,walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&!Templates.stationaryPose(g)&&Number.isFinite(g.walk);
   const phase=walking?Math.sin(g.walk):0;
   dst[o++]=g.x;dst[o++]=(g.y||0)+(basis?0:Math.abs(phase)*.055);dst[o++]=g.z;dst[o++]=slot;
   dst[o++]=phase*.11;dst[o++]=walking?Math.sin(g.walk+Math.PI)*.11:0;dst[o++]=walking?.48*g.scale:0;

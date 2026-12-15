@@ -17,6 +17,7 @@ const ParkStaffStatusIcons=(()=>{
   medicalDuty:Object.freeze({art:'medical-cross',tone:'activity',color:'blue',label:'Trauma Centre care assignment'}),
   medicalStandby:Object.freeze({art:'staff-first-aid',tone:'activity',color:'blue',label:'Trauma Centre standby assignment'}),
   cleaningTravel:Object.freeze({art:'staff-broom',tone:'activity',color:'blue',label:'Heading to cleaning task'}),
+  moppingWork:Object.freeze({art:'staff-mop',tone:'positive',color:'green',label:'Mopping ground mess'}),
   cleaningWork:Object.freeze({art:'staff-broom',tone:'positive',color:'green',label:'Cleaning ground'}),
   toiletTravel:Object.freeze({art:'toilet',tone:'activity',color:'blue',label:'Heading to dirty toilet'}),
   toiletWork:Object.freeze({art:'toilet-check',tone:'positive',color:'green',label:'Cleaning toilet'}),
@@ -37,7 +38,7 @@ const ParkStaffStatusIcons=(()=>{
    return null;
   }}),
   'medical-centre':Object.freeze({phases:phases('medicalDuty','medicalDuty'),resolve:job=>job.target?.standby?'medicalStandby':null}),
-  'ground-cleaning':Object.freeze({phases:phases('cleaningTravel','cleaningWork'),completed:'cleaningDone'}),
+  'ground-cleaning':Object.freeze({phases:phases('cleaningTravel','cleaningWork'),completed:'cleaningDone',resolve:job=>job.phase==='work'&&job.target?.presentation==='mop'?'moppingWork':null}),
   'requested-toilet':Object.freeze({phases:phases('toiletTravel','toiletWork'),completed:'cleaningDone'}),
   'bin-emptying':Object.freeze({phases:phases('binTravel','binWork')}),
   'waste-delivery':Object.freeze({phases:phases('wasteDelivery','wasteDelivery')}),

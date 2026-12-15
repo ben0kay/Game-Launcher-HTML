@@ -46,12 +46,12 @@ const ParkCrowdRenderer=(()=>{
  }
  function packOriginal(people,templates,animate,directional,pose){
   let o=0;
-  for(let k=0;k<people.length;k++){const g=pose?pose(people[k]):people[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
+  for(let k=0;k<people.length;k++){const g=pose?pose(people[k]):people[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&!Templates.stationaryPose?.(g)?Math.abs(Math.sin(g.walk))*.055:0;
    const basis=g.rideBasis??g.medicalBasis;
    for(let i=0;i<t.length;i+=vertexStride){
     const x=t[i],y=t[i+1],nx=t[i+6],ny=t[i+7],nz=t[i+8];
     let z=t[i+2];
-    if(animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&y<.48*g.scale){
+    if(animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&!Templates.stationaryPose?.(g)&&y<.48*g.scale){
      z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale));
     }
     if(basis){
@@ -78,7 +78,7 @@ const ParkCrowdRenderer=(()=>{
   let o=0;
   for(let k=0;k<people.length;k++){
    const g=pose?pose(people[k]):people[k],t=templates[k],gx=g.x,gy=g.y,gz=g.z,basis=g.rideBasis??g.medicalBasis;
-   const walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair';
+   const walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&!Templates.stationaryPose?.(g);
    const phase=walking?Math.sin(g.walk):0,positive=phase*.11,negative=walking?Math.sin(g.walk+Math.PI)*.11:0;
    const bob=walking?Math.abs(phase)*.055:0,w=walking?weights(t,g.scale):null;
    if(basis){
@@ -154,7 +154,7 @@ const ParkCrowdRenderer=(()=>{
    }
    if(previous!==detail)lodHistory.set(g,detail);
    const gesture=g.uniform?.gesture?(Templates.gestureFrame?.(g,minute,animate,detail,entertainment,gestureCoverage)??0):0;
-   const t=guestTemplate(g,detail,gpu?.retireTemplate,gesture);
+   const t=guestTemplate(g,detail,gpu?.retireTemplate,gesture,Templates.actionFrame?.(g,minute,animate,detail));
    if(prof){const i=detail==='high'?0:detail==='medium'?1:2;lodCounts[i]++;lodTriangles[i]+=t.length/vertexStride/3}
    templates[index]=t;count+=t.length/vertexStride*gpuStride;
   }

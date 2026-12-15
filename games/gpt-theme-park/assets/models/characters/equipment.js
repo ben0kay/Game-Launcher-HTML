@@ -6,6 +6,17 @@ const ParkCharacterEquipment=(()=>{
    for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,bottomColor);
  }
  function cane(s,bodyY){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
+ // Shared mop head for carry and work poses. Keep the carry geometry unchanged.
+ function mopHead(low,s){
+  box(low[0],low[1]-.025*s,low[2],.19*s,.10*s,.19*s,'#5f817b');
+  for(const dx of [-.085,0,.085])box(low[0]+dx*s,low[1]-.115*s,low[2]+.055*s,.065*s,.13*s,.18*s,'#e8dfc3');
+ }
+ function mopWorking(s,bodyY,frame){
+  const sweep=[0,-.24,0,.24][frame]*s,low=[sweep,.185*s,.60*s],high=[-.08*s,bodyY+.86*s,.30*s];
+  const along=t=>low.map((v,i)=>v+(high[i]-v)*t);
+  rod(low,high,.034*s,'#bb9267',6);rod(along(.82),high,.044*s,'#346c62',6);mopHead(low,s);
+  return [along(.78),along(.50)];
+ }
  // Held tool geometry is authored once per cached character pose, not per frame.
  const staffTools={
   medicalKit(s,bodyY){
@@ -28,8 +39,7 @@ const ParkCharacterEquipment=(()=>{
    const low=[.35*s,bodyY+.035*s,.09*s],high=[.29*s,bodyY+1.22*s,-.28*s];
    rod(low,high,.034*s,'#bb9267',6);
    rod([.30*s,bodyY+1.04*s,-.224*s],high,.044*s,'#346c62',6);
-   box(low[0],low[1]-.025*s,low[2],.19*s,.10*s,.19*s,'#5f817b');
-   for(const dx of [-.085,0,.085])box(low[0]+dx*s,low[1]-.115*s,low[2]+.055*s,.065*s,.13*s,.18*s,'#e8dfc3');
+   mopHead(low,s);
   }
  };
   // Worn radio shares the cached torso and crowd batch.
@@ -59,7 +69,7 @@ const ParkCharacterEquipment=(()=>{
    }
   };
   function merchandise(item,s,bodyY){merchandiseModels[item?.model]?.(item,s,bodyY)}
-  return {wheelchair,cane,staffTools,merchandise,shoulderRadio};
+  return {wheelchair,cane,staffTools,merchandise,shoulderRadio,mopWorking};
  }
  return {create};
 })();

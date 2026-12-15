@@ -5,8 +5,10 @@ const ParkVisitorIcons=(()=>{
  const T=typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('../../simulation/visitors/thought-definitions.js');
  const ns='http://www.w3.org/2000/svg';
  const art=Object.freeze({
+  'sick-face':['M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20','M6.5 8l3 2m8-2-3 2M8 16q2-3 4 0t4 0'],
   'staff-first-aid':['M3 7h18v14H3zM8 7V4h8v3','M12 10v8m-4-4h8'],
   'staff-stretcher':['M2 15h20M4 15v4m16-4v4M3 19h18','M6 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 12h8l3 3'],
+  'staff-mop':['M17 2L9 15m-2 0h5l4 6H3l4-6zm0 3-1 3m5-3 1 3'],
   'staff-broom':['M16 2l-6 12M7 12l6 3-2 6-9-4z','M6 16l-2 3m5-2-2 3'],
   'staff-bin':['M4 6h16M9 3h6l1 3M6 6l1 15h10l1-15M10 10v7m4-7v7'],
   'staff-waste':['M9 3h6l-2 4c4 4 7 7 7 11 0 2-2 3-8 3s-8-1-8-3c0-4 3-7 7-11z','M9 7h6'],

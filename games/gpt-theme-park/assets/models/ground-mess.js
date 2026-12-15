@@ -14,7 +14,7 @@ const ParkGroundMessModels=(()=>{
   return {dx,dz,angle:sample(seed,0xa511e9b3)*Math.PI*2};
  }
  function create(geo){
-  const {quad,box,appendPose}=geo,models=new Map();
+  const {quad,box,appendPose,tri}=geo,models=new Map();
   function register(id,build,{scatterOnTile=false}={}){if(typeof id!=='string'||!id||models.has(id)||typeof build!=='function')throw new Error('Invalid ground mess model: '+id);models.set(id,{build,scatterOnTile})}
   // Three upward-facing flat silhouettes, six triangles in total.
   register('litter',()=>{
@@ -23,11 +23,17 @@ const ParkGroundMessModels=(()=>{
    quad([.13,y,-.12],[.10,y,.015],[.29,y,.10],[.32,y,-.015],'#b95a45');
    quad([-.12,y,.15],[-.07,y,.29],[.13,y,.25],[.09,y,.13],'#c8a05c');
   },{scatterOnTile:true});
-  // Minimal static decal for SICK-01; final visual polish is SICK-02.
+  // Low-poly irregular puddle and small satellite spots, flat and tile-contained.
   register('vomit',()=>{
-   quad([-.25,0,-.13],[-.21,0,.19],[.24,0,.14],[.28,0,-.17],'#9caa62');
-   quad([-.13,.002,-.22],[-.17,.002,.03],[.11,.002,.12],[.17,.002,-.24],'#b6b978');
-   quad([.28,0,.14],[.24,0,.23],[.35,0,.26],[.39,0,.17],'#a5ae6a');
+   function puddle(x,z,rx,rz,y,color,radii){
+    const n=radii.length,point=i=>{const a=i*2*Math.PI/n,r=radii[i%n];return [x+Math.cos(a)*rx*r,y,z+Math.sin(a)*rz*r];};
+    for(let i=0;i<n;i++)tri([x,y,z],point(i+1),point(i),color);
+   }
+   puddle(0,0,.36,.25,0,'#777b39',[1,.78,1.1,.91,.75,1.03,.83,1.14,.77,1.06]);
+   puddle(-.025,.015,.27,.18,.002,'#a5a45b',[1,.87,1.05,.75,1.1,.84,.92,.97]);
+   puddle(.09,-.04,.095,.055,.004,'#c1b77c',[1,.8,1,.85,1,.9]);
+   puddle(.34,.19,.065,.045,0,'#8f9250',[1,.8,1,.9,1]);
+   puddle(-.32,-.22,.045,.04,0,'#9da15c',[1,.8,1,.9,1]);
   });
   function ground(def,row,model){
    const entry=models.get(def?.model);if(!entry)return;
