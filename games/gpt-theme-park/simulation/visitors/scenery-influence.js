@@ -31,7 +31,9 @@ const ParkSceneryInfluence=(()=>{
    const x=Math.floor(worldX/model.TILE),z=Math.floor(worldZ/model.TILE);
    return model.inside(x,z)?field[model.tileKey({x,z})]:0;
   }
-  return {rebuild,at};
+  // Internal tile-key access: callers validate the physical tile once.
+  const atTile=key=>populated&&key>=0?field[key]??0:0;
+  return {rebuild,at,atTile};
  }
  return {create};
 })();

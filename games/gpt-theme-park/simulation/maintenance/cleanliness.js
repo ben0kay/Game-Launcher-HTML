@@ -110,16 +110,24 @@ const ParkCleanliness=(function cleanlinessModule(){
   function drainAt(x,z){
    const tx=Math.floor(x/model.TILE),tz=Math.floor(z/model.TILE);
    if(!model.inside(tx,tz))return 0;
-   const key=model.tileKey({x:tx,z:tz});
+   return drainAtTile(model.tileKey({x:tx,z:tz}));
+  }
+  function drainAtTile(key){
+   if(key<0||!dirtySources)return 0;
    const rate=tiles.get(key)?.drain??0;
    return rate>1e-12&&isUsable(key)?Math.min(policy.maxDrain,rate):0;
   }
-  function visitorDrain(guest,profile){
-   if(!dirtySources||!guest.inside||guest.role||profile===null||unexposedStages.has(guest.stage)||guest.spawnTraits?.['ignore-rubbish']===true)return 0;
-   const base=drainAt(guest.x,guest.z);
+  function visitorExposed(guest,profile){
+   return !!guest.inside&&!guest.role&&profile!==null&&!unexposedStages.has(guest.stage)&&guest.spawnTraits?.['ignore-rubbish']!==true;
+  }
+  function scaledDrain(guest,base){
    const sensitivity=guest.personality?.cleanlinessSensitivity??1;
    // Scale existing capped exposure while retaining the absolute safety cap.
    return Math.min(policy.maxDrain,base*(Number.isFinite(sensitivity)?Math.max(0,sensitivity):1));
+  }
+  function visitorDrainAtTile(guest,key){return scaledDrain(guest,drainAtTile(key));}
+  function visitorDrain(guest,profile){
+   return dirtySources&&visitorExposed(guest,profile)?scaledDrain(guest,drainAt(guest.x,guest.z)):0;
   }
   function connectWaste(){
    register({id:'ground-litter',weight:policy.groundWeight,radius:policy.radius,rate:policy.litterRate,allowOffPath:true});
@@ -147,7 +155,7 @@ const ParkCleanliness=(function cleanlinessModule(){
     }
    };
   }
-  return Object.freeze({register,upsert,remove,syncCoverage,snapshot,tileScore,areaScore,reset,connectWaste,drainAt,visitorDrain,
+  return Object.freeze({register,upsert,remove,syncCoverage,snapshot,tileScore,areaScore,reset,connectWaste,drainAt,visitorDrain,visitorDrainAtTile,visitorExposed,
    get hasDrain(){return dirtySources>0},ratingWeight:policy.ratingWeight});
  }
  return Object.freeze({create,maxRadius,defaults});

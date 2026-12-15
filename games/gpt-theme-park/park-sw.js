@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.518';
+const CACHE = PREFIX + 'v0.5.519';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -66,7 +66,7 @@ const assets = new Set([
   'simulation/progression/attractiveness.js?v=1',
   'simulation/progression/statistics.js?v=3',
   'simulation/progression/park-rating.js?v=2',
-  'simulation/maintenance/cleanliness.js?v=6',
+  'simulation/maintenance/cleanliness.js?v=7',
   'simulation/progression/milestones.js?v=2',
   'assets/layouts.js?v=5',
   'persistence/migrations.js?v=2',
@@ -121,7 +121,8 @@ const assets = new Set([
   'simulation/visitors/built-in-activities.js?v=25',
   'simulation/visitors/route-preview.js?v=6',
   'simulation/visitors/walking-waypoints.js?v=1',
-  'simulation/visitors/scenery-influence.js?v=1',
+  'simulation/visitors/scenery-influence.js?v=2',
+  'simulation/visitors/environment-exposure.js?v=1',
   'simulation/visitors/memories.js?v=7',
   'simulation/visitors/needs.js?v=30',
   'simulation/movement.js?v=2',
@@ -159,7 +160,7 @@ const assets = new Set([
   'simulation/medical/advanced-response.js?v=5',
   'simulation/medical/metrics.js?v=1',
   'simulation/medical/incidents.js?v=8',
-  'simulation/visitors/visitors.js?v=118',
+  'simulation/visitors/visitors.js?v=119',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=6',
   'simulation/staff/job-registry.js?v=5',

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.518
+# GPT Theme Park — v0.5.519
+
+VIS-PERF-01A — v0.5.519: tile-entry environmental exposure cache in `simulation/visitors/environment-exposure.js`. Per-visitor runtime snapshot reuses the existing scenery and cleanliness fields, deriving a shared physical tile key on entry. No revision tracking, time-based refresh, population scan or persistence; scenery placement/removal and rubbish/bin changes intentionally remain stale for a visitor until the next tile entry (including indefinitely if stationary). Activity eligibility remains live, and leaving the park clears the snapshot. Existing per-step duration-weighted mood loss, memory cooldowns, weather and needs/movement cadence are preserved. Existing direct field APIs still return live values. Detailed scenery timing now includes shared cache refresh; cleanliness timing retains eligibility and exposure application. Focused regression added; matched device profiling and full CI/browser verification pending.
 
 Authoring standard (documentation): [Building creation standard, section 0](docs/building-creation.md#0-mandatory-foundation-first-authoring-workflow) is the mandatory reuse-first workflow for new rides, buildings, scenery, add-ons and POV content. Includes the existing component/registry ownership map, shared helper contract, worked pointed-roof example, retail props/signage APIs and acceptance gates. Root and local AGENTS enforce it. No runtime or asset changes.
 

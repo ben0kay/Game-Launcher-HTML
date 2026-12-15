@@ -12,6 +12,7 @@ const ParkVisitors=(()=>{
  const Frequency=typeof ParkWalkingFrequency!=='undefined'?ParkWalkingFrequency:require('./walking-frequency.js');
  const Walking=typeof ParkWalkingWaypoints!=='undefined'?ParkWalkingWaypoints:require('./walking-waypoints.js');
  const SceneryInfluence=typeof ParkSceneryInfluence!=='undefined'?ParkSceneryInfluence:require('./scenery-influence.js');
+ const EnvironmentExposure=typeof ParkEnvironmentExposure!=='undefined'?ParkEnvironmentExposure:require('./environment-exposure.js');
  const QueuePatience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./queue-patience.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
@@ -226,7 +227,7 @@ const ParkVisitors=(()=>{
   const rides=R.create({random,getQueueSettings:()=>tuning.queue,
    onCompleted:(guest,ride)=>{if(!medical)return;const mark=activeMechanics?.mark();const result=medical.rideCompleted(guest,ride,M.items[ride.build.id]);activeMechanics?.end('visitor.medical-roll',mark);return result;}}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand,g=>g.stage!==Medical.stage),rest=facilities.amenities;
-  const sceneryInfluence=SceneryInfluence.create(M);
+  const sceneryInfluence=SceneryInfluence.create(M),environmentExposure=EnvironmentExposure.create(M,sceneryInfluence,cleanliness);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
   // Count car passengers from unloading through exterior departure.
   const carGroups=new Map();
@@ -642,7 +643,9 @@ const ParkVisitors=(()=>{
     let probeMark;
     if(g.securityDiscomfort){probeMark=probe?.mark();incidents?.updateComfort(g);probe?.end('visitor.security-comfort',probeMark);}
     probeMark=probe?.mark();
-    const scenery=needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0;
+    // Cache physical tile rates; activity eligibility and elapsed effects remain live.
+    const exposure=environmentExposure.update(g);
+    const scenery=environmentExposure.sceneryRate(g,needsProfile,exposure);
     probe?.end('visitor.scenery',probeMark);
     if(probe&&scenery>0)probe.count('visitor.scenery-positive');
     probeMark=probe?.mark();
@@ -650,7 +653,7 @@ const ParkVisitors=(()=>{
     probe?.end('visitor.weather',probeMark);
     if(probe&&environmentLoss>0)probe.count('visitor.weather-loss',environmentLoss);
     probeMark=probe?.mark();
-    const drain=cleanliness?.visitorDrain(g,needsProfile)??0;
+    const drain=environmentExposure.cleanlinessRate(g,needsProfile,exposure);
     if(drain>0){
      const minutes=Calendar.toParkMinutes(dt);
      environmentLoss+=drain*minutes;
