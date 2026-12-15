@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-frostwild-body-driven-strikes","date":"2026-12-14","area":"Arcade","summary":"Frostwild skeletons now crouch, step into a staggered stance, drive off the rear foot and swing their swords with full-body weight transfer.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-14-frostwild-skeleton-warriors","date":"2026-12-14","area":"Arcade","summary":"Frostwild GPT gives skeletons weathered armour, icy eyes, guarded sword stances and articulated distance-driven footwork.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-14-home-quick-commands","date":"2026-12-14","area":"Home","summary":"Added a compact Quick Commands panel with one-click copying for Windows High Performance, Ultimate Performance, Balanced and active-plan commands.","href":"index.html"},
   {"id":"2026-12-14-sound-friends-six-animals","date":"2026-12-14","area":"Arcade","summary":"Little Sound Friends GPT adds donkey, owl, monkey, turkey, goose and wolf with real recordings and bounded category audio preloading.","href":"games/little-animal-friends/index.html"},

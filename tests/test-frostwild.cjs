@@ -85,6 +85,19 @@ const anim=F.skeletonRig.create(),model={...patrol.actors[0],x:0,y:0,z:0,yaw:0,s
 function enemySword(t){model.elapsed=t;const m=F.skeletonRig.pose(anim,model,0),i=11*16;return {direction:[-m[i+4],-m[i+5],-m[i+6]],tip:[m[i+12]-.81*m[i+4],m[i+13]-.81*m[i+5],m[i+14]-.81*m[i+6]]};}
 const raised=enemySword(model.def.windup),contact=enemySword(model.def.impact),follow=enemySword(.75);
 assert(contact.direction[2]>.8);assert(raised.tip[1]>contact.tip[1]&&follow.tip[1]<contact.tip[1]);
+// Full-body attack: staggered planted feet, crouch, forward weight transfer,
+ // no ground clipping at the end of the cutting arc, then neutral recovery.
+model.elapsed=0;const guard=Array.from(F.skeletonRig.pose(anim,model,0));
+model.elapsed=model.def.impact;const lunge=Array.from(F.skeletonRig.pose(anim,model,0));
+assert(lunge[13]<guard[13]-.14&&lunge[14]>guard[14]+.13);
+assert(lunge[12*16+14]-lunge[13*16+14]>.58);
+assert(follow.tip[1]>0);
+for(let t=0;t<=model.def.duration;t+=.005){
+ model.elapsed=t;const m=F.skeletonRig.pose(anim,model,0);
+ assert(m.every(Number.isFinite));assert(m[12*16+13]>=.055&&m[13*16+13]>=.055);
+}
+model.elapsed=model.def.duration;
+assert(F.skeletonRig.pose(anim,model,0).every((v,i)=>Math.abs(v-guard[i])<1e-5));
 // A lethal strike detaches the current pose, settles the pieces and retires the corpse.
 const scatterFight=F.combat.create(F.collision.create(),()=>42/4294967296),corpse=scatterFight.actors[0],attacker=F.player.create();
 attacker.x=corpse.x;attacker.z=corpse.z+1.4;attacker.y=F.terrain.ground(attacker.x,attacker.z)+C.eye;attacker.pitch=Math.atan2(corpse.y+1.05-attacker.y,1.4);

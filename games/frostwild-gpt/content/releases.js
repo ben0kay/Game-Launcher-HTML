@@ -1,6 +1,7 @@
 'use strict';
 (function(F){
 F.releases=[
+ {version:'0.4.5',date:'2026-12-14',title:'Body-driven skeleton strikes',notes:'A deeper crouch, staggered step into a planted split stance, rear heel drive, hip weight transfer, torso rotation and a more natural continuous follow-through and recovery. Attack timing, reach and damage are unchanged.'},
  {version:'0.4.4',date:'2026-12-14',title:'Frostbound skeleton warriors',notes:'Weathered bones, angular brows, icy eyes and scraps of armour; a guarded posture, distance-driven alternating planted steps, knee bend, independent ankle roll and braced sword attacks. Combat balance unchanged.'},
  {version:'0.4.3',date:'2026-12-14',title:'Physics-like skeleton scatter',notes:'Randomized per-kill bone impulses, directional sword impact, gravity, independent tumbling, damped terrain bounces and friction. Remains settle before the existing dissolve.'},
  {version:'0.4.2',date:'2026-12-13',title:'Skeleton bone scatter',notes:'Defeated skeletons break into twelve rigid pieces including the sword, drop and settle against terrain, then dissolve and stop rendering after 4.5 seconds.'},
