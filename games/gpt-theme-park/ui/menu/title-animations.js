@@ -2,6 +2,7 @@
 // Title shots only: same cached miniature park, no live gameplay state.
 const ParkMenuAnimations=(()=>{
  const Cinema=typeof ParkMenuCinematic!=='undefined'?ParkMenuCinematic:require('./cinematic.js');
+ const Diorama=typeof ParkTitleDiorama!=='undefined'?ParkTitleDiorama:require('../../assets/models/environment/title-diorama.js');
  const duration=8;
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  // A slow east-plaza tracking shot reveals the wider skyline on the right.
@@ -12,18 +13,18 @@ const ParkMenuAnimations=(()=>{
    heading:Math.PI-.35+.12*ease,pitch:.10+.10*ease};
  }
  const film=Cinema.timeline('clear-day',[
-  {id:'plaza-walk',seconds:duration,pose:walkPose,eyeHeight:.96}
+  {id:'plaza-walk',seconds:duration,pose:walkPose,eyeHeight:.96,caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK'},
+  {id:'coaster-run',seconds:duration,pose:Diorama.coasterCameraPose,eyeHeight:.01,fadeIn:.55,fadeOut:.85,caption:'SUNSHINE MEADOWS  ·  COASTER RUN'}
  ]);
  const shots=Object.freeze([
   Object.freeze({id:'overview',label:'Park overview',caption:'✦ SUNSHINE MEADOWS · CONCEPT PARK'}),
-  Object.freeze({id:'visitor-walk',label:'Visitor walk',caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK',duration,film})
+  Object.freeze({id:'visitor-walk',label:'Cinematic playlist',caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK',duration:film.duration,film})
  ]);
  function fadeAt(seconds){
-  const p=Cinema.profiles['clear-day'];
-  return Math.max(1-Cinema.smooth(seconds/p.fadeIn),1-Cinema.smooth((duration-seconds)/p.fadeOut));
+  return film.sample(seconds).fade;
  }
  function create({canvas,screen,button,caption,scene,invalidate,cameraFactory=ParkPerspectiveCamera.create}){
-  let index=0,elapsed=0,worldSeconds=0,camera=null;
+  let index=0,elapsed=0,worldSeconds=0,camera=null,lastShotId=null;
   const cinematic=Cinema.create(screen,canvas.parentElement);
   function labels(){
    const shot=shots[index],next=shots[(index+1)%shots.length];
@@ -34,7 +35,7 @@ const ParkMenuAnimations=(()=>{
   }
   function next(){
    if(!scene.available)return;
-   index=(index+1)%shots.length;elapsed=0;worldSeconds=0;labels();
+   index=(index+1)%shots.length;elapsed=0;worldSeconds=0;lastShotId=null;labels();
    if(!shots[index].film){scene.setTitleCamera(null);cinematic.clear()}
    invalidate();
   }
@@ -43,11 +44,14 @@ const ParkMenuAnimations=(()=>{
    if(!film)return;
    camera??=cameraFactory(canvas,{minX:-24,maxX:58,minZ:-38,maxZ:32});
    if(moving){const step=Math.max(0,dt);worldSeconds+=step;elapsed=(elapsed+step)%film.duration}
-   const frame=film.sample(moving?elapsed:film.duration*.4);
+   // Reduced motion always presents the original calm walk still.
+   const still=film.shots[0].seconds*.4;
+   const frame=film.sample(moving?elapsed:still);
+   if(frame.shot.id!==lastShotId){caption.textContent=frame.shot.caption||shots[index].caption;lastShotId=frame.shot.id}
    const pose=frame.shot.pose(frame.time);
-   camera.freePose(pose,frame.shot.eyeHeight);
-   scene.setTitleCamera(camera,Cinema.profiles[film.profileId],moving?worldSeconds:film.duration*.4);
    cinematic.apply(film.profileId,moving?frame.fade:0,moving);
+   camera.freePose(pose,frame.shot.eyeHeight);
+   scene.setTitleCamera(camera,Cinema.profiles[film.profileId],moving?worldSeconds:still);
    cinematic.aimSun(film.profileId,camera,{...pose,y:pose.y+frame.shot.eyeHeight},canvas);
   }
   button.disabled=!scene.available;

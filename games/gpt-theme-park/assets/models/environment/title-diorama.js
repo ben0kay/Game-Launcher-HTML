@@ -1,5 +1,46 @@
 'use strict';
 const ParkTitleDiorama=(()=>{
+ const coaster=Object.freeze({x:20,z:-24,rx:15,rz:7.8,lapSeconds:8,startAngle:-.30});
+ const turn=Math.PI*2;
+ const filmWrap=n=>((n%1)+1)%1;
+ function filmTrack(t){
+  const {x,z,rx,rz}=coaster;
+  return [x+rx*Math.cos(t),4.8+2.65*Math.sin(t)+1.35*Math.sin(2*t+.5),z+rz*Math.sin(t)];
+ }
+ const filmArc=Array.from({length:257},(_,i)=>({t:coaster.startAngle+i*turn/256,distance:0}));
+ for(let i=1;i<filmArc.length;i++){
+  const a=filmTrack(filmArc[i-1].t),b=filmTrack(filmArc[i].t);
+  filmArc[i].distance=filmArc[i-1].distance+Math.hypot(...b.map((v,j)=>v-a[j]));
+ }
+ const filmLength=filmArc[filmArc.length-1].distance;
+ function filmAngle(distance){
+  const d=filmWrap(distance/filmLength)*filmLength;
+  let lo=0,hi=filmArc.length-1;
+  while(hi-lo>1){const mid=(lo+hi)>>1;if(filmArc[mid].distance<=d)lo=mid;else hi=mid}
+  const a=filmArc[lo],b=filmArc[hi];
+  return a.t+(b.t-a.t)*(d-a.distance)/(b.distance-a.distance);
+ }
+ function filmDistance(seconds){
+  // Slightly slower across the first crest and faster on the descent. One full
+  // lap per clip, so the front-seat cut always matches the same animated train.
+  const u=filmWrap(seconds/coaster.lapSeconds);
+  return filmLength*(u-.13*Math.sin(turn*u)/turn);
+ }
+ function filmTrainPose(seconds,car=0){
+  const t=filmAngle(filmDistance(seconds)-car*.92);
+  const p=filmTrack(t),q=filmTrack(t+.001),d=q.map((v,i)=>v-p[i]),len=Math.hypot(...d),h=Math.hypot(d[0],d[2]);
+  const forward=d.map(v=>v/len),side=[d[2]/h,0,-d[0]/h];
+  return {x:p[0],y:p[1]+.15,z:p[2],side,forward,up:[forward[1]*side[2],forward[2]*side[0]-forward[0]*side[2],-forward[1]*side[0]]};
+ }
+ function coasterCameraPose(seconds){
+  const p=filmTrainPose(seconds),lead=filmTrainPose(seconds+.20);
+  // In front of the visible seated heads, above the nose. The up offset
+  // follows the seat basis; the camera looks down the next section of rail.
+  const eye=.76,front=.23;
+  const x=p.x+p.up[0]*eye+p.forward[0]*front,y=p.y+p.up[1]*eye+p.forward[1]*front,z=p.z+p.up[2]*eye+p.forward[2]*front;
+  const dx=lead.x-p.x,dy=lead.y-p.y,dz=lead.z-p.z;
+  return {x,y:y-.01,z,heading:Math.atan2(dx,dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))-.045};
+ }
  function create(geo,tree,flower,bench,lamp,kiosk,wheelRim){
  const {palette,tri,box,cylinder,sphere,rod,roof,disk}=geo;
  const TAU=Math.PI*2,wrap=n=>((n%1)+1)%1;
@@ -210,16 +251,7 @@ const ParkTitleDiorama=(()=>{
   [46,-15,3.3],[41,-25,3.4],[37,-35,3.4],[8,-34,3.2],[-5,-30,3.9],[-9,-14,3.5],
   [47,8,3.6],[47,22,3.0],[-7,8,3.4],[-9,22,3.3]];
  const tower={x:34,z:-8,height:15.5},swing={x:6,z:-7,height:5.8};
- const coaster={x:20,z:-24,rx:15,rz:7.8};
- function filmTrack(t){
-  const {x,z,rx,rz}=coaster;
-  return [x+rx*Math.cos(t),4.8+2.65*Math.sin(t)+1.35*Math.sin(2*t+.5),z+rz*Math.sin(t)];
- }
- function filmTrainPose(t){
-  const p=filmTrack(t),q=filmTrack(t+.001),d=q.map((v,i)=>v-p[i]),len=Math.hypot(...d),h=Math.hypot(d[0],d[2]);
-  const forward=d.map(v=>v/len),side=[d[2]/h,0,-d[0]/h];
-  return {x:p[0],y:p[1]+.15,z:p[2],side,forward,up:[forward[1]*side[2],forward[2]*side[0]-forward[0]*side[2],-forward[1]*side[0]]};
- }
+
  function filmStatic(){
   // Extend the ground to the north and both sides without overlapping the original island.
   box(14,-.84,-19,76,.84,38,'#6a9e55');
@@ -319,7 +351,7 @@ const ParkTitleDiorama=(()=>{
     const lift=.5-.5*Math.cos(angle*5);
     place(filmMeshes.tower,pose(tower.x,.7+lift*13.1,tower.z));
     place(filmMeshes.swing,pose(swing.x,.04,swing.z,angle*6));
-    for(let i=0;i<3;i++)place(train,filmTrainPose(angle*4-i*.09));
+    for(let i=0;i<3;i++)place(train,filmTrainPose(filmSeconds,i));
     for(let i=0;i<(compact?10:filmGuests.length);i++){
      const v=filmGuests[i],progress=walkProgress(v.route,filmSeconds,v.speed,v.offset),p=walkingPose(v.route,progress);
      if(v.route===plazaLoop){p.x-=.38;p.z+=.16}
@@ -346,6 +378,6 @@ const ParkTitleDiorama=(()=>{
  }
  return {makeStatic,makeWheel,prepare,filmPace,walkProgress};
  }
- return {create};
+ return {create,coaster,filmTrack,filmTrainPose,coasterCameraPose};
 })();
 if(typeof module!=='undefined')module.exports=ParkTitleDiorama;

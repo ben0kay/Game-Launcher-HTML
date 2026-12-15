@@ -17,12 +17,12 @@ const ParkMenuCinematic=(()=>{
   const ids=new Set();
   let duration=0;
   const shots=definitions.map(def=>{
-   const {id,seconds,pose,eyeHeight=.93,fadeIn=profile.fadeIn,fadeOut=profile.fadeOut}=def;
+   const {id,seconds,pose,caption='',eyeHeight=.93,fadeIn=profile.fadeIn,fadeOut=profile.fadeOut}=def;
    if(typeof id!=='string'||!id||ids.has(id)||!Number.isFinite(seconds)||seconds<=0||typeof pose!=='function'||
-    !Number.isFinite(eyeHeight)||eyeHeight<=0||![fadeIn,fadeOut].every(n=>Number.isFinite(n)&&n>=0)||fadeIn+fadeOut>seconds)
+    typeof caption!=='string'||!Number.isFinite(eyeHeight)||eyeHeight<=0||![fadeIn,fadeOut].every(n=>Number.isFinite(n)&&n>=0)||fadeIn+fadeOut>seconds)
     throw Error('Invalid cinematic shot: '+id);
    ids.add(id);
-   const shot=Object.freeze({id,start:duration,seconds,pose,eyeHeight,fadeIn,fadeOut});duration+=seconds;
+   const shot=Object.freeze({id,start:duration,seconds,pose,caption,eyeHeight,fadeIn,fadeOut});duration+=seconds;
    return shot;
   });
   function sample(elapsed){

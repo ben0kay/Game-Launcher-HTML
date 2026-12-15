@@ -51,3 +51,37 @@ for(let i=0;i<100;i++)filmFrame(i*.25,true);
 assert.equal(uploads,filmUploads,'film buffers are reused');
 assert.deepEqual(frame(0),atRest,'overview unchanged after cinematic');
 console.log('Film pacing, upright cabins, cached detail and original title parity passed.');
+
+const Cinema=require('../games/gpt-theme-park/ui/menu/cinematic.js');
+const Anim=require('../games/gpt-theme-park/ui/menu/title-animations.js');
+const film=Anim.shots[1].film;
+assert.equal(film.duration,16);
+assert.equal(film.sample(0).shot.id,'plaza-walk');
+assert.equal(film.sample(7.999).shot.id,'plaza-walk');
+assert.equal(film.sample(8).shot.id,'coaster-run');
+assert.equal(film.sample(8).fade,1);
+assert.equal(film.sample(16).shot.id,'plaza-walk');
+for(let t=0;t<8;t+=.025){
+ const p=D.filmTrainPose(t),q=D.coasterCameraPose(t),r=D.filmTrainPose(t+8);
+ assert([q.x,q.y,q.z,q.heading,q.pitch].every(Number.isFinite));
+ assert(Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<1);
+ assert(Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z)<1e-6);
+ assert(Math.abs(Math.hypot(...p.forward)-1)<1e-6);
+ assert(Math.abs(q.pitch)<Math.PI/3);
+}
+let clipNext,look,clipTime,camPose,caption={};
+const stage={style:{setProperty(){}}},screen={dataset:{},style:{setProperty(){}}};
+const controller=Anim.create({canvas:{parentElement:stage,getBoundingClientRect:()=>({left:0,top:0,width:800,height:450})},screen,caption,
+ button:{setAttribute(){},addEventListener:(event,fn)=>{clipNext=fn}},scene:{available:true,setTitleCamera:(camera,l,t)=>{look=l;clipTime=t}},
+ invalidate(){},cameraFactory:()=>({freePose:p=>{camPose=p},project:()=>({x:400,y:100})})});
+clipNext();controller.update(0,true);
+assert.equal(look.layout,'inset');
+assert.match(caption.textContent,/DAY AT THE PARK/);
+controller.update(8,true);
+assert.match(caption.textContent,/COASTER RUN/);
+assert.equal(clipTime,8);
+assert.deepEqual(camPose,D.coasterCameraPose(0));
+controller.update(8,true);assert.match(caption.textContent,/DAY AT THE PARK/);
+controller.update(8,true);controller.update(0,false);assert.match(caption.textContent,/DAY AT THE PARK/);
+clipNext();assert.equal(look,null);assert.equal(screen.dataset.filmLayout,undefined);
+console.log('16-second cinematic timeline, track-aligned POV, captions, loop and motion preference passed.');
