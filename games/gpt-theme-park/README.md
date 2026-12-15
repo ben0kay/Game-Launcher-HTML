@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.411
+# GPT Theme Park — v0.5.412
+
+Expandable dashboards — v0.5.412: `ui/hud/insight-maximize.js` owns the shared compact/maximized lifecycle for the existing insight rail, with matching `insight-maximize.css`. All five panels receive a restore/maximize button, Escape restores, panel changes reset expansion, and the finance view reflows existing chart and category nodes into a responsive dashboard. No ledger, billing, simulation or save changes. Browser and full CI verification pending.
 
 Transport capacity follow-up — v0.5.411: normal gameplay uses the compiled ordinary starter parking stall count plus one active coach, identical on desktop and mobile. Reserved accessibility stalls remain excluded. Explicit finite transport limits for legacy/test callers remain. Parked cars are rendered as static 24-world-unit chunks, rebuilt on occupancy/pose changes and culled using the existing camera visibility test; moving vehicles retain original meshes. Car group counts update at unload/removal rather than scanning all guests per parked car. Serialized car movements, coach capacity and screening remain; no added sites or saved state. Focused tests; integrated/device verification pending.
 

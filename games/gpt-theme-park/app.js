@@ -239,16 +239,18 @@
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
  const insightNames=['facility','happiness','staff','cleanliness','finance'];
+ const insightMaximize=ParkInsightMaximize.create({$,doc:document,rail:document.querySelector('.park-insights'),names:insightNames,onChange:invalidate});
  const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.()});
  let lastFinancePaint=-Infinity;
  function openFinance(){if(!inPark)return;if(gateInspector.active)closeStructure();showInsight('finance');$('finance-toggle').focus({preventScroll:true});}
  const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers,getCleaningJobs:()=>crew.workers.filter(w=>w.roleId==='janitor'&&w.job&&!w.pendingDismissal).length});
  const guestInsights=ParkGuestInsightsPanel.create({$,onTab:()=>paintInsights(visitors.stats(false,true)),onDemand:()=>showInsight('facility'),onRating:()=>openGate('rating')});
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
- const staffDashboard=ParkOperationsPanel.create({$,doc:document,getData:()=>parkOperations?.snapshot().staff,onTab:()=>paintStaffRoster(),onCleanliness:()=>showInsight('cleanliness'),onLocate:row=>{if(row.build&&state.builds.includes(row.build)){const f=M.footprint(row.build.id,row.build.x,row.build.z,row.build.rot);showInsight(null);closeGuest();closeStaff();selectStructure(row.build);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate()}else if(row.worker&&crew.workers.includes(row.worker))locateStaff(row.worker,true);else if(Number.isInteger(row.entry)&&visitors.network.paths.has(row.entry)){const pt=M.tilePosition(row.entry);S.focusAt((pt.x+.5)*M.TILE,(pt.z+.5)*M.TILE,settings.motion&&!reduced);invalidate()}}});
+ const staffDashboard=ParkOperationsPanel.create({$,doc:document,getData:()=>parkOperations?.snapshot().staff,onTab:()=>paintStaffRoster(),onCleanliness:()=>showInsight('cleanliness'),onLocate:row=>{if(row.build&&state.builds.includes(row.build)){const f=M.footprint(row.build.id,row.build.x,row.build.z,row.build.rot);showInsight(null);closeGuest();closeStaff();selectStructure(row.build);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate()}else if(row.worker&&crew.workers.includes(row.worker))locateStaff(row.worker,true);else if(Number.isInteger(row.entry)&&visitors.network.paths.has(row.entry)){insightMaximize.restore(false);const pt=M.tilePosition(row.entry);S.focusAt((pt.x+.5)*M.TILE,(pt.z+.5)*M.TILE,settings.motion&&!reduced);invalidate()}}});
  function showInsight(next,focus=false){
   if(next==='cleanliness'&&placementActive())return;
   const previous=insight;
+  if(next!==previous)insightMaximize.restore(false);
   insight=next;
   if(next!=='staff'){staffDashboard.reset();staffScope=null;staffRole='all';staffRestOnly=false;staffRows.clear();$('staff-roster').replaceChildren()}
   for(const name of insightNames){
@@ -278,7 +280,7 @@
   if(!crew.workers.includes(worker))return;
   const point=center?ParkStaff.location(worker):null;
   if(center&&!point)return;
-  if(insight!=='staff')showInsight(null);clearTool();selectStaff(worker);
+  if(insight!=='staff')showInsight(null);else insightMaximize.restore(false);clearTool();selectStaff(worker);
   if(point)S.focusAt(point.x,point.z,settings.motion&&!reduced);
   invalidate();
  }
@@ -1405,8 +1407,8 @@
   actionText:()=>pathAnchor?'Place':'Set start',counter:$('placement-cursor-hint').querySelector('[data-place-count]'),counterValue:()=>currentTool()?.id==='queue'?queuePreviewLimit:null,window,document
  });
  ParkInput.connectKeyboard({document,S,walkingPOV,cameraChange,rotateBuild,
-  blocked:e=>walkingPOV?.selecting||!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='Escape'||!coasterEditor.active)&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName),
-  escape(){if(!$('park-updates').hidden)setParkUpdates(false,true);else if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(selectedStaff)closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
+  blocked:e=>insightMaximize.active&&e.key!=='Escape'||walkingPOV?.selecting||!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='Escape'||!coasterEditor.active&&!insightMaximize.active)&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName),
+  escape(){if(insightMaximize.active)insightMaximize.restore();else if(!$('park-updates').hidden)setParkUpdates(false,true);else if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(selectedStaff)closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
  });
  function frame(now,dt){const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  setWeatherRunning(inPark&&run&&!document.hidden);

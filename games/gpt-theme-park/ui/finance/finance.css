@@ -51,3 +51,52 @@
 #finance-window .finance-utility-card details label{margin:5px 0}
 #finance-window .finance-utility-card input{width:68px;min-width:0;background:#14283d;color:#eaf6ff;border:1px solid #59758c;border-radius:4px;padding:4px;font-size:12px;text-align:right}
 @media(max-height:460px){#finance-window .finance-sticky{position:static}}
+
+/* Expanded view: the same live report, controls and chart DOM, simply reflowed. */
+#finance-window.insight-maximized{--finance-chart-height:clamp(220px,37dvh,440px)}
+#finance-window.insight-maximized #finance-content,#finance-window.insight-maximized .finance-sticky{width:min(100%,1500px);margin-inline:auto}
+#finance-window.insight-maximized .finance-sticky{padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 24px}
+#finance-window.insight-maximized .finance-sticky .visitor-card-head{grid-column:1/-1}
+#finance-window.insight-maximized .finance-tabs{margin:0}
+#finance-window.insight-maximized .finance-tabs button{font-size:13px;min-height:38px;padding:5px}
+#finance-window.insight-maximized #finance-range{margin:12px 0}
+#finance-window.insight-maximized .finance-metrics{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+#finance-window.insight-maximized .finance-metrics>div{padding:14px 12px;gap:7px;background:#14283d}
+#finance-window.insight-maximized .finance-metrics small{font-size:12px}
+#finance-window.insight-maximized .finance-metrics b{font-size:clamp(18px,2vw,30px)}
+#finance-window.insight-maximized #finance-main:not([hidden]){display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:14px;align-items:start}
+#finance-window.insight-maximized :is(.finance-chart-card,.finance-breakdown-card,.finance-comparison){min-width:0;padding:16px;border:1px solid #405b72;border-radius:9px;background:#172c40}
+#finance-window.insight-maximized .finance-heading{font-size:16px;margin:0 0 12px}
+#finance-window.insight-maximized #finance-chart-scroll{padding-top:12px}
+#finance-window.insight-maximized .finance-chart{gap:12px;min-height:calc(var(--finance-chart-height) + 24px)}
+#finance-window.insight-maximized :is(#finance-axis,.finance-bar-pair){height:var(--finance-chart-height)}
+#finance-window.insight-maximized #finance-bars{gap:clamp(3px,1vw,12px)}
+#finance-window.insight-maximized .finance-bar{max-width:64px}
+#finance-window.insight-maximized .finance-profit-pair .finance-signed-bar{max-width:76px}
+#finance-window.insight-maximized :is(#finance-axis,.finance-x-label,.finance-legend,#finance-chart-data,#finance-chart-detail){font-size:12px}
+#finance-window.insight-maximized .finance-line{font-size:13px}
+#finance-window.insight-maximized .finance-category-group{font-size:11px;margin:12px 0 5px}
+#finance-window.insight-maximized .finance-category{margin:8px 0 12px}
+#finance-window.insight-maximized .finance-category-track{height:8px}
+#finance-window.insight-maximized .finance-comparison{margin-top:14px}
+#finance-window.insight-maximized #finance-comparison-values:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#finance-window.insight-maximized #finance-comparison-values .finance-line{display:grid;gap:6px;padding:12px;border:1px solid #405b72;border-radius:7px;background:#14283d}
+#finance-window.insight-maximized #finance-comparison-values b{text-align:left;font-size:21px;white-space:normal;overflow-wrap:anywhere}
+#finance-window.insight-maximized #finance-utility-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#finance-window.insight-maximized .finance-utility-card{padding:14px;gap:9px}
+#finance-window.insight-maximized .finance-utility-rate{font-size:24px}
+#finance-window.insight-maximized p{font-size:12px;line-height:1.45}
+@media(max-width:1100px){#finance-window.insight-maximized .finance-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ #finance-window.insight-maximized{--finance-chart-height:clamp(185px,34dvh,300px)}
+ #finance-window.insight-maximized .finance-sticky{grid-template-columns:1fr;gap:5px;padding:4px 0}
+ #finance-window.insight-maximized .finance-tabs button{font-size:11px;min-height:34px}
+ #finance-window.insight-maximized .finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #finance-window.insight-maximized .finance-metrics>div{padding:9px}
+ #finance-window.insight-maximized .finance-metrics b{font-size:18px}
+ #finance-window.insight-maximized #finance-main:not([hidden]),#finance-window.insight-maximized #finance-utility-rows{grid-template-columns:1fr;gap:8px}
+ #finance-window.insight-maximized :is(.finance-chart-card,.finance-breakdown-card,.finance-comparison){padding:10px}
+ #finance-window.insight-maximized #finance-comparison-values:not([hidden]){grid-template-columns:1fr;gap:5px}
+ #finance-window.insight-maximized :is(#finance-axis,.finance-x-label){font-size:10px}
+}
+@media(max-height:460px){#finance-window.insight-maximized .finance-sticky{position:static}}
