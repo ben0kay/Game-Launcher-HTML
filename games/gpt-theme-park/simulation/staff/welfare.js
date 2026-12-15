@@ -30,6 +30,7 @@ const ParkStaffWelfare=(()=>{
    const current=thresholds.get(need);
    thresholds.set(need,{normal:Math.min(current?.normal??Infinity,effect.threshold),critical:Math.min(current?.critical??Infinity,effect.critical)});
   }
+  const statusThresholds=Object.freeze(Object.fromEntries([...thresholds].map(([need,value])=>[need,value.normal])));
   function release(worker){
    const visit=worker.rest;
    if(!visit)return;
@@ -200,7 +201,7 @@ const ParkStaffWelfare=(()=>{
    return {capacity:site.capacity,connected:site.entry!==null,available:available(site),occupants,reserved:site.claims.size-occupants.length};
   }
   function overview(){return [...sites.values()].map(site=>{const data=info(site.build);return {build:site.build,key:M.ownerKey(site.build),capacity:data.capacity,occupied:data.occupants.length,reserved:data.reserved,available:data.available,connected:data.connected&&!!site.route}})}
-  return {sync,evaluate,approach,step,release,cancel,eject,info,overview,essentialAvailable,
+  return {sync,evaluate,approach,step,release,cancel,eject,info,overview,essentialAvailable,statusThresholds,
    retrofitSite:build=>sites.get(build),refreshUpgrade(build){const site=sites.get(build);if(site)refreshEffects(site);},
    trainingAvailable:(worker,id)=>[...sites.values()].some(site=>site.def.courses?.includes(id)&&canReserve(site,worker.target??worker.node))};
  }

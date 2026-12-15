@@ -4,13 +4,20 @@
 const ParkThoughtBubbles=(()=>{
  const Icons=typeof ParkVisitorIcons!=='undefined'?ParkVisitorIcons:require('./visitor-icons.js');
  const HOLD=2400,LIFETIME=3000,SCAN_MS=100,POOL_LIMIT=25;
- function create({document,host,canvas,projector,thoughtId=g=>g.thought,personVisible=null,headHeight=null,profilePrefix='thought'}){
-  const active=new Map(),pending=new Map(),visible=new Map(),pool=[];
+ // A surface owns the shared DOM pool and a lazy per-paint camera snapshot.
+ function createSurface({document,host,canvas,projector,poolLimit=38}){
+  const pool=[];
+  function frame(){let value;return ()=>value??(value=projectFrame(canvas,projector))}
+  return {frame,create:options=>create({document,host,canvas,projector,pool,poolLimit,...options})};
+ }
+ function projectFrame(canvas,projector){const box=canvas.getBoundingClientRect();return {box,project:projector(box)}}
+ function create({document,host,canvas,projector,thoughtId=g=>g.thought,personVisible=null,headHeight=null,profilePrefix='thought',className='',priority=false,pool=[],poolLimit=POOL_LIMIT}){
+  const active=new Map(),pending=new Map(),visible=new Map();
   let mode=null,lastScan=-Infinity,lastSelected=null;
   function release(id){
    const item=visible.get(id);if(!item)return;
    visible.delete(id);item.node.remove();
-   if(pool.length<POOL_LIMIT)pool.push(item.node);
+   if(pool.length<poolLimit)pool.push(item.node);
   }
   function clear(){for(const id of visible.keys())release(id);active.clear();pending.clear();mode=null;lastScan=-Infinity;lastSelected=null}
   function changed(guest){if(mode==='change')pending.set(guest.id,guest)}
@@ -24,16 +31,18 @@ const ParkThoughtBubbles=(()=>{
    return p.span>70&&!personVisible&&g.id%3!==0&&g.id!==selected?null:p;
   }
   function acquire(g){
-   const node=pool.pop()??document.createElement('div');node.className='guest-thought';
-   const item={guest:g,node};if(personVisible)node.classList.add('staff-status-bubble');host.append(node);visible.set(g.id,item);return item;
+   const node=pool.pop()??document.createElement('div');node.className='guest-thought'+(className?' '+className:'');
+   delete node.dataset.thought; // a recycled node may now belong to another channel
+   const item={guest:g,node};host.append(node);visible.set(g.id,item);return item;
   }
-  function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof,pose=null}){
+  function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof,pose=null,projection=null}){
    if(display==='hidden'){if(mode!==null)clear();return}
    const changedOnly=display==='change';
    if(mode!==display){clear();mode=display;if(changedOnly)for(const g of guests){const info=thoughtInfo(thoughtId(g,now));if(Icons.overhead(info))active.set(g.id,{guest:g,until:info.persistent?Infinity:now+LIFETIME})}}
    if(changedOnly&&pending.size){for(const [id,g] of pending){const info=thoughtInfo(thoughtId(g,now));if(Icons.overhead(info))active.set(id,{guest:g,until:info.persistent?Infinity:now+LIFETIME});else{active.delete(id);release(id)}}pending.clear()}
    if(!guests.length){for(const id of visible.keys())release(id);active.clear();return}
-   const box=canvas.getBoundingClientRect(),project=projector(box);
+   if(changedOnly&&!active.size&&!visible.size)return;
+   const {box,project}=projection?projection():projectFrame(canvas,projector);
    const scan=now-lastScan>=SCAN_MS||lastSelected!==selected;
    let candidates=0,projections=0;
    // Reuse positions within the same paint. Candidate discovery stops at the cap.
@@ -42,13 +51,17 @@ const ParkThoughtBubbles=(()=>{
    if(scan){
     lastScan=now;lastSelected=selected;
     if(changedOnly)for(const [id,a] of active)if(a.until<=now)active.delete(id);
-    const source=changedOnly?active.values():guests,chosen=new Set();let ordinary=0;
+    let source=changedOnly?active.values():guests;const chosen=new Set();let ordinary=0;
+    // Only channels opting into priority incur a full candidate-state scan.
+    // Emergency jobs get first access to the same bounded projection budget.
+    const ranked=new Map();
+    if(priority){const urgent=[],routine=[];for(const value of source){const g=changedOnly?value.guest:value;if(!eligible(g))continue;const info=thoughtInfo(thoughtId(g,now));candidates++;ranked.set(g.id,info);if(Icons.overhead(info))(info.priority>0?urgent:routine).push(value)}source=urgent.concat(routine)}
     for(const value of source){
      const g=changedOnly?value.guest:value;
      if(g.id===selected)continue;
      if(ordinary>=max)break;
-     candidates++;
-     if(!eligible(g)||!Icons.overhead(thoughtInfo(thoughtId(g,now)))||!locate(g))continue;
+     if(!priority)candidates++;
+     if(!eligible(g)||!Icons.overhead(priority?ranked.get(g.id):thoughtInfo(thoughtId(g,now)))||!locate(g))continue;
      chosen.add(g.id);ordinary++;if(!visible.has(g.id))acquire(g);
     }
     // Selected guest remains eligible in addition to the ordinary cap.
@@ -73,6 +86,6 @@ const ParkThoughtBubbles=(()=>{
   }
   return {changed,removed,clear,paint,get hasWork(){return visible.size>0||pending.size>0||active.size>0},get visibleCount(){return visible.size}};
  }
- return {create,HOLD,LIFETIME,SCAN_MS};
+ return {create,createSurface,HOLD,LIFETIME,SCAN_MS};
 })();
 if(typeof module!=='undefined')module.exports=ParkThoughtBubbles;

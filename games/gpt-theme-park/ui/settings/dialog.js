@@ -59,7 +59,8 @@ const ParkSettingsDialog=(()=>{
    const settings=getSettings(),before=settings.thoughtDisplay,beforeStaff=settings.staffStatusIcons;
    const next=M.prefs({...settings,motion:motion.checked,menuMotion:menuMotion.checked,pathMotion:pathMotion.checked,povHeadBob:headBob.checked,thoughtDisplay:thoughtDisplay.value,staffStatusIcons:staffStatusIcons?.checked??settings.staffStatusIcons,...overrides},reduced);
    setSettings(next);
-   if(before!==next.thoughtDisplay||beforeStaff!==next.staffStatusIcons)clearThoughts();
+   if(before!==next.thoughtDisplay)clearThoughts('visitor');
+   if(beforeStaff!==next.staffStatusIcons)clearThoughts('staff');
    if(!M.write(store,M.PREF,next))toast('Settings applied for this session only');
    syncGraphicsControls();invalidate();
   }

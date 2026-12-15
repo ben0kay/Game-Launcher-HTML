@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.494';
+const CACHE = PREFIX + 'v0.5.495';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -162,12 +162,12 @@ const assets = new Set([
   'simulation/staff/job-registry.js?v=3',
   'simulation/staff/ride-repairs.js?v=6',
   'simulation/progression/retrofit.js?v=5',
-  'simulation/staff/welfare.js?v=7',
+  'simulation/staff/welfare.js?v=8',
   'simulation/staff/local-jobs.js?v=3',
   'simulation/staff/ground-cleaning.js?v=2',
   'simulation/staff/waste-service.js?v=3',
   'simulation/staff/requested-jobs.js?v=2',
-  'simulation/staff/staff.js?v=44',
+  'simulation/staff/staff.js?v=45',
   'assets/models/model-detail.js?v=2',
   'assets/models/detail-primitives.js?v=1',
   'assets/models/geometry.js?v=5',
@@ -265,7 +265,7 @@ const assets = new Set([
   'ui/progression/research-panel.js?v=14',
   'ui/inspectors/asset-hover.js?v=3',
   'ui/transport/infrastructure-panel.js?v=3',
-   'debug/simulation-profile.js?v=2', 'debug/performance.js?v=26',
+   'debug/simulation-profile.js?v=2', 'debug/performance.js?v=27',
    'debug/visitor-population.js?v=4',
    'debug/visitor-lab.js?v=9',
    'debug/debug.js?v=10',
@@ -276,11 +276,11 @@ const assets = new Set([
   'ui/placement/tool-registry.js?v=2',
   'ui/placement/build-shortcuts.js?v=1',
   'ui/placement/coaster-editor.js?v=7',
-  'ui/visitors/thought-bubbles.js?v=6',
-  'ui/staff/status-icons.js?v=1',
+  'ui/visitors/thought-bubbles.js?v=7',
+  'ui/staff/status-icons.js?v=2',
   'ui/visitors/experience-list.js?v=2',
   'ui/input/gestures.js?v=5',
-  'ui/settings/dialog.js?v=6',
+  'ui/settings/dialog.js?v=7',
   'ui/hud/insight-maximize.js?v=2',
   'ui/hud/guest-insights-panel.js?v=2',
   'ui/hud/security-panel.js?v=3',
@@ -305,7 +305,7 @@ const assets = new Set([
   'ui/finance/finance-view.js?v=3',
   'ui/finance/finance-panel.js?v=3',
   'ui/inspectors/gate-inspector.js?v=5',
-  'app.js?v=241',
+  'app.js?v=242',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

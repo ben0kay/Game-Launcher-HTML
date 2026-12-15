@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.494
+# GPT Theme Park — v0.5.495
+
+SEC-03C.1 reliability — v0.5.495: fixes bootstrap temporal initialization and missing live-park assignment callbacks; one shared bubble surface, lazy per-paint projection and capped 38-node recycle pool; urgent guard states precede ordinary staff needs within the staff cap. Welfare threshold metadata is exposed directly by the existing staff engine, and staff/visitor preferences clear only their own channel. Cancelled jobs clear pending status, and guard completion is notified only by the existing completed-job path. Separate profiler counters expose staff candidate/projection/visible work. No movement, balance or persistence changes beyond the existing preference. Focused fixtures and CI/browser verification tracked separately.
 
 SEC-03C.1 — v0.5.494: shared overhead bubble renderer now accepts a person-state selector, visibility predicate and head anchor. Staff reuse visitor need glyphs, with welfare thresholds derived from staff facility definitions; separate local visibility toggle, 12 desktop/6 phone cap plus selection. Guard radio, travel, intervention and completion follow real job assignments and completions; no simulation balance, movement or save changes. Full CI and live browser verification pending.
 
