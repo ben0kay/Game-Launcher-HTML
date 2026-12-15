@@ -12021,11 +12021,11 @@ const GAMES = [
     "sourcePath": "games/little-animal-friends",
     "roadmapPath": "games/little-animal-friends/ROADMAP.md",
     "theme": "little-animal-friends",
-    "updatedAt": "2026-12-15T00:20:00Z",
-    "summary": "Choose Animals or Machinery from a gentle sound discovery menu. Tap twelve illustrated animals or a car to hear their spoken names and real recordings. No scores, timers or penalties.",
+    "updatedAt": "2026-12-15T01:56:00Z",
+    "summary": "Choose Animals or Machinery from a gentle sound discovery menu. Tap eighteen illustrated animals or a car to hear their spoken names and real recordings. No scores, timers or penalties.",
     "infoStats": [
       {
-        "value": "13",
+        "value": "19",
         "label": "Sounds"
       },
       {
@@ -12041,7 +12041,7 @@ const GAMES = [
       {
         "title": "Play",
         "items": [
-          "Animal discovery — Dog, cat, cow, pig, duck, sheep, horse, rooster, frog, elephant, lion and goat; tap any illustrated animal as often as desired.",
+          "Animal discovery — Dog, cat, cow, pig, duck, sheep, horse, rooster, frog, elephant, lion, goat, donkey, owl, monkey, turkey, goose and wolf; tap any illustrated animal as often as desired.",
           "Machinery — Car with a four-second real engine-start recording.",
           "Main menu — Choose a category, return to the menu or open the Arcade."
         ]

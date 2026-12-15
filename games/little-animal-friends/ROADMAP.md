@@ -17,3 +17,6 @@ Six additional illustrated animals with sourced recordings; revised sound/voice 
 
 ## v0.4 — Sound discovery categories
 Implemented a reusable Animals/Machinery category menu, one car engine startup recording and a repeated real farm pig oink. Future categories use the same item renderer and audio engine. Browser and device audio checks pending.
+
+## v0.5 — Animal expansion
+Six additional illustrated animals and real recordings. Bound category preloading to four entries, retaining audio settings and existing controls. Device audio verification pending.

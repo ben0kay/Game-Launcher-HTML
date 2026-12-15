@@ -18,7 +18,7 @@
    const task=(async()=>{for(const url of [animal.recording.ogg,animal.recording.mp3]){try{const res=await win.fetch(url,{referrerPolicy:'no-referrer',signal:typeof win.AbortSignal?.timeout==='function'?win.AbortSignal.timeout(4500):undefined});if(!res.ok)continue;return await context.decodeAudioData(await res.arrayBuffer());}catch{}}return null;})();
    cache.set(animal.id,task);task.then(buffer=>{if(!buffer&&cache.get(animal.id)===task)cache.delete(animal.id);});return task;
   }
-  function prepare(animals){unlock();if(!muted)for(const animal of animals)load(animal);}
+  function prepare(animals){unlock();if(!muted)for(const animal of animals.slice(0,4))load(animal);}
   function fallback(animal,token,onUnavailable,remaining){
    if(token!==sequence||muted)return;
    if(typeof win.Audio!=='function'){onUnavailable?.();return;}

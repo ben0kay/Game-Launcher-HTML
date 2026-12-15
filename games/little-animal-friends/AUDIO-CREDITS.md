@@ -1,6 +1,6 @@
 # Sound recording credits
 
-All thirteen sound entries use real recordings provided by Wikimedia Commons. Original Ogg files or Commons MP3 transcodes are streamed as recorded, with controlled playback volume; longer goat and lion clips are limited to short excerpts during playback. No synthesized calls are used. The short pig oink is played twice, separated by a brief pause.
+All nineteen sound entries use real recordings provided by Wikimedia Commons. Original Ogg files or Commons audio transcodes are streamed as recorded, with controlled playback volume; longer clips are limited to short excerpts during playback. No synthesized calls are used. The short pig oink is played twice, separated by a brief pause.
 
 - Dog: [Barking of a dog.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) — Amada44; [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Cat: [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg) — Dan Crosby (Dcrosby); [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
@@ -17,3 +17,10 @@ All thirteen sound entries use real recordings provided by Wikimedia Commons. Or
 - Goat: [Herd of goats bleating.ogg](https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg) — stephan; [Public domain](https://en.wikipedia.org/wiki/Public_domain).
 
 - Car: [Open Corsa E model 2014 engine startup sound.ogg](https://commons.wikimedia.org/wiki/File:Open_Corsa_E_model_2014_engine_startup_sound.ogg) — MKFI; [public domain](https://en.wikipedia.org/wiki/Public_domain).
+
+- Donkey: [157763 felix-blume a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav](https://commons.wikimedia.org/wiki/File:157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav) — felix-blume; [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Playback limited to 8 seconds.
+- Owl: [Tawny Owl (Strix aluco).ogg](https://commons.wikimedia.org/wiki/File:Tawny_Owl_(Strix_aluco).ogg) — Chris Taklis; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Playback limited to 8 seconds.
+- Monkey: [Vervet Monkey (Chlorocebus pygerythrus) (W CERCOPITHECUS AETHIOPS R2 C2).ogg](https://commons.wikimedia.org/wiki/File:Vervet_Monkey_(Chlorocebus_pygerythrus)_(W_CERCOPITHECUS_AETHIOPS_R2_C2).ogg) — Roland McVicker / British Library; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Playback limited to 8 seconds.
+- Turkey: [Gobbler.ogg](https://commons.wikimedia.org/wiki/File:Gobbler.ogg) — bod; [Public domain](https://en.wikipedia.org/wiki/Public_domain). Playback limited to 7 seconds.
+- Goose: [Geese Honking (loud).ogg](https://commons.wikimedia.org/wiki/File:Geese_Honking_(loud).ogg) — U.S. Fish and Wildlife Service; [Public domain](https://en.wikipedia.org/wiki/Public_domain). Playback limited to 6 seconds.
+- Wolf: [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) — U.S. Fish and Wildlife Service; [Public domain](https://en.wikipedia.org/wiki/Public_domain). Playback limited to 8 seconds.

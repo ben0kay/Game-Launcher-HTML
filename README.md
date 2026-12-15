@@ -8,7 +8,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **Games:** https://ben0kay.github.io/Nexus/arcade.html
 
-**[Little Sound Friends GPT](games/little-animal-friends/index.html)** — touch-friendly sound discovery with Animals and Machinery categories, thirteen illustrated sound entries, spoken names and real recordings. [Roadmap](games/little-animal-friends/ROADMAP.md).
+**[Little Sound Friends GPT](games/little-animal-friends/index.html)** — touch-friendly sound discovery with Animals and Machinery categories, nineteen illustrated sound entries, spoken names and real recordings. [Roadmap](games/little-animal-friends/ROADMAP.md).
 
 **[Deals & Savings Station](deals/index.html)** — Canadian retailer and flyer directory, personal coupon notebook, saved sources and USD PC game deals from CheapShark. [DEALS-01–11 roadmap](deals/roadmap.html) prioritizes a compact savings dashboard, expanded Canadian retailers, favourites and regional flyers; native offers and price history require authorized data access. [Feature ownership and data policy](deals/README.md).
 

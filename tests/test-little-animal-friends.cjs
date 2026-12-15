@@ -5,13 +5,14 @@ const dir=path.join(__dirname,'../games/little-animal-friends');
 const animals=require(path.join(dir,'animals.js'));
 const categories=require(path.join(dir,'categories.js'));
 assert.deepEqual(categories.map(c=>c.id),['animals','machinery']);assert.equal(categories[0].items,animals);assert.deepEqual(categories[1].items.map(x=>x.id),['car']);
-const items=categories.flatMap(c=>c.items);assert.equal(items.length,13);assert.equal(new Set(items.map(a=>a.id)).size,13);assert.equal(animals.find(a=>a.id==='pig').recording.repeat,2);assert.match(categories[1].items[0].recording.ogg,/engine_startup_sound/);
+const items=categories.flatMap(c=>c.items);assert.equal(items.length,19);assert.equal(new Set(items.map(a=>a.id)).size,19);assert.equal(animals.find(a=>a.id==='pig').recording.repeat,2);assert.match(categories[1].items[0].recording.ogg,/engine_startup_sound/);
 const {createAudio}=require(path.join(dir,'audio.js'));
-assert.equal(animals.length,12);
+assert.equal(animals.length,18);
 assert.equal(new Set(animals.map(a=>a.id)).size,animals.length);
-for(const a of items){assert.ok(a.name&&a.call&&a.art.startsWith('<svg'));assert.match(a.color,/^#[0-9a-f]{6}$/i);assert.match(a.recording.ogg,/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/.+\.og[ga]$/);assert.match(a.recording.mp3,/\.og[ga]\.mp3$/);assert.ok(a.recording.author&&a.recording.license&&a.recording.source);assert.equal(a.voice,undefined);}
+for(const a of items){assert.ok(a.name&&a.call&&a.art.startsWith('<svg'));assert.match(a.color,/^#[0-9a-f]{6}$/i);assert.match(a.recording.ogg,/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/.+\.og[ga]$/);assert.match(a.recording.mp3,/\.(?:og[ga]|wav)\.mp3$/);assert.ok(a.recording.author&&a.recording.license&&a.recording.source);assert.equal(a.voice,undefined);}
+for(const id of ['donkey','owl','monkey','turkey','goose','wolf']){const a=animals.find(x=>x.id===id);assert.ok(a);assert.ok(a.recording.maxSeconds<=8&&a.recording.maxSeconds>0);}
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
-for(const [name,version] of [['animals.js',4],['categories.js',4],['audio.js',4],['game.js',4]])assert.ok(html.includes('src="'+name+'?v='+version+'"'));
+for(const [name,version] of [['animals.js',5],['categories.js',4],['audio.js',5],['game.js',4]])assert.ok(html.includes('src="'+name+'?v='+version+'"'));
 assert.ok(html.indexOf('animals.js')<html.indexOf('game.js')&&html.indexOf('audio.js')<html.indexOf('game.js'));
 let utterances=[],cancels=0,timers=new Map(),serial=0,played=[],paused=[],volumes=[];
 const speech={cancel(){cancels++;},speak(x){utterances.push(x);},getVoices(){return [{name:'Basic Canadian',lang:'en-CA',localService:true},{name:'English Enhanced',lang:'en-US',localService:true},{name:'French Enhanced',lang:'fr-CA',localService:true}];}};

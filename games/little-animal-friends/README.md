@@ -16,3 +16,6 @@ Twelve animals; call gain 0.72, narration volume 0.35, rate 0.96 and neutral pit
 
 ## v0.4
 Renamed to Little Sound Friends; the existing game ID and URL are unchanged. Two menu categories, twelve animals and a car engine start. Pig uses a real short farm oink played twice. The audio mix is unchanged.
+
+## v0.5
+Eighteen animals and one car. Added donkey, owl, monkey, turkey, goose and wolf with original illustrated tiles and credited wildlife/farm recordings. Longer clips are capped at eight seconds or less. Only the first four category sounds are preloaded; others load on demand.
