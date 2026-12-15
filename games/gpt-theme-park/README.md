@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.549
+# GPT Theme Park — v0.5.550
+
+RED-04: existing crowd LOD history retains sampled detail/wanted detail, camera sample epoch and body scale. Overhead uses a shared zoom/viewport factor; no repeated projected-height or threshold decisions when settled. Active zoom and perspective sample at most every 100 ms (mode changes, new people, scale and explicit selection remain immediate); existing redraw/transition limit finishes deferred zoom. Non-advancing CCTV/fallback does not mutate main LOD history. Ordinary visitors without merchandise/medical/sickness changes directly reuse existing standing/seated mesh entries; special poses and merchandise retain existing validation and retirement. Action frame resolution occurs only for applicable actions, once inside template resolution. No new cache, scheduler, production module, saved fields, gameplay changes or movement throttling. Actual FPS requires matched live capture.
 
 Building upgrade drawer: compatible buildings expose an Upgrades shortcut in the sticky inspector header. The separately scrolling side panel lists existing internal retrofits and physical add-ons using the shared registry, research gates and transactions. Narrow screens show the drawer over the inspector; close or change selection to dismiss it. No upgrade rows are projected while the drawer is closed. Focused regressions added; full CI and device verification pending.
 

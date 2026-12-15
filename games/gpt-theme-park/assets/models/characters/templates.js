@@ -4,7 +4,9 @@ const ParkCharacterTemplates=(()=>{
  const actionKind=g=>!g.role&&g.stage==='motionSickness'?'sickness':g.role&&g.uniform?.tool==='mop'&&g.job?.phase==='work'&&g.job.target?.presentation==='mop'?'mop':null;
  const stationaryPose=g=>actionKind(g)!==null;
  function actionFrame(g,minute,animate,detail){
-  const kind=actionKind(g);if(!kind)return 0;
+  const kind=actionKind(g);return kind?actionPoseFrame(kind,g,minute,animate,detail):0;
+ }
+ function actionPoseFrame(kind,g,minute,animate,detail){
   if(!animate||detail==='low')return 2;
   if(kind==='sickness'){
    const p=g.sicknessProgress??0;
@@ -42,19 +44,29 @@ const ParkCharacterTemplates=(()=>{
    return [key,{...ParkCharacterBody.create(geometry,ParkCharacterClothing.create(geometry),ParkCharacterHair.create(geometry),equipment,ParkCharacterStaff.create(geometry,equipment)),merchandise:equipment.merchandise}];
   }));
   const guestTemplates=new Map();
- function guestTemplate(g,detail='high',retire,gesture=0,frame){
+  const baseKeys={high:['normal','seated'],medium:['normal:medium','seated:medium'],low:['normal:low','seated:low']};
+ function guestTemplate(g,detail='high',retire,gesture=0,frame,minute,animate){
   if(!Object.hasOwn(bodies,detail))detail='high';
+  let cached=guestTemplates.get(g.id);
+  const owned=g.role?undefined:g.merchandise,top=owned?.top,item=owned?.carry;
+  // Ordinary unchanged visitors already have exactly the base mesh needed.
+  // No key construction, action resolution or attachment retirement on this path.
+  if(cached?.guest===g&&!g.role&&!g.medicalBasis&&g.stage!=='motionSickness'&&!top&&!item&&!owned?.weatherCarry&&!cached.top&&!cached.item&&!cached.rainwear){
+   const mesh=cached[baseKeys[detail][ParkCharacterBody.seatedPose(g)?1:0]];
+   if(mesh)return mesh;
+  }
   const lying=!!g.medicalBasis&&!g.role;
   const medicalCarry=g.role&&['front','rear','escort'].includes(g.medicalCarry)?g.medicalCarry:null;
-  const seated=!lying&&ParkCharacterBody.seatedPose(g),pose=seated?'seated':'normal';
-  const action=actionKind(g),actionPose=action?(Number.isInteger(frame)&&frame>=1&&frame<=3?frame:2):0;
+  const seated=!lying&&ParkCharacterBody.seatedPose(g);
+  const action=actionKind(g);
+  if(action&&frame===undefined&&minute!==undefined)frame=actionPoseFrame(action,g,minute,animate,detail);
+  const actionPose=action?(Number.isInteger(frame)&&frame>=1&&frame<=3?frame:2):0;
   gesture=!seated&&detail!=='low'&&g.uniform?.gesture&&Number.isInteger(gesture)&&gesture>=1&&gesture<=6?gesture:0;
-  const owned=g.role?undefined:g.merchandise,top=owned?.top,item=owned?.carry,rainwear=owned?.weatherCarry?g.rainwearEquipped:null;
+  const rainwear=owned?.weatherCarry?g.rainwearEquipped:null;
   const active=rainwear??item;
   const carry=active&&!lying&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?active:null;
-  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(lying?':medical-lying':medicalCarry?':medical-'+medicalCarry:'')+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'')+(action?':'+action+actionPose:'');
+  const cacheKey=baseKeys[detail][seated?1:0]+(lying?':medical-lying':medicalCarry?':medical-'+medicalCarry:'')+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'')+(action?':'+action+actionPose:'');
   const {visitorBody,legacyBody,merchandise}=bodies[detail];
-  let cached=guestTemplates.get(g.id);
   if(cached?.guest!==g){cached={guest:g,top,item,rainwear};guestTemplates.set(g.id,cached)}
   else {
    const all=cached.top!==top,carryChanged=cached.item!==item;

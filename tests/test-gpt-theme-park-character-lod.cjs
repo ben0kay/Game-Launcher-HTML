@@ -80,3 +80,48 @@ console.log('FOUND-02 template identity pruning passed.');
   }
   console.log('RED-03: seated and banked riders, accessible seats, wheelchair and cane LOD routing, triangle budgets and selection protection verified.');
  }
+
+ // RED-04: settled orthographic LOD decisions are retained, zoom is sampled
+ // at 10 Hz, and the existing redraw/transition budget completes the final sample.
+ {
+  const r=C.create({createBuffer:()=>({}),bufferUpload(){}},0,G,T,B);
+  const p={...g,id:900,stage:'wandering'},others=[p];
+  let calls=0,now=0,factor=80;
+  const lod=()=>({now,orthographicScale:factor,selected:[],projectedHeight:()=>{calls++;return factor}});
+  const draw=(options={})=>r.upload(others,false,false,prof,true,null,null,{...lod(),...options});
+  draw();assert.equal(counts.lodHighPeople,1);
+  for(let i=0;i<20;i++){now+=17;p.x++;p.heading+=.1;draw();}
+  assert.equal(calls,0);assert(!r.transitioning());
+  now+=1;factor=4;draw(); // enough time since the last actual camera sample
+  assert.equal(counts.lodLowPeople,1);
+  now+=10;factor=80;draw();assert.equal(counts.lodLowPeople,1);assert(r.transitioning());
+  now+=90;draw();assert.equal(counts.lodHighPeople,1);assert(!r.transitioning());
+  now+=100;factor=4;draw();assert.equal(counts.lodLowPeople,1);
+  draw({selected:[p.id]});assert.equal(counts.lodHighPeople,1);
+  draw();assert.equal(counts.lodLowPeople,1);
+  others.push({...p,id:901,scale:1});draw();assert.equal(counts.lodLowPeople,2);
+  p.scale=20;draw();assert.equal(counts.lodHighPeople,1);
+  p.scale=1;draw();assert.equal(counts.lodLowPeople,2);
+  draw({advance:false,orthographicScale:80,projectedHeight:()=>80});draw();assert.equal(counts.lodLowPeople,2);
+  let perspectiveCalls=0;
+  const pov=()=>({now,selected:[],projectedHeight:()=>{perspectiveCalls++;return 80}});
+  r.upload(others,false,false,prof,true,null,null,pov());assert.equal(perspectiveCalls,2);
+  now+=20;r.upload(others,false,false,prof,true,null,null,pov());assert.equal(perspectiveCalls,2);
+  now+=80;r.upload(others,false,false,prof,true,null,null,pov());assert.equal(perspectiveCalls,4);
+  draw();assert.equal(counts.lodLowPeople,2);
+  r.clear();assert(!r.transitioning());
+ }
+ {
+  const t=T.create(G),p={...g,id:902,stage:'wandering',merchandise:undefined};
+  const base=t.guestTemplate(p,'low');assert.equal(t.guestTemplate(p,'low'),base);
+  p.stage='riding';assert.notEqual(t.guestTemplate(p,'low'),base);
+  p.stage='wandering';assert.equal(t.guestTemplate(p,'low'),base);
+  p.stage='motionSickness';p.sicknessProgress=.5;
+  const sick=t.guestTemplate(p,'high',undefined,0,undefined,12,true);
+  assert.equal(sick,t.guestTemplate(p,'high',undefined,0,T.actionFrame(p,12,true,'high')));
+  p.stage='wandering';const high=t.guestTemplate(p);
+  p.merchandise={top:{model:'garment',top:'tee',color:'#ffff00'}};
+  assert.notEqual(t.guestTemplate(p),high);
+  p.merchandise=undefined;assert.deepEqual(t.guestTemplate(p),high);
+ }
+ console.log('RED-04: settled overhead, throttled zoom/POV, final sample, selection, scale, new visitors, non-advancing capture and appearance changes verified.');

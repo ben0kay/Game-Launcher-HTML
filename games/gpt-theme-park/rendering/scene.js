@@ -549,9 +549,9 @@ const ParkScene=(()=>{
   const hiddenId=perspective?hiddenPersonId:null;
   const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
   const height=capturing?size.h:canvas.clientHeight,pixelsPerUnit=height/(2*view.span);
-  const lod=diag?.characterLOD===false?null:{advance:!capturing,selected:capturing?null:selectedPeople,projectedHeight:perspective?
-   g=>perspective.projectedHeight(g,height):
-   g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
+  const lod=diag?.characterLOD===false?null:{advance:!capturing,selected:capturing?null:selectedPeople,
+   now:capturing?undefined:performance.now(),orthographicScale:perspective?undefined:height>0?1.8*pixelsPerUnit:Infinity,
+   projectedHeight:perspective?g=>perspective.projectedHeight(g,height):g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
   mesh(crowd.upload(guests,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId,pose,minutes,waste?.entertainment));
   if(gpu){
    gpuActive=true;

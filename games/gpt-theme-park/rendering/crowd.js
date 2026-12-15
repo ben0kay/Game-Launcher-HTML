@@ -38,7 +38,26 @@ const ParkCrowdRenderer=(()=>{
  // reference path. Cache walking weights against the actual immutable CPU template.
  const weightCache=new WeakMap(),people=[],templates=[],active=new Map();
  let lodHistory=new WeakMap(),lodCursor=0,lodPending=0;
- function clear(){characterTemplates.clear();active.clear();people.length=templates.length=0;lodHistory=new WeakMap();lodCursor=lodPending=0;}
+ let lodEpoch=0,lodMode=null,lodFactor=null,lodThresholdSet=null,lodTime=-Infinity,zoomPending=false;
+ function clear(){characterTemplates.clear();active.clear();people.length=templates.length=0;lodHistory=new WeakMap();lodCursor=lodPending=0;lodEpoch=0;lodMode=lodFactor=lodThresholdSet=null;lodTime=-Infinity;zoomPending=false;}
+ // One shared camera sample, no visitor timer or extra update pass. The existing
+ // transition redraw signal also guarantees a final zoom sample when input stops.
+ function sampleLOD(lod){
+  if(lod?.advance===false)return null;
+  const mode=!lod?.projectedHeight?'off':!Number.isFinite(lod.now)?'legacy':lod.orthographicScale!==undefined?'overhead':'perspective';
+  const thresholds=lod?.thresholds??lodThresholds,changed=mode!==lodMode||thresholds!==lodThresholdSet;
+  if(changed){lodMode=mode;lodThresholdSet=thresholds;lodTime=-Infinity;lodEpoch++;}
+  zoomPending=false;
+  if(mode==='overhead'||mode==='perspective'){
+   const due=changed||lod.now<lodTime||lod.now-lodTime>=100;
+   if(mode==='perspective'||lodFactor!==lod.orthographicScale||changed){
+    if(due){lodFactor=lod.orthographicScale;lodTime=lod.now;lodEpoch++;}
+    else if(mode==='overhead')zoomPending=true;
+   }
+   return mode;
+  }
+  return null;
+ }
  function weights(t,scale){
   let cached=weightCache.get(t);if(cached?.scale===scale)return cached.data;
   const data=new Float64Array(t.length/vertexStride),limit=.48*scale;
@@ -137,25 +156,40 @@ const ParkCrowdRenderer=(()=>{
   if(changed){active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.count('crowdPopulationChanges',1)}
   prof?.end('crowdVisibility',visibilityMark);
   const templateMark=prof?.mark(),lodCounts=prof?[0,0,0]:null,lodTriangles=prof?[0,0,0]:null;
-  const limit=lod?.advance===false?0:lodTransitionLimit;
+  const limit=lod?.advance===false?0:lodTransitionLimit,mode=sampleLOD(lod);
   let switched=0,pending=0,nextCursor=lodCursor;
   const total=people.length,start=total?lodCursor%total:0;
   // Circular traversal prevents the same early entries monopolizing the budget.
   // Keep submission order stable by writing templates back at their original index.
   for(let step=0;step<total;step++){
-   const index=(start+step)%total,g=people[index],previous=lodHistory.get(g);
-   let detail='high';
+   const index=(start+step)%total,g=people[index],history=lodHistory.get(g),previous=history?.detail;
+   let detail='high',wanted='high',epoch=-1;
    if(lod?.projectedHeight&&!protectedDetail(g,lod.selected)){
-    const wanted=chooseLOD(lod.projectedHeight(pose?pose(g):g),previous,lod.thresholds);
+    if(mode){
+     epoch=lodEpoch;
+     if(history?.epoch===epoch&&history.scale===g.scale)wanted=history.wanted;
+     else{
+      // Orthographic size depends on zoom/viewport and immutable body scale,
+      // not position, ride rotation or camera panning.
+      const pixels=mode==='overhead'?(g.scale>0?lodFactor*g.scale:Infinity):lod.projectedHeight(pose?pose(g):g);
+      wanted=chooseLOD(pixels,previous,lod.thresholds);
+     }
+    }else wanted=chooseLOD(lod.projectedHeight(pose?pose(g):g),previous,lod.thresholds);
     detail=wanted;
     if(previous&&previous!==wanted){
      if(switched<limit){switched++;nextCursor=(index+1)%total}
      else{detail=previous;pending++}
     }
    }
-   if(previous!==detail)lodHistory.set(g,detail);
+   // CCTV and the GPU fallback pass never overwrite the main view's history.
+   if(lod?.advance!==false){
+    if(!history)lodHistory.set(g,{detail,wanted,epoch,scale:g.scale});
+    else if(history.detail!==detail||history.wanted!==wanted||history.epoch!==epoch||history.scale!==g.scale){
+     history.detail=detail;history.wanted=wanted;history.epoch=epoch;history.scale=g.scale;
+    }
+   }
    const gesture=g.uniform?.gesture?(Templates.gestureFrame?.(g,minute,animate,detail,entertainment,gestureCoverage)??0):0;
-   const t=guestTemplate(g,detail,gpu?.retireTemplate,gesture,Templates.actionFrame?.(g,minute,animate,detail));
+   const t=guestTemplate(g,detail,gpu?.retireTemplate,gesture,undefined,minute,animate);
    if(prof){const i=detail==='high'?0:detail==='medium'?1:2;lodCounts[i]++;lodTriangles[i]+=t.length/vertexStride/3}
    templates[index]=t;count+=t.length/vertexStride*gpuStride;
   }
@@ -185,7 +219,7 @@ const ParkCrowdRenderer=(()=>{
   mesh.count=count/gpuStride;
   return mesh;
  }
- return {upload,clear,transitioning:()=>lodPending>0};
+ return {upload,clear,transitioning:()=>lodPending>0||zoomPending};
  }
  return {create,visibleGuest,characterRadius,inView,chooseLOD,protectedDetail,lodThresholds,lodTransitionLimit};
 })();
