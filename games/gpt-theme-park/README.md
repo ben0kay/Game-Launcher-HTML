@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.420
+# GPT Theme Park — v0.5.421
+
+CORE-RIDE-ORG-01B — move Carousel and Mini Swing Roundabout artwork to `carousel.js` and `roundabout.js`; `spinners.js` now contains only the shared platform visual descriptor. Original geometry and preview/draw implementations retained; IDs, motion, placement, operations and saves unchanged. Scene, offline references and regression checks updated; full CI and browser verification pending.
 
 GATE-08B security balance — v0.5.420: starter scanners take 1 simulation second instead of 4. Security waiting has no individual queue-patience abandonment roll, even at maximum boredom; age-based boredom, existing wait frustration and needs continue unchanged. Existing closure/access-loss cancellation, critical needs and maximum exterior visit limit remain; general departure decisions before/after the waiting phase remain. Ride queue tolerance and its debug tuning are unchanged. FIFO, standing capacity, entry fees and exits unchanged. Walking to/from the scanner still occupies a lane, so 120 scans per simulation minute is only the theoretical service-only maximum. No new engine or save fields.
 
@@ -679,7 +681,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `assets/models/geometry.js` and `assets/models/scenery-tools.js` — shared mesh primitives, materials and scenery helpers.
 - `assets/models/registry.js` — validated placeable visual registration.
 - `assets/models/{trees,flowers,shrubs,furniture,decor,shops,facilities}.js` — static model families and saved variants.
-- `assets/models/rides/spinners.js`, `kraken.js`, `cyclone.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors.
+- `assets/models/rides/carousel.js`, `roundabout.js`, `kraken.js`, `cyclone.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors; `spinners.js` is the shared rotating-platform visual helper.
 - `assets/models/carnival.js` — Water Blaster booth, water jets and winner flash.
 - `rendering/scene.js` — WebGL startup, model wiring, revision scheduling and draw order.
 - `rendering/{mesh-buffers,crowd,construction,overlays,placed-models,preview}.js` — mesh packing, crowd batches, construction caches, placement guides, model transforms and thumbnails.

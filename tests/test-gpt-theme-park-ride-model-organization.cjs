@@ -5,16 +5,25 @@ const read=n=>fs.readFileSync(path.join(dir,n),'utf8');
 const model=require('../games/gpt-theme-park/model.js');
 const {createRideProbe}=require('../games/gpt-theme-park/tools/audit-ride-boxes.cjs');
 const html=read('index.html'),sw=read('park-sw.js'),scene=read('rendering/scene.js');
-for(const [file,global] of [['kraken','ParkKrakenModels'],['cyclone','ParkCycloneModels']]){
- const url='assets/models/rides/'+file+'.js?v=1';
+const scriptUrls=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+const helper=scriptUrls.findIndex(url=>url.startsWith('assets/models/rides/spinners.js?'));
+assert(helper>=0);
+assert(sw.includes("'"+scriptUrls[helper]+"'"));
+for(const [file,global] of [['kraken','ParkKrakenModels'],['cyclone','ParkCycloneModels'],['carousel','ParkCarouselModels'],['roundabout','ParkRoundaboutModels']]){
+ const index=scriptUrls.findIndex(url=>url.startsWith('assets/models/rides/'+file+'.js?'));
+ assert(index>helper, file+' must load after shared spinner helper');
+ const url=scriptUrls[index];
  assert(html.includes('<script src="'+url+'"></script>'));
  assert(sw.includes("'"+url+"'"));
  assert(scene.includes(global+'.create(geo,ParkModel,ParkRides)'));
 }
-assert(!/function (kraken|cyclone)\(/.test(read('assets/models/rides/spinners.js')));
+const spinner=read('assets/models/rides/spinners.js');
+assert(!/function (kraken|cyclone|carousel(?:Base)?|roundabout(?:Base|Swings))\(/.test(spinner));
+for(const file of ['carousel','roundabout'])assert(read('assets/models/rides/'+file+'.js').includes('ParkSpinnerModels.create(ParkModel,ParkRides,'));
+assert(!scene.includes('ParkSpinnerModels.create(geo,ParkModel,ParkRides)'));
 const probe=createRideProbe(model);
-for(const id of ['cyclone','kraken','kraken_legacy','carousel','mini_roundabout']){
- const item=model.items[id],b={id,x:20,z:20,rot:1},visual=probe(b,1,true);
+for(const id of ['cyclone','kraken','kraken_legacy','carousel','mini_roundabout'])for(const rot of (['carousel','mini_roundabout'].includes(id)?[0,1,2,3]:[1])){
+ const item=model.items[id],b={id,x:20,z:20,rot},visual=probe(b,1,true);
  assert(visual.art.length>0,id+' static geometry');
  const def=item.ride,ride={build:b,def,phase:'running',time:def.duration*.25,angle:.4};
  const a=visual.draw(ride),n=id==='cyclone'?2:id.startsWith('kraken')?1+2*def.radialWave.arms:1;

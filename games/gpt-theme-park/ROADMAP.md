@@ -1381,7 +1381,9 @@ RATING-02 pilot — v0.5.407: every 20 park minutes, baseline car/coach chances 
 
 **01A implemented v0.5.417:** move Cyclone and Kraken visuals to their own modules, retain shared spinner helper and original motion providers. Geometry, asset IDs, caches, construction stages and operations unchanged. Full CI/browser verification pending.
 
-**01B planned:** separate Carousel and Mini Swing Roundabout using a shared spinner visual helper; isolate Skyloop and Little Meadow Railway artwork and preset definitions in a subsequent bounded pass.
+**01B implemented v0.5.421:** separate Carousel and Mini Swing Roundabout into individual visual modules using the unchanged shared spinner helper. Scene/script/cache wiring and focused regressions updated; full CI/browser verification pending.
+
+**01C planned:** isolate Skyloop and Little Meadow Railway artwork and preset definitions in a subsequent bounded pass.
 
 ### CYCLONE-01 — Cyclone
 
