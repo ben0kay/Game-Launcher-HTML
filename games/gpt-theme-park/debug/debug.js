@@ -95,7 +95,13 @@ const ParkDebug=(()=>{
   const weatherHint=document.createElement('output');weatherHint.textContent='Override for today only; each new day is random.';
   cheats.className=perfPage.className='debug-page';cheats.append(cash,unlock,status,weatherTitle,weatherGrid,weatherHint,spawnTitle,spawnGrid,cancel,spawnStatus);
   const securityStatus=document.createElement('output');
-  cheats.append(securityStatus);
+  const medicalStatus=document.createElement('output');
+  const injure=button('Trigger minor injury',()=>{
+   const incident=getVisitors()?.triggerMedical?.();
+   status.textContent=incident?(incident.pending?'First aid will trigger at the next path tile for ':'First aid requested for ')+incident.guest.name:'No eligible visitor on public paving';
+   securityRefresh=0;invalidate();
+  });
+  cheats.append(securityStatus,injure,medicalStatus);
   let securityRefresh=0;
   const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration});
   let tab='cheats';
@@ -104,13 +110,17 @@ const ParkDebug=(()=>{
   function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.profiler.setActive(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
   tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
   document.getElementById('park-screen').append(panel);
-  function reset(active=false){inPark=active;securityRefresh=0;securityStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
+  function reset(active=false){inPark=active;securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
   function tick(dt){
    const visible=enabled();if(panel.hidden===visible)panel.hidden=!visible;
    if(!visible){perf?.profiler.setActive(false);return}if(tab==='profiler')perf?.profiler.setActive(true);
    if(tab==='cheats'&&(securityRefresh-=dt)<=0){
     securityRefresh=1;
-    const service=getVisitors()?.securityIncidents;
+    const sim=getVisitors();
+    const medical=sim?.medical?.statistics();
+    if(medical)medicalStatus.textContent=medical.active+' medical incidents · '+medical.waiting+' waiting · '+
+     medical.assigned+' medics assigned · '+medical.treating+' treating · '+medical.resolved+' resolved · '+medical.unmet+' unmet';
+    const service=sim?.securityIncidents;
     if(service){
      const {active,detected,warnings,expulsions}=service.statistics();
      securityStatus.textContent=active+' active incidents · '+detected+' detected · '+warnings+' warnings · '+expulsions+' expulsions';

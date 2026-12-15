@@ -1050,7 +1050,7 @@ Idea 13 — Security cameras is a historical cross-reference to SEC-02/03; Idea 
 
 ### Idea 06 — Trauma Centre, medics & medical response
 
-**Planned** · `gpt-park-extra-06`
+**In progress · MED-01 implemented** · `gpt-park-extra-06`
 
 Build upon the existing game rather than recreating it. Consolidates former Ideas 06 and 07 into one medical plan; Idea 06 keeps its existing stable ID, Idea 07 is retired and later idea numbers stay unchanged. Implement only the selected phase.
 
@@ -1060,7 +1060,9 @@ Reuse staff recruitment, payroll, welfare, patrols, job reservations, visitor sa
 
 #### MED-01 — Injury, medic & first-aid foundation (Codex)
 
-**Planned** · `med-01`
+**Implemented in v0.5.474** · `med-01`
+
+Recruit medics for minor on-site first aid, with continue-on-reload treatment progress and a bounded unmet-care fallback. See the [medical simulation contract](docs/medical.md).
 
 - Establish one data-driven medical incident/severity registry with stable incident and patient IDs, source, location, severity, timestamps, status, exclusive staff claims and cancellation/resolution hooks. Use the shared staff dispatch/job lifecycle where feasible; coordinate with security without mixing medical and misconduct outcomes. Make all three severities expressible, but gate major/critical random incidents until their complete response and recovery pipeline is operational in MED-03.
 - Add one seeded injury roll per completed visitor ride after normal safe unloading and exit, not per tick or per vehicle. Starting illustrative category defaults per visitor ride: thrill 0.05%, gentle 0.005%, children 0.0025%, scenic 0.001%; registry overrides permitted. Severity distribution after all treatments are enabled: minor 90%, major 9%, critical 1%. Preserve unrelated gameplay RNG and do not make ordinary breakdowns automatically injure riders. Debug triggers for enabled severities only; support deterministic test fixtures for future severities.

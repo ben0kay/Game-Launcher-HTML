@@ -7,11 +7,11 @@ const ParkFacilities=(()=>{
  const Demand=typeof ParkFacilityDemand!=='undefined'?ParkFacilityDemand:require('./demand.js');
  const Registry=typeof ParkFacilityRegistry!=='undefined'?ParkFacilityRegistry:require('./registry.js');
  const Audience=typeof ParkFacilityAudience!=='undefined'?ParkFacilityAudience:require('./audience.js');
- function create(rides,shops,carnival,demand=Demand.create()){
+ function create(rides,shops,carnival,demand=Demand.create(),canAdmit){
   const amenities=Amenities.create(demand.miss);
   function describe(build,fields){return {id:M.ownerKey(build),assetId:build.id,build,...fields};}
   const publicFacility=facility=>!facility.assetId&&!facility.build||Audience.allows(M.items[facility.assetId??facility.build?.id],'visitor');
-  const registry=Registry.create({eligible:publicFacility,resolveOperational:M.operationalState});
+  const registry=Registry.create({eligible:publicFacility,canAdmit,resolveOperational:M.operationalState});
   const providers=[
    {id:'ride',records:()=>rides.rides.values(),find:id=>rides.rides.get(id),sync:(builds,net,park,scope)=>rides.sync(builds,net,park,null,scope),admit:rides.join,cancel:rides.cancelApproach,
     protects:(build,net,context)=>context?.builds&&build?rides.protects(context.builds,build):false,

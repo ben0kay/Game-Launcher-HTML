@@ -358,7 +358,10 @@ const ParkStaff=(()=>{
       const target=provider.target(request);
       if(!target||localClaimed(provider,target.key)||!target.safe())continue;
       const eligible=candidates.filter(worker=>!worker.job&&(!provider.eligible||provider.eligible(worker,target)));
-      const match=RequestedJobs.nearest(net,target.entry,eligible,provider.requested.routeBudget);
+      if(!eligible.length)continue;
+      const match=provider.requested.travelTime
+       ?RequestedJobs.fastest(net,target,eligible,provider.requested.routeBudget,walkingPace,Movement.center,M.TILE)
+       :RequestedJobs.nearest(net,target.entry,eligible,provider.requested.routeBudget);
       if(match)claimLocal(match.worker,provider,{target,route:match.route});
      }
      continue;

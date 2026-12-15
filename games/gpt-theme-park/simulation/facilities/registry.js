@@ -2,7 +2,7 @@
 
 const ParkFacilityRegistry=(()=>{
  const required=['find','records','describe','sync','admit','cancel','protects'];
- function create({eligible=()=>true,resolveOperational}={}){
+ function create({eligible=()=>true,canAdmit=()=>true,resolveOperational}={}){
   if(resolveOperational!==undefined&&typeof resolveOperational!=='function')throw new TypeError('Invalid operational resolver');
   const providers=new Map();
   function register(provider){
@@ -52,6 +52,7 @@ const ParkFacilityRegistry=(()=>{
    }
   }
   function admit(id,guest,context,providerId){
+   if(!canAdmit(guest))return false;
    const match=lookup(id,providerId);
    return !!match&&eligible(match.record.build?match.record:match.provider.describe(match.record))&&match.provider.admit(guest,match.record,context);
   }

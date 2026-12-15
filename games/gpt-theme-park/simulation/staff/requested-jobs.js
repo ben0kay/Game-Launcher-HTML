@@ -27,6 +27,57 @@ const ParkStaffRequestedJobs=(()=>{
   }
   return null;
  }
- return {nearest};
+ // Retain a reverse search across retries for stationary requested jobs. A route
+ // is awarded only when the remaining frontier cannot beat the current time.
+ function fastest(net,target,workers,nodeBudget,pace,center,tileSize){
+  const {entry,routeCache}=target;
+  if(!net.paths.has(entry)||net.distance[entry]<0)return null;
+  const candidates=new Map();
+  let maxPace=0;
+  for(const worker of workers){
+   const start=worker.target??worker.node;
+   const speed=pace(worker);
+   if(!net.paths.has(start)||net.distance[start]<0||!(speed>0))continue;
+   const p=center(start);
+   let at=candidates.get(start);
+   if(!at)candidates.set(start,at=[]);
+   at.push({worker,start,speed,partial:Math.hypot(p.x-worker.x,p.z-worker.z)});
+   maxPace=Math.max(maxPace,speed);
+  }
+  if(!candidates.size)return null;
+  let search=routeCache?.search;
+  if(search?.paths!==net.paths||search.entry!==entry){
+   search={paths:net.paths,entry,queue:[entry],head:0,seen:new Map([[entry,{next:null,steps:0}]])};
+   if(routeCache)routeCache.search=search;
+  }
+  const {queue,seen}=search;
+  let winner=null,best=Infinity,unknown=0;
+  function consider(candidate){
+   const record=seen.get(candidate.start);
+   if(!record)return false;
+   const seconds=(record.steps*tileSize+candidate.partial)/candidate.speed;
+   if(seconds<best){best=seconds;winner=candidate;}
+   return true;
+  }
+  for(const group of candidates.values())for(const candidate of group)if(!consider(candidate))unknown++;
+  const end=search.head+nodeBudget;
+  while(unknown&&search.head<queue.length&&search.head<end){
+   const node=queue[search.head],steps=seen.get(node).steps+1;
+   if(steps*tileSize/maxPace>=best)break;
+   search.head++;
+   for(const neighbor of net.neighbors(node)){
+    if(seen.has(neighbor))continue;
+    seen.set(neighbor,{next:node,steps});queue.push(neighbor);
+    const group=candidates.get(neighbor);
+    if(group)for(const candidate of group){consider(candidate);unknown--;}
+   }
+  }
+  if(!winner)return null;
+  if(unknown&&search.head<queue.length&&(seen.get(queue[search.head]).steps+1)*tileSize/maxPace<best)return null;
+  const route=[];
+  for(let hop=seen.get(winner.start).next;hop!==null;hop=seen.get(hop).next)route.push(hop);
+  return {worker:winner.worker,route};
+ }
+ return {nearest,fastest};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaffRequestedJobs;

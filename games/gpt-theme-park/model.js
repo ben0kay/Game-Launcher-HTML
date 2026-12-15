@@ -14,6 +14,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  }
  const layouts=typeof ParkAssetLayouts!=='undefined'?ParkAssetLayouts:require('./assets/layouts.js');
  const Migrations=typeof ParkSaveMigrations!=='undefined'?ParkSaveMigrations:require('./persistence/migrations.js');
+ const MedicalPersistence=typeof ParkMedicalPersistence!=='undefined'?ParkMedicalPersistence:require('./simulation/medical/persistence.js');
  const MapSlots=typeof ParkMapSlots!=='undefined'?ParkMapSlots:require('./persistence/map-slots.js');
  const {stamp,restoreBuilding,relocationId}=Migrations.create(items,layouts);
  const Progression=typeof ParkProgression!=='undefined'?ParkProgression:require('./simulation/progression/state.js');
@@ -637,6 +638,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  }
  function normalize(s){if(!s||!Migrations.supports(s.version)||(s.mapId===undefined?MAP.id!==defaultMap.id:s.mapId!==MAP.id)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
  const out={version:Migrations.currentVersion,...mapIdentity,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};maintenance.setPolicy(out,s.maintenancePolicy);Maintenance.copyPark(out,s,items);const entrancePrice=Gate.normalizePrice(s.entrancePrice);if(entrancePrice!==undefined)out.entrancePrice=entrancePrice;if(s.parkOpen===false)out.parkOpen=false;const feedback=Rating.normalizeFeedback(s.ratingFeedback);if(feedback)out.ratingFeedback=feedback;if(s.version===Migrations.currentVersion&&s.introCoachPending===true)out.introCoachPending=true;const savedFinance=Finance.normalize(s.finance,s.minutes);if(savedFinance===null)return null;if(savedFinance!==undefined)out.finance=savedFinance;const savedUtility=Utilities.normalize(s.utilityMeter,s.minutes);if(savedUtility===null)return null;if(savedUtility!==undefined)out.utilityMeter=savedUtility;const savedPayroll=Payroll.normalize(s.payroll);if(savedPayroll===null)return null;if(savedPayroll!==undefined)out.payroll=savedPayroll;const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;
+ const medical=MedicalPersistence.normalize(s.medical);if(medical)out.medical=medical;
  const savedSites=infrastructure.restore(s.transportSites,s.minutes);
  if(savedSites===null)return null;
  if(savedSites!==undefined)out.transportSites=savedSites;

@@ -506,6 +506,7 @@
   visitors=V.create({
    park:state,cleanliness:parkCleanliness,securityOptions:{},enableEntertainment:true,vehicleArrivals:true,vehicleLimit:ParkTransport.physicalLimit,
    arrivalDemand:{starterPending:state.introCoachPending===true,onStarterComplete:()=>{delete state.introCoachPending},getRatingScore:()=>parkRating.snapshot().score},
+   medicalOptions:{onIncident:({guest})=>toast(guest.name+' needs first aid')},
    onThoughtChange:thoughtBubbles.changed,onVisitorRemoved:thoughtBubbles.removed,
    onVisitorDeparture:mood=>parkRating.recordDeparture(mood),
    gateAdmission,onPayment:guestPayment,
@@ -514,7 +515,7 @@
   securityOffices=ParkSecurityOffices.create(M);
   securityCameras=ParkSecurityCameras.create(M,securityOffices,visitors.securityIncidents.coverage,{clock:()=>ParkCalendar.toSimulationSeconds(state.minutes)});
   crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,
-   groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors,jobProviders:[visitors.securityResponse],
+   groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors,jobProviders:[visitors.securityResponse,visitors.medical.provider],
    influence:visitors.influence});
   closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');
   $('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.473
+# GPT Theme Park — v0.5.474
+
+MED-01 — Recruit medics at the Recruitment Centre to treat rare minor ride injuries on public paths. The shared dispatcher picks a reachable medic by travel time. Patients wait safely, receive qualification-adjusted first aid, and resume their visit. Active patients and treatment progress survive reload. Debug → Cheats can trigger a test injury. See the [medical simulation contract](docs/medical.md).
 
 GATE-10 / RATING-03 traffic pilot — v0.5.473: Normal rating-driven transport permits simultaneous incoming and outgoing cars, retaining exclusive stalls, physical vehicle limits, admission reservations and the one-coach limit. Explicit legacy finite-room callers retain serialized behavior. Detailed spacing/merging and expanded coach capacity remain planned; overlapping moving cars are possible. Focused isolated transport test: 15/15 forced car requests dispatched over 300 park minutes versus 3/15 before, with five concurrent movers and no duplicate stall reservations; full CI/browser verification pending.
 

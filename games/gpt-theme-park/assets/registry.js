@@ -117,6 +117,7 @@ const ParkAssetRegistry=(()=>{
   paving:value=>value==='plaza',
   access:value=>['publicFrontage','plazaFrontage'].includes(value),
   maintenance:value=>value==='condition',
+  injuryRisk:value=>Number.isFinite(value)&&value>=0&&value<=1,
   // The renderer resolves these keys against its actual model families at startup.
   model:value=>typeof value==='string'&&/^[a-zA-Z][a-zA-Z0-9_]*$/.test(value)&&!['constructor','prototype'].includes(value),
   catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_-]*$/.test(value)
@@ -257,6 +258,7 @@ const ParkAssetRegistry=(()=>{
    if(item.description!==undefined&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
    if((item.height!==undefined||capabilities.placement!=='landPurchase')&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
    if(!assetCategories.has(cat))throw new Error('Unknown category for '+id+': '+cat);
+   if(capabilities.injuryRisk!==undefined&&!item.ride)throw new Error('Injury risk requires a ride: '+id);
    for(const [name,value] of Object.entries(capabilities)){
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
     if(!capabilityValidators[name](value))throw new Error('Invalid capability for '+id+': '+name);
