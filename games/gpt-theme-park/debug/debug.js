@@ -123,6 +123,8 @@ const ParkDebug=(()=>{
 #park-debug[data-tab=profiler] .debug-timings span{min-width:0;overflow-wrap:anywhere}
 #park-debug[data-tab=profiler] .debug-toggles>strong,#park-debug[data-tab=profiler] .debug-toggles>button,#park-debug[data-tab=profiler] .debug-toggles>label:has(select){grid-column:1/-1}
 #park-debug[data-tab=profiler] .debug-toggles input{flex-shrink:0}
+#park-debug .debug-profiler-mode{text-align:center;border-color:#708699;background:#263747}
+#park-debug .debug-profiler-mode[aria-pressed=true]{border-color:#e0ad67;background:#594329;color:#ffe4b6}
 #park-debug .debug-cheats{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:5px}
 #park-debug .debug-cheat-column,#park-debug .debug-cheat-group{display:grid;gap:5px;min-width:0}
 #park-debug .debug-cheat-group{border:1px solid #425a70;border-radius:5px;padding:6px;background:#14243780}
@@ -271,13 +273,13 @@ const ParkDebug=(()=>{
   let tab='cheats';
   const cheatTab=button('Cheats',()=>selectTab('cheats')),profTab=button('Profiler',()=>selectTab('profiler')),visitorTab=button('Visitors',()=>selectTab('visitors'));
   for(const b of [cheatTab,profTab,visitorTab])b.setAttribute('role','tab');profTab.disabled=!perf;visitorTab.disabled=!lab;
-  function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.profiler.setActive(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
+  function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.setVisible(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
   tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
   document.getElementById('park-screen').append(panel);
   function reset(active=false){inPark=active;timePreview.reset();paintTimePreview();sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);paceSelect.value='standard';spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectCheatCategory('overview');selectTab('cheats')}
   function tick(dt){
    const visible=enabled();if(panel.hidden===visible)panel.hidden=!visible;
-   if(!visible){perf?.profiler.setActive(false);return}paintSessionTime();if(tab==='profiler')perf?.profiler.setActive(true);
+   if(!visible){perf?.setVisible(false);if(perf?.profiler.recording)perf.profiler.cancel();return}paintSessionTime();perf?.setVisible(tab==='profiler');
    if(tab==='cheats'&&(securityRefresh-=dt)<=0){
     securityRefresh=1;
     const sim=getVisitors();

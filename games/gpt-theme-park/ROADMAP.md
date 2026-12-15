@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+SIM-PROF-02C (first pass) — v0.5.514: desktop Profiler master control defaults OFF per park session. Opening its tab alone collects no frame timing, samples or placement measurements. Enable live explicitly or Record 10s for a temporary capture that returns to the previous live preference; master control stops live and cancels an active recording. Last completed report remains copyable while off. Diagnostic gameplay/render switches remain independent. Configuration (including layout-sensitive canvas client dimensions) is captured once at start and once at completion, outside the measured CPU boundary, not every recorded frame. Existing counters and report shape retained. Full live before/after performance, browser and CI checks pending; no gameplay or movement/needs cadence changes. Next: matched lightweight and detailed captures; further scope splitting only if statistics remain expensive, then SIM-PROF-03 staff profiling.
+
 Debug time of day — v0.5.513: fixed lighting preview presets and normal-clock restore in Cheats Overview, without changing simulation time or saving the override.
 
 Person inspector polish — v0.5.511: Happiness receives a prominent first-position meter on both person cards. Shared styling only; rating and wellbeing logic remain unchanged.

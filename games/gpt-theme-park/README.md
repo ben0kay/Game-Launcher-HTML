@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.513
+# GPT Theme Park — v0.5.514
+
+SIM-PROF-02C (first pass) — v0.5.514: desktop Profiler master control defaults OFF per park session. Opening its tab alone collects no frame timing, samples or placement measurements. Enable live explicitly or Record 10s for a temporary capture that returns to the previous live preference; master control stops live and cancels an active recording. Last completed report remains copyable while off. Diagnostic gameplay/render switches remain independent. Configuration (including layout-sensitive canvas client dimensions) is captured once at start and once at completion, outside the measured CPU boundary, not every recorded frame. Existing counters and report shape retained. Full live before/after performance, browser and CI checks pending; no gameplay or movement/needs cadence changes.
 
 Debug time of day: Overview provides five fixed lighting presets (00:00, 06:00, 12:00, 18:00, 22:00) and Follow park clock. `debug/debug.js` owns temporary preview state, reset on park load/exit. App passes the optional override to the existing scene lighting pass only; construction, visitor/staff timers, calendar, weather, simulation deadlines and save data retain absolute park minutes. Works during pause through the existing invalidation path. The HUD clock remains the actual time. Focused regression added; live browser and CI verification pending.
 

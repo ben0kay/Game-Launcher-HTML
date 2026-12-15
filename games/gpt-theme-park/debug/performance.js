@@ -88,7 +88,7 @@ const ParkPerformance=(()=>{
  function create({clock=()=>performance.now(),onUpdate=()=>{}}={}){
   let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null,pendingPlacement=[],placement=null,postSample=null,postStart=null;
   function reset(){postSample=null;postStart=null;active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null;pendingPlacement=[];placement=null}
-  function setActive(value){active=!!value;if(!active){live=[];liveStart=null;lastUpdate=null;if(!capture)pendingPlacement=[]}}
+  function setActive(value){value=!!value;if(active===value)return;active=value;if(!active){live=[];liveStart=null;lastUpdate=null;if(!capture)pendingPlacement=[]}}
   function begin(now){
    if(!active&&!capture)return false;
    const start=clock();current={now,start,placementEvents:pendingPlacement,times:empty(),...(capture?{timingCalls:Object.create(null),unknownTimings:Object.create(null)}:{}),uploadBytes:0,eligiblePeople:0,culledPeople:0,visiblePeople:0,characterTriangles:0,drawn:false};
@@ -107,10 +107,11 @@ const ParkPerformance=(()=>{
    postSample=capture?s:null;postStart=boundary;
    if(liveStart===null)liveStart=s.now;
    live.push(s);
+   let completed=false;
    if(capture){if(capture.start===null)capture.start=s.now;capture.samples.push(s);
-    if(s.now-capture.start>=10000){report={...summarize(capture.samples,s.now-capture.start,true),configuration:capture.configuration,endConfiguration:configuration};capture=null}}
+    if(s.now-capture.start>=10000){const endConfiguration=capture.endConfig?capture.endConfig():configuration;report={...summarize(capture.samples,s.now-capture.start,true),configuration:capture.configuration,endConfiguration};capture=null;completed=true}}
    if(lastUpdate===null)lastUpdate=s.now;
-   if(s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
+   if(completed||s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
   }
   // Excludes browser work after the callback returns; final capture callback is not in the already-built report.
   function postFrame(){if(postSample){postSample.postBoundaryMs=Math.max(0,clock()-postStart);postSample=null;postStart=null}}
@@ -120,16 +121,17 @@ const ParkPerformance=(()=>{
    try{return fn()}finally{event.ms=Math.max(0,clock()-start);placement=null;const list=current?current.placementEvents:pendingPlacement;if(list.length<128)list.push(event)}
   }
   function placementStage(kind,fn){if(!placement)return fn();const event=placement,start=clock();try{return fn()}finally{event.stages[kind]=(event.stages[kind]??0)+Math.max(0,clock()-start)}}
-  function record(configuration){if(capture)return false;pendingPlacement=[];capture={start:null,samples:[],configuration,mechanics:configuration?.diagnostics?.simulationMechanicsProfiling&&Mechanics?Mechanics.create({clock}):null};report=null;return true}
+  function record(configuration,endConfig=null){if(capture)return false;pendingPlacement=[];capture={start:null,samples:[],configuration,endConfig,mechanics:configuration?.diagnostics?.simulationMechanicsProfiling&&Mechanics?Mechanics.create({clock}):null};report=null;return true}
   function cancel(){postSample=null;postStart=null;capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
   return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get simulation(){return current?capture?.mechanics??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
  }
  function mount({document,host,enabled,invalidate,configuration}){
-  const flags=freshFlags();
+  const flags=freshFlags();let liveEnabled=false,visible=false;
   const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
-  const summary=el('output','Waiting for frames…'),table=el('div');table.className='debug-timings';
+  const summary=el('output','Profiling off · Record 10s for a temporary capture'),table=el('div');table.className='debug-timings';
   const rows=Object.fromEntries(Object.entries(labels).map(([key,label])=>{const row=el('div'),name=el('span',label),value=el('b','—');row.append(name,value);table.append(row);return [key,value]}));
   const counters=el('output',''),notice=el('output','CPU timings; GPU execution not measured.');
+  const mode=el('button','Profiling OFF · Enable live');mode.type='button';mode.className='debug-profiler-mode';mode.title='Enable continuous live profiling, or stop all profiling including an active recording. Record 10s works independently while off.';mode.setAttribute('aria-pressed','false');
   const actions=el('div');actions.className='debug-actions';
   const record=el('button','Record 10s'),copy=el('button','Copy report');record.type=copy.type='button';actions.append(record,copy);
   const toggles=el('div');toggles.className='debug-toggles';toggles.append(el('strong','Diagnostic switches'));
@@ -143,13 +145,27 @@ const ParkPerformance=(()=>{
    counters.textContent+=' · Walking '+(m.selectedHz?m.selectedHz+' Hz':'Original')+' / '+m.effectiveHz+' Hz actual · '+m.updates+' updates / '+m.deferred+' deferred / '+m.transitionFlushes+' flushes';
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
    if(r)notice.textContent='10-second capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';
+   paintMode();
   }});
-  record.addEventListener('click',()=>{if(enabled()&&profiler.record(getConfig())){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';invalidate()}});
+  function paintMode(){
+   const recording=profiler.recording,pressed=recording||liveEnabled,text=recording?'Profiling: RECORDING · Stop':liveEnabled?'Profiling ON · Turn off':'Profiling OFF · Enable live';
+   if(mode.textContent!==text){mode.textContent=text;mode.setAttribute('aria-pressed',String(pressed));mode.dataset.active=String(pressed)}
+   if(!recording&&record.disabled){record.disabled=false;record.textContent='Record 10s'}
+  }
+  function syncMonitoring(){profiler.setActive(visible&&liveEnabled);paintMode()}
+  function setVisible(value){visible=!!value;syncMonitoring()}
+  mode.addEventListener('click',()=>{
+   if(!enabled())return;
+   if(liveEnabled||profiler.recording){liveEnabled=false;profiler.cancel();syncMonitoring();summary.textContent='Profiling off · Record 10s for a temporary capture';notice.textContent=profiler.report?'Profiling off · previous report retained.':'Profiling stopped. No frame timings are collected.'}
+   else{liveEnabled=true;syncMonitoring();summary.textContent='Waiting for live frames…';notice.textContent='Live profiling active.'}
+   invalidate();
+  });
+  record.addEventListener('click',()=>{if(enabled()&&!profiler.recording&&profiler.record(getConfig(),getConfig)){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';paintMode();invalidate()}});
   copy.addEventListener('click',async()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
    if(!data){notice.textContent='No samples yet';return}
-   const text='GPT Theme Park SIM-PROF-02B\n'+JSON.stringify(data,null,2);
+   const text='GPT Theme Park SIM-PROF-02C\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
     const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
    }
@@ -189,9 +205,9 @@ const ParkPerformance=(()=>{
   const restore=el('button','Restore default switches');restore.type='button';
   function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);needsSelect.value=String(flags.visitorNeedsHz);displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
-  host.append(summary,actions,table,counters,toggles,notice);
-  function reset(){restoreFlags();profiler.reset();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Waiting for frames…';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
-  return {profiler,flags,reset,getConfig};
+  host.append(mode,summary,actions,table,counters,toggles,notice);
+  function reset(){liveEnabled=false;visible=false;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
+  return {profiler,flags,reset,getConfig,setVisible};
  }
  return {create,summarize,freshFlags,mount};
 })();

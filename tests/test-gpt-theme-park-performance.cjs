@@ -77,3 +77,15 @@ assert.equal(P.freshFlags().visitorNeedsHz,0);const needCounts=P.summarize([{now
  assert(!P.summarize([{now:0,drawn:true,cpu:1,times:{}}],10).frameAttribution);
 }
 console.log('SIM-PROF-02B: frame attribution, unknown IDs, spikes and boundary accounting passed.');
+
+// SIM-PROF-02C: default-off clock/placement path, one-shot capture and lazy configuration.
+{
+ let clock=0,reads=0,updates=0;const q=P.create({clock:()=>{reads++;return clock},onUpdate:()=>updates++});
+ assert(!q.begin(0));assert.equal(q.measurePlacement('tree',()=>42),42);assert.equal(reads,0);
+ let configCalls=0;const configuration=()=>({revision:++configCalls});assert(q.record(configuration(),configuration));
+ for(let i=0;i<=10;i++){clock=i*1000;q.begin(clock);clock+=2;q.finish({drawn:true});q.postFrame();if(i<10)assert.equal(configCalls,1)}
+ assert.equal(configCalls,2);assert.equal(q.report.configuration.revision,1);assert.equal(q.report.endConfiguration.revision,2);assert.equal(q.report.cpuMs,2);assert(!q.begin(11000));assert(!q.recording);assert(updates>0);
+ const report=q.report;q.setActive(true);assert(q.begin(12000));q.finish({drawn:true});q.setActive(false);assert(!q.begin(13000));assert.equal(q.report,report);
+ q.record({});q.cancel();assert(!q.begin(14000));assert(!q.recording);
+}
+console.log('SIM-PROF-02C: default off, temporary capture, live stop and boundary-only configuration passed.');

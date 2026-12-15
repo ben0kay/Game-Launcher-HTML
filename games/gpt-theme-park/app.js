@@ -1535,7 +1535,7 @@
   escape(){if(insightMaximize.active)insightMaximize.restore();else if(!$('park-updates').hidden)setParkUpdates(false,true);else if(transportUI.selected)transportUI.close();else if(cameraAssignment)finishCameraAssignment(false);else if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(staffSelection())closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(guestKey()!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
  });
  function sceneArgs(prof,diag){return [!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[guestKey(),staffSelection()?.id],placementChanges.revisions,visitors,gateAdmission?.door,framePose,state,securityCameras,debug?.lightingMinutes??null]}
- function frame(now,dt){const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
+ function frame(now,dt){const diag=debug?.diagnostics,prof=inPark&&diag&&debug?.profiler?.begin(now)?debug.profiler:null;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  let frameMark=prof?.mark();
  setWeatherRunning(inPark&&run&&!document.hidden);
  personInspector.presentation(inPark&&!walkingPOV?.active&&!document.hidden,run&&settings.motion&&!reduced&&!document.hidden);
@@ -1606,7 +1606,7 @@
  const metrics=S.renderStats(),frameMs=renderCount?(now-perfStart)/renderCount:null;
  $('park-performance').title=(frameMs===null?'Idle':frameMs.toFixed(1)+' ms / rendered frame')+' · '+metrics.drawCalls+' draw calls · '+(metrics.bufferBytes/1048576).toFixed(2)+' MiB vertex buffers';
  renderCount=0;perfStart=now}}
- if(prof){const metrics=S.renderStats(),profileData={drawn,people:visitors.guests.length+crew.workers.length,...metrics,...(prof.recording?{configuration:debug.configuration}:{})};prof?.end('metricsCollection',frameMark);prof.finish(profileData)}
+ if(prof){const metrics=S.renderStats(),profileData={drawn,people:visitors.guests.length+crew.workers.length,...metrics};prof?.end('metricsCollection',frameMark);prof.finish(profileData)}
  const wallMotion=inPark&&run&&(S.hoardingAnimating?.()||S.celebrationAnimating?.());
  frames.end();
  if(frames.dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()||S.coasterAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||transportMotion&&!phone.matches||ambientMotion&&!phone.matches||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)frames.request();
