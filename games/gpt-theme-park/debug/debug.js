@@ -102,6 +102,12 @@ const ParkDebug=(()=>{
 #park-debug .debug-tabs [aria-selected=true]{background:#47627c;border-color:#a2bfd5}
 #park-debug .debug-page{display:grid;gap:6px;min-height:180px}
 #park-debug[data-tab=cheats]{width:min(460px,calc(100vw - 20px))}
+#park-debug[data-tab=profiler]{width:min(500px,calc(100vw - 20px))}
+#park-debug[data-tab=profiler] .debug-timings,#park-debug[data-tab=profiler] .debug-toggles{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+#park-debug[data-tab=profiler] .debug-timings>div{min-width:0;align-items:center;border-bottom:1px solid #425a7055;padding:2px 0}
+#park-debug[data-tab=profiler] .debug-timings span{min-width:0;overflow-wrap:anywhere}
+#park-debug[data-tab=profiler] .debug-toggles>strong,#park-debug[data-tab=profiler] .debug-toggles>button,#park-debug[data-tab=profiler] .debug-toggles>label:has(select){grid-column:1/-1}
+#park-debug[data-tab=profiler] .debug-toggles input{flex-shrink:0}
 #park-debug .debug-cheats{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:5px}
 #park-debug .debug-cheat-column,#park-debug .debug-cheat-group{display:grid;gap:5px;min-width:0}
 #park-debug .debug-cheat-group{border:1px solid #425a70;border-radius:5px;padding:6px;background:#14243780}

@@ -2,18 +2,41 @@
 // Optional CPU instrumentation. No GPU synchronization or saved settings.
 const ParkPerformance=(()=>{
  const Mechanics=typeof module!=='undefined'?require('./simulation-profile.js'):typeof ParkSimulationProfile!=='undefined'?ParkSimulationProfile:null;
- const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','immersiveDetail','thoughts','overlays'];
+ const frameLabels={frameSetup:'Frame setup / presentation',debugTick:'Debug tick',construction:'Construction / rebuild',utilities:'Utilities',wear:'Building wear',operatingStats:'Operating statistics',audio:'Park audio / cues',clockUI:'Clock UI',environmentFX:'Environment / animation',cameraInteraction:'Camera / interaction',linkOverlay:'Assignment link overlay',staffWorldMarkers:'Staff world markers',cctv:'CCTV panel',metricsCollection:'Performance statistics',profileBookkeeping:'Profiler bookkeeping'};
+ const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','immersiveDetail','thoughts','overlays',...Object.keys(frameLabels)];
+ const keySet=new Set(keys);
  const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign'];
  const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample'];
  const visitorSampleKeys=['visitorTimers','visitorNeeds','visitorDeparture','visitorMove','visitorThought'];
- const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
+ const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',...frameLabels,other:'Unattributed frame work'};
  const flagLabels={simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',simulationMechanicsProfiling:'Detailed simulation mechanics (10s capture only)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../simulation/visitors/behaviour-settings.js');
  const MovementFrequency=typeof ParkWalkingFrequency!=='undefined'?ParkWalkingFrequency:require('../simulation/visitors/walking-frequency.js');
  const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorNeedsHz:0,visitorMovementHz:0,movementInterpolation:true});
  const empty=()=>Object.fromEntries([...keys,...breakdownKeys,...visitorBreakdownKeys,...visitorSampleKeys].map(k=>[k,0]));
- function summarize(samples,elapsed){
+ // Nested timings are made exclusive per callback, not by subtracting rounded report averages.
+ function exclusive(times){
+  const v=Object.fromEntries(keys.map(k=>[k,times[k]??0]));
+  const subtract=(parent,children)=>{v[parent]-=children.reduce((total,k)=>total+(times[k]??0),0)};
+  subtract('visitors',['activities']);subtract('scene',['crowd','crowdUpload','gpuDraw','shadows','immersiveDetail']);
+  subtract('crowd',['gpuPrepare']);subtract('gpuDraw',['gpuInstanceUpload']);return v;
+ }
+ function attribution(samples,exclusiveRows){
+  const round=v=>+v.toFixed(4),total=a=>a.reduce((s,v)=>s+v,0);
+  const rows=samples.map((s,i)=>{const raw=exclusiveRows[i],negative=total(Object.values(raw).filter(v=>v<0).map(v=>-v)),times=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Math.max(0,v)])),residual=s.cpu-total(Object.values(times));return {s,times,residual,negative}});
+  const metrics=Object.fromEntries([...keys,'other'].map(k=>{
+   const values=rows.map(r=>k==='other'?Math.max(0,r.residual):r.times[k]),sorted=values.slice().sort((a,b)=>a-b);
+   return [k,{averageMs:round(total(values)/Math.max(1,values.length)),totalMs:round(total(values)),peakMs:round(sorted.at(-1)??0),p95Ms:round(sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0),calls:k==='other'?null:total(rows.map(r=>r.s.timingCalls?.[k]??0))}];
+  }));
+  const unknown=Object.create(null);for(const {s} of rows)for(const [k,n] of Object.entries(s.unknownTimings??{}))unknown[k]=(unknown[k]??0)+n;
+  const detail=r=>({callbackOffsetMs:round(r.s.now-(samples[0]?.now??0)),cpuMs:round(r.s.cpu),unattributedMs:round(Math.max(0,r.residual)),overAttributedMs:round(Math.max(0,-r.residual)),timingsMs:Object.fromEntries(Object.entries(r.times).map(([k,v])=>[k,round(v)]))});
+  const ordered=rows.filter(r=>r.s.drawn).sort((a,b)=>a.s.now-b.s.now),gaps=[];
+  for(let i=1;i<ordered.length;i++)if(ordered[i].s.now>ordered[i-1].s.now)gaps.push({r:ordered[i-1],interval:ordered[i].s.now-ordered[i-1].s.now});
+  const tail=samples.filter(s=>Number.isFinite(s.postBoundaryMs)).map(s=>s.postBoundaryMs);
+  return {version:1,scope:'Measured callback CPU; exclusive child subtraction; post-boundary work is separate; rendered intervals are not CPU measurements.',metrics,unknownTimingCalls:unknown,negativeParentFrames:rows.filter(r=>r.negative>0.00001).length,negativeParentTotalMs:round(total(rows.map(r=>r.negative))),overAttributedFrames:rows.filter(r=>r.residual<-.00001).length,overAttributedTotalMs:round(total(rows.map(r=>Math.max(0,-r.residual)))),postBoundary:{measuredFrames:tail.length,averageMs:tail.length?round(total(tail)/tail.length):null,peakMs:tail.length?round(Math.max(...tail)):null},slowestCpuFrames:rows.slice().sort((a,b)=>b.s.cpu-a.s.cpu).slice(0,5).map(detail),longestRenderedIntervals:gaps.sort((a,b)=>b.interval-a.interval).slice(0,5).map(g=>({intervalMs:round(g.interval),precedingCallback:detail(g.r)}))};
+ }
+ function summarize(samples,elapsed,includeAttribution=false){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
   const callbackTimes=new Set(),renderTimes=new Set();
   for(const s of samples)if(Number.isFinite(s.now))callbackTimes.add(s.now);
@@ -21,17 +44,14 @@ const ParkPerformance=(()=>{
   drawn.sort((a,b)=>a.now-b.now);
   const intervals=drawn.slice(1).map((s,i)=>s.now-drawn[i].now).sort((a,b)=>a-b);
   const sum=(list,fn)=>list.reduce((v,s)=>v+fn(s),0),avg=(list,fn)=>list.length?sum(list,fn)/list.length:0;
-  const values=Object.fromEntries(keys.map(k=>[k,avg(samples,s=>s.times[k]??0)]));
-  // Nested categories are exclusive in the display.
-  values.visitors=Math.max(0,values.visitors-values.activities);
-  values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.gpuDraw-values.shadows-values.immersiveDetail);
-  values.crowd=Math.max(0,values.crowd-values.gpuPrepare);values.gpuDraw=Math.max(0,values.gpuDraw-values.gpuInstanceUpload);
-  const cpu=avg(samples,s=>s.cpu),other=Math.max(0,cpu-Object.values(values).reduce((a,b)=>a+b,0));
+  const exclusiveRows=samples.map(s=>exclusive(s.times??{}));
+  const values=Object.fromEntries(keys.map(k=>[k,avg(exclusiveRows,v=>Math.max(0,v[k]))]));
+  const cpu=avg(samples,s=>s.cpu),other=n?exclusiveRows.reduce((total,v,i)=>total+Math.max(0,samples[i].cpu-Object.values(v).reduce((a,b)=>a+Math.max(0,b),0)),0)/n:0;
   const placementEvents=samples.flatMap(s=>s.placementEvents??[]);
   const rebuilds=Object.fromEntries(['ride','queue','access','static','water','details','pathFx'].map(key=>[key,{count:sum(samples,s=>s[key+'Rebuilds']??0),totalMs:+sum(samples,s=>s[key+'RebuildMs']??0).toFixed(2),peakMs:+samples.reduce((max,s)=>Math.max(max,s[key+'RebuildMs']??0),0).toFixed(2)}]));
   const round=v=>+v.toFixed(2),latest=submissions.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
   const mechanics=Mechanics?.summarize(samples);
-  return {...(mechanics?{simulationMechanics:mechanics}:{}),reportVersion:2,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
+  return {...(mechanics?{simulationMechanics:mechanics}:{}),...(includeAttribution?{frameAttribution:attribution(samples,exclusiveRows)}:{}),reportVersion:2,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
    minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
    maxFrameMs:intervals.length?round(intervals.at(-1)):null,peakUploadMiB:round(samples.reduce((max,s)=>Math.max(max,s.uploadBytes??0),0)/1048576),
@@ -66,30 +86,34 @@ const ParkPerformance=(()=>{
    uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
  }
  function create({clock=()=>performance.now(),onUpdate=()=>{}}={}){
-  let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null,pendingPlacement=[],placement=null;
-  function reset(){active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null;pendingPlacement=[];placement=null}
+  let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null,pendingPlacement=[],placement=null,postSample=null,postStart=null;
+  function reset(){postSample=null;postStart=null;active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null;pendingPlacement=[];placement=null}
   function setActive(value){active=!!value;if(!active){live=[];liveStart=null;lastUpdate=null;if(!capture)pendingPlacement=[]}}
   function begin(now){
    if(!active&&!capture)return false;
-   current={now,start:clock(),placementEvents:pendingPlacement,times:empty(),uploadBytes:0,eligiblePeople:0,culledPeople:0,visiblePeople:0,characterTriangles:0,drawn:false};
+   const start=clock();current={now,start,placementEvents:pendingPlacement,times:empty(),...(capture?{timingCalls:Object.create(null),unknownTimings:Object.create(null)}:{}),uploadBytes:0,eligiblePeople:0,culledPeople:0,visiblePeople:0,characterTriangles:0,drawn:false};
    capture?.mechanics?.beginFrame();
-   pendingPlacement=[];return true;
+   pendingPlacement=[];end('profileBookkeeping',start);return true;
   }
   function mark(){return clock()}
-  function end(key,start){if(current&&Number.isFinite(start)&&Object.hasOwn(current.times,key))current.times[key]+=Math.max(0,clock()-start)}
+  function end(key,start){if(!current||!Number.isFinite(start))return;if(!Object.hasOwn(current.times,key)){if(current.unknownTimings)current.unknownTimings[key]=(current.unknownTimings[key]??0)+1;return}current.times[key]+=Math.max(0,clock()-start);if(current.timingCalls&&keySet.has(key))current.timingCalls[key]=(current.timingCalls[key]??0)+1}
   function count(key,value){if(current&&Number.isFinite(value))current[key]=(current[key]??0)+value}
   function finish(data){
    if(!current)return;
-   const {configuration,...metrics}=data;
+   const finishStart=clock(),{configuration,...metrics}=data;
    const mechanics=capture?.mechanics?.finishFrame();
-   const s={...current,...metrics,...(mechanics?{simulationMechanics:mechanics}:{}),cpu:Math.max(0,clock()-current.start)};current=null;
+   const s={...current,...metrics,...(mechanics?{simulationMechanics:mechanics}:{})};
+   end('profileBookkeeping',finishStart);const boundary=clock();s.cpu=Math.max(0,boundary-current.start);current=null;
+   postSample=capture?s:null;postStart=boundary;
    if(liveStart===null)liveStart=s.now;
    live.push(s);
    if(capture){if(capture.start===null)capture.start=s.now;capture.samples.push(s);
-    if(s.now-capture.start>=10000){report={...summarize(capture.samples,s.now-capture.start),configuration:capture.configuration,endConfiguration:configuration};capture=null}}
+    if(s.now-capture.start>=10000){report={...summarize(capture.samples,s.now-capture.start,true),configuration:capture.configuration,endConfiguration:configuration};capture=null}}
    if(lastUpdate===null)lastUpdate=s.now;
    if(s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
   }
+  // Excludes browser work after the callback returns; final capture callback is not in the already-built report.
+  function postFrame(){if(postSample){postSample.postBoundaryMs=Math.max(0,clock()-postStart);postSample=null;postStart=null}}
   function measurePlacement(kind,fn){
    if((!active&&!capture)||placement)return fn();
    const start=clock(),event={kind,ms:0,stages:{}};placement=event;
@@ -97,8 +121,8 @@ const ParkPerformance=(()=>{
   }
   function placementStage(kind,fn){if(!placement)return fn();const event=placement,start=clock();try{return fn()}finally{event.stages[kind]=(event.stages[kind]??0)+Math.max(0,clock()-start)}}
   function record(configuration){if(capture)return false;pendingPlacement=[];capture={start:null,samples:[],configuration,mechanics:configuration?.diagnostics?.simulationMechanicsProfiling&&Mechanics?Mechanics.create({clock}):null};report=null;return true}
-  function cancel(){capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
-  return {reset,setActive,begin,mark,end,count,finish,record,cancel,measurePlacement,placementStage,get simulation(){return current?capture?.mechanics??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
+  function cancel(){postSample=null;postStart=null;capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
+  return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get simulation(){return current?capture?.mechanics??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
  }
  function mount({document,host,enabled,invalidate,configuration}){
   const flags=freshFlags();
@@ -118,14 +142,14 @@ const ParkPerformance=(()=>{
    const m=s.visitorMovement;
    counters.textContent+=' · Walking '+(m.selectedHz?m.selectedHz+' Hz':'Original')+' / '+m.effectiveHz+' Hz actual · '+m.updates+' updates / '+m.deferred+' deferred / '+m.transitionFlushes+' flushes';
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
-   if(r)notice.textContent=r.simulationMechanics?'10-second capture ready, including simulation mechanics. Copy report.':'10-second capture ready. Copy report.';
+   if(r)notice.textContent='10-second capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';
   }});
   record.addEventListener('click',()=>{if(enabled()&&profiler.record(getConfig())){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';invalidate()}});
   copy.addEventListener('click',async()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
    if(!data){notice.textContent='No samples yet';return}
-   const text='GPT Theme Park PERF-07A.2 zoom\n'+JSON.stringify(data,null,2);
+   const text='GPT Theme Park SIM-PROF-02B\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
     const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
    }
