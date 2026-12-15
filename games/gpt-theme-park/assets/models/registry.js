@@ -12,6 +12,8 @@ const ParkVisualRegistry=(()=>{
    (detail.attachments===undefined||(Array.isArray(detail.attachments)&&detail.attachments.length<=8&&detail.attachments.every(validLayer)))&&
    ['visible','elevation'].every(key=>detail[key]===undefined||typeof detail[key]==='function');
  }
+ // A named motion source must be backed by the corresponding existing provider.
+ const motionSourceFields=Object.freeze({ride:'ride',service:'service',carnival:'carnival','security-camera':'securityCamera'});
  function create(items,...families){
   const builders=Object.create(null);
   for(const family of families)for(const [key,visual] of Object.entries(family)){
@@ -21,7 +23,8 @@ const ParkVisualRegistry=(()=>{
       (visual.ground!==undefined&&!['frontage','authored'].includes(visual.ground))||
       ['preview','ghost','effect'].some(name=>visual[name]!==undefined&&typeof visual[name]!=='function')||
       (visual.immersive!==undefined&&!validImmersive(visual.immersive))||
-      (visual.motion&&(typeof visual.motion.draw!=='function'||
+      (visual.motion!==undefined&&(!visual.motion||typeof visual.motion.draw!=='function'||
+       (visual.motion.source!==undefined&&!Object.hasOwn(motionSourceFields,visual.motion.source))||
        ['prepare','build'].some(name=>visual.motion[name]!==undefined&&typeof visual.motion[name]!=='function')))){
     throw new Error('Invalid park visual: '+key);
    }
@@ -30,7 +33,11 @@ const ParkVisualRegistry=(()=>{
   const visuals=Object.create(null);
   for(const item of Object.values(items)){
    const key=item.capabilities?.model??item.id;
-   if(Object.hasOwn(builders,key))visuals[item.id]=builders[key];
+   if(Object.hasOwn(builders,key)){
+    const visual=builders[key],source=visual.motion?.source??'ride';
+    if(visual.motion&&!item[motionSourceFields[source]])throw Error('Missing motion provider '+source+' for '+item.id);
+    visuals[item.id]=visual;
+   }
    else if(item.capabilities?.model!==undefined||item.capabilities?.placement!=='landPurchase'){
     throw new Error('Missing park visual "'+key+'" for '+item.id);
    }

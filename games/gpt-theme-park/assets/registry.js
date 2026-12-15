@@ -122,6 +122,42 @@ const ParkAssetRegistry=(()=>{
   model:value=>typeof value==='string'&&/^[a-zA-Z][a-zA-Z0-9_]*$/.test(value)&&!['constructor','prototype'].includes(value),
   catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_-]*$/.test(value)
  };
+ const definitionKeys=new Set([
+  'id','name','description','cat','w','h','height','cost','catalogueCategory','catalogueGroup','catalogueOrder','tier','tags',
+  'capabilities','facing','ports','placementEffect','clearancePadding','construction','utilities','sceneryInfluence',
+  'lights','groundLight','visualAttachments','upgradeMaterialGroups','maintenanceProfile','maintenanceStats','conditionProfile',
+  'service','ride','carnival','amenity','track','coasterProfile','coasterStation','attendantPost','settings','unlockRequirements',
+  'staffRest','staffWelfare','recruitment','researchPosts','mechanicBase','medicalFacility','securityOffice','securityCamera',
+  'wasteReceiver','wasteDisposal','sanitation','linkedAddon'
+ ]);
+ const serviceKeys=new Set([
+  'activity','attractiveness','capacity','centerAccess','doorInset','durationRange','dwellVariation','effects',
+  'indoor','maxCapacity','merchandise','moodBonus','pairedPlay','price','queueCapacity','recreation','seconds',
+  'seekWithoutShop','seekingThought','servedThought','slots','tables','takeaway','unit','visitRelief','waitingThought','walkthrough'
+ ]);
+ const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ const nonnegative=value=>Number.isFinite(value)&&value>=0;
+ function validateService(item,capabilities){
+  const s=item.service;
+  if(s===undefined)return;
+  const invalid=()=>{throw Error('Invalid service for '+item.id);};
+  if(!record(s)||!['shops','attractions'].includes(item.cat)||!capabilities.access||
+     !Number.isSafeInteger(s.capacity)||s.capacity<1||!Number.isFinite(s.seconds)||s.seconds<=0||
+     !nonnegative(s.price)||!record(s.effects))invalid();
+  for(const key of Object.keys(s))if(!serviceKeys.has(key))throw Error('Unknown service property for '+item.id+': '+key);
+  for(const key of ['indoor','centerAccess','seekWithoutShop'])if(s[key]!==undefined&&typeof s[key]!=='boolean')invalid();
+  for(const key of ['doorInset','dwellVariation','moodBonus','visitRelief'])if(s[key]!==undefined&&!nonnegative(s[key]))invalid();
+  if(s.maxCapacity!==undefined&&(!Number.isSafeInteger(s.maxCapacity)||s.maxCapacity<s.capacity)||
+     s.queueCapacity!==undefined&&(!Number.isSafeInteger(s.queueCapacity)||s.queueCapacity<0)||
+     s.durationRange!==undefined&&(!Array.isArray(s.durationRange)||s.durationRange.length!==2||
+      !s.durationRange.every(v=>Number.isFinite(v)&&v>0)||s.durationRange[0]>s.durationRange[1])||
+     s.activity!==undefined&&(!s.indoor||!['dining','indoorAttraction'].includes(s.activity)))invalid();
+  for(const [need,effect] of Object.entries(s.effects)){
+   if(!['hunger','thirst','toilet'].includes(need)||!record(effect)||
+      Object.keys(effect).some(key=>!['threshold','relief'].includes(key))||
+      ![effect.threshold,effect.relief].every(v=>nonnegative(v)&&v<=100))invalid();
+  }
+ }
  // Resolve once at registration. Explicit overrides win; rule order is priority.
  const placementDefaults=Object.freeze({tags:Object.freeze({nature:'grow'}),categories:Object.freeze({scenery:'drop'})});
  function resolvePlacementEffect(item){
@@ -149,6 +185,10 @@ const ParkAssetRegistry=(()=>{
   if(!operational||!raw&&raw!==undefined||raw!==undefined&&(typeof raw!=='object'||Array.isArray(raw)))
    throw new Error('Invalid construction for '+item.id);
   const c=raw??{},profile=c.profile??'assembly';
+  for(const key of Object.keys(c)){
+   if(!['profile','style','geometry','shell','finish','lift','trackPreset'].includes(key))
+    throw Error('Unknown construction property for '+item.id+': '+key);
+  }
   if(!Object.hasOwn(constructionProfiles,profile)||c.profile===null)
    throw new Error('Invalid construction profile for '+item.id);
   if(c.style!==undefined&&(!Object.hasOwn(legacyLifts,c.style)||profile!=='assembly'))
@@ -247,17 +287,27 @@ const ParkAssetRegistry=(()=>{
  }
  const Configuration=typeof ParkAssetConfiguration!=='undefined'?ParkAssetConfiguration:require('./configuration.js');
  function create(definitions,configuration=Configuration.builtins,trackProfiles,constructionProfiles){
-  const items=Object.create(null),members=new Map();
+  const items=Object.create(null),members=new Map(),orders=new Set();
   for(const item of definitions){
+   if(!record(item))throw Error('Invalid asset definition');
    const {id,cat,w,h,catalogueOrder,catalogueGroup,catalogueCategory=cat,capabilities={}}=item;
    if(typeof id!=='string'||!/^[a-z][a-z0-9_]*$/.test(id))throw new Error('Invalid asset ID: '+id);
    if(Object.hasOwn(items,id))throw new Error('Duplicate asset ID: '+id);
+   for(const key of Object.keys(item))if(!definitionKeys.has(key))throw Error('Unknown asset property for '+id+': '+key);
+   if(typeof item.name!=='string'||!item.name.trim())throw Error('Invalid name for '+id);
+   if(!nonnegative(item.cost))throw Error('Invalid cost for '+id);
+   if(!record(capabilities))throw Error('Invalid capabilities for '+id);
+   if(item.facing!==undefined&&typeof item.facing!=='boolean')throw Error('Invalid facing for '+id);
+   if(item.tags!==undefined&&(!Array.isArray(item.tags)||Array.from(item.tags).some(tag=>typeof tag!=='string'||!tag.trim())))
+    throw Error('Invalid tags for '+id);
+   validateService(item,capabilities);
    tierProfile(item); // Validate metadata once; no per-instance tier state.
    const utilities=Utilities.resolveProfile(item);
    if(![w,h].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('Invalid footprint for '+id);
-   if(item.description!==undefined&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
+   if((item.description!==undefined||catalogueOrder!==undefined)&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
    if((item.height!==undefined||capabilities.placement!=='landPurchase')&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
    if(!assetCategories.has(cat))throw new Error('Unknown category for '+id+': '+cat);
+   if(capabilities.paving!==undefined&&capabilities.placement!=='publicPath')throw Error('Paving requires a public path: '+id);
    if(capabilities.injuryRisk!==undefined&&!item.ride)throw new Error('Injury risk requires a ride: '+id);
    for(const [name,value] of Object.entries(capabilities)){
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
@@ -327,7 +377,8 @@ const ParkAssetRegistry=(()=>{
    if(amenity?.diningPreference!==undefined&&(!Number.isFinite(amenity.diningPreference)||amenity.diningPreference<=0||!Array.isArray(amenity.slots)||!amenity.slots.length))throw new Error('Invalid dining amenity for '+id);
    if(amenity?.slots?.some(slot=>slot.heading!==undefined&&!Number.isFinite(slot.heading)))throw new Error('Invalid amenity seat heading for '+id);
    const takeaway=item.service?.takeaway;
-   if(takeaway!==undefined&&(!takeaway||item.service.indoor||!Number.isFinite(takeaway.minutes)||takeaway.minutes<=0||
+   if(takeaway!==undefined&&(!record(takeaway)||Object.keys(takeaway).some(key=>!['minutes','units'].includes(key))||
+    item.service.indoor||!Number.isFinite(takeaway.minutes)||takeaway.minutes<=0||
     !Number.isSafeInteger(takeaway.units)||takeaway.units<1))
     throw new Error('Invalid takeaway definition for '+id);
    const WasteFacilityState=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('../simulation/waste/facility-state.js');
@@ -381,12 +432,16 @@ const ParkAssetRegistry=(()=>{
    const settings=configuration===Configuration.builtins&&conditionProfile?.mechanic?
     [...new Set([...(item.settings??[]),'maintenancePolicy'])]:item.settings;
    if(settings!==undefined)items[id]={...items[id],settings:configuration.resolve({...items[id],settings})};
-   if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
+   if(catalogueOrder===undefined&&catalogueGroup===undefined&&item.catalogueCategory===undefined)continue;
+   if(id.endsWith('_legacy')||item.linkedAddon!==undefined)throw Error('Non-public asset in catalogue: '+id);
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
    if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);
    const groups=categories[catalogueCategory].groups;
    if(groups?!groups.some(group=>group.key===catalogueGroup):catalogueGroup!==undefined)
     throw new Error('Unknown catalogue group for '+id+': '+catalogueGroup);
+   const orderKey=JSON.stringify([catalogueCategory,catalogueGroup,catalogueOrder]);
+   if(orders.has(orderKey))throw Error('Duplicate catalogue order for '+id);
+   orders.add(orderKey);
    if(!members.has(catalogueCategory))members.set(catalogueCategory,[]);
    members.get(catalogueCategory).push(item);
   }

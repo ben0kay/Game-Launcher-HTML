@@ -8,12 +8,21 @@ const M=require('../games/gpt-theme-park/model.js');
 const {items,catalogue}=create(definitions);
 assert.equal(Object.keys(items).length,definitions.length);
 assert.deepEqual(catalogue,M.catalogue);
-assert.deepEqual(catalogue.rides.ids,['coaster','splash','kraken','carousel','ferris_wheel','mini_roundabout']);
-assert.deepEqual(catalogue.shops.ids,['burger','restaurant','lemonade','balloon_shop']);
-assert.deepEqual(catalogue.facilities.groups[0].ids,['recruitment','staff_lounge','research_centre','staff_canteen','staff_restroom','maintenance_depot']);
-assert.deepEqual(catalogue.scenery.groups.map(group=>group.key),['trees','flowers','shrubs','furniture','lighting','water','fences','structures','decor','theming']);
-assert.deepEqual(catalogue.scenery.groups.find(group=>group.key==='furniture').ids,
- ['bench','iron_bench','picnic']);
+const publicIds=Object.values(catalogue).flatMap(menu=>menu.ids);
+assert.equal(new Set(publicIds).size,publicIds.length);
+assert.deepEqual(new Set(publicIds),new Set(definitions.filter(asset=>asset.catalogueOrder!==undefined).map(asset=>asset.id)));
+for(const [category,menu] of Object.entries(catalogue)){
+ for(const group of menu.groups??[menu]){
+  let last=-1;
+  for(const id of group.ids){
+   const asset=items[id];
+   assert.equal(asset.catalogueCategory??asset.cat,category);
+   assert.equal(asset.catalogueGroup,group.key);
+   assert(asset.catalogueOrder>last);
+   last=asset.catalogueOrder;
+  }
+ }
+}
 assert.equal(items.ferris_wheel_legacy.w,6);
 assert.equal(items.ferris_wheel.w,8);
 assert(!catalogue.rides.ids.includes('ferris_wheel_legacy'));
@@ -25,9 +34,18 @@ assert.throws(()=>create([{...garden,w:1.5}]),/Invalid footprint for garden/);
 assert.throws(()=>create([{...garden,capabilities:{fly:true}}]),/Unknown capability for garden: fly/);
 assert.throws(()=>create([{...garden,capabilities:{placement:'floating'}}]),/Invalid capability for garden: placement/);
 
-const extraKiosk={...items.lemonade,id:'juice_kiosk',name:'Juice kiosk',catalogueOrder:5};
+const lemonade=definitions.find(asset=>asset.id==='lemonade');
+const templates=require('../games/gpt-theme-park/assets/definitions/templates.js');
+const first=templates.kiosk(lemonade),second=templates.kiosk(lemonade);
+assert.deepEqual(first,lemonade);
+first.service.effects.thirst.relief=5;
+assert.equal(second.service.effects.thirst.relief,50);
+assert.equal(lemonade.service.effects.thirst.relief,50);
+const drinkGroup=catalogue.shops.groups.find(g=>g.key==='drink');
+const order=Math.max(...drinkGroup.ids.map(id=>items[id].catalogueOrder))+1;
+const extraKiosk=templates.kiosk({...lemonade,id:'juice_kiosk',name:'Juice kiosk',catalogueOrder:order});
 const extended=create([...definitions,extraKiosk]);
-assert.deepEqual(extended.catalogue.shops.groups.find(g=>g.key==='drink').ids,['lemonade','juice_kiosk']);
+assert.deepEqual(extended.catalogue.shops.groups.find(g=>g.key==='drink').ids,[...drinkGroup.ids,'juice_kiosk']);
 assert.equal(extended.items.juice_kiosk.capabilities.model,'lemonadeKiosk');
 assert.equal(extended.items.juice_kiosk.service.capacity,2);
 
@@ -48,4 +66,18 @@ console.log('Theme Park asset validation, catalogue order, extension and legacy 
 for(const asset of definitions)assert(typeof asset.description==='string'&&asset.description.trim()&&asset.description.length<=240,asset.id);
 for(const value of ['', '   ', 5, null, 'x'.repeat(241)])assert.throws(()=>create([{...garden,description:value}]),/Invalid description for garden/);
 for(const value of [0,-1,Infinity,NaN,'3',null])assert.throws(()=>create([{...garden,height:value}]),/Invalid height for garden/);
-const {description:omitted,...withoutDescription}=garden;assert.equal(create([withoutDescription]).items.garden.description,undefined);
+const {description:omitted,...withoutDescription}=garden;assert.throws(()=>create([withoutDescription]),/Invalid description/);
+assert.throws(()=>create([{...garden,name:' '}]),/Invalid name/);
+assert.throws(()=>create([{...garden,cost:-1}]),/Invalid cost/);
+assert.throws(()=>create([{...garden,heigth:2}]),/Unknown asset property.*heigth/);
+assert.throws(()=>create([garden,{...garden,id:'another_path'}]),/Duplicate catalogue order/);
+assert.throws(()=>create([{...garden,id:'original_path_legacy'}]),/Non-public asset in catalogue/);
+assert.throws(()=>create([{...garden,catalogueOrder:undefined,catalogueCategory:'paths'}]),/Invalid catalogue order/);
+assert.throws(()=>create([{...lemonade,service:{...lemonade.service,capcity:2}}]),/Unknown service property/);
+assert.throws(()=>create([{...lemonade,service:{...lemonade.service,seconds:0}}]),/Invalid service/);
+assert.throws(()=>create([{...lemonade,construction:{shel:5}}]),/Unknown construction property/);
+const Visual=require('../games/gpt-theme-park/assets/models/registry.js');
+const kioskVisual={build(){}};
+assert.equal(Visual.create({juice_kiosk:extended.items.juice_kiosk},{lemonadeKiosk:kioskVisual}).juice_kiosk,kioskVisual);
+assert.throws(()=>Visual.create({garden},{art:{build(){},motion:{source:'unknown',draw(){}}}}),/Invalid park visual/);
+assert.throws(()=>Visual.create({garden},{garden:{build(){},motion:{source:'service',draw(){}}}}),/Missing motion provider/);

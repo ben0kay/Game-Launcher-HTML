@@ -7,7 +7,7 @@ const layouts=require('../games/gpt-theme-park/assets/layouts.js');
 const definitions=require('../games/gpt-theme-park/assets/definitions.js');
 
 // New aliases need no central whitelist change.
-const base={id:'test_kiosk',name:'Test kiosk',cat:'scenery',w:1,h:1,cost:10};
+const base={id:'test_kiosk',name:'Test kiosk',cat:'scenery',w:1,h:1,height:1,cost:10};
 const alias={...base,capabilities:{model:'sharedTestModel'}};
 const {items}=Registry.create([alias]);
 const builder={build(){}};
