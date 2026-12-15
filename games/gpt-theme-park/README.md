@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.433
+# GPT Theme Park — v0.5.434
+
+MENU-POV-06 panorama refinement — v0.5.434: The cinematic steel coaster now climbs above a substantially larger park, with a wider ride-only lens, a more downward-facing camera, slope-weighted train speed, surrounding avenues, additional themed buildings, fountains, observation towers, spinning rides, trees, walkers and a distant landscape. The original title overview, eight-second walk, 16-second playlist and menu blend remain unchanged in timing and layout. The film footprint extends from roughly 82×70 to 128×120 world units. Three cached outer-district meshes and two shared spinning-ride meshes are only prepared for cinematic mode. The track, train and camera retain shared sampling; lens options default to the original 58° vertical FOV outside the coaster shot. Corrected the previous test's null/undefined reset mismatch. Focused title regression and sampled projection checks passed with actual tree geometry; live visual and FPS verification pending.
 
 UI polish — v0.5.433: Normal-play desktop build categories, construction shortcuts and camera controls now occupy one bottom row from 1200 CSS px, with a compact variant below 1400 CSS px and a 1600 px maximum dock width. Catalogue/inspector panels retain their previous 1250 px cap. Smaller desktop screens keep a second camera row; mobile View toggle and focused-placement control relocation are unchanged. Browser/device validation pending.
 

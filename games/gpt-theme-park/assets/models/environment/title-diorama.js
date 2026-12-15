@@ -5,12 +5,15 @@ const ParkTitleDiorama=(()=>{
  const filmWrap=n=>((n%1)+1)%1;
  function filmTrack(t){
   const {x,z,rx,rz}=coaster;
-  return [x+rx*Math.cos(t),4.8+2.65*Math.sin(t)+1.35*Math.sin(2*t+.5),z+rz*Math.sin(t)];
+  return [x+rx*Math.cos(t),11.4+3.25*Math.sin(t)+1.65*Math.sin(2*t+.5),z+rz*Math.sin(t)];
  }
- const filmArc=Array.from({length:257},(_,i)=>({t:coaster.startAngle+i*turn/256,distance:0}));
+ const filmArc=Array.from({length:257},(_,i)=>({t:coaster.startAngle+i*turn/256,distance:0,travel:0}));
  for(let i=1;i<filmArc.length;i++){
   const a=filmTrack(filmArc[i-1].t),b=filmTrack(filmArc[i].t);
-  filmArc[i].distance=filmArc[i-1].distance+Math.hypot(...b.map((v,j)=>v-a[j]));
+  const length=Math.hypot(...b.map((v,j)=>v-a[j]));
+  filmArc[i].distance=filmArc[i-1].distance+length;
+  // Weight the running time by grade: climbs take longer, descents less.
+  filmArc[i].travel=filmArc[i-1].travel+length*(1+.75*(b[1]-a[1])/length);
  }
  const filmLength=filmArc[filmArc.length-1].distance;
  function filmAngle(distance){
@@ -21,10 +24,13 @@ const ParkTitleDiorama=(()=>{
   return a.t+(b.t-a.t)*(d-a.distance)/(b.distance-a.distance);
  }
  function filmDistance(seconds){
-  // Slightly slower across the first crest and faster on the descent. One full
-  // lap per clip, so the front-seat cut always matches the same animated train.
-  const u=filmWrap(seconds/coaster.lapSeconds);
-  return filmLength*(u-.13*Math.sin(turn*u)/turn);
+  // Invert the precomputed grade-weighted time table; all cars and the camera
+  // share one continuous eight-second lap and retain distance-based spacing.
+  const t=filmWrap(seconds/coaster.lapSeconds)*filmArc[filmArc.length-1].travel;
+  let lo=0,hi=filmArc.length-1;
+  while(hi-lo>1){const mid=(lo+hi)>>1;if(filmArc[mid].travel<=t)lo=mid;else hi=mid}
+  const a=filmArc[lo],b=filmArc[hi];
+  return a.distance+(b.distance-a.distance)*(t-a.travel)/(b.travel-a.travel);
  }
  function filmTrainPose(seconds,car=0){
   const t=filmAngle(filmDistance(seconds)-car*.92);
@@ -39,7 +45,7 @@ const ParkTitleDiorama=(()=>{
   const eye=.76,front=.23;
   const x=p.x+p.up[0]*eye+p.forward[0]*front,y=p.y+p.up[1]*eye+p.forward[1]*front,z=p.z+p.up[2]*eye+p.forward[2]*front;
   const dx=lead.x-p.x,dy=lead.y-p.y,dz=lead.z-p.z;
-  return {x,y:y-.01,z,heading:Math.atan2(dx,dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))-.045};
+  return {x,y:y-.01,z,heading:Math.atan2(dx,dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))*.68-.19};
  }
  function create(geo,tree,flower,bench,lamp,kiosk,wheelRim){
  const {palette,tri,box,cylinder,sphere,rod,roof,disk}=geo;
@@ -260,9 +266,7 @@ const ParkTitleDiorama=(()=>{
   path(20,-2,43,2.6);path(20,-13,43,2.6);path(38,-7.5,2.6,11);path(2,-7.5,2.6,11);
   path(14,-6,3.1,12);path(32,12,3,24);path(42,9,3,22);
   path(37,2,13,2.4);path(37,19,13,2.4);
-  // Perimeter fencing and hedges visually close the modelled world.
-  filmFence(-22,-36,50,-36);filmFence(-22,-36,-22,26);filmFence(50,-36,50,26);
-  for(const [x,z,w,h] of [[14,-36.9,72,1.1],[-23,-5,1.1,62],[51,-5,1.1,62]])box(x,.035,z,w,.82,h,'#568b59');
+  // The perimeter is now outside the surrounding panorama districts.
   for(const [a,b,c,e] of [[30,9,34,9],[40,12,44,12],[10,-2,17,-2],[25,-13,32,-13]])filmBunting(a,b,c,e);
   for(const [x,z] of [[23,12],[18,15],[30,5],[36,15],[8,-3],[29,-10],[42,8]]){
    flower(x,z);bench(x+.6,z+.6);
@@ -313,6 +317,119 @@ const ParkTitleDiorama=(()=>{
    sphere(x,2.30,z,.11,.14,.11,'#e6bd95',8,5)}
  }
 
+ // Wider cinematic park. Three independently cached static districts surround
+ // the ride, so its camera never has to look out over the tiny island edge.
+ const panoramaBounds=Object.freeze({minX:-46,maxX:82,minZ:-70,maxZ:50});
+ const panoramaLandmarks=Object.freeze([
+  [-23,3,-53],[5,6,-52],[34,3,-54],[61,5,-54],[-34,5,-21],[-35,3,9],
+  [65,5,-19],[66,3,10],[47,4,39],[13,4,41],[-23,4,39],[20.4,5.8,7.1],[34,12,-8]
+ ]);
+ const panoramaRoutes=[
+  loop([[-30,-43],[70,-43],[70,-63],[-30,-63]]),
+  loop([[-37,-31],[-37,35],[-27,35],[-27,-31]]),
+  loop([[63,-31],[63,36],[75,36],[75,-31]]),
+  loop([[-29,35],[68,35],[68,44],[-29,44]])
+ ];
+ const plazaColors=['#ea835d','#54a8bf','#d6b45e','#7c91be'];
+ function groundRect(x1,z1,x2,z2){
+  box((x1+x2)/2,-.84,(z1+z2)/2,x2-x1,.84,z2-z1,'#81b75d');
+ }
+ function avenue(x1,z1,x2,z2,w=3.2){
+  if(x1===x2)path(x1,(z1+z2)/2,w,Math.abs(z2-z1)+w);
+  else path((x1+x2)/2,z1,Math.abs(x2-x1)+w,w);
+ }
+ function pavilion(x,z,w,d,c){
+  box(x,.05,z,w,2.8,d,'#f2e9d2');roof(x,2.85,z,w+.5,d+.5,1.45,c);
+  for(let i=-1;i<=1;i++){
+   box(x+i*w*.29,.75,z+d/2+.035,w*.17,1.2,.10,'#6099ad');
+   box(x+i*w*.29,2.05,z+d/2+.16,w*.24,.13,.36,c);
+  }
+  box(x,.12,z+d/2+.35,1.1,1.75,.09,'#42586b');
+  for(const dx of [-w*.40,w*.40]){rod([x+dx,.08,z+d/2+.55],[x+dx,2.05,z+d/2+.55],.065,'#d9bc85',5)}
+  box(x,2.20,z+d/2+.52,w+.25,.18,.85,c);
+ }
+ function garden(x,z,r){
+  disk(x,z,r,r,'#dec9a2',.075);disk(x,z,r*.83,r*.83,'#6aa55e',.09);
+  for(let i=0;i<6;i++){const a=i*turn/6;flower(x+Math.cos(a)*r*.63,z+Math.sin(a)*r*.63)}
+ }
+ function observationTower(x,z){
+  cylinder(x,.04,z,2.9,2.9,.22,'#cbbda5',16);
+  cylinder(x,.26,z,.65,.47,12,'#e5e4d4',12);
+  cylinder(x,10.4,z,2.25,2.25,.25,'#3b788e',24);
+  cylinder(x,10.65,z,2.05,2.05,1.3,'#8dc5da',24);
+  cylinder(x,11.95,z,2.3,2.3,.25,'#e4b44e',24);
+  cylinder(x,12.2,z,2.3,.08,1.65,'#4b90a5',24);
+  for(let i=0;i<12;i++){const a=i*turn/12;rod([x+2.07*Math.cos(a),10.65,z+2.07*Math.sin(a)],[x+2.07*Math.cos(a),11.95,z+2.07*Math.sin(a)],.045,'#e4e9df',5)}
+ }
+ function waterGarden(x,z){
+  box(x,.03,z,13,.13,10,'#d4d4bc');box(x,.16,z,12.3,.06,9.3,'#55b6d8');
+  for(let i=0;i<5;i++){const a=i*turn/5,X=x+3.4*Math.cos(a),Z=z+3.4*Math.sin(a);
+   cylinder(X,.22,Z,.36,.36,.14,'#e6d5b7',10);
+   for(let j=0;j<4;j++){const b=j*turn/4;rod([X,.36,Z],[X+.35*Math.cos(b),1.22,Z+.35*Math.sin(b)],.045,'#bde8f4',5)}
+  }
+  for(const X of [x-5,x+5])for(const Z of [z-3,z+3]){disk(X,Z,.7,.7,'#64a270',.23);sphere(X,.3,Z,.30,.15,.30,'#eaa3bd',8,5)}
+ }
+ function skylineHills(){
+  // Low-cost hills beyond the real park fence conceal the remaining world edge.
+  for(const [x,z,rx,ry,rz] of [[-55,-78,25,7,17],[-19,-81,25,10,20],[22,-83,31,8,20],[65,-81,30,11,20],[91,-53,18,8,30],[91,1,19,9,32],[-55,3,17,10,34],[-52,48,20,7,25],[29,61,45,7,19],[78,60,27,10,23]])sphere(x,-2,z,rx,ry,rz,'#83a99a',12,6);
+ }
+ function panoramaNorth(){
+  groundRect(-46,-70,82,-38);
+  avenue(-38,-43,75,-43);avenue(-38,-63,75,-63);
+  for(const x of [-37,-13,20,48,70])avenue(x,-63,x,-38);
+  // Main avenue, gardens, water court, food and themed buildings.
+  for(const [x,z,w,e,c] of [[-25,-53,9,7,plazaColors[0]],[20,-58,9,6,plazaColors[2]],[39,-55,8,7,plazaColors[1]],[61,-55,9,8,plazaColors[3]]])pavilion(x,z,w,e,c);
+  waterGarden(5,-51);observationTower(51,-51);
+  garden(-6,-57,3.8);garden(28,-48,3);garden(73,-55,3.5);
+  for(const [x,z] of [[-43,-66],[-29,-66],[-8,-67],[11,-66],[36,-66],[57,-66],[77,-66],[-43,-48],[-17,-47],[30,-60],[58,-46],[78,-48]])tree(x,z,2.4+(Math.abs(x)%4)*.22);
+  for(const x of [-32,-18,-2,14,30,46,62,74]){lamp(x,-45);bench(x,-40.8)}
+  filmFence(-45,-69,81,-69);
+  skylineHills();
+ }
+ function panoramaSides(){
+  groundRect(-46,-38,-24,31.2);groundRect(52,-38,82,0);
+  groundRect(58,0,82,31.2);groundRect(-24,28,0,31.2);groundRect(28,28,58,31.2);
+  avenue(-37,-38,-37,35);avenue(70,-38,70,35);
+  for(const z of [-31,-10,13,25]){avenue(-42,z,-25,z);avenue(59,z,77,z)}
+  pavilion(-32,-20,8,7,plazaColors[1]);pavilion(-32,8,8,8,plazaColors[2]);
+  pavilion(61,-19,10,8,plazaColors[0]);pavilion(64,10,9,7,plazaColors[1]);
+  observationTower(-33,-2);garden(-32,21,3.6);waterGarden(72,20);
+  for(const z of [-34,-25,-14,-5,5,15,27]){
+   tree(-43,z,2.7+(Math.abs(z)%3)*.3);tree(79,z,2.8+(Math.abs(z)%3)*.3);
+   lamp(-39,z);lamp(72,z);
+  }
+  filmFence(-45,-69,-45,49);filmFence(81,-69,81,49);
+ }
+ function panoramaSouth(){
+  groundRect(-46,31.2,82,50);
+  avenue(-37,35,75,35);avenue(-37,44,75,44);avenue(-37,35,-37,44);avenue(70,35,70,44);
+  for(const [x,z,w,e,c] of [[-24,40,9,6,plazaColors[3]],[13,40,11,6,plazaColors[1]],[47,40,9,6,plazaColors[0]]])pavilion(x,z,w,e,c);
+  for(const x of [-39,-9,0,25,34,58,78])tree(x,47,2.8);
+  for(const x of [-31,-16,4,19,38,53,72])lamp(x,33);
+  garden(-5,40,3.4);garden(30,40,3.4);garden(66,40,3.1);
+  filmFence(-45,49,81,49);
+ }
+ // Two animated spinning attractions along the outer avenues, shared geometry.
+ const panoramaRides=[[-12,-52],[62,-31]];
+ function panoramaRideBase(){
+  cylinder(0,.04,0,3.8,3.8,.25,'#d4c1a4',24);
+  cylinder(0,.29,0,3.5,3.5,.15,'#e8d7b6',24);
+  cylinder(0,.44,0,.35,.35,2.3,'#4c9baf',12);
+  cylinder(0,2.74,0,.75,.75,.15,'#e7b34f',12);
+ }
+ function panoramaRideRotor(){
+  cylinder(0,.55,0,1.1,1.1,.18,'#e7b34f',16);
+  for(let i=0;i<6;i++){
+   const a=i*turn/6,x=2.65*Math.cos(a),z=2.65*Math.sin(a);
+   rod([0,.74,0],[x,.74,z],.10,'#46677b',6);
+   cylinder(x,.67,z,.60,.74,.48,plazaColors[i%4],12);
+   box(x,1.02,z,.73,.18,.48,'#344e68');
+   sphere(x,1.40,z,.13,.15,.13,'#edc49d',8,5);
+   rod([x-.38,1.29,z+.35],[x+.38,1.29,z+.35],.032,'#e6d8a4',5);
+  }
+  cylinder(0,2.89,0,.75,.02,.6,'#e87556',16);
+ }
+
  // Upload once. All motion is a small set of existing shader transforms;
  // no visitor simulation, path searches or dynamic mesh uploads on the title screen.
  function prepare(upload,roadVehicle){
@@ -326,7 +443,8 @@ const ParkTitleDiorama=(()=>{
    mesh(base);
    if(expanded){
     filmMeshes??={base:upload(filmStatic),tower:upload(towerCar),swing:upload(swingSeats),rim:upload(filmWheelRim),
-     cabins:[palette.red,palette.gold,palette.blue,palette.teal].map(c=>upload(()=>filmCabin(c))),bird:upload(filmBird)};
+     cabins:[palette.red,palette.gold,palette.blue,palette.teal].map(c=>upload(()=>filmCabin(c))),bird:upload(filmBird),
+     districts:[panoramaNorth,panoramaSides,panoramaSouth].map(fn=>upload(fn)),rideBase:upload(panoramaRideBase),rideRotor:upload(panoramaRideRotor)};
     const rotation=filmSeconds*filmPace.wheel;
     mesh(filmMeshes.rim,rotation);
     for(let i=0;i<8;i++){
@@ -348,6 +466,14 @@ const ParkTitleDiorama=(()=>{
    if(expanded){
     // Allocate the film district on its first use only, then reuse the same buffers.
     mesh(filmMeshes.base);
+    for(const district of filmMeshes.districts)mesh(district);
+    for(let i=0;i<panoramaRides.length;i++){
+     const [x,z]=panoramaRides[i];place(filmMeshes.rideBase,pose(x,0,z));place(filmMeshes.rideRotor,pose(x,0,z,filmSeconds*(i===0?.65:-.54)));
+    }
+    for(let i=0;i<(compact?6:14);i++){
+     const route=panoramaRoutes[i%panoramaRoutes.length],progress=walkProgress(route,filmSeconds,.58+(i%4)*.06,i*.618);
+     const p=walkingPose(route,progress);place(people[i%3][Math.floor(wrap(progress)*route.total/.42)%2],p);
+    }
     const lift=.5-.5*Math.cos(angle*5);
     place(filmMeshes.tower,pose(tower.x,.7+lift*13.1,tower.z));
     place(filmMeshes.swing,pose(swing.x,.04,swing.z,angle*6));
@@ -376,7 +502,7 @@ const ParkTitleDiorama=(()=>{
   }
   return {draw};
  }
- return {makeStatic,makeWheel,prepare,filmPace,walkProgress};
+ return {makeStatic,makeWheel,prepare,filmPace,walkProgress,panoramaBounds,panoramaLandmarks};
  }
  return {create,coaster,filmTrack,filmTrainPose,coasterCameraPose};
 })();

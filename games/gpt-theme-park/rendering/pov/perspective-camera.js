@@ -7,11 +7,12 @@ const ParkPerspectiveCamera=(()=>{
  const turnEpsilon=.001;
  const seatHeadingJump=12*Math.PI/180;
 
- function create(canvas,land){
+ function create(canvas,land,options={}){
   const far=Math.hypot(land.maxX-land.minX,land.maxZ-land.minZ)+200;
   const depthScale=(far+near)/(far-near);
   const depthOffset=-2*far*near/(far-near);
-  const halfHeight=Math.tan(verticalFov/2);
+  const fov=Number.isFinite(options.fov)?Math.max(35,Math.min(95,options.fov))*Math.PI/180:verticalFov;
+  const halfHeight=Math.tan(fov/2);
   let x=0,y=0,z=0,heading=0,sin=0,cos=1,pitch=0,sp=0,cp=1,turning=false;
 
   let wasRiding=false,lastSeatHeading=0,lookYaw=0;

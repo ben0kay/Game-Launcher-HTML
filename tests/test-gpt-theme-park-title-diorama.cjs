@@ -85,3 +85,23 @@ controller.update(8,true);assert.match(caption.textContent,/DAY AT THE PARK/);
 controller.update(8,true);controller.update(0,false);assert.match(caption.textContent,/DAY AT THE PARK/);
 clipNext();assert.equal(look,null);assert.equal(screen.dataset.filmLayout,undefined);
 console.log('16-second cinematic timeline, track-aligned POV, captions, loop and motion preference passed.');
+
+assert.equal(film.shots[0].fov,58);assert.equal(film.shots[1].fov,73);
+const P=require('../games/gpt-theme-park/rendering/pov/perspective-camera.js');
+const rect={left:0,top:0,width:1000,height:562.5};
+const lens=P.create({getBoundingClientRect:()=>rect},scene.panoramaBounds,{fov:73});
+let visible=0,frames=0,minHeight=Infinity,maxHeight=-Infinity,upSpeed=0,downSpeed=0,upCount=0,downCount=0;
+for(let t=.6;t<7.15;t+=.05){
+ const p=D.coasterCameraPose(t),a=D.filmTrainPose(t),b=D.filmTrainPose(t+.02);
+ lens.freePose(p,.01);
+ minHeight=Math.min(minHeight,p.y);maxHeight=Math.max(maxHeight,p.y);
+ const speed=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)/.02;
+ if(b.y-a.y>.035){upSpeed+=speed;upCount++}
+ if(a.y-b.y>.035){downSpeed+=speed;downCount++}
+ if(scene.panoramaLandmarks.some(([x,y,z])=>{const q=lens.project(x,y,z);return q&&q.x>350&&q.x<1000&&q.y>0&&q.y<562.5}))visible++;
+ frames++;
+}
+assert(minHeight>6&&maxHeight>14,'elevated track');
+assert(visible/frames>.8,'at least one prominent park feature in unmasked portion of most coaster frames');
+assert(downSpeed/downCount>upSpeed/upCount,'descents faster than climbs');
+console.log('Panorama ride lens, elevated camera, visible landmark coverage and grade pacing passed.');

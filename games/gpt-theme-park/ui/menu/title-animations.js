@@ -14,7 +14,7 @@ const ParkMenuAnimations=(()=>{
  }
  const film=Cinema.timeline('clear-day',[
   {id:'plaza-walk',seconds:duration,pose:walkPose,eyeHeight:.96,caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK'},
-  {id:'coaster-run',seconds:duration,pose:Diorama.coasterCameraPose,eyeHeight:.01,fadeIn:.55,fadeOut:.85,caption:'SUNSHINE MEADOWS  ·  COASTER RUN'}
+  {id:'coaster-run',seconds:duration,pose:Diorama.coasterCameraPose,eyeHeight:.01,fov:73,fadeIn:.55,fadeOut:.85,caption:'SUNSHINE MEADOWS  ·  COASTER RUN'}
  ]);
  const shots=Object.freeze([
   Object.freeze({id:'overview',label:'Park overview',caption:'✦ SUNSHINE MEADOWS · CONCEPT PARK'}),
@@ -25,6 +25,7 @@ const ParkMenuAnimations=(()=>{
  }
  function create({canvas,screen,button,caption,scene,invalidate,cameraFactory=ParkPerspectiveCamera.create}){
   let index=0,elapsed=0,worldSeconds=0,camera=null,lastShotId=null;
+  const cameras=new Map();
   const cinematic=Cinema.create(screen,canvas.parentElement);
   function labels(){
    const shot=shots[index],next=shots[(index+1)%shots.length];
@@ -36,18 +37,20 @@ const ParkMenuAnimations=(()=>{
   function next(){
    if(!scene.available)return;
    index=(index+1)%shots.length;elapsed=0;worldSeconds=0;lastShotId=null;labels();
-   if(!shots[index].film){scene.setTitleCamera(null);cinematic.clear()}
+   if(!shots[index].film){scene.setTitleCamera(null,null);cinematic.clear()}
    invalidate();
   }
   function update(dt,moving){
    const film=shots[index].film;
    if(!film)return;
-   camera??=cameraFactory(canvas,{minX:-24,maxX:58,minZ:-38,maxZ:32});
    if(moving){const step=Math.max(0,dt);worldSeconds+=step;elapsed=(elapsed+step)%film.duration}
    // Reduced motion always presents the original calm walk still.
    const still=film.shots[0].seconds*.4;
    const frame=film.sample(moving?elapsed:still);
    if(frame.shot.id!==lastShotId){caption.textContent=frame.shot.caption||shots[index].caption;lastShotId=frame.shot.id}
+   // Cache one lens per authored field of view. The walk retains its original lens.
+   if(!cameras.has(frame.shot.fov))cameras.set(frame.shot.fov,cameraFactory(canvas,{minX:-46,maxX:82,minZ:-70,maxZ:50},{fov:frame.shot.fov}));
+   camera=cameras.get(frame.shot.fov);
    const pose=frame.shot.pose(frame.time);
    cinematic.apply(film.profileId,moving?frame.fade:0,moving);
    camera.freePose(pose,frame.shot.eyeHeight);
