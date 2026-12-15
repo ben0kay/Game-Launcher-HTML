@@ -441,7 +441,7 @@
   closeStaff();S.clearCoasterAnimation?.();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
   visitors=V.create({
    park:state,cleanliness:parkCleanliness,vehicleArrivals:true,vehicleLimit:phone.matches?5:8,
-   arrivalDemand:{starterPending:state.introCoachPending===true,onStarterComplete:()=>{delete state.introCoachPending}},
+   arrivalDemand:{starterPending:state.introCoachPending===true,onStarterComplete:()=>{delete state.introCoachPending},getRatingScore:()=>parkRating.snapshot().score},
    onThoughtChange:thoughtBubbles.changed,onVisitorRemoved:thoughtBubbles.removed,
    onVisitorDeparture:mood=>parkRating.recordDeparture(mood),
    gateAdmission,onPayment:guestPayment,

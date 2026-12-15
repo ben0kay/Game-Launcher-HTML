@@ -2,6 +2,22 @@
 const assert=require('node:assert/strict');
 const D=require('../games/gpt-theme-park/simulation/transport/arrival-demand.js');
 const M=require('../games/gpt-theme-park/model.js'),T=require('../games/gpt-theme-park/simulation/transport/transport.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+
+// RATING-02: live cached score scales independent request chances, without extra rolls.
+assert.equal(D.defaults.carChance,.40);assert.equal(D.defaults.coachChance,.03);
+for(const score of [null,NaN,-10,0,25,50,75,100,110]){const p=D.ratingChances(score);assert(p.carChance>p.coachChance);assert(p.carChance>=.40&&p.carChance<=.90);assert(p.coachChance>=.03&&p.coachChance<=.18);}
+assert.deepEqual(D.ratingChances(null),{carChance:.40,coachChance:.03});
+assert.deepEqual(D.ratingChances(100),{carChance:.90,coachChance:.18});
+assert.equal(D.ratingChances(50).carChance,.65);
+let rating=null,reads=0;const rated=D.create({getRatingScore:()=>{reads++;return rating},random:()=>.50});
+assert.equal(rated.advance(19,true),0);assert.equal(reads,0);assert.equal(rated.advance(1,true),0);assert.equal(reads,1);
+rating=100;assert.equal(rated.advance(20,true),D.CAR);assert.equal(rated.stats().currentCarChance,.90);assert.equal(rated.stats().currentCoachChance,.18);
+rating=0;assert.equal(rated.advance(20,true),0);assert.equal(rated.stats().currentCarChance,.40);assert.equal(reads,3);
+assert.equal(rated.advance(100,false),0);assert.equal(reads,3);assert.equal(rated.advance(19,true),0);
+const high=D.create({getRatingScore:()=>100,random:()=>.10});assert.equal(high.advance(20,true),D.CAR|D.COACH);
+const fixed=D.create({getRatingScore:()=>100,carChance:0,coachChance:1,random:()=>.5});assert.equal(fixed.advance(20,true),D.COACH);
+console.log('RATING-02: baseline, bounded scaling, live rating changes, closure and fixed-rate compatibility passed.');
+
 let done=0,rolls=0;
 const d=D.create({starterPending:true,onStarterComplete:()=>done++,random:()=>{rolls++;return 0}});
 assert.equal(d.advance(100,false),0);assert.equal(d.advance(0,true),0);assert.equal(d.advance(.1,true),D.STARTER);

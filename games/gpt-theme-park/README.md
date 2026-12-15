@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.406
+# GPT Theme Park — v0.5.407
+
+RATING-02 pilot — v0.5.407: normal car arrival chance increases from 20% to 40%, coach baseline stays 3%. Every 20 park minutes, linearly scale both probabilities using the cached confirmed 0–100 park rating, up to 90% car / 18% coach. Provisional/unrated parks use the baseline. Existing fixed-rate explicit test settings, starter coach, transport capacity, admission and saves remain intact. No new visitor scans, timers, or save fields; current effective request rates appear in scheduler stats. Long-term reputation smoothing and RATING-03 balancing remain planned.
 
 Visitor guide refresh — v0.5.406: updated the existing Visitors topics for nearby eligible facilities, exhibition/experience choices, weather-triggered umbrellas, age-specific boredom, security screening, seated takeaway, waste and cleanliness, visitor inspection, admission and closure. Corrected patience units, expanded the existing preference chart and preserved all topic IDs and chart IDs. Guide text only; no simulation, save or roadmap phase changes. Full CI and browser verification pending.
 
