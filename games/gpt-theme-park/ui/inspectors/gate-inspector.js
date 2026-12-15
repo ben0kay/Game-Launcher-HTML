@@ -37,7 +37,11 @@ const ParkGateInspector=(()=>{
     text('gate-demand-applied',sample?'+'+(sample.appliedBonus*100).toFixed(1)+' pts':'—');
     text('gate-demand-car',pct(demand?.currentCarChance));
     text('gate-demand-coach',pct(demand?.currentCoachChance));
-    text('gate-demand-rating',sample?(sample.ratingScore===null?'Unrated · no bonus':sample.ratingScore+'% rating influence'):'Updated at each 20-minute arrival check');
+    const minutes=value=>Number.isFinite(value)?value.toFixed(1).replace(/\.0$/,'')+' park min':'—';
+    if($('gate-demand-car-interval'))text('gate-demand-car-interval',minutes(demand?.currentCarInterval));
+    if($('gate-demand-coach-interval'))text('gate-demand-coach-interval',minutes(demand?.currentCoachInterval));
+    if($('gate-demand-transport'))text('gate-demand-transport',demand?demand.droppedCars+' car · '+demand.droppedCoaches+' coach requests unfulfilled this session':'—');
+    text('gate-demand-rating',sample?(sample.ratingScore===null?'Unrated · no bonus':sample.ratingScore+'% rating influence'):'Rating and attractiveness sampled every 20 park minutes');
    }
   });
   // Finance is a shortcut to the global panel, never a second accounting view.

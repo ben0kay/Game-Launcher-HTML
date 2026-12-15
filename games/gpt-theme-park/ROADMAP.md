@@ -1451,9 +1451,11 @@ RATING-02 pilot — v0.5.407: every 20 park minutes, baseline car/coach chances 
 
 RATING-02B — v0.5.475: `simulation/progression/attractiveness.js` owns category rules, canonical ride types, 10% duplicates and interpolated 0/1/3/5/8/12/15 percentage-point curve at 0/1/3/5/10/20/40 effective rides. The existing statistics traversal counts available rides (including busy rides) and caches the derived snapshot; the arrival scheduler samples it with confirmed rating at each 20-minute opportunity. No bonus while unrated; effective car odds capped at 98%. Coach odds, fixed-rate callers, quality rating and saves unchanged. Rating inspector shows last sampled unique/duplicate counts, potential/applied bonus and probabilities. Future attractions can extend source rules. Focused isolated checks passed; full CI and live browser balancing pending.
 
-#### RATING-02C — Progressive car-arrival cadence (planned)
+#### RATING-02C — Progressive car-arrival cadence
 
-- Keep the 20 park-minute baseline for new parks. Gradually reduce the car-only check interval using confirmed rating and bounded operational attractiveness; pilot 20 minutes at baseline, 15 at rating 50, 10 at rating 80 and 5–8 at mature high-quality parks. Tune through seeded multi-day simulations, not raw population or hard attendance targets. Preserve a separate 20-minute coach check, fixed-rate callers, starter coach, physical parking and admission limits; no catch-up bursts. Expose effective interval and transport-limited demand. Exact curve remains a balancing proposal.
+**Implemented — v0.5.481; integrated balancing pending** · `rating-02c`
+
+RATING-02C — v0.5.481: the existing demand scheduler now supports opt-in progressive car cadence for normal gameplay. Interpolated rating knots 0/20/50/80/100 map to 20/18/15/10/8 park minutes; subtract up to 3 minutes using the bounded attractiveness bonus times confirmed rating fraction (minimum 5). Coach timer remains independent at 20 minutes; probabilities and admission/parking rules unchanged. Rating/attractiveness sample every 20 open park minutes; interval changes preserve fractional progress, no backlog or extra catch-up requests. New/unrated parks stay at baseline. Fixed-rate and explicit non-baseline interval callers retain legacy behavior. Rating inspector shows both intervals and session unfulfilled requests. Focused scheduler/inspector tests and seeded two-day demand checks passed; integrated visitor balance and full CI/browser verification pending.
 
 #### RATING-03 — Management feedback & balancing
 
