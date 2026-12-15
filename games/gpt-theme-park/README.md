@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.472
+# GPT Theme Park — v0.5.473
+
+GATE-10 / RATING-03 traffic pilot — v0.5.473: Normal rating-driven transport permits simultaneous incoming and outgoing cars, retaining exclusive stalls, physical vehicle limits, admission reservations and the one-coach limit. Explicit legacy finite-room callers retain serialized behavior. Detailed spacing/merging and expanded coach capacity remain planned; overlapping moving cars are possible. Focused isolated transport test: 15/15 forced car requests dispatched over 300 park minutes versus 3/15 before, with five concurrent movers and no duplicate stall reservations; full CI/browser verification pending.
 
 SEC-03B CCTV world overlay — selected camera or all active cameras in Security. The shared projected SVG shows a faint blue radial deterrence zone and brighter rotating detection sector using the same source cache, scan heading and horizontal FOV as detection. Existing green office link remains. No new simulation searches, per-camera DOM nodes or save changes. Park-map coverage and unprotected-path layers remain planned.
 

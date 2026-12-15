@@ -27,7 +27,8 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
   const pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function start(v,points,state){v.route=route(points);v.index=1;v.state=state;v.x=points[0].x;v.z=points[0].z;v.heading=Math.atan2(v.route[1].x-v.x,v.route[1].z-v.z)}
   function advance(v,dt){let left=dt*(v.type==='coach'?12:15);while(left>0&&v.index<v.route.length){const q=v.route[v.index],dx=q.x-v.x,dz=q.z-v.z,d=Math.hypot(dx,dz);if(d>.0001){v.heading=Math.atan2(dx,dz);const step=Math.min(d,left);v.x+=dx/d*step;v.z+=dz/d*step;left-=step}if(d<.0001||Math.hypot(q.x-v.x,q.z-v.z)<.001){v.x=q.x;v.z=q.z;v.index++}else break}return v.index>=v.route.length}
-  const busy=()=>vehicles.some(v=>v.type==='car'&&(v.state==='inbound'||v.state==='outbound'));
+  // Legacy finite-room callers retain their original serialized dispatch; ordinary demand is parallel.
+  const legacyBusy=()=>!demand&&vehicles.some(v=>v.type==='car'&&(v.state==='inbound'||v.state==='outbound'));
   function dispatchCoach(free,starter=false){
    if(vehicles.length>=limit||free<7||vehicles.some(v=>v.type==='coach'))return false;
    const count=Math.min(free,10+Math.floor(random()*5)),stop=F.coachStops[F.activeCoachStop];
@@ -36,13 +37,13 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
    start(v,coachIn(stop),'inbound');vehicles.push(v);lastCoach=clock;coachCount++;return true;
   }
   function dispatchCar(free){
-   if(vehicles.length>=limit||free<2||busy()||clock<2||vehicles.filter(v=>v.type==='car').length>=limit-1)return false;
+   if(vehicles.length>=limit||free<2||legacyBusy()||clock<2||vehicles.filter(v=>v.type==='car').length>=limit-1)return false;
    const occupied=new Set(vehicles.filter(v=>v.slot).map(v=>v.slot));const choices=regularSlots.filter(s=>!occupied.has(s));if(!choices.length)return false;
    const slot=pick(choices.slice(0,Math.min(choices.length,12))),count=Math.min(free,2+Math.floor(random()*4)),v={id:++serial,type:'car',color:Math.floor(random()*colors.length),count,slot,unloaded:false,wait:0,walk:walkCar(slot)};start(v,carIn(slot),'inbound');vehicles.push(v);carCount++;return true;
   }
   function tick(dt,{room=demand?Infinity:0,admissionRoom=Infinity,gate=false,unload=()=>0,groupPresent=()=>false}={}){
    clock+=dt;const reserved=()=>vehicles.reduce((n,v)=>n+(v.unloaded?0:v.count),0);
-   // Keep moving cars serialized; coaches use the opposite carriageway and a separate stop.
+   // Ordinary demand permits concurrent car movements; parking slots remain exclusive. Coaches use a separate stop.
    for(const v of vehicles){
     if(v.state==='inbound'||v.state==='outbound'){
      if(!advance(v,dt))continue;
@@ -58,7 +59,7 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
     if(v.state==='parked'){
      v.wait+=dt;
      if(v.type==='coach'&&v.wait>=2.5){start(v,coachOut(v.stop),'outbound');continue}
-     if(v.type==='car'&&v.wait>=4&&!groupPresent(v.id)&&!busy()){start(v,carOut(v.slot),'outbound')}
+     if(v.type==='car'&&v.wait>=4&&!groupPresent(v.id)&&!legacyBusy()){start(v,carOut(v.slot),'outbound')}
     }
    }
    vehicles=vehicles.filter(v=>v.state!=='gone');

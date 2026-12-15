@@ -1304,6 +1304,8 @@ GATE-09A — v0.5.435: Purchase any of six additional security scanner slots for
 
 #### GATE-10 — Activate preset parking expansions
 
+Traffic pilot (v0.5.473): Normal rating-driven transport permits simultaneous incoming and outgoing cars, retaining exclusive stalls, physical vehicle limits, admission reservations and the one-coach limit. Explicit legacy finite-room callers retain serialized behavior. Detailed spacing/merging and expanded coach capacity remain planned; overlapping moving cars are possible. Focused isolated transport test: 15/15 forced car requests dispatched over 300 park minutes versus 3/15 before, with five concurrent movers and no duplicate stall reservations; full CI/browser verification pending. Expansion activation itself remains planned.
+
 **Planned** · `gate-10`
 
 - Activate completed GATE-06 parking expansion sites, using their already-authored stall layouts, aisles, markings, driveways and pedestrian sockets. Purchase/construction use the shared site contract; do not introduce freeform parking drawing or a second building mesh. Retain the existing starter parking and legacy destinations.

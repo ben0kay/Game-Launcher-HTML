@@ -21,3 +21,18 @@ for(const cap of [20,36]){
 }
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);
 console.log('Road arrivals: parking reservations, family return, coach groups, gate connectivity, desktop/mobile limits and saves passed.');
+
+// Rating-driven ordinary traffic must not serialize the entire road network.
+{
+ const sim=T.create({random:()=>.5,limit:T.physicalLimit,arrivalDemand:{interval:20,carChance:1,coachChance:0}});
+ let parallel=false,bidirectional=false;
+ for(let i=0;i<3000;i++){
+  sim.tick(.1,{gate:true,unload:v=>v.count,groupPresent:()=>false});
+  const cars=sim.vehicles.filter(v=>v.type==='car'),moving=cars.filter(v=>v.state==='inbound'||v.state==='outbound');
+  assert.equal(new Set(cars.map(v=>v.slot)).size,cars.length);
+  assert(sim.vehicles.length<=T.physicalLimit);
+  parallel ||= moving.length>1;
+  bidirectional ||= moving.some(v=>v.state==='inbound')&&moving.some(v=>v.state==='outbound');
+ }
+ assert(parallel);assert(bidirectional);assert.equal(sim.stats().demand.requestedCars,15);assert.equal(sim.stats().demand.dispatchedCars,15);assert.equal(sim.stats().demand.droppedCars,0);
+}
