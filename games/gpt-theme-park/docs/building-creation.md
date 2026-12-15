@@ -319,6 +319,18 @@ Indoor shops with empty `effects` can declare `service.merchandise` as a stable 
 
 ## 2. Model and art
 
+### Shared model components
+
+Pass the existing geometry sink to a focused library emitter. Keep the named style and the sign's mounting coordinates with the building model.
+
+```js
+const outhouseWC = {scale: .40, radius: .023 * .40, color: '#4c513e'};
+ParkModelSignage.wcLetters(geo, x, 1.73, z + .766, outhouseWC);
+```
+
+Give future windows, doors and furniture fixed dimensions in world units. Repeat window modules as frontage grows. For visual-only migrations, capture ordered vertex and construction-delay fingerprints before moving the geometry. Load shared model modules before their consumers in the HTML and offline manifest.
+
+
 ### Immersive POV detail
 
 **Visual refinement (v0.5.489):** The lemonade pilot adds a fifth shared static fit-out layer (fascia, jambs and stocked shelves) and improves geometric lettering with joined strokes. It extends the provider sphere to 2.55 world units to contain the fascia. Keep new art inside the footprint and per-layer vertex cap. The original kiosk meshes remain unchanged. Front and angled previews used actual mesh vertices and the perspective camera projection with an independent software depth buffer; live WebGL lighting, animation and device performance remain unverified.

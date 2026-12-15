@@ -2808,10 +2808,10 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### VAL-01B — Shared model library contract & parity pilot (Codex)
 
-**Planned** · `val-01b`
+**Implemented in v0.5.502** · `val-01b`
 
 - Use the audit to choose the smallest useful library under assets/models/library/ (or established equivalent). Define pure geometry emitters receiving existing geo and explicit validated local dimensions, colors/materials, detail settings and style parameters. Separate reusable structure from consumer-owned authored presets; support exact legacy primitive order, transforms, per-part emission, normals and surface response. No independent mesh buffers, per-frame registrations or new simulation state.
-- Implement a small real pilot from the audit (prefer existing seating or fence construction); migrate a representative pair of existing consumers only when they can retain exact emitted geometry. Establish focused parity tests, readable authoring example, stable helper ownership, classic script/CommonJS load order, service worker and standalone-export compatibility. Do not build speculative empty families or change visual styling.
+- Extract the shared WC strokes for Universal Toilet, Outhouse and Premium Restroom, preserving exact emitted geometry. Establish focused parity tests, readable authoring example, stable helper ownership, classic script/CommonJS load order, service worker and standalone-export compatibility. Do not build speculative empty families or change visual styling.
 
 ### VAL-01C — Seating & furniture migration (ChatGPT)
 

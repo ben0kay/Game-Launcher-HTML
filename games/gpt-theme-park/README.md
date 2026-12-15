@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.501
+# GPT Theme Park — v0.5.502
+
+VAL-01B shares the existing WC strokes through `assets/models/library/signage.js`. The three restroom models retain their authored sign sizes and mounts. [Authoring example](docs/building-creation.md#shared-model-components).
 
 Debug session timer: the existing desktop debug header displays real elapsed HH:MM:SS since the current park loaded, across all three tabs and including pauses. `debug/debug.js` owns the monotonic session clock, resets it on the existing park lifecycle, and writes only when the displayed second changes. No new timer loop, save data or gameplay changes. Focused test added; full CI and live browser checks pending.
 

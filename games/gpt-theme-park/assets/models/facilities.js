@@ -1,5 +1,12 @@
 'use strict';
 const ParkFacilityModels=(()=>{
+ const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
+ // Authored dimensions in world units, independent of the building footprint.
+ const wcStyles={
+  universal:{scale:1,radius:.024,color:'#325d6b'},
+  outhouse:{scale:.40,radius:.023*.40,color:'#4c513e'},
+  premium:{scale:1.55,radius:.023*1.55,color:'#fff6dc'}
+ };
  function create(geo,ParkModel){
   const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount}=geo;
  // Accessible universal restroom: recessed front forecourt with two waiting
@@ -50,19 +57,13 @@ const ParkFacilityModels=(()=>{
    roof(x,2.80,z-.37,3.75,2.85,.38,dark);
    box(x,2.16,z+1.08,1.42,.12,.66,teal);
    box(x,2.35,z+.91,1.26,.48,.11,'#f3f5e8');
-   // WC lettering uses simple strokes, no textures or extra draw calls.
-   const line=(a,b)=>rod([x+a[0],2.47+a[1],z+.98],[x+b[0],2.47+b[1],z+.98],.024,dark,4);
-   for(const [a,b] of [[[-.48,.21],[-.39,0]],[[-.39,0],[-.30,.13]],[[-.30,.13],[-.21,0]],[[-.21,0],[-.12,.21]],[[.39,.20],[.12,.20]],[[.12,.20],[.12,0]],[[.12,0],[.39,0]]])line(a,b);
+   signage.wcLetters(geo,x,2.47,z+.98,wcStyles.universal);
    for(const side of [-1,1])box(x+side*.83,2.34,z+.90,.09,.42,.09,gold);
    restroomSign(x,z-.35);
   }
  }
  // Simple single-user cubicle. The front door is aligned with the shared
  // center frontage; no external queue is authored for the one-tile site.
- function wcLetters(x,y,z,scale,color){
-  const line=(a,b)=>rod([x+a[0]*scale,y+a[1]*scale,z],[x+b[0]*scale,y+b[1]*scale,z],.023*scale,color,4);
-  for(const [a,b] of [[[-.48,.21],[-.39,0]],[[-.39,0],[-.30,.13]],[[-.30,.13],[-.21,0]],[[-.21,0],[-.12,.21]],[[.39,.20],[.12,.20]],[[.12,.20],[.12,0]],[[.12,0],[.39,0]]])line(a,b);
- }
  function outhouse(x,z){
   const wood=surface('#987451','wood'),trim=surface('#6b5037','wood'),roofColor=surface('#56634b','paintedMetal');
   box(x,.025,z,1.88,.12,1.88,'#a99e88');
@@ -77,7 +78,7 @@ const ParkFacilityModels=(()=>{
   for(let i=1;i<4;i++)box(x-.43+i*.215,.21,z+.732,.015,1.77,.012,'#806143');
   box(x+.31,1.04,z+.745,.10,.045,.08,'#d3b57b');
   box(x,1.68,z+.741,.49,.24,.035,'#e9dfc4');
-  wcLetters(x,1.73,z+.766,.40,'#4c513e');
+  signage.wcLetters(geo,x,1.73,z+.766,wcStyles.outhouse);
   box(x,2.245,z-.08,1.70,.10,1.71,trim);
   roof(x,2.345,z-.08,1.84,1.80,.375,roofColor);
  }
@@ -119,7 +120,7 @@ const ParkFacilityModels=(()=>{
   for(const side of [-1,1])box(x+side*1.65,3.14,z+3.35,.92,.045,.16,surface('#f4e6b5','emissive'));
   box(x,3.98,z+1.20,3.36,.68,.68,navy);
   box(x,4.66,z+1.20,3.50,.06,.78,'#d9bf88');
-  wcLetters(x,4.14,z+1.56,1.55,'#fff6dc');
+  signage.wcLetters(geo,x,4.14,z+1.56,wcStyles.premium);
   // Discreet wayfinding strips on the paved forecourt.
   for(const side of [-1,1])for(let i=0;i<6;i++)box(x+side*.95,.19,z+4.77-i*.38,.66,.016,.15,'#bdcecd');
  }
