@@ -109,21 +109,28 @@ const ParkVisitorActivities=(()=>{
     rides.cancelApproach(g,ride);g.turnWait=0;g.thought='rideClosed';
    }
   }
-  function headToShop(g,shop){
+  function clearRejectedShop(g){
+   if(g.rainwearTrip)Merchandise.finishWeatherTrip(g);
+   delete g.earlyService;delete g.serviceNeed;
+   g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.browseTrip=false;g.target=null;g.turnWait=0;
+  }
+  function headToShop(g,shop,need=null){
+   g.serviceNeed=need;
    if(!shops.hasBrowse(g,shop))g.browseTrip=false;
    if(g.shopId!==shop.id)g.serviceTripStart=g.visitTime;
    g.stage='headingShop';g.shopId=shop.id;g.indoorTrip=!!shop.def.indoor;
-   if(g.node===shop.access.entry)return shops.join(g,shop);
+   if(g.node===shop.access.entry){const result=shops.join(g,shop);if(result===null)clearRejectedShop(g);return result===true;}
    g.target=shop.route[g.node];
    return true;
   }
   function seekShop(g) {
-   const preferred=shops.destination(g,random);
-   const shop=preferred&&shops.priceDestination?shops.priceDestination(g,preferred):preferred;
+   const shop=shops.destination(g,random);
    const previousMemory=g.experiences;
    shops.audit(g,shop);
    if(shop)return headToShop(g,shop);
-   if(preferred){delete g.earlyService;g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.shopCooldown=6;return false;}
+   if(Model.priceServiceRetryPending?.(g)){
+    clearRejectedShop(g);g.shopCooldown=getDecisions().recreationRetry;return false;
+   }
    delete g.earlyService;g.stage='wandering';g.shopId=null;g.shopCooldown=12;g.shopThought='shopBusy';
    Needs.applyEvent(g,Needs.events.shopUnavailable,g.experiences===previousMemory?{kind:'serviceUnavailable'}:null);g.thought='shopBusy';
    return false;
@@ -141,14 +148,13 @@ const ParkVisitorActivities=(()=>{
      if(g.rainwearTrip)abandonWeatherTrip(g);
      else if(g.stage==='headingRide'){g.rideId=null;g.stage='wandering';}
      g.earlyService=true;
-     if(headToShop(g,toilet))return true;
+     if(headToShop(g,toilet,'toilet'))return true;
      delete g.earlyService;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
     }
    }
    if(g.rainwearTrip||!g.rainwearPending)return false;
    g.rainwearPending=false;
-   const preferred=shops.weatherDestination(g);
-   const shop=preferred&&shops.priceDestination?shops.priceDestination(g,preferred,null,false,'weather'):preferred;
+   const shop=shops.weatherDestination(g);
    if(!shop){Merchandise.finishWeatherTrip(g);return false;}
    if(g.stage==='headingRide'){
     const ride=rides.rides.get(g.rideId);if(ride)rides.cancelApproach(g,ride);
@@ -162,14 +168,14 @@ const ParkVisitorActivities=(()=>{
    const shop=shops.shops.get(g.shopId);
    if(g.rainwearTrip){
     if(shops.weatherTripAvailable(g,shop)){
-     if(g.node===shop.access.entry){if(shops.join(g,shop))return true;}
+     if(g.node===shop.access.entry){const result=shops.join(g,shop);if(result===true)return true;if(result===null){clearRejectedShop(g);return false;}}
      else if(shop.route?.[g.node]>=0){g.target=shop.route[g.node];return true;}
     }
     abandonWeatherTrip(g);return false;
    }
    const browsing=!!g.browseTrip;
-   if(shop?.access&&(!browsing||shops.hasBrowse(g,shop))&&(!g.indoorTrip||shops.canEnter(g,shop))){
-    if(shops.join(g,shop))return true;
+   if(shop?.access&&(!browsing||shops.hasBrowse(g,shop))&&(!g.indoorTrip||(shops.canApproach??shops.canEnter)(g,shop))){
+    if(g.node===shop.access.entry){const result=shops.join(g,shop);if(result===true)return true;if(result===null){clearRejectedShop(g);return false;}}
     const next=shop.route[g.node];
     if(g.node!==shop.access.entry&&next>=0){g.target=next;return true}
    }
@@ -182,7 +188,8 @@ const ParkVisitorActivities=(()=>{
    const r=rides.rides.get(g.rideId);
    if(rides.canApproach(g,r)){
     if(g.node===r.entryKey){
-     if(rides.join(g,r,ridePayment))return true;
+     const result=rides.join(g,r,ridePayment);if(result===true)return true;
+     if(result===null){g.stage='wandering';g.rideId=null;g.target=null;g.cooldown=3;return false;}
      if(!r.def.walkUp&&g.queueWait<=FULL_QUEUE_WAIT*(g.personality?.patience??1)){
       g.queueWait+=QUEUE_RETRY;
       g.turnWait=QUEUE_RETRY;
@@ -208,7 +215,7 @@ const ParkVisitorActivities=(()=>{
   // The same plan is sampled live and read by the Visitor Lab.
   function decisionPlan(g,settings,curves){
    const services=g.shopCooldown<=0?shops.serviceChoices(g,false,true):[];
-   const missing=g.shopCooldown<=0&&!services.length&&shops.wantsService(g);
+   const missing=g.shopCooldown<=0&&!services.length&&shops.wantsService(g)&&!Model.priceServiceRetryPending?.(g);
    const seat=rest.restOffer(g,true)?.best;
    const offers=recreationPolicy.offersFor(g,missing),odds=recreationPolicy.distribution(g,offers,settings);
    return {...Urgency.distribution(g,services,seat,odds,curves),offers,seat,missing};
@@ -216,10 +223,19 @@ const ParkVisitorActivities=(()=>{
   function previewDecision(g,settings=getDecisions(),curves=getUrgency()){
    const plan=decisionPlan(g,settings,curves),details=[],destinations=new Map();
    const label=record=>Model.items[record.build.id]?.name??record.build.id;
-   for(const option of plan.options){const target=option.shop??option.seat;if(target)destinations.set(target,(destinations.get(target)??0)+option.probability)}
-   for(const [target,probability] of destinations)details.push({label:label(target),probability});
+   for(const option of plan.options){
+    const target=option.shop??option.seat;if(!target)continue;
+    const row=destinations.get(target)??{label:label(target),probability:0};
+    row.probability+=option.probability;
+    if(option.shop&&Model.priceAcceptance){
+     const fee=Model.guestPrice(target.build),need=option.channel==='food'?'hunger':option.channel==='drink'?'thirst':option.channel==='toilet'?'toilet':null;
+     row.purchaseProbability=(row.purchaseProbability??0)+option.probability*(g.money>=fee?Model.priceAcceptance(g,target.build,need,fee):0);
+    }
+    destinations.set(target,row);
+   }
+   for(const row of destinations.values())details.push(row);
    recreationPolicy.preview(g,plan.offers,plan.probabilities,settings,details,label);
-   return {probabilities:plan.probabilities,details,reason:plan.missing?'Essential service unavailable; other available activities remain possible. Probabilities describe initial intent, before the price-acceptance check.':'Need urgency and recreation share the next activity decision. Probabilities describe initial intent, before the price-acceptance check.'};
+   return {probabilities:plan.probabilities,details,reason:plan.missing?'Essential service unavailable; other available activities remain possible. Destination shares describe intent; purchase estimates use current prices and needs as if the guest were at the entrance.':'Need urgency and recreation share the next activity decision. Destination shares describe intent; purchase estimates use current prices and needs as if the guest were at the entrance.'};
   }
   function startRecreation(g){
    if(g.recreationCooldown>0)return false;
@@ -235,9 +251,7 @@ const ParkVisitorActivities=(()=>{
    if(chosen.shop){
     g.earlyService=true;
     const need=chosen.channel==='food'?'hunger':chosen.channel==='drink'?'thirst':chosen.channel==='toilet'?'toilet':null;
-    const target=shops.priceDestination?shops.priceDestination(g,chosen.shop,need,true):chosen.shop;
-    if(target&&headToShop(g,target))return true;
-    if(!target)g.shopCooldown=6;
+    if(headToShop(g,chosen.shop,need))return true;
     delete g.earlyService;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
     return false;
    }
@@ -249,11 +263,10 @@ const ParkVisitorActivities=(()=>{
    if(g.departureReason)return null;
    const need=g.toilet>=85?'toilet':g.thirst>=85?'thirst':g.hunger>=85?'hunger':null;
    if(need){
-    const preferred=shops.serviceChoices(g,false,true,need)[0]?.shop;
-    const target=preferred&&shops.priceDestination?shops.priceDestination(g,preferred,need,true):preferred;
+    const target=shops.serviceChoices(g,false,true,need)[0]?.shop;
     if(target){
      g.earlyService=true;
-     if(headToShop(g,target))return true;
+     if(headToShop(g,target,need))return true;
      delete g.earlyService;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
     }
    }

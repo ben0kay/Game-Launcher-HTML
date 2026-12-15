@@ -60,8 +60,8 @@ const ParkShops=(()=>{
  const duration=shop=>(shop.build.visitSeconds??shop.def.seconds)/serviceSpeed(shop);
  const Sanitation=typeof ParkWasteFacilityState!=='undefined'?ParkWasteFacilityState:require('../waste/facility-state.js');
  const available=shop=>!!shop&&M.operationalAvailable(shop.build,!!shop.access);
- function canEnter(g,shop,early=g.earlyService===true,weather=null){
-  if(!available(shop)||g.money<price(shop)||!eligible(g,shop.def))return false;
+ function canEnter(g,shop,early=g.earlyService===true,weather=null,checkPrice=true){
+  if(!available(shop)||!eligible(g,shop.def)||checkPrice&&g.money<price(shop))return false;
   if(shop.def.pairedPlay&&Pair.busy(shop))return false;
   if(shop.def.merchandise&&(!Number.isFinite(g.money)||!Merchandise.wantsPurchase(g,shop.def.merchandise,weather)))return false;
   if(shop.def.indoor){
@@ -76,7 +76,9 @@ const ParkShops=(()=>{
  }
  function completeService(shop,g,pay,waste,weather){
   const {effects,servedThought}=shop.def,fee=g.shopQuote??price(shop);
-  delete g.shopQuote;
+  const valueTolerance=g.shopValueTolerance;
+  delete g.shopQuote;delete g.shopValueTolerance;
+  if(!Number.isFinite(g.money)||g.money<fee)return false;
   // The accepted quote is authoritative; grant only when the paid service completes.
   if(shop.def.merchandise){
    if(Merchandise.isWeatherItem(shop.def.merchandise)&&(g.rainwearTripCancelled||!Merchandise.wantsPurchase(g,shop.def.merchandise,weather)))return false;
@@ -91,7 +93,7 @@ const ParkShops=(()=>{
   const reward=shop.def.recreation?{...shop.def,moodBonus:(shop.def.moodBonus??0)*M.assetTier(shop.build.id).happinessMultiplier}:shop.def;
   Needs.applyEvent(g,reward,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
-  Needs.priceFeedback(g,'goodValue',M,shop.build,fee);
+  Needs.priceFeedback(g,'goodValue',M,shop.build,fee,valueTolerance);
   shop.served++;shop.revenue=M.roundGuestMoney(shop.revenue+fee);
   if(fee)pay(fee,Finance.serviceCategory(M.items[shop.build.id]));
   return true;
@@ -165,19 +167,20 @@ const ParkShops=(()=>{
  }
  function create(random=Math.random,demand=null,waste=null,onSanitation,getWeather=()=>null) {
   const canEnterCurrent=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather());
+  const canApproach=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather(),false)&&M.priceVisitAllowed(g,shop.build);
   const toiletRequests=new Set();
   let shops=new Map(),activeServices=defaultServices,indoorShops=[],weatherShops=[],attractions=new Map();
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
   function browseRoom(shop){if(shop.def.pairedPlay&&Pair.busy(shop))return 0;return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
-  function browseOffer(g){const shop=nearest(g,indoorShops,shop=>browseRoom(shop)>0&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return shop?{pool:[shop]}:null}
+  function browseOffer(g){const shop=nearest(g,indoorShops,shop=>browseRoom(shop)>0&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return shop?{pool:[shop]}:null}
   function attractionOffer(g,channel){
-   const pool=attractions.get(channel)?.filter(shop=>browseRoom(shop)>0&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
+   const pool=attractions.get(channel)?.filter(shop=>browseRoom(shop)>0&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
    if(!pool?.length)return null;
    let appeal=0;for(const shop of pool)appeal=Math.max(appeal,attractionWeight(g,shop));
    return {pool,appeal};
   }
-  function reserveBrowse(g,shop){if(browseClaims.has(g)||!shop||needDriven(shop.def)||browseRoom(shop)<=0||!canEnterCurrent(g,shop))return false;shop.browseClaims.add(g);browseClaims.set(g,{shop,until:g.visitTime+Balance.decisions.browseClaimSeconds});return true}
+  function reserveBrowse(g,shop){if(browseClaims.has(g)||!shop||needDriven(shop.def)||browseRoom(shop)<=0||!canApproach(g,shop))return false;shop.browseClaims.add(g);browseClaims.set(g,{shop,until:g.visitTime+Balance.decisions.browseClaimSeconds});return true}
   function hasBrowse(g,shop){return browseClaims.get(g)?.shop===shop}
 
   const wantsService=g=>activeServices.some(def=>wantsEffect(g,def));
@@ -225,16 +228,16 @@ const ParkShops=(()=>{
   }
   // Rainwear compares nearby entrances; actual travel still uses cached next hops.
   function weatherTripAvailable(g,shop){
-   return !!shop&&available(shop)&&eligible(g,shop.def)&&Number.isFinite(g.money)&&g.money>=price(shop)&&Merchandise.isWeatherItem(shop.def.merchandise)&&Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())&&!g.rainwearTripCancelled;
+   return !!shop&&available(shop)&&eligible(g,shop.def)&&Number.isFinite(g.money)&&Merchandise.isWeatherItem(shop.def.merchandise)&&Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())&&!g.rainwearTripCancelled;
   }
   function weatherDestination(g,allowed=()=>true){
-   return nearest(g,weatherShops,shop=>allowed(shop)&&weatherTripAvailable(g,shop)&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
+   return nearest(g,weatherShops,shop=>allowed(shop)&&weatherTripAvailable(g,shop)&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
   }
   // The same candidate/weight computation drives live selection and lab previews.
   function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null,allowed=()=>true){
    if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
-   const choices=candidates.filter(shop=>allowed(shop)&&(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canEnterCurrent(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
+   const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canApproach(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0)&&allowed(shop));
    if(need){const shop=nearest(g,choices);return shop?[{shop,weight:1,distance:proximity(g,shop)}]:[];}
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
    if(together)return [{shop:together,weight:1}];
@@ -246,29 +249,6 @@ const ParkShops=(()=>{
    if(indoor&&!indoorShops.length)return null;
    const choices=serviceChoices(g,indoor);
    return nearest(g,choices.map(c=>c.shop));
-  }
-  // One acceptance draw per new trip, shared by all alternatives. No roll in
-  // canEnter, join or the heading/queue lifecycle. Keep the normal nearest policy.
-  function priceDestination(g,preferred,need=null,early=g.earlyService===true,kind='service'){
-   if(!preferred)return null;
-   const chance=M.priceAcceptance(g,preferred.build,need);
-   if(chance>=1)return preferred;
-   const roll=random();
-   if(roll<chance)return preferred;
-   Needs.priceFeedback(g,'tooExpensive',M,preferred.build,price(preferred));
-   const allowed=shop=>shop!==preferred&&M.priceAcceptance(g,shop.build,need)>roll;
-   if(kind==='weather')return weatherDestination(g,allowed);
-   if(kind==='browse'){
-    const pool=preferred.def.recreation?attractions.get(preferred.def.recreation):indoorShops;
-    return nearest(g,pool??[],shop=>allowed(shop)&&browseRoom(shop)>0&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
-   }
-   if(!need){
-    // Rerouting a service keeps the most urgent relevant need rather than
-    // accidentally substituting a souvenir or a different need.
-    for(const key of Object.keys(preferred.def.effects??{}))
-     if(!need||(g[key]??0)>(g[need]??0))need=key;
-   }
-   return serviceChoices(g,false,early,need,allowed)[0]?.shop??null;
   }
   function audit(g,selected){
    if(!demand)return;
@@ -285,8 +265,7 @@ const ParkShops=(()=>{
      reason=Math.max(reason,3);
      if(!eligible(g,shop.def))continue;
      reason=Math.max(reason,4);
-     if(g.money<price(shop))continue;
-     if(canEnterCurrent(g,shop)){reason=-1;break}
+     if(canEnter(g,shop,g.earlyService===true,getWeather(),false)){reason=-1;break}
      reason=5;
     }
     if(reason>=0)demand.miss(g,need,reason);
@@ -299,10 +278,20 @@ const ParkShops=(()=>{
   }
   function join(g,shop) {
    if(shop?.def.takeaway&&waste&&!waste.canCarry(g,shop.def.effects))return false;
-   if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnterCurrent(g,shop)||g.node!==shop.access.entry)return false;
+   if(g.shopQuote!==undefined||g.stage==='shopExit'||!shop?.access||g.node!==shop.access.entry||!canApproach(g,shop))return false;
    if(Merchandise.isWeatherItem(shop.def.merchandise)&&(shop.line.length||shop.indoorGuests.length>=capacity(shop)||g.rainwearTripCancelled))return false;
    if(shop.def.pairedPlay&&!hasBrowse(g,shop)&&browseRoom(shop)<=0)return false;
-   releaseBrowse(g);delete g.earlyService;g.shopQuote=price(shop);
+   const fee=price(shop),tolerance=M.priceTolerance(g);
+   const decision=M.purchaseDecision(g,shop.build,random,g.serviceNeed,fee,tolerance);
+   if(decision!=='accepted'){
+    M.rememberPriceRefusal(g,shop.build,decision);
+    Needs.priceFeedback(g,'tooExpensive',M,shop.build,fee,tolerance,decision);
+    for(const [need,effect] of Object.entries(shop.def.effects))
+     if((!g.serviceNeed||g.serviceNeed===need)&&Urgency.earlyEligible(g,need,effect.threshold))demand?.miss(g,need,4);
+    releaseBrowse(g);g.shopCooldown=Math.max(g.shopCooldown??0,Balance.decisions.recreationRetry);
+    return null;
+   }
+   releaseBrowse(g);delete g.earlyService;delete g.serviceNeed;g.shopQuote=fee;g.shopValueTolerance=tolerance;
    if(shop.def.indoor){
     g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
     if(!shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,g,random);
@@ -318,7 +307,7 @@ const ParkShops=(()=>{
    if(index<0)return false;
    shop.line.splice(index,1);
    cancel(g,shop,reason);
-   delete g.shopQuote;
+   delete g.shopQuote;delete g.shopValueTolerance;
    g.shopCooldown=6;
    leaveShop(shop,g,[]);
    return true;
@@ -339,7 +328,7 @@ const ParkShops=(()=>{
      if(shop.pair){
       Pair.tick(shop,dt,parkOpen&&available(shop),walk,(g,completed)=>{
        if(completed&&completeService(shop,g,pay,waste,getWeather()))g.lastIndoorShop=shop.id;
-       else {delete g.shopQuote;g.shopCooldown=12;}
+       else {delete g.shopQuote;delete g.shopValueTolerance;g.shopCooldown=12;}
        leaveShop(shop,g,[]);
       },duration);
       if(!shop.indoorGuests.length&&!shop.departing.length)shop.pair=null;
@@ -385,7 +374,7 @@ const ParkShops=(()=>{
      const active=shop.line[0]?.serviceTime>0?1:0;
      while(shop.line.length>active){
       const g=shop.line.pop();
-      delete g.shopQuote;
+      delete g.shopQuote;delete g.shopValueTolerance;
       leaveShop(shop,g,[]);
      }
     }
@@ -415,7 +404,7 @@ const ParkShops=(()=>{
    Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
    toiletRequests.delete(shop);onSanitation?.(shop,true);
   }
-  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,priceDestination,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,canApproach,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

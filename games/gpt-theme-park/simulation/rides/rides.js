@@ -166,8 +166,8 @@ const ParkRides=(()=>{
    }rides=next;
   }
   const price=r=>M.guestPrice(r.build)??r.def.price;
-  const canRide=(guest,ride)=>{
-   if(!ride||guest.money<price(ride))return false;
+  const canRide=(guest,ride,checkPrice=true)=>{
+   if(!ride||checkPrice&&guest.money<price(ride))return false;
    const min=ride.def.minAge,max=M.rideMaxAge(ride.build)??ride.def.maxAge;
    return (min==null&&max==null||Number.isFinite(guest.age)&&guest.age>=(min??0)&&guest.age<=(max??Infinity))&&
    (ride.stationarySeats?(guest.mobility==='wheelchair'?ride.stationarySeats.hasAccessible:ride.stationarySeats.hasOrdinary):
@@ -258,7 +258,7 @@ const ParkRides=(()=>{
    }
   }
   const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<(r.slots??r.def.slots).length;
-  const canApproach=(g,r)=>available(r)&&canRide(g,r)&&(!r.def.walkUp||hasWalkUpSpace(r));
+  const canApproach=(g,r)=>available(r)&&canRide(g,r,false)&&M.priceVisitAllowed(g,r.build)&&(!r.def.walkUp||hasWalkUpSpace(r));
   const eligible=g=>[...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
   // Prepare only reachable, suitable rides. Channel appeal is independent of catalogue size.
   function recreationOffer(g){
@@ -301,23 +301,23 @@ const ParkRides=(()=>{
   }
   function freeSeat(r,g,car=null,carrier=null){if(r.stationarySeats)return r.stationarySeats.free(g.mobility==='wheelchair');const occupied=new Set((carrier?.riders??r.riders).map(v=>v.seat));const free=(r.slots??r.def.slots).map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r,onPayment=()=>{}){
-   if(!canApproach(g,r)||r.queue.includes(g)||r.riders.includes(g))return false;
-   if(r.def.walkUp){
-    if(g.node!==r.entryKey)return false;
-    const slot=freeSeat(r,g);
-    if(slot<0)return false;
-    boardGuest(r,g,slot,price(r),onPayment);
-    r.sinceBoarding=0;
-    return true;
+   if(!canApproach(g,r)||g.node!==r.entryKey||r.queue.includes(g)||r.riders.includes(g))return false;
+   const walkUp=r.def.walkUp,slot=walkUp?freeSeat(r,g):-1;
+   if(walkUp?slot<0:r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
+   const fee=price(r),tolerance=M.priceTolerance(g),decision=M.purchaseDecision(g,r.build,random,null,fee,tolerance);
+   if(decision!=='accepted'){
+    M.rememberPriceRefusal(g,r.build,decision);Needs.priceFeedback(g,'tooExpensive',M,r.build,fee,tolerance,decision);
+    g.rideDecisionCooldown=Balance.decisions.rideDecisionRetry;return null;
    }
-   if(r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
-   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
+   g.rideValueTolerance=tolerance;
+   if(walkUp){boardGuest(r,g,slot,fee,onPayment);r.sinceBoarding=0;return true;}
+   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=fee;g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
-   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;Needs.priceFeedback(g,'goodValue',M,r.build,g.rideFare);delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
+   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;Needs.priceFeedback(g,'goodValue',M,r.build,g.rideFare,g.rideValueTolerance);delete g.rideValueTolerance;delete g.quotedPrice;delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
   }
   function leaveWithoutRide(g,node,thought='rideClosed'){
-   Patience.clear(g);delete g.rideCarrier;delete g.rideFare;
+   Patience.clear(g);delete g.rideCarrier;delete g.rideFare;delete g.rideValueTolerance;delete g.quotedPrice;
    Object.assign(g,center(M.tilePosition(node)),{y:0,node,target:null,previous:-1,stage:'wandering',
     rideId:null,thought,cooldown:5,seat:-1,accessibleSeat:false,rideBasis:null});
   }
@@ -406,7 +406,7 @@ const ParkRides=(()=>{
    const manifest=carrier?.riders??r.riders,before=manifest.length;
    while(r.queue.length&&manifest.length<(r.slots??r.def.slots).length&&r.queue[0].queueS>=r.lane.length-.03){
     const g=r.queue[0],fee=g.quotedPrice??price(r),slot=freeSeat(r,g,car,carrier);if(slot<0)break;r.queue.shift();
-    if(g.money<fee){if(carrier||r.def.wheel||r.stationarySeats)leaveWithoutRide(g,r.exitKey);else discharge(g,r);continue}
+    if(!Number.isFinite(g.money)||g.money<fee){leaveWithoutRide(g,r.exitKey);continue}
     boardGuest(r,g,slot,fee,onPayment,carrier);
    }
    return manifest.length-before;

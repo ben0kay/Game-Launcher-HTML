@@ -59,7 +59,7 @@ const ParkCarnival=(()=>{
    return node!==null&&(node===g.entry||g.route?.[node]>=0);
   }
   function qualifies(person,g){
-   return person.inside&&person.stage==='wandering'&&!(person.carnivalCooldown>0)&&person.money>=price(g)&&reachable(person,g);
+   return person.inside&&person.stage==='wandering'&&!(person.carnivalCooldown>0)&&M.priceVisitAllowed(person,g.build)&&reachable(person,g);
   }
   function candidatesFor(leader){
    if(!games.size||!leader.inside||leader.stage!=='wandering'||leader.carnivalCooldown>0)return [];
@@ -68,7 +68,7 @@ const ParkCarnival=(()=>{
   const appealFor=(leader,g)=>g.def.appeal.reduce((sum,tag)=>sum+Math.min(1,Math.max(0,leader.personality?.[tag]??(tag==='competitive'?leader.personality?.activity??0:0))),0)/Math.max(1,g.def.appeal.length);
   function recreationOffer(leader){
    const pool=candidatesFor(leader);let appeal=0;
-   for(const game of pool)appeal=Math.max(appeal,appealFor(leader,game)*Math.min(1,leader.money/Math.max(1,price(game)*2)));
+   for(const game of pool)appeal=Math.max(appeal,appealFor(leader,game)*Math.min(1,leader.money/Math.max(1,game.def.price*2)));
    return appeal>0?{pool,appeal}:null;
   }
   function chooseRecreation(leader,offer,guests){
@@ -82,7 +82,7 @@ const ParkCarnival=(()=>{
    const appeal=g=>1+g.def.appeal.reduce((sum,tag)=>sum+(personality?.[tag]??(tag==='competitive'?personality?.activity??0:0)),0)/g.def.appeal.length;
    let pick=random()*candidates.reduce((sum,g)=>sum+appeal(g),0);
    const game=candidates.find(g=>(pick-=appeal(g))<0)||candidates.at(-1);
-   const budget=Math.min(1,leader.money/Math.max(1,price(game)*2));
+   const budget=Math.min(1,leader.money/Math.max(1,game.def.price*2));
    if(optional&&random()>=(.19+.38*(appeal(game)-1))*budget)return false;
    return reserveParty(leader,game,guests);
   }
@@ -103,11 +103,10 @@ const ParkCarnival=(()=>{
   }
   function reserveAt(person,game,party=person.id){
    if(requests.has(person)||!available(game)||game.waiting.length>=limit(game)||!qualifies(person,game))return false;
-   if(!M.acceptsPrice(person,game.build,random)){Needs.priceFeedback(person,'tooExpensive',M,game.build,price(game));person.carnivalCooldown=Math.max(person.carnivalCooldown??0,6);return false;}
    const booking={person,party,game,remaining:32,arrival:false,settled:false};
    game.waiting.push(booking);requests.set(person,booking);
    person.carnivalId=game.id;person.stage='headingCarnival';person.thought='carnivalWait';
-   if(person.target==null)advance(person);
+   if(person.target==null)return advance(person);
    return true;
   }
   function cancelWaiting(person,game){
@@ -126,6 +125,15 @@ const ParkCarnival=(()=>{
     return false;
    }
    if(person.node===game.entry){
+    if(!request.arrival){
+     const fee=price(game),tolerance=M.priceTolerance(person),decision=M.purchaseDecision(person,game.build,random,null,fee,tolerance);
+     if(decision!=='accepted'){
+      M.rememberPriceRefusal(person,game.build,decision);
+      game.waiting.splice(game.waiting.indexOf(request),1);cancel(request);
+      Needs.priceFeedback(person,'tooExpensive',M,game.build,fee,tolerance,decision);return false;
+     }
+     request.quote=fee;request.valueTolerance=tolerance;
+    }
     request.arrival=true;person.stage='carnivalWait';person.target=null;return true;
    }
    person.target=game.route[person.node];
@@ -139,11 +147,10 @@ const ParkCarnival=(()=>{
   function begin(game,entries,pay){
    game.time=0;game.flash=0;game.winner=-1;
    const rates=entries.map(()=>.62+random()*.38),fastest=Math.max(...rates);
-   game.players=entries.map(({person},slot)=>{
-    const cost=price(game);person.money=M.roundGuestMoney(person.money-cost);if(cost)pay(cost);
+   game.players=entries.map(({person,quote:cost,valueTolerance},slot)=>{person.money=M.roundGuestMoney(person.money-cost);if(cost)pay(cost);
     game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;requests.delete(person);
     person.stage='carnivalPlay';person.thought='carnivalPlay';
-    return {person,slot,paidPrice:cost,rate:rates[slot]/fastest,progress:0,settled:false};
+    return {person,slot,paidPrice:cost,valueTolerance,rate:rates[slot]/fastest,progress:0,settled:false};
    });
   }
   function tick(dt,pay,parkOpen=true){
@@ -154,7 +161,7 @@ const ParkCarnival=(()=>{
     for(let i=game.waiting.length-1;i>=0;i--){
      const entry=game.waiting[i],person=entry.person;
      entry.remaining-=dt;
-     if(!accepts||person.money<price(game)||(!entry.arrival&&(entry.remaining<=0||person.stage!=='headingCarnival'||!reachable(person,game)))){
+     if(!accepts||(entry.arrival&&(!Number.isFinite(person.money)||person.money<entry.quote))||(!entry.arrival&&(entry.remaining<=0||person.stage!=='headingCarnival'||!reachable(person,game)))){
       game.waiting.splice(i,1);
       if(entry.arrival)sendOut(game,person);else cancel(entry);
      }
@@ -183,7 +190,7 @@ const ParkCarnival=(()=>{
         Needs.applyEvent(p.person,{moodBonus:def.enjoyment+(p===winner?def.winBonus:0),visitRelief:6},{kind:p===winner?'carnivalWin':'carnival',subject:M.items[game.build.id]?.name});
         p.person.carnivalCooldown=24;p.person.thought=p===winner?'carnivalWin':'enjoyed';
         sendOut(game,p.person);
-        Needs.priceFeedback(p.person,'goodValue',M,game.build,p.paidPrice);
+        Needs.priceFeedback(p.person,'goodValue',M,game.build,p.paidPrice,p.valueTolerance);
        }
        game.players=[];
       }
@@ -226,7 +233,7 @@ const ParkCarnival=(()=>{
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
    return M.repairBuilding(game.build,state);
   }
-  return {sync,reserve,recreationOffer,chooseRecreation,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
+  return {sync,reserve,recreationOffer,chooseRecreation,recreationWeight:appealFor,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
  }
  const stationX=(width,capacity,slot)=>(slot-(capacity-1)/2)*(width*1.65/capacity);
  return {create,stationX,local,price,limit,condition};

@@ -9,10 +9,19 @@ assert.equal(g.experiences[0].delta,null);assert.equal(g.mood,55);assert.equal(g
 assert(!Mem.priceFeedback(g,'tooExpensive',M,b,4.2));assert.equal(g.experiences.length,1);
 assert.equal(Mem.priceThought(g),'tooExpensive');g.stage='queue';assert.equal(Mem.priceThought(g),null);
 g.stage='wandering';g.toilet=90;assert.equal(Mem.priceThought(g),null);g.toilet=20;g.visitTime+=5;assert.equal(Mem.priceThought(g),null);
-assert(!Mem.priceFeedback(g,'goodValue',M,b,3));assert(!Mem.priceFeedback(g,'goodValue',M,b,2.75));
-assert(Mem.priceFeedback(g,'goodValue',M,b,2.7));assert.equal(g.thought,'goodValue');assert.match(g.experiences[0].detail,/\$2\.70 \(-10% vs \$3\.00 default\)/);
+assert(!Mem.priceFeedback(g,'goodValue',M,b,3));assert(!Mem.priceFeedback(g,'goodValue',M,b,2.75,0));
+assert(Mem.priceFeedback(g,'goodValue',M,b,2.7,0));assert.equal(g.thought,'goodValue');assert.match(g.experiences[0].detail,/\$2\.70 \(-10% vs \$3\.00 default\)/);
 assert(!Mem.priceFeedback(g,'goodValue',M,b,2));assert(!Mem.priceFeedback(g,'goodValue',M,{id:'restroom'},0));
 assert(!Mem.priceFeedback(g,'goodValue',M,b,undefined));g.visitTime+=31;
 assert(Mem.priceFeedback(g,'tooExpensive',M,b,4.2));assert.equal(g.experiences.length,3);
+const happy={...g,experiences:[],visitTime:0,mood:100};
+assert(Mem.priceFeedback(happy,'goodValue',M,b,3,20));
+const unhappy={...g,experiences:[],visitTime:0,mood:0};
+assert(!Mem.priceFeedback(unhappy,'goodValue',M,b,2.7,-20));
+const noFunds={...g,experiences:[],visitTime:0};
+assert(Mem.priceFeedback(noFunds,'tooExpensive',M,b,4.2,0,'unaffordable'));
+assert.match(noFunds.experiences[0].detail,/Cannot afford/);
+const neverRead={defaultGuestPrice(){throw Error('cooldown must precede price formatting')}};
+assert(!Mem.priceFeedback(noFunds,'tooExpensive',neverRead,b,4.2));
 for(const id of ['tooExpensive','goodValue']){assert(Thoughts.thoughts[id].overhead);assert(Icons.art[Thoughts.thoughts[id].art]);assert.equal(Icons.experienceInfo({kind:id}),Thoughts.thoughts[id]);}
 console.log('SPEND-01C: exact prices, quoted discount threshold, cooldown, expiry, priority, no mood/cash effects and shared icon metadata passed.');

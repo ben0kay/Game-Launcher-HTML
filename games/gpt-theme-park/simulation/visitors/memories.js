@@ -45,14 +45,15 @@ const ParkVisitorMemories=(()=>{
   if(g.toilet>=85||g.hunger>=95||g.thirst>=95||g.stamina<=15)return null;
   return g.priceFeedback.id;
  }
- function priceFeedback(g,kind,model,build,fee){
+ function priceFeedback(g,kind,model,build,fee,tolerance,reason){
   if(kind!=='tooExpensive'&&kind!=='goodValue')return false;
+  if(!g||g.role||!Number.isFinite(g.visitTime)||g.visitTime-(last.get(g)?.[kind]??-Infinity)<cooldown)return false;
   const base=model.defaultGuestPrice(build),item=model.items[build?.id];
   if(!(base>0)||!Number.isFinite(fee)||fee<0||!item||Object.hasOwn(item.service?.effects??{},'toilet'))return false;
   const adjustment=Math.round((fee/base-1)*10000)/100;
-  if(kind==='goodValue'&&adjustment> -priceFeedbackRules.goodValueDiscount)return false;
+  if(kind==='goodValue'&&adjustment>(tolerance??model.priceTolerance?.(g)??0)-priceFeedbackRules.goodValueDiscount+1e-9)return false;
   const money=n=>'$'+n.toFixed(2),pct=(adjustment>0?'+':'')+adjustment+'%';
-  const detail=money(fee)+' ('+pct+' vs '+money(base)+' default)';
+  const detail=money(fee)+' ('+pct+' vs '+money(base)+' default)'+(reason==='unaffordable'?' · Cannot afford':'');
   if(!recordWithCooldown(g,{kind,subject:item.name,detail,thoughtId:kind}))return false;
   g.priceFeedback={id:kind,until:g.visitTime+priceFeedbackRules.thoughtDuration};
   if(priceThought(g))g.thought=kind;

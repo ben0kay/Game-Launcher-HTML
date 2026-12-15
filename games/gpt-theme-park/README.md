@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.447
+# GPT Theme Park — v0.5.448
+
+SPEND-01D — v0.5.448: Visitors discover the actual price at the facility entrance, not while choosing or walking. Shops and rides quote at successful admission; carnival travel reservations quote only on arrival, with the accepted charge protected until play. Price refusals use the existing need-demand reason and a bounded short per-facility avoidance cooldown. Critical food/drink needs can revisit a willingness refusal, but funds remain mandatory. Removed price-aware fallback scans, duplicate lookup work and pre-cooldown feedback formatting. Good value compares the accepted price with the visitor's tolerance at admission; Visitor Lab reports snapshot price-acceptance estimates separately from destination intentions.
 
 OPS-10B — v0.5.447. Guards now use the park-local [dynamic influence service](docs/dynamic-influence.md). The shared buckets support multiple independently resolved channels per source and optional stable attribution. The existing guard ranges, security incident service, CCTV rules and save format carry over. Crew and gate state drive influence eligibility. Entertainer effects are scheduled for OPS-10C.
 
