@@ -53,3 +53,6 @@ The office inspector opens `ui/pov/cctv-panel.js`. It reads `camerasFor(office)`
 
 
 CCTV artwork refinement (v0.5.453): the placeable model in `assets/models/facilities.js` uses the same catalogue lens height and offset as `feedPose`. The pole is static and the single cached camera head rotates about the existing tile pivot. Height 4.08, lens height 3.63 world units. The exterior checkpoint family is unrelated and unchanged.
+
+
+CCTV assignment presentation (v0.5.458): the placement tool no longer pauses the park; manual speed and ordinary modal pause remain authoritative. `ui/placement/camera-link-overlay.js` projects the source and eligible office footprints into a viewport-clipped SVG, with an animated electric link to the pointer (or a visible office when no pointer is present). Existing green 3D outlines remain. Markers are hit-tested within the canvas placement interaction, not separate DOM buttons. Eligible target membership is refreshed on operational samples and at most every 250 ms otherwise; the camera service still validates assignment at commit. CSS effects stop and transient nodes are cleared when the tool closes; reduced motion suppresses animation. No simulation scans, timers or save fields added outside assignment mode.

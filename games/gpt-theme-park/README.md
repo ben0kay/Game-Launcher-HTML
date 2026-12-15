@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.457
+# GPT Theme Park — v0.5.458
+
+SEC-02B linking polish: CCTV assignment no longer contributes to the pause predicate. `ui/placement/camera-link-overlay.js` and its CSS draw a clipped electric link preview, source pulse and selectable office markers over the existing green world outlines. Targets refresh against authoritative eligibility when operations change and at a bounded 250 ms interval while assigning; commits revalidate. Staff assignment pause, manual park speed, camera links and saves remain unchanged.
 
 MENU-POV-06 pace refinement — v0.5.457: The cinematic coaster is another 10% slower, with a ten-second lap and an unchanged eight-second walk. The full course, banking, inversion and synchronized camera are preserved; the playlist now lasts 18 seconds. Only the shared course duration changes; the existing shot-local clock keeps the train and POV aligned on repeat. Focused timing and camera checks passed in isolation; live visual verification pending.
 

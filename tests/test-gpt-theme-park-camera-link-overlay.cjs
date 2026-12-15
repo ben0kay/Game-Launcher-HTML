@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Link=require('../games/gpt-theme-park/ui/placement/camera-link-overlay.js');
+const a={},b={},c={};
+assert(Link.sameTargets(new Set([a,b]),[b,a]));
+assert(!Link.sameTargets(new Set([a,b]),[a,c]));
+assert(!Link.sameTargets(new Set([a]),[a,b]));
+const path=Link.electricPath({x:5,y:10},{x:205,y:40});
+assert(path.startsWith('M5.0 10.0 L'));assert(path.endsWith('L205.0 40.0'));assert(!/NaN|Infinity/.test(path));
+assert.equal(Link.electricPath({x:2,y:3},{x:2,y:3}),'M2 3 L2 3');
+assert((Link.electricPath({x:0,y:0},{x:100000,y:100000}).match(/ L/g)||[]).length<=32);
+const fs=require('node:fs'),pathModule=require('node:path');
+const app=fs.readFileSync(pathModule.join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
+assert(!/const paused=[^;]*cameraAssignment/.test(app),'camera assignment must not pause simulation');
+console.log('CCTV live assignment: target membership, bounded electric path and non-pausing integration passed.');

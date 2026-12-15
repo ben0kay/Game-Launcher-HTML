@@ -1,0 +1,21 @@
+/* Temporary world-space linking UI projected into a single clipped SVG. */
+#camera-link-overlay{position:fixed;z-index:2;pointer-events:none;overflow:hidden;--link-color:#54dfff;--link-bright:#e4fcff}
+#camera-link-overlay[hidden]{display:none}
+#camera-link-overlay.camera-link-valid{--link-color:#75ff9a;--link-bright:#edfff2}
+#camera-link-overlay path{stroke-linecap:round;stroke-linejoin:round}
+.camera-link-halo,.camera-link-core,.camera-link-flow{fill:none;stroke:var(--link-color)}
+.camera-link-halo{stroke-width:8;opacity:.22}
+.camera-link-core{stroke-width:2;filter:drop-shadow(0 0 3px var(--link-color))}
+.camera-link-flow{stroke:var(--link-bright);stroke-width:2.6;stroke-dasharray:4 16;animation:camera-link-flow .48s linear infinite}
+.camera-link-end,.camera-link-origin{fill:#103b51;stroke:var(--link-bright);stroke-width:2}
+.camera-link-source .camera-link-pulse{stroke:var(--link-color)}
+.camera-link-pulse{fill:none;stroke:#90ffaf;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:camera-link-pulse 1.35s ease-out infinite}
+.camera-office-disk,.camera-office-tail{fill:#164b3d;stroke:#95ffb2;stroke-width:1.5}
+.camera-office-icon{fill:none;stroke:#effff4;stroke-width:2}
+.camera-office-label{font:800 10px system-ui,sans-serif;fill:#e9fff0;paint-order:stroke;stroke:#123628;stroke-width:3;stroke-linejoin:round}
+.camera-office-hover .camera-office-disk,.camera-office-hover .camera-office-tail{fill:#27865c;stroke:#fff;stroke-width:2}
+.camera-office-hover .camera-office-label{fill:#fff}
+@keyframes camera-link-flow{to{stroke-dashoffset:-20}}
+@keyframes camera-link-pulse{0%{transform:scale(.8);opacity:.95}100%{transform:scale(1.45);opacity:0}}
+.camera-link-static .camera-link-flow,.camera-link-static .camera-link-pulse{animation:none}
+@media(prefers-reduced-motion:reduce){.camera-link-flow,.camera-link-pulse{animation:none}}
