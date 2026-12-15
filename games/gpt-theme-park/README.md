@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.537
+# GPT Theme Park — v0.5.538
+
+RES-09D cadence adjustment: the shared research outcome checkpoint is now 1,080 active park minutes (18 hours), configured in `assets/progression/research.js`; funding still uses 1,440-minute days. Odds, setback limits, project weights, output and guaranteed completion unchanged. Save normalization derives the next checkpoint from existing active time without retroactive rolls, preserving points, seed, setbacks and funding carry. Research overview wording and focused tests updated.
 
 POP-SAVE-01 — optional compact population snapshots in `persistence/population.js` preserve admitted visitors and staff public-path poses, needs and visitor identity/traits/items in named saves. Managed activity claims rebuild safely, existing medical and carried-waste recovery remains authoritative, no extra admission charges or per-tick persistence. Browser/device and full integration verification pending.
 

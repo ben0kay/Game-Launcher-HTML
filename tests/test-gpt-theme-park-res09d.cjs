@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict');
 const Work=require('../games/gpt-theme-park/simulation/progression/research-work.js');
 const Config=require('../games/gpt-theme-park/assets/progression/research.js');
+const interval=Config.outcomes.checkpointMinutes;
+assert.equal(interval,1080);
 const team=[1,0,1,0,1],weak=[1,0,0,0,0],strong=[0,0,0,0,1];
 const close=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' != '+b);
 const o=Work.odds(team,.65);
@@ -17,7 +19,7 @@ const model={progressionPrerequisites:()=>({available:true}),recordProgression(p
 const step=seed=>{let n=seed;n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/0x100000000;};
 function findSeed(predicate){for(let n=1;n<100000;n++)if(predicate(step(n)))return n;throw Error('No seed');}
 const high=findSeed(n=>n>.99),low=1,mid=findSeed(n=>n>.3&&n<.6);
-function make(seed=high,points=3000,time=1439,setbacks=0){
+function make(seed=high,points=3000,time=interval-1,setbacks=0){
  const park={cash:100000,progression:{completedResearch:[],researchField:'rides',researchWork:Work.normalize({seed,funding:'standard',fields:{rides:{id:'test',points,time,setbacks}}},definitions,[])}};
  return {park,run:Work.create(park,model,definitions,()=>{throw Error('Unexpected reseed');})};
 }
@@ -30,8 +32,8 @@ park.progression.researchWork=Work.normalize(saved.progression.researchWork,defi
 assert.deepEqual(park.progression.researchWork,saved.progression.researchWork);
 const before=JSON.stringify(park);run.advance(0,weak);run.advance(1,[0,0,0,0,0]);assert.equal(JSON.stringify(park),before);
 run.setFunding('off');const off=JSON.stringify(park);run.advance(100,weak);assert.equal(JSON.stringify(park),off);run.setFunding('standard');
-park.progression.researchWork.seed=high;run.advance(1440,weak);assert.equal(entry().setbacks,2);
-park.progression.researchWork.seed=high;run.advance(1440,weak);assert.equal(entry().setbacks,2);assert.equal(park.progression.researchWork.lastOutcome.kind,'progress');
+park.progression.researchWork.seed=high;run.advance(interval,weak);assert.equal(entry().setbacks,2);
+park.progression.researchWork.seed=high;run.advance(interval,weak);assert.equal(entry().setbacks,2);assert.equal(park.progression.researchWork.lastOutcome.kind,'progress');
 assert.equal(run.snapshot(weak,3).setbackChance,'0.0% at current progress');
 const held=JSON.stringify(entry());park.progression.researchField='engineering';run.advance(20,weak);assert.equal(JSON.stringify(entry()),held);park.progression.researchField='rides';
 run.advance(20000,weak);assert(park.progression.completedResearch.includes('test'));
@@ -48,4 +50,28 @@ assert(Math.abs(a.park.cash-b.park.cash)<.011);
 const legacy=Work.normalize({funding:'standard',seed:1,fields:{rides:{id:'test',points:3,time:5}}},definitions,[]);
 assert.equal(legacy.fields.rides.setbacks,undefined);assert.equal(legacy.lastOutcome,undefined);
 assert.equal(Work.normalize({fields:{rides:{id:'test',setbacks:99}},lastOutcome:{kind:'invalid'}},definitions,[]).fields.rides.setbacks,Config.outcomes.maxSetbacks);
-console.log('RES-09D: weighted odds, bounded setbacks, saved outcome, deterministic checkpoints, funding and completion passed.');
+// Funding remains a 24-hour rate, with the first checkpoint exactly at 18 active hours.
+let exact=make(mid,0,0);
+exact.run.advance(interval-1,weak);
+assert.equal(exact.park.progression.researchWork.seed,mid);
+assert.equal(exact.park.progression.researchWork.fields.rides.checkpoint,0);
+exact.run.advance(1,weak);
+assert.equal(exact.park.progression.researchWork.fields.rides.checkpoint,1);
+assert.notEqual(exact.park.progression.researchWork.seed,mid);
+close(exact.park.cash,100000-150*18/24);
+const old=Work.normalize({funding:'standard',seed:mid,fields:{rides:{id:'test',points:1234,time:1500,checkpoint:1,setbacks:1}}},definitions,[]);
+assert.equal(old.fields.rides.points,1234);
+assert.equal(old.fields.rides.time,1500);
+assert.equal(old.fields.rides.checkpoint,1);
+assert.equal(old.fields.rides.setbacks,1);
+assert.equal(old.seed,mid);
+const older=Work.normalize({funding:'standard',seed:mid,fields:{rides:{id:'test',points:1234,time:1200,checkpoint:0}}},definitions,[]);
+assert.equal(older.fields.rides.checkpoint,1,'skip past new checkpoints without retrospective rolls');
+const resumed={cash:100000,progression:{completedResearch:[],researchField:'rides',researchWork:older}};
+const resumedRun=Work.create(resumed,model,definitions);
+resumedRun.advance(959,weak);
+assert.equal(older.seed,mid);
+resumedRun.advance(1,weak);
+assert.equal(older.fields.rides.checkpoint,2);
+assert.notEqual(older.seed,mid);
+console.log('RES-09D: weighted odds, bounded setbacks, 18-hour checkpoints, legacy saves, unchanged daily funding and completion passed.');

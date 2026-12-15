@@ -11,6 +11,7 @@ const ParkResearchDefinitions=Object.freeze({
  }),
  skills:Object.freeze([.70,.85,1,1.25,1.50]),
  outcomes:Object.freeze({
+  checkpointMinutes:18*60,
   breakthroughMultiplier:Object.freeze([.75,.875,1,1.125,1.25]),
   setbackChance:Object.freeze([.12,.09,.06,.03,.01]),
   maxBreakthrough:.75,setbackLoss:.05,maxSetbacks:2

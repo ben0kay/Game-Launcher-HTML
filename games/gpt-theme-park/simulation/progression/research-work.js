@@ -5,6 +5,7 @@ const ParkResearchWork=(()=>{
  const config=typeof ParkResearchDefinitions!=='undefined'?ParkResearchDefinitions:require('../../assets/progression/research.js');
  const DAY=1440,EPS=1e-8;
  const {funding,skills,outcomes}=config;
+ const CHECKPOINT=outcomes.checkpointMinutes;
  const own=(object,key)=>typeof key==='string'&&Object.hasOwn(object,key);
  const bound=(value,min,max)=>Number.isFinite(value)?Math.max(min,Math.min(max,value)):min;
  const chance=fraction=>fraction<.2?0:Math.min(.6,.6*((fraction-.2)/.8)**2);
@@ -37,7 +38,7 @@ const ParkResearchWork=(()=>{
    if(node.field!==field||!(node.work>0)||!Number.isFinite(node.work))continue;
    const time=bound(entry.time,0,1e9);
    const setbacks=Math.floor(bound(entry.setbacks,0,outcomes.maxSetbacks));
-   out.fields[field]={id,points:bound(entry.points,0,node.work),time,checkpoint:Math.floor((time+EPS)/DAY)};
+   out.fields[field]={id,points:bound(entry.points,0,node.work),time,checkpoint:Math.floor((time+EPS)/CHECKPOINT)};
    if(setbacks)out.fields[field].setbacks=setbacks;
   }
   if(own(out.fields,raw.autoField))out.autoField=raw.autoField;
@@ -116,7 +117,7 @@ const ParkResearchWork=(()=>{
      entry=work.fields[field]={id:pick(eligible,work).id,points:0,time:0,checkpoint:0};
     }
     if(!model.progressionPrerequisites(park,'research',entry.id).available)break;
-    const node=definitions[entry.id],next=(entry.checkpoint+1)*DAY;
+    const node=definitions[entry.id],next=(entry.checkpoint+1)*CHECKPOINT;
     const elapsed=Math.min(remaining,(cash-work.carry)/cost,(node.work-entry.points)/speed,next-entry.time);
     if(elapsed<0)break;
     const due=work.carry+elapsed*cost,charge=Math.min(cash,Math.floor(due+EPS));

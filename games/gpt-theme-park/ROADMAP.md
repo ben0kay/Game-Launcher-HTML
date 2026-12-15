@@ -738,9 +738,9 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 **Implemented in v0.5.467** · `res-09d`
 
-- RES-09D — implemented in v0.5.467: contribution-weighted scientist reliability, one seeded daily roll, at most two 5% setbacks per project, guaranteed completion and saved latest outcome. Current-progress odds shown in Research; full CI and live balance verification pending.
+- RES-09D — implemented in v0.5.467; cadence revised in v0.5.538: contribution-weighted scientist reliability, one seeded roll every 18 active park hours (previously 24), at most two 5% setbacks per project, guaranteed completion and saved latest outcome. Funding remains prorated over 24-hour days; existing saves retain active time, points and RNG and skip already elapsed checkpoints. Current-progress odds shown in Research; full CI and live balance verification pending.
 
-- Preserve autonomous weighted projects and saved seeded RNG. Extend the existing daily breakthrough checkpoints with qualification-sensitive success, ordinary progress and bounded setbacks; higher qualifications should improve reliability as well as output.
+- Preserve autonomous weighted projects and saved seeded RNG. Extend the existing research breakthrough checkpoints with qualification-sensitive success, ordinary progress and bounded setbacks; higher qualifications should improve reliability as well as output.
 - Keep a guaranteed eventual completion path; do not erase whole projects, charge duplicate funding, or roll per tick. Show truthful probabilities and outcomes; verify deterministic pause, speed, switching fields, funding interruption and saves. Balance with real park income.
 
 #### RES-09E — Discovery-unlocked retrofits and physical upgrades (Codex)
