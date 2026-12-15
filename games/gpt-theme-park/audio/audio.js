@@ -3,7 +3,7 @@
 const ParkAudio=(()=>{
  const PREF='gpt-theme-park-audio-v1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const buses={construction:.85,rides:.8,ambience:.6,effects:.85,ui:.7};
- const sounds={research_discovery:{bus:'ui',priority:115,limit:1,level:.62,loop:false,fixedPitch:true},construction_complete:{bus:'effects',priority:105,limit:1,level:.78,loop:false},construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
+ const sounds={carnival_water:{bus:'ambience',priority:40,limit:2,level:.38,loop:true},carnival_win:{bus:'effects',priority:75,limit:1,level:.55,loop:false,fixedPitch:true},research_discovery:{bus:'ui',priority:115,limit:1,level:.62,loop:false,fixedPitch:true},construction_complete:{bus:'effects',priority:105,limit:1,level:.78,loop:false},construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
  function prefs(raw){return {enabled:typeof raw?.enabled==='boolean'?raw.enabled:true,volume:Number.isFinite(raw?.volume)?clamp(raw.volume):.55}}
  function spatial(p,r){
   if(!p||!r||r.width<=0||r.height<=0||![p.x,p.y,p.span].every(Number.isFinite))return {gain:0,pan:0};
@@ -22,6 +22,24 @@ const ParkAudio=(()=>{
  }
  // Original eight-second construction soundscape. Cached once, staggered per site.
  function synthesize(id,rate=22050){
+  if(id==='carnival_water'){
+   const out=new Float32Array(Math.round(rate*8)),tau=2*Math.PI;
+   let seed=0x93f74c21,low=0,mid=0;
+   for(let i=0;i<out.length;i++){
+    const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const noise=seed/4294967296*2-1;low+=.025*(noise-low);mid+=.23*(noise-mid);
+    const edge=Math.min(1,i/(rate*.08),(out.length-1-i)/(rate*.08));
+    out[i]=edge*(.22*(mid-low)+.035*low+.027*Math.sin(tau*54*t))*(.88+.12*Math.sin(tau*.75*t));
+   }return out;
+  }
+  if(id==='carnival_win'){
+   const out=new Float32Array(Math.round(rate*.78)),notes=[587.33,739.99,880];
+   for(let i=0;i<out.length;i++){
+    const t=i/rate;let v=0;
+    for(let k=0;k<3;k++){const q=t-k*.115;if(q>0){const hz=notes[k];v+=Math.min(1,q/.012)*Math.exp(-q*9)*(.19*Math.sin(2*Math.PI*hz*q)+.04*Math.sin(4*Math.PI*hz*q));}}
+    out[i]=Math.tanh(v)*Math.min(1,(out.length-1-i)/(rate*.06));
+   }return out;
+  }
   if(id==='research_discovery'){
    const out=new Float32Array(Math.round(rate*1.55)),tau=2*Math.PI;
    const tones=[[0,523.25],[.14,659.25],[.28,783.99],[.48,1046.50],[.48,659.25],[.48,783.99]];
@@ -142,6 +160,24 @@ const ParkAudio=(()=>{
    if(s.gain>=.012)out.push({id:'construction:'+model.ownerKey(b),sound:'construction_work',...s});
   }return out;
  }
+ // Existing audio cadence; session observations prevent replay on entry.
+ function carnivalAmbience(games,camera,rect,seen){
+  const emitters=[],cues=[];
+  if(!camera||!games)return {emitters,cues};
+  for(const game of games.values()){
+   if(game.build?.id!=='carnival_water_blaster')continue;
+   const {x,z}=game.front,dist=Math.hypot(x-camera.x,z-camera.z),previous=seen.get(game);
+   seen.set(game,game.sessions);
+   if(dist>16)continue;
+   const s=spatial(camera.project(x,1.4,z),rect),gain=s.gain*clamp(1-dist/16);
+   if(gain<.012)continue;
+   if(game.time>0&&game.players.some(p=>p.settled))emitters.push({id:'carnival-water:'+game.id,sound:'carnival_water',gain,pan:s.pan});
+   if(previous!==undefined&&game.sessions>previous&&game.flash>0&&game.winner>=0)
+    cues.push({id:'carnival-win:'+game.id+':'+game.sessions,sound:'carnival_win',x,y:1.4,z});
+  }
+  emitters.sort((a,b)=>b.gain-a.gain);
+  return {emitters:emitters.slice(0,2),cues:cues.slice(0,2)};
+ }
  // A generic timeline crossing query: no replay when paused, loaded or rewound.
  function crossedCues(cues,previous,next){return next>previous?cues.filter(c=>c.at>previous&&c.at<=next):[]}
  // Capture the exact construction deadline before the model clears it.
@@ -243,6 +279,6 @@ const ParkAudio=(()=>{
   }
   return {unlock,configure,connectMusic,ready,enqueueCue,enqueueUI,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
  }
- return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,completionCues,worldCue,trackCues,pathCue,create};
+ return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,carnivalAmbience,crossedCues,completionCues,worldCue,trackCues,pathCue,create};
 })();
 if(typeof module!=='undefined')module.exports=ParkAudio;

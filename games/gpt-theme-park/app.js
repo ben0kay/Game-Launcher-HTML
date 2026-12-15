@@ -33,15 +33,19 @@
  let audioSettings=ParkAudio.prefs(M.read(store,ParkAudio.PREF));
  const audio=ParkAudio.create(window.AudioContext||window.webkitAudioContext,audioSettings),audioEnabled=$('audio-enabled'),audioVolume=$('audio-volume');
  const soundtrack=ParkSoundtrackUI.connect({document,store,model:M,audio,master:()=>audioSettings});
- let lastAudioScan=-Infinity,audioEmitters=[];
+ let lastAudioScan=-Infinity,audioEmitters=[],carnivalAudioSeen=new WeakMap(),carnivalAudioCamera=null;
  function applyAudioSettings(){audioSettings=ParkAudio.prefs({enabled:audioEnabled.checked,volume:+audioVolume.value/100});audio.configure(audioSettings);$('audio-volume-value').textContent=Math.round(audioSettings.volume*100)+'%';M.write(store,ParkAudio.PREF,audioSettings);if(audioSettings.enabled)audio.unlock();soundtrack.masterChanged();invalidate()}
- function stopParkAudio(){audio.stopAll(true);lastAudioScan=-Infinity;audioEmitters=[]}
+ function stopParkAudio(){audio.stopAll(true);lastAudioScan=-Infinity;audioEmitters=[];carnivalAudioSeen=new WeakMap();carnivalAudioCamera=null}
  function updateParkAudio(now,run,blocked){
   if(blocked||!inPark||!S.available||!audio.ready()){stopParkAudio();return}
+  const camera=run&&settings.immersiveDetail>0?S.immersiveAudioCamera?.():null;
+  if(camera!==carnivalAudioCamera){carnivalAudioCamera=camera;carnivalAudioSeen=new WeakMap();lastAudioScan=-Infinity;}
   if(!run){lastAudioScan=-Infinity;audioEmitters=[]}
-  else if(now-lastAudioScan>=100){lastAudioScan=now;audioEmitters=ParkAudio.constructionEmitters(buildingProjects,M,S,canvas.getBoundingClientRect(),state.minutes)}
+  else if(now-lastAudioScan>=100){lastAudioScan=now;const rect=canvas.getBoundingClientRect();audioEmitters=ParkAudio.constructionEmitters(buildingProjects,M,S,rect,state.minutes);
+   if(camera){const nearby=ParkAudio.carnivalAmbience(visitors.carnival.games,camera,rect,carnivalAudioSeen);audioEmitters.push(...nearby.emitters);for(const cue of nearby.cues)audio.enqueueCue(cue,now,S,rect)}
+  }
   // Path placement is a real-time UI animation even with the park clock stopped.
-  audio.update(now,audioEmitters,true,run?undefined:sound=>sound.startsWith('path_')||sound==='research_discovery');
+  audio.update(now,audioEmitters,true,sound=>run?(!sound.startsWith('carnival_')||!!camera):sound.startsWith('path_')||sound==='research_discovery');
  }
  function unlockAudio(){audio.unlock();soundtrack.unlock()}
  document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('keydown',unlockAudio,{capture:true});

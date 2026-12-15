@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.556';
+const CACHE = PREFIX + 'v0.5.557';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -195,7 +195,7 @@ const assets = new Set([
   'assets/models/decor.js?v=4',
   'assets/models/ground-mess.js?v=4',
   'assets/models/library/signage.js?v=9',
-  'assets/models/library/props.js?v=4',
+  'assets/models/library/props.js?v=5',
   'assets/models/library/railings.js?v=2',
   'assets/models/library/architecture/windows.js?v=1',
   'assets/models/library/architecture/doors.js?v=1',
@@ -218,7 +218,7 @@ const assets = new Set([
   'assets/models/rides/coaster.js?v=12',
   'assets/models/rides/miniature-railway.js?v=4',
   'assets/models/rides/splash.js?v=4',
-  'assets/models/carnival.js?v=4',
+  'assets/models/carnival.js?v=5',
   'assets/models/environment/entrance.js?v=3',
   'assets/models/environment/roads.js?v=8',
   'assets/models/environment/parking.js?v=4',
@@ -264,8 +264,8 @@ const assets = new Set([
   'rendering/transport-construction.js?v=2',
   'rendering/pov/immersive-detail.js?v=2',
   'rendering/gpu-timer.js?v=1',
-  'rendering/scene.js?v=152',
-  'audio/audio.js?v=11',
+  'rendering/scene.js?v=153',
+  'audio/audio.js?v=12',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
   'audio/soundtrack/manager.js?v=1',
@@ -339,7 +339,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=256',
+  'app.js?v=257',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

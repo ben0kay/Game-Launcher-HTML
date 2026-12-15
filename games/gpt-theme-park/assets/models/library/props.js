@@ -113,6 +113,59 @@ const ParkModelProps=(()=>{
   for(const side of [-1,1])geo.box(x,y+.025,z+side*.17,.80,.04,.04,metal);
   for(let i=0;i<7;i++)geo.box(x-.30+i*.10,y+.035,z,.027,.012,.24,dark);
  }
- return {waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ // Fixed-size hanging plush; anchor is top of head, +Z is face.
+ function hangingTeddy(geo,[x,y,z],{fur='#c78c54',muzzle='#f5d6a7',bow='#d85959'}={}){
+  const ball=(dx,dy,dz,rx,ry,rz,c)=>geo.sphere(x+dx,y+dy,z+dz,rx,ry,rz,c,5,3,true);
+  geo.rod([x,y+.15,z],[x,y+.01,z],.014,'#b7a08b',4);
+  ball(0,-.16,0,.14,.15,.11,fur);ball(0,-.38,0,.13,.17,.10,fur);
+  for(const side of [-1,1]){
+   ball(side*.11,-.045,0,.062,.066,.045,fur);
+   ball(side*.145,-.34,0,.055,.10,.055,fur);
+   ball(side*.074,-.52,.025,.07,.075,.08,fur);
+   geo.box(x+side*.048,y-.139,z+.104,.025,.027,.015,'#3c3033');
+  }
+  ball(0,-.207,.098,.075,.055,.042,muzzle);
+  geo.box(x,y-.190,z+.138,.034,.027,.016,'#3c3033');
+  for(const side of [-1,1])geo.box(x+side*.044,y-.277,z+.10,.075,.045,.025,bow);
+  geo.box(x,y-.273,z+.118,.035,.038,.03,bow);
+ }
+ function ticketDispenser(geo,[x,y,z],{body='#326f75',gold='#efc360',dark='#3c4351'}={}){
+  geo.box(x,y,z,.38,.24,.28,geo.surface(body,'paintedMetal'));
+  geo.box(x,y+.24,z,.35,.035,.25,geo.surface('#a8bdc3','polishedMetal'));
+  geo.box(x,y+.09,z+.142,.24,.065,.018,dark);
+  for(let i=0;i<4;i++){
+   geo.box(x,y+.105-i*.015,z+.16+i*.038,.19,.013,.049,gold);
+   geo.box(x,y+.119-i*.015,z+.17+i*.038,.15,.002,.007,dark);
+  }
+  geo.cylinder(x-.10,y+.275,z,.062,.062,.048,gold,8);
+  geo.cylinder(x+.08,y+.275,z,.036,.036,.028,geo.surface('#86ce9a','emissive'),6);
+ }
+ // Cosmetic booth worker, floor origin and +Z frontage. Not a simulated person.
+ function boothAttendant(geo,{shirt='#fff0c9',vest='#329fa7',cap='#d96d58',skin='#d4a17e',hair='#533c33'}={}){
+  const {box,rod,sphere,cylinder}=geo;
+  for(const side of [-1,1]){
+   box(side*.09,.035,.04,.15,.095,.24,'#34404c');
+   box(side*.09,.13,0,.145,.70,.17,'#344c5e');
+   rod([side*.19,1.43,0],[side*.24,1.22,.10],.065,shirt,6);
+   rod([side*.24,1.22,.10],[side*.17,1.13,.23],.046,skin,6);
+   sphere(side*.17,1.13,.25,.05,.045,.06,skin,5,3,true);
+  }
+  box(0,.78,0,.33,.60,.24,shirt);
+  box(0,.83,.123,.29,.48,.025,vest);
+  for(const side of [-1,1])box(side*.105,1.27,.127,.045,.13,.024,vest);
+  box(-.09,1.23,.142,.067,.035,.01,'#fff5cf');
+  cylinder(0,1.38,0,.055,.065,.10,skin,6);
+  sphere(0,1.62,0,.143,.154,.13,skin,8,4,true);
+  sphere(0,1.70,-.025,.145,.092,.13,hair,6,3,true);
+  for(const side of [-1,1]){
+   box(side*.046,1.633,.126,.021,.019,.012,'#40312c');
+   sphere(side*.135,1.60,0,.026,.04,.026,skin,5,3,true);
+  }
+  sphere(0,1.60,.137,.023,.026,.022,skin,5,3,true);
+  box(0,1.565,.129,.045,.009,.012,'#90534f');
+  sphere(0,1.758,0,.15,.07,.137,cap,6,3,true);
+  box(0,1.735,.13,.20,.023,.14,cap);
+ }
+ return {hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;

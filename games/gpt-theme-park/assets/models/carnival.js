@@ -85,10 +85,63 @@ const ParkCarnivalModels=(()=>{
   signs.marqueeBulbs(geo,[-2.56,2.79,1.25],[2.56,2.79,1.25],{count:6,radius:.04,colors:[gold,cream]});
   for(const x of [-2.58,2.58])box(x,2.82,1.08,.09,.14,.20,dark);
  }
+ // IPD-03B: read-only cosmetic reactions, no new simulation state.
+ const gameFor=(b,s)=>s?.carnivalFor?.(b);
+ const activeMask=game=>{
+  if(!game||!(game.time>0))return 0;
+  let mask=0;
+  for(const player of game.players)if(player.settled&&Number.isInteger(player.slot)&&player.slot>=0&&player.slot<4)mask|=1<<player.slot;
+  return mask;
+ };
+ const hasWinner=game=>!!game&&game.flash>0&&Number.isInteger(game.winner)&&game.winner>=0&&game.winner<4;
+ function waterBlasterPrizes(){
+  const props=ParkModelProps;
+  rod([-2.05,2.74,-1.44],[2.05,2.74,-1.44],.025,'#a8b7bf',6);
+  for(const [x,fur,bow] of [[-1.65,'#c78c54','#d95f65'],[0,'#e4c59a','#48949c'],[1.65,'#b7a5d4','#e7a65b']])
+   props.hangingTeddy(geo,[x,2.59,-1.44],{fur,bow});
+ }
+ function waterBlasterTickets(){
+  box(3.15,.16,-.46,.54,.78,.44,'#654974');
+  box(3.15,.94,-.46,.60,.065,.49,'#fff0c9');
+  ParkModelProps.ticketDispenser(geo,[3.15,1.005,-.46]);
+ }
+ function waterBlasterSplash(mask){
+  for(let slot=0;slot<4;slot++)if(mask&(1<<slot)){
+   const x=(slot-1.5)*1.65;
+   for(let i=0;i<5;i++){
+    const q=(i-2)*.055,y=1.39+Math.abs(q)*.78;
+    rod([x+q*.35,1.39,-1.21],[x+q,y+.045,-1.09+i*.013],.012,'#bbf6ff',4);
+    sphere(x+q,y+.045,-1.09+i*.013,.022,.025,.021,'#d8fbff',5,3,true);
+   }
+   const glow=geo.surface('#9cecff','emissive');
+   for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+    rod([x+.135*Math.cos(a),1.12+.135*Math.sin(a),-1.059],
+     [x+.135*Math.cos(b),1.12+.135*Math.sin(b),-1.059],.012,glow,4);
+   }
+  }
+ }
+ function waterBlasterWinner(){
+  const gold=geo.surface('#ffe28a','emissive');
+  sphere(0,0,0,.10,.10,.10,gold,8,4,true);
+  for(const sign of [-1,1])rod([sign*.14,0,0],[sign*.25,.10,0],.026,gold,5);
+  ParkModelSignage.shopText(geo,'WIN',0,.15,.02,.42,.12,gold,'WIN');
+ }
  const waterBlasterDetail={
   bounds:{height:1.50,radius:4.65},
   static:{build:waterBlasterFascia},
-  attachments:laneColors.map((_,slot)=>({build:()=>waterBlasterLane(slot)}))
+  animated:{build:waterBlasterSplash,variant:(b,p,s)=>activeMask(gameFor(b,s))||null,
+   visible:(b,p,s)=>activeMask(gameFor(b,s))!==0,
+   pose(out,b,p,minutes,s){out.y=.025*Math.sin(gameFor(b,s).time*19)}},
+  attachments:[...laneColors.map((_,slot)=>({build:()=>waterBlasterLane(slot)})),
+   {build:waterBlasterPrizes},{build:waterBlasterTickets},
+   {build:()=>ParkModelProps.boothAttendant(geo),anchor:{x:-3.12,y:.16,z:-.48},rest:true,
+    visible(b,p,s){const game=gameFor(b,s);return !!game&&ParkModel.operationalAvailable(b,!!game.ready,true)},
+    pose(out,b,p,minutes,s){const game=gameFor(b,s);out.yaw=hasWinner(game)?-.35*Math.sin(game.flash*Math.PI/2):.045*Math.sin(minutes*.65);}},
+   {build:waterBlasterWinner,anchor:{x:0,y:2.78,z:-1.46},
+    visible:(b,p,s)=>hasWinner(gameFor(b,s)),
+    pose(out,b,p,minutes,s){const game=gameFor(b,s);out.x=(game.winner-1.5)*1.65;out.y=2.78+.08*Math.sin(game.flash*10);out.z=-1.46;}}
+  ]
  };
  function carnivalEffects(game,animate){
   const {front,def}=game;
