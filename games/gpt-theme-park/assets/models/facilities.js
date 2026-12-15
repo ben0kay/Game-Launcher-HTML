@@ -845,6 +845,12 @@ const ParkFacilityModels=(()=>{
   B(0,6.40,-2.5,2.4,.20,1.7,navy);
   B(0,.201,7.42,3.25,.025,2.75,'#c9d9dc');
   for(const side of [-1,1])B(side*2.3,.206,7.83,.10,.025,1.8,red);
+  // Low painted pads at the authoritative future standby anchors.
+  for(const a of ParkModel.items.trauma_centre.medicalFacility.standby){
+   B(a.x,a.y+.003,a.z,.67,.012,.67,teal);
+   B(a.x,a.y+.015,a.z,.10,.012,.40,white);
+   B(a.x,a.y+.015,a.z,.40,.012,.10,white);
+  }
  }
  // Expanded headquarters: tall central lobby and two lower monitoring wings.
  function securityOffice(x,z){

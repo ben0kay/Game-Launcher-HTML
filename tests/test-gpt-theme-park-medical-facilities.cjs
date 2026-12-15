@@ -1,0 +1,37 @@
+'use strict';
+const assert=require('node:assert/strict');
+const root='../games/gpt-theme-park/';
+const M=require(root+'model.js');
+const Medical=require(root+'simulation/medical/facilities.js');
+const Registry=require(root+'simulation/facilities/registry.js');
+const Equipment=require(root+'assets/models/characters/equipment.js');
+const def=M.items.trauma_centre.medicalFacility;
+assert.equal(def.beds.length,6);assert.equal(def.standby.length,4);
+for(const a of [...def.beds,...def.standby,def.door])assert(Object.isFrozen(a));
+const service=Medical.create(M),registry=Registry.create({resolveOperational:M.operationalState});
+registry.register(service.provider);
+for(const rot of [0,1,2,3]){
+ const b={id:'trauma_centre',x:15,z:20,rot};
+ const access=M.frontageAccessTiles(b);
+ assert.equal(access.length,2);
+ const entry=M.tileKey(access[0]),front=M.shopFront(b);
+ const net={paths:new Set([entry]),distance:{[entry]:0}};
+ registry.sync([b],net);
+ const id=M.ownerKey(b),info=registry.get(id,'medical');
+ assert(info.connected);assert(info.ready);assert.equal(info.entry,entry);assert.equal(info.exit,entry);
+ assert.equal(info.capacity,6);assert.equal(info.occupied,0);assert.equal(info.reserved,0);
+ assert.equal(info.available,false);assert.equal(registry.admit(id,{},undefined,'medical'),false);
+ assert.equal(info.slots.length,6);assert.equal(info.standby.length,4);
+ assert.equal(info.door.x,front.x+def.door.z*front.dx);
+ assert.equal(info.door.z,front.z+def.door.z*front.dz);
+ assert(info.operational.blockers.includes('check:medicalAdmissions'));
+ const door=info.door;registry.sync([b],net);assert.equal(service.info(b).door,door);
+ b.open=false;assert.equal(service.info(b).ready,false);b.open=true;
+ registry.sync([b],{paths:new Set(),distance:{}});
+ assert.equal(service.info(b).connected,false);assert.equal(service.info(b).entry,undefined);
+ registry.sync([],net);assert.equal(registry.get(id,'medical'),null);
+}
+let boxes=0;
+Equipment.create({box(...args){assert(args.slice(0,6).every(Number.isFinite));boxes++}}).staffTools.medicalKit(1,.48);
+assert(boxes>=7);assert.equal(M.staffRoles.medic.uniform.tool,'medicalKit');
+console.log('MED-02B/C rotated medical access, disabled admission, bed/standby anchors and first-aid case passed.');

@@ -142,12 +142,17 @@ const ParkInspectorShared=(()=>{
     const row=securityCameras?.info(b),office=row?.office;
     return (construction?'Under construction':row?.status??'Unassigned')+' · '+(office?'Office '+office.x+', '+office.z:'No assigned office')+' · '+i.securityCamera.radius+' tile range · rotating detection · '+Math.round(i.securityCamera.deterrence*100)+'% radial deterrence when active';
    }};
-  const medicalFacility={id:'medical-facility',matches:({i})=>!!i.medicalFacility,paint(){},
-   summary:({b,i,construction,visitors})=>{
-    const front=M.shopFront(b),net=visitors?.network;
-    const connected=!!front&&!!net&&[front.middle,front.left,front.right].filter(Boolean).some(tile=>net.distance[M.tileKey(tile)]>=0);
-    return (construction?'Under construction':!connected?'Connect a public path':'Building ready')+' · '+i.medicalFacility.capacity+' planned treatment beds · Admissions not yet enabled';
-   }};
+  const medicalFacility={id:'medical-facility',root:'medical-capacity-controls',matches:({i})=>!!i.medicalFacility,
+   paint({b,i,construction,visitors}){
+    const info=visitors?.facilities?.medical?.info(b),capacity=i.medicalFacility.capacity,occupied=info?.occupied??0;
+    const meter=$('medical-capacity-meter'),percent=Math.round(100*occupied/capacity);
+    if(meter.style.width!==percent+'%')meter.style.width=percent+'%';
+    meter.parentElement.setAttribute('aria-valuenow',String(percent));
+    text('medical-bed-count',occupied+' / '+capacity+' beds occupied');
+    text('medical-access',construction?'Under construction':!info?.connected?'Connect paving at the centre of the patient entrance':info.ready?'Entrance connected · building ready':'Building unavailable');
+    text('medical-admission-status','Admissions disabled · '+capacity+' planned beds · '+i.medicalFacility.standby.length+' future standby posts');
+   },
+   summary:()=> 'Trauma care preparation · patient transport and admissions arrive in MED-03'};
   return [utilities,sanitation,receiver,securityOffice,securityCamera,medicalFacility,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
  return {create};

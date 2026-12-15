@@ -76,7 +76,7 @@ const ParkMedicalIncidents=(()=>{
      safe:()=>active.get(id)===incident&&guest.stage===stage&&guest.node===entry&&reachable(entry),
      assignmentChanged(job){
       incident.job=job;
-      if(active.has(id))guest.thought=job?.phase==='work'?'medicalTreatment':'medicalWaiting';
+      if(active.has(id))guest.thought=job?.phase==='work'?'medicalTreatment':job?'medicalResponding':'medicalWaiting';
      },
      advance(worker,minutes){
       incident.progress+=minutes*D.speed[worker.stars-1];
@@ -91,8 +91,9 @@ const ParkMedicalIncidents=(()=>{
    needsProfile:()=> 'waiting',tick:(dt,open)=>update(Calendar.toParkMinutes(dt),open),
    thought:g=>g.stage===stage?g.thought:null,
    thoughts:{
-    medicalWaiting:{icon:'✚',label:'Waiting for first aid',tone:'negative',color:'#f27979'},
-    medicalTreatment:{icon:'✚',label:'Receiving first aid',tone:'negative',color:'#f27979'}
+    medicalWaiting:{icon:'✚',art:'medical-cross',label:'Waiting for first aid',tone:'negative',color:'#f27979',persistent:true,pulse:'waiting'},
+    medicalResponding:{icon:'✚',art:'medical-cross',label:'Medic on the way',tone:'need',color:'#e5b65b',persistent:true,pulse:'waiting'},
+    medicalTreatment:{icon:'✚',art:'medical-cross',label:'Receiving first aid',tone:'positive',color:'#65bd84',persistent:true,pulse:'treatment'}
    }
   };
   function snapshot(){

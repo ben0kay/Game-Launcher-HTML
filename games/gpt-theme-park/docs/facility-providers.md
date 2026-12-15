@@ -32,3 +32,5 @@ The registry attaches `operational` with legacy-style `state`, construction/down
 
 
 FOUND-06: `sync(builds, net, park, scope)` may receive an append-only placement scope. Preserve records and pass their current route to `ParkRouteChoice.routeMap(net, root, previous)`; reuse is allowed only for identical immutable graph arrays/neighbor function/path set and root. On actual topology changes the route is rebuilt. Fixed ride records may be retained for the explicit ordinary-building append scope; custom coaster occupancy/clearance and other provider safety checks still run. Do not mutate graph arrays in place or treat a generic rebuild as append-only.
+
+MED-02: `simulation/medical/facilities.js` registers an observation-only `medical` provider with central public access and rotated authored door/bed/standby anchors. Capacity is planned; `available:false`, `admit:false`, occupancy/reservations zero. No route fields, live claims or protection changes until MED-03. Never treat the read-only descriptor as a reservation.

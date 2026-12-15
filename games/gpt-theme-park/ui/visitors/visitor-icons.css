@@ -17,3 +17,9 @@
 #visitor-experience-list .experience-face .visitor-icon-svg{width:17px;height:17px}
 #guide-dialog .guide-thought-icon .visitor-icon-svg{width:20px;height:20px}
 @media(max-width:760px){#guest-thoughts .visitor-icon-svg{width:15px;height:15px}}
+
+/* Medical state is presented through the existing bounded, recycled thought bubbles. */
+.guest-thought[data-pulse="waiting"] .visitor-icon-svg{animation:medical-pulse 1.4s ease-in-out infinite}
+.guest-thought[data-pulse="treatment"] .visitor-icon-svg{animation:medical-pulse 1.8s ease-in-out infinite}
+@keyframes medical-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.68;transform:scale(.86)}}
+@media(prefers-reduced-motion:reduce){.guest-thought[data-pulse] .visitor-icon-svg{animation:none}}

@@ -6,9 +6,10 @@ const ParkFacilities=(()=>{
  const Amenities=typeof ParkAmenities!=='undefined'?ParkAmenities:require('./amenities.js');
  const Demand=typeof ParkFacilityDemand!=='undefined'?ParkFacilityDemand:require('./demand.js');
  const Registry=typeof ParkFacilityRegistry!=='undefined'?ParkFacilityRegistry:require('./registry.js');
+ const MedicalFacilities=typeof ParkMedicalFacilities!=='undefined'?ParkMedicalFacilities:require('../medical/facilities.js');
  const Audience=typeof ParkFacilityAudience!=='undefined'?ParkFacilityAudience:require('./audience.js');
  function create(rides,shops,carnival,demand=Demand.create(),canAdmit){
-  const amenities=Amenities.create(demand.miss);
+  const amenities=Amenities.create(demand.miss),medical=MedicalFacilities.create(M);
   function describe(build,fields){return {id:M.ownerKey(build),assetId:build.id,build,...fields};}
   const publicFacility=facility=>!facility.assetId&&!facility.build||Audience.allows(M.items[facility.assetId??facility.build?.id],'visitor');
   const registry=Registry.create({eligible:publicFacility,canAdmit,resolveOperational:M.operationalState});
@@ -36,8 +37,8 @@ const ParkFacilities=(()=>{
     occupied:[...a.claims.values()].filter(g=>g.stage==='resting').length,reserved:[...a.claims.values()].filter(g=>g.stage!=='resting').length,
     available:amenities.open(a),busy:a.claims.size>=a.def.slots.length,eligible:Amenities.admits})}
   ];
-  for(const provider of providers)registry.register(provider);
-  return {...registry,sync:(builds,net,park,scope)=>registry.sync(builds.filter(build=>Audience.allows(M.items[build.id],'visitor')),net,park,scope),amenities,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
+  for(const provider of [...providers,medical.provider])registry.register(provider);
+  return {...registry,sync:(builds,net,park,scope)=>registry.sync(builds.filter(build=>Audience.allows(M.items[build.id],'visitor')),net,park,scope),amenities,medical,reportMiss:demand.miss,demandSummary:()=>Demand.summarize(demand,registry.all())};
  }
  return {create,seatPose:Amenities.seatPose,createDemand:Demand.create};
 })();

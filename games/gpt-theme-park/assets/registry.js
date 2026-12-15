@@ -269,7 +269,10 @@ const ParkAssetRegistry=(()=>{
    }
    if(item.medicalFacility!==undefined){
     const f=item.medicalFacility;
-    if(cat!=='staff'||capabilities.access!=='publicFrontage'||!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).some(k=>!['capacity','severities'].includes(k))||!Number.isSafeInteger(f.capacity)||f.capacity<1||f.capacity>100||!Array.isArray(f.severities)||!f.severities.length||new Set(f.severities).size!==f.severities.length||f.severities.some(k=>!['minor','major','critical'].includes(k)))throw new Error('Invalid medical facility for '+id);
+    if(cat!=='staff'||capabilities.access!=='publicFrontage'||!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).some(k=>!['capacity','severities','door','beds','standby'].includes(k))||!Number.isSafeInteger(f.capacity)||f.capacity<1||f.capacity>100||!Array.isArray(f.severities)||!f.severities.length||new Set(f.severities).size!==f.severities.length||f.severities.some(k=>!['minor','major','critical'].includes(k)))throw new Error('Invalid medical facility for '+id);
+    const anchor=a=>a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).every(k=>['x','y','z'].includes(k))&&[a.x,a.y,a.z].every(Number.isFinite)&&Math.abs(a.x)<w&&Math.abs(a.z)<h&&a.y>=0&&a.y<item.height;
+    const positions=list=>Array.isArray(list)&&list.every(anchor)&&new Set(list.map(a=>a.x+':'+a.z)).size===list.length;
+    if(!anchor(f.door)||f.door.z<=0||!positions(f.beds)||f.beds.length!==f.capacity||!positions(f.standby)||f.standby.length>16)throw new Error('Invalid medical anchors for '+id);
    }
    if(item.securityOffice!==undefined){
     const office=item.securityOffice;
@@ -330,7 +333,7 @@ const ParkAssetRegistry=(()=>{
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
    if(utilities!==undefined)items[id]={...items[id],utilities};
-   if(item.medicalFacility)items[id]={...items[id],medicalFacility:Object.freeze({capacity:item.medicalFacility.capacity,severities:Object.freeze([...item.medicalFacility.severities])})};
+   if(item.medicalFacility)items[id]={...items[id],medicalFacility:Object.freeze({...item.medicalFacility,severities:Object.freeze([...item.medicalFacility.severities]),door:Object.freeze({...item.medicalFacility.door}),beds:Object.freeze(item.medicalFacility.beds.map(a=>Object.freeze({...a}))),standby:Object.freeze(item.medicalFacility.standby.map(a=>Object.freeze({...a})))})};
    if(item.securityOffice)items[id]={...items[id],securityOffice:Object.freeze({...item.securityOffice})};
    if(item.securityCamera)items[id]={...items[id],securityCamera:Object.freeze({...item.securityCamera})};
    const pairedPlay=resolvePairedPlay(item);

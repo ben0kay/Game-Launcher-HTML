@@ -5,6 +5,7 @@ const ParkVisitorIcons=(()=>{
  const T=typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('../../simulation/visitors/thought-definitions.js');
  const ns='http://www.w3.org/2000/svg';
  const art=Object.freeze({
+  'medical-cross':['M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'],
   'price-high':['M3 4h8l10 10-7 7L3 10V4zM7 7h.1','M13 9v4m0 3h.1'],
   'price-good':['M3 4h8l10 10-7 7L3 10V4zM7 7h.1','M10 13l3 3 4-5'],
   coaster:['M2 19h20M4 19V9m7 10v-6m7 6v-9M2 9c4 0 5 5 9 5s5-8 11-8','M4 6h4l2 3-3 2-3-3z','M17 3v4m-2-2h4'],

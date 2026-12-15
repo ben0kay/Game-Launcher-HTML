@@ -30,8 +30,8 @@ const ParkThoughtBubbles=(()=>{
   function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof,pose=null}){
    if(display==='hidden'){if(mode!==null)clear();return}
    const changedOnly=display==='change';
-   if(mode!==display){clear();mode=display;if(changedOnly)for(const g of guests)if(Icons.overhead(thoughtInfo(g.thought)))active.set(g.id,{guest:g,until:now+LIFETIME})}
-   if(changedOnly&&pending.size){for(const [id,g] of pending){if(Icons.overhead(thoughtInfo(g.thought)))active.set(id,{guest:g,until:now+LIFETIME});else{active.delete(id);release(id)}}pending.clear()}
+   if(mode!==display){clear();mode=display;if(changedOnly)for(const g of guests){const info=thoughtInfo(g.thought);if(Icons.overhead(info))active.set(g.id,{guest:g,until:info.persistent?Infinity:now+LIFETIME})}}
+   if(changedOnly&&pending.size){for(const [id,g] of pending){const info=thoughtInfo(g.thought);if(Icons.overhead(info))active.set(id,{guest:g,until:info.persistent?Infinity:now+LIFETIME});else{active.delete(id);release(id)}}pending.clear()}
    if(!guests.length){for(const id of visible.keys())release(id);active.clear();return}
    const box=canvas.getBoundingClientRect(),project=projector(box);
    const scan=now-lastScan>=SCAN_MS||lastSelected!==selected;
@@ -62,6 +62,8 @@ const ParkThoughtBubbles=(()=>{
     if(!pos){release(id);continue}
     const node=item.node;
     if(node.dataset.thought!==g.thought){node.dataset.thought=g.thought;node.dataset.color=info.color;Icons.paint(node,info,document);node.title=info.label}
+    const pulse=motion?(info.pulse??''):'';
+    if(node.dataset.pulse!==pulse)node.dataset.pulse=pulse;
     const transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px) translate(-50%,-100%)';
     if(node.style.transform!==transform)node.style.transform=transform;
     const alpha=String(Math.round((motion&&changedOnly?Math.min(1,remaining/(LIFETIME-HOLD)):1)*100)/100);

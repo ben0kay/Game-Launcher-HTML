@@ -8,6 +8,16 @@ const ParkCharacterEquipment=(()=>{
  function cane(s,bodyY){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
  // Held tool geometry is authored once per cached character pose, not per frame.
  const staffTools={
+  medicalKit(s,bodyY){
+   // Compact handheld case positioned beneath the existing right hand.
+   const x=.36*s,y=bodyY-.16*s,z=.075*s;
+   box(x,y,z,.28*s,.25*s,.23*s,'#b5354a');
+   box(x,y+.235*s,z,.29*s,.035*s,.24*s,'#f1eae7');
+   box(x,y+.267*s,z,.11*s,.035*s,.08*s,'#465363');
+   for(const side of [-1,1])box(x+side*.045*s,y+.25*s,z,.025*s,.055*s,.075*s,'#465363');
+   box(x,y+.06*s,z+.118*s,.055*s,.135*s,.018*s,'#f6f4eb');
+   box(x,y+.10*s,z+.118*s,.145*s,.055*s,.018*s,'#f6f4eb');
+  },
   clipboard(s,bodyY){
    const x=.36*s,y=bodyY+.17*s,z=.16*s;
    box(x,y,z,.23*s,.31*s,.055*s,'#46657b');

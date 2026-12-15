@@ -30,6 +30,7 @@ const ParkStructureInspector=(()=>{
   registerContext('construction',({b,state})=>M.constructionStatus(b,state.minutes));
   registerContext('operational',ctx=>{
    const {b,i,r,game,research,welfare}=ctx,attraction=r||game;
+   if(i.medicalFacility)return ctx.visitors?.facilities?.get(ctx.key,'medical')?.operational??M.operationalState(b,{ready:false,connected:false});
    const ready=attraction?!!attraction.ready:research?research.status==='Operational':
     i.service&&ctx.facility?ctx.facility.available:welfare?welfare.connected:undefined;
    return research?.operational??M.operationalState(b,{ready,evacuating:attraction?.evacuating,broken:attraction?.broken,
