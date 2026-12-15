@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.419';
+const CACHE = PREFIX + 'v0.5.420';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -61,7 +61,7 @@ const assets = new Set([
   'persistence/migrations.js?v=2',
   'persistence/map-slots.js?v=1',
   'simulation/progression/research-view.js?v=4',
-  'maps/sunshine-meadows.js?v=9',
+  'maps/sunshine-meadows.js?v=10',
   'assets/models/environment/transport/parking/definition.js?v=1',
   'assets/models/environment/transport/coach/definition.js?v=1',
   'assets/models/environment/transport/port/definition.js?v=1',
@@ -85,7 +85,7 @@ const assets = new Set([
   'simulation/staff/assignments.js?v=1',
   'simulation/staff/dispatch-choice.js?v=2',
   'simulation/visitors/virtual-waiting-zone.js?v=1',
-  'simulation/transport/security-admission.js?v=4',
+  'simulation/transport/security-admission.js?v=5',
   'simulation/transport/gate.js?v=3',
   'simulation/configuration/settings.js?v=2',
   'simulation/tracks/coaster-construction.js?v=8',
@@ -129,7 +129,7 @@ const assets = new Set([
   'simulation/visitors/guest-insights.js?v=3',
   'simulation/waste/disposal.js?v=4',
   'simulation/visitors/walking-frequency.js?v=1',
-  'simulation/visitors/visitors.js?v=99',
+  'simulation/visitors/visitors.js?v=100',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=5',
   'simulation/staff/job-registry.js?v=2',

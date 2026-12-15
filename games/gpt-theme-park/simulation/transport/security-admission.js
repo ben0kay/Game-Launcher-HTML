@@ -69,7 +69,8 @@ const ParkSecurityAdmission=(()=>{
    for(const lane of lanes){
     if(lane.phase==='screening'){
      lane.seconds=Math.min(lane.slot.screenSeconds,lane.seconds+dt);
-     if(lane.seconds>=lane.slot.screenSeconds){
+     if(lane.seconds+1e-9>=lane.slot.screenSeconds){
+      lane.seconds=lane.slot.screenSeconds;
       lane.phase='exiting';lane.guest.screening.phase='exiting';setRoute(lane.guest,[lane.slot.exit]);
      }
     }

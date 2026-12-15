@@ -1008,6 +1008,8 @@ GATE-06A refinement — v0.5.344: continuous 24-unit light-grey tiled interior p
 
 **GATE-08A implemented with GATE-07; GATE-08B integrated, verification pending** · `gate-08`
 
+GATE-08B security balance — v0.5.420: starter scanners take 1 simulation second instead of 4. Security waiting has no individual queue-patience abandonment roll, even at maximum boredom; age-based boredom, existing wait frustration and needs continue unchanged. Existing closure/access-loss cancellation, critical needs and maximum exterior visit limit remain; general departure decisions before/after the waiting phase remain. Ride queue tolerance and its debug tuning are unchanged. FIFO, standing capacity, entry fees and exits unchanged. Walking to/from the scanner still occupies a lane, so 120 scans per simulation minute is only the theoretical service-only maximum. No new engine or save fields.
+
 GATE-08B twin exits — v0.5.361: mirrored 4-unit outbound corridors generated from shared layout metadata; normal guest departures follow an assigned route, car groups stay together and coach guests alternate exits. No new path searches, RNG, saved state or queue changes.
 
 GATE-08B visual refinement — v0.5.356: central starter lanes align with the main crossing. A compiled cream/teal security enclosure joins the perimeter; wall infill replaces the six unused-slot crosses, and a directional exit portal separates the outbound aisle. Two subtly paved free-standing waiting areas retain 240 positions and shared FIFO. No purchase, new asset save state or queue system. Physical wall descriptors are shared by art and route-clearance fixtures.

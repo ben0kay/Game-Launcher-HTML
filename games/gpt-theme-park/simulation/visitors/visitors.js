@@ -131,8 +131,8 @@ const ParkVisitors=(()=>{
   const serviceGrace=needsService&&g.visitTime-g.serviceTripStart<balance.serviceGrace&&g.criticalFor<balance.criticalSeconds+balance.serviceGrace;
   if(serviceGrace)return null;
   if(need&&g.criticalFor>=balance.criticalSeconds)return 'urgentNeed';
-  // Ride/security queue patience owns discretionary abandonment. Happiness
-  // still changes, but even maximum boredom cannot directly interrupt waiting.
+  // Ride queues own discretionary abandonment; security waiting has no patience cutoff.
+  // Happiness still changes, but maximum boredom cannot directly interrupt waiting.
   if(g.stage==='queue'||g.screening?.phase==='waiting')return null;
   if(g.mood<=balance.urgentMood)return 'unhappy';
   if(g.mood<balance.unhappyMood&&random()<.12+.63*(balance.unhappyMood-g.mood)/(balance.unhappyMood-balance.urgentMood))return 'unhappy';
@@ -489,8 +489,9 @@ const ParkVisitors=(()=>{
       s.nextCheck=s.elapsed+balance.checkSeconds;
       if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
       const reason=departureDecision({...g,visitTime:s.elapsed,visitLength:Infinity},null,true,random,balance);
-      const tolerance=Math.max(1,g.patience*(tuning.queue.toleranceMultiplier??1));
-      abandon=(s.phase==='approaching'||s.phase==='waiting'||s.phase==='cleared')&&(!!reason||(s.phase==='waiting'&&s.wait>=tolerance&&random()<QueuePatience.probability(s.wait,tolerance)));
+      // Security is a mandatory entry process, not a discretionary ride queue.
+      // Keep ordinary departure safeguards, but never roll queue patience here.
+      abandon=(s.phase==='approaching'||s.phase==='waiting'||s.phase==='cleared')&&!!reason;
      }
      if(!screeningOpen||abandon){
       g.entranceDecision=screeningOpen?'abandoned':'closed';g.stage='outside';g.target=null;g.thought='leaving';

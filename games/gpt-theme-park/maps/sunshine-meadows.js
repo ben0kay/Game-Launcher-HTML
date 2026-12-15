@@ -17,7 +17,7 @@ const ParkSunshineMeadows={
   eastReserve:{minX:384,maxX:436,minZ:-306,maxZ:92}
  },
  // Central starter scanners; unused slots are closed by modular security walls.
- securityPlazas:[{id:'main-security',entranceId:'main',rowOffset:10,slots:8,starterSlots:[3,4],screenSeconds:4,spacing:1.2,controlled:true,
+ securityPlazas:[{id:'main-security',entranceId:'main',rowOffset:10,slots:8,starterSlots:[3,4],screenSeconds:1,spacing:1.2,controlled:true,
   area:{minU:-24,maxU:24,minV:3,maxV:25},
   waiting:[{minU:-19,maxU:-1,minV:14,maxV:24},{minU:1,maxU:19,minV:14,maxV:24}],
   bypasses:[{minU:-24,maxU:-20,minV:3,maxV:25},{minU:20,maxU:24,minV:3,maxV:25}]}],

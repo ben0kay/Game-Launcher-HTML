@@ -24,3 +24,6 @@ Each map is limited to 131,072 key entries, including legacy holes. The shared p
 - Extend the waterfront with ordered shore points and optional parking, coach and dock reserve rectangles. These describe space for later development. The present waterfront remains static terrain.
 
 Use the [map regression](../../../tests/test-gpt-theme-park-map-configuration.cjs) for the shipped tile keys and a two-entrance fixture. Run the environment mesh parity, transport, camera, save migration and offline cache tests after editing a map or its consumers.
+
+
+GATE-08B security balance — v0.5.420: starter scanners take 1 simulation second instead of 4. Security waiting has no individual queue-patience abandonment roll, even at maximum boredom; age-based boredom, existing wait frustration and needs continue unchanged. Existing closure/access-loss cancellation, critical needs and maximum exterior visit limit remain; general departure decisions before/after the waiting phase remain. Ride queue tolerance and its debug tuning are unchanged. FIFO, standing capacity, entry fees and exits unchanged. Walking to/from the scanner still occupies a lane, so 120 scans per simulation minute is only the theoretical service-only maximum. No new engine or save fields.
