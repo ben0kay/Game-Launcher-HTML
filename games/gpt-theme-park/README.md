@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.500
 
+Roadmap planning — QOL-03A combines a compact priority-toast foundation and MED-04C.2 medical pilot for regular ChatGPT. Seven visible toasts maximum, backward-compatible legacy adapter, bounded queue and event hooks; QOL-03B history/preferences and other providers deferred. MED-04C.1 2D map overlay deferred. Planning only; no runtime or game version change.
+
 QOL-05 compass: `ui/hud/camera-compass.js` and `camera-compass.css` own the detached management HUD compass. It reads the authoritative orthographic yaw through ParkScene, updates only on heading/visibility changes within the existing frame, and uses the original desktop park-fit / phone entrance framing plus default yaw when activated. North is negative Z, east positive X, as in the park map. No new frame loop, simulation or save changes. Browser/device and full CI verification outstanding.
 
 Roadmap planning — [Major Plan 11: Shared Visual Asset Library & Refactor](ROADMAP.md#major-plan-11--shared-visual-asset-library--refactor) defines VAL-01A–I: audit, exact mesh parity baseline, shared library pilot, seating, signage, fences, vegetation, other fixtures, immersive POV integration and final parity/performance review. All planned; no model, gameplay, save, settings or version changes. Preserve current appearance and authored styles; restroom icon redesign requires separate approval. IPD-03 content expansion follows owner acceptance of the refactor.

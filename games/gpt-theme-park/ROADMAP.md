@@ -1106,10 +1106,10 @@ MED-03 review — v0.5.485: CI run 49583217997 passed MED-01/02/03, Trauma Centr
 
 #### MED-04 — Stretcher visuals, care animation & management UI (ChatGPT)
 
-**MED-04A implemented in v0.5.490; MED-04B building dashboard implemented in v0.5.492; individual medic presentation and session-only daily medic statistics implemented in v0.5.499; park-wide daily metrics and overlays remain planned.** · `med-04`
+**MED-04A implemented in v0.5.490; MED-04B building dashboard implemented in v0.5.492; individual medic presentation and session-only daily medic statistics implemented in v0.5.499; MED-04C.2 planned in QOL-03A; 2D medical overlay deferred; park-wide daily metrics remain optional.** · `med-04`
 
 - Use MED-03's authoritative group/pose contract to author a reusable stretcher mesh, lying patient pose, synchronized front/rear medic carrying poses and treatment/escort visuals. Keep minor treatment stationary, transport poses consistent through turns and release safely at admission; reuse character/crowd templates and renderer batching, not separate movement logic or per-frame geometry construction.
-- Extend existing Trauma Centre and medic inspectors, staff management overlays and notification centre with active cases, severity, pending dispatch, assigned team, bed occupancy, treatment/recovery progress, daily resolved/unmet cases and response times. Reuse staff highlighting and shared map overlays; show warnings for unavailable medics or beds without spam. Add debug manual triggers for all enabled severities and focused visual/lifecycle checks on desktop/mobile.
+- MED-04C.2 — medical notifications: implement as the first consumer within QOL-03A (regular ChatGPT), using existing incident events and the shared priority toast foundation. Existing overhead icons are retained. MED-04C.1 — medical 2D map overlay explicitly deferred by owner; no map dependency. Park-wide daily resolved/unmet cases and response times remain optional follow-up work; reuse authoritative data and debug injury triggers.
 
 - PERSON-UI-01 (implemented in v0.5.497) provides the [shared person inspector foundation](docs/person-inspectors.md) for individual medic presentation. The entertainer section is the first role-specific example.
 
@@ -1870,11 +1870,13 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### QOL-03 — Shared notification centre
 
-**Planned** · `qol-03`
+**Planned — QOL-03A foundation + medical pilot (regular ChatGPT); QOL-03B expansion deferred.** · `qol-03`
 
-- Extend the existing research notifications, alerts and management feedback with a reusable provider registry, stable source/instance keys, severity, cooldowns, deduplication and bounded history. Keep existing research concealment.
-- Provide compact filters, searchable history, read/unread state and click-to-focus navigation for maintenance, queue saturation, financial losses, service issues and discoveries. Use actual measured conditions, not invented thresholds or unsupported financial metrics.
-- Coordinate RATING-03/05, OPS-08, OPS-05 and future security/medical providers; reuse existing event sources and HUD cadence, avoid per-frame scans, clear invalid park references on load.
+- QOL-03A — Shared toast foundation + medical pilot (regular ChatGPT; planned). Replace the single-message toast with one event-driven manager and compact detached side dock. Preserve toast(text) as a backward-compatible adapter without migrating existing callers. Register stable provider IDs; publish validated descriptors with source/instance key, title/message, icon, severity, duration and optional focus action. Keep manager policy independent of DOM/CSS; prefer ui/notifications/ modules with minimal app.js, index.html and offline inventory wiring.
+- Maximum seven visible toasts (fewer if needed on small viewports). Default low/normal/high/critical durations: 3/5/8/12 real-time seconds in one policy table. Higher severity may displace lower severity; equal or lower severity cannot evict critical alerts. Bound pending records (e.g. 21), coalesce repeat keys, apply cooldowns, drop expired/stale records and avoid indefinite backlog. Independent expiry and dismissal, restrained right-edge slide/fade, accessible announcements, existing motion/reduced-motion settings and safe-area layout; avoid blocking management and placement controls or unrelated map input.
+- Include MED-04C.2 as the first new provider: use existing medical incident lifecycle events, alert critical injuries and major injuries, keep minor injuries silent by default. Warn once on sustained unmet care or bed/dispatch blockage only when authoritative signals exist; otherwise defer. Optional click-to-focus validates the current patient or centre through existing camera/selection APIs. No changes to dispatch, movement, injury probability, overhead icons, saves or 2D map. MED-04C.1 map layer deferred.
+- Acceptance: deterministic focused tests for cap, priority/preemption, bounded queue, dedupe/cooldown, expiry, dismissal, park reset and legacy adapter; medical event smoke test, responsive layout/motion, classic startup and cache parity. Document provider recipe. No mandatory event bus, global scans, dependencies, broad caller rewrites, notification history or preferences in this pass.
+- QOL-03B — Optional expansion (regular ChatGPT; deferred). Add bounded session history, read/unread, search, filters and preferences when needed. Connect security, construction, research, staff, finances, maintenance and weather incrementally through the same provider API; preserve research concealment and use measured conditions. Coordinate RATING-03/05, OPS-08 and OPS-05. Park-wide daily medical metrics remain optional separate follow-up work; no 2D map dependency.
 
 #### QOL-04 — Park management overlays
 
