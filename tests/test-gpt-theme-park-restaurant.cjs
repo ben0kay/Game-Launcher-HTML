@@ -1,11 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),S=require('../games/gpt-theme-park/simulation/facilities/shops.js'),N=require('../games/gpt-theme-park/simulation/visitors/needs.js');
+const unlockedPark=()=>{const park=M.defaults();assert(M.recordProgression(park,'research','unlock_garden_restaurant'));assert(M.acquireBlueprint(park,'unlock_garden_restaurant').ok);return park;};
 const def=M.items.restaurant.service;
 assert.equal(M.items.restaurant.w,9);assert.equal(M.items.restaurant.h,6);
 assert.equal(def.tables.length,4);assert.equal(def.slots.length,16);assert.equal(def.capacity,50);
 assert.equal(new Set(def.slots.map(s=>s.x+':'+s.z)).size,16);
 for(let rot=0;rot<4;rot++){
- const park=M.defaults(),b=M.place(park,'restaurant',12,12,rot).build;assert(b);
+ const park=unlockedPark(),b=M.place(park,'restaurant',12,12,rot).build;assert(b);
  assert.equal(M.footprint(b.id,b.x,b.z,rot).w,rot%2?6:9);
  const front=M.shopFront(b),entry=M.tileKey(front.middle);
  const net={distance:new Int32Array(M.KEY_COUNT).fill(-1),neighbors:()=>[]};net.distance[entry]=0;
@@ -36,7 +37,7 @@ for(let rot=0;rot<4;rot++){
 }
 console.log('Restaurant: footprint, all rotations, 50 capacity, 16 unique visible seats, duration, needs, safe closure, payment and saves passed.');
 
-const park=M.defaults();
+const park=unlockedPark();
 const venues=[
  M.place(park,'restaurant',12,12,0).build,
  M.place(park,'balloon_shop',24,12,0).build,

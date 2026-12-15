@@ -23,7 +23,7 @@ const rules={
 };
 const Model=vm.runInNewContext(fs.readFileSync(modelPath,'utf8')+'\nParkModel',{
  require:createRequire(modelPath),
- ParkAssetDefinitions:definitions.map(item=>Object.hasOwn(rules,item.id)?{...item,unlockRequirements:rules[item.id]}:item),
+ ParkAssetDefinitions:definitions.map(item=>({...item,unlockRequirements:Object.hasOwn(rules,item.id)?rules[item.id]:undefined})),
  ParkProgressionDefinitions:catalog
 },{filename:modelPath});
 const data=value=>JSON.parse(JSON.stringify(value));
@@ -31,7 +31,7 @@ const point=(x,z)=>({x,z});
 const park=Model.defaults(),other=Model.defaults();
 const empty={completedResearch:[],achievedMilestones:[],grantedAssets:[]};
 
-for(const id of Object.keys(original.items))assert.equal(original.assetAvailability(original.defaults(),id).available,!id.startsWith('ferris_wheel')&&id!=='kraken',id);
+for(const [id,item] of Object.entries(original.items))assert.equal(original.assetAvailability(original.defaults(),id).available,item.unlockRequirements===undefined,id);
 assert.deepEqual(data(Model.normalize({version:1,minutes:0,cash:0,speed:1}).progression),empty);
 assert.deepEqual(data(Model.assetAvailability(park,'flower')),{
  available:false,unmetRequirements:{all:[milestone,{any:[research,'research:alternate']}]}

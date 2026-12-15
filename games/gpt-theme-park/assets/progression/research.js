@@ -3,11 +3,11 @@
 const ParkResearchDefinitions=Object.freeze({
  fields:Object.freeze({
   rides:'Rides',
-  commercial:'Commercial',
+  attractions:'Attractions',
+  commercial:'Shops & Dining',
   scenery:'Scenery & Theming',
   facilities:'Facilities',
-  engineering:'Engineering',
-  infrastructure:'Infrastructure'
+  engineering:'Engineering & Upgrades'
  }),
  skills:Object.freeze([.70,.85,1,1.25,1.50]),
  funding:Object.freeze({
@@ -26,7 +26,12 @@ const ParkResearchDefinitions=Object.freeze({
    title:'Rapid loading controls',field:'engineering',description:'A station controller that shortens the wait before dispatch.',
    work:4200,weight:1,acquisitionFee:1400
   },
-  unlock_kraken:{title:'Kraken design',field:'rides',description:'A fearsome eight-tentacle sea-monster ride with synchronized lifting mechanisms.',work:5400,weight:1,acquisitionFee:2400,prerequisites:'blueprint:unlock_ferris_wheel'}
+  unlock_kraken:{title:'Kraken design',field:'rides',description:'A fearsome eight-tentacle sea-monster ride with synchronized lifting mechanisms.',work:5400,weight:1,acquisitionFee:2400,prerequisites:'blueprint:unlock_ferris_wheel'},
+  unlock_abyss_drop:{title:"Abyss Drop design",field:'rides',description:"A high vertical drop tower with a controlled release and braking system.",work:6600,weight:1,acquisitionFee:2600,prerequisites:'blueprint:unlock_ferris_wheel'},
+  unlock_space_science_center:{title:"Space Science Center design",field:'attractions',description:"An indoor space exhibition and planetarium for curious visitors.",work:4200,weight:1,acquisitionFee:1400},
+  unlock_garden_restaurant:{title:"Garden Restaurant design",field:'commercial',description:"A full-service dining venue with terrace tables.",work:3600,weight:1,acquisitionFee:1000},
+  unlock_premium_restroom:{title:"Premium restroom design",field:'facilities',description:"A spacious public washroom with greater service capacity.",work:3000,weight:1,acquisitionFee:700},
+  unlock_grand_fountain:{title:"Grand fountain design",field:'scenery',description:"A large ornamental fountain for prominent plazas.",work:1800,weight:1,acquisitionFee:300}
  })
 });
 

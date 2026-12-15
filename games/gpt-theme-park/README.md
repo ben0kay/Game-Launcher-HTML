@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.427
+# GPT Theme Park — v0.5.428
+
+RES-09A — v0.5.428: reorganized the six research fields (stable commercial/engineering IDs, new Attractions, retired unused Infrastructure) and registered five discoverable blueprints for existing assets. Starter necessities remain available, and existing structures retain normal operation and relocation even when newly gated. Discovery remains autonomous; acquisition is a one-time fee per park and construction remains separately priced. Phase 7 now has four focused passes and optional laboratory polish. Focused regression fixtures updated; full CI and browser/device verification pending.
 
 MENU-POV-05 refinement — v0.5.427: The inset cinematic is larger, with a left-only fade and crisp top, bottom and right edges. The original menu and body gradients are restored directly from the existing theme styles, rather than replaced with a new background. Sky, sunlight, animation and loop fades remain unchanged. Desktop stage is up to 84vw / 83.25vh, with a proportional 16:9 frame. Portrait stage is slightly larger and keeps a left-only mask. No JS, geometry, gameplay or rendering loop changes. Focused CSS cascade, mask and cache checks passed; live visual verification pending.
 

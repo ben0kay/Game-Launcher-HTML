@@ -611,13 +611,47 @@ LITTER-00 review — v0.5.303: borrow the shared immutable public-path graph and
 - After A/D/F/G as implemented, verify visitor parity, all roles, boredom/personality, absent/full/disconnected facilities, priority and claims, stationary and finite work, recycling deliveries, training transactions, qualification/wages, retention/egress, old saves, independent parks, pause/speed and payroll interruption. Run focused regressions and core/check.cjs; record actual results and unresolved checks.
 - Measure warmed 1,000+ guest parks with mixed staff on desktop/mobile using Major Plan 9 profiling; compare needs/decision cost, scans, claims and route rebuilds. No per-frame roster scans or new job clocks. Tune centralized defaults only with evidence, update Park Guide and authoring standards; keep device/FPS claims conditional on measured results. No new gameplay expansion in this verification pass.
 
-### Phase 7 — Research branches & meaningful upgrades (RES-09)
+### Phase 7 — Research discovery & meaningful upgrades (RES-09)
 
-**Planned** · `gpt-park-research-04`
+**Partial** · `gpt-park-research-04`
 
-- Expand the existing autonomous field-based research tree with branching discovery, acquired-blueprint and milestone prerequisites and meaningful alternatives such as reinforced machinery versus faster loading. Add reusable service/seating improvements where corresponding consumers and retrofit site adapters exist. Use the completed RES-07/08 registry, stat, visual, purchase and mechanic systems; no new research engine or individual project targeting.
-- Implement the remaining RES-UI-03 branching visual tree and RES-VIS-01 lab visual polish using shared previews, anonymous undiscovered nodes, dependency links, and existing occupied-post state. Keep mobile navigation and list fallback; decorative lab motion must be bounded and optional.
-- Validate cycles, dead ends and incompatible upgrades; distinguish permanent unlocks, installation requirements, operating conditions and costs. Recommend broad fields or discovered designs from visitor demand without auto-spending. Any park-wide effect requires explicit global scope and a shared modifier API. Reserve multiple simultaneous fields and scientist specializations for later expansion; test branching, exhaustion, choices and saved work.
+- Build upon the existing game rather than recreating it. Preserve autonomous field selection, weighted discoveries, secrecy, one-time blueprint acquisition, per-building retrofit installation and existing permanent grants. Keep one research and upgrade engine; no individually targeted projects.
+- RES-09A establishes the revised research fields and first asset locks; RES-09B owns the R&D interface and connected visual tree (RES-UI-03); RES-09C adds working upgrades; RES-09D adds qualification-sensitive research outcomes. RES-VIS-01 is optional cosmetic work.
+
+#### RES-09A — Research fields & asset unlocks (ChatGPT)
+
+**Implemented in v0.5.428** · `res-09a`
+
+- Use Rides, Attractions, Shops & Dining, Scenery & Theming, Facilities and Engineering & Upgrades. Keep the stable commercial and engineering IDs; remove the unused Infrastructure field without changing transport ownership or construction. All Fields — Random remains available.
+- Register an initial set of real discoveries for Abyss Drop, Space Science Center, Garden Restaurant, Premium restroom and Grand fountain. Keep starter rides, carnival, basic food/drink, public toilets, benches, bins, paths, recruitment, staff welfare and Research Centre available. Keep existing Ferris wheel, Kraken and rapid loading IDs, fees and requirements; Abyss Drop follows the Ferris wheel blueprint.
+- Use existing secret cards, discovery notifications, blueprint transactions and persistent grants. Previously placed buildings remain usable and movable without granting new construction for free. Additional research locks and final economy balancing belong to later content passes. Focused regression fixtures cover the new catalogue; full CI and device verification remain outstanding.
+
+#### RES-09B — R&D presentation & visual tree (ChatGPT)
+
+**Planned** · `res-09b`
+
+- Fold RES-UI-03 into this pass: default Research overview for field selection, funding, scientist output and unknown project progress; separate read-only Research Tree, Discoveries, Upgrades and Milestones tabs. Use dependency lines, anonymous undiscovered nodes, existing model previews and mobile list fallback.
+- Keep one-time blueprint acquisition in Discoveries and building-specific retrofit installation in the existing inspector. Do not select individual projects from the tree or reveal undiscovered identities. Reuse the shared maximize foundation where appropriate.
+
+#### RES-09C — Meaningful upgrade catalogue (ChatGPT)
+
+**Planned** · `res-09c`
+
+- Add a small initial set of real ride reliability, loading, service and staff-facility upgrades through existing registry, cached effective stats, retrofit and mechanic providers. Prefer existing stat consumers and compatibility traits; only add shared effects where needed.
+- Use existing prerequisites and exclusive groups for meaningful alternatives where justified. Keep research/blueprint cost separate from per-building installation. Extend tests and defer complex seat geometry, global modifiers and utility changes until their consumers are ready.
+
+#### RES-09D — Scientist qualifications & research outcomes (ChatGPT)
+
+**Planned** · `res-09d`
+
+- Preserve autonomous weighted projects and saved seeded RNG. Extend the existing daily breakthrough checkpoints with qualification-sensitive success, ordinary progress and bounded setbacks; higher qualifications should improve reliability as well as output.
+- Keep a guaranteed eventual completion path; do not erase whole projects, charge duplicate funding, or roll per tick. Show truthful probabilities and outcomes; verify deterministic pause, speed, switching fields, funding interruption and saves. Balance with real park income.
+
+#### RES-VIS-01 — Optional Research Centre visual polish (ChatGPT)
+
+**Planned** · `res-vis-01`
+
+- Optional independent cosmetic pass: improve laboratory equipment, blueprints, screens and scientist-at-work poses from existing occupied-post state. Use cached meshes, bounded optional animation and existing graphics preferences; no new staff simulation.
 
 ### Phase 8 — Staff, operations & finances dashboard (OPS-08)
 

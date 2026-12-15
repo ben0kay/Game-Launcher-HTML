@@ -14,7 +14,7 @@ const ParkResearchPanel=(()=>{
   const body=find('body'),detail=find('detail'),filter=find('filter'),field=find('field'),layout=find('layout');
   const panes=new Map(tabIds.slice(0,3).map(id=>[id,find(id+'-nodes')]));
   let selected=null,list=false,lastActive,lastMetrics='',lastStatus='';
-  const fieldIcons={all:'🔀',rides:'🎡',commercial:'🛍',scenery:'🌳',facilities:'🏛',engineering:'⚙',infrastructure:'🛤'};
+  const fieldIcons={all:'🔀',rides:'🎡',attractions:'🎭',commercial:'🛍',scenery:'🌳',facilities:'🏛',engineering:'⚙'};
   const node=(tag,text,css)=>{
    const el=doc.createElement(tag);
    if(text!==undefined)el.textContent=text;

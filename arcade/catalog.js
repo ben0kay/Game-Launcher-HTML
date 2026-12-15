@@ -9341,11 +9341,52 @@ const GAMES = [
           },
           {
             "id": "gpt-park-research-04",
-            "title": "Phase 7 — Research branches & meaningful upgrades (RES-09)",
+            "title": "Phase 7 — Research discovery & meaningful upgrades (RES-09)",
             "items": [
-              "Expand the existing autonomous field-based research tree with branching discovery, acquired-blueprint and milestone prerequisites and meaningful alternatives such as reinforced machinery versus faster loading. Add reusable service/seating improvements where corresponding consumers and retrofit site adapters exist. Use the completed RES-07/08 registry, stat, visual, purchase and mechanic systems; no new research engine or individual project targeting.",
-              "Implement the remaining RES-UI-03 branching visual tree and RES-VIS-01 lab visual polish using shared previews, anonymous undiscovered nodes, dependency links, and existing occupied-post state. Keep mobile navigation and list fallback; decorative lab motion must be bounded and optional.",
-              "Validate cycles, dead ends and incompatible upgrades; distinguish permanent unlocks, installation requirements, operating conditions and costs. Recommend broad fields or discovered designs from visitor demand without auto-spending. Any park-wide effect requires explicit global scope and a shared modifier API. Reserve multiple simultaneous fields and scientist specializations for later expansion; test branching, exhaustion, choices and saved work."
+              "Build upon the existing game rather than recreating it. Preserve autonomous field selection, weighted discoveries, secrecy, one-time blueprint acquisition, per-building retrofit installation and existing permanent grants. Keep one research and upgrade engine; no individually targeted projects.",
+              "RES-09A establishes the revised research fields and first asset locks; RES-09B owns the R&D interface and connected visual tree (RES-UI-03); RES-09C adds working upgrades; RES-09D adds qualification-sensitive research outcomes. RES-VIS-01 is optional cosmetic work."
+            ],
+            "subphases": [
+              {
+                "id": "res-09a",
+                "title": "RES-09A — Research fields & asset unlocks (ChatGPT)",
+                "items": [
+                  "Use Rides, Attractions, Shops & Dining, Scenery & Theming, Facilities and Engineering & Upgrades. Keep the stable commercial and engineering IDs; remove the unused Infrastructure field without changing transport ownership or construction. All Fields — Random remains available.",
+                  "Register an initial set of real discoveries for Abyss Drop, Space Science Center, Garden Restaurant, Premium restroom and Grand fountain. Keep starter rides, carnival, basic food/drink, public toilets, benches, bins, paths, recruitment, staff welfare and Research Centre available. Keep existing Ferris wheel, Kraken and rapid loading IDs, fees and requirements; Abyss Drop follows the Ferris wheel blueprint.",
+                  "Use existing secret cards, discovery notifications, blueprint transactions and persistent grants. Previously placed buildings remain usable and movable without granting new construction for free. Additional research locks and final economy balancing belong to later content passes. Focused regression fixtures cover the new catalogue; full CI and device verification remain outstanding."
+                ]
+              },
+              {
+                "id": "res-09b",
+                "title": "RES-09B — R&D presentation & visual tree (ChatGPT)",
+                "items": [
+                  "Fold RES-UI-03 into this pass: default Research overview for field selection, funding, scientist output and unknown project progress; separate read-only Research Tree, Discoveries, Upgrades and Milestones tabs. Use dependency lines, anonymous undiscovered nodes, existing model previews and mobile list fallback.",
+                  "Keep one-time blueprint acquisition in Discoveries and building-specific retrofit installation in the existing inspector. Do not select individual projects from the tree or reveal undiscovered identities. Reuse the shared maximize foundation where appropriate."
+                ]
+              },
+              {
+                "id": "res-09c",
+                "title": "RES-09C — Meaningful upgrade catalogue (ChatGPT)",
+                "items": [
+                  "Add a small initial set of real ride reliability, loading, service and staff-facility upgrades through existing registry, cached effective stats, retrofit and mechanic providers. Prefer existing stat consumers and compatibility traits; only add shared effects where needed.",
+                  "Use existing prerequisites and exclusive groups for meaningful alternatives where justified. Keep research/blueprint cost separate from per-building installation. Extend tests and defer complex seat geometry, global modifiers and utility changes until their consumers are ready."
+                ]
+              },
+              {
+                "id": "res-09d",
+                "title": "RES-09D — Scientist qualifications & research outcomes (ChatGPT)",
+                "items": [
+                  "Preserve autonomous weighted projects and saved seeded RNG. Extend the existing daily breakthrough checkpoints with qualification-sensitive success, ordinary progress and bounded setbacks; higher qualifications should improve reliability as well as output.",
+                  "Keep a guaranteed eventual completion path; do not erase whole projects, charge duplicate funding, or roll per tick. Show truthful probabilities and outcomes; verify deterministic pause, speed, switching fields, funding interruption and saves. Balance with real park income."
+                ]
+              },
+              {
+                "id": "res-vis-01",
+                "title": "RES-VIS-01 — Optional Research Centre visual polish (ChatGPT)",
+                "items": [
+                  "Optional independent cosmetic pass: improve laboratory equipment, blueprints, screens and scientist-at-work poses from existing occupied-post state. Use cached meshes, bounded optional animation and existing graphics preferences; no new staff simulation."
+                ]
+              }
             ]
           },
           {
