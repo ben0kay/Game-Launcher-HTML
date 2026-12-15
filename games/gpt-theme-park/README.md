@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.524
+# GPT Theme Park — v0.5.525
+
+Test Your Strength: 2×5 starter carnival attraction, $1,100 construction, $4 per attempt, one player and two default waiting slots. Individual score target (.82) uses the existing paid walk-up lifecycle. Reuses shared primitives, signage, mallet and segmented-meter emitters and carnival effect batch. No new save fields or timers. Focused regression added; CI/browser checks pending.
 
 VIS-PERF-01C / medical risk balance — v0.5.524: existing immutable lifetime trait registry injects `injury-prone` independently at 5%. Only marked visitors enter the medical risk callback after successful passenger discharge; direct rideCompleted calls defensively enforce the same gate. Conditional defaults per marked ride exit: thrill 0.5%, gentle 0.05%, children 0.025%, scenic 0.01%; existing asset overrides and riskModifier apply to the conditional probability. Nominal population-average default rates are half the previous rates if riders have the same trait distribution. Ordinary visitors skip the medical RNG and profiler roll entirely. No per-step checks, no new save fields, no change to severity weights, manual debug incidents, existing active patient restoration, dispatch or care. As for existing spawn traits, restored patient objects receive derived traits during recreation rather than a persisted trait flag. Medical RNG progression intentionally changes. Focused tests updated; full integration/CI and device profiling pending.
 

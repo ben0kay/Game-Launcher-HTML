@@ -148,7 +148,9 @@ const ParkCarnival=(()=>{
   }
   function begin(game,entries,pay){
    game.time=0;game.flash=0;game.winner=-1;
-   const rates=entries.map(()=>.62+random()*.38),fastest=Math.max(...rates);
+   const individual=game.def.scoreTarget!==undefined;
+   if(individual)game.resultScore=0;
+   const rates=entries.map(()=>individual ? .25+random()*.75 : .62+random()*.38),fastest=individual?1:Math.max(...rates);
    game.players=entries.map(({person,quote:cost,valueTolerance},slot)=>{person.money=M.roundGuestMoney(person.money-cost);if(cost)pay(cost);
     game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;requests.delete(person);
     person.stage='carnivalPlay';person.thought='carnivalPlay';
@@ -184,8 +186,11 @@ const ParkCarnival=(()=>{
       game.time+=dt;
       for(const p of game.players)p.progress=Math.min(1,game.time/def.seconds*p.rate);
       if(game.time>=def.seconds-1e-6){
-       const winner=game.players.reduce((best,p)=>p.rate>best.rate?p:best);
-       game.winner=winner.slot;game.flash=2;game.sessions++;game.build.carnivalSessions=game.sessions;
+       const best=game.players.reduce((best,p)=>p.rate>best.rate?p:best);
+       const individual=def.scoreTarget!==undefined;
+       const winner=individual&&best.rate<def.scoreTarget?null:best;
+       if(individual)game.resultScore=best.rate;
+       game.winner=winner?.slot??-1;game.flash=2;game.sessions++;game.build.carnivalSessions=game.sessions;
        game.build.condition=Math.max(0,condition(game)-.005);
        for(const p of game.players){
         Needs.relieve(p.person,'stamina',-def.staminaCost);

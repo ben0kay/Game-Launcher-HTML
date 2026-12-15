@@ -71,7 +71,63 @@ const ParkCarnivalModels=(()=>{
    }
   }
  }
- return {carnival_water_blaster:{build:({x,z,part})=>waterBlaster(x,z,part),effect:carnivalEffects}};
+ // High striker: unique layout composed from shared equipment, meter and lettering.
+ const meterY=1.25,meterZ=-2.46,meterHeight=4.15;
+ function strengthTester(x,z){
+  const navy='#29364b',red='#c73754',gold='#f4c15b',steel='#aabed1';
+  box(x,.02,z,3.86,.12,9.76,'#526175');
+  box(x,.14,z+1.15,3.52,.055,6.85,'#39485e');
+  for(const side of [-1,1]){
+   box(x+side*1.73,.14,z,.12,.10,9.25,gold);
+   box(x+side*1.27,.14,z-2.81,.30,5.50,.58,navy);
+   box(x+side*1.27,.22,z-2.49,.12,5.22,.08,geo.surface('#39cdeb','emissive'));
+  }
+  box(x,.14,z-2.95,2.85,.48,1.66,navy);
+  box(x,.62,z-2.81,2.06,5.26,.58,red);
+  box(x,1.12,z-2.49,1.85,4.56,.025,'#111f33');
+  for(const side of [-1,1]){
+   ParkModelSignage.segmentedMeter(geo,(u,v,n)=>[x+side*.58+u,meterY+v,z+meterZ+n],{height:meterHeight});
+   rod([x+side*.19,1.12,z-2.40],[x+side*.19,5.95,z-2.40],.045,steel,6);
+  }
+  box(x,5.56,z-2.78,2.74,.42,.70,navy);
+  ParkModelSignage.welfareText(geo,x,5.64,z-2.42,'POWER',.072,'#fff0cd');
+  cylinder(x,5.98,z-2.78,.38,.20,.30,gold,12);
+  sphere(x,6.28,z-2.78,.10,.17,.10,gold,8,5);
+  box(x,.14,z-.42,1.15,.22,.95,navy);
+  cylinder(x,.36,z-.42,.39,.36,.13,geo.surface('#edbd60','paintedMetal'),12);
+  box(x,.15,z-1.38,.28,.09,1.06,steel);
+  box(x+1.35,.14,z-.92,.33,.64,.32,navy);
+  ParkModelProps.mallet(geo,[x+1.35,.78,z-.90],[x+1.35,1.74,z-.90],[0,0,1]);
+  for(const side of [-1,1])for(let i=0;i<4;i++)
+   box(x+side*.72,.201,z+2.7+i*.48,.12,.02,.22,i%2?gold:'#a8bdc9');
+ }
+ function strengthEffects(game,animate){
+  const {front,def}=game;
+  const at=(x,z,y)=>{const p=ParkCarnival.local(front,x,z);return [p.x,y,p.z];};
+  const p=game.players[0];
+  if(!p&&!game.flash||p&&!p.settled)return;
+  const t=p?Math.max(0,Math.min(1,game.time/def.seconds)):1;
+  const score=p?p.rate:game.resultScore??0;
+  const rise=Math.max(0,Math.min(1,(t-.30)/.36));
+  const level=Math.min(1,score/def.scoreTarget)*(1-(1-rise)**3),side=[front.dz,0,-front.dx];
+  if(p&&animate){
+   const angle=t<.14 ? .2+1.22*t/.14 : t<.30 ? 1.42-2.07*(t-.14)/.16 : -.65+.85*Math.min(1,(t-.30)/.25);
+   ParkModelProps.mallet(geo,at(.22,.49,1.12),at(.22,.49-1.04*Math.cos(angle),1.12+1.04*Math.sin(angle)),side);
+  }
+  for(const sign of [-1,1])ParkModelSignage.segmentedMeter(geo,(u,v,n)=>at(sign*.58+u,meterZ+n,meterY+v),{height:meterHeight,progress:level,active:true});
+  const pos=at(0,-2.32,1.18+level*4.74);
+  rod([pos[0]-side[0]*.17,pos[1],pos[2]-side[2]*.17],[pos[0]+side[0]*.17,pos[1],pos[2]+side[2]*.17],.12,geo.surface('#d2e7f5','polishedMetal'),10);
+  if(score>=def.scoreTarget&&rise>=1&&(!animate||Math.floor((game.flash||game.time)*6)%2===0)){
+   const c=geo.surface('#fff1a0','emissive');
+   for(const sign of [-1,1]){
+    const end=at(sign*.78,-2.42,6.17);
+    sphere(end[0],end[1],end[2],.10,.10,.10,c,8,5);
+    rod(at(sign*.42,-2.42,6.15),at(sign*.66,-2.42,6.35),.035,c,5);
+   }
+  }
+ }
+ return {carnival_water_blaster:{build:({x,z,part})=>waterBlaster(x,z,part),effect:carnivalEffects},
+  carnival_strength_tester:{build:({x,z})=>strengthTester(x,z),effect:strengthEffects}};
 
  }
  return {create};

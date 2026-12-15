@@ -301,6 +301,9 @@ const ParkAssetRegistry=(()=>{
      item.track.launch===item.track.return||item.track.dock<0||item.track.dock+1>=h))
      throw new Error('Invalid track profile or station anchors for '+id);
    }
+   // Individual scores opt in; existing races retain their original format.
+   if(item.carnival?.scoreTarget!==undefined&&(cat!=='carnival'||!Number.isFinite(item.carnival.scoreTarget)||item.carnival.scoreTarget<=0||item.carnival.scoreTarget>1||item.carnival.capacity!==1))
+    throw new Error('Invalid individual carnival score target for '+id);
    const recreation=item.service?.recreation;
    if(recreation!==undefined){
     const service=item.service,group=service.pairedPlay&&recreation==='experience'?'sports':{exhibition:'exhibitions',experience:'experiences'}[recreation];

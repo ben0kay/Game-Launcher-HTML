@@ -71,6 +71,14 @@ const ParkModelProps=(()=>{
   cylinder(x,1.945,-.30,.025,.025,.045,cap,8);
   box(x,1.86,-.241,.068,.042,.012,label);
  }
- return {drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ // Rigid mallet between grip and head anchors; side is a unit head axis.
+ function mallet(geo,grip,head,side,{handle='#c88a52',metal='#a1afc2',gripColor='#384057'}={}){
+  geo.rod(grip,head,.065,handle,8);
+  geo.rod(grip,grip.map((v,i)=>v+(head[i]-v)*.24),.085,gripColor,8);
+  const end=sign=>head.map((v,i)=>v+side[i]*sign*.25);
+  geo.rod(end(-1),end(1),.20,geo.surface(metal,'paintedMetal'),10);
+  for(const sign of [-1,1])geo.rod(end(sign),head.map((v,i)=>v+side[i]*sign*.29),.21,gripColor,10);
+ }
+ return {mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;

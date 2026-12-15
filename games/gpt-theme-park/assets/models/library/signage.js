@@ -119,6 +119,16 @@ const ParkModelSignage=(()=>{
   for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]])
    restroomPictograms(geo,x,3.96,z,dx,dz,{color:white});
  }
- return {wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
+ // Stepped meter: point maps horizontal, vertical and face-normal offsets.
+ function segmentedMeter(geo,point,{count=12,width=.46,height=3.6,progress=0,active=false}={}){
+  if(!Number.isSafeInteger(count)||count<1||count>64||!Number.isFinite(width)||width<=0||!Number.isFinite(height)||height<=0||!Number.isFinite(progress))throw new Error('Invalid segmented meter');
+  const filled=Math.max(0,Math.min(count,Math.floor(progress*count+1e-8)));
+  for(let i=0;i<(active?filled:count);i++){
+   const y=i*height/count,h=height/count*.68,z=active ? .025 : 0;
+   const c=active?geo.surface(i<count*.5?'#2bf6a0':i<count*.83?'#ffda4a':'#ff527a','emissive'):'#29394d';
+   geo.quad(point(-width/2,y,z),point(width/2,y,z),point(width/2,y+h,z),point(-width/2,y+h,z),c);
+  }
+ }
+ return {segmentedMeter,wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelSignage;

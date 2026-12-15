@@ -10,7 +10,7 @@ const Coaster=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 
 const id='carnival_water_blaster',point=(x,z)=>({x,z});
 const park=M.defaults();
-assert.deepEqual(M.catalogue.attractions.groups.find(g=>g.key==='carnival').ids,[id]);
+assert.deepEqual(M.catalogue.attractions.groups.find(g=>g.key==='carnival').ids,[id,'carnival_strength_tester']);
 assert.equal(M.items.carousel.cat,'rides');
 assert.deepEqual(M.buildingTags(id),['Attraction','Carnival Game','Family','Gentle','Competitive']);
 assert(M.placePaths(park,'plaza',point(16,37),point(22,37)).ok);
@@ -153,3 +153,53 @@ assert(live.sessions>=1,'normal visitor routing finds and plays the game');
 assert.equal(visitorCash,live.revenue);
 assert(passedWaitingGuests,'public paths remain usable while others wait');
 console.log('Carnival: reserved capacity, family sessions, payment, stamina, closing, rerouting, access protection, rendering and saves passed.');
+
+const strengthId='carnival_strength_tester',sd=M.items[strengthId];
+assert.deepEqual([sd.w,sd.h,sd.carnival.capacity,sd.carnival.scoreTarget],[2,5,1,.82]);
+const strengthPark=M.defaults();
+assert(M.placePaths(strengthPark,'plaza',point(16,37),point(22,37)).ok);
+assert(M.placePaths(strengthPark,'garden',point(19,38),point(19,39)).ok);
+const sp=M.shopPlacement(strengthPark,strengthId,point(17,37),0);
+const {build:sb}=M.place(strengthPark,strengthId,sp.x,sp.z,sp.rot);
+assert(sb);
+strengthPark.minutes=sb.completesAt;M.finishConstruction(strengthPark.builds,strengthPark.minutes);
+let roll=0,strengthPaid=0;
+const strength=C.create(()=>roll);
+strength.sync(strengthPark.builds,V.graph(strengthPark.builds));
+const sg=strength.games.get(M.ownerKey(sb));assert(sg.ready);
+const until=fn=>{for(let i=0;i<600&&!fn();i++)strength.tick(.1,c=>strengthPaid+=c);assert(fn());};
+for(const [i,r,won] of [[0,.1,false],[1,.99,true]]){
+ roll=0;const g=customer(100+i,sg.entry);
+ assert(strength.reserve(g,[g]));roll=r;
+ until(()=>sg.players.length===1);assert.equal(g.money,6);
+ until(()=>sg.sessions===i+1);
+ assert.equal(sg.winner,won?0:-1);assert.equal(sg.resultScore,.25+r*.75);
+ assert.equal(g.mood,60+7+(won?7:0));
+ until(()=>!sg.flash&&!strength.protects(sb));
+}
+assert.equal(strengthPaid,8);assert.equal(sb.carnivalRevenue,8);
+const geometry=require('../games/gpt-theme-park/assets/models/geometry.js');
+const props=require('../games/gpt-theme-park/assets/models/library/props.js');
+const signage=require('../games/gpt-theme-park/assets/models/library/signage.js');
+const verts=[],geo=geometry.create(()=>verts);
+const models=vm.runInNewContext(fs.readFileSync(path.join(dir,'assets/models/carnival.js'),'utf8')+'\nParkCarnivalModels',{ParkModelProps:props,ParkModelSignage:signage});
+const visual=models.create(geo,C)[strengthId];visual.build({x:0,z:0});
+assert(verts.length>0&&verts.every(Number.isFinite));
+for(let i=0;i<verts.length;i+=10)assert(Math.abs(verts[i])<=2&&verts[i+1]>=0&&verts[i+1]<=sd.height+1e-6&&Math.abs(verts[i+2])<=5);
+for(let rot=0;rot<4;rot++){
+ const front=M.shopFront({id:strengthId,x:12,z:12,rot});
+ assert.equal(M.frontageTiles(front).length,2);
+ for(const animate of [true,false]){
+  for(const time of [.6,1.5,3.6,5]){
+   verts.length=0;visual.effect({front,def:sd.carnival,time,players:[{settled:true,rate:.96}],flash:0},animate);
+   assert(verts.length>0&&verts.every(Number.isFinite));
+   for(let i=0;i<verts.length;i+=10){
+    const dx=verts[i]-front.x,dz=verts[i+2]-front.z;
+    assert(Math.abs(dx*front.dz-dz*front.dx)<=2&&Math.abs(dx*front.dx+dz*front.dz)<=5&&verts[i+1]>=0&&verts[i+1]<=sd.height+1e-6);
+   }
+  }
+  verts.length=0;visual.effect({front,def:sd.carnival,time:5,players:[],flash:1,resultScore:.94},animate);
+  assert(verts.length>0&&verts.every(Number.isFinite));
+ }
+}
+console.log('Strength tester: win/loss, payment, footprint and rotated active/result meshes.');
