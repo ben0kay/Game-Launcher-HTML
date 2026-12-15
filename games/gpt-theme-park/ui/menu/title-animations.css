@@ -73,3 +73,33 @@ body:not(.park-active):has(#title-screen[data-cinematic="golden-hour"]:not([hidd
  #title-screen[data-cinematic="golden-hour"]{--film-bar:clamp(18px,5vh,42px);background:linear-gradient(0deg,#081626f5 0%,#0a192ce6 29%,#0a192c52 52%,transparent 76%)}
 }
 @media(max-height:500px) and (orientation:landscape){#title-screen[data-cinematic="golden-hour"]{--film-bar:22px}}
+
+/* Clear summer film: sky behind the transparent world, not painted over rides.
+   The optional directional blur is a small screen-space shutter approximation. */
+body:not(.park-active):has(#title-screen[data-cinematic="clear-day"]:not([hidden])){
+ background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%20900%22%20preserveAspectRatio%3D%22xMidYMin%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22c%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.53%22%20stop-color%3D%22%23fbfdff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c4dce9%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-15%25%22%20y%3D%22-35%25%22%20width%3D%22130%25%22%20height%3D%22170%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22url(%23c)%22%20filter%3D%22url(%23b)%22%20opacity%3D%22.91%22%3E%3Cpath%20d%3D%22M-95%20168Q-42%20118%2014%20135Q48%2080%20104%20100Q143%2041%20212%2074Q251%2064%20280%20111Q349%2091%20375%20139Q426%20137%20460%20168Q421%20202%20249%20196L-95%20196Z%22%2F%3E%3Cpath%20d%3D%22M860%20126Q900%20101%20958%20112Q984%2050%201042%2069Q1090%2027%201146%2067Q1202%2036%201250%2095Q1300%2078%201338%20123Q1425%20114%201463%20154Q1330%20177%201165%20164L870%20160Z%22%2F%3E%3Cpath%20d%3D%22M500%20263Q538%20229%20585%20242Q619%20197%20671%20215Q710%20190%20750%20229Q805%20219%20831%20250Q880%20245%20900%20276Q781%20295%20614%20284Z%22%2F%3E%3Cpath%20d%3D%22M1320%20320Q1377%20273%201438%20289Q1492%20239%201543%20278Q1597%20253%201651%20302L1665%20350Q1510%20363%201320%20338Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23f6fcff%22%20opacity%3D%22.49%22%20filter%3D%22url(%23b)%22%3E%3Cellipse%20cx%3D%22367%22%20cy%3D%22309%22%20rx%3D%22155%22%20ry%3D%2215%22%2F%3E%3Cellipse%20cx%3D%221083%22%20cy%3D%22332%22%20rx%3D%22170%22%20ry%3D%2216%22%2F%3E%3Cellipse%20cx%3D%22870%22%20cy%3D%22384%22%20rx%3D%22125%22%20ry%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center top / cover no-repeat,linear-gradient(180deg,#278ed6 0%,#55b7ec 28%,#a6d9f3 53%,#e5f3f6 76%,#deedd8 100%);
+}
+body:not(.park-active):has(#title-screen[data-cinematic="clear-day"]:not([hidden])) #world{
+ filter:contrast(1.10) saturate(1.13) brightness(1.04);
+}
+body:not(.park-active):has(#title-screen[data-cinematic="clear-day"][data-film-moving]:not([hidden])) #world{
+ filter:contrast(1.10) saturate(1.13) brightness(1.04) url(#title-motion-blur);
+}
+#title-screen[data-cinematic="clear-day"]{
+ --film-bar:clamp(26px,8.5vh,94px);--film-sun-x:75%;--film-sun-y:15%;--film-sun-strength:1;
+ background:linear-gradient(90deg,#06101eec 0%,#0a1928c9 24%,#0a182946 42%,transparent 67%);
+}
+#title-screen[data-cinematic="clear-day"]::after{
+ content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background:
+  linear-gradient(to bottom,#030509 0 var(--film-bar),transparent var(--film-bar) calc(100% - var(--film-bar)),#030509 calc(100% - var(--film-bar)) 100%),
+  radial-gradient(ellipse at 65% 42%,transparent 38%,rgba(5,12,20,.10) 68%,rgba(5,12,20,.46) 100%),
+  radial-gradient(ellipse at var(--film-sun-x) var(--film-sun-y),rgba(255,255,248,calc(.88 * var(--film-sun-strength))) 0%,rgba(255,251,231,calc(.30 * var(--film-sun-strength))) 2%,rgba(245,250,255,calc(.12 * var(--film-sun-strength))) 12%,transparent 38%),
+  conic-gradient(from 0deg at var(--film-sun-x) var(--film-sun-y),transparent 0deg 95deg,rgba(245,250,255,calc(.08 * var(--film-sun-strength))) 104deg,transparent 115deg 128deg,rgba(255,251,234,calc(.10 * var(--film-sun-strength))) 140deg,transparent 151deg 163deg,rgba(245,250,255,calc(.07 * var(--film-sun-strength))) 170deg,transparent 182deg 195deg,rgba(245,250,255,calc(.10 * var(--film-sun-strength))) 207deg,transparent 222deg 360deg);
+}
+#title-screen[data-cinematic="clear-day"]::before{background:#030509}
+#title-screen[data-cinematic="clear-day"] .scene-caption{bottom:calc(var(--film-bar) + 16px);right:clamp(24px,4vw,64px);background:none;border:0;box-shadow:none;color:#f1f7ff;font-size:10px;letter-spacing:.19em;font-weight:650;text-shadow:0 1px 5px #000;padding:0}
+@media(max-width:760px) and (orientation:portrait){
+ #title-screen[data-cinematic="clear-day"]{--film-bar:clamp(18px,5vh,42px);background:linear-gradient(0deg,#081626f5 0%,#0a192ce6 29%,#0a192c52 52%,transparent 76%)}
+}
+@media(max-height:500px) and (orientation:landscape){#title-screen[data-cinematic="clear-day"]{--film-bar:22px}}

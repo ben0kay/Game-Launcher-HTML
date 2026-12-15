@@ -7,7 +7,9 @@ const ParkMenuCinematic=(()=>{
   'warm-film':Object.freeze({id:'warm-film',fadeIn:.9,fadeOut:.85}),
   'golden-hour':Object.freeze({id:'golden-hour',fadeIn:.9,fadeOut:.85,expanded:true,
    lighting:Object.freeze({direction:Object.freeze([.437,.342,-.832]),ambient:Object.freeze([1,.96,.86]),intensity:1.85,fill:.82}),
-   sunRays:true})
+   sunRays:true}),
+  'clear-day':Object.freeze({id:'clear-day',fadeIn:.9,fadeOut:.85,expanded:true,motionBlur:true,
+   lighting:Object.freeze({direction:Object.freeze([.437,.342,-.832]),ambient:Object.freeze([.99,1,1.04]),intensity:1.36,fill:.96}),sunRays:true})
  });
  function timeline(profileId,definitions){
   const profile=profiles[profileId];
@@ -34,14 +36,16 @@ const ParkMenuCinematic=(()=>{
   return Object.freeze({profileId,duration,shots:Object.freeze(shots),sample});
  }
  function create(screen){
-  let lastProfile=null,lastFade=null,lastSun='';
-  function apply(profileId,fade=0){
+  let lastProfile=null,lastFade=null,lastSun='',lastMoving=false;
+  function apply(profileId,fade=0,moving=false){
    if(profileId!==null&&!profiles[profileId])throw Error('Unknown cinematic look: '+profileId);
    if(profileId!==lastProfile){
     if(profileId===null)delete screen.dataset.cinematic;
     else screen.dataset.cinematic=profileId;
     lastProfile=profileId;
    }
+   const blur=!!profiles[profileId]?.motionBlur&&moving;
+   if(blur!==lastMoving){if(blur)screen.dataset.filmMoving='true';else delete screen.dataset.filmMoving;lastMoving=blur}
    const next=Math.round(clamp(fade,0,1)*100)/100;
    if(next!==lastFade){screen.style.setProperty('--title-clip-fade',String(next));lastFade=next}
   }

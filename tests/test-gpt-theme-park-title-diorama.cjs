@@ -31,3 +31,23 @@ assert.equal(frame(1.25,true).length,moving.length-2);
 for(let i=0;i<200;i++){const calls=frame(i*Math.PI/100);assert(calls.length<=17);assert(calls.length>=15)}
 assert.equal(uploads,count,'menu motion must not upload geometry');
 console.log('Title diorama cached geometry, finite animation poses, static repeatability and compact crowd passed.');
+
+const filmFrame=(seconds,compact=false)=>{
+ const draws=[];prepared.draw((m,...args)=>{assert(m.count>0);for(const v of args)if(v&&typeof v==='object'&&!Array.isArray(v))assert([v.x,v.y,v.z,...v.side,...v.up,...v.forward].every(Number.isFinite));draws.push([m.id,args]);},seconds*.15,compact,true,seconds);return draws;
+};
+const filmStart=filmFrame(0),filmUploads=uploads,filmLater=filmFrame(1);
+assert(filmUploads>count);
+assert.equal(filmStart.length,filmLater.length);
+for(let i=2;i<10;i++){
+ const a=filmStart[i][1][5],b=filmLater[i][1][5];
+ assert.deepEqual(a.up,[0,1,0]);assert.deepEqual(b.up,[0,1,0]);
+ assert(Math.abs(Math.hypot(a.x-20.4,a.y-5.8)-4.1)<1e-6);
+}
+const firstCar=12,firstWalker=15;
+assert(Math.hypot(filmLater[firstCar][1][5].x-filmStart[firstCar][1][5].x,filmLater[firstCar][1][5].z-filmStart[firstCar][1][5].z)>2);
+const a=filmStart[firstWalker][1][5],b=filmLater[firstWalker][1][5];
+assert(Math.hypot(b.x-a.x,b.z-a.z)<=scene.filmPace.walk+.01);
+for(let i=0;i<100;i++)filmFrame(i*.25,true);
+assert.equal(uploads,filmUploads,'film buffers are reused');
+assert.deepEqual(frame(0),atRest,'overview unchanged after cinematic');
+console.log('Film pacing, upright cabins, cached detail and original title parity passed.');

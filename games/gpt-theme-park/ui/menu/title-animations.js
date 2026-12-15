@@ -11,7 +11,7 @@ const ParkMenuAnimations=(()=>{
    z:20.7-6.55*(.87*t+.13*ease),
    heading:Math.PI-.35+.12*ease,pitch:.10+.10*ease};
  }
- const film=Cinema.timeline('golden-hour',[
+ const film=Cinema.timeline('clear-day',[
   {id:'plaza-walk',seconds:duration,pose:walkPose,eyeHeight:.96}
  ]);
  const shots=Object.freeze([
@@ -19,11 +19,11 @@ const ParkMenuAnimations=(()=>{
   Object.freeze({id:'visitor-walk',label:'Visitor walk',caption:'SUNSHINE MEADOWS  ·  A DAY AT THE PARK',duration,film})
  ]);
  function fadeAt(seconds){
-  const p=Cinema.profiles['golden-hour'];
+  const p=Cinema.profiles['clear-day'];
   return Math.max(1-Cinema.smooth(seconds/p.fadeIn),1-Cinema.smooth((duration-seconds)/p.fadeOut));
  }
  function create({canvas,screen,button,caption,scene,invalidate,cameraFactory=ParkPerspectiveCamera.create}){
-  let index=0,elapsed=0,camera=null;
+  let index=0,elapsed=0,worldSeconds=0,camera=null;
   const cinematic=Cinema.create(screen);
   function labels(){
    const shot=shots[index],next=shots[(index+1)%shots.length];
@@ -34,7 +34,7 @@ const ParkMenuAnimations=(()=>{
   }
   function next(){
    if(!scene.available)return;
-   index=(index+1)%shots.length;elapsed=0;labels();
+   index=(index+1)%shots.length;elapsed=0;worldSeconds=0;labels();
    if(!shots[index].film){scene.setTitleCamera(null);cinematic.clear()}
    invalidate();
   }
@@ -42,12 +42,12 @@ const ParkMenuAnimations=(()=>{
    const film=shots[index].film;
    if(!film)return;
    camera??=cameraFactory(canvas,{minX:-24,maxX:58,minZ:-38,maxZ:32});
-   if(moving)elapsed=(elapsed+Math.max(0,dt))%film.duration;
+   if(moving){const step=Math.max(0,dt);worldSeconds+=step;elapsed=(elapsed+step)%film.duration}
    const frame=film.sample(moving?elapsed:film.duration*.4);
    const pose=frame.shot.pose(frame.time);
    camera.freePose(pose,frame.shot.eyeHeight);
-   scene.setTitleCamera(camera,Cinema.profiles[film.profileId]);
-   cinematic.apply(film.profileId,moving?frame.fade:0);
+   scene.setTitleCamera(camera,Cinema.profiles[film.profileId],moving?worldSeconds:film.duration*.4);
+   cinematic.apply(film.profileId,moving?frame.fade:0,moving);
    cinematic.aimSun(film.profileId,camera,{...pose,y:pose.y+frame.shot.eyeHeight},canvas);
   }
   button.disabled=!scene.available;
