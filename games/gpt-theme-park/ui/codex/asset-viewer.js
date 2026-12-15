@@ -20,6 +20,7 @@ const ParkAssetViewer=(()=>{
    // Combine instructions and metadata in one bottom grid row on small screens.
    const bottom=el('div','asset-viewer-bottom');bottom.append(status,info);dialog.append(bottom);
    let engine=null,frame=null,observer=null,closed=false,staticFallback=false,state=renderer.camera();
+   let immersive=false,playing=false,detailLoaded=false,canAnimate=false,elapsed=0,lastTime=null;
    const points=new Map(),abort=new AbortController(),opts={signal:abort.signal};
    const current={dialog,cleanup};session=current;
    function cleanup(){
@@ -31,9 +32,11 @@ const ParkAssetViewer=(()=>{
    }
    function schedule(){
     if(closed||!engine||frame!==null||doc.hidden)return;
-    frame=view.requestAnimationFrame(()=>{frame=null;if(closed||!engine||doc.hidden)return;
+    frame=view.requestAnimationFrame(now=>{frame=null;if(closed||!engine||doc.hidden)return;
+     if(playing){if(lastTime!==null)elapsed+=Math.min(.1,Math.max(0,(now-lastTime)/1000));lastTime=now;}
      const rect=viewport.getBoundingClientRect();
-     engine.draw(state,rect.width,rect.height,view.devicePixelRatio||1);
+     engine.draw(state,rect.width,rect.height,view.devicePixelRatio||1,immersive,playing?elapsed:null);
+     if(playing)schedule();
     });
    }
    function update(yaw=state.yaw,pitch=state.pitch,zoom=state.zoom){state=renderer.camera(yaw,pitch,zoom);schedule();}
@@ -47,8 +50,29 @@ const ParkAssetViewer=(()=>{
    button('↶','Rotate left',()=>rotate(40,0));button('↑','Tilt up',()=>rotate(0,32));
    button('↓','Tilt down',()=>rotate(0,-32));button('↷','Rotate right',()=>rotate(-40,0));
    button('−','Zoom out',()=>zoom(1/1.25));button('+','Zoom in',()=>zoom(1.25));button('Reset','Reset camera',reset);
+   const mode=button('Immersive','Show immersive detail',()=>{
+    if(!engine)return;
+    if(!immersive&&!detailLoaded){
+     let detail;try{detail=preview.captureImmersive({id},asset);}catch{}
+     if(!detail||!engine.setDetail?.(detail)){status.textContent='Immersive preview unavailable.';mode.hidden=true;return;}
+     detailLoaded=true;canAnimate=detail.animated;
+    }
+    immersive=!immersive;playing=false;elapsed=0;lastTime=null;
+    mode.textContent=immersive?'Standard':'Immersive';mode.setAttribute('aria-pressed',String(immersive));
+    play.hidden=!immersive||!canAnimate;play.textContent='Play animation';play.setAttribute('aria-pressed','false');
+    status.textContent=immersive?'Immersive detail · Drag to orbit · Pinch or scroll to zoom':'Drag to orbit · Pinch or scroll to zoom';
+    schedule();
+   });
+   mode.classList.add('asset-viewer-mode');mode.setAttribute('aria-pressed','false');
+   mode.hidden=!preview?.hasImmersive?.(id);
+   const play=button('Play animation','Play or stop demonstration animation',()=>{
+    if(!immersive||!canAnimate)return;
+    playing=!playing;elapsed=0;lastTime=null;play.textContent=playing?'Stop animation':'Play animation';
+    play.setAttribute('aria-pressed',String(playing));schedule();
+   });
+   play.hidden=true;play.setAttribute('aria-pressed','false');
    function fallback(){
-    if(closed||staticFallback)return;staticFallback=true;
+    if(closed||staticFallback)return;staticFallback=true;playing=false;
     if(frame!==null)view.cancelAnimationFrame(frame);frame=null;
     observer?.disconnect();observer=null;
     const oldEngine=engine;engine=null;oldEngine?.dispose();points.clear();toolbar.hidden=true;
@@ -79,7 +103,7 @@ const ParkAssetViewer=(()=>{
     const actions={ArrowLeft:()=>rotate(40,0),ArrowRight:()=>rotate(-40,0),ArrowUp:()=>rotate(0,32),ArrowDown:()=>rotate(0,-32),'+':()=>zoom(1.25),'=':()=>zoom(1.25),'-':()=>zoom(.8),Home:reset};
     if(!engine||!actions[e.key])return;e.preventDefault();e.stopPropagation();actions[e.key]();
    },opts);
-   doc.addEventListener('visibilitychange',()=>{if(doc.hidden){if(frame!==null)view.cancelAnimationFrame(frame);frame=null;}else schedule();},opts);
+   doc.addEventListener('visibilitychange',()=>{lastTime=null;if(doc.hidden){if(frame!==null)view.cancelAnimationFrame(frame);frame=null;}else schedule();},opts);
    view.addEventListener('resize',schedule,opts);
    try{
     doc.body.append(dialog);dialog.showModal();

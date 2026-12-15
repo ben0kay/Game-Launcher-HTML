@@ -127,7 +127,18 @@ const ParkCarnivalModels=(()=>{
   for(const sign of [-1,1])rod([sign*.14,0,0],[sign*.25,.10,0],.026,gold,5);
   ParkModelSignage.shopText(geo,'WIN',0,.15,.02,.42,.12,gold,'WIN');
  }
+ // Isolated authored demo, never registered as a live carnival session.
+ function waterBlasterDemo(building){
+  const players=[0,1,2,3].map(slot=>({slot,settled:true}));
+  const game={build:building,ready:true,time:0,players:[],flash:0,winner:-1};
+  return {services:{carnivalFor:b=>b===building?game:null},samples:[1,9],seek(seconds){
+   const t=seconds==null?-1:seconds%12;
+   game.time=t>=0&&t<8?t+.01:0;game.players=game.time>0?players:[];
+   game.flash=t>=8&&t<10?10-t:0;game.winner=game.flash>0?1:-1;
+  }};
+ }
  const waterBlasterDetail={
+  demo:waterBlasterDemo,
   bounds:{height:1.50,radius:4.65},
   static:{build:waterBlasterFascia},
   animated:{build:waterBlasterSplash,variant:(b,p,s)=>activeMask(gameFor(b,s))||null,

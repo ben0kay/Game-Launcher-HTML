@@ -103,7 +103,13 @@ const ParkKioskModels=(()=>{
   for(const X of [.43,.77])rod([X,2.04,1.53],[X,2.10,1.53],.012,metal,4);
  }
  const burgerWorkerVisible=(b,park,services)=>services?.serviceAge?.(b)!=null;
+ // Preview-only service clock, independent of the actual shop manager.
+ function serviceDemo(){
+  let age=Infinity;
+  return {services:{serviceAge:()=>age},samples:[1],seek(seconds){age=seconds==null?Infinity:seconds%4;}};
+ }
  const burgerDetail={
+  demo:serviceDemo,
   bounds:{height:1.25,radius:2.65},
   static:{build:burgerKitchen},
   attachments:[
@@ -202,6 +208,7 @@ const ParkKioskModels=(()=>{
  }
  const lemonadeWorkerVisible=(building,park,services)=>services?.serviceAge?.(building)!=null;
  const lemonadeDetail={
+  demo:serviceDemo,
   bounds:{height:1.45,radius:2.55},
   static:{build:lemonadeEquipment},
   attachments:[

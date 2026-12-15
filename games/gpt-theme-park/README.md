@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.560
+# GPT Theme Park — v0.5.561
+
+IPD-04 — Park Guide immersive model viewer: full-screen asset inspection gains an automatic Standard/Immersive toggle for registered detailed assets and optional Play/Stop animation. Existing touch orbit, pinch, keyboard and zoom remain intact. Burger, Lemonade and Water Blaster Race reuse their actual immersive layers, default prices and isolated demonstration clocks. Cached local buffers are transformed with shader uniforms; no per-frame mesh rebuilds, live park transactions, audio or visitor interaction. Standard thumbnails and triangle counts unchanged. Isolated actual-model, rest/active/winner pose, base parity, GPU upload and disposal checks passed with a mock WebGL context. Live desktop/mobile visual and full CI validation pending.
 
 DEV-TUNE-01: Settings → Developer adds registry-driven staff stamina consumption/recovery, hunger, thirst and toilet accumulation multipliers (0–3×, .05 steps, neutral 1×). Existing device-local preferences normalize/persist values; defaults and dedicated tuning reset restore neutral values. Crew reads one current preference snapshot per funded tick and passes it through the existing staff needs integrator, including continuous leisure recovery. Existing visitors, one-off service relief, thresholds, movement policy, job durations, save format and default balance unchanged. No extra simulation loop. Future controls extend the descriptor registry and owning engine; full browser/CI verification pending.
 

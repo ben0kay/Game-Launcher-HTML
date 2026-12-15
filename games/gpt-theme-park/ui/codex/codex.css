@@ -48,6 +48,8 @@
 #asset-viewer .asset-viewer-viewport img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
 #asset-viewer .asset-viewer-toolbar{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
 #asset-viewer button{min-width:42px;min-height:42px;border:1px solid #456078;border-radius:7px;padding:6px 12px;background:#243b51;color:#e0ebf5;font-weight:700;font-size:14px}
+#asset-viewer button.asset-viewer-mode{border-color:#79c5d7;color:#bde9f0}
+#asset-viewer button[aria-pressed="true"]{background:#315d70;border-color:#91d9ed;color:#fff}
 #asset-viewer button:focus-visible{outline:2px solid #91d9ed;outline-offset:2px}
 #asset-viewer .asset-viewer-status{text-align:center;min-height:16px}
 #asset-viewer .asset-viewer-info{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
