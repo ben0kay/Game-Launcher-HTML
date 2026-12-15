@@ -1794,6 +1794,8 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 - Each new rain event gives nonowners one independent 20% roll over ten simulation seconds, including new arrivals. Owned umbrellas equip immediately when poses permit. Seek the nearest reachable affordable shop ahead of ride approaches but after urgent toilet access; no queue or retry at full shops. Cancel unpaid purchases on rain stop. Existing service and ride occupants finish safely. Browser/full CI verification pending.
 - Supersedes spawn-time age preference and ordinary browsing. Tune chance and window in merchandise metadata; no additional dry-weather population pass or new save fields.
 
+Facility proximity follow-up (v0.5.405): use shared squared entrance distance for weather shops, retail browsing and need-specific facility choice; no global distance-map retention or hard radius. Preserve ordinary route reachability, urgency, family dining, and attraction selection. Integrated verification pending.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`

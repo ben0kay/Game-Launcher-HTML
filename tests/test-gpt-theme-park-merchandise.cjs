@@ -76,3 +76,15 @@ current=sun;for(const g of seekers)decisions.clear(g);
 for(let i=0;i<300;i++)retail.tick(.1,n=>sales+=n);
 assert.equal(sales,5);assert(seekers.every(g=>!g.merchandise&&g.money===20));
 console.log('RAINWEAR-03: staggered repeat rain decisions, late arrival, ownership, no queue and canceled payment passed.');
+
+// Proximity uses entrance coordinates, not insertion order or retained BFS distance fields.
+const Urgency=require(path.join(dir,'simulation/visitors/urgency.js'));
+const near={def:{effects:{toilet:{threshold:60},hunger:{threshold:60}}}},far={def:{effects:{toilet:{threshold:60},hunger:{threshold:60}}}},drink={def:{effects:{thirst:{threshold:60}}}};
+const needs={toilet:90,hunger:90,thirst:90,stamina:90};
+const baseChoices=[{shop:far,weight:1},{shop:near,weight:1},{shop:drink,weight:1}];
+const baseline=Urgency.distribution(needs,baseChoices,null,{explore:1});
+const ranked=Urgency.distribution(needs,[{...baseChoices[0],distance:100},{...baseChoices[1],distance:4},{...baseChoices[2],distance:25}],null,{explore:1});
+assert.deepEqual(ranked.probabilities,baseline.probabilities);
+assert(!ranked.options.some(o=>o.shop===far));assert(ranked.options.some(o=>o.shop===near&&o.channel==='toilet'));assert(ranked.options.some(o=>o.shop===near&&o.channel==='food'));assert(ranked.options.some(o=>o.shop===drink&&o.channel==='drink'));
+assert.equal(require(path.join(dir,'simulation/visitors/route-choice.js')).distanceTo,undefined);
+console.log('Facility proximity: per-need destination ranking and unchanged channel probabilities passed.');

@@ -28,10 +28,10 @@ const ParkVisitorUrgency=(()=>{
    if(!group){group={probability,options:[]};groups.set(need,group)}
    group.options.push(option);
   }
-  for(const {shop,weight} of services){
+  for(const {shop,weight,distance} of services){
    if(!(weight>0))continue;
    for(const [need,effect] of Object.entries(shop.def.effects??{})){
-    if(earlyEligible(guest,need,effect.threshold))offer(need,{channel:channels[need]??'service',shop,weight},effect.threshold);
+    if(earlyEligible(guest,need,effect.threshold))offer(need,{channel:channels[need]??'service',shop,weight,distance},effect.threshold);
    }
   }
   if(seat)offer('stamina',{channel:'rest',seat,weight:1});
@@ -39,8 +39,13 @@ const ParkVisitorUrgency=(()=>{
   for(const group of groups.values()){survival*=1-group.probability;group.weight=group.probability/(1-group.probability);weightSum+=group.weight}
   const share=Math.min(.99,1-survival),options=[];
   if(weightSum>0)for(const group of groups.values()){
-   const total=group.options.reduce((n,o)=>n+o.weight,0);
-   for(const option of group.options)options.push({...option,probability:share*group.weight/weightSum*option.weight/total});
+   // Preserve the need probability, but choose the nearest eligible facility within it.
+   // Options without proximity metadata (custom providers, family overrides) keep legacy weights.
+   let nearest=Infinity;
+   for(const option of group.options)if(Number.isFinite(option.distance))nearest=Math.min(nearest,option.distance);
+   const candidates=nearest<Infinity&&group.options.every(o=>Number.isFinite(o.distance))?group.options.filter(o=>o.distance===nearest):group.options;
+   const total=candidates.reduce((n,o)=>n+o.weight,0);
+   for(const option of candidates)options.push({...option,probability:share*group.weight/weightSum*option.weight/total});
   }
   const probabilities={};for(const id of serviceIds)probabilities[id]=0;
   for(const [channel,probability] of Object.entries(recreation)){

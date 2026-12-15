@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.404
+# GPT Theme Park — v0.5.405
+
+Facility proximity — v0.5.405: visitors choose the nearest eligible food, drink, toilet and retail facility by squared straight-line distance to its cached public entrance. Need probabilities, family dining preference, capacity, price and access checks remain; ride and indoor attraction preferences are unchanged. Umbrella shops skip currently full destinations and preserve the 20% staggered roll and one attempt per shower. Shared navigation no longer retains per-route distance arrays. No hard radius or new save fields. Integrated verification pending.
 
 RAINWEAR-03 — v0.5.404: Each new rain event gives nonowners one independent 20% roll over ten simulation seconds, including new arrivals. Owned umbrellas equip immediately when poses permit. Seek the nearest reachable affordable shop ahead of ride approaches but after urgent toilet access; no queue or retry at full shops. Cancel unpaid purchases on rain stop. Existing service and ride occupants finish safely. Browser/full CI verification pending. No new weather engine or save fields.
 

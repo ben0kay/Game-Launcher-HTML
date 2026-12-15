@@ -24,6 +24,18 @@ const ParkShops=(()=>{
   return false;
  }
  const {center}=Movement;
+ // Compare squared world-space distance to the public entrance. No extra route field.
+ function proximity(g,shop){
+  const p=shop.entryPoint;if(!p)return Infinity;
+  const from=Number.isFinite(g.x)&&Number.isFinite(g.z)?g:Number.isInteger(g.node)&&g.node>=0?center(g.node):null;
+  if(!from)return Infinity;
+  const dx=from.x-p.x,dz=from.z-p.z;return dx*dx+dz*dz;
+ }
+ function nearest(g,records,allowed=()=>true){
+  let best=null,distance=Infinity;
+  for(const shop of records){if(!allowed(shop))continue;const d=proximity(g,shop);if(!best||d<distance){best=shop;distance=d;}}
+  return best;
+ }
  function access(build,net) {
   const f=M.shopFront(build);
   const key=p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
@@ -157,7 +169,7 @@ const ParkShops=(()=>{
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
   function browseRoom(shop){if(shop.def.pairedPlay&&Pair.busy(shop))return 0;return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
-  function browseOffer(g){const pool=indoorShops.filter(shop=>browseRoom(shop)>0&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return pool.length?{pool}:null}
+  function browseOffer(g){const shop=nearest(g,indoorShops,shop=>browseRoom(shop)>0&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return shop?{pool:[shop]}:null}
   function attractionOffer(g,channel){
    const pool=attractions.get(channel)?.filter(shop=>browseRoom(shop)>0&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
    if(!pool?.length)return null;
@@ -177,7 +189,7 @@ const ParkShops=(()=>{
     const id=M.ownerKey(build),point=access(build,net);
     const previous=shops.get(id);
     const shop=previous?.build===build?previous:{id,line:[],indoorGuests:[],departing:[],served:0,revenue:0,browseClaims:new Set()};
-    Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?RouteChoice.routeMap(net,point.entry,shop.route):null});
+    Object.assign(shop,{build,def,front:M.shopFront(build),access:point,entryPoint:point?center(point.entry):null,route:point?RouteChoice.routeMap(net,point.entry,shop.route):null});
     if(def.indoor){
      const {x,z,dx,dz,edge}=shop.front;
      const inset=def.doorInset??.55;
@@ -210,36 +222,29 @@ const ParkShops=(()=>{
     else {if(!attractions.has(channel))attractions.set(channel,[]);attractions.get(channel).push(shop);}
    }
   }
-  // Rainwear uses cached route distances and checks room only on arrival.
+  // Rainwear compares nearby entrances; actual travel still uses cached next hops.
   function weatherTripAvailable(g,shop){
    return !!shop&&available(shop)&&eligible(g,shop.def)&&Number.isFinite(g.money)&&g.money>=price(shop)&&Merchandise.isWeatherItem(shop.def.merchandise)&&Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())&&!g.rainwearTripCancelled;
   }
   function weatherDestination(g){
-   let best=null,distance=Infinity;
-   for(const shop of weatherShops){
-    if(!weatherTripAvailable(g,shop))continue;
-    const d=RouteChoice.distanceTo(shop.route,g.node);
-    if(d>=0&&d<distance){best=shop;distance=d;}
-   }
-   return best;
+   return nearest(g,weatherShops,shop=>weatherTripAvailable(g,shop)&&canEnterCurrent(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
   }
   // The same candidate/weight computation drives live selection and lab previews.
   function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null){
    if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
    const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canEnterCurrent(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
+   if(need){const shop=nearest(g,choices);return shop?[{shop,weight:1,distance:proximity(g,shop)}]:[];}
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
    if(together)return [{shop:together,weight:1}];
    const quickPreference=indoor?0:Math.max(0,(g.personality?.activity??1)-1);
    const quick=quickPreference&&choices.some(shop=>shop.def.activity==='dining');
-   return choices.map(shop=>({shop,weight:quick&&!shop.def.indoor?1+2*quickPreference:1}));
+   return choices.map(shop=>({shop,weight:quick&&!shop.def.indoor?1+2*quickPreference:1,distance:proximity(g,shop)}));
   }
   function destination(g,random,indoor=false){
    if(indoor&&!indoorShops.length)return null;
-   const choices=serviceChoices(g,indoor),roll=random();
-   let remaining=roll*choices.reduce((sum,c)=>sum+c.weight,0);
-   for(const c of choices)if((remaining-=c.weight)<0)return c.shop;
-   return null;
+   const choices=serviceChoices(g,indoor);
+   return nearest(g,choices.map(c=>c.shop));
   }
   function audit(g,selected){
    if(!demand)return;
