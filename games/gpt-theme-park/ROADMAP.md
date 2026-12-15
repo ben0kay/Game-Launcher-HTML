@@ -1800,6 +1800,10 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 Facility proximity follow-up (v0.5.405): use shared squared entrance distance for weather shops, retail browsing and need-specific facility choice; no global distance-map retention or hard radius. Preserve ordinary route reachability, urgency, family dining, and attraction selection. Integrated verification pending.
 
+#### Environmental comfort — ENV-01A/B (ChatGPT)
+
+**Implemented v0.5.409; integrated verification pending.** Reuse ParkNeeds environmental loss and the existing rain-event state. Configurable age bands, equipped rainwear, sheltered indoor visits and existing leaving-state freeze. Existing litter exposure remains additive. Ride and carnival exposure metadata, dedicated shelters, ponchos and temperature are deferred. No new save fields, guest scans or comfort meter.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`

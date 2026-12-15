@@ -458,11 +458,11 @@ const ParkVisitors=(()=>{
     const needsProfile=g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
     const scenery=needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0;
-    let environmentLoss=0;
+    let environmentLoss=rainActive?Needs.environmentRate('rain',g,needsProfile)*Calendar.toParkMinutes(dt):0;
     const drain=cleanliness?.visitorDrain(g,needsProfile)??0;
     if(drain>0){
      const minutes=Calendar.toParkMinutes(dt);
-     environmentLoss=drain*minutes;
+     environmentLoss+=drain*minutes;
      g.dirtyExposure=(g.dirtyExposure??0)+minutes;
      if(g.dirtyExposure>=2){
       Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});

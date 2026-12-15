@@ -36,6 +36,8 @@ const ParkVisitorBalance=(()=>{
   comfortable:55,uncomfortable:65,recovery:.30,discomfort:.026,
   defaultBoredomSeconds:ageProfiles[2].boredomSeconds,boredomThreshold:40,boredomRate:.005,waitGrace:8,waitRate:.050,maxWaitPenalty:.75
  };
+ // Environmental rates are happiness points per park minute; first match by age.
+ const environmentalComfort={rain:{rates:[{before:13,rate:.12},{before:19,rate:.05},{before:65,rate:.08},{before:75,rate:.15},{before:Infinity,rate:.20}]}};
  const events={
   rideEnjoyed:{moodBonus:28,resetVisit:true},
   shopUnavailable:{moodBonus:-6},
@@ -83,6 +85,6 @@ const ParkVisitorBalance=(()=>{
   const nextQueue={...queue};for(const [key,rule] of Object.entries(queueFields))nextQueue[key]=bounded(raw?.queue,key,rule,queue[key]);
   return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions,queue:nextQueue,urgency:normalizeUrgency(raw?.urgency)});
  }
- return deepFreeze({routineNeedsHzOptions,routineNeedsHz,ageProfiles,takeawayDining,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,accessibility,accessibilityFor,mobilityPace,ageFields,decisionFields,queueFields,normalizeTuning});
+ return deepFreeze({routineNeedsHzOptions,routineNeedsHz,ageProfiles,takeawayDining,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,environmentalComfort,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,accessibility,accessibilityFor,mobilityPace,ageFields,decisionFields,queueFields,normalizeTuning});
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorBalance;

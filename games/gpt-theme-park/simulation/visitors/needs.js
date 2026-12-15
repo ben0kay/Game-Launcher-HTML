@@ -22,6 +22,23 @@ const ParkNeeds=(()=>{
  registerServiceNeed({id:'stamina',label:'Rest',direction:1});
  const balance=Balance.needs;
  const events=Balance.events;
+ // Weather providers return additional mood loss per park minute. No guest state or timers.
+ const environmentProviders=new Map();
+ function registerEnvironment(id,read){
+  if(typeof id!=='string'||!id||environmentProviders.has(id)||typeof read!=='function')throw new TypeError('Invalid environment provider');
+  environmentProviders.set(id,read);
+ }
+ function environmentRate(id,guest,profile){
+  if(!guest.inside||guest.role||!profile||guest.stage==='leaving'||guest.stage==='outside')return 0;
+  const rate=environmentProviders.get(id)?.(guest,profile)??0;
+  return Number.isFinite(rate)&&rate>0?rate:0;
+ }
+ registerEnvironment('rain',(g,profile)=>{
+  // Managed indoor visits are sheltered; open-air paired sports and walkthroughs are not.
+  if(g.rainwearEquipped||g.stage==='shopEntry'||(g.stage==='shopInside'&&!g.shopPair&&!g.shopWalkthrough)||profile==='riding'||profile==='carnivalPlay')return 0;
+  const age=Number.isFinite(g.age)?g.age:35;
+  return Balance.environmentalComfort.rain.rates.find(row=>age<row.before)?.rate??0;
+ });
  const clamp=value=>Math.max(0,Math.min(100,value));
  // Movement policy is separate from stamina consumption/recovery.
  const paceProfiles=Balance.paceProfiles;
@@ -113,6 +130,6 @@ const ParkNeeds=(()=>{
   if(force||due)flushRoutine(guest);else metrics.deferred++;
  }
  const tickStaff=(worker,dt,life)=>tick(worker,dt,sharedProfiles[worker.stage]??'staffIdle',0,0,life);
- return {tickStaff,applyEvent,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
+ return {tickStaff,applyEvent,registerEnvironment,environmentRate,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

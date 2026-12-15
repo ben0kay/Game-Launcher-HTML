@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.408
+# GPT Theme Park — v0.5.409
+
+ENV-01A/B — v0.5.409: Light rain adds age-sensitive environmental happiness loss to existing visitor needs integration (child 0.12, teen 0.05, adult 0.08, older adult 0.15, age 75+ 0.20 points per park minute). Equipped rainwear and enclosed indoor visits are protected; riding and carnival play are exempt in this pilot pending exposure metadata. Departing visitors retain frozen needs. Existing litter loss remains additive; no new guest timers, scans, save fields or changes to umbrella purchase chances. Focused regression fixture added; full CI and browser playtesting pending.
 
 MENU-NEWS-02: The What’s New newspaper icon beside Save opens a compact, scrollable release-note window without pausing the park. Click the same icon, the close button or Escape to minimize it. The pause menu no longer duplicates the shortcut; title-screen release notes remain. Notes are cloned lazily once per page from the existing title list and retain scroll position on reopen. No simulation, saves or network changes. Focused toggle fixture passed; live browser layout and full CI pending.
 
