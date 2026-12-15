@@ -175,12 +175,12 @@ const ParkVisitors=(()=>{
   }):null;
   const influence=incidents?.coverage.influence??(enableEntertainment?
    (typeof ParkDynamicInfluence!=='undefined'?ParkDynamicInfluence:require('../influence/dynamic.js')).create(M,{isOpen:parkOpen}):null);
+  let entertainmentMinutes=park?.minutes??0,entertainersActive=false;
+  const encounterMinute=()=>entertainmentMinutes;
   const entertainment=enableEntertainment?
    (typeof ParkEntertainment!=='undefined'?ParkEntertainment:require('./entertainment.js')).create(M,influence,{
-    network:()=>net,isOpen:parkOpen,queueRide:guest=>rides.rides.get(guest.rideId)
+    network:()=>net,isOpen:parkOpen,clock:encounterMinute,queueRide:guest=>rides.rides.get(guest.rideId)
    }):null;
-  let entertainmentMinutes=0,entertainersActive=false;
-  const encounterMinute=()=>park?.minutes??entertainmentMinutes;
   function expel(guest){
    guest.departureReason='securityExpulsion';
    if(!guest.family)return;
@@ -373,6 +373,7 @@ const ParkVisitors=(()=>{
   }
   function thought(g){
    const priceThought=Needs.priceThought(g);if(priceThought)return priceThought;
+   const entertainmentThought=g.entertainmentFeedback&&Needs.entertainmentThought(g);if(entertainmentThought)return entertainmentThought;
    const activityThought=activities.thought(g);
    if(activityThought)return activityThought;
    if(g.stage==='leaving'||g.stage==='outside')return g.hunger>84?'hungry':g.thirst>84?'thirsty':g.toilet>84?'toilet':'leaving';
@@ -466,7 +467,6 @@ const ParkVisitors=(()=>{
    if(gateAdmission?.tick)gateAdmission.tick(dt,guests.length);
    const open=parkOpen(),closing=gateAdmission?.state==='closing',screeningOpen=open&&!!arrivalRoots().length;
    if(entertainment){
-    entertainmentMinutes+=Calendar.toParkMinutes(dt);
     entertainersActive=open&&entertainment.active();
    }
    const rainActive=rainwear.active();if(rainActive)rainwear.advance(dt);
@@ -615,7 +615,17 @@ const ParkVisitors=(()=>{
    }
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
-  function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof,detailed,requestedHz,requestedMovement);left-=slice}}
+  function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);if(entertainment&&park)entertainmentMinutes=park.minutes;
+   for(let left=Math.min(dt,1.5);left>1e-6;){
+    let slice=Math.min(.1,left);
+    if(entertainment?.hasActivity()){
+     const untilMidnight=Calendar.toSimulationSeconds(Calendar.MINUTES_PER_DAY-entertainmentMinutes%Calendar.MINUTES_PER_DAY);
+     if(untilMidnight<=1e-6)entertainmentMinutes+=Calendar.toParkMinutes(untilMidnight);
+     else slice=Math.min(slice,untilMidnight);
+    }
+    step(slice,prof,detailed,requestedHz,requestedMovement);left-=slice;
+    if(entertainment)entertainmentMinutes+=Calendar.toParkMinutes(slice);
+   }}
   function stats(includeRating=false,includeInsights=false){
    const insights=includeInsights?Insights.create(tuning.ageProfiles):null;
    let inside=0,mood=0,count=0,sum=0;

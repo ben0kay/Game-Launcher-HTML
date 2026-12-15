@@ -3,6 +3,7 @@
 // Needs and happiness use points per simulation second. One-off effects are
 // applied by the facility when the service or ride actually completes.
 const ParkNeeds=(()=>{
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const Memories=typeof ParkVisitorMemories!=='undefined'?ParkVisitorMemories:require('./memories.js');
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./built-in-activities.js');
@@ -56,7 +57,7 @@ const ParkNeeds=(()=>{
   const mood=guest.mood,duration=boredomDuration(guest);
   const before=clamp(guest.elapsed/duration*100);
   applyEvent(guest,{moodBonus:happiness});
-  guest.elapsed=Math.max(0,guest.elapsed-boredom*duration/100);
+  if(boredom>0)guest.elapsed=Math.max(0,Math.min(guest.elapsed,duration)-boredom*duration/100);
   guest.boredom=clamp(guest.elapsed/duration*100);
   return {happinessRestored:guest.mood-mood,boredomRelieved:before-guest.boredom};
  }
@@ -84,7 +85,7 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null,entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null){
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0,environmentLoss=0,staffLife=null,entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null,minute=entertainment?.clock()){
   const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const profile=guest.personality,needRate=activity.needRate*(guest.needPace??1);
@@ -124,7 +125,8 @@ const ParkNeeds=(()=>{
    entertainment.remaining-=seconds;
    entertainment.budget-=avoided;
    guest.mood=clamp(mood+avoided);
-   entertainment.outcome.happinessRestored+=guest.mood-clamp(mood);
+   const delivered=guest.mood-clamp(mood);
+   if(delivered>0)entertainment.deliver(guest,minute,delivered);
   }else guest.mood=clamp(mood);
  }
 
@@ -135,7 +137,7 @@ const ParkNeeds=(()=>{
   if(!pending||pending.elapsed<=0)return false;
   const dt=pending.elapsed,scenery=pending.scenery/dt,loss=pending.environmentLoss??0;
   pending.elapsed=0;pending.scenery=0;pending.environmentLoss=0;
-  tick(guest,dt,pending.profileId,scenery,loss,null,pending.entertainment??null);
+  tick(guest,dt,pending.profileId,scenery,loss,null,pending.entertainment??null,pending.entertainmentMinute);
   pending.metrics.calls++;pending.metrics.flushes++;
   return true;
  }
@@ -148,8 +150,11 @@ const ParkNeeds=(()=>{
   }
   // Settle the old profile before accumulating time at the new rates.
   const entertainment=guest.queueEntertainment?queueRelief(guest,profileId):null;
-  if(pending.profileId!==profileId||pending.entertainment!==entertainment){
+  const minute=entertainment?.clock();
+  if(pending.profileId!==profileId||pending.entertainment!==entertainment||
+     entertainment&&Math.floor(pending.entertainmentMinute/Calendar.MINUTES_PER_DAY)!==Math.floor(minute/Calendar.MINUTES_PER_DAY)){
    flushRoutine(guest);pending.profileId=profileId;pending.entertainment=entertainment;
+   pending.entertainmentMinute=minute;
   }
   pending.elapsed+=dt;pending.scenery+=scenery*dt;pending.environmentLoss=(pending.environmentLoss??0)+environmentLoss;pending.remaining-=dt;
   const due=pending.remaining<=1e-9;
@@ -157,6 +162,6 @@ const ParkNeeds=(()=>{
   if(force||due)flushRoutine(guest);else metrics.deferred++;
  }
  const tickStaff=(worker,dt,life)=>tick(worker,dt,sharedProfiles[worker.stage]??'staffIdle',0,0,life);
- return {tickStaff,applyEvent,applyEntertainment,registerEnvironment,environmentRate,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,priceFeedback:Memories.priceFeedback,priceThought:Memories.priceThought,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
+ return {tickStaff,applyEvent,applyEntertainment,registerEnvironment,environmentRate,remember:Memories.record,entertainmentThought:Memories.entertainmentThought,rememberWithCooldown:Memories.recordWithCooldown,priceFeedback:Memories.priceFeedback,priceThought:Memories.priceThought,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

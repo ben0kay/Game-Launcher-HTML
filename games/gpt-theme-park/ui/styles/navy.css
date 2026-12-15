@@ -229,6 +229,10 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 @media(max-width:540px){#recruitment-dialog{width:calc(100vw - 16px);max-height:92dvh;padding:14px;border-radius:12px}#recruitment-dialog .recruitment-header{gap:7px;margin-bottom:13px}#recruitment-dialog h2{font-size:20px}#recruitment-dialog .recruitment-header p{font-size:11px}#recruitment-close{width:38px;height:38px}.recruitment-header-actions{gap:6px}.recruitment-budget strong{font-size:15px}#recruitment-tabs .recruitment-tab{flex:none;padding:8px 10px}.recruitment-section-head{margin:14px 0 10px}#recruitment-list{grid-template-columns:1fr;gap:8px}#recruitment-list article{gap:10px;padding:12px}.recruitment-portrait{width:56px;height:56px;flex-basis:56px}.recruitment-rating{padding-bottom:7px}.recruitment-stats{gap:6px}}
 #staff-inspector{z-index:7}
 #staff-inspector p{margin:4px 0;font-size:11px}
+#staff-entertainment{margin:5px 0;font-size:11px}
+#staff-entertainment summary{cursor:pointer;color:#f7b9db;font-weight:700}
+.staff-entertainment-stats{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:5px 0}
+.staff-entertainment-stats dd{margin:0;font-variant-numeric:tabular-nums;color:#d5eefb}
 #staff-task{color:#a4ece0}
 .staff-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .staff-map-marker{position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:24px;height:14px;border:2px solid #a3ffdf;border-radius:50%;box-shadow:0 0 5px #103442}

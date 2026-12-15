@@ -9446,6 +9446,7 @@ const GAMES = [
                 "id": "ops-10d",
                 "title": "OPS-10D — Management, statistics & visuals (ChatGPT)",
                 "items": [
+                  "OPS-10D.1 implemented in v0.5.455. Selected coverage, the park-map layer, session-only daily results and delivered-benefit feedback are live. OPS-10D.2 cosmetics remain planned.",
                   "Read OPS-10B profiles and active sources for the coverage overlay.",
                   "Selected entertainer shows current influence radius and optional planned patrol coverage using shared batched overlays. Distinguish active coverage from planned route, disconnected and absent states. Do not display permanent circles for every employee or add per-frame mesh rebuilds.",
                   "Attribute real encounters to the OPS-10B winning source.",

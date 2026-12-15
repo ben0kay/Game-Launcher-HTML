@@ -136,8 +136,20 @@ const ParkDynamicInfluence=(()=>{
    if(out){out.sourceId=bestId;out.distanceSquared=bestDistance;}
    return best;
   }
+  function staffCoverage(worker,channel,out){
+   const role=roles.get(worker.roleId);
+   const profile=role?.variantProfiles?.[role.variantFor(worker)]??role?.profile;
+   const effect=profile?.effects.get(channel);
+   const row=sources.get(worker.id);
+   out.radius=effect?.radius??0;
+   out.edge=effect?effect.valueAt(effect.limit)/(effect.valueAt(0)||1):0;
+   out.active=!!(effect&&row?.owner===worker&&row.bucket&&row.profile===profile&&
+    row.tile===worker.node&&isOpen()&&profile.eligible(worker));
+   out.x=out.active?row.x:null;out.z=out.active?row.z:null;
+   return out;
+  }
   return {
-   registerStaffRole,updateStaff,removeStaff(worker,id=worker.id){
+   registerStaffRole,staffCoverage,updateStaff,removeStaff(worker,id=worker.id){
     if(sources.get(id)?.owner===worker)remove(id);
    },
    registerSource(id,profile,tile,owner){

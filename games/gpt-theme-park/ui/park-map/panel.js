@@ -7,7 +7,8 @@ const ParkMapPanel=(()=>{
   const registry=L.createRegistry(),enabled=new Set(),cache=new Map(),pointers=new Map();
   let snapshot=null,owner=null,dirty=true,overlayDirty=true,view=null,w=0,h=0,base=1,staticPaths=[],compiled=[],gesture=false,raf=0,observer=null;
   const available=()=>!panel.hidden&&!!ctx&&!!getPark();
-  function pathFor(g){const p=new Path2D();for(const r of g.rects??[])if(L.finiteRect(r))p.rect(r.x,r.z,r.w,r.h);
+  function pathFor(g){const p=new Path2D();
+   if(g.radial){const {x,z,r}=g.radial;p.arc(x,z,r,0,Math.PI*2)}for(const r of g.rects??[])if(L.finiteRect(r))p.rect(r.x,r.z,r.w,r.h);
    for(const line of g.lines??[]){if(!line.length)continue;p.moveTo(line[0].x,line[0].z);for(let i=1;i<line.length;i++)p.lineTo(line[i].x,line[i].z)}
    for(const polygon of g.polygons??[]){if(!polygon.length)continue;p.moveTo(polygon[0].x,polygon[0].z);for(let i=1;i<polygon.length;i++)p.lineTo(polygon[i].x,polygon[i].z);p.closePath()}return {g,p}}
   function setLegend(){legend.replaceChildren();for(const {g} of compiled){const node=doc.createElement('span'),swatch=doc.createElement('i');swatch.style.background=g.fill??g.stroke??'#fff';node.append(swatch,doc.createTextNode(g.label??g.id));legend.append(node)}}
@@ -25,7 +26,13 @@ const ParkMapPanel=(()=>{
    const dpr=Math.min(2,Math.max(1,globalThis.devicePixelRatio||1),2048/Math.max(w,h));const cw=Math.round(w*dpr),ch=Math.round(h*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
    ctx.setTransform(cw/w,0,0,ch/h,0,0);ctx.fillStyle='#14232d';ctx.fillRect(0,0,w,h);
    ctx.translate(w/2,h/2);ctx.scale(view.scale,view.scale);ctx.translate(-view.x,-view.z);
-   for(const {g,p} of compiled){if(g.fill){ctx.fillStyle=g.fill;ctx.fill(p)}if(g.stroke){ctx.strokeStyle=g.stroke;ctx.lineWidth=Math.max(g.width??.5,.75/view.scale);ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke(p)}}
+   for(const {g,p} of compiled){ctx.globalAlpha=g.alpha??1;if(g.radial){
+    const {x,z,r,edge,opacity}=g.radial,gradient=ctx.createRadialGradient(x,z,0,x,z,r);
+    gradient.addColorStop(0,g.fill+Math.round(255*opacity).toString(16).padStart(2,'0'));
+    gradient.addColorStop(1,g.fill+Math.round(255*opacity*edge).toString(16).padStart(2,'0'));
+    ctx.fillStyle=gradient;ctx.fill(p);
+   }else if(g.fill){ctx.fillStyle=g.fill;ctx.fill(p)}if(g.stroke){ctx.strokeStyle=g.stroke;ctx.lineWidth=Math.max(g.width??.5,.75/view.scale);ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke(p)}}
+   ctx.globalAlpha=1;
    status.textContent=Math.round(view.scale/base*100)+'% · Tap a building to locate';
   }
   function schedule(){if(available()&&!raf)raf=requestAnimationFrame(draw)}
@@ -48,7 +55,12 @@ const ParkMapPanel=(()=>{
   canvas.addEventListener('keydown',e=>{if(!view)return;const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(dirs[e.key]){e.preventDefault();e.stopPropagation();view.x+=dirs[e.key][0]*30/view.scale;view.z+=dirs[e.key][1]*30/view.scale;clampView();schedule()}else if(['+','=','-','0'].includes(e.key)){e.preventDefault();e.stopPropagation();if(e.key==='0')reset();else zoomAt(w/2,h/2,e.key==='-'?1/1.25:1.25)}});
   $('parkmap-in').onclick=()=>zoomAt(w/2,h/2,1.25);$('parkmap-out').onclick=()=>zoomAt(w/2,h/2,1/1.25);$('parkmap-fit').onclick=reset;
   function register(provider){const id=registry.register(provider);const button=doc.createElement('button');button.type='button';button.textContent=provider.label??id;button.setAttribute('aria-pressed','false');button.onclick=()=>{if(enabled.has(id))enabled.delete(id);else enabled.add(id);button.setAttribute('aria-pressed',String(enabled.has(id)));refreshLayers()};$('parkmap-layers').append(button);return id}
-  return {open,close,refresh,refreshLayers,register};
+  function refreshLayer(id){
+   if(!available()||!enabled.has(id))return;
+   const provider=registry.entries().find(row=>row.id===id);
+   if(provider?.revision?.({M,park:getPark()})!==cache.get(id)?.revision)refreshLayers();
+  }
+  return {open,close,refresh,refreshLayers,refreshLayer,register};
  }
  return {create};
 })();

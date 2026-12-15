@@ -247,6 +247,25 @@
  const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.()});
  const securityPanel=ParkSecurityPanel.create({$,getData:()=>inPark?{workers:crew.workers,builds:state.builds,items:M.items,incidents:visitors.securityIncidents,offices:securityOffices,cameras:securityCameras,open:gateAdmission?.isOpen()===true}:null,onLocate:id=>{const worker=crew.workers.find(w=>w.id===id);if(worker)locateStaff(worker,true);}});
  const parkMap=ParkMapPanel.create({$,M,presets:ParkTrackPresets,getPark:()=>inPark?state:null,onLocate:b=>{if(!state.builds.includes(b))return;const f=M.footprint(b.id,b.x,b.z,b.rot);showInsight(null);closeGuest();closeStaff();selectStructure(b);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate();}});
+ const entertainerCoverage={};
+ function selectedEntertainment(){
+  const service=visitors.entertainment,worker=selectedStaff;
+  const view=service?.coverage(worker,entertainerCoverage);
+  if(!view)return null;
+  const {plans,revision}=crew.patrolOverview();
+  view.plan=plans.get(worker);view.planRevision=revision;
+  view.planned=entertainmentPanel.planned()&&!!view.plan;
+  view.color=entertainmentPanel.color;view.opacity=entertainmentPanel.opacity;
+  if(view.active){view.x=(view.x+.5)*M.TILE;view.z=(view.z+.5)*M.TILE;}
+  view.worldRadius=view.radius*M.TILE;
+  return view;
+ }
+ const entertainmentPanel=ParkEntertainmentPanel.create({$,model:M,view:selectedEntertainment,
+  onChange:()=>{paintStaff();parkMap.refreshLayer('entertainer');invalidate();}});
+ parkMap.register({id:'entertainer',label:'Selected entertainer',
+  revision(){const view=selectedEntertainment();return view?
+   [selectedStaff.id,view.active,view.x,view.z,view.radius,view.planned,view.planRevision].join('|'):'';},
+  read:entertainmentPanel.mapGroups});
  let lastFinancePaint=-Infinity,lastSecurityPaint=-Infinity;
  function openFinance(){if(!inPark)return;if(gateInspector.active)closeStructure();showInsight('finance');$('finance-toggle').focus({preventScroll:true});}
  const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers,getCleaningJobs:()=>crew.workers.filter(w=>w.roleId==='janitor'&&w.job&&!w.pendingDismissal).length});
@@ -847,16 +866,18 @@
   if(selectedStaff)$('guest-route').setAttribute('hidden','');
   selectedStaff=null;patrolDraft=null;
   for(const id of ['staff-inspector','staff-marker'])$(id).hidden=true;
+  parkMap.refreshLayer('entertainer');
   invalidate();
  }
  function selectStaff(worker){
   closeGuest();closeStructure();selectedStaff=worker;patrolDraft=null;
-  $('staff-inspector').hidden=false;layoutGuestCard();paintStaff();invalidate();
+  $('staff-inspector').hidden=false;layoutGuestCard();paintStaff();parkMap.refreshLayer('entertainer');invalidate();
  }
  function paintStaff(){
   const worker=selectedStaff;if(!worker)return;
   if(!crew.workers.includes(worker)){closeStaff();return}
   walkingPOV?.paint('staff',worker);
+  if(!$('staff-inspector').hidden)entertainmentPanel.paint(visitors.entertainment,worker,state.minutes);
   $('staff-name').textContent=worker.name+' · '+worker.age;
   $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
   $('staff-wage').textContent='$'+M.staffDailyWage(worker.record.id,worker.stars)+'/park day'+(worker.payrollPaused?' · Payroll paused':'');
@@ -884,6 +905,7 @@
   $('staff-patrol-undo').disabled=!patrolDraft?.points.length;
   $('staff-patrol-done').disabled=(patrolDraft?.points.length??0)<ParkStaffPatrol.minPoints;
   $('staff-clear-patrol').hidden=attendant||!worker.record.patrol||!!patrolDraft;
+  if(insight==='parkmap')parkMap.refreshLayer('entertainer');
  }
  function placeStaffMarker(id,x,z){
   const el=$(id),rect=canvas.getBoundingClientRect();
@@ -1516,7 +1538,7 @@
  if(walkingPOV?.active){if(walkingPOV.step(dt,paused||loadDialog.open))frames.dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
  assetHover.validate();transportUI.validate();cursorHint.refresh();
- if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();if(insight==='staff'||patrolDraft?.plan){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment();if(insight==='staff'||patrolDraft?.plan||coverage){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(cctvPanel.active){const mark=prof?.mark();cctvPanel.tick(now,()=>sceneArgs(null,diag));prof?.end('cctv',mark);}

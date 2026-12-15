@@ -2,14 +2,16 @@
 const ParkEntertainment=(()=>{
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
+ const Statistics=typeof ParkStaffEncounterStatistics!=='undefined'?ParkStaffEncounterStatistics:require('../staff/encounter-statistics.js');
+ const Memories=typeof ParkVisitorMemories!=='undefined'?ParkVisitorMemories:require('./memories.js');
  const happiness='entertainment-happiness',boredom='entertainment-boredom';
  const roleId='entertainer';
- function create(model,influence,{network,queueRide,isOpen}){
+ function create(model,influence,{network,queueRide,isOpen,clock}){
   const policy=model.staffRoles[roleId].entertainment;
   const cooldown=Calendar.toSimulationSeconds(policy.cooldownMinutes);
   const welcomeWindow=Calendar.toSimulationSeconds(policy.welcomeMinutes);
   const queueDuration=Calendar.toSimulationSeconds(policy.queueMinutes);
-  const output={},recent=[];
+  const output={},recent=[],statistics=Statistics.create();
   let queueRoute=null,queueMouth=null;
   const maxRadius=Math.max(...policy.grades.map(grade=>grade.radius));
   function queueApproach(tile){
@@ -29,6 +31,21 @@ const ParkEntertainment=(()=>{
    })),
    variantFor:worker=>worker.stars-1
   });
+  function deliver(event,outcome,guest,minute,happiness,boredom){
+   outcome.happinessRestored+=happiness;
+   outcome.boredomRelieved+=boredom;
+   if(statistics.deliver(event,guest,minute,happiness,boredom))
+    Memories.entertainmentFeedback(guest,event.type,event.staffId,happiness);
+  }
+  function coverage(worker,out={}){
+   if(worker?.roleId!==roleId)return null;
+   influence.staffCoverage(worker,happiness,out);
+   const net=network();
+   out.status=worker.pendingDismissal?'Off duty':worker.payrollPaused?'Suspended':worker.rest?(worker.rest.phase==='approach'?'Heading to welfare':'Resting'):
+    !publicTile(net,worker.node)?'Disconnected':
+    !isOpen()?'Park closed':out.active?'Active':'Unavailable';
+   return out;
+  }
   function observe(guest,parkTimestamp,walking){
    if(!guest.inside||guest.departureReason||guest.hidden||guest.screening||
     (guest.entertainmentReadyAt??0)>guest.visitTime)return false;
@@ -52,20 +69,21 @@ const ParkEntertainment=(()=>{
    }
    const type=queued?'queue':welcome?'welcome':'walking';
    const age=policy.ages[guest.ageGroup]??policy.ages.Adult;
-   const outcome={entertainerId:output.sourceId,visitorId:guest.id,type,
+   const event=statistics.begin(output.sourceId,type);
+   const outcome={id:event.id,entertainerId:output.sourceId,visitorId:guest.id,type,
     happinessRestored:0,boredomRelieved:0,parkTimestamp};
    Needs.flushRoutine(guest);
    if(queued){
     guest.queueEntertainment={
      rideId:guest.rideId,remaining:queueDuration,
      fraction:Math.min(policy.maxQueueRelief,strength*age/policy.grades.at(-1).happiness),
-     budget:strength*age,isOpen,outcome
+     budget:strength*age,isOpen,clock:clock??(()=>parkTimestamp),
+     deliver:(visitor,minute,amount)=>deliver(event,outcome,visitor,minute,amount,0)
     };
    }else{
     const relief=influence.valueAtSource(boredom,output.sourceId,output.distanceSquared);
     const actual=Needs.applyEntertainment(guest,strength*age,relief*age);
-    outcome.happinessRestored=actual.happinessRestored;
-    outcome.boredomRelieved=actual.boredomRelieved;
+    deliver(event,outcome,guest,parkTimestamp,actual.happinessRestored,actual.boredomRelieved);
    }
    guest.entertainmentReadyAt=guest.visitTime+cooldown;
    guest.entertainmentEntrance=null;
@@ -73,7 +91,7 @@ const ParkEntertainment=(()=>{
    recent.push(outcome);
    return true;
   }
-  return {observe,active:()=>influence.hasStaffSources(roleId),recent:()=>recent.map(row=>({...row}))};
+  return {observe,coverage,statistics:statistics.read,hasActivity:()=>recent.length>0||influence.hasStaffSources(roleId),active:()=>influence.hasStaffSources(roleId),recent:()=>recent.map(row=>({...row}))};
  }
  return {create};
 })();

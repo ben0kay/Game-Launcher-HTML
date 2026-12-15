@@ -12,6 +12,7 @@ Read `visitors.entertainment.recent()` for chronological snapshots of the latest
 
 | Field | Meaning |
 | --- | --- |
+| `id` | Stable encounter identity within this park session |
 | `entertainerId` | Stable staff employee ID from the shared influence service |
 | `visitorId` | Visitor ID in the current park session |
 | `type` | `walking`, `welcome` or `queue` |
@@ -19,7 +20,7 @@ Read `visitors.entertainment.recent()` for chronological snapshots of the latest
 | `boredomRelieved` | Actual boredom points removed. Queue entertainment contributes zero. |
 | `parkTimestamp` | Park minute when the encounter began |
 
-Queue rows accumulate only delivered relief and can initially be zero. Consumers should reconcile updates to the same encounter by its visitor ID and timestamp. Repeated reads return fresh snapshots. The ring, cooldowns and temporary queue relief are session-derived. They add no saved fields or permanent accounting. OPS-10D owns statistics, guest memories, overlays and presentation.
+Queue rows accumulate only delivered relief and can initially be zero. Consumers can identify the same encounter by its session ID. Repeated reads return fresh snapshots. The ring, cooldowns and temporary queue relief are session-derived. They add no saved fields or permanent accounting. OPS-10D.1 reads delivered increments directly and keeps the ring for diagnostics.
 
 ## Review and OPS-10D integration requirements
 
@@ -32,3 +33,10 @@ Do not calculate daily totals by polling recent() (64-row diagnostic ring). Exte
 Reuse the implemented PARKMAP-01 provider/layer registry when adding optional selected-entertainer coverage to the 2D map; coordinate with PARKMAP-02 and SEC-03B without implementing their unrelated layers. Read authoritative active source eligibility and qualification radius; distinguish active coverage from saved patrol geometry.
 
 Before presenting outcomes, verify full/zero mood and boredom encounters, saturated boredom elapsed, cooldown overlap, deferred queue relief at transitions, and active-source eligibility. Preserve OPS-10C balance unless a demonstrated defect requires a focused correction. Add focused tests including more than 64 encounters and repeated reads.
+
+
+## OPS-10D.1 management
+
+`simulation/staff/encounter-statistics.js` owns delivery accounting. `begin(staffId, type)` returns a session handle. `deliver(handle, visitor, minute, happiness, boredom)` consumes each positive increment once and returns whether it was the first real benefit of the encounter. `read(staffId, minute)` returns a detached daily snapshot. Per-visitor identity tracking is weakly held and only two day buckets are retained to allow a pending queue needs batch to settle across midnight. An encounter that delivers on both days contributes once to each day. Dismissal retains results already earned during the session. Loading a park starts fresh counters.
+
+`visitors.entertainment.coverage(worker, out?)` reads live eligibility and the qualification radius from OPS-10B. The selected-staff overlay and PARKMAP layer both use it alongside the crew's existing compiled patrol. Optional planned coverage follows that route. Memories and thoughts appear on the first real benefit of an encounter through the shared visitor cooldown and history.

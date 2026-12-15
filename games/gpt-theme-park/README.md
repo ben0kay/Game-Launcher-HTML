@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.454
+# GPT Theme Park — v0.5.455
+
+OPS-10D.1 — The entertainer inspector and park map show selected coverage and optional patrol coverage. Delivered entertainment drives session-only daily totals and visitor feedback. See the [encounter contract](docs/entertainment.md).
 
 OPS-10C documentation review — Park Guide now explains entertainer recruitment, local effects, cooldown and queue limits. Focused entertainer, shared influence and CCTV fixtures passed in CI run 883; broader Theme Park regression failures remained 89 (same as run 882). OPS-10D must aggregate delivered outcomes rather than polling the 64-row diagnostic ring. No gameplay or save changes.
 

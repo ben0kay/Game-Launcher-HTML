@@ -725,7 +725,9 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 #### OPS-10D — Management, statistics & visuals (ChatGPT)
 
-**Planned** · `ops-10d`
+**OPS-10D.1 implemented in v0.5.455. OPS-10D.2 planned.** · `ops-10d`
+
+- OPS-10D.1 adds selected live and planned coverage, a park-map layer, session-only daily results and delivered-benefit feedback. OPS-10D.2 owns cosmetic presentation.
 
 - Read OPS-10B profiles and active sources for the coverage overlay.
 - Selected entertainer shows current influence radius and optional planned patrol coverage using shared batched overlays. Distinguish active coverage from planned route, disconnected and absent states. Do not display permanent circles for every employee or add per-frame mesh rebuilds.

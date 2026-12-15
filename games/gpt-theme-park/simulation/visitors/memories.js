@@ -14,15 +14,16 @@ const ParkVisitorMemories=(()=>{
   securityIncident:['Witnessed','negative'],securityWarning:['Received a warning for','negative'],
   securityExpulsion:['Expelled for','negative'],
   serviceUnavailable:['Could not get service','negative'],needMiss:['Unmet need','negative'],
-  tooExpensive:['Too expensive:','negative'],goodValue:['Good value:','positive']
+  tooExpensive:['Too expensive:','negative'],goodValue:['Good value:','positive'],
+  entertained:['Cheered up by','positive'],entertainmentWelcome:['Welcomed by','positive'],entertainmentQueue:['Enjoyed queue entertainment from','positive']
  });
- function record(guest,{kind,subject='',detail='',delta=null,thoughtId=null}={}){
+ function record(guest,{kind,subject='',detail='',delta=null,thoughtId=null,sourceId=null}={}){
   // Only live visitor records have a visit clock; shared staff needs do not.
   if(!guest||guest.role||!Number.isFinite(guest.visitTime)||!Object.hasOwn(types,kind))return false;
   const [prefix,emotion]=types[kind];
   const name=typeof subject==='string'?subject.trim().slice(0,120):'';
   const reason=typeof detail==='string'?detail.trim().slice(0,120):'';
-  const entry=Object.freeze({kind,emotion,...(typeof thoughtId==='string'?{thoughtId}:{}),label:prefix+(name?' '+name:''),detail:reason,
+  const entry=Object.freeze({kind,emotion,...(typeof thoughtId==='string'?{thoughtId}:{}),...(typeof sourceId==='string'?{sourceId}:{}),label:prefix+(name?' '+name:''),detail:reason,
    delta:Number.isFinite(delta)?Math.max(-100,Math.min(100,delta)):null,time:Math.max(0,guest.visitTime)});
   guest.experiences=Object.freeze([entry,...(guest.experiences??empty).slice(0,LIMIT-1)]);
   return true;
@@ -59,6 +60,21 @@ const ParkVisitorMemories=(()=>{
   if(priceThought(g))g.thought=kind;
   return true;
  }
- return {LIMIT,record,recordWithCooldown,recent,priceFeedbackRules,priceFeedback,priceThought};
+ const entertainmentKinds={walking:'entertained',welcome:'entertainmentWelcome',queue:'entertainmentQueue'};
+ function entertainmentThought(guest){
+  const feedback=guest.entertainmentFeedback;
+  if(!feedback||guest.visitTime>=feedback.until||guest.departureReason||!guest.inside||guest.hidden||
+    (feedback.id==='entertainmentQueue'?guest.stage!=='queue':guest.stage!=='wandering'&&!guest.stage?.startsWith('heading')))return null;
+  if(guest.toilet>=85||guest.hunger>=95||guest.thirst>=95||guest.stamina<=15)return null;
+  return feedback.id;
+ }
+ function entertainmentFeedback(guest,type,staffId,delta){
+  const kind=entertainmentKinds[type];
+  if(!recordWithCooldown(guest,{kind,subject:'an entertainer',delta:type==='queue'||delta<=0?null:delta,thoughtId:kind,sourceId:staffId}))return false;
+  guest.entertainmentFeedback={id:kind,until:guest.visitTime+priceFeedbackRules.thoughtDuration};
+  if(entertainmentThought(guest)&&!priceThought(guest))guest.thought=kind;
+  return true;
+ }
+ return {LIMIT,record,recordWithCooldown,recent,priceFeedbackRules,priceFeedback,priceThought,entertainmentFeedback,entertainmentThought};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorMemories;
