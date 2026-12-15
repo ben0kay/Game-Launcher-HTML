@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.499
 
+Roadmap planning — [Major Plan 11: Shared Visual Asset Library & Refactor](ROADMAP.md#major-plan-11--shared-visual-asset-library--refactor) defines VAL-01A–I: audit, exact mesh parity baseline, shared library pilot, seating, signage, fences, vegetation, other fixtures, immersive POV integration and final parity/performance review. All planned; no model, gameplay, save, settings or version changes. Preserve current appearance and authored styles; restroom icon redesign requires separate approval. IPD-03 content expansion follows owner acceptance of the refactor.
+
 MED-04B.2 — animated individual medic dashboard registered through PERSON-UI-01. Selected medic shows current exclusive response or centre assignment, severity, team size, treatment progress and qualification efficiency. Session-only daily counters use real arrival, treatment/stabilization, admission and recovery events, deduplicated per incident/medic; average is injury-to-arrival, not dispatch-to-arrival. No save, balance or movement changes. Focused checks and review below; live browser and full CI verification pending.
 
 PERSON-UI-01 — v0.5.497: `ui/inspectors/person/inspector.js` owns shared person cards, selection and refresh. Visitor and staff section modules preserve existing activity, needs and controls. The entertainer panel registers its role-specific presentation through the same section contract. See [person inspectors](docs/person-inspectors.md).

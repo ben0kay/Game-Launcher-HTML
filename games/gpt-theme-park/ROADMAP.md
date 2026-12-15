@@ -2208,6 +2208,8 @@ Implemented in v0.5.487; desktop visual/performance acceptance pending. The exis
 
 **Planned** · `ipd-03`
 
+- Dependency: complete the shared visual asset library parity refactor (Major Plan 11, VAL-01A–I) and obtain owner acceptance before expanding IPD content. Reuse its shared prop/signage helpers; other proposed IPD architecture extensions remain separate.
+
 - Requires IPD-02 visual and performance acceptance. Add localized providers incrementally for burger stand (grill, cook, ingredients), balloon shop (racks and assistant), restaurant (visible furnishings), carnival games (prizes/operator), ride stations (controls), and selected facilities such as Trauma Centre, research centre and security office (interiors only in eligible player POV). Reuse shared prop/character libraries, never add bespoke global render logic.
 - Keep all additions optional, bounded and cosmetic; respect the existing footprint, access, operations and state. Use alternate visual mesh only when necessary and supported by IPD-01. Test each asset independently and monitor aggregate budgets in dense parks.
 
@@ -2780,6 +2782,79 @@ Build upon the existing game rather than recreating it. Reuse mature shared syst
 **Planned concept** · `gpt-park-wild-play-as-visitor`
 
 - Extend the existing POV and free-walking camera into an optional controllable guest mode: explore the live park, buy food, queue, board rides and play carnival games through the normal activity, admission and transaction systems. Return safely to management view; preserve simulation, saves and desktop/mobile controls.
+
+## Major Plan 11 — Shared Visual Asset Library & Refactor
+
+**Planned — architecture-only refactor; visual parity required** · `gpt-park-visual-asset-library`
+
+Audit and extract repeated model-construction logic across the entire park, for management models and immersive POV alike. Preserve existing appearance, geometry, gameplay, performance and authored variants. Architecture-only migrations, not a visual overhaul.
+
+Build upon the existing game rather than recreating it. Read latest main, root/local AGENTS.md, lessons learned.md, docs/building-creation.md and relevant rendering/runtime standards. Preserve the exact existing output wherever possible: dimensions, positions, silhouettes, materials, normals, vertex order, UVs where applicable, shadows, animation pivots and construction/preview variants. Preserve distinct chair, fence, tree and sign styles. Do not alter asset IDs, placement, seat anchors, nav, simulation, balance, saves, camera eligibility or graphics defaults. Reuse the existing geometry, material, model-detail, model registry, batching and IPD attachment contracts; no second renderer, scene graph or asset catalogue. Extract only repeated meaningful patterns, not every box or bespoke ride. No claim of faster FPS from source deduplication alone. Codex handles the architecture and difficult shared migrations with focused checks; regular ChatGPT handles independent migrations, detailed parity audits and documentation. Each phase is separately reviewable and reversible. All phases planned; no authorization to implement until requested.
+
+### VAL-01A — Full visual asset audit & parity baseline (Codex)
+
+**Planned** · `val-01a`
+
+- Read-only inventory of all registered model families and existing shared helpers under assets/models/, including buildings, shops, facilities, rides, scenery, furniture, environment, transport, construction/ghost/thumbnail paths, character props and existing immersive details. Trace aliases, model detail profiles, part-specific builders, transforms, motion anchors, static batches and special-case dependencies. Start with facilities.js, shops.js, rides/stage.js, rides/kraken.js, rides/coaster.js, trees.js, furniture.js, geometry.js and registry.js; verify actual consumers rather than assume every example shares geometry.
+- Produce a prioritized source-to-family extraction matrix: current file/function and consumers, repeated construction logic, exact preset parameters, visual/animation/access constraints, whether an existing helper suffices, risk, migration owner and proposed parity fixtures. Record intentional differences (garden dining chairs vs open-air lounge seats; Kraken vs Skyloop railings; restroom signs; varied tree forms). Include candidates for later shared fixtures, text/icon signs, machinery, decorative trims and environmental structures. Keep bespoke silhouettes bespoke.
+- Establish or reuse a focused deterministic mesh snapshot harness for subsequent phases: baseline hashes/arrays, vertex/triangle count, bounds, colors/materials/normals and vertex order; include rotated instances, all model quality/smoothing profiles, construction stages, previews and motion anchors where applicable. Save compact representative fixture expectations rather than massive duplicate mesh files. Define matched profiler and desktop screenshot protocol; report unavailable visual/device checks. Do not change production models, signage or runtime behavior in the audit.
+
+### VAL-01B — Shared model library contract & parity pilot (Codex)
+
+**Planned** · `val-01b`
+
+- Use the audit to choose the smallest useful library under assets/models/library/ (or established equivalent). Define pure geometry emitters receiving existing geo and explicit validated local dimensions, colors/materials, detail settings and style parameters. Separate reusable structure from consumer-owned authored presets; support exact legacy primitive order, transforms, per-part emission, normals and surface response. No independent mesh buffers, per-frame registrations or new simulation state.
+- Implement a small real pilot from the audit (prefer existing seating or fence construction); migrate a representative pair of existing consumers only when they can retain exact emitted geometry. Establish focused parity tests, readable authoring example, stable helper ownership, classic script/CommonJS load order, service worker and standalone-export compatibility. Do not build speculative empty families or change visual styling.
+
+### VAL-01C — Seating & furniture migration (ChatGPT)
+
+**Planned** · `val-01c`
+
+- Extract or expand shared dining chairs, wide lounge seats, benches, stools and comparable repeated furniture based on VAL-01A. Preserve distinct dimensions, silhouettes, materials, leg/back/armrest geometry and authored positions. Garden Restaurant and Open Air Stage are priority consumers; audit other restaurant, ride, facility and scenery seating before migration.
+- Keep all gameplay seating slots, orientation, capacity, ride/visitor poses and path access exactly unchanged. Compare actual mesh streams and rendered views at existing settings. A common family does not require the same chair preset.
+
+### VAL-01D — Signage, symbols & mounting geometry (ChatGPT)
+
+**Planned** · `val-01d`
+
+- Extract reusable sign frames, panels, pylons, glyph geometry, restroom pictograms and mounting helpers from existing models; retain current symbols, colors, proportions, placement, wording and per-building choices exactly. Audit Universal Toilet, Outhouse, Premium Restroom, Staff Restroom and other signs; reuse existing shared icon sources where appropriate. Move lemonade POV glyphs into the shared library with exact output, preserving existing dynamic-price cache keys.
+- Explicit visual parity gate: do not add male/female icons to buildings that do not already have them, replace WC text, or redesign existing icons during this refactor. Shared symbol availability enables a separate owner-approved consistency/art pass later. No new text rendering pipeline or unbounded dynamic mesh variants.
+
+### VAL-01E — Fences, railings & structural trim (ChatGPT)
+
+**Planned** · `val-01e`
+
+- Audit and migrate repeated posts, rails, infill, fence runs, corners, openings, gate frames, deck rails and comparable structural elements. Prioritize Kraken and Skyloop; preserve their respective theme, post count/spacing, width/height, endpoints, opening geometry, material and primitive order. Extend to other rides, facilities, queue or environment consumers only where the audit proves actual reuse.
+- No new collision, fence placement rules, queue/path blocking or access geometry. Preserve assembly animation and construction/preview parts; do not replace bespoke fences with visually different generic ones.
+
+### VAL-01F — Vegetation & natural structure migration (ChatGPT)
+
+**Planned** · `val-01f`
+
+- Audit trees.js, shrubs.js, flowers.js, scenery-tools.js and existing primitive helpers. Extract common tapered trunk, branch, stem and foliage-support construction where useful; supply explicit dimensions, taper, lean, color, segment counts, attachment positions and original detail profiles. Reuse existing tapered-cylinder/rod helpers; avoid redundant wrappers.
+- Preserve each tree species, canopy shape, trunk and branch silhouette, scenery variants, seeded random draw sequence, growth transforms, visual bounds, shadows and placement. No changes to scenery scoring, collision or density.
+
+### VAL-01G — Building fixtures & remaining shared families (ChatGPT)
+
+**Planned** · `val-01g`
+
+- Use the audit matrix to migrate proven recurring counters, windows, shelves, doors, lamps, worktops, cabinets, structural panels, support posts, decorative trims, service equipment and other common submodels in independently reviewable groups. Keep building and ride identity, layout, part-specific geometry and motion intact. Expand only helpers with real consumers; retain unique hero meshes and existing specialized engines.
+- Reuse exact legacy presets and parity fixtures. If a proposed extraction requires substantial cross-system changes, isolate a Codex foundation rather than forcing broad migration. No new content, decorative additions, material redesign or global rendering changes.
+
+### VAL-01H — Immersive POV library integration (ChatGPT)
+
+**Planned** · `val-01h`
+
+- Migrate existing lemonade stand details and any other registered IPD consumers to the same shared props, signage and structural helpers, preserving the exact current POV appearance, price and serving behavior. Add no duplicate immersive-only library when a general helper can be used; retain existing attachment, variant-cache, culling, motion and camera isolation contracts.
+- Verify management and CCTV exclusion, rest poses, price changes, rotated copies and geometry budgets. Link Major Plan 5 Idea 36 IPD-03 content expansion to this integration and VAL-01I acceptance. Separate cosmetic-character, lighting/transparency and scalability architecture remains in the IPD roadmap and is not implied by this extraction.
+
+### VAL-01I — Final parity, organization & performance audit (ChatGPT)
+
+**Planned** · `val-01i`
+
+- Reconcile the audit inventory with actual migrated consumers; remove superseded duplicate helpers only after checking all call sites and standalone/browser dependencies. Confirm stable IDs, saves, placements, preview/ghost/thumbnail/title behavior, animation and material/quality parity. Compare deterministic mesh streams (byte-for-byte where feasible); investigate every difference and stop or obtain owner approval for unavoidable visual deviations. Do not change appearance to make tests pass.
+- Run focused tests, startup/offline and catalogue/roadmap checks, then core/check.cjs; compare existing failing tests against baseline. Where possible inspect matched desktop screenshots and profiler captures with identical park, camera, settings and population: mesh build/rebuild CPU, allocations, draw calls, triangles, uploads, memory, frame time. No increase in runtime overhead accepted without explicit review; report measured benefits only. Document final helper catalogue and authoring examples, unresolved validation gaps and any deferred extractions. Release IPD-03 content work only after owner acceptance of the parity refactor.
+
 
 ## Former Major Plan 9 — Large Crowds & Rendering Performance — retired from active Ideas
 
