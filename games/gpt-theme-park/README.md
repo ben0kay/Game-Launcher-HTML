@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.554
+# GPT Theme Park — v0.5.555
+
+OPS-04K — verification harness added in v0.5.555: seeded conditional severity/hazard calibration, competing major/critical teams, payroll interruption, protection, stale approval and paid removal, exact-once completion, matched headless 2,000-visitor checkpoint timing and real Chromium desktop/portrait critical repair marker/dialog flow. Existing OPS-04I/J breakdown teams, visuals, confirmation, debug controls and startup passed CI on bd8d0738; overall 100 failing Theme Park regression files (research panel is the one additional failure versus OPS-04I's 99), browser startup passed before an unrelated visitor-lab row-count assertion (11 vs 9), migration-browser Kitchen screenshot parity failed. New integrated fixtures pending CI; hardware FPS, all-ride anchor clearance and extended welfare/retrofit scenarios not yet verified. No balance or gameplay changes.
 
 IPD-03A — Water Blaster Race immersive art: five static local layers add numbered consoles, detailed blaster fittings and hoses, drain trays, target facial accents and rosettes, meter trim and a lit fascia. Reuses shared prop/signage helpers and existing POV budgets. All 30 detail captures passed finite/bounds/determinism checks (maximum 2,202 vertices per layer); 54 base geometry comparisons matched exactly. No changes to NPC play, costs, occupancy, scoring, construction, save state, interaction controls or management visuals. Live desktop appearance/FPS and full CI pending.
 

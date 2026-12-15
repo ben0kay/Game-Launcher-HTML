@@ -76,6 +76,44 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  assert(!await parkPage.locator('#title-screen').isVisible(),'New Park leaves the title screen');
  assert.deepEqual(parkErrors,[],'New Park startup errors');
  console.log('PASS Theme Park New Park startup');
+ // OPS-04K: exercise actual marker hit-testing and the shared native modal
+ // with a deterministic saved critical incident in a disposable browser.
+ await parkPage.evaluate(()=>{
+  const p=ParkModel.defaults(),point=(x,z)=>({x,z});
+  const b=ParkModel.place(p,'carousel',14,24).build;
+  if(!b||!ParkModel.placeQueue(p,point(14,28),point(14,32)).ok||
+     !ParkModel.placeQueue(p,point(14,32),point(18,32)).ok||
+     !ParkModel.placePaths(p,'plaza',point(19,28),point(19,39)).ok||
+     !ParkModel.placePaths(p,'plaza',point(17,28),point(19,28)).ok)throw Error('Repair fixture layout');
+  p.minutes=b.completesAt;ParkModel.finishConstruction(p.builds,p.minutes);p.speed=0;
+  ParkModel.setDownReason(b,'breakdown',true,p,null,'critical_breakdown');
+  if(!ParkModel.saveMap(localStorage,'OPS-04K repair smoke',p).ok)throw Error('Repair fixture save');
+ });
+ await parkPage.reload({waitUntil:'load'});
+ await parkPage.locator('#continue').click();await parkPage.locator('#load-form button[type=submit]').click();
+ await parkPage.locator('#park-screen').waitFor({state:'visible'});
+ const repairMarker=parkPage.locator('.critical-repair-warning'),repairDialog=parkPage.locator('#assignment-prompt-dialog');
+ await repairMarker.waitFor({state:'visible'});
+ await repairMarker.click();
+ assert(await repairDialog.isVisible());assert.equal(await repairDialog.locator('h2').textContent(),'Critical Breakdown');
+ assert((await repairDialog.textContent()).includes('3 mechanics'));
+ await repairDialog.locator('#assignment-prompt-no').click();
+ assert(!await repairDialog.isVisible());await repairMarker.waitFor({state:'visible'});
+ await repairMarker.click();await parkPage.keyboard.press('Escape');
+ assert(!await repairDialog.isVisible());await repairMarker.waitFor({state:'visible'});
+ await parkPage.setViewportSize({width:390,height:844});
+ await parkPage.evaluate(()=>{ParkScene.focusAt(32,52,false);window.dispatchEvent(new Event('resize'));});
+ await repairMarker.waitFor({state:'visible'});
+ await repairMarker.click();
+ const modalBounds=await repairDialog.boundingBox();assert(modalBounds.x>=0&&modalBounds.x+modalBounds.width<=391,'portrait dialog fits viewport');
+ await repairDialog.locator('#assignment-prompt-yes').click();
+ assert(!await repairDialog.isVisible());await repairMarker.waitFor({state:'detached'});
+ assert.deepEqual(parkErrors,[],'repair marker and modal uncaught page errors');
+ console.log('PASS OPS-04K real Chromium marker, defer, Escape, portrait approval and warning removal');
+ // Restore the original independent Lab fixture's empty storage.
+ await parkPage.evaluate(()=>localStorage.clear());
+ await parkPage.setViewportSize({width:1280,height:800});
+
  await parkPage.evaluate(()=>{
   const p=ParkModel.defaults(),point=(x,z)=>({x,z});
   if(!ParkModel.placePaths(p,'plaza',point(16,37),point(22,37)).ok||!ParkModel.placePaths(p,'garden',point(19,38),point(19,39)).ok)throw Error('Lab fixture paths');

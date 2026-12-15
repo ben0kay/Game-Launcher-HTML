@@ -550,7 +550,9 @@ OPS-04J — implemented in v0.5.551: one reusable native confirmation controller
 
 #### OPS-04K — Severity balance, save/reload & stress verification (ChatGPT)
 
-**Planned** · `ops-04k`
+**Testing implemented; verification pending** · `ops-04k`
+
+OPS-04K — verification harness added in v0.5.555: seeded conditional severity/hazard calibration, competing major/critical teams, payroll interruption, protection, stale approval and paid removal, exact-once completion, matched headless 2,000-visitor checkpoint timing and real Chromium desktop/portrait critical repair marker/dialog flow. Existing OPS-04I/J breakdown teams, visuals, confirmation, debug controls and startup passed CI on bd8d0738; overall 100 failing Theme Park regression files (research panel is the one additional failure versus OPS-04I's 99), browser startup passed before an unrelated visitor-lab row-count assertion (11 vs 9), migration-browser Kitchen screenshot parity failed. New integrated fixtures pending CI; hardware FPS, all-ride anchor clearance and extended welfare/retrofit scenarios not yet verified. No balance or gameplay changes.
 
 - Require OPS-04I/J. Run reproducible healthy/neglected ride simulations and compare conditional frequencies, downtime, staffing demand, repair cost, affordability and qualification effects. Start from 70/25/5%, 1/2/4× time and proposed 10% critical parts fee; tune only with measured evidence. Keep OPS-04H's broad maintenance verification open and extend its workload comparisons; preserve existing wages, service policies and total breakdown rates unless explicitly approved.
 
