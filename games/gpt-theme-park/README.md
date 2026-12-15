@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.426
+# GPT Theme Park — v0.5.427
+
+MENU-POV-05 refinement — v0.5.427: The inset cinematic is larger, with a left-only fade and crisp top, bottom and right edges. The original menu and body gradients are restored directly from the existing theme styles, rather than replaced with a new background. Sky, sunlight, animation and loop fades remain unchanged. Desktop stage is up to 84vw / 83.25vh, with a proportional 16:9 frame. Portrait stage is slightly larger and keeps a left-only mask. No JS, geometry, gameplay or rendering loop changes. Focused CSS cascade, mask and cache checks passed; live visual verification pending.
 
 GATE-06B.2 — v0.5.426 (implementation commit `760ea0f`): Sunshine Meadows retains the L-shaped roads, waterfront, main entrance/security plaza, 72 active starter parking stalls and the eastern main coach stop at X=53. The western stop at X=27 becomes `coach-main-west`; its marking and sign are removed until construction completes, while the original shared bay paving remains. Nine unpurchased expansion sites (three 24-stall parking lots, five coach stops including the second main stop, one port) and three linked bridges no longer render completed preview art. The shared purchase/ownership/deadline foundation and completed static art are implemented; player-facing markers, click/tap purchase controls and animated construction are not. Expansions add no active transport capacity yet.
 
