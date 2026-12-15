@@ -36,6 +36,7 @@ const ParkVisitors=(()=>{
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
  const thoughts=(typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('./thought-definitions.js')).thoughts;
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
+ const SpawnTraits=typeof ParkVisitorSpawnTraits!=='undefined'?ParkVisitorSpawnTraits:require('./spawn-traits.js');
  const ageProfiles=Balance.ageProfiles;
  const Insights=typeof ParkGuestInsights!=='undefined'?ParkGuestInsights:require('./guest-insights.js');
  // Continuous logit-normal preferences: a Gaussian deviation in log-odds,
@@ -280,6 +281,7 @@ const ParkVisitors=(()=>{
    // Stable personality variation, independent of gameplay and cosmetic RNG.
    const cleanlinessRoll=(Math.imul(guest.id,2654435761)>>>0)/4294967296;
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning,cleanlinessRoll));
+   SpawnTraits.inject(guest);
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.

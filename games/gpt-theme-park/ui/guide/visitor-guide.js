@@ -3,6 +3,7 @@
 // policy modules as gameplay. Graphs describe default tuning, not live telemetry.
 const ParkVisitorGuide=(()=>{
  const B=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../../simulation/visitors/behaviour-settings.js');
+ const Traits=typeof ParkVisitorSpawnTraits!=='undefined'?ParkVisitorSpawnTraits:require('../../simulation/visitors/spawn-traits.js');
  const U=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../../simulation/visitors/urgency.js');
  const Q=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('../../simulation/visitors/queue-patience.js');
  const Memories=typeof ParkVisitorMemories!=='undefined'?ParkVisitorMemories:require('../../simulation/visitors/memories.js');
@@ -77,7 +78,8 @@ const ParkVisitorGuide=(()=>{
     card('Mobility pace',B.accessibility.filter(a=>a.pace!==1).map(a=>a.label+': '+pct(a.pace)+' of ordinary pace').join(' · ')+'.'),
     card('Boredom by age',B.ageProfiles.map(a=>a.label+': '+parkDuration(a.boredomSeconds)).join(' · ')+'. These are default times to reach full boredom through uninterrupted walking or waiting, not queue-abandonment thresholds.'),
     card('Scenery appreciation',B.ageProfiles.map(a=>a.label+' '+pct(a.sceneryAppreciation)).join(' · ')+'. These are maximum reductions to the walking boredom-related mood penalty at full scenery influence, not direct happiness bonuses.'),
-    card('Cleanliness sensitivity',B.ageProfiles.map(a=>a.label+': '+round(a.cleanlinessSensitivity*100)+'% of standard exposure').join(' · ')+'. Individual sensitivity varies by ±'+round(B.cleanlinessVariation*100)+'% relative to the age baseline. The detection radius, rubbish memories and bin disposal rules are unchanged.')
+    card('Cleanliness sensitivity',B.ageProfiles.map(a=>a.label+': '+round(a.cleanlinessSensitivity*100)+'% of standard exposure').join(' · ')+'. Individual sensitivity varies by ±'+round(B.cleanlinessVariation*100)+'% relative to the age baseline. The detection radius, rubbish memories and bin disposal rules are unchanged.'),
+    card('Lifetime visitor traits',pct(Traits.defaults.find(t=>t.id==='ignore-rubbish').chance)+' of new visitors are assigned the Unbothered by rubbish trait, regardless of age. They ignore nearby litter and overflowing bins for their entire visit: no related happiness loss or noticing-rubbish memory. They still dispose of waste normally, and dirty toilet use and other sources of unhappiness are unchanged.')
    ]},
    {id:'queues',label:'Queues & patience',intro:'All queue timings below are simulation seconds. At 1× speed, one simulation second is approximately one real-time second.',charts:[G.queue,G.tolerance],entries:[
     card('Queues & patience','Each ride has a maximum of '+M.limits.maximum('rideQueueTiles')+' queue tiles in total, including its entrance tile. Existing longer queues can operate but cannot be extended beyond the cap. Guests count actual time spent in a ride queue in simulation seconds. Patience varies by age and personality; a favourite ride increases tolerance.'),

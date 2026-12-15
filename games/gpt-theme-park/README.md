@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.464
+# GPT Theme Park — v0.5.465
+
+VISITOR-SPAWN-TRAITS-01 — v0.5.465: A shared spawn-time trait catalogue gives 5% of new guests a lifetime immunity to nearby rubbish and full bins. They receive no surrounding-rubbish mood drain or noticing-rubbish memory, while ordinary guests keep their age-based sensitivity. Other traits can be added independently; disposal, sanitation and weather are unchanged. Stable salted rolls preserve simulation RNG order, and frozen flags are assigned once at shared visitor creation. Unselected guests share the empty flags object. Focused actual-module tests passed for distribution, one-time assignment, independent extension and cleanliness immunity; full CI and live play pending.
 
 SEC-03B guard overlay: selecting a guard shows that guard only; opening Security shows all active guards. Reuses `staffCoverage`, authoritative deterrence bands, and the existing projected patrol SVG. Combined band paths avoid false stacking and remain hidden outside the two views or during conflicting tools/POV. CCTV coverage and park-map layers remain separate planned work. No simulation or saved-state changes.
 

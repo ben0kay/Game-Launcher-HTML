@@ -40,6 +40,8 @@ before('assets/models/environment/transport/security/mesh.js','assets/models/env
 before('simulation/visitors/virtual-waiting-zone.js','simulation/transport/gate.js');
 before('simulation/visitors/virtual-waiting-zone.js','simulation/transport/security-admission.js');
 before('simulation/transport/security-admission.js','simulation/visitors/visitors.js');
+before('simulation/visitors/spawn-traits.js','simulation/visitors/visitors.js');
+before('simulation/visitors/spawn-traits.js','ui/guide/visitor-guide.js');
 const context=vm.createContext({console});
 for(const name of names){
  vm.runInContext(read(name),context,{filename:name});

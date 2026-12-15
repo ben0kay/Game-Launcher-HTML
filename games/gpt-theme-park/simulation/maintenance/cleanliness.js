@@ -115,7 +115,7 @@ const ParkCleanliness=(function cleanlinessModule(){
    return rate>1e-12&&isUsable(key)?Math.min(policy.maxDrain,rate):0;
   }
   function visitorDrain(guest,profile){
-   if(!dirtySources||!guest.inside||guest.role||profile===null||unexposedStages.has(guest.stage))return 0;
+   if(!dirtySources||!guest.inside||guest.role||profile===null||unexposedStages.has(guest.stage)||guest.spawnTraits?.['ignore-rubbish']===true)return 0;
    const base=drainAt(guest.x,guest.z);
    const sensitivity=guest.personality?.cleanlinessSensitivity??1;
    // Scale existing capped exposure while retaining the absolute safety cap.
