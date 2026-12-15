@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.536
+# GPT Theme Park — v0.5.537
 
 POP-SAVE-01 — optional compact population snapshots in `persistence/population.js` preserve admitted visitors and staff public-path poses, needs and visitor identity/traits/items in named saves. Managed activity claims rebuild safely, existing medical and carried-waste recovery remains authoritative, no extra admission charges or per-tick persistence. Browser/device and full integration verification pending.
 

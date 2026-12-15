@@ -39,7 +39,6 @@ const ParkVisitors=(()=>{
  const thoughts=(typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('./thought-definitions.js')).thoughts;
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const SpawnTraits=typeof ParkVisitorSpawnTraits!=='undefined'?ParkVisitorSpawnTraits:require('./spawn-traits.js');
- const Population=typeof ParkPopulationSave!=='undefined'?ParkPopulationSave:require('../../persistence/population.js');
  const Sickness=typeof ParkVisitorSickness!=='undefined'?ParkVisitorSickness:require('./sickness.js');
  const ageProfiles=Balance.ageProfiles;
  const Insights=typeof ParkGuestInsights!=='undefined'?ParkGuestInsights:require('./guest-insights.js');
@@ -358,7 +357,9 @@ const ParkVisitors=(()=>{
     }
    }
    if(restored?.population){
-    Object.assign(guest,restored.population.patient);
+    const {ageGroup,accessibility,gender,...saved}=restored.population.patient;
+    // These identity classifications are derived from the validated age and access profile.
+    Object.assign(guest,saved);
     Object.assign(guest.personality,restored.population.preferences);
    }
    guest.appearance=appearanceFor(guest);
@@ -449,6 +450,7 @@ const ParkVisitors=(()=>{
   // Rehydrate after the public graph and medical cases exist. Ordinary managed
   // activities reacquire claims via the existing providers, not stale object references.
   function restorePopulation(rows){
+   const Population=typeof ParkPopulationSave!=='undefined'?ParkPopulationSave:require('../../persistence/population.js');
    const used=new Set(guests.map(g=>g.id));
    for(const row of rows){
     const data=Population.guest(row),node=data.position[0];

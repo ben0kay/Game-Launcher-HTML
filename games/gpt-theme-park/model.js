@@ -14,7 +14,6 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  }
  const layouts=typeof ParkAssetLayouts!=='undefined'?ParkAssetLayouts:require('./assets/layouts.js');
  const Migrations=typeof ParkSaveMigrations!=='undefined'?ParkSaveMigrations:require('./persistence/migrations.js');
- const Population=typeof ParkPopulationSave!=='undefined'?ParkPopulationSave:require('./persistence/population.js');
  const MedicalPersistence=typeof ParkMedicalPersistence!=='undefined'?ParkMedicalPersistence:require('./simulation/medical/persistence.js');
  const MapSlots=typeof ParkMapSlots!=='undefined'?ParkMapSlots:require('./persistence/map-slots.js');
  const {stamp,restoreBuilding,relocationId}=Migrations.create(items,layouts);
@@ -734,8 +733,11 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const GroundMess=typeof ParkGroundMess!=='undefined'?ParkGroundMess:require('./simulation/waste/ground-mess.js');
  GroundMess.restore(out,s,{publicPath,tileKey});
  WasteFacilityState.restore(out,s,validKey,staffRoleFor);
- const population=Population.normalize(s.population,{publicPath,tileKey,tilePosition,adjacentKeys,TILE},out);
- if(population===null)return null;if(population!==undefined)out.population=population;
+ if(s.population!==undefined){
+  const Population=typeof ParkPopulationSave!=='undefined'?ParkPopulationSave:require('./persistence/population.js');
+  const population=Population.normalize(s.population,{publicPath,tileKey,tilePosition,adjacentKeys,TILE},out);
+  if(population===null)return null;if(population!==undefined)out.population=population;
+ }
  return out}
  const {read,write}=MapSlots;
  const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});

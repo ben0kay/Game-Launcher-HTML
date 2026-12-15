@@ -14,7 +14,9 @@ const ParkMapDialogs=(()=>{
    list.replaceChildren();
    loadEntries.forEach(({name,park},i)=>{
     const option=document.createElement('option');
-    option.value=String(i);option.textContent=name+' · '+M.clock(park.minutes).date;
+    option.value=String(i);
+    const count=park.population?park.population.guests.length+(park.medical?.active?.length??0):null;
+    option.textContent=name+' · '+M.clock(park.minutes).date+(count===null?'':' · '+count.toLocaleString('en-US')+' guests');
     list.append(option);
    });
    loadDialog.showModal();

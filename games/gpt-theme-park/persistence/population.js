@@ -8,6 +8,8 @@ const ParkPopulationSave=(()=>{
  const personality=['activity','staminaUse','recovery','thrill','gentle','family','appetite','patience','binRadius','binRetry','diningPreference','shopping','carnival','exhibition','experience','cleanlinessSensitivity'];
  const bounded=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
  const number=(key,n)=>bounded(n,key==='heading'?-1e6:0,['hunger','thirst','toilet','stamina','mood','boredom'].includes(key)?100:key==='age'?120:1e9)?n:null;
+ const colorKeys=new Set(['shirt','skin','hair']);
+ const label=(key,value)=>colorKeys.has(key)&&!(typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value))?null:string(value);
  const string=s=>typeof s==='string'&&s.length<=80?s:null;
  const keyOk=(net,k)=>Number.isSafeInteger(k)&&net.paths.has(k);
  function context(model,builds){
@@ -43,7 +45,7 @@ const ParkPopulationSave=(()=>{
    const ride=visitors.rides.rides.get(g.rideId),shop=visitors.shops.shops.get(g.shopId);
    const pose=capturePose(g,ctx,[ride?.entryKey,shop?.entry,g.rest?.entry]);
    if(!pose)continue;
-   guests.push([g.id,pose,numbers.map(k=>number(k,g[k])),strings.map(k=>string(g[k])),
+   guests.push([g.id,pose,numbers.map(k=>number(k,g[k])),strings.map(k=>label(k,g[k])),
     personality.map(k=>number(k,g.personality?.[k])),Object.keys(g.spawnTraits??{}).filter(k=>g.spawnTraits[k]===true),
     Object.values(g.merchandise??{}).map(item=>item.id)]);
   }
@@ -66,7 +68,7 @@ const ParkPopulationSave=(()=>{
    if(!Number.isSafeInteger(id)||id<1||id>=Number.MAX_SAFE_INTEGER||seen.has(id)||patients.has(id)||!safe||
       !Array.isArray(values)||values.length!==numbers.length||!Array.isArray(labels)||labels.length!==strings.length||
       !Array.isArray(traits)||traits.length!==personality.length||!Array.isArray(flags)||!Array.isArray(items))continue;
-   const data=numbers.map((k,i)=>number(k,values[i])),words=strings.map((k,i)=>string(labels[i]));
+   const data=numbers.map((k,i)=>number(k,values[i])),words=strings.map((k,i)=>label(k,labels[i]));
    if(data[0]===null||data[1]===null||data[1]<=0||data[2]===null||data.slice(3,9).some(v=>v===null)||!['male','female'].includes(words[1]))continue;
    const profile=personality.map((k,i)=>number(k,traits[i]));
    seen.add(id);guests.push([id,safe,data,words,profile,[...new Set(flags.slice(0,32).filter(s=>typeof s==='string'&&/^[a-z][a-z0-9-]{0,79}$/.test(s)))],[...new Set(items.slice(0,8).filter(s=>typeof s==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(s)))]]);
