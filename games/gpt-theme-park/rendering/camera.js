@@ -35,6 +35,7 @@ const ParkCamera=(()=>{
  function entrance(){cancelFocus();camera.x=F.gateX;camera.z=F.gateZ-10;camera.span=Math.max(23,17/aspect())}
  function resetHeading(){cancelFocus();camera.yaw=defaultYaw}
  function getCameraHeading(){return camera.yaw}
+ function projectionKey(){return camera.x+'|'+camera.z+'|'+camera.yaw+'|'+camera.span}
  function rotate(a){cancelFocus();camera.yaw=(camera.yaw+a)%(Math.PI*2)}
  function zoom(f){cancelFocus();const L=ParkModel.LAND,radius=L?Math.max(420,Math.hypot(L.maxX-L.minX,L.maxZ-L.minZ)/2):420;camera.span=Math.max(7,Math.min(Math.max(radius,radius/aspect()),camera.span*f))}
  function pan(dx,dy){cancelFocus();const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}
@@ -88,7 +89,7 @@ const ParkCamera=(()=>{
   const a=width/height,yaw=menu?.58+.028*Math.sin(menuPhase):camera.yaw,el=menu?.67+.009*Math.sin(menuPhase*2):elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
  gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
  }
- return {fit,overview,entrance,pan,rotate,zoom,resetHeading,getCameraHeading,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,sphereVisibility,applyProjection,get span(){return camera.span}};
+ return {fit,overview,entrance,pan,rotate,zoom,resetHeading,getCameraHeading,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,projectionKey,hitStructure,sphereVisibility,applyProjection,get span(){return camera.span}};
  }
  return {create,assetHeight};
 })();

@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.557';
+const CACHE = PREFIX + 'v0.5.558';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -241,7 +241,7 @@ const assets = new Set([
   'assets/models/characters/staff.js?v=5',
   'assets/models/characters/body.js?v=7',
   'assets/models/characters/templates.js?v=13',
-  'rendering/camera.js?v=13',
+  'rendering/camera.js?v=14',
   'rendering/pov/perspective-camera.js?v=12',
   'rendering/pov/feed-target.js?v=1',
   'rendering/shaders.js?v=7',
@@ -264,7 +264,7 @@ const assets = new Set([
   'rendering/transport-construction.js?v=2',
   'rendering/pov/immersive-detail.js?v=2',
   'rendering/gpu-timer.js?v=1',
-  'rendering/scene.js?v=153',
+  'rendering/scene.js?v=154',
   'audio/audio.js?v=12',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
@@ -304,7 +304,7 @@ const assets = new Set([
   'ui/placement/tool-registry.js?v=2',
   'ui/placement/build-shortcuts.js?v=1',
   'ui/placement/coaster-editor.js?v=7',
-  'ui/visitors/thought-bubbles.js?v=7',
+  'ui/visitors/thought-bubbles.js?v=8',
   'ui/staff/status-icons.js?v=4',
   'ui/visitors/experience-list.js?v=2',
   'ui/input/gestures.js?v=5',
@@ -339,7 +339,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=257',
+  'app.js?v=258',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

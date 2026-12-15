@@ -1,9 +1,9 @@
 'use strict';
 // Presentation only: simulation emits thought/arrival/removal notifications.
-// Candidate discovery is throttled; displayed bubbles follow the camera every render.
+// Candidate discovery at 10 Hz; ordinary positions at 20 Hz, camera changes immediate.
 const ParkThoughtBubbles=(()=>{
  const Icons=typeof ParkVisitorIcons!=='undefined'?ParkVisitorIcons:require('./visitor-icons.js');
- const HOLD=2400,LIFETIME=3000,SCAN_MS=100,POOL_LIMIT=25;
+ const HOLD=2400,LIFETIME=3000,SCAN_MS=100,POSITION_MS=50,POOL_LIMIT=25;
  // A surface owns the shared DOM pool and a lazy per-paint camera snapshot.
  function createSurface({document,host,canvas,projector,poolLimit=38}){
   const pool=[];
@@ -13,13 +13,13 @@ const ParkThoughtBubbles=(()=>{
  function projectFrame(canvas,projector){const box=canvas.getBoundingClientRect();return {box,project:projector(box)}}
  function create({document,host,canvas,projector,thoughtId=g=>g.thought,personVisible=null,headHeight=null,profilePrefix='thought',className='',priority=false,pool=[],poolLimit=POOL_LIMIT}){
   const active=new Map(),pending=new Map(),visible=new Map();
-  let mode=null,lastScan=-Infinity,lastSelected=null;
+  let mode=null,lastScan=-Infinity,lastSelected=null,lastMax=null,nextPaint=-Infinity,lastCamera=null,lastMotion=null;
   function release(id){
    const item=visible.get(id);if(!item)return;
    visible.delete(id);item.node.remove();
    if(pool.length<poolLimit)pool.push(item.node);
   }
-  function clear(){for(const id of visible.keys())release(id);active.clear();pending.clear();mode=null;lastScan=-Infinity;lastSelected=null}
+  function clear(){for(const id of visible.keys())release(id);active.clear();pending.clear();mode=null;lastScan=nextPaint=-Infinity;lastSelected=lastMax=lastCamera=lastMotion=null}
   function changed(guest){if(mode==='change')pending.set(guest.id,guest)}
   function removed(guest){pending.delete(guest.id);active.delete(guest.id);release(guest.id)}
   function eligible(g){return (!personVisible||personVisible(g))&&!g.rideUnloading&&g.stage!=='gone'&&!(g.externalDelay>0)&&!(g.stage==='shopInside'&&g.shopSeat==null)}
@@ -35,43 +35,60 @@ const ParkThoughtBubbles=(()=>{
    delete node.dataset.thought; // a recycled node may now belong to another channel
    const item={guest:g,node};host.append(node);visible.set(g.id,item);return item;
   }
-  function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof,pose=null,projection=null}){
+  function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof,pose=null,projection=null,cameraKey=null,forcePosition=false}){
    if(display==='hidden'){if(mode!==null)clear();return}
    const changedOnly=display==='change';
    if(mode!==display){clear();mode=display;if(changedOnly)for(const g of guests){const info=thoughtInfo(thoughtId(g,now));if(Icons.overhead(info))active.set(g.id,{guest:g,until:info.persistent?Infinity:now+LIFETIME})}}
    if(changedOnly&&pending.size){for(const [id,g] of pending){const info=thoughtInfo(thoughtId(g,now));if(Icons.overhead(info))active.set(id,{guest:g,until:info.persistent?Infinity:now+LIFETIME});else{active.delete(id);release(id)}}pending.clear()}
    if(!guests.length){for(const id of visible.keys())release(id);active.clear();return}
    if(changedOnly&&!active.size&&!visible.size)return;
+   const scan=now-lastScan>=SCAN_MS||lastSelected!==selected||lastMax!==max;
+   const due=now+1e-6>=nextPaint, cameraChanged=forcePosition||lastCamera!==cameraKey;
+   if(!scan&&(!visible.size||!due&&!cameraChanged&&lastMotion===motion))return;
+   if(due)nextPaint=Number.isFinite(nextPaint)?nextPaint+POSITION_MS*Math.max(1,Math.floor((now+1e-6-nextPaint)/POSITION_MS)+1):now+POSITION_MS;
+   lastCamera=cameraKey;lastMotion=motion;
    const {box,project}=projection?projection():projectFrame(canvas,projector);
-   const scan=now-lastScan>=SCAN_MS||lastSelected!==selected;
    let candidates=0,projections=0;
-   // Reuse positions within the same paint. Candidate discovery stops at the cap.
-   const positions=new Map();
-   function locate(g){if(!positions.has(g.id)){projections++;positions.set(g.id,position(pose?pose(g):g,project,box,selected))}return positions.get(g.id)}
+   // Only discovery needs a position lookup table. Ordinary positioning visits
+   // each displayed icon once, with no temporary map or candidate containers.
+   const positions=scan?new Map():null;
+   function locate(g){
+    if(positions?.has(g.id))return positions.get(g.id);
+    projections++;const pos=position(pose?pose(g):g,project,box,selected);
+    positions?.set(g.id,pos);return pos;
+   }
    if(scan){
-    lastScan=now;lastSelected=selected;
+    lastScan=now;lastSelected=selected;lastMax=max;
     if(changedOnly)for(const [id,a] of active)if(a.until<=now)active.delete(id);
     let source=changedOnly?active.values():guests;const chosen=new Set();let ordinary=0;
     // Only channels opting into priority incur a full candidate-state scan.
     // Emergency jobs get first access to the same bounded projection budget.
-    const ranked=new Map();
-    if(priority){const urgent=[],routine=[];for(const value of source){const g=changedOnly?value.guest:value;if(!eligible(g))continue;const info=thoughtInfo(thoughtId(g,now));candidates++;ranked.set(g.id,info);if(Icons.overhead(info))(info.priority>0?urgent:routine).push(value)}source=urgent.concat(routine)}
+    const ranked=priority?new Map():null;
+    if(priority){const urgent=[],routine=[];for(const value of source){const g=changedOnly?value.guest:value;if(!eligible(g))continue;const idValue=thoughtId(g,now),info=thoughtInfo(idValue);candidates++;ranked.set(g.id,{idValue,info});if(Icons.overhead(info))(info.priority>0?urgent:routine).push(value)}source=urgent.concat(routine)}
     for(const value of source){
      const g=changedOnly?value.guest:value;
      if(g.id===selected)continue;
      if(ordinary>=max)break;
      if(!priority)candidates++;
-     if(!eligible(g)||!Icons.overhead(priority?ranked.get(g.id):thoughtInfo(thoughtId(g,now)))||!locate(g))continue;
-     chosen.add(g.id);ordinary++;if(!visible.has(g.id))acquire(g);
+     const status=priority?ranked.get(g.id):null;
+     if(!eligible(g)||!Icons.overhead(priority?status?.info:thoughtInfo(thoughtId(g,now)))||!locate(g))continue;
+     chosen.add(g.id);ordinary++;const item=visible.get(g.id)??acquire(g);
+     if(priority){item.idValue=status.idValue;item.info=status.info;}
     }
     // Selected guest remains eligible in addition to the ordinary cap.
     const g=selected==null?null:changedOnly?active.get(selected)?.guest:guests.find(v=>v.id===selected);
-    if(g&&eligible(g)&&Icons.overhead(thoughtInfo(thoughtId(g,now)))&&locate(g)){chosen.add(g.id);if(!visible.has(g.id))acquire(g)}
+    if(g&&eligible(g)){
+     const status=priority?ranked.get(g.id):null;
+     if(Icons.overhead(priority?status?.info:thoughtInfo(thoughtId(g,now)))&&locate(g)){
+      chosen.add(g.id);const item=visible.get(g.id)??acquire(g);
+      if(priority){item.idValue=status.idValue;item.info=status.info;}
+     }
+    }
     for(const id of visible.keys())if(!chosen.has(id))release(id);
    }
    for(const [id,item] of visible){
     const g=item.guest,remaining=changedOnly?(active.get(id)?.until??0)-now:Infinity;
-    const idValue=thoughtId(g,now),info=thoughtInfo(idValue),pos=remaining>0&&Icons.overhead(info)&&eligible(g)?locate(g):null;
+    const idValue=priority?item.idValue:thoughtId(g,now),info=priority?item.info:thoughtInfo(idValue),pos=remaining>0&&Icons.overhead(info)&&eligible(g)?locate(g):null;
     if(!pos){release(id);continue}
     const node=item.node;
     if(node.dataset.thought!==idValue){node.dataset.thought=idValue;node.dataset.color=info.color;Icons.paint(node,info,document);node.title=info.label}
@@ -86,6 +103,6 @@ const ParkThoughtBubbles=(()=>{
   }
   return {changed,removed,clear,paint,get hasWork(){return visible.size>0||pending.size>0||active.size>0},get visibleCount(){return visible.size}};
  }
- return {create,createSurface,HOLD,LIFETIME,SCAN_MS};
+ return {create,createSurface,HOLD,LIFETIME,SCAN_MS,POSITION_MS};
 })();
 if(typeof module!=='undefined')module.exports=ParkThoughtBubbles;

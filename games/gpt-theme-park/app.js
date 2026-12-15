@@ -913,9 +913,11 @@
  // Thought history is independent of visible DOM nodes: panning away or
  // exceeding the bubble cap never retriggers an unchanged thought.
  const bubbleSurface=ParkThoughtBubbles.createSurface({document,host:$('guest-thoughts'),canvas,projector:rect=>S.projector(rect),poolLimit:38});
- const thoughtBubbles=bubbleSurface.create();
+ // Anchor to the shared character proportions instead of an oversized fixed height.
+ const bubbleHead=g=>ParkCharacterBody.eyeHeight(g)+.32*(g.scale||1);
+ const thoughtBubbles=bubbleSurface.create({headHeight:bubbleHead});
  const staffStatus=ParkStaffStatusIcons.create(()=>crew.statusPolicy);
- const staffBubbles=bubbleSurface.create({thoughtId:staffStatus.thought,personVisible:ParkCrowdRenderer.visibleGuest,headHeight:g=>2.55*(g.scale||1),profilePrefix:'staffStatus',className:'staff-status-bubble',priority:true});
+ const staffBubbles=bubbleSurface.create({thoughtId:staffStatus.thought,personVisible:ParkCrowdRenderer.visibleGuest,headHeight:bubbleHead,profilePrefix:'staffStatus',className:'staff-status-bubble',priority:true});
  function clearThoughts(channel){if(channel!=='staff')thoughtBubbles.clear();if(channel!=='visitor')staffBubbles.clear()}
  function resetThoughts(){clearThoughts();staffStatus.clear()}
  let framePose=null,poseProfiler=null,poseSamples=0,lastPoseMode='',poseOwner=null;
@@ -928,10 +930,10 @@
  }
  function paintThoughts(now,prof){
   if(!inPark||!S.available){clearThoughts();return}
-  const projection=bubbleSurface.frame();
-   thoughtBubbles.paint({now,guests:visitors.guests,display:settings.thoughtDisplay,selected:guestKey(),max:phone.matches?12:24,motion:settings.motion&&!reduced,thoughtInfo:visitors.thoughtInfo,prof,pose:framePose,projection});
+  const projection=bubbleSurface.frame(),cameraKey=S.bubbleCameraKey(),forcePosition=cameraKey===null;
+   thoughtBubbles.paint({now,guests:visitors.guests,display:settings.thoughtDisplay,selected:guestKey(),max:phone.matches?12:24,motion:settings.motion&&!reduced,thoughtInfo:visitors.thoughtInfo,prof,pose:framePose,projection,cameraKey,forcePosition});
    const showStaff=settings.staffStatusIcons&&active()&&!placementActive()&&!patrolDraft&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]');
-   staffBubbles.paint({now,guests:crew.workers,display:showStaff?'always':'hidden',selected:staffSelection()?.id??null,max:phone.matches?6:12,motion:settings.motion&&!reduced,thoughtInfo:ParkStaffStatusIcons.info,prof,projection});
+   staffBubbles.paint({now,guests:crew.workers,display:showStaff?'always':'hidden',selected:staffSelection()?.id??null,max:phone.matches?6:12,motion:settings.motion&&!reduced,thoughtInfo:ParkStaffStatusIcons.info,prof,projection,cameraKey,forcePosition});
  }
  function inspectAt(p){
   // Vacant/constructing security slots are intentional purchase targets even
