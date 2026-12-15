@@ -606,3 +606,12 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 /* Keep the expanded Facilities groups readable on desktop and touch screens. */
 #category-panel[data-category=facilities] .scenery-tab{flex:1 0 auto;min-width:84px}
 @media(max-width:760px){#category-panel[data-category=facilities] .scenery-tab{min-width:76px;padding-inline:5px}}
+
+.person-inspector-section[hidden]{display:none!important}
+.person-inspector-fields:not([hidden]){display:contents}
+.person-inspector:not([data-person-motion]) .person-inspector-section,
+.person-inspector:not([data-person-motion]) .person-inspector-section *{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ .person-inspector .person-inspector-section,
+ .person-inspector .person-inspector-section *{animation:none!important}
+}

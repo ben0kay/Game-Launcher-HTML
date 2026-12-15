@@ -1,11 +1,11 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),M=ParkModel,S=ParkScene,canvas=$('world'),store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
- const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),securityOffices=null,securityCameras=null,cameraAssignment=null,selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
+ const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),securityOffices=null,securityCameras=null,cameraAssignment=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let transportUI=null;
- let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),selectedStaff=null,patrolDraft=null;
+ let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors}),patrolDraft=null;
  const patrolOverlay=ParkPatrolOverlay.create({doc:document,svg:$('staff-patrol-overlay'),scene:S,canvas,color:patrolColor});
  const cameraLinkOverlay=ParkCameraLinkOverlay.create({doc:document,svg:$('camera-link-overlay'),scene:S,canvas,tile:M.TILE,footprint:M.footprint,items:M.items,officeCapacity:b=>({assigned:securityCameras?.assigned(b)??0,capacity:securityOffices?.info(b)?.capacity??M.items[b.id]?.securityOffice?.cameraCapacity})});
  function patrolColor(worker){return ParkStaffPatrol.color(M.staffRoles[worker.roleId]);}
@@ -227,12 +227,12 @@
   document.body.classList.toggle('placement-active',active);
   staffHub.setSuppressed(active);
   if(active&&(insight==='cleanliness'||insight==='parkmap'))showInsight(null);
-  if(active&&selectedGuest!==null)closeGuest();
+  if(active)closeGuest();
   lastPointer=null;pathDrag=null;
   syncViewport();
   if(active)pan.focus({preventScroll:true});
  }
- function syncViewport(){layoutGuestCard();if(!inPark||!phone.matches){document.body.style.removeProperty('--world-top');document.body.style.removeProperty('--world-height');lastLayout='';return}const top=Math.ceil(document.querySelector('.clock').getBoundingClientRect().bottom+4),bottom=Math.floor(placementActive()?window.innerHeight-6:document.querySelector('.bottom').getBoundingClientRect().top-4),height=Math.max(90,bottom-top),key=top+':'+height;if(key===lastLayout)return;lastLayout=key;document.body.style.setProperty('--world-top',top+'px');document.body.style.setProperty('--world-height',height+'px');lastPointer=null;pathDrag=null;updateGhost();invalidate()}
+ function syncViewport(){personInspector.layout();if(!inPark||!phone.matches){document.body.style.removeProperty('--world-top');document.body.style.removeProperty('--world-height');lastLayout='';return}const top=Math.ceil(document.querySelector('.clock').getBoundingClientRect().bottom+4),bottom=Math.floor(placementActive()?window.innerHeight-6:document.querySelector('.bottom').getBoundingClientRect().top-4),height=Math.max(90,bottom-top),key=top+':'+height;if(key===lastLayout)return;lastLayout=key;document.body.style.setProperty('--world-top',top+'px');document.body.style.setProperty('--world-height',height+'px');lastPointer=null;pathDrag=null;updateGhost();invalidate()}
 
  const titleAnimations=ParkMenuAnimations.create({canvas,screen:$('title-screen'),button:$('title-animation-next'),caption:$('title-scene-caption'),scene:S,invalidate});
  const frames=ParkFrameLoop.create({document,phone,S,getSettings:()=>settings,isInPark:()=>inPark,
@@ -250,7 +250,7 @@
  const parkMap=ParkMapPanel.create({$,M,presets:ParkTrackPresets,getPark:()=>inPark?state:null,onLocate:b=>{if(!state.builds.includes(b))return;const f=M.footprint(b.id,b.x,b.z,b.rot);showInsight(null);closeGuest();closeStaff();selectStructure(b);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate();}});
  const guardCoverage={bands:null,tile:M.TILE,points:[]},guardPointPool=[],guardSample={};
  function visibleGuardCoverage(){
-  const mode=ParkPatrolOverlay.guardMode(insight==='security',selectedStaff);
+  const mode=ParkPatrolOverlay.guardMode(insight==='security',staffSelection());
   if(!mode||!active()||placementActive()||patrolDraft||loadDialog.open||insightMaximize.active||document.querySelector('dialog[open]'))return null;
   const service=visitors.securityIncidents?.coverage;if(!service)return null;
   guardCoverage.bands=service.visualBands;const points=guardCoverage.points;let count=0;
@@ -259,7 +259,7 @@
    const point=guardPointPool[count]??(guardPointPool[count]={x:0,z:0});
    point.x=(guardSample.x+.5)*M.TILE;point.z=(guardSample.z+.5)*M.TILE;points[count++]=point;
   }
-  if(mode==='all'){for(const worker of crew.workers)add(worker);}else add(selectedStaff);
+  if(mode==='all'){for(const worker of crew.workers)add(worker);}else add(staffSelection());
   points.length=count;return count?guardCoverage:null;
  }
  const cameraCoverageRows=[],cameraCoveragePool=[];
@@ -270,9 +270,37 @@
   const rows=securityCameras.coverageView(mode==='selected'?selectedCamera:null,cameraCoverageRows,cameraCoveragePool);
   return rows.length?rows:null;
  }
+ const personInspector=ParkPersonInspector.create({
+  document,viewport:window,isInPark:()=>inPark,invalidate,
+  cards:{
+   guest:{kind:'guest',prefix:'visitor',needsPrefix:'',identity:ParkPersonVisitorSections.identity,resolve:id=>visitors.guests.find(g=>g.id===id)},
+   staff:{kind:'staff',prefix:'staff',needsPrefix:'staff-',identity:ParkPersonStaffSections.identity,resolve:worker=>crew.workers.includes(worker)?worker:null}
+  },
+  paintPOV:(kind,person)=>walkingPOV?.paint(kind,person),
+  onClose:kind=>{
+   $('guest-route').setAttribute('hidden','');
+   if(kind==='staff'){
+    patrolDraft=null;
+    $('staff-marker').hidden=true;
+    parkMap.refreshLayer('entertainer');
+   }
+  }
+ });
+ const guestKey=()=>personInspector.key('guest'), staffSelection=()=>personInspector.key('staff');
+ ParkPersonVisitorSections.register(personInspector,{document,getVisitors:()=>visitors});
+ ParkPersonStaffSections.register(personInspector,{
+  model:M,getCrew:()=>crew,getMinute:()=>state.minutes,getPatrol:()=>patrolDraft,setPatrol:draft=>{patrolDraft=draft},
+  togglePatrol:()=>{
+   if(patrolDraft)patrolDraft=null;
+   else{clearTool();patrolDraft={points:[],plan:null};}
+   paintStaff();invalidate();
+  },
+  undoPatrol:undoPatrolPoint,assign:worker=>startAssignment(worker,null),
+  changed:kind=>{paintStaff();if(kind==='patrol')paintStaffRoster();else paintStructure(true);invalidate();},toast
+ });
  const entertainerCoverage={};
  function selectedEntertainment(){
-  const service=visitors.entertainment,worker=selectedStaff;
+  const service=visitors.entertainment,worker=staffSelection();
   const view=service?.coverage(worker,entertainerCoverage);
   if(!view)return null;
   const {plans,revision}=crew.patrolOverview();
@@ -283,11 +311,13 @@
   view.worldRadius=view.radius*M.TILE;
   return view;
  }
- const entertainmentPanel=ParkEntertainmentPanel.create({$,model:M,view:selectedEntertainment,
+ const entertainmentPanel=ParkEntertainmentPanel.create({inspector:personInspector,model:M,view:selectedEntertainment,
+  getService:()=>visitors.entertainment,getMinute:()=>state.minutes,
   onChange:()=>{paintStaff();parkMap.refreshLayer('entertainer');invalidate();}});
+ personInspector.register(entertainmentPanel.section);
  parkMap.register({id:'entertainer',label:'Selected entertainer',
   revision(){const view=selectedEntertainment();return view?
-   [selectedStaff.id,view.active,view.x,view.z,view.radius,view.planned,view.planRevision].join('|'):'';},
+   [staffSelection().id,view.active,view.x,view.z,view.radius,view.planned,view.planRevision].join('|'):'';},
   read:entertainmentPanel.mapGroups});
  let lastFinancePaint=-Infinity,lastSecurityPaint=-Infinity;
  function openFinance(){if(!inPark)return;if(gateInspector.active)closeStructure();showInsight('finance');$('finance-toggle').focus({preventScroll:true});}
@@ -860,9 +890,9 @@
  function paintThoughts(now,prof){
   if(!inPark||!S.available){clearThoughts();return}
   const projection=bubbleSurface.frame();
-   thoughtBubbles.paint({now,guests:visitors.guests,display:settings.thoughtDisplay,selected:selectedGuest,max:phone.matches?12:24,motion:settings.motion&&!reduced,thoughtInfo:visitors.thoughtInfo,prof,pose:framePose,projection});
+   thoughtBubbles.paint({now,guests:visitors.guests,display:settings.thoughtDisplay,selected:guestKey(),max:phone.matches?12:24,motion:settings.motion&&!reduced,thoughtInfo:visitors.thoughtInfo,prof,pose:framePose,projection});
    const showStaff=settings.staffStatusIcons&&active()&&!placementActive()&&!patrolDraft&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]');
-   staffBubbles.paint({now,guests:crew.workers,display:showStaff?'always':'hidden',selected:selectedStaff?.id??null,max:phone.matches?6:12,motion:settings.motion&&!reduced,thoughtInfo:ParkStaffStatusIcons.info,prof,projection});
+   staffBubbles.paint({now,guests:crew.workers,display:showStaff?'always':'hidden',selected:staffSelection()?.id??null,max:phone.matches?6:12,motion:settings.motion&&!reduced,thoughtInfo:ParkStaffStatusIcons.info,prof,projection});
  }
  function inspectAt(p){
   // Vacant/constructing security slots are intentional purchase targets even
@@ -875,76 +905,20 @@
   closeStaff();
   if(!nearest||nearest.stage==='riding'){closeGuest();inspectStructure(p);return}
   if(selectedStructure||gateInspector.active||transportUI?.selected)closeStructure();
-  selectedGuest=nearest.id;$('visitor-inspector').hidden=false;layoutGuestCard();paintGuestDetail();invalidate();
- }
- const visitorExperiences=ParkVisitorExperienceList.create($('visitor-experience-list'),document);
- function paintGuestDetail(){
-  const g=visitors.guests.find(x=>x.id===selectedGuest);if(!g){if(selectedGuest!==null)closeGuest();return}
-  walkingPOV?.paint('guest',g);
-  $('visitor-name').textContent=g.name+' · '+g.age+' years';
-  $('visitor-profile').textContent=g.ageGroup+' · '+(g.gender==='male'?'Male':'Female')+' · '+g.accessibility;
-  const thought=visitors.thoughtInfo(g.thought)??V.thoughts.curious;
-  ParkVisitorIcons.thoughtLabel($('visitor-thought'),thought,document);
-  $('visitor-destination').textContent=visitors.destinationRoute(g).label+(g.stage==='arriving'&&g.entranceQuote!==undefined?' · Entry $'+g.entranceQuote:'');
-  visitorExperiences.paint(g);
-  paintPersonNeeds(g);
- }
- function paintPersonNeeds(person,prefix=''){
-  for(const id of ['hunger','thirst','toilet','stamina','mood','boredom']){const n=Math.round(person[id]);$(prefix+'need-'+id).value=n;$(prefix+'value-'+id).textContent=n+'%'}
- }
- function layoutGuestCard(){
-  const card=selectedStaff?$('staff-inspector'):$('visitor-inspector');if(!card||card.hidden||!inPark)return;
-  const bottom=document.querySelector('.bottom').getBoundingClientRect().top-8;
-  const top=document.querySelector('.clock').getBoundingClientRect().bottom+6;
-  card.style.bottom=Math.max(8,window.innerHeight-bottom)+'px';
-  card.style.maxHeight=Math.max(64,bottom-top)+'px';
+  personInspector.open('guest',nearest.id);
  }
  function worldPeople(){return crew.workers.length?visitors.guests.concat(crew.workers):visitors.guests}
- function closeStaff(){
-  if(selectedStaff)$('guest-route').setAttribute('hidden','');
-  selectedStaff=null;patrolDraft=null;
-  for(const id of ['staff-inspector','staff-marker'])$(id).hidden=true;
-  parkMap.refreshLayer('entertainer');
-  invalidate();
- }
+ function closeGuest(){personInspector.close('guest');}
+ function closeStaff(){personInspector.close('staff');}
  function selectStaff(worker){
   if(worker.roleId==='security'&&insight==='security')showInsight(null);
-  closeGuest();closeStructure();selectedStaff=worker;patrolDraft=null;
-  $('staff-inspector').hidden=false;layoutGuestCard();paintStaff();parkMap.refreshLayer('entertainer');invalidate();
+  closeGuest();closeStructure();patrolDraft=null;
+  personInspector.open('staff',worker);
+  parkMap.refreshLayer('entertainer');
  }
  function paintStaff(){
-  const worker=selectedStaff;if(!worker)return;
-  if(!crew.workers.includes(worker)){closeStaff();return}
-  walkingPOV?.paint('staff',worker);
-  if(!$('staff-inspector').hidden)entertainmentPanel.paint(visitors.entertainment,worker,state.minutes);
-  $('staff-name').textContent=worker.name+' · '+worker.age;
-  $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
-  $('staff-wage').textContent='$'+M.staffDailyWage(worker.record.id,worker.stars)+'/park day'+(worker.payrollPaused?' · Payroll paused':'');
-  paintPersonNeeds(worker,'staff-');
-  $('staff-mood-factors').textContent=ParkStaff.moodFactors(worker,state.minutes);
-  $('staff-mood-factors').hidden=!$('staff-mood-factors').textContent;
-  $('staff-task').textContent=patrolDraft?'Patrol points '+patrolDraft.points.length+'/'+ParkStaffPatrol.maxPoints+' · '+(patrolDraft.points.length>=ParkStaffPatrol.minPoints?'Add point or Done · RMB undo':'Tap a connected public path · RMB undo'):
-   ParkStaff.activity(worker);
-  const training=crew.trainingInfo(worker);
-  $('staff-training-status').hidden=!training;
-  $('staff-training-status').textContent=training?training.name+' · '+training.percent+'% · '+training.status+' · '+Math.ceil(training.remaining)+' park min left':'';
-  const retention=crew.retentionInfo(worker),retentionStatus=crew.retentionStatus(worker);
-  $('staff-retention-status').hidden=!retentionStatus;
-  $('staff-retention-status').textContent=retentionStatus;
-  $('staff-retention-status').toggleAttribute('data-retention-warning',retention.warning||retention.leaving);
-  const attendant=worker.roleId==='ride_attendant';
-  const medic=worker.roleId==='medic';
-  $('staff-assignment-actions').hidden=!attendant&&!medic;
-  $('staff-assign-ride').textContent=(worker.record.assignment?'Reassign ':'Assign ')+(medic?'Trauma Centre':'ride');
-  $('staff-clear-assignment').hidden=!worker.record.assignment;
-  const assigned=worker.record.assignment;
-  $('staff-assignment-label').textContent=assigned?(M.items[assigned.assetId]?.name??'Ride')+' · '+assigned.owner:'Automatic assignment';
-  $('staff-patrol').hidden=attendant;
-  $('staff-patrol').textContent=patrolDraft?'Cancel':worker.record.patrol?'Edit patrol':'Set patrol';
-  $('staff-patrol-undo').hidden=!patrolDraft;$('staff-patrol-done').hidden=!patrolDraft;
-  $('staff-patrol-undo').disabled=!patrolDraft?.points.length;
-  $('staff-patrol-done').disabled=(patrolDraft?.points.length??0)<ParkStaffPatrol.minPoints;
-  $('staff-clear-patrol').hidden=attendant||!worker.record.patrol||!!patrolDraft;
+  if(!staffSelection())return;
+  personInspector.paint();
   if(insight==='parkmap')parkMap.refreshLayer('entertainer');
  }
  function placeStaffMarker(id,x,z){
@@ -954,7 +928,7 @@
   if(!el.hidden){el.style.left=p.x+'px';el.style.top=p.y+'px';}
  }
  function paintStaffMarkers(){
-  const worker=selectedStaff;
+  const worker=staffSelection();
   if(!worker||worker.hidden){$('staff-marker').hidden=true;return}
   const location=ParkStaff.location(worker);
   placeStaffMarker('staff-marker',location?.x,location?.z);
@@ -964,7 +938,7 @@
   if(key===null||!visitors.network.paths.has(key)){toast('Pick a public path tile');return}
   if(patrolDraft.points.length>=ParkStaffPatrol.maxPoints){toast('Patrol point limit reached · press Done');return}
   if(patrolDraft.points.includes(key)){toast('Choose a different path tile');return}
-  const points=[...patrolDraft.points,key],plan=crew.previewPatrol(selectedStaff,points,patrolDraft.plan);
+  const points=[...patrolDraft.points,key],plan=crew.previewPatrol(staffSelection(),points,patrolDraft.plan);
   if(!plan){toast('Choose a path connected to this employee and the patrol');return}
   patrolDraft={points,plan};paintStaff();invalidate();
  }
@@ -1171,15 +1145,12 @@
    list.append(card);
   }
  }
- function closeGuest(){
-  selectedGuest=null;$('visitor-inspector').hidden=true;$('guest-route').setAttribute('hidden','');invalidate();
- }
  // Single pointer-transparent overlay, projected with the 3D camera.
  function paintPersonRoute(now,run){
-  const svg=$('guest-route'),g=selectedStaff??visitors.guests.find(v=>v.id===selectedGuest);
-  if(!inPark||!g){svg.setAttribute('hidden','');if(selectedGuest!==null)closeGuest();return}
-  const route=selectedStaff?crew.destinationRoute(g):visitors.destinationRoute(g),rect=canvas.getBoundingClientRect();
-  if(framePose&&!selectedStaff&&route.points.length){
+  const svg=$('guest-route'),g=staffSelection()??personInspector.selected('guest');
+  if(!inPark||!g){svg.setAttribute('hidden','');if(guestKey()!==null)closeGuest();return}
+  const route=staffSelection()?crew.destinationRoute(g):visitors.destinationRoute(g),rect=canvas.getBoundingClientRect();
+  if(framePose&&!staffSelection()&&route.points.length){
    const visual=framePose(g);
    if(visual!==g)route.points[0]={x:visual.x,z:visual.z};
   }
@@ -1461,16 +1432,8 @@
  }
  function cameraChange(fn){if(walkingPOV?.active||!inPark||!S.available)return;assetHover.clear();transportUI?.clearHover();pathDrag=null;fn();updateGhost();invalidate()}
  function rotateBuild(step=1){if(patrolDraft||!currentTool()?.rotate?.())return false;rotation=((ghost?.rot??rotation)+step%4+4)%4;manualRotation=true;updateGhost();invalidate();return true}
- $('staff-assign-ride').onclick=()=>{if(selectedStaff)startAssignment(selectedStaff,null)};
- $('staff-clear-assignment').onclick=()=>{if(selectedStaff&&crew.clearAssignment(selectedStaff)){paintStaff();paintStructure(true);toast('Automatic assignment enabled');invalidate()}};
- $('staff-close').onclick=closeStaff;
- $('staff-patrol').onclick=()=>{if(selectedStaff){if(patrolDraft)patrolDraft=null;else{clearTool();patrolDraft={points:[],plan:null};}paintStaff();invalidate();}};
- function undoPatrolPoint(){if(!patrolDraft?.points.length)return false;const points=patrolDraft.points.slice(0,-1);patrolDraft={points,plan:points.length?crew.previewPatrol(selectedStaff,points,patrolDraft.plan):null};paintStaff();invalidate();return true;}
- $('staff-patrol-undo').onclick=undoPatrolPoint;
- $('staff-patrol-done').onclick=()=>{if(!patrolDraft||!selectedStaff)return;if(crew.setPatrol(selectedStaff,patrolDraft.points)){patrolDraft=null;toast('Patrol loop assigned');paintStaff();paintStaffRoster();invalidate();}else toast('Patrol is no longer connected');};
- $('staff-clear-patrol').onclick=()=>{if(selectedStaff&&crew.clearPatrol(selectedStaff)){paintStaff();paintStaffRoster();invalidate();}};
+ function undoPatrolPoint(){if(!patrolDraft?.points.length)return false;const points=patrolDraft.points.slice(0,-1);patrolDraft={points,plan:points.length?crew.previewPatrol(staffSelection(),points,patrolDraft.plan):null};paintStaff();invalidate();return true;}
  $('recruitment-close').onclick=()=>recruitmentDialog.close();
- $('visitor-close').addEventListener('click',closeGuest);
  let freeSurface=null,freeSurfaceRevision=-1;
  const walkingPOV=typeof ParkWalkingPOV==='undefined'?null:ParkWalkingPOV.connect({
   freeButton:$('free-pov'),freeControls:$('free-pov-controls'),
@@ -1481,9 +1444,9 @@
    return freeSurface;
   },
   sources:{
-   guest:{button:$('visitor-pov'),selected:()=>visitors.guests.find(g=>g.id===selectedGuest),
+   guest:{button:$('visitor-pov'),selected:()=>personInspector.selected('guest'),
     find:id=>visitors.guests.find(g=>g.id===id),interiorLabel:()=> 'Guest is indoors'},
-   staff:{button:$('staff-pov'),selected:()=>crew.workers.includes(selectedStaff)?selectedStaff:null,
+   staff:{button:$('staff-pov'),selected:()=>personInspector.selected('staff'),
     find:id=>crew.workers.find(w=>w.id===id),interiorLabel:ParkStaff.activity}
   },
   exitButton:$('walking-pov-exit'),lookButton:$('walking-pov-look'),screen:$('park-screen'),focusFallback:$('return-menu'),
@@ -1567,11 +1530,12 @@
  });
  ParkInput.connectKeyboard({document,S,walkingPOV,cameraChange,rotateBuild,
   blocked:e=>cctvPanel.active||insightMaximize.active&&e.key!=='Escape'||walkingPOV?.selecting||!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='Escape'||!coasterEditor.active&&!insightMaximize.active)&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName),
-  escape(){if(insightMaximize.active)insightMaximize.restore();else if(!$('park-updates').hidden)setParkUpdates(false,true);else if(transportUI.selected)transportUI.close();else if(cameraAssignment)finishCameraAssignment(false);else if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(selectedStaff)closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
+  escape(){if(insightMaximize.active)insightMaximize.restore();else if(!$('park-updates').hidden)setParkUpdates(false,true);else if(transportUI.selected)transportUI.close();else if(cameraAssignment)finishCameraAssignment(false);else if(assignmentSelection.active)finishAssignment(false);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(insight)showInsight(null,true);else if(staffSelection())closeStaff();else if(selectedStructure||gateInspector.active)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(guestKey()!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();}
  });
- function sceneArgs(prof,diag){return [!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions,visitors,gateAdmission?.door,framePose,state,securityCameras]}
+ function sceneArgs(prof,diag){return [!inPark,frames.angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,gateInspector.active?gateTarget:selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.highlight,prof,diag,[guestKey(),staffSelection()?.id],placementChanges.revisions,visitors,gateAdmission?.door,framePose,state,securityCameras]}
  function frame(now,dt){const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=assignmentSelection.active||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||assignmentPromptDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  setWeatherRunning(inPark&&run&&!document.hidden);
+ personInspector.presentation(inPark&&!walkingPOV?.active&&!document.hidden,run&&settings.motion&&!reduced&&!document.hidden);
  const movementHz=diag?.visitorMovementHz??0;
  const interpolate=!!(inPark&&run&&movementHz&&diag?.movementInterpolation&&diag?.simulation!==false);
  // Presentation reset is independent of any unspent authoritative walking.
@@ -1583,7 +1547,7 @@
  framePose=interpolate?(prof?profiledMovementPose:visitors.movementPose):null;
  poseProfiler=prof;poseSamples=0;
  if(prof){prof.count('movementSelectedHz',movementHz);prof.count('movementInterpolation',interpolate?1:0);}
- if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz,movementHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds,prof?.simulation);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(M.infrastructure.finishConstruction(state)){frames.dirty=true;if(insight==='parkmap')parkMap.refresh();}M.utilities.tick();if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
+ if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz,movementHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds,prof?.simulation);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();if(staffSelection())paintStaff();else personInspector.paint();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(M.infrastructure.finishConstruction(state)){frames.dirty=true;if(insight==='parkmap')parkMap.refresh();}M.utilities.tick();if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
   if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues(buildingProjects,M,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}
   if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild('construction');paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);M.utilities.sample();if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics(true);lastMinute=m;paintClock();frames.dirty=true}}
  if(inPark&&!run){debug?.tick(0);if(insight==='finance'&&now-lastFinancePaint>=500){lastFinancePaint=now;financePanel.paint()}if(insight==='security'&&now-lastSecurityPaint>=500){lastSecurityPaint=now;securityPanel.paint()}}
@@ -1602,7 +1566,7 @@
  else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
  if(cameraAssignment&&refreshCameraAssignment(false,now)){previewCameraAssignment();frames.dirty=true;}
  assetHover.validate();transportUI.validate();cursorHint.refresh();
- if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage(),cameras=visibleCameraCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards||cameras){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,guards,cameras,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage(),cameras=visibleCameraCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards||cameras){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:staffSelection(),draft:patrolDraft?.plan??null,entertainment:coverage,guards,cameras,...overview});}else patrolOverlay.hide();if(guestKey()!==null||staffSelection())paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&(settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork||staffBubbles.hasWork)){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(active()&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]')){
@@ -1638,7 +1602,7 @@
  else frames.idle();
  }
  for(const d of [settingsDialog,menuDialog,guideDialog,researchDialog,leaveDialog,saveDialog,loadDialog,recruitmentDialog,assignmentPromptDialog])d.addEventListener('close',invalidate);
- document.addEventListener('visibilitychange',()=>{visitors.resetMovementPresentation();soundtrack.setHidden(document.hidden);if(document.hidden){setWeatherRunning(false);debug?.profiler?.cancel();worldHover.clear();transportUI.validate();stopParkAudio();pathFX.discardCues();frames.cancel()}else invalidate()});
+ document.addEventListener('visibilitychange',()=>{visitors.resetMovementPresentation();soundtrack.setHidden(document.hidden);if(document.hidden){personInspector.presentation(false,false);setWeatherRunning(false);debug?.profiler?.cancel();worldHover.clear();transportUI.validate();stopParkAudio();pathFX.discardCues();frames.cancel()}else invalidate()});
  window.addEventListener('resize',()=>{worldHover.clear();syncViewport();invalidate()});
  window.addEventListener('blur',()=>worldHover.clear());
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.clock','.bottom'])observer.observe(document.querySelector(selector))}

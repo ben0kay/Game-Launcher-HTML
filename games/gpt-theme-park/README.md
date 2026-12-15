@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.496
+# GPT Theme Park — v0.5.497
+
+PERSON-UI-01 — v0.5.497: `ui/inspectors/person/inspector.js` owns shared person cards, selection and refresh. Visitor and staff section modules preserve existing activity, needs and controls. The entertainer panel registers its role-specific presentation through the same section contract. See [person inspectors](docs/person-inspectors.md).
 
 STAFF-UI-01C — v0.5.496: extends shared status descriptors with medical response, treatment/transport, Trauma Centre care/standby assignments and janitor ground/toilet cleaning, bin emptying, waste delivery/recovery. Medical emergencies share security priority; routine work yields to real welfare needs. Only actual finite job completion emits a brief confirmation (minor on-site care, ground/toilet cleaning); advanced transport does not fabricate a treatment-completed event. No new simulation or rendering loops, save fields or movement changes.
 

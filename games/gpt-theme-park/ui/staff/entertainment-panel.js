@@ -1,27 +1,30 @@
 'use strict';
 const ParkEntertainmentPanel=(()=>{
  const color='#f377be',opacity=.38;
- function create({$,model,view,onChange}){
-  const section=$('staff-entertainment'),planned=$('staff-entertainment-plan'),details=$('staff-entertainment-details');
+ function create({inspector,model,view,getService,getMinute,onChange}){
+  const {$,text}=inspector;
+  const planned=$('staff-entertainment-plan'),details=$('staff-entertainment-details');
   const number=new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
-  const impact=['happiness','boredom'];
-  planned.onchange=onChange;
-  details.ontoggle=onChange;
-  function paint(service,worker,minute){
-   const state=view();
-   section.hidden=!state;
-   if(!state)return;
-   $('staff-entertainment-status').textContent=state.status+' · '+state.radius+'-tile radius · '+
-    (state.plan?'Assigned patrol':worker.record.patrol?'Patrol disconnected':'Automatic roaming');
-   planned.disabled=!state.plan;
-   if(!details.open)return;
-   const stats=service.statistics(worker.id,minute);
-   for(const key of ['encounters','unique','welcome','queue',...impact]){
-    const cell=$('staff-entertainment-'+key),value=number.format(stats[key]);
-    if(cell.textContent!==value)cell.textContent=value;
+  const counters=['encounters','unique','welcome','queue','happiness','boredom'];
+  const section={
+   id:'staff-entertainment',kind:'staff',root:'staff-entertainment',
+   matches:({person})=>person.roleId==='entertainer'&&!!getService(),
+   paint({person:worker}){
+    const state=view();
+    if(!state)return;
+    text('staff-entertainment-status',state.status+' · '+state.radius+'-tile radius · '+
+     (state.plan?'Assigned patrol':worker.record.patrol?'Patrol disconnected':'Automatic roaming'));
+    planned.disabled=!state.plan;
+    if(!details.open)return;
+    const stats=getService().statistics(worker.id,getMinute());
+    for(const key of counters)text('staff-entertainment-'+key,number.format(stats[key]));
+   },
+   bind(on){
+    on('staff-entertainment-plan','change',onChange);
+    on('staff-entertainment-details','toggle',onChange);
    }
-  }
-  function mapGroups(){
+  };
+ function mapGroups(){
    const state=view();
    if(!state)return [];
    const groups=[];
@@ -31,7 +34,7 @@ const ParkEntertainmentPanel=(()=>{
     radial:{x:state.x,z:state.z,r:state.radius*model.TILE,edge:state.edge,opacity}});
    return groups;
   }
-  return {paint,mapGroups,planned:()=>planned.checked,color,opacity};
+  return {section,mapGroups,planned:()=>planned.checked,color,opacity};
  }
  return {create};
 })();

@@ -1111,6 +1111,8 @@ MED-03 review — v0.5.485: CI run 49583217997 passed MED-01/02/03, Trauma Centr
 - Use MED-03's authoritative group/pose contract to author a reusable stretcher mesh, lying patient pose, synchronized front/rear medic carrying poses and treatment/escort visuals. Keep minor treatment stationary, transport poses consistent through turns and release safely at admission; reuse character/crowd templates and renderer batching, not separate movement logic or per-frame geometry construction.
 - Extend existing Trauma Centre and medic inspectors, staff management overlays and notification centre with active cases, severity, pending dispatch, assigned team, bed occupancy, treatment/recovery progress, daily resolved/unmet cases and response times. Reuse staff highlighting and shared map overlays; show warnings for unavailable medics or beds without spam. Add debug manual triggers for all enabled severities and focused visual/lifecycle checks on desktop/mobile.
 
+- PERSON-UI-01 (implemented in v0.5.497) provides the [shared person inspector foundation](docs/person-inspectors.md) for individual medic presentation. The entertainer section is the first role-specific example.
+
 #### MED-05 — Safety balance, visitor experience & verification (ChatGPT; Codex only for cross-system fixes)
 
 **Planned** · `med-05`
