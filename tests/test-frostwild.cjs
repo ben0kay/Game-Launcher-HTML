@@ -50,6 +50,23 @@ for(let i=0;i<2;i++){assert(F.equipment.attack(gear,'secondary'));let impacts=0;
 assert.equal(foe.hp,0);assert.equal(foe.state,'dead');const remaining=fightPlayer.hp;for(let i=0;i<150;i++)fight.tick(fightPlayer,.02);assert.equal(fightPlayer.hp,remaining);
 assert(!F.combat.canHit({x:0,z:0},{x:0,z:-1},2,1,0,0,{clear:()=>false},100,100));
 const rig=F.skeletonRig.create(),bones=F.skeletonMesh.build(),jointIds=new Set();assert(bones.every(Number.isFinite));assert(bones.length/33<5000);for(let i=0;i<bones.length;i+=11)jointIds.add(bones[i+9]);assert.equal(jointIds.size,F.skeletonRig.count);assert(F.skeletonRig.pose(rig,foe,0).every(Number.isFinite));
+// Check both articulated ankles on flat ground, with one supporting foot.
+const gaitActor={...foe,hp:65,x:0,y:0,z:0,yaw:0,state:'walk',gait:1,elapsed:0};
+assert.equal(F.skeletonRig.count,14);
+for(let i=0;i<64;i++){
+ gaitActor.walk=i*Math.PI/32;
+ const m=F.skeletonRig.pose(rig,gaitActor,0),a=12*16,b=13*16;
+ assert(m.every(Number.isFinite));
+ assert(Math.min(m[a+13],m[b+13])>=.056&&Math.min(m[a+13],m[b+13])<.064);
+ assert(Math.max(m[a+13],m[b+13])<.22);
+ assert(Math.abs(m[a+5]-1)<.04&&Math.abs(m[b+5]-1)<.04);
+}
+gaitActor.walk=Math.PI/2;
+const mid=Array.from(F.skeletonRig.pose(rig,gaitActor,0));
+assert(mid[13*16+13]-mid[12*16+13]>.12);
+gaitActor.walk+=Math.PI;
+const reverse=F.skeletonRig.pose(rig,gaitActor,0);
+assert(reverse[12*16+13]-reverse[13*16+13]>.12);
 const shake=F.cameraShake.create();F.cameraShake.trigger(shake,.02,.2);F.cameraShake.update(shake,.04);assert(shake.yaw!==0&&shake.pitch!==0);const yaw=fightPlayer.yaw,pitch=fightPlayer.pitch;F.camera.update(F.camera.create(),fightPlayer,16/9,shake);assert.equal(fightPlayer.yaw,yaw);assert.equal(fightPlayer.pitch,pitch);F.cameraShake.update(shake,.3);assert.equal(shake.yaw,0);assert.equal(shake.pitch,0);
 // Multiple encounters retain stable IDs and independent damage/position state.
 const patrol=F.combat.create(F.collision.create());assert.equal(patrol.actors.length,6);assert.equal(new Set(patrol.actors.map(e=>e.id)).size,6);assert(patrol.actors.every(e=>F.collision.create().clear(e.x,e.z)));
