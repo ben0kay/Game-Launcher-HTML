@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.471
+# GPT Theme Park — v0.5.472
+
+SEC-03B CCTV world overlay — selected camera or all active cameras in Security. The shared projected SVG shows a faint blue radial deterrence zone and brighter rotating detection sector using the same source cache, scan heading and horizontal FOV as detection. Existing green office link remains. No new simulation searches, per-camera DOM nodes or save changes. Park-map coverage and unprotected-path layers remain planned.
 
 RES-UI-04B — v0.5.471: animated blueprint research overview, real progress, qualification-coloured lab posts (bounded display), checkpoint probability strip and latest outcome, plus a discrete investment slider and clickable tier labels derived from the existing funding registry. Slider previews cost/output while dragging and commits only on change. Research timing, costs, RNG, secrecy and saves are unchanged. CSS motion respects game settings, active research, dialog/tab visibility and reduced-motion. Focused actual-panel mock checks passed; full CI and live desktop/mobile verification pending.
 

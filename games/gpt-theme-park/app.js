@@ -262,6 +262,14 @@
   if(mode==='all'){for(const worker of crew.workers)add(worker);}else add(selectedStaff);
   points.length=count;return count?guardCoverage:null;
  }
+ const cameraCoverageRows=[],cameraCoveragePool=[];
+ function visibleCameraCoverage(){
+  const selectedCamera=M.items[selectedStructure?.id]?.securityCamera?selectedStructure:null;
+  const mode=ParkPatrolOverlay.cctvMode(insight==='security',selectedCamera);
+  if(!mode||!securityCameras||!active()||placementActive()||patrolDraft||loadDialog.open||insightMaximize.active||document.querySelector('dialog[open]'))return null;
+  const rows=securityCameras.coverageView(mode==='selected'?selectedCamera:null,cameraCoverageRows,cameraCoveragePool);
+  return rows.length?rows:null;
+ }
  const entertainerCoverage={};
  function selectedEntertainment(){
   const service=visitors.entertainment,worker=selectedStaff;
@@ -1219,6 +1227,7 @@
  }
  function selectStructure(b){
   b=M.linked.group(state.builds,b)[0]??b;
+  if(M.items[b.id]?.securityCamera&&insight==='security')showInsight(null);
   if(gateInspector.active)closeStructure();clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
  }
  function beginAddon(parent,id){
@@ -1582,7 +1591,7 @@
  else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
  if(cameraAssignment&&refreshCameraAssignment(false,now)){previewCameraAssignment();frames.dirty=true;}
  assetHover.validate();transportUI.validate();cursorHint.refresh();
- if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,guards,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ if(frames.dirty){if(coasterEditor.active)ghost=coasterEditor.paint(revision);const renderMark=prof?.mark();lastTriangles=S.draw(...sceneArgs(prof,diag))||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage(),cameras=visibleCameraCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards||cameras){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:selectedStaff,draft:patrolDraft?.plan??null,entertainment:coverage,guards,cameras,...overview});}else patrolOverlay.hide();if(selectedGuest!==null||selectedStaff)paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(active()&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]')){

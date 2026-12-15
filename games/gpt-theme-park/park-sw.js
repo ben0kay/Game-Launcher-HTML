@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.471';
+const CACHE = PREFIX + 'v0.5.472';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -98,7 +98,7 @@ const assets = new Set([
   'simulation/configuration/settings.js?v=2',
   'simulation/tracks/coaster-construction.js?v=8',
   'simulation/placement/linked-buildings.js?v=1',
-  'simulation/security/cameras.js?v=2',
+  'simulation/security/cameras.js?v=3',
   'model.js?v=132',
   'simulation/placement/scenery-line.js?v=2',
   'simulation/placement/change-scope.js?v=3',
@@ -271,7 +271,7 @@ const assets = new Set([
   'ui/settings/dialog.js?v=4',
   'ui/hud/insight-maximize.js?v=2',
   'ui/hud/guest-insights-panel.js?v=2',
-  'ui/hud/security-panel.js?v=2',
+  'ui/hud/security-panel.js?v=3',
   'ui/park-map/layers.js?v=1',
   'ui/park-map/panel.js?v=2',
   'ui/hud/cleanliness-panel.js?v=3',
@@ -285,7 +285,7 @@ const assets = new Set([
   'ui/staff/assignment-selection.js?v=2',
   'ui/placement/camera-link-overlay.js?v=3',
   'ui/staff/entertainment-panel.js?v=1',
-  'ui/staff/patrol-overlay.js?v=4',
+  'ui/staff/patrol-overlay.js?v=5',
   'simulation/staff/operations.js?v=1',
   'ui/staff/operations-panel.js?v=1',
   'ui/staff/management-hub.js?v=1',
@@ -293,7 +293,7 @@ const assets = new Set([
   'ui/finance/finance-view.js?v=3',
   'ui/finance/finance-panel.js?v=3',
   'ui/inspectors/gate-inspector.js?v=3',
-  'app.js?v=230',
+  'app.js?v=231',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

@@ -60,7 +60,8 @@ const ParkSecurityCameras=(()=>{
     signature=rev;const map=new Map(),nextSources=new Map();
     for(const b of active){
      const c=model.items[b.id].securityCamera,r=c.radius;
-     const source={b,c,offset:phaseOffset(b,c),halfCos:Math.cos(Optics.horizontalFov(c.viewFov,c.viewAspect)/2),time:NaN,heading:0,sin:0,cos:1};nextSources.set(b,source);
+     const halfFov=Optics.horizontalFov(c.viewFov,c.viewAspect)/2;
+     const source={b,c,offset:phaseOffset(b,c),halfFov,halfCos:Math.cos(halfFov),time:NaN,heading:0,sin:0,cos:1};nextSources.set(b,source);
      for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
       if(dx*dx+dz*dz>r*r||!model.inside(b.x+dx,b.z+dz))continue;
       const k=model.tileKey({x:b.x+dx,z:b.z+dz});
@@ -91,6 +92,21 @@ const ParkSecurityCameras=(()=>{
    }
    return source;
   }
+  // Presentation reads the same active sources, scan clock and horizontal FOV
+  // as incident detection. Reuse caller-owned rows; no new tile scans.
+  function coverageView(selected,out,pool){
+   let n=0;const time=clock();
+   function add(source){
+    if(!source)return;
+    const {b,c,halfFov}=source,row=pool[n]??(pool[n]={});
+    row.x=(b.x+.5)*model.TILE;row.z=(b.z+.5)*model.TILE;
+    row.radius=c.radius*model.TILE;row.deterrence=c.deterrence;
+    row.heading=direction(source,time).heading;row.halfFov=halfFov;
+    out[n++]=row;
+   }
+   if(selected)add(sources.get(selected));else for(const source of sources.values())add(source);
+   out.length=n;return out;
+  }
   coverage.registerCategory({id:'cctv',capacity:()=>tiles.size,query(x,z,out){
    const cell=tiles.get(model.tileKey({x,z}));
    out.deterrence=cell?.deterrence??0;out.detection=false;
@@ -105,7 +121,7 @@ const ParkSecurityCameras=(()=>{
   return Object.freeze({sync,sample,targets,assign,unassign,info:b=>rows.get(b)??null,
    assigned:office=>counts.get(model.ownerKey(office))??0,active:office=>activeCounts.get(model.ownerKey(office))??0,
    camerasFor:office=>cameras.filter(b=>b.securityOfficeKey===model.ownerKey(office)),
-   hasActive:()=>sources.size>0,
+   hasActive:()=>sources.size>0,coverageView,
    feedPose(b){const c=model.items[b?.id]?.securityCamera;if(!c)return null;
     const source=sources.get(b),heading=source?direction(source,clock()).heading:-(b.rot??0)*Math.PI/2;
     const pivotX=(b.x+.5)*model.TILE,pivotZ=(b.z+.5)*model.TILE;
