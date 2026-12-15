@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.541
+# GPT Theme Park — v0.5.542
+
+VAL-01G rooftop fixture follow-up: Maintenance Depot and Trauma Centre share rooftop ventilation geometry. A fixed 1.10 × 1.80 world-unit tilted solar panel mesh is available for future rooftop upgrades. No panels installed, electricity effects, research, save fields or per-frame work added. Focused regression added; full CI and live checks pending.
 
 Queue stamina balance: shared visitor waiting profile now drains 0.025 stamina points per simulation second (1.5 per park hour at adult baseline), instead of 0.20 (12/hour). Walking remains 0.065 (3.9/hour). Ride, shop and carnival waiting share the corrected profile; age/personality multipliers, queue impatience, other needs, walking, riding, resting and staff profiles remain unchanged. Focused direct and staggered needs regression covers every age group; live behavior and full CI pending.
 

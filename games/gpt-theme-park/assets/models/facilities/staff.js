@@ -347,8 +347,7 @@ const ParkStaffFacilityModels=(()=>{
   shells.flatRoof(geo,x+(3.83),z+(-.68),[3.07,3.56,.18,5.28,dark],[3.25,3.32,.12,5.00,roofMetal]);
   B(-1.80,4.43,-1.50,.64,.27,.85,steel); // measured top = 4.70 wu
   for(const X of [3.20,4.40]){
-   B(X,3.37,-1.85,.92,.38,.76,steel);
-   for(let i=0;i<3;i++)B(X-.27+i*.27,3.75,-1.85,.09,.05,.55,dark);
+   fixtures.roofVentUnit(geo,x+X,z-1.85,{body:[3.37,.92,.38,.76,steel],slat:[3.75,.09,.05,.55,dark],slatXs:[0,1,2].map(i=>x+(X-.27+i*.27))});
   }
   // Front fascia and readable mesh lettering use the existing facility sign.
   B(-1.80,3.03,2.01,5.85,.43,.16,dark);

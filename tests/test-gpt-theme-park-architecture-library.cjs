@@ -30,3 +30,27 @@ for(const [id,parts] of Object.entries(fixtures)){
 }
 assert.equal(cases,864);assert.equal(values,31236480);
 console.log('VAL-01G architecture parity: '+cases+' captures passed.');
+
+ // Rooftop fixture follow-up; the original full-building fingerprints remain authoritative.
+const rooftop=require(root+'library/architecture/fixtures.js');
+for(const [x,y,z] of [[0,0,0],[23.123,4.35,-1.317]]){
+ const v=[],geo=G.create(()=>v,10);rooftop.solarPanel(geo,x,y,z);
+ assert.equal(v.length,48*30,'bounded solar panel triangle count');
+ assert(v.every(Number.isFinite),'finite solar panel mesh');
+ for(let i=0;i<v.length;i+=10){
+  assert(Math.abs(v[i]-x)<=.550001&&Math.abs(v[i+2]-z)<=.900001,'solar panel footprint');
+  assert(v[i+1]>=y-.000001&&v[i+1]<=y+.503001,'solar panel height');
+ }
+ const before=[],after=[],ga=G.create(()=>before,10),gb=G.create(()=>after,10);
+ const steel=ga.surface('#819197','paintedMetal'),dark=ga.surface('#37454a','paintedMetal');
+ ga.box(x,3.37,z,.92,.38,.76,steel);
+ for(let i=0;i<3;i++)ga.box(x-.27+i*.27,3.75,z,.09,.05,.55,dark);
+ rooftop.roofVentUnit(gb,x,z,{body:[3.37,.92,.38,.76,steel],slat:[3.75,.09,.05,.55,dark],slatXs:[0,1,2].map(i=>x-.27+i*.27)});
+ assert.deepEqual(after,before,'roof vent exact parity');
+ before.length=after.length=0;
+ ga.box(x,4.47,z,2.4,.62,1.75,steel);ga.box(x,5.09,z,2.48,.12,1.83,dark);
+ for(let i=0;i<5;i++)ga.box(x,4.55+i*.10,z+.89,2.05,.036,.045,dark);
+ rooftop.ventUnit(gb,x,z,z+.89,{body:[4.47,2.4,.62,1.75,steel],cap:[5.09,2.48,.12,1.83,dark],slat:[4.55,.10,2.05,.036,.045,dark],count:5});
+ assert.deepEqual(after,before,'capped ventilation exact parity');
+}
+console.log('Rooftop fixture and solar mesh checks passed.');

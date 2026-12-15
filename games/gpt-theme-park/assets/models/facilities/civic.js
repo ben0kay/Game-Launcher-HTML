@@ -207,9 +207,7 @@ const ParkCivicFacilityModels=(()=>{
     windowArt.framed(geo,'wardSide',[[x+(side*9.43),z+(b)],[x+(side*9.505),z+(b)],[x+(side*9.533),z+(b)]],[navy,glass,white]);
    }
    for(const b of [-5.6,0]){
-    B(cx,4.47,b,2.4,.62,1.75,stone);
-    B(cx,5.09,b,2.48,.12,1.83,navy);
-    for(let n=0;n<5;n++)B(cx,4.55+n*.10,b+.89,2.05,.036,.045,navy);
+    fixtures.ventUnit(geo,x+cx,z+b,z+(b+.89),{body:[4.47,2.4,.62,1.75,stone],cap:[5.09,2.48,.12,1.83,navy],slat:[4.55,.10,2.05,.036,.045,navy],count:5});
    }
    B(cx,4.47,-7.91,7.1,.32,.16,white);
    B(side*9.29,4.47,-2,.16,.32,11.8,white);

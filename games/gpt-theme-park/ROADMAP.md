@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+VAL-01G rooftop fixture follow-up — v0.5.542: Maintenance Depot and Trauma Centre share rooftop ventilation geometry. A fixed 1.10 × 1.80 world-unit tilted solar panel mesh is available for future rooftop upgrades. No panels installed, electricity effects, research, save fields or per-frame work added. Future upgrade: use research-only discovery, mechanic installation, existing visual attachment registry and utility accounting. Balance and eligible roofs remain to be specified.
+
 BREAK-VIS-01 — v0.5.540: breakdown presentation adds cached drifting smoke and reusable safety tape, sign and cone to the existing closure renderer. No access, repair, balance or save changes. Desktop/mobile visual and performance acceptance pending.
 
 Reduction-first optimization — RED-01/02 (v0.5.539): implemented simpler character tessellation and flat clothing accents, and earlier LOD switching (40/16 CSS px). Existing 969 appearance/mobility/staff fixtures measured; ordinary standing walkers reduce ~8–10% by profile. No new production modules or runtime layers. RED-03 distant passenger protection, RED-04 redundant template work, RED-05 visitor checks, RED-06 ride checks and RED-07 temporary profiler removal remain separate proposed follow-ups. Live visual and FPS checks pending.
