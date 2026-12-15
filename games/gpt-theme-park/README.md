@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.488
+# GPT Theme Park — v0.5.489
+
+IPD-02 visual refinement v0.5.489: rendered actual model meshes using the existing 58-degree visitor perspective projection in an isolated depth-buffered software preview, front and angled (not a live WebGL game test). Added legible LEMONADE fascia, finished jambs, larger menu lettering, rear shelves, spare cups, bottles, fruit crate and folded cloth; adjusted tray, cup stack and facial details. All five layers fit the existing 3,000-vertex Low limit, full/station/track base geometry is byte-identical, and isolated IPD regression/actual-art checks passed. Prior v0.5.487 CI passed the IPD tests; full suite had 95 failures. Live browser lighting, motion and FPS remain pending.
 
 MED-03 follow-up — v0.5.488: unserved critical patients use the existing upright, nonfatal assisted departure path; only an assembled transport team can publish a stretcher pose. One bandaged-leg icon is shared across severity levels and medical states, retaining status colors and animation preferences. Logical interiors are accepted as-is. Regression coverage added for interrupted transport, missing medic, unstaffed departure and restored assistance; CI/live verification pending.
 

@@ -2184,7 +2184,9 @@ Review of v0.5.484 (08db4388): the dedicated immersive detail and startup/script
 
 #### IPD-02 — Lemonade stand immersive pilot (ChatGPT)
 
-**Implemented in v0.5.487; desktop visual verification pending** · `ipd-02`
+**Implemented in v0.5.487; visual refinement v0.5.489; live desktop verification pending** · `ipd-02`
+
+IPD-02 visual refinement v0.5.489: rendered actual model meshes using the existing 58-degree visitor perspective projection in an isolated depth-buffered software preview, front and angled (not a live WebGL game test). Added legible LEMONADE fascia, finished jambs, larger menu lettering, rear shelves, spare cups, bottles, fruit crate and folded cloth; adjusted tray, cup stack and facial details. All five layers fit the existing 3,000-vertex Low limit, full/station/track base geometry is byte-identical, and isolated IPD regression/actual-art checks passed. Prior v0.5.487 CI passed the IPD tests; full suite had 95 failures. Live browser lighting, motion and FPS remain pending.
 
 Implemented in v0.5.487; desktop visual/performance acceptance pending. The existing Lemonade Stand gains a detailed dispenser, drip tray, cups, straws, register, lemons/prep board, hanging menu with actual price, and a cosmetic attendant in eligible POV only. A reusable rest-capable attachment/price-variant contract keeps Low static and enables shoulder motion on Medium/High. The real successful service completion timestamp drives a short serving gesture; unavailable shops hide the attendant. No independent worker simulation, gameplay/save changes, whole-model replacement or new occlusion pass. Actual art generation fits the Low tier's per-layer budget; fixture and integration checks do not establish live WebGL appearance.
 

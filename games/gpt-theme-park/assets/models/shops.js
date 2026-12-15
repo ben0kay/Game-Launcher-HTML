@@ -229,15 +229,23 @@ const ParkShopModels=(()=>{
   '$':['010','111','110','011','010'],'.':['000','000','000','000','010'],
   'F':['111','100','110','100','100'],'R':['110','101','110','101','101'],
   'E':['111','100','110','100','111'],'S':['111','100','111','001','111'],
-  'H':['101','101','111','101','101']
+  'H':['101','101','111','101','101'],
+  'L':['100','100','100','100','111'],'M':['101','111','111','101','101'],
+  'O':['111','101','101','101','111'],'N':['101','111','111','111','101'],
+  'A':['010','101','111','101','101'],'D':['110','101','101','101','110']
  };
  function shopSign(text,x,y,z,width,height,color){
   const pixel=Math.min(width/Math.max(1,text.length*4-1),height/5),left=x-(text.length*4-1)*pixel/2;
   for(let i=0;i<text.length;i++){
    const glyph=signGlyphs[text[i]];if(!glyph)continue;
-   for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(glyph[row][col]==='1'){
-    const X=left+(i*4+col)*pixel,Y=y+(4-row)*pixel;
-    quad([X,Y,z],[X+pixel*.88,Y,z],[X+pixel*.88,Y+pixel*.88,z],[X,Y+pixel*.88,z],color);
+   // Merge adjacent lit cells into strokes; the old separated dots became
+   // difficult to read at a normal visitor's viewing distance.
+   for(let row=0;row<5;row++)for(let col=0;col<3;){
+    if(glyph[row][col]!=='1'){col++;continue}
+    let end=col+1;while(end<3&&glyph[row][end]==='1')end++;
+    const X=left+(i*4+col)*pixel,Y=y+(4-row)*pixel,R=X+(end-col)*pixel;
+    quad([X,Y,z],[R,Y,z],[R,Y+pixel,z],[X,Y+pixel,z],color);
+    col=end;
    }
   }
  }
@@ -253,11 +261,11 @@ const ParkShopModels=(()=>{
   cylinder(-.48,1.68,1.42,.045,.045,.035,metal,8);
   box(-.48,1.31,1.58,.08,.055,.13,metal);
   box(-.48,1.27,1.64,.055,.08,.055,dark);
-  box(-.48,1.17,1.60,.24,.025,.13,metal);
-  for(const X of [-.55,-.48,-.41])box(X,1.196,1.60,.022,.009,.105,dark);
+  box(-.48,1.165,1.565,.24,.025,.13,metal);
+  for(const X of [-.55,-.48,-.41])box(X,1.191,1.565,.022,.009,.105,dark);
   // Cup stacks, straws, register, keys and receipt.
-  cylinder(.12,1.165,1.50,.067,.093,.20,cream,10);
-  for(const Y of [1.22,1.28,1.34])cylinder(.12,Y,1.50,.092,.092,.016,'#d6bb8f',8);
+  cylinder(-.025,1.165,1.49,.067,.093,.20,cream,10);
+  for(const Y of [1.22,1.28,1.34])cylinder(-.025,Y,1.49,.092,.092,.016,'#d6bb8f',8);
   cylinder(.29,1.165,1.53,.052,.065,.10,'#f5d174',8);
   for(let i=0;i<4;i++)rod([.26+i*.02,1.20,1.53],[.26+i*.02,1.38+i*.01,1.53],.009,i%2?'#ed7560':'#faf0d2',4);
   box(.55,1.165,1.40,.31,.075,.23,dark);
@@ -273,10 +281,49 @@ const ParkShopModels=(()=>{
   box(.23,1.50,.47,.10,.17,.10,surface('#b1ba94','glass'));
   box(.23,1.67,.47,.065,.035,.065,teal);
   // Hanging menu. The price itself is a bounded cached variant.
-  box(.55,1.82,1.37,.51,.245,.065,dark);
-  box(.55,1.835,1.407,.47,.212,.010,'#fff1cb');
-  shopSign('FRESH',.55,1.967,1.418,.41,.052,teal);
-  for(const X of [.36,.74])rod([X,2.065,1.37],[X,2.105,1.37],.015,metal,4);
+  box(.54,1.79,1.49,.48,.26,.065,dark);
+  box(.54,1.807,1.527,.44,.225,.010,'#fff1cb');
+  shopSign('FRESH',.54,1.965,1.539,.34,.055,teal);
+  for(const X of [.37,.71])rod([X,2.05,1.49],[X,2.12,1.49],.015,metal,4);
+ }
+ function lemonadeFitout(){
+  const {teal,yellow,cream}=lemonadeColors;
+  const wood=surface('#bc9c67','wood'),metal=surface('#a2b8b2','paintedMetal'),dark=surface('#264b49','paintedMetal');
+  // POV-only jambs mask the curved shell's raw cut edge at oblique angles.
+  for(const X of [-.79,.79]){
+   box(X,.99,1.43,.16,1.12,.19,teal);
+   box(X,.99,1.535,.10,1.12,.024,cream);
+  }
+  // The existing blank lamp becomes the mounting point for a branded fascia.
+  box(0,2.10,1.86,1.65,.29,.07,dark);
+  box(0,2.123,1.901,1.59,.243,.012,cream);
+  box(0,2.13,1.914,1.55,.018,.012,yellow);
+  shopSign('LEMONADE',0,2.167,1.922,1.36,.165,teal);
+  for(const X of [-.73,.73]){
+   sphere(X,2.255,1.932,.047,.033,.015,yellow,6,3,true);
+  }
+  // Working back wall: continuous shelf, brackets, stock and supplies.
+  box(0,1.31,-.31,1.22,.055,.31,wood);
+  box(0,1.77,-.31,1.22,.055,.31,wood);
+  for(const X of [-.52,.52]){
+   box(X,1.20,-.43,.045,.12,.08,metal);
+   box(X,1.66,-.43,.045,.12,.08,metal);
+  }
+  // Spare cup sleeves and two labelled bottles on the rear shelves.
+  for(const X of [-.48,-.33]){
+   cylinder(X,1.825,-.29,.060,.072,.175,cream,8);
+   box(X,1.86,-.221,.075,.06,.012,yellow);
+  }
+  for(const [X,color] of [[.33,'#f1cf64'],[.49,'#9fc5a1']]){
+   cylinder(X,1.825,-.30,.055,.055,.12,color,8);
+   cylinder(X,1.945,-.30,.025,.025,.045,teal,8);
+   box(X,1.86,-.241,.068,.042,.012,cream);
+  }
+  // Fruit crate and folded cloth on the lower shelf.
+  box(-.43,1.365,-.30,.31,.075,.23,wood);
+  for(const X of [-.52,-.42,-.32])sphere(X,1.48,-.30,.058,.05,.049,yellow,6,3,true);
+  box(.43,1.365,-.30,.27,.07,.20,'#a4d0c3');
+  box(.43,1.44,-.30,.24,.035,.18,cream);
  }
  function lemonadeAttendant(){
   const {teal,yellow,cream,skin,hair,shirt,apron}=lemonadeColors;
@@ -288,16 +335,16 @@ const ParkShopModels=(()=>{
   box(0,1.19,1.003,.12,.09,.012,'#62afa0');
   box(-.115,1.40,1.006,.075,.038,.012,cream);
   cylinder(0,1.49,.85,.06,.07,.075,skin,8);
-  sphere(0,1.69,.85,.137,.164,.128,skin,12,6,true);
-  sphere(0,1.78,.81,.139,.085,.129,hair,10,4,true);
+  sphere(0,1.69,.85,.150,.164,.136,skin,12,6,true);
+  sphere(0,1.78,.81,.151,.085,.137,hair,10,4,true);
   for(const X of [-.135,.135])sphere(X,1.69,.85,.025,.045,.025,skin,6,3,true);
   for(const X of [-.043,.043]){
-   box(X,1.708,.969,.019,.019,.012,'#453a32');
-   box(X,1.737,.963,.027,.008,.011,hair);
+   box(X,1.708,.982,.021,.019,.013,'#453a32');
+   box(X,1.737,.978,.028,.008,.012,hair);
   }
-  sphere(0,1.679,.983,.023,.029,.025,skin,6,3,true);
-  box(0,1.645,.965,.045,.008,.011,'#995c53');
-  sphere(0,1.825,.85,.143,.075,.132,teal,12,4,true);
+  sphere(0,1.679,.991,.023,.029,.025,skin,6,3,true);
+  box(0,1.645,.980,.045,.008,.011,'#995c53');
+  sphere(0,1.825,.85,.158,.075,.141,teal,12,4,true);
   box(0,1.805,.958,.21,.026,.13,teal);
   box(0,1.835,.973,.055,.035,.012,yellow);
   rod([-.17,1.45,.85],[-.23,1.32,.91],.066,shirt,6);
@@ -315,7 +362,7 @@ const ParkShopModels=(()=>{
  }
  const lemonadeWorkerVisible=(building,park,services)=>services?.serviceAge?.(building)!=null;
  const lemonadeDetail={
-  bounds:{height:1.45,radius:2.15},
+  bounds:{height:1.45,radius:2.55},
   static:{build:lemonadeEquipment},
   attachments:[
    {build:lemonadeAttendant,visible:lemonadeWorkerVisible},
@@ -327,7 +374,8 @@ const ParkShopModels=(()=>{
      out.yaw=.12*serving;
     }},
    {variant(building){const price=ParkModel.guestPrice(building)??ParkModel.items[building.id]?.service?.price;return Number.isFinite(price)?'$'+price.toFixed(2):null},
-    build(price){shopSign(price,.55,1.85,1.418,.41,.095,'#264b49')}}
+    build(price){shopSign(price,.54,1.83,1.539,.40,.115,'#264b49')}},
+   {build:lemonadeFitout}
   ]
  };
  function lemonadeKiosk(x,z,part,paving){
