@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.422
+# GPT Theme Park — v0.5.423
+
+FIN-UX-01 — v0.5.423: Cash HUD rolls signed net changes from zero over a 650 ms smoothstep ramp, holds then fades; a 120 ms burst window and queued follow-up batches avoid restarting on every sale. Actual cash remains immediate. Fixed caption slot with mobile label replacement; reduced motion shows the final amount without rolling/fading. UI-only; park changes reset feedback, no ledger/save/simulation changes. Focused fake-clock regression added; live browser/device verification pending.
 
 MENU-POV-04 — v0.5.422: The cinematic park walk switches to natural summer daylight with a blue sky, soft clouds and subtler sun rays. Perimeter fences, bunting, birds and extra visitors add life. Guests use relaxed distance-based pacing, foreground coaster trains travel faster, and detailed Ferris wheel gondolas carry two seated riders each and stay upright. A subtle moving-only directional screen blur adds a film effect. Original overview and gameplay unchanged. The reusable clear-day profile retains golden-hour for future shots. Motion blur is a directional SVG compositor blur, not temporal accumulation or velocity-buffer blur; disabled for static frames. Cloud artwork is embedded in the stylesheet and works offline. Film-only cached meshes and an independent continuous cosmetic clock preserve the original title draw order. Focused geometry, pace, cabin transforms, profile and cache checks passed; live browser appearance and GPU performance remain unverified.
 

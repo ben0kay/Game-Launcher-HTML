@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.422';
+const CACHE = PREFIX + 'v0.5.423';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -12,7 +12,7 @@ const assets = new Set([
   'ui/styles/style.css?v=27',
   'debug/visitor-lab.css?v=4',
   'ui/pov/walking-view.css?v=6',
-  'ui/styles/navy.css?v=72',
+  'ui/styles/navy.css?v=73',
   'ui/hud/insight-maximize.css?v=1',
   'ui/placement/build-shortcuts.css?v=1',
   'ui/hud/guest-insights.css?v=1',
@@ -246,7 +246,7 @@ const assets = new Set([
   'ui/hud/insight-maximize.js?v=1',
   'ui/hud/guest-insights-panel.js?v=2',
   'ui/hud/cleanliness-panel.js?v=3',
-  'ui/hud/display.js?v=7',
+  'ui/hud/display.js?v=8',
   'persistence/map-dialogs.js?v=1',
   'ui/placement/demolition.js?v=2',
   'ui/menu/cinematic.js?v=3',
@@ -260,7 +260,7 @@ const assets = new Set([
   'ui/finance/finance-view.js?v=3',
   'ui/finance/finance-panel.js?v=3',
   'ui/inspectors/gate-inspector.js?v=3',
-  'app.js?v=207',
+  'app.js?v=208',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

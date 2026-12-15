@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createCashFeedback,easeCash,cashTiming}=require('../games/gpt-theme-park/ui/hud/display.js');
+let clock=0,next=0,frames=new Map(),events=[],motion=true;
+const hud=createCashFeedback({render:(text,sign,opacity)=>events.push({text,sign,opacity}),animate:()=>motion,now:()=>clock,requestFrame:fn=>{const id=++next;frames.set(id,fn);return id},cancelFrame:id=>frames.delete(id)});
+function advance(t){clock=t;const callbacks=[...frames.values()];frames.clear();for(const fn of callbacks)fn(t)}
+const last=()=>events.at(-1);
+const park={cash:1000};
+hud.observe(park);assert.equal(frames.size,0);
+park.cash+=100;hud.observe(park);clock=40;park.cash+=25;hud.observe(park);
+advance(120);assert.equal(last().text,'+$0');assert.equal(last().sign,1);
+advance(220);assert.equal(last().text,'+$8');
+advance(445);assert.equal(last().text,'+$63');
+advance(670);assert.equal(last().text,'+$117');
+advance(770);assert.equal(last().text,'+$125');
+park.cash-=350;hud.observe(park);advance(1020);assert.equal(last().text,'−$0');assert.equal(last().sign,-1);
+advance(1345);assert.equal(last().text,'−$175');
+advance(1670);assert.equal(last().text,'−$350');
+advance(3020);assert.equal(last().opacity,.5);
+advance(3170);assert.equal(last().text,'');assert.equal(frames.size,0);
+assert(easeCash(.1)<.1&&easeCash(.9)>.9);
+park.cash+=.25;hud.observe(park);advance(3290);assert.equal(last().text,'+$0.00');advance(3940);assert.equal(last().text,'+$0.25');
+hud.observe({cash:99999});assert.equal(last().text,'');assert.equal(frames.size,0);
+motion=false;const other={cash:50};hud.observe(other);other.cash-=5;hud.observe(other);advance(4060);assert.equal(last().text,'−$5');
+hud.reset();assert.equal(frames.size,0);assert.equal(last().text,'');
+console.log('FIN-UX-01: eased count, signs, batching, fade, cents, reset and reduced motion passed.');

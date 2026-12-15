@@ -39,3 +39,6 @@ The shared `ParkInsightMaximize.create({$,doc,rail,names,onChange})` controller 
 
 ## UTIL-01D: live utility settlement
 The utility manager owns actual metering and rates; `billingSnapshot()` provides today's and lifetime consumption, tariff and outstanding dollars. Midnight settlements use the existing expense categories and an optional authoritative transaction minute for skipped boundaries. Unpaid balances remain liabilities; the forecast inputs are planning assumptions only. The finance dashboard does not mutate the meter.
+
+## FIN-UX-01: live cash feedback
+`ui/hud/display.js` observes cent-rounded changes in the current park balance, batches net changes for 120 ms, then presents a signed 650 ms smoothstep count-up, a hold and fade. Changes during a count are queued as the next batch; a park switch or title return resets it. Only the visual delta is animated; the actual cash value remains immediate. Opposite transactions within the same batch may net out; exact individual categories remain in Finance. The fixed HUD slot preserves responsive layout. No ledger, saved state, simulation or world redraw changes; motion-disabled mode presents the final value without rolling or fading.
