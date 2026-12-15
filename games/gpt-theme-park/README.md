@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.506
+# GPT Theme Park — v0.5.507
+
+Debug cheat categories: `debug/debug.js` owns stable category/action metadata, a shared submenu renderer and a handler map. Overview preserves existing controls; Visitors, Staff and Park incidents display 24 action previews, of which only Break a random ride is enabled. It selects one ready, operational, mechanic-repairable live ride and calls `ParkModel.setDownReason` to record a normal breakdown without forcing condition or removing riders. Existing safe unloading/repair providers remain authoritative. Planned controls cannot execute. No changes to simulation engines or save schema; debug action's ordinary breakdown persists if saved. Focused regression added; CI/browser verification pending.
 
 MED-04D — injured visitors freeze hunger/thirst/toilet/boredom and retain normal walking stamina drain, with a dedicated -0.35 mood/minute baseline. Medical response approaches use a reusable requested-job pace multiplier of 1.5×; shared travel estimates agree. Existing treatment, transport, wait limits, saves and movement frequency are unchanged. Focused checks passed; full suite and browser verification pending.
 

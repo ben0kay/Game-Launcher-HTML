@@ -11,6 +11,51 @@ const ParkDebug=(()=>{
   fast:Object.freeze({label:'Fast · 100/s',batch:25,interval:.25}),
   stress:Object.freeze({label:'Stress · 500/s',batch:50,interval:.1})
  });
+ // Category/action metadata is debug-only. Unimplemented entries have no handler.
+ const CHEAT_CATEGORIES=Object.freeze([
+  {id:'visitors',label:'Visitors',actions:[
+   {id:'visitor-happy',label:'Maximize happiness'},
+   {id:'visitor-mood-random',label:'Randomize happiness'},
+   {id:'visitor-hunger',label:'Trigger hunger'},
+   {id:'visitor-thirst',label:'Trigger thirst'},
+   {id:'visitor-toilet',label:'Trigger toilet need'},
+   {id:'visitor-stamina',label:'Exhaust stamina'},
+   {id:'visitor-depart',label:'Force departures'},
+   {id:'visitor-age',label:'Spawn specific age groups'},
+   {id:'visitor-freeze',label:'Freeze visitor needs'},
+   {id:'visitor-clear',label:'Remove all visitors safely'}
+  ]},
+  {id:'staff',label:'Staff',actions:[
+   {id:'staff-restore',label:'Restore staff stamina'},
+   {id:'staff-exhaust',label:'Exhaust staff stamina'},
+   {id:'staff-hunger',label:'Trigger staff hunger'},
+   {id:'staff-thirst',label:'Trigger staff thirst'},
+   {id:'staff-qualifications',label:'Maximize qualifications'},
+   {id:'staff-spawn',label:'Spawn employees by role'}
+  ]},
+  {id:'incidents',label:'Park incidents',actions:[
+   {id:'break-ride',label:'Break a random ride',description:'Trigger a real breakdown on one eligible operating ride.'},
+   {id:'break-many',label:'Break multiple rides'},
+   {id:'vandalism',label:'Trigger vandalism'},
+   {id:'theft',label:'Trigger theft'},
+   {id:'rubbish',label:'Scatter rubbish'},
+   {id:'fill-bins',label:'Fill all bins'},
+   {id:'dirty-toilets',label:'Dirty all toilets'},
+   {id:'mass-injury',label:'Mass injury event'}
+  ]}
+ ].map(category=>Object.freeze({...category,actions:Object.freeze(category.actions.map(Object.freeze))})));
+ function breakRandomRide(park,model,operations,random=Math.random){
+  const candidates=(park?.builds??[]).filter(b=>{
+   if(!model.items[b.id]?.ride||!model.mechanicRepair(b)||!model.operationalAvailable(b))return false;
+   const operation=operations?.get(model.ownerKey(b));
+   return operation?.ready===true&&!operation.evacuating;
+  });
+  if(!candidates.length)return null;
+  const value=random();
+  if(!Number.isFinite(value)||value<0||value>=1)return null;
+  const build=candidates[Math.floor(value*candidates.length)];
+  return model.setDownReason(build,'breakdown',true,park)?build:null;
+ }
  function grantAll(park,model){
   const progress=park.progression??{},ids=Object.values(model.catalogue).flatMap(c=>c.ids??[]);
   const locked=ids.filter(id=>!model.assetAvailability(park,id).available);
@@ -47,7 +92,7 @@ const ParkDebug=(()=>{
   function format(value){const hours=Math.floor(value/3600),minutes=Math.floor(value/60)%60,secs=value%60;return [hours,minutes,secs].map(n=>String(n).padStart(2,'0')).join(':')}
   return {reset,seconds,format};
  }
- function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},invalidate,configuration}){
+ function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},onBreakdown=()=>{},invalidate,configuration}){
   const panel=document.createElement('aside');panel.id='park-debug';panel.hidden=true;
   panel.setAttribute('aria-label','Temporary developer controls');
   const style=document.createElement('style');style.textContent=`
@@ -62,6 +107,17 @@ const ParkDebug=(()=>{
 #park-debug .debug-cheat-group{border:1px solid #425a70;border-radius:5px;padding:6px;background:#14243780}
 #park-debug .debug-cheat-group>strong{font-size:11px;color:#f3c982}
 #park-debug .debug-cheat-status{grid-column:1/-1}
+#park-debug .debug-cheat-nav{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#park-debug .debug-cheat-nav button{text-align:center;white-space:normal}
+#park-debug .debug-cheat-nav [aria-pressed=true]{background:#47627c;border-color:#a2bfd5}
+#park-debug .debug-cheat-body{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:5px}
+#park-debug .debug-cheat-body[data-category]:not([data-category=overview]){grid-template-columns:repeat(2,minmax(0,1fr))}
+#park-debug .debug-cheat-heading,#park-debug .debug-cheat-hint{grid-column:1/-1;margin:0}
+#park-debug .debug-cheat-heading{color:#f3c982;font-size:12px}
+#park-debug .debug-action{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+#park-debug .debug-action small{font-size:9px;white-space:nowrap;color:#a6bdd0;font-weight:500}
+#park-debug .debug-action[data-ready=true]{border-color:#659e99;background:#244b50}
+#park-debug .debug-action[data-ready=true] small{color:#a3e6cf}
 #park-debug .debug-pace{display:grid;gap:3px;color:#b8cfe4;font-size:11px}
 #park-debug .debug-pace select{min-width:0;width:100%;padding:5px 3px;background:#23394e;color:#eef5ff;border:1px solid #506980;border-radius:4px;font:11px system-ui,sans-serif}
 #park-debug .debug-cheats button{min-height:26px;padding:4px;font-size:11px}
@@ -142,7 +198,41 @@ const ParkDebug=(()=>{
    securityRefresh=0;invalidate();
   }));
   const incidentGroup=group('Medical & security',...injure,medicalStatus,securityStatus);
-  cheats.append(column(spawnGroup,parkGroup),column(weatherGroup,incidentGroup),status);
+  const cheatNav=document.createElement('nav');cheatNav.className='debug-cheat-nav';cheatNav.setAttribute('aria-label','Cheat categories');
+  const cheatBody=document.createElement('div');cheatBody.className='debug-cheat-body';
+  const overview=[column(spawnGroup,parkGroup),column(weatherGroup,incidentGroup)];
+  const cheatHandlers=Object.freeze({
+   'break-ride':()=>{
+    const broken=breakRandomRide(getPark(),model,getVisitors()?.rides?.rides);
+    status.textContent=broken?'Breakdown triggered · '+model.items[broken.id].name+' ('+broken.x+', '+broken.z+')':'No eligible operating ride to break';
+    if(broken)onBreakdown(broken);
+    invalidate();
+   }
+  });
+  const categoryPages=new Map([['overview',overview]]);
+  for(const category of CHEAT_CATEGORIES){
+   const heading=document.createElement('h3');heading.className='debug-cheat-heading';heading.textContent=category.label+' cheats';
+   const hint=document.createElement('p');hint.className='debug-cheat-hint';hint.textContent='Planned actions are previews only.';
+   const actions=category.actions.map(action=>{
+    const handler=Object.hasOwn(cheatHandlers,action.id)?cheatHandlers[action.id]:null;
+    const control=button(action.label,()=>handler?.());control.className='debug-action';control.dataset.action=action.id;control.dataset.ready=String(!!handler);
+    control.disabled=!handler;control.title=action.description??'Planned — not implemented';
+    const state=document.createElement('small');state.textContent=handler?'Ready':'Planned';control.append(state);
+    return control;
+   });
+   categoryPages.set(category.id,[heading,hint,...actions]);
+  }
+  const categoryButtons=new Map();
+  function selectCheatCategory(id){
+   if(!categoryPages.has(id))return;
+   cheatBody.dataset.category=id;cheatBody.replaceChildren(...categoryPages.get(id));
+   for(const [key,control] of categoryButtons)control.setAttribute('aria-pressed',String(key===id));
+  }
+  for(const category of [{id:'overview',label:'Overview'},...CHEAT_CATEGORIES]){
+   const control=button(category.label,()=>selectCheatCategory(category.id));
+   categoryButtons.set(category.id,control);cheatNav.append(control);
+  }
+  cheats.append(cheatNav,cheatBody,status);selectCheatCategory('overview');
   let securityRefresh=0;
   const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration});
   let tab='cheats';
@@ -151,7 +241,7 @@ const ParkDebug=(()=>{
   function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.profiler.setActive(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
   tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
   document.getElementById('park-screen').append(panel);
-  function reset(active=false){inPark=active;sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);paceSelect.value='standard';spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
+  function reset(active=false){inPark=active;sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);paceSelect.value='standard';spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectCheatCategory('overview');selectTab('cheats')}
   function tick(dt){
    const visible=enabled();if(panel.hidden===visible)panel.hidden=!visible;
    if(!visible){perf?.profiler.setActive(false);return}paintSessionTime();if(tab==='profiler')perf?.profiler.setActive(true);
@@ -176,6 +266,6 @@ const ParkDebug=(()=>{
   }
   return {reset,tick,profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get configuration(){return perf?.getConfig()}};
  }
- return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,SPAWN_PACES,MAX_PEOPLE,grantAll,createSpawner,createSessionClock,connect};
+ return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,SPAWN_PACES,MAX_PEOPLE,CHEAT_CATEGORIES,breakRandomRide,grantAll,createSpawner,createSessionClock,connect};
 })();
 if(typeof module!=='undefined')module.exports=ParkDebug;

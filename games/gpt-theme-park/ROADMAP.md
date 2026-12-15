@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Debug cheat categories — v0.5.507: Overview, Visitors, Staff and Park incidents submenus registered with stable IDs. Break a random ride implemented via the normal maintenance transaction; all other newly listed actions remain planned and disabled. Existing cheats unchanged.
+
 Debug arrival controls — v0.5.503: compact Cheats layout, eight injection counts, five selectable stagger paces and independent arrival pause/resume. Existing safety and normal visitor mechanics remain unchanged.
 
 Debug session timer — v0.5.501: desktop debug header tracks elapsed real session time from park load, across tabs and paused gameplay. Reuses existing debug lifecycle and frame cadence; no simulation or save changes.
