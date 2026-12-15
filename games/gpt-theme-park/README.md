@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.551
+# GPT Theme Park — v0.5.552
+
+OPS-04J documentation review: 30 isolated assertions passed against actual shared confirmation and attendant adapter modules; modified JavaScript syntax passed. Arcade generated catalogue and source agree. Full CI and live UI/FPS verification pending.
 
 OPS-04J — implemented in v0.5.551: one reusable native confirmation controller (`ui/confirmation.js`) now serves the original attendant assignment prompt and critical repair approval, reusing existing dialog markup, pause/focus/keyboard guards and the maintenance transaction. Persistent red critical markers use the existing projected ride marker layer and ride iteration; inspector Review repair opens the same modal even when funds are insufficient. Escape dismisses without changing approval; Deny defers; accept is idempotent. Major/critical smoke varies size and opacity without increasing the six-site/five-puff cap or uploading additional meshes. Existing crew status reads show physically present/required mechanics and the engineering dashboard includes unpaid/declined quotes on demand. Debug Cheats has explicit ordinary/major/critical triggers. Focused regressions added; live device, concurrent crew and FPS verification remain OPS-04K.
 
