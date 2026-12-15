@@ -14,7 +14,21 @@
 #build-search-field:focus-within{border-color:var(--accent)}
 body.eyedropper-active #world.building:not(.dragging){cursor:crosshair}
 body.eyedropper-active #ride-world-markers .ride-world-marker{pointer-events:none}
-@media(min-width:761px){
+/* Keep the three normal-play docks on one row when desktop space permits.
+   The live camera controls remain a direct footer child for placement relocation. */
+@media(min-width:1200px){
+ .bottom{width:min(1600px,100%);grid-template-columns:minmax(0,1fr) max-content;align-items:end}
+ .bottom>.build-docks{grid-column:1;align-self:end}
+ .bottom>.camera-tools{grid-column:2;justify-self:end;align-self:end;padding:4px}
+ .bottom>.panel{max-width:1250px;justify-self:center}
+}
+@media(min-width:1200px) and (max-width:1399px){
+ .bottom>.build-docks .bottom-tools .tool{font-size:10px;gap:4px;padding-inline:4px}
+ .bottom>.build-docks .bottom-tools .tool .icon{width:17px;height:17px;flex-shrink:0}
+ .bottom>.camera-tools button{padding-inline:5px}
+}
+@media(min-width:761px) and (max-width:1199px){
+ .bottom{grid-template-columns:minmax(0,1fr)}
  .bottom>.build-docks{grid-column:1/-1}
  .bottom>.camera-tools{grid-column:1/-1;justify-self:end}
 }

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.432
+# GPT Theme Park — v0.5.433
+
+UI polish — v0.5.433: Normal-play desktop build categories, construction shortcuts and camera controls now occupy one bottom row from 1200 CSS px, with a compact variant below 1400 CSS px and a 1600 px maximum dock width. Catalogue/inspector panels retain their previous 1250 px cap. Smaller desktop screens keep a second camera row; mobile View toggle and focused-placement control relocation are unchanged. Browser/device validation pending.
 
 MENU-POV-06 — v0.5.432: The menu cinematic now automatically alternates between the original eight-second park walk and an eight-second front-seat ride on the separate steel coaster, then repeats. The camera and visible train share the same track and distance-based motion, with rising and falling pitch and a changing caption. The original menu gradient, left-only blend and daytime effects are retained. Shared diorama track sampling drives rails, the three-car train and a front-seat camera. One bounded precomputed arc-length table provides smooth distance-based motion and lap timing; no new simulation, rendering loop or mesh uploads. The existing Next button toggles overview versus the 16-second playlist. Reduced motion retains the walk still. Focused timeline, camera alignment, geometry and cache tests passed in isolated execution; live browser appearance and FPS remain pending.
 
