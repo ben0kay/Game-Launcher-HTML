@@ -924,9 +924,9 @@ Idea 04 (improved ride cameras) should reuse this foundation.
 
 ### Idea 18 — Park entrances, admissions & transport infrastructure
 
-**Planned** · `gpt-park-extra-18`
+**Partially implemented — GATE-01–08 foundations delivered through GATE-06B.2; GATE-06B.3A/B and GATE-09–18 remain** · `gpt-park-extra-18`
 
-Expand the existing map-owned main entrance into a reusable park-wide arrival infrastructure system: retain the original main gate and ticket/management transaction; add security lanes, exterior plaza/queues, an L-shaped road with eastern frontage, expandable transport land, parking, coach bays, future passenger port and additional entrances. Reuse CORE-08/09, existing visitor needs/boredom (zero at creation), transport, RATING demand and shared staff/upgrade contracts. GATE-01–04 are implemented and GATE-05–18 are planned, with no separate boredom engine or change to direct debug injection. Proposed layout, checkpoint counts and balance remain configurable.
+Expand the existing map-owned main entrance into a reusable park-wide arrival infrastructure system: retain the original main gate and ticket/management transaction; add security lanes, exterior plaza/queues, an L-shaped road with eastern frontage, expandable transport land, parking, coach bays, future passenger port and additional entrances. Reuse CORE-08/09, existing visitor needs/boredom (zero at creation), transport, RATING demand and shared staff/upgrade contracts. GATE-01–05, GATE-06A/B.1/B.2 and GATE-07/08 are implemented (verification varies); GATE-06B.3A/B and GATE-09–18 remain planned, with no separate boredom engine or change to direct debug injection. Proposed layout, checkpoint counts and balance remain configurable.
 
 - Make the existing main entrance a selectable permanent map-owned building and the central park management entry point. Preserve its authored doors, walls, world geometry, access roots, parking/frontage and saved map coordinates. Do not create a paid duplicate, ordinary removable placeable, alternate gate graph or second park management engine. Reuse existing selection/hit-testing, inspector registration and responsive UI; allow future map entrance IDs without hardcoded Sunshine Meadows coordinates.
 - One compact tabbed gate inspector owns Overview, Tickets, Rating, Reviews and Finances; extend through registered providers as systems become available. Keep current Cash/Guests/ten-star HUD; clicking the rating opens this same inspector directly on Rating without forcing camera movement. Existing specialist management panels and staff/ride/shop inspectors remain authoritative and link to relevant views. Ticket price, admission, opening/closing and financial changes use one validated model transaction per action, not economic or rating logic in the UI. GATE-01 can proceed now, independent of unfinished rating, litter, catering or security work.
@@ -978,7 +978,7 @@ Fixed authored transport sites supersede freeform exterior land painting: GATE-0
 
 #### GATE-06 — Authored transport sites & construction unlocks
 
-**GATE-06A through GATE-06B.2 implemented; GATE-06B.3 planned** · `gate-06`
+**GATE-06A through GATE-06B.2 implemented; GATE-06B.3A/B planned** · `gate-06`
 
 GATE-06A — v0.5.342: three fixed parking expansion lots, four coach lay-bys and one west passenger port are compiled from immutable map descriptors. Full static art is temporarily visible for owner review; the preview adds no live stalls, coach stops, berths, purchases or saved state. GATE-06B replaces the map art-preview flag with shared construction/ownership state; later phases activate transport.
 
@@ -986,19 +986,49 @@ GATE-06A refinement — v0.5.344: continuous 24-unit light-grey tiled interior p
 
 **GATE-06B.1 — Asset foundation: implemented in v0.5.348.** GATE-06B.1 — v0.5.348: separated exterior physical asset recipes and mesh builders, preserving existing site IDs, compiled coordinates and preview geometry. `assets/models/environment/transport/` owns parking, coach, port, bridge and road definitions plus coach/port/bridge meshes; existing `environment/parking.js` and `roads.js` remain the shared art entry points. The map compiler validates locations and dispatches to the registered asset definitions. Parking recipe selection drives both stall metadata and shared paint. No purchase state, transport activation or save changes.
 
-**GATE-06B.2 — Purchase, ownership and construction foundation (v0.5.426):** Sunshine Meadows starts with the main car park and the active eastern stop in the original coach bay. Expansion sites use shared purchase eligibility, finance, park-clock deadlines and saved site IDs. Linked bridges complete with their parking sites. Static art and shadows follow completed assets.
+GATE-06B.2 — v0.5.426 (implementation commit `760ea0f`): Sunshine Meadows retains the L-shaped roads, waterfront, main entrance/security plaza, 72 active starter parking stalls and the eastern main coach stop at X=53. The western stop at X=27 becomes `coach-main-west`; its marking and sign are removed until construction completes, while the original shared bay paving remains. Nine unpurchased expansion sites (three 24-stall parking lots, five coach stops including the second main stop, one port) and three linked bridges no longer render completed preview art. The shared purchase/ownership/deadline foundation and completed static art are implemented; player-facing markers, click/tap purchase controls and animated construction are not. Expansions add no active transport capacity yet.
 
-**GATE-06B.3A/B — Purchase and construction presentation (planned):** consume the shared site selection, footprints, transaction and progress hooks for ground markings, hover, purchase windows and construction animations. GATE-10/11/15 own operational activation.
+Verification: GitHub Actions run 49459369671 passed the focused transport-infrastructure, transport-sites, map-configuration and startup fixtures. The wider Theme Park regression suite, core checks and browser-smoke job failed; full integrated/device verification remains outstanding. No new runtime changes in this documentation follow-up.
 
-- GATE-06A (v0.5.342): three 24-stall expansion lots, four one-coach lay-bys and one western port are authored and visible for visual review only. GATE-06B remains the purchase, construction and save-state integration; GATE-10/11/15 activate actual transport capacity. Replace the temporary art preview flag with reserved/built presentation in GATE-06B.
+The authoritative module is `simulation/transport/infrastructure.js` (`ParkModel.infrastructure`). See [map configuration](docs/map-configuration.md#transport-infrastructure-ownership) and [save compatibility](docs/save-compatibility.md). Current map prices/times: parking $6,000 / 60 park minutes, coach $1,800 / 30 park minutes, port $18,000 / 120 park minutes; bridge included in parent parking purchase. These are tunable map data.
 
-- Use fixed map-authored expansion sites instead of freeform transport land painting. On Sunshine Meadows, design several parking expansions with preset stall layouts, three or four additional coach/bus lay-bys in total (not per frontage), and one preset waterfront passenger port with terminal and ship berth. Place sites along the southern/eastern roads and western coast as appropriate; exact parking count, coordinates, costs and capacities remain map data for owner visual review. Preserve existing starter parking, coach bay, main gate and ordinary park land purchases.
+GATE-06B.3 presentation is split into the two separately executable ChatGPT passes below. GATE-10/11/15 own operational activation.
+
+- Historical GATE-06A (v0.5.342): three 24-stall expansion lots, four one-coach lay-bys and one western port were authored for visual review. GATE-06B.2 removed the temporary preview flag and added the second main coach stop to the purchasable registry. GATE-10/11/15 activate actual transport capacity.
+
+- Use fixed map-authored expansion sites instead of freeform transport land painting. Sunshine Meadows now defines three parking expansions, four additional roadside coach lay-bys plus the second main coach stop, and one preset waterfront passenger port with terminal and ship berth. Place sites along the southern/eastern roads and western coast as appropriate; exact parking count, coordinates, costs and capacities remain map data for owner visual review. Preserve existing starter parking, coach bay, main gate and ordinary park land purchases.
 
 - Register immutable site definitions with stable IDs, type/capability, footprint, orientation, road and pedestrian access sockets, reserved corridors, art recipe, intended capacity, purchase price and optional unlock prerequisites. Validate bounds, non-overlap, safe road/crossing access and shore compatibility at map compilation. Keep fixed locations in the map definition, reusable logic and art in shared modules; no site-ID-specific simulation branches, ordinary building placement on public roads, or changes to existing tile-key grids.
 
-- Author complete static built graphics now: parking stall paint/aisles/driveways, lay-by kerbs and signs, and terminal/dock/berth geometry. Show unbuilt sites as unobtrusive reserved ground/markers or optional purchase previews, not fully constructed operating facilities. Use the same geometry for the preview and built site. Reuse existing inspector, finance, construction and persistence contracts for locked/reserved → purchased/under construction → built; select/click a preset site to buy it, with atomic payment and stable saved IDs, no separate land painting or movable footprint. Keep legacy saves on starter infrastructure only.
+- Existing static built graphics and the shared purchase/ownership lifecycle are delivered. GATE-06B.3A/B add reserved ground markings, player-facing controls and animated construction. Use the same completed geometry, existing finance and persistence contracts for unpurchased → under construction → completed; no separate land painting or movable footprint. Legacy saves without ownership records retain starter infrastructure only.
 
 - Built is distinct from operational: GATE-06 can purchase, construct and show the finished site, but new parking spaces, coach stops, ship routes and passengers remain inactive until GATE-10, GATE-11 and GATE-15 enable their respective providers. No live destinations, reservations, capacity bonuses or per-site tick loops while locked/unbuilt. Bake static meshes into existing batches, cache site lookup and update only on purchase/construction completion or access revisions. Test old saves, duplicate purchase rejection, state transitions, road protection, preview/built art parity and no early activation.
+
+#### GATE-06B.3A — Ground markings, selection & purchase UI
+
+**Planned — regular ChatGPT** · `gate-06b-3a`
+
+- Recommended owner: regular ChatGPT. Prerequisite: GATE-06B.2. Build upon the existing game rather than recreating it; read root/local AGENTS.md, lessons learned.md and docs/map-configuration.md. Reuse ParkModel.infrastructure and the existing camera/selection, hover, inspector and HUD patterns.
+
+- Show restrained world-space ground outlines for unpurchased site footprints, with a brighter highlight on hover/selection. Use siteAt(x,z), siteFor(id) and footprints(id); use the port's dry-side area for readable purchase labels, and keep roads, waterfront, starter infrastructure and linked bridge access clear. Do not draw finished asset previews by default. Cache static markings; update hover/selection only when changed.
+
+- On desktop, hover reveals the site label, intended capacity and price; click opens the compact purchase control. On touch, tap selects and reveals the same control; do not depend on hover or allow accidental purchases while panning. Show a clear green affordable state, red/disabled insufficient-funds state and readable dependency/ownership messages. Use a deliberate Purchase action, no automatic purchase on selection. Linked bridge selections resolve to the parent parking site; do not sell a bridge separately.
+
+- Read quote(park,id) for affordability and reason, use purchase(park,id) for the single validated transaction and refresh cash/selection/invalidation immediately on success. Show under-construction progress/remaining park minutes and completed status via status(park,id). Display intended future capacity separately from active capacity; disclose that transport activation is deferred. Keep actual purchases gated behind an explicit development/testing option until the relevant GATE-10/11/15 operational provider is available; no new durable state or parallel finance logic.
+
+- Acceptance: all nine sites selectable without blocking normal building/gate/road interaction; desktop hover and phone tap work; no duplicate or insufficient-funds charge; linked bridge routes to parent; UI updates after purchase/load/completion and respects pause. Existing starter car/coach capacity unchanged. Add focused UI regression and verify actual desktop/mobile layout where possible.
+
+#### GATE-06B.3B — Transport construction animations & final presentation
+
+**Planned — regular ChatGPT** · `gate-06b-3b`
+
+- Recommended owner: regular ChatGPT. Prerequisites: GATE-06B.2 and 06B.3A. Build upon the existing game rather than recreating it. Reuse status(park,id), existing park-clock construction timing, renderer/animation settings, and the transport mesh builders; no second timer or ownership registry.
+
+- Use a short lightweight staged visual reveal during the saved construction interval: parking paving then lines, lamps and barriers; coach stop pavement/markings then sign or shelter (main-bay-stop uses the existing shared paving); linked bridge supports, stairs and deck with parent lot; port quay/dock then terminal. Keep animation visual-only and data/recipe driven, allow multiple simultaneous sites, and derive phase from normalized progress so pause, speed and save/load behave consistently. Respect reduced motion and existing construction-animation preferences; avoid claiming a completed site before the deadline.
+
+- At completion, swap to the existing full static mesh and shadow geometry exactly once through completedAssets(park) identity and the current terrain/shadow invalidation path. Avoid per-frame whole-terrain rebuilds or per-site permanent update loops; animate only active visible construction with bounded cached meshes/transforms. Hide purchase markings when built; retain construction/status feedback. No new asset-specific purchase branches, traffic routes, or operational capacity.
+
+- Acceptance: unpurchased sites show markers only; construction reveals are correctly placed and survive pause, speed change and mid-build save/load; linked bridge completes with the car park; completed art and shadows match existing mesh builders and remain static; no early stalls/bays/berths or route activation. Focused render/state tests and actual desktop/mobile visual checks; GATE-10/11/15 remain separate.
 
 #### GATE-07 — Security checkpoint models & expansion slots
 
@@ -1045,7 +1075,7 @@ GATE-08B — v0.5.353: live normal passenger screening uses the compiled plaza, 
 
 **Planned** · `gate-11`
 
-- Activate the three or four additional fixed coach/bus lay-by sites authored in GATE-06; reuse their completed visuals, access sockets, vehicle eligibility, approach/exit waypoints, waiting and pickup areas. Preserve the starter coach bay. Only completed enabled sites supply stops, with exclusive bay reservations and bounded unloading.
+- Activate the five additional fixed coach sites authored in GATE-06 (the second main coach stop plus four roadside lay-bys); reuse their completed visuals, access sockets, vehicle eligibility, approach/exit waypoints, waiting and pickup areas. Preserve the starter coach bay. Only completed enabled sites supply stops, with exclusive bay reservations and bounded unloading.
 
 - Allow multiple bays to operate where the road and physical space permit; do not retain a hardcoded single active stop as the final architecture. Reuse existing group and transport lifecycle; detailed yielding/pickup scheduling remains Idea 22. No parallel demand scheduler or arbitrary bus-stop placement.
 
