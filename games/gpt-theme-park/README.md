@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.479
+# GPT Theme Park — v0.5.480
+
+GATE-10A/B — v0.5.480: completed authored parking sites with linked bridges activate through existing ownership, cached road/aisle/bridge routes, exclusive stable stall claims, ordinary-space capacity, session passenger counts and live expansion inspector. Purchases no longer require test mode for supported lots. Visitors retain original return routes and bridge height. No saved vehicle state, demand change or coach expansion. Accessible-marked stalls remain excluded from ordinary dispatch as at the starter lot. Detailed spacing, accessible bridge alternatives, starter-lot inspector and actual browser/long-walk verification remain outstanding.
 
 OPS-03I — v0.5.479: shared unloading interval defaults to 0.4 simulation seconds per completed passenger. On-post qualification speed multipliers 1.2/1.4/1.6/1.8/2.0 apply including walk-up rides. Full-cycle and indexed rides hold their station until the pending manifest drains, preserving seated presentation. Independent fleets release completed carriers on schedule into a hidden logical dock manifest, preventing new boarding while pending exits drain but preserving existing launches and travel. Completed guests retain ride ownership until one-time discharge. Pre-dispatch refunds and stationary shows unchanged. Inspector and guide updated. No new saved state, pathfinding or passenger walking animation. Focused isolated actual-lifecycle tests passed all grades, closure, wheel and fleet with mock model dependencies; full CI and live checks pending.
 

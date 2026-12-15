@@ -1530,7 +1530,7 @@
  function active(){return !cctvPanel.active&&!walkingPOV?.active&&!walkingPOV?.selecting&&inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!guideDialog.open&&!researchDialog.open&&!leaveDialog.open&&!saveDialog.open&&!recruitmentDialog.open&&!assignmentPromptDialog.open&&!demolitionDialog.open}
  const hoverLabel=$('asset-hover-label');
  const assetHover=ParkAssetHover.create({resolve:structureAt,allowed:()=>active()&&!loadDialog.open&&!placementActive()&&!patrolDraft&&!S.focusing?.()&&!document.hidden,overWorld:p=>document.elementFromPoint(p.x,p.y)===canvas,change:b=>{if(!b)hoverLabel.hidden=true;invalidate()},highlightChange:invalidate});
- transportUI=ParkInfrastructurePanel.create({doc:document,$,I:M.infrastructure,scene:S,canvas,getPark:()=>state,
+ transportUI=ParkInfrastructurePanel.create({doc:document,$,I:M.infrastructure,scene:S,canvas,getPark:()=>state,getParkingStats:id=>visitors.transport?.parkingStats(id),
   allowed:()=>active()&&!loadDialog.open&&!placementActive()&&!patrolDraft&&!insightMaximize.active&&!document.hidden,
   overWorld:p=>document.elementFromPoint(p.x,p.y)===canvas,
   layout:panel=>{const bottom=document.querySelector('.bottom').getBoundingClientRect().top-8,top=document.querySelector('.clock').getBoundingClientRect().bottom+6;panel.style.bottom=Math.max(8,window.innerHeight-bottom)+'px';panel.style.maxHeight=Math.max(64,bottom-top)+'px'},

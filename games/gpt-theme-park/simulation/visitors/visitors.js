@@ -222,7 +222,7 @@ const ParkVisitors=(()=>{
   let currentWeather=M.weather?.types[park?.weather?.id]??null;
   const rainwear=Merchandise.createWeatherDecisions();rainwear.setWeather(currentWeather);
   const rides=R.create({random,getQueueSettings:()=>tuning.queue,
-   onCompleted:(guest,ride)=>medical?.rideCompleted(guest,ride,M.items[ride.build.id])}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand}):null;
+   onCompleted:(guest,ride)=>medical?.rideCompleted(guest,ride,M.items[ride.build.id])}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand,g=>g.stage!==Medical.stage),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
@@ -529,8 +529,15 @@ const ParkVisitors=(()=>{
    else if(g.stage==='outside')destination={x:g.x,z:outsideZ(g)};
    else if(g.target!==null&&g.target>=0)destination=walking.destination(g,net,spreadWalking(g));
    else {if(movementSession)cadence.invalidate(g);return;}
+   // Exterior bridge height is independent of public path walking cadence.
+   const elevated=!!g.external&&(destination.y!==undefined||g.y>0);
+   const beforeDistance=elevated?Math.hypot(destination.x-g.x,destination.z-g.z):0;
    const result=movementSession?cadence.walk(g,destination,dt,eligible,net.paths):
     (Movement.walk(g,destination,dt,.0001)?Frequency.arrived:0);
+   if(elevated){
+    const y=destination.y??0,remaining=Math.hypot(destination.x-g.x,destination.z-g.z);
+    g.y=result===Frequency.arrived||beforeDistance<.0001?y:g.y+(y-g.y)*Math.max(0,Math.min(1,1-remaining/beforeDistance));
+   }
    if(profileWalking&&result!==Frequency.skipped)cadence.metrics.updates++;
    if(result!==Frequency.arrived)return;
    if(g.external&&g.externalIndex<g.external.length){g.externalIndex++;if(g.externalIndex<g.external.length)return;g.external=null;if(g.stage==='outside'){recordDeparture(g);return}if(g.screening)security.arrive(g);return}

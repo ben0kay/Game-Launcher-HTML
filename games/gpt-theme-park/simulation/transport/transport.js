@@ -21,8 +21,13 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
  function coachOut(x){return [point(x,bayZ),point(bayLeft+3,bayZ),point(taperLeft-4,coachLane),point(M.LAND.minX-12,coachLane)]}
  function walkCar(s){return [point(s.x,s.z+(s.aisle>s.z?2.8:-2.8)),point(s.x,s.aisle),point(parkingX,s.aisle),point(gateX,drivewayEntry-1),point(gateX,bayFar),point(gateX,gateZ+1)]}
  function walkCoach(x){return [point(x,F.bayNear),point(x,F.bayNear-.8),point(gateX,F.bayNear-.8)]}
- function create({random=Math.random,limit=8,coachEvery=Calendar.toSimulationSeconds(52),arrivalDemand=null}={}){
+ const Parking=typeof ParkParkingOperations!=='undefined'?ParkParkingOperations:require('./parking-operations.js');
+ const parkingPlan=Parking.compile(M,{carIn,carOut,walkCar,regularSlots});
+ function create({random=Math.random,limit=8,coachEvery=Calendar.toSimulationSeconds(52),arrivalDemand=null,park=null}={}){
   const demand=arrivalDemand?Demand.create({random,...arrivalDemand}):null;
+  const expandable=!!(demand&&park&&M.infrastructure&&limit===physicalLimit);
+  const parking=parkingPlan.create(expandable?()=>M.infrastructure.completedAssets(park):undefined);
+  const vehicleLimit=()=>expandable?parking.capacity+1:limit;
   let vehicles=[],serial=0,clock=0,lastCoach=-coachEvery+Calendar.toSimulationSeconds(18),carCount=0,coachCount=0,passengers=0;
   const pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function start(v,points,state){v.route=route(points);v.index=1;v.state=state;v.x=points[0].x;v.z=points[0].z;v.heading=Math.atan2(v.route[1].x-v.x,v.route[1].z-v.z)}
@@ -30,16 +35,17 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
   // Legacy finite-room callers retain their original serialized dispatch; ordinary demand is parallel.
   const legacyBusy=()=>!demand&&vehicles.some(v=>v.type==='car'&&(v.state==='inbound'||v.state==='outbound'));
   function dispatchCoach(free,starter=false){
-   if(vehicles.length>=limit||free<7||vehicles.some(v=>v.type==='coach'))return false;
+   if(vehicles.length>=vehicleLimit()||free<7||vehicles.some(v=>v.type==='coach'))return false;
    const count=Math.min(free,10+Math.floor(random()*5)),stop=F.coachStops[F.activeCoachStop];
    const v={id:++serial,type:'coach',color:1,count,stop,unloaded:false,wait:0,walk:walkCoach(stop)};
    if(starter)v.starter=true;
    start(v,coachIn(stop),'inbound');vehicles.push(v);lastCoach=clock;coachCount++;return true;
   }
   function dispatchCar(free){
-   if(vehicles.length>=limit||free<2||legacyBusy()||clock<2||vehicles.filter(v=>v.type==='car').length>=limit-1)return false;
-   const occupied=new Set(vehicles.filter(v=>v.slot).map(v=>v.slot));const choices=regularSlots.filter(s=>!occupied.has(s));if(!choices.length)return false;
-   const slot=pick(choices.slice(0,Math.min(choices.length,12))),count=Math.min(free,2+Math.floor(random()*4)),v={id:++serial,type:'car',color:Math.floor(random()*colors.length),count,slot,unloaded:false,wait:0,walk:walkCar(slot)};start(v,carIn(slot),'inbound');vehicles.push(v);carCount++;return true;
+   if(vehicles.length>=vehicleLimit()||free<2||legacyBusy()||clock<2||vehicles.filter(v=>v.type==='car').length>=vehicleLimit()-1)return false;
+   const entry=parking.reserve(random,!expandable);if(!entry)return false;
+   const count=Math.min(free,2+Math.floor(random()*4)),v={id:++serial,type:'car',color:Math.floor(random()*colors.length),count,slot:entry.slot,parking:entry,unloaded:false,wait:0,walk:entry.walk};
+   start(v,entry.inbound,'inbound');vehicles.push(v);carCount++;return true;
   }
   function tick(dt,{room=demand?Infinity:0,admissionRoom=Infinity,gate=false,unload=()=>0,groupPresent=()=>false}={}){
    clock+=dt;const reserved=()=>vehicles.reduce((n,v)=>n+(v.unloaded?0:v.count),0);
@@ -47,19 +53,19 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
    for(const v of vehicles){
     if(v.state==='inbound'||v.state==='outbound'){
      if(!advance(v,dt))continue;
-     if(v.state==='outbound'){v.state='gone';continue}
+     if(v.state==='outbound'){parking.release(v.parking);v.state='gone';continue}
      v.state='stopped';v.wait=0;
     }
     if(v.state==='stopped'){
      v.wait+=dt;if(v.wait<1.1)continue;
      if(!gate){if(v.wait>12){v.unloaded=true;v.state='parked';if(demand){v.wait=0;demand.cancelled(v.starter)}}continue}
      if(admissionRoom<v.count)continue;
-     const n=unload(v);if(n!==v.count)continue;v.unloaded=true;room-=n;admissionRoom-=n;passengers+=n;v.state='parked';v.wait=0;demand?.unloaded(v.starter);
+     const n=unload(v);if(n!==v.count)continue;v.unloaded=true;room-=n;admissionRoom-=n;passengers+=n;parking.unloaded(v.parking,n);v.state='parked';v.wait=0;demand?.unloaded(v.starter);
     }
     if(v.state==='parked'){
      v.wait+=dt;
      if(v.type==='coach'&&v.wait>=2.5){start(v,coachOut(v.stop),'outbound');continue}
-     if(v.type==='car'&&v.wait>=4&&!groupPresent(v.id)&&!legacyBusy()){start(v,carOut(v.slot),'outbound')}
+     if(v.type==='car'&&v.wait>=4&&!groupPresent(v.id)&&!legacyBusy()){start(v,v.parking.outbound,'outbound')}
     }
    }
    vehicles=vehicles.filter(v=>v.state!=='gone');
@@ -76,7 +82,7 @@ const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?Park
     dispatchCar(free);
    }
   }
-  return {tick,recordAdmission:group=>demand?.admitted(group),get vehicles(){return vehicles},stats:()=>({cars:carCount,coaches:coachCount,passengers,parked:vehicles.filter(v=>v.state==='parked'&&v.type==='car').length,...(demand?{demand:demand.stats()}: {})})}
+  return {tick,parkingStats:id=>parking.stats(id,vehicles),get parkingCapacity(){return parking.capacity},recordAdmission:group=>demand?.admitted(group),get vehicles(){return vehicles},stats:()=>({cars:carCount,coaches:coachCount,passengers,parked:vehicles.filter(v=>v.state==='parked'&&v.type==='car').length,...(demand?{demand:demand.stats()}: {})})}
  }
  return {createForMap,create,colors,physicalLimit,carIn,carOut,coachIn,coachOut,walkCar,walkCoach,route};
 })();

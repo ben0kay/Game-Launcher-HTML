@@ -1313,9 +1313,11 @@ GATE-09A — v0.5.435: Purchase any of six additional security scanner slots for
 
 #### GATE-10 — Activate preset parking expansions
 
-Traffic pilot (v0.5.473): Normal rating-driven transport permits simultaneous incoming and outgoing cars, retaining exclusive stalls, physical vehicle limits, admission reservations and the one-coach limit. Explicit legacy finite-room callers retain serialized behavior. Detailed spacing/merging and expanded coach capacity remain planned; overlapping moving cars are possible. Focused isolated transport test: 15/15 forced car requests dispatched over 300 park minutes versus 3/15 before, with five concurrent movers and no duplicate stall reservations; full CI/browser verification pending. Expansion activation itself remains planned.
+Traffic pilot (v0.5.473): Normal rating-driven transport permits simultaneous incoming and outgoing cars, retaining exclusive stalls, physical vehicle limits, admission reservations and the one-coach limit. Explicit legacy finite-room callers retain serialized behavior. Detailed spacing/merging and expanded coach capacity remain planned; overlapping moving cars are possible. Focused isolated transport test: 15/15 forced car requests dispatched over 300 park minutes versus 3/15 before, with five concurrent movers and no duplicate stall reservations; full CI/browser verification pending. Expansion activation now implemented in GATE-10A/B below.
 
-**Planned** · `gate-10`
+**GATE-10A/B implemented; traffic spacing and full integrated verification pending** · `gate-10`
+
+GATE-10A/B — v0.5.480: completed authored parking sites with linked bridges activate through existing ownership, cached road/aisle/bridge routes, exclusive stable stall claims, ordinary-space capacity, session passenger counts and live expansion inspector. Purchases no longer require test mode for supported lots. Visitors retain original return routes and bridge height. No saved vehicle state, demand change or coach expansion. Accessible-marked stalls remain excluded from ordinary dispatch as at the starter lot. Detailed spacing, accessible bridge alternatives, starter-lot inspector and actual browser/long-walk verification remain outstanding.
 
 - Activate completed GATE-06 parking expansion sites, using their already-authored stall layouts, aisles, markings, driveways and pedestrian sockets. Purchase/construction use the shared site contract; do not introduce freeform parking drawing or a second building mesh. Retain the existing starter parking and legacy destinations.
 
@@ -1448,6 +1450,10 @@ RATING-02 pilot — v0.5.407: every 20 park minutes, baseline car/coach chances 
 **RATING-02B — Ride attractiveness implemented.**
 
 RATING-02B — v0.5.475: `simulation/progression/attractiveness.js` owns category rules, canonical ride types, 10% duplicates and interpolated 0/1/3/5/8/12/15 percentage-point curve at 0/1/3/5/10/20/40 effective rides. The existing statistics traversal counts available rides (including busy rides) and caches the derived snapshot; the arrival scheduler samples it with confirmed rating at each 20-minute opportunity. No bonus while unrated; effective car odds capped at 98%. Coach odds, fixed-rate callers, quality rating and saves unchanged. Rating inspector shows last sampled unique/duplicate counts, potential/applied bonus and probabilities. Future attractions can extend source rules. Focused isolated checks passed; full CI and live browser balancing pending.
+
+#### RATING-02C — Progressive car-arrival cadence (planned)
+
+- Keep the 20 park-minute baseline for new parks. Gradually reduce the car-only check interval using confirmed rating and bounded operational attractiveness; pilot 20 minutes at baseline, 15 at rating 50, 10 at rating 80 and 5–8 at mature high-quality parks. Tune through seeded multi-day simulations, not raw population or hard attendance targets. Preserve a separate 20-minute coach check, fixed-rate callers, starter coach, physical parking and admission limits; no catch-up bursts. Expose effective interval and transport-limited demand. Exact curve remains a balancing proposal.
 
 #### RATING-03 — Management feedback & balancing
 
