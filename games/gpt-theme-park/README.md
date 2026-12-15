@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.442
 
+Roadmap planning only — Major Plan 10: added WILD-10 internal park transportation, WILD-12 returning visitors and loyalty, WILD-14 backstage logistics and WILD-17 playable visitor mode. All remain deferred concepts; existing IDs, priorities, game version and save mechanics are unchanged. Arcade Ideas mirror regenerated.
+
 SEC-02A visual refinement — v0.5.442: redesigned the Security Office as a 7×5 headquarters with a tall central entrance, two monitoring wings, landscaped forecourt and rooftop communications equipment. $3,500, 3 kW, ten camera slots and 12 park-minute assembly unchanged. Layout 2 preserves existing compact offices via the save-only `security_office_legacy` layout; explicit relocation upgrades them through the existing move contract. No surveillance simulation changes. Focused mesh bounds and layout fixture checks passed; browser/device and full CI verification pending.
 
 SPEND-01B — v0.5.441: Visitors evaluate the actual catalogue-relative price at new activity decisions using their current happiness (−20 to +20 percentage points of tolerance). Food/drink and rides use moderate sensitivity, merchandise and carnival games higher sensitivity; urgent food/drink progressively relax refusal, toilets and zero-price defaults are exempt. Refused shops can fall back to the nearest eligible acceptable alternative using the same draw. No repeated price rolls during travel, queueing or service; affordability and existing accepted quotes remain authoritative. SPEND-01C visitor price feedback remains planned.

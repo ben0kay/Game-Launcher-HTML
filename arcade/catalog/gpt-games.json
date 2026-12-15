@@ -2677,6 +2677,34 @@
             "items": [
               "Create monumental signature attractions and themed exhibitions that attract international tourism and unlock prestigious long-term milestones."
             ]
+          },
+          {
+            "id": "gpt-park-wild-internal-transport",
+            "title": "WILD-10 — Internal park transportation",
+            "items": [
+              "Build functional monorails, cable cars, miniature railways and shuttle boats with player-authored routes and stations. Guests choose transport when it improves travel to distant destinations; reuse the shared track, navigation, capacity, boarding, ticketing and safe egress contracts. Keep routing bounded and separate from exterior arrivals."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-visitor-loyalty",
+            "title": "WILD-12 — Returning visitors & loyalty",
+            "items": [
+              "Allow guests and families to return over multiple visits, retain favourite attractions and memories, and earn loyalty or buy annual passes. Reuse companion, admission, budget and experience systems; keep a bounded, compact persistent visitor history rather than simulating absent guests."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-backstage-logistics",
+            "title": "WILD-14 — Backstage operations & logistics",
+            "items": [
+              "Add warehouses, delivery vehicles, shop inventory, maintenance yards and staff-only service roads. Use shared staff jobs, finance, service capacity, utilities and transport reservations; keep stock and deliveries lightweight, with clear shortages and optional logistics difficulty."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-play-as-visitor",
+            "title": "WILD-17 — Play as a visitor",
+            "items": [
+              "Extend the existing POV and free-walking camera into an optional controllable guest mode: explore the live park, buy food, queue, board rides and play carnival games through the normal activity, admission and transaction systems. Return safely to management view; preserve simulation, saves and desktop/mobile controls."
+            ]
           }
         ]
       }

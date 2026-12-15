@@ -2530,6 +2530,30 @@ Build upon the existing game rather than recreating it. Reuse mature shared syst
 
 - Create monumental signature attractions and themed exhibitions that attract international tourism and unlock prestigious long-term milestones.
 
+### WILD-10 — Internal park transportation
+
+**Planned concept** · `gpt-park-wild-internal-transport`
+
+- Build functional monorails, cable cars, miniature railways and shuttle boats with player-authored routes and stations. Guests choose transport when it improves travel to distant destinations; reuse the shared track, navigation, capacity, boarding, ticketing and safe egress contracts. Keep routing bounded and separate from exterior arrivals.
+
+### WILD-12 — Returning visitors & loyalty
+
+**Planned concept** · `gpt-park-wild-visitor-loyalty`
+
+- Allow guests and families to return over multiple visits, retain favourite attractions and memories, and earn loyalty or buy annual passes. Reuse companion, admission, budget and experience systems; keep a bounded, compact persistent visitor history rather than simulating absent guests.
+
+### WILD-14 — Backstage operations & logistics
+
+**Planned concept** · `gpt-park-wild-backstage-logistics`
+
+- Add warehouses, delivery vehicles, shop inventory, maintenance yards and staff-only service roads. Use shared staff jobs, finance, service capacity, utilities and transport reservations; keep stock and deliveries lightweight, with clear shortages and optional logistics difficulty.
+
+### WILD-17 — Play as a visitor
+
+**Planned concept** · `gpt-park-wild-play-as-visitor`
+
+- Extend the existing POV and free-walking camera into an optional controllable guest mode: explore the live park, buy food, queue, board rides and play carnival games through the normal activity, admission and transaction systems. Return safely to management view; preserve simulation, saves and desktop/mobile controls.
+
 ## Former Major Plan 9 — Large Crowds & Rendering Performance — retired from active Ideas
 
 Measured PERF passes for crowds, rendering and construction responsiveness. PERF-01–06 foundations implemented; device/visual validation remains open. Prioritize PERF-07A construction and placement hitch reduction before PERF-07 controlled scale validation. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.
