@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.416
+# GPT Theme Park — v0.5.417
+
+CORE-RIDE-ORG-01A — extract Cyclone and Kraken (including legacy Kraken) visual builders into individual `assets/models/rides/` modules without changing geometry or motion code. Keep the ordinary spinner helper with Carousel and Mini Roundabout. Register both modules in the existing scene registry and HTML/offline script list. CPU mesh registration/caching regression added; full CI and browser verification pending.
 
 RATING-03 balance pilot — v0.5.416: Park ratings now require 25 completed visits, retain the latest 200 departure happiness scores and weight completed visits 70% against eligible live visitors 30%. Stars round to the nearest star; cleanliness and existing arrival curves are unchanged. Missing live samples use completed feedback alone; legacy feedback arrays remain valid, no save migration or new visitor scans. Milestone gates for ranks 7–10 are not implemented. Focused rating fixtures passed in isolated execution; full CI and browser playtesting pending.
 
@@ -671,7 +673,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `assets/models/geometry.js` and `assets/models/scenery-tools.js` — shared mesh primitives, materials and scenery helpers.
 - `assets/models/registry.js` — validated placeable visual registration.
 - `assets/models/{trees,flowers,shrubs,furniture,decor,shops,facilities}.js` — static model families and saved variants.
-- `assets/models/rides/spinners.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors.
+- `assets/models/rides/spinners.js`, `kraken.js`, `cyclone.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors.
 - `assets/models/carnival.js` — Water Blaster booth, water jets and winner flash.
 - `rendering/scene.js` — WebGL startup, model wiring, revision scheduling and draw order.
 - `rendering/{mesh-buffers,crowd,construction,overlays,placed-models,preview}.js` — mesh packing, crowd batches, construction caches, placement guides, model transforms and thumbnails.
@@ -1213,7 +1215,7 @@ Fund Rides and staff a connected Research Centre to discover the Ferris wheel de
 
 ### Kraken · Radial-wave thrill ride
 
-A 10×10 octopus ride with eight lifting arms, two upright seats per arm, independent counter-rotating head, 24-second ride cycle and smooth return to rest. `rides.js` provides the common radial-wave pose shared by moving meshes and passengers; `assets/models/rides/spinners.js` supplies the themed platform, construction site, preview and three lazy cached moving templates. Normal queue/front entry and rear exit, maintenance and closure. Kraken costs $9,500 to build, $10 admission and $2,400 for the blueprint, with 5,400 research work after Ferris blueprint acquisition. Ages 12–64. No save schema changes; live visual and balance verification outstanding.
+A 10×10 octopus ride with eight lifting arms, two upright seats per arm, independent counter-rotating head, 24-second ride cycle and smooth return to rest. `rides.js` provides the common radial-wave pose shared by moving meshes and passengers; `assets/models/rides/kraken.js` supplies the themed platform, construction site, preview and three lazy cached moving templates. Normal queue/front entry and rear exit, maintenance and closure. Kraken costs $9,500 to build, $10 admission and $2,400 for the blueprint, with 5,400 research work after Ferris blueprint acquisition. Ages 12–64. No save schema changes; live visual and balance verification outstanding.
 
 ### Temporary desktop debug panel
 
