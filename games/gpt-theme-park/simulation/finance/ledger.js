@@ -50,12 +50,13 @@ const ParkFinance=(()=>{
  // Call only at an existing, successful transaction boundary. The owning system
  // validates eligibility, reservations, refunds and idempotence. Never call for a quote.
  // Legacy/test state without finance retains its original cash behavior.
- function change(park,id,delta){
+ function change(park,id,delta,atMinutes=park.minutes){
   if(!Object.hasOwn(categories,id)||!Number.isFinite(delta)||!Number.isSafeInteger(cents(delta)))throw new TypeError('Invalid finance transaction: '+id);
   if(!delta)return park.cash;
   const ledger=park.finance,amount=Math.abs(cents(delta));
   if(ledger&&amount){
-   const day=dayAt(park.minutes),index=delta>0?0:1;
+   if(!Number.isFinite(atMinutes)||atMinutes<ledger.since||atMinutes>park.minutes)throw new RangeError('Invalid finance transaction time');
+   const day=dayAt(atMinutes),index=delta>0?0:1;
    let row=ledger.days.at(-1);
    if(row&&day<row.day)throw new RangeError('Finance clock moved backwards');
    if(!row||row.day!==day){
@@ -68,9 +69,9 @@ const ParkFinance=(()=>{
  }
  // Optional future utility/budget consumers can use this after their own
  // authoritative billing-period/idempotency check. No supplier is created here.
- function tryExpense(park,id,amount){
+ function tryExpense(park,id,amount,atMinutes=park.minutes){
   if(!Object.hasOwn(categories,id)||categories[id].group==='financing'||!Number.isFinite(amount)||amount<0||!Number.isSafeInteger(cents(amount))||Math.abs(cents(amount)/100-amount)>1e-8||park.cash<amount)return false;
-  change(park,id,-amount);return true;
+  change(park,id,-amount,atMinutes);return true;
  }
  const guestCategory=(amount,kind)=>amount<0?'refunds':({ticket:'entrance',ride:'rides',food_drink:'food_drink',merchandise:'merchandise',attraction:'attractions',service:'services'}[kind]??'services');
  function serviceCategory(item){

@@ -24,7 +24,7 @@ assert.deepEqual(mgr.sample(),{electricityKw:63,waterLitresPerHour:1300,consumer
 assert.deepEqual(mgr.sync([splash,bench]),{electricityKw:45,waterLitresPerHour:800,consumers:1,activeConsumers:1});
 assert.deepEqual(mgr.sync([]),{electricityKw:0,waterLitresPerHour:0,consumers:0,activeConsumers:0});
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8');
-const script='simulation/utilities/manager.js?v=1';
+const script='simulation/utilities/manager.js?v=2';
 assert(html.indexOf(script)>=0&&html.indexOf(script)<html.indexOf('assets/registry.js?v='));
 assert(sw.includes("'"+script+"'"));assert(app.includes('M.utilities.sync(state.builds)')&&app.includes('M.utilities.sample()'));
 console.log('UTIL-01A: validated immutable profiles, demand, operational states, membership and startup wiring passed.');

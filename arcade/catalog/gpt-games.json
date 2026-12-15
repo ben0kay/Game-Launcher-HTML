@@ -1947,7 +1947,7 @@
                     "id": "util-01d",
                     "title": "UTIL-01D — Metering, tariffs, daily bills & persistence (ChatGPT)",
                     "items": [
-                      "Requires UTIL-01A. Accumulate demand over authoritative park time (kWh and litres), keep duration-weighted state transitions, configurable tariffs and separate electricity/water liabilities. Use the existing ParkFinance ledger, finance transactions, calendar and money policy; settle once per day, including rollover and skipped boundaries, with no duplicate debits. Persist only durable meter/billing state; migrate legacy saves with no debt, no paused/offline accrual. Expose totals via existing hooks; verify units, speed, pause, midnight, load, removal and exact-once billing. No supply limits or physical networks."
+                      "Implemented in v0.5.418: aggregate kWh/litre meters, default $0.15/kWh and $2/1,000 L tariffs, separate outstanding balances and midnight settlement through ParkFinance. Old saves start at their saved time with no debt. Metering follows park time; no paused/offline accrual. Placement and existing refresh events update demand immediately; automatic state changes are sampled at park-minute boundaries. Unaffordable bills carry forward without negative cash. Finance shows today/lifetime usage, tariffs and outstanding/paid amounts; forecast remains hypothetical. No activity-aware loads or supply restrictions. Focused metering tests added; full browser and CI verification pending."
                     ]
                   },
                   {

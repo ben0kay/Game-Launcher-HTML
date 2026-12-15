@@ -77,12 +77,14 @@ const ParkFinancePanel=(()=>{
     const line=(label,value)=>{const r=el('div','finance-line');r.append(el('span','',label),el('b','',value));return r};
     card.append(header,el('small','','Current baseline demand'),rate,line('Paid in selected period',View.money(row.paid)),
      line('Outstanding bill',row.owed===null?'Not available':View.money(row.owed)),
+     line('Consumed today',row.today===null?'Not available':row.today.toLocaleString('en-US',{maximumFractionDigits:2})+' '+row.consumedUnit),
+     line('Actual tariff',row.tariff===null?'Not available':View.money(row.tariff)+(row.id==='water'?' / 1,000 L':' / kWh')),
      line('Metered consumption (lifetime)',row.consumed===null?'Not available':row.consumed.toLocaleString('en-US',{maximumFractionDigits:2})+' '+row.consumedUnit));
     return card;
    });
    $('finance-utility-rows').replaceChildren(...nodes);
    set('finance-utility-status',demand?demand.activeConsumers+' active / '+demand.consumers+' profiled buildings · baseline demand only': 'Utility demand is not available in this park.');
-   set('finance-billing-status',billing?'Outstanding amounts are separate from paid ledger expenses.':'Metering and billing are not active yet. No new bills are created by this dashboard.');
+   set('finance-billing-status',billing?'Daily settlement at midnight. Unpaid balances carry forward; outstanding amounts are separate from paid expenses.':'Metering and billing are not active yet. No new bills are created by this dashboard.');
    set('finance-utility-total',View.money(rows.reduce((n,r)=>n+Math.round(r.paid*100),0)/100));
    const estimate=View.forecast(demand,assumptions);
    set('finance-forecast-total',estimate?View.money(estimate.total)+'/day':'Not available');

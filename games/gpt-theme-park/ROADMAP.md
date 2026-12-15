@@ -1677,7 +1677,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 #### UTIL-01 — Basic utility demand, metering & billing (ChatGPT)
 
-**Partial — UTIL-01A/B/C implemented; UTIL-01D–E planned** · `util-01`
+**Partial — UTIL-01A/B/C/D implemented; UTIL-01E planned** · `util-01`
 
 - Split the former consolidated UTIL-01 into five ordered, isolated subphases. Preserve the stable parent ID. Initially demand is a static baseline for completed, open and non-down buildings; actual activity, occupancy, metering, bills and physical networks are separate work. No shortages or gameplay restrictions until UTIL-03.
 
@@ -1707,9 +1707,9 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ##### UTIL-01D — Metering, tariffs, daily bills & persistence (ChatGPT)
 
-**Planned** · `util-01d`
+**Implemented in v0.5.418 — live verification pending** · `util-01d`
 
-- Requires UTIL-01A. Accumulate demand over authoritative park time (kWh and litres), keep duration-weighted state transitions, configurable tariffs and separate electricity/water liabilities. Use the existing ParkFinance ledger, finance transactions, calendar and money policy; settle once per day, including rollover and skipped boundaries, with no duplicate debits. Persist only durable meter/billing state; migrate legacy saves with no debt, no paused/offline accrual. Expose totals via existing hooks; verify units, speed, pause, midnight, load, removal and exact-once billing. No supply limits or physical networks.
+- Implemented in v0.5.418: aggregate kWh/litre meters, default $0.15/kWh and $2/1,000 L tariffs, separate outstanding balances and midnight settlement through ParkFinance. Old saves start at their saved time with no debt. Metering follows park time; no paused/offline accrual. Placement and existing refresh events update demand immediately; automatic state changes are sampled at park-minute boundaries. Unaffordable bills carry forward without negative cash. Finance shows today/lifetime usage, tariffs and outstanding/paid amounts; forecast remains hypothetical. No activity-aware loads or supply restrictions. Focused metering tests added; full browser and CI verification pending.
 
 ##### UTIL-01E — Activity-dependent consumption (ChatGPT)
 

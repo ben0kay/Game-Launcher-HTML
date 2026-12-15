@@ -84,7 +84,7 @@ const ParkFinanceView=(()=>{
    // Optional billing owner supplies explicit current liability and cumulative
    // metered usage. Missing data stays null rather than becoming a fictional zero.
    const bill=billing?.resources?.[def.id];
-   return {...def,rate:nonnegative(demand?.[def.rateKey]),paid,owed:nonnegative(bill?.outstanding),consumed:nonnegative(bill?.consumed)};
+   return {...def,rate:nonnegative(demand?.[def.rateKey]),paid,owed:nonnegative(bill?.outstanding),consumed:nonnegative(bill?.consumed),today:nonnegative(bill?.today),tariff:nonnegative(bill?.tariff)};
   });
  }
  return {periods,groups,money,signed,date,history,categoryRows,axisMax,report,revisionKey,utilityRows,forecastDefaults,forecast};

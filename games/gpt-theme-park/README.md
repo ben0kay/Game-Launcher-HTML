@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.417
+# GPT Theme Park — v0.5.418
+
+UTIL-01D — Implemented in v0.5.418: aggregate kWh/litre meters, default $0.15/kWh and $2/1,000 L tariffs, separate outstanding balances and midnight settlement through ParkFinance. Old saves start at their saved time with no debt. Metering follows park time; no paused/offline accrual. Placement and existing refresh events update demand immediately; automatic state changes are sampled at park-minute boundaries. Unaffordable bills carry forward without negative cash. Finance shows today/lifetime usage, tariffs and outstanding/paid amounts; forecast remains hypothetical. No activity-aware loads or supply restrictions. Focused metering tests added; full browser and CI verification pending.
 
 CORE-RIDE-ORG-01A — extract Cyclone and Kraken (including legacy Kraken) visual builders into individual `assets/models/rides/` modules without changing geometry or motion code. Keep the ordinary spinner helper with Carousel and Mini Roundabout. Register both modules in the existing scene registry and HTML/offline script list. CPU mesh registration/caching regression added; full CI and browser verification pending.
 
