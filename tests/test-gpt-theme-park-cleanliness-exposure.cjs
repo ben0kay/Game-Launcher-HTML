@@ -18,12 +18,29 @@ assert.equal(rate(18,37),0);
 assert.equal(rate(19,38),0);
 const walker={inside:true,stage:'wandering',x:19.5*M.TILE,z:35.5*M.TILE};
 assert.equal(c.visitorDrain(walker,'walking'),.15);
+
+const B=require(root+'simulation/visitors/behaviour-settings.js');
+for(const [age,expected] of [[8,.25],[16,.5],[35,1],[72,1.25]]){
+ const p=V.profileForAge(age,'walking',2,()=>.5);
+ assert.equal(p.personality.cleanlinessSensitivity,expected);
+ for(const roll of [0,1]){
+  const varied=V.profileForAge(age,'walking',2,()=>.5,B,roll);
+  assert(Math.abs(varied.personality.cleanlinessSensitivity-expected*(roll?1.1:.9))<1e-12);
+ }
+ const guest={...walker,personality:p.personality};
+ assert(Math.abs(c.visitorDrain(guest,'walking')-.15*expected)<1e-12);
+}
+assert.equal(B.normalizeTuning({ageProfiles:[{cleanlinessSensitivity:.4}]}).ageProfiles[0].cleanlinessSensitivity,.4);
+assert.equal(c.visitorDrain({...walker,personality:{cleanlinessSensitivity:NaN}},'walking'),.15);
+
 assert.equal(c.visitorDrain({...walker,stage:'shopLine'},'waiting'),.15,'outdoor counter queue on public paving is exposed');
 assert.equal(c.visitorDrain({...walker,stage:'shopLine',x:20.5*M.TILE,z:37.5*M.TILE},'waiting'),0,'non-public facility tile is not exposed');
 for(const override of [{inside:false},{role:'janitor'},{stage:'riding'},{stage:'shopInside'}])
  assert.equal(c.visitorDrain({...walker,...override},'walking'),0);
 for(const [x,z] of [[18,35],[19,36],[19,34],[17,35]])assert(ground.place('litter',tile(x,z)));
 assert.equal(rate(19,35),.60);
+assert.equal(c.visitorDrain({...walker,personality:{cleanlinessSensitivity:1.25}},'walking'),.60);
+assert.equal(c.visitorDrain({...walker,personality:{cleanlinessSensitivity:.25}},'walking'),.15);
 ground.remove(source.id);
 assert.equal(rate(19,35),.60);
 ground.remove(ground.at(tile(17,35)).id);

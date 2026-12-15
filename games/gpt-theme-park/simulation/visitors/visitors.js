@@ -59,7 +59,7 @@ const ParkVisitors=(()=>{
  function preference(value,random,spread=preferenceSpread){
   return 1/(1+Math.exp(-(logOdds(value)+spread*normalQuantile(random()))));
  }
- function profileForAge(age,mobility,paceRoll,random,settings=Balance){
+ function profileForAge(age,mobility,paceRoll,random,settings=Balance,cleanlinessRoll=.5){
   const profile=settings.ageProfiles.find(group=>age<group.before);
   const varied=(value,range)=>value+(random()*2-1)*range;
   const mobilityPace=Balance.mobilityPace(mobility);
@@ -76,6 +76,7 @@ const ParkVisitors=(()=>{
   personality.shopping=preference(profile.shopping,random);personality.carnival=preference(profile.carnival,random);
   // Independent age-tuned interests; preserve legacy RNG order for existing content.
   personality.exhibition=profile.exhibition;personality.experience=profile.experience;
+  personality.cleanlinessSensitivity=Balance.cleanlinessSensitivity(profile.cleanlinessSensitivity??1,cleanlinessRoll);
   return {ageGroup:profile.label,scale:profile.scale,boredomSeconds:profile.boredomSeconds??Balance.needs.defaultBoredomSeconds,pace:paceRoll*profile.pace*mobilityPace,
    personality,sceneryAppreciation:profile.sceneryAppreciation,visitLength};
  }
@@ -276,7 +277,9 @@ const ParkVisitors=(()=>{
     money:Math.floor(rnd(...Balance.arrival.money)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,rideDecisionCooldown:0,recreationCooldown:0,y:0,hunger:rnd(...Balance.arrival.hunger),thirst:rnd(...Balance.arrival.thirst),toilet:rnd(...Balance.arrival.toilet),stamina:rnd(...Balance.arrival.stamina),mood:rnd(...Balance.arrival.mood),boredom:0,patience:rnd(...Balance.arrival.patience),elapsed:0,thought:'excited',thinkIn:rnd(...Balance.arrival.think),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
    if(sideArrival)guest.sideReturn=[outside];
    else if(syntheticWalkIn)guest.walkInOutsideZ=WALK_IN_Z;
-   Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning));
+   // Stable personality variation, independent of gameplay and cosmetic RNG.
+   const cleanlinessRoll=(Math.imul(guest.id,2654435761)>>>0)/4294967296;
+   Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning,cleanlinessRoll));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.

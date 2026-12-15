@@ -116,7 +116,10 @@ const ParkCleanliness=(function cleanlinessModule(){
   }
   function visitorDrain(guest,profile){
    if(!dirtySources||!guest.inside||guest.role||profile===null||unexposedStages.has(guest.stage))return 0;
-   return drainAt(guest.x,guest.z);
+   const base=drainAt(guest.x,guest.z);
+   const sensitivity=guest.personality?.cleanlinessSensitivity??1;
+   // Scale existing capped exposure while retaining the absolute safety cap.
+   return Math.min(policy.maxDrain,base*(Number.isFinite(sensitivity)?Math.max(0,sensitivity):1));
   }
   function connectWaste(){
    register({id:'ground-litter',weight:policy.groundWeight,radius:policy.radius,rate:policy.litterRate,allowOffPath:true});
