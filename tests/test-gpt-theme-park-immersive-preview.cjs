@@ -7,6 +7,8 @@ const M={items:{burger:{id:'burger',w:2,h:2,service:{price:5}},lemonade:{id:'lem
 let verts=[],geo=G.create(()=>verts),shops=K.create(geo,M).models;
 const Carnival=vm.runInNewContext(fs.readFileSync(path.join(__dirname,root,'assets/models/carnival.js'),'utf8')+'\nParkCarnivalModels',{ParkModelProps:require(root+'assets/models/library/props.js'),ParkModelSignage:require(root+'assets/models/library/signage.js'),ParkModel:M});
 const visuals={burger:shops.burger,lemonade:shops.lemonadeKiosk,carnival_water_blaster:Carnival.create(geo,{}).carnival_water_blaster};
+assert.equal(typeof require(root+'assets/buildings/shops/food/burger-stand/model.js').create,'function');
+assert.deepEqual(visuals.burger.immersive.bounds,{height:1.25,radius:2.65});
 const capture=make=>{verts=[];make();return verts};
 const preview=P.create(geo,D,visuals,b=>visuals[b.id].build({x:M.items[b.id].w,z:M.items[b.id].h,b}),capture,10);
 assert.equal(preview.hasImmersive('unknown'),false);assert.equal(preview.captureImmersive({id:'unknown'},{}),null);

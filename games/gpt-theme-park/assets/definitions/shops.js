@@ -1,6 +1,6 @@
 'use strict';
 const ParkShopDefinitions=(()=>{
- const T=typeof ParkAssetTemplates!=='undefined'?ParkAssetTemplates:require('./templates.js');
+ const burger=typeof ParkBurgerStandDefinition!=='undefined'?ParkBurgerStandDefinition:require('../buildings/shops/food/burger-stand/definition.js');
  const lemonade=typeof ParkLemonadeStandDefinition!=='undefined'?ParkLemonadeStandDefinition:require('../buildings/shops/drink/lemonade-stand/definition.js');
  // Local dining layout shared by geometry and the indoor seat allocator.
  const restaurantTables=Object.freeze([-6.45,-2.25,2.25,6.45].map(x=>Object.freeze({x,z:3.25})));
@@ -11,7 +11,7 @@ const ParkShopDefinitions=(()=>{
   {id:'umbrella_shop',name:'Umbrella Shop',description:'A small clothing shop selling colorful umbrellas that guests can use during rain.',cat:'shops',catalogueGroup:'clothing',catalogueOrder:0,w:2,h:2,cost:850,height:3.7,tags:['clothing','souvenirs'],capabilities:{access:'publicFrontage',maintenance:'condition',catalogueArt:'art-umbrella_shop'},construction:{profile:'assembly',shell:4,finish:4,lift:2.3},settings:['visitCapacity','visitSeconds'],service:{indoor:true,capacity:4,seconds:8,dwellVariation:.85,price:5,effects:{},merchandise:'umbrella',servedThought:'purchasedGift'}},
   {id:'balloon_shop',utilities:{electricityKw:1},description:"A colourful gift shop selling bright balloons that visitors carry around the park.",catalogueOrder:3,catalogueGroup:'gifts',capabilities:{access:'publicFrontage',maintenance:'condition',catalogueArt:'art-balloon_shop'},name:'Balloon gift shop',cat:'shops',w:2,h:2,cost:850,height:4.25,tags:['gifts','souvenirs'],construction:{geometry:'custom',shell:4,finish:4,style:'shop'},settings:['visitCapacity','visitSeconds'],service:{indoor:true,capacity:4,seconds:8,dwellVariation:.85,price:3,effects:{},merchandise:'balloon',servedThought:'purchasedGift'}},
  ],foodKiosks:[
-  T.kiosk({id:'burger',utilities:{electricityKw:5,waterLitresPerHour:100},description:"A walk-up stand shaped like a giant layered burger, with a sesame bun and illuminated service counter.",catalogueOrder:1,catalogueGroup:'food',capabilities:{catalogueArt:'art-burger'},name:'Burger stand',cost:600,height:3.52,lights:[{x:0,z:2.1,height:2.1,radius:3.1,strength:.28,color:'#ffdf95'}],tags:['food'],service:{takeaway:{minutes:20,units:1},effects:{hunger:{threshold:60,relief:55}},price:5,seconds:2,unit:'burger',servedThought:'fed'}}),
+  burger,
  ]};
 })();
 if(typeof module!=='undefined')module.exports=ParkShopDefinitions;

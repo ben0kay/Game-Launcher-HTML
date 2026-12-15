@@ -8889,6 +8889,7 @@ const GAMES = [
             "id": "gpt-park-org-asset-02",
             "title": "ORG-ASSET-02 — Shop & attraction migration (ChatGPT)",
             "items": [
+              "In progress — Burger Stand migrated to assets/buildings/shops/food/burger-stand/ in v0.5.568; other shops and attractions remain planned. Direct before/after shop definition, staged geometry and immersive output comparisons passed; full CI/live checks pending.",
               "After verified ORG-ASSET-01, migrate Burger Stand first, then other shops and attractions in small independently reversible catalogue-group batches. Co-locate unique definitions, normal/immersive geometry, motion and existing asset-specific interaction declarations where present; shared service, activity and interaction engines stay in their current owners. Preserve model aliases and use existing aggregators. Do not invent new behavior or placeholder files.",
               "Use the pilot checklist, focused asset/registry/preview/startup tests and required path/cache updates for each batch. Keep legacy variants or non-public linked add-ons beside the owning asset when appropriate; never expose them in the catalogue. Stop and isolate genuinely cross-system blockers instead of broad rewrites."
             ]

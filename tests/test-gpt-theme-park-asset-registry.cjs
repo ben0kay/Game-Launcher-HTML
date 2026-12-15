@@ -39,6 +39,10 @@ const lemonade=definitions.find(asset=>asset.id==='lemonade');
 // Definition fingerprint captured before the Lemonade Stand extraction.
 assert.equal(createHash('sha256').update(JSON.stringify(lemonade)).digest('hex'),
  '3fb2a3d235f39b5e94b997bf298a42f899e8421fbfb943672ca1b2843e97ec3a');
+const burger=definitions.find(asset=>asset.id==='burger');
+assert.equal(burger,require('../games/gpt-theme-park/assets/buildings/shops/food/burger-stand/definition.js'));
+assert.equal(burger.catalogueGroup,'food');
+assert.ok(catalogue.shops.groups.find(g=>g.key==='food').ids.includes('burger'));
 const templates=require('../games/gpt-theme-park/assets/definitions/templates.js');
 const first=templates.kiosk(lemonade),second=templates.kiosk(lemonade);
 assert.deepEqual(first,lemonade);

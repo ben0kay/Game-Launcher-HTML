@@ -26,7 +26,7 @@ Start with the requested asset in `assets/buildings/<category>/<subcategory>/<as
 Use its effective catalogue category (`catalogueCategory ?? cat`) and `catalogueGroup`. Omit the
 subcategory for ungrouped categories. The Lemonade Stand uses
 `assets/buildings/shops/drink/lemonade-stand/`. The slug is a source path; its asset ID
-`lemonade` and model alias `lemonadeKiosk` are runtime contracts.
+`lemonade` and model alias `lemonadeKiosk` are runtime contracts. Burger Stand follows the same two-file pattern in `assets/buildings/shops/food/burger-stand/` (`burger` ID/model alias). Keep shared kiosk geometry helpers and preview/service callbacks in the existing kiosk aggregator; each model consumes those helpers and the shared cached attendant builder rather than duplicating them. For subsequent shops preserve the original aggregator slot and compare definitions, construction stages, immersive layers, poses and price variants before moving on.
 
 1. Confirm the catalogue keys and find the asset's definition and visual descriptors through the existing aggregators. Capture definition, construction mesh, immersive layer and pose parity before moving code.
 2. Move only asset-specific code. The pilot uses `definition.js` and `model.js`, with its immersive details and serving pose kept with the model. Keep shared components and simulation with their current owners. Compose the new exports through the existing aggregators in their original slots.
