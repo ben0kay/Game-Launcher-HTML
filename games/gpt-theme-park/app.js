@@ -288,6 +288,7 @@
  });
  const guestKey=()=>personInspector.key('guest'), staffSelection=()=>personInspector.key('staff');
  ParkPersonVisitorSections.register(personInspector,{document,getVisitors:()=>visitors});
+ personInspector.register(ParkMedicInspector.create({inspector:personInspector,getMedical:()=>visitors.medical}));
  ParkPersonStaffSections.register(personInspector,{
   model:M,getCrew:()=>crew,getMinute:()=>state.minutes,getPatrol:()=>patrolDraft,setPatrol:draft=>{patrolDraft=draft},
   togglePatrol:()=>{

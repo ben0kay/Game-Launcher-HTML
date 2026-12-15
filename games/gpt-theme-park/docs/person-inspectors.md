@@ -15,3 +15,6 @@ Register sections during setup with `personInspector.register(section)`. The vis
 Use the section's wrapper to scope graphics, colours, progress and expandable controls. CSS animations are enabled only while the card has `data-person-motion` and the section is visible. This follows park motion, pause and reduced-motion settings. Read live records and call existing transactions for edits.
 
 Add any new scripts before `app.js` and mirror the versioned URLs in `park-sw.js`.
+
+
+MED-04B.2 registers `medic-section.js` as a specialist section (roleId medic) with its own CSS, using the controller's existing motion and selection lifecycle. Static source review: common selection, needs, layout, POV, role-specific registry, hidden control guards and cleanup are present; existing card shells remain separate as designed. Focused lifecycle regression exercised in isolation; full CI/browser acceptance outstanding.

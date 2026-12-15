@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Metrics=require('../games/gpt-theme-park/simulation/medical/metrics.js');
+const Panel=require('../games/gpt-theme-park/ui/inspectors/person/medic-section.js');
+let minute=100;const metrics=Metrics.create(()=>minute),worker={id:'staff:medic'},other={id:'staff:other'},i={elapsed:12};
+metrics.record(i,worker,'responses');metrics.record(i,worker,'responses');metrics.record(i,other,'responses');
+metrics.record(i,worker,'treatments');metrics.record(i,worker,'transports');metrics.record(i,other,'transports');
+assert.equal(metrics.read(worker.id).responses,1);assert.equal(metrics.read(worker.id).averageResponse,12);assert.equal(metrics.read(other.id).treatments,0);
+minute=1440;assert.equal(metrics.read(worker.id).responses,0);metrics.record(i,worker,'responses');assert.equal(metrics.read(worker.id).responses,0);
+metrics.record({elapsed:8},worker,'responses');assert.equal(metrics.read(worker.id).averageResponse,8);
+const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{},style:{},setAttribute(k,v){this[k]=v}});return nodes.get(id)};
+const section=Panel.create({inspector:{$,text:(id,v)=>{$(id).textContent=String(v)}},getMedical:()=>({medicInfo:()=>({status:'stabilizing',patient:'Guest',severity:'critical',team:2,required:2,progress:55,qualification:1.2,stats:metrics.read(worker.id)})})});
+assert(section.matches({person:{roleId:'medic'}}));assert(!section.matches({person:{roleId:'janitor'}}));section.paint({person:worker});
+assert.equal($('staff-medical-fill').style.width,'55%');assert.equal($('staff-medical').dataset.severity,'critical');assert.equal($('staff-medical-average').textContent,'8.0 min');
+section.deactivate();assert.equal($('staff-medical').dataset.active,'no');
+console.log('Medic metrics deduplication, day rollover, role matching and panel lifecycle passed.');

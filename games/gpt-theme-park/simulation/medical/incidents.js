@@ -5,17 +5,19 @@ const ParkMedicalIncidents=(()=>{
  const Persistence=typeof ParkMedicalPersistence!=='undefined'?ParkMedicalPersistence:require('./persistence.js');
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const Advanced=typeof ParkAdvancedMedical!=='undefined'?ParkAdvancedMedical:require('./advanced-response.js');
+ const Metrics=typeof ParkMedicalMetrics!=='undefined'?ParkMedicalMetrics:require('./metrics.js');
  const stage='medicalPatient';
  function create({network,release,canHold=()=>true,saved,seed=D.defaults.seed,
   treatmentMinutes=D.defaults.treatmentMinutes,maxWaitMinutes=D.defaults.maxWaitMinutes,
-  riskModifier=()=>1,onIncident=()=>{},facilities}){
+  riskModifier=()=>1,onIncident=()=>{},facilities,getMinute=()=>0}){
   const active=new Map(),history=[];
   const treatmentTime=Number.isFinite(treatmentMinutes)&&treatmentMinutes>0?treatmentMinutes:D.defaults.treatmentMinutes;
   const waitLimit=Number.isFinite(maxWaitMinutes)&&maxWaitMinutes>0?maxWaitMinutes:D.defaults.maxWaitMinutes;
   let rng=saved?.rng??seed>>>0,serial=saved?.serial??0,cursor=0,checks=0;
   let resolved=saved?.resolved??0,unmet=saved?.unmet??0;
   const reachable=entry=>Number.isInteger(entry)&&network().paths.has(entry)&&network().distance[entry]>=0;
-  const advanced=Advanced.create(facilities,network,reachable);
+  const metrics=Metrics.create(getMinute);
+  const advanced=Advanced.create(facilities,network,reachable,metrics.record);
   const medicalRandom=()=>{rng=D.roll(rng);return rng/0x100000000;};
   function eligible(guest){
    return guest.inside&&guest.stage==='wandering'&&guest.target===null&&reachable(guest.node)&&canHold(guest);
@@ -111,13 +113,14 @@ const ParkMedicalIncidents=(()=>{
      safe:()=>active.get(id)===incident&&guest.stage===stage&&guest.node===entry&&reachable(entry),
      assignmentChanged(job){
       incident.job=job;
+      if(active.has(id)&&job?.phase==='work')metrics.record(incident,job.worker,'responses');
       if(active.has(id))guest.thought=job?.phase==='work'?'medicalTreatment':job?'medicalResponding':'medicalWaiting';
      },
      advance(worker,minutes){
       incident.progress+=minutes*D.speed[worker.stars-1];
       return incident.progress>=treatmentTime-1e-8;
      },
-     complete:()=>finish(incident,'resolved','treated')
+     complete:worker=>{if(active.has(id)){metrics.record(incident,worker,'treatments');finish(incident,'resolved','treated');}}
     };
    }
   };
@@ -154,6 +157,32 @@ const ParkMedicalIncidents=(()=>{
     status:i.status,waiting:i.waiting,centre:i.bed?.site.id,
     team:(i.team?i.team.jobs:[i.job]).filter(Boolean).map(j=>j.worker?.name).filter(Boolean)}));
   }
+  // Read only the selected medic's current exclusive claim, not a park population.
+  function medicInfo(worker){
+   const job=worker.job,provider=job?.provider?.id;
+   const base={stats:metrics.read(worker.id),qualification:D.speed[worker.stars-1]??1};
+   if(worker.payrollPaused||worker.pendingDismissal||worker.rest||worker.record?.training)return {...base,status:worker.pendingDismissal?'Leaving duty':worker.payrollPaused?'Payroll paused':worker.rest?'Welfare break':'Training'};
+   if(provider==='medical-response'){
+    for(const i of active.values()){
+     const jobs=i.team?.jobs??[i.job];
+     if(!jobs.includes(job))continue;
+     // A stale advanced job can remain briefly after admission or cancellation.
+     if(i.team&&i.phase!=='response'&&i.phase!=='transporting')break;
+     const status=i.phase==='transporting'?'transporting':job.phase!=='work'?'assigned':i.status;
+     const total=i.severity==='minor'?treatmentTime:D.severities[i.severity].stabilization;
+     return {...base,status,patient:i.guest.name,severity:i.severity,
+      progress:status==='treating'||status==='stabilizing'?Math.min(100,Math.max(0,100*i.progress/total)):null,
+      team:jobs.filter(j=>j?.worker).length,required:i.requiredStaff,centre:i.bed?.site.id};
+    }
+   }
+   if(provider==='medical-centre'){
+    const info=job.target.build&&facilities?.info(job.target.build);
+    const onDuty=info?.careStaffId===worker.id;
+    return {...base,status:job.phase!=='work'?'centre-approach':job.target.standby?'standby':onDuty?'ward-care':'centre-approach',
+     centre:info?.id,occupied:info?.occupied??0,capacity:info?.capacity??0};
+   }
+   return {...base,status:'available'};
+  }
   function hasTransport(){
    for(const incident of active.values())if(incident.phase==='transporting'&&incident.team?.ready()&&incident.team.motion)return true;
    return false;
@@ -172,7 +201,7 @@ const ParkMedicalIncidents=(()=>{
    if(incident.phase==='discharging'||incident.phase==='assisting')return false;
    return finish(incident,'unmet',reason);
   }
-  return {register,rideCompleted,activity,provider,eligible,snapshot,statistics,inspection,hasTransport,transportPoses,cancel,
+  return {register,rideCompleted,activity,provider,eligible,snapshot,statistics,inspection,medicInfo,hasTransport,transportPoses,cancel,
    recent:()=>history.slice()};
  }
  return {create,stage};

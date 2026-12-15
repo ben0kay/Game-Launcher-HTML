@@ -71,7 +71,7 @@ const ParkMedicalFacilities=(()=>{
      patient:c?.incident.guest.name,patientId:c?.incident.patientId,severity:c?.incident.severity,
      phase:c?.incident.phase,progress:c?.incident.recovery,recoveryTime:c?.incident.recoveryTime})),
     status:!connected?'disconnected':!open?'unavailable':full?'full':'available',
-    careStaff:careReady(site)?.name,available:open&&!full,busy:full,eligible:()=>false};
+    careStaff:careReady(site)?.name,careStaffId:careReady(site)?.id,available:open&&!full,busy:full,eligible:()=>false};
   }
   const provider={id:'medical',find:id=>sites.get(id),records:()=>sites.values(),sync,describe,
    operational:site=>({connected:site.connected,ready:site.connected}),

@@ -237,6 +237,7 @@ const ParkVisitors=(()=>{
   let savedMedical=park?.medical,pendingMedical=null;
   const medical=medicalOptions===false?null:Medical.create({
    ...medicalOptions,network:()=>net,release:releasePatient,saved:savedMedical,facilities:facilities.medical,
+   getMinute:medicalOptions?.getMinute??(()=>park?.minutes??0),
    canHold:g=>!incidents?.held(g)&&!waste.isEating(g),
    onIncident(incident){
     incidents?.removeGuest(incident.guest);

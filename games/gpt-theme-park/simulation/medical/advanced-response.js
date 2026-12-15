@@ -6,7 +6,7 @@ const ParkAdvancedMedical=(()=>{
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const escort=Object.freeze([{side:-.4,forward:0},{side:.4,forward:0}].map(Object.freeze));
  const stretcher=Object.freeze([{side:0,forward:0},{side:0,forward:1.20},{side:0,forward:-1.20}].map(Object.freeze));
- function create(facilities,network,reachable){
+ function create(facilities,network,reachable,record=()=>{}){
   function initialize(i,row){
    i.phase='response';i.team=Team.create('medical:'+i.id,i.requiredStaff);i.generation=0;
    i.carryBasis={right:[-1,0,0],up:[0,0,1],forward:[0,1,0]};
@@ -69,6 +69,7 @@ const ParkAdvancedMedical=(()=>{
      const previous=team.jobs[slot]?.worker;
      if(previous&&previous!==job?.worker)delete previous.medicalCarry;
      team.attach(slot,job);
+     if(current()&&job?.phase==='work'&&i.phase==='response')record(i,job.worker,'responses');
      if(current()&&i.phase==='response')guest.thought=assigned()?'medicalResponding':'medicalWaiting';
     },
     cancel(){if(current())cancelTransport(i);},
@@ -147,6 +148,7 @@ const ParkAdvancedMedical=(()=>{
        const [min,max]=def.recovery;
        const duration=Math.max(min,Math.min(max,i.recoveryTime/D.speed[nurse.stars-1]));
        i.recovery+=minutes*i.recoveryTime/duration;i.careWait=0;
+       if(i.recovery>=i.recoveryTime)record(i,nurse,'recoveries');
       }
       else i.careWait+=minutes;
       if(i.recovery>=i.recoveryTime)discharge(i,i.severity==='critical'?'critical-discharge':'recovered');
@@ -173,13 +175,17 @@ const ParkAdvancedMedical=(()=>{
     i.entry=p.node;
     transportPresentation(i);
     if(arrived&&facilities.admit(claim)){
+     for(const job of team.jobs)record(i,job.worker,'transports');
      stop(i);i.phase='recovering';i.recoveryTime||=def.recovery[0]+random()*(def.recovery[1]-def.recovery[0]);
      Object.assign(g,site.beds[claim.bed],{medicalIndoor:true,node:site.entry,target:null});
     }
     return;
    }
    const lead=team.jobs[0];
-   if(lead?.phase==='work'&&i.progress<def.stabilization)i.progress=Math.min(def.stabilization,i.progress+minutes*D.speed[lead.worker.stars-1]);
+   if(lead?.phase==='work'&&i.progress<def.stabilization){
+    i.progress=Math.min(def.stabilization,i.progress+minutes*D.speed[lead.worker.stars-1]);
+    if(i.progress>=def.stabilization)record(i,lead.worker,'treatments');
+   }
    else i.waiting+=minutes;
    if(!team.ready()||i.progress<def.stabilization)return;
    i.retry-=minutes;
