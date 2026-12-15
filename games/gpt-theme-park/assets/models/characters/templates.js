@@ -9,6 +9,16 @@ const ParkCharacterTemplates=(()=>{
    cylinder:(x,y,z,r1,r2,h,c,n=16)=>geo.cylinder(x,y,z,r1,r2,h,c,Math.min(n,segments)),
    rod:(a,b,r,c,n=8)=>geo.rod(a,b,r,c,Math.min(n,rodSides))};
  }
+ // Six finite local poses, staggered by immutable employee identity.
+ function gestureFrame(g,minute,animate,detail,service,out){
+  if(!animate||detail==='low'||!g.uniform?.gesture||!service||
+     !Number.isFinite(minute)||!Number.isFinite(g.gestureOffset)||
+     (g.stage!=='staffIdle'&&g.stage!=='staffWalking'))return 0;
+  const phase=((minute+g.gestureOffset)%14+14)%14;
+  if(phase>=2.4)return 0;
+  if(!service.coverage(g,out)?.active)return 0;
+  return Math.min(6,1+Math.floor(phase*2.5));
+ }
  function create(geometry,vertexStride=10){
   // CPU-only scratch mesh, independent of the scene's active world buffer.
   let verts=[];
@@ -19,13 +29,14 @@ const ParkCharacterTemplates=(()=>{
    return [key,{...ParkCharacterBody.create(geometry,ParkCharacterClothing.create(geometry),ParkCharacterHair.create(geometry),equipment,ParkCharacterStaff.create(geometry,equipment)),merchandise:equipment.merchandise}];
   }));
   const guestTemplates=new Map();
- function guestTemplate(g,detail='high',retire){
+ function guestTemplate(g,detail='high',retire,gesture=0){
   if(!Object.hasOwn(bodies,detail))detail='high';
   const seated=ParkCharacterBody.seatedPose(g),pose=seated?'seated':'normal';
+  gesture=!seated&&detail!=='low'&&g.uniform?.gesture&&Number.isInteger(gesture)&&gesture>=1&&gesture<=6?gesture:0;
   const owned=g.role?undefined:g.merchandise,top=owned?.top,item=owned?.carry,rainwear=owned?.weatherCarry?g.rainwearEquipped:null;
   const active=rainwear??item;
   const carry=active&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?active:null;
-  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(carry?(rainwear?':rainwear':':carry'):'');
+  const cacheKey=(detail==='high'?pose:pose+':'+detail)+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'');
   const {visitorBody,legacyBody,merchandise}=bodies[detail];
   let cached=guestTemplates.get(g.id);
   if(cached?.guest!==g){cached={guest:g,top,item,rainwear};guestTemplates.set(g.id,cached)}
@@ -50,7 +61,7 @@ const ParkCharacterTemplates=(()=>{
    visitorBody(dressed,s,bodyY,seated,chair);
   }
   else{
-  legacyBody(g,s,bodyY,seated,chair);
+  legacyBody(g,s,bodyY,seated,chair,gesture);
   }
   if(carry)merchandise(carry,s,bodyY);
   const data=new Float32Array(verts);verts=[];cached[cacheKey]=data;return data;
@@ -59,6 +70,6 @@ const ParkCharacterTemplates=(()=>{
  function clear(){guestTemplates.clear()}
   return {guestTemplate,cache:guestTemplates,prune,clear};
  }
- return {create};
+ return {create,gestureFrame};
 })();
 if(typeof module!=='undefined')module.exports=ParkCharacterTemplates;

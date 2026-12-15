@@ -12,6 +12,19 @@ const ParkStaffCatalogue=(function(){
   cooldownMinutes:45,welcomeMinutes:15,queueMinutes:8,queueEntryTiles:1.5,maxQueueRelief:.6,outcomeLimit:64,
   falloff:(distance,radius)=>1-distance/(radius+1)
  });
+ // Stable cosmetic identity, independent of gameplay RNG and qualification.
+ const costumes=Object.freeze([
+  {costume:'performer',label:'Festival performer',gesture:'cheer',shirt:'#e84c75',trousers:'#38376d',hat:'#f6be46',hatStyle:'cap',accent:'#ffe088'},
+  {costume:'jester',label:'Jester',gesture:'juggle',shirt:'#7148b8',trousers:'#2f887f',hat:'#7148b8',hatStyle:'jester',accent:'#f6cd57'},
+  {costume:'magician',label:'Magician',gesture:'flourish',shirt:'#35415d',trousers:'#242a3e',hat:'#272c42',hatStyle:'topHat',accent:'#dd4f79'},
+  {costume:'mascot',label:'Bear mascot',gesture:'wave',shirt:'#df7b35',trousers:'#a86034',hat:'#b77d48',hatStyle:'mascot',accent:'#ffe7a3'}
+ ].map(Object.freeze));
+ function costumeFor(id,base){
+  let hash=2166136261;
+  for(const ch of id)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+  const seed=hash>>>0,variant=costumes[seed%costumes.length];
+  return {uniform:Object.freeze({...base,...variant}),gestureOffset:(seed>>>8)%140/10};
+ }
  function create(){
   // Role metadata is the single source for recruitment, job eligibility and staff appearance.
   const staffRoles=Object.freeze({
@@ -21,7 +34,7 @@ const ParkStaffCatalogue=(function(){
    medic:{id:'medic',patrolColor:'#f27979',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
    scientist:{id:'scientist',patrolColor:'#b8d4ed',name:'Scientist',icon:'⚗',description:'Work in connected Research Centres to discover new attractions and improvements.',qualification:'All qualifications; higher skill produces more research.',wages:Object.freeze([40,50,65,85,110]),recruitable:true,uniform:{shirt:'#f5f6ef',trousers:'#34435b',portrait:'#d9e6e9',tool:'clipboard'}},
    ride_attendant:{id:'ride_attendant',patrolColor:'#f0c45e',name:'Ride attendant',icon:'🎟',description:'Staff optional ride posts and remain at the station while on duty.',qualification:'All qualifications; higher skill increases queue patience (up to 20%) while stationed.',wages:Object.freeze([20,25,35,45,55]),recruitable:true,uniform:{shirt:'#e4b456',trousers:'#263d52',hat:'#263d52',hatStyle:'cap',portrait:'#ba8b42'}},
-   entertainer:{id:'entertainer',patrolColor:'#e88cc9',name:'Entertainer',icon:'★',description:'Lift visitor spirits while roaming or patrolling public paths.',qualification:'Higher skill increases range, happiness and boredom relief.',wages:Object.freeze(entertainment.grades.map(grade=>grade.wage)),entertainment,recruitable:true,uniform:{shirt:'#be368c',trousers:'#37254e',hat:'#48316a',hatStyle:'cap',portrait:'#943171',shortSleeves:true}}
+   entertainer:{id:'entertainer',patrolColor:'#e88cc9',name:'Entertainer',icon:'★',description:'Lift visitor spirits while roaming or patrolling public paths.',qualification:'Higher skill increases range, happiness and boredom relief.',wages:Object.freeze(entertainment.grades.map(grade=>grade.wage)),entertainment,recruitable:true,costumeFor(id){return costumeFor(id,this.uniform)},uniform:{shirt:'#be368c',trousers:'#37254e',hat:'#48316a',hatStyle:'cap',portrait:'#943171',shortSleeves:true}}
   });
   const staffCandidates=Object.freeze({
    maya:{roleId:'mechanic',name:'Maya Patel',age:29,stars:4,pace:2.2,hunger:18,cost:350,skin:'#b9815d',portrait:{hair:'#302337',light:'#d99e77',shirt:'#397f89',bg:'#345d72',style:'long'}},

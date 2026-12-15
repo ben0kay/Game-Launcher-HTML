@@ -528,12 +528,12 @@ const ParkScene=(()=>{
   const lod=diag?.characterLOD===false?null:{advance:!capturing,selected:capturing?null:selectedPeople,projectedHeight:perspective?
    g=>perspective.projectedHeight(g,height):
    g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
-  mesh(crowd.upload(guests,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId,pose));
+  mesh(crowd.upload(guests,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId,pose,minutes,waste?.entertainment));
   if(gpu){
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
    const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection},pose);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
-   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose));}
+   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose,minutes,waste?.entertainment));}
   }
   if(diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();

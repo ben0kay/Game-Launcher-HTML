@@ -31,7 +31,7 @@ const ParkCrowdRenderer=(()=>{
  let mesh;
  // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
  const characterTemplates=Templates.create(Geometry,vertexStride);
- const {guestTemplate}=characterTemplates;
+ const {guestTemplate}=characterTemplates,gestureCoverage={};
  let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
  // Keep the same float layout, triangle order, colors and seated basis as the
  // reference path. Cache walking weights against the actual immutable CPU template.
@@ -120,7 +120,7 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null,hiddenId=null,pose=null){
+ function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null,hiddenId=null,pose=null,minute=0,entertainment=null){
   const mark=prof?.mark(),visibilityMark=prof?.mark();
   people.length=0;templates.length=0;let count=0,eligible=0,culled=0;
   let changed=active.size!==guests.length;
@@ -153,7 +153,8 @@ const ParkCrowdRenderer=(()=>{
     }
    }
    if(previous!==detail)lodHistory.set(g,detail);
-   const t=guestTemplate(g,detail,gpu?.retireTemplate);
+   const gesture=Templates.gestureFrame?.(g,minute,animate,detail,entertainment,gestureCoverage)??0;
+   const t=guestTemplate(g,detail,gpu?.retireTemplate,gesture);
    if(prof){const i=detail==='high'?0:detail==='medium'?1:2;lodCounts[i]++;lodTriangles[i]+=t.length/vertexStride/3}
    templates[index]=t;count+=t.length/vertexStride*gpuStride;
   }

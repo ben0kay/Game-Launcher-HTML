@@ -9411,7 +9411,7 @@ const GAMES = [
             "id": "ops-10",
             "title": "Phase 11 — Entertainers & dynamic staff influence (OPS-10)",
             "items": [
-              "Build upon the existing game rather than recreating it. Condensed plan: OPS-10B and OPS-10C are implemented. Complete OPS-10D (ChatGPT), then OPS-10E (Codex), before final OPS-09 shifts. Former OPS-10A and F are merged into C; the patrol behaviour portion of D also moves to C. Former E (statistics/memories) and G (cosmetics) merge into D; former H (verification) becomes E. Retired standalone IDs A/F/G/H are historical references only. Entertainment remains optional and free; parks without entertainers retain their existing behaviour.",
+              "Build upon the existing game rather than recreating it. Condensed plan: OPS-10B and OPS-10C are implemented. OPS-10D.1/D.2 are implemented; complete OPS-10E (Codex) before final OPS-09 shifts. Former OPS-10A and F are merged into C; the patrol behaviour portion of D also moves to C. Former E (statistics/memories) and G (cosmetics) merge into D; former H (verification) becomes E. Retired standalone IDs A/F/G/H are historical references only. Entertainment remains optional and free; parks without entertainers retain their existing behaviour.",
               "Reuse the entertainer role, shared recruitment, payroll, welfare, patrols, job eligibility, visitor needs/happiness, memories, overlays, crowd batching and park clock. Static scenery and moving staff influence remain separate effect channels; share only appropriate spatial utilities. No parallel staff, rating, navigation or needs engine. SHOW-06 consumes the same employees later."
             ],
             "subphases": [
@@ -9446,7 +9446,8 @@ const GAMES = [
                 "id": "ops-10d",
                 "title": "OPS-10D — Management, statistics & visuals (ChatGPT)",
                 "items": [
-                  "OPS-10D.1 implemented in v0.5.455. Selected coverage, the park-map layer, session-only daily results and delivered-benefit feedback are live. OPS-10D.2 cosmetics remain planned.",
+                  "OPS-10D.2 implemented in v0.5.459. Browser visual and scale verification remains outstanding.",
+                  "OPS-10D.1 implemented in v0.5.455. Selected coverage, the park-map layer, session-only daily results and delivered-benefit feedback are live. OPS-10D.2 adds four stable costumes and six cached gesture poses using the existing character pipeline. Active entertainers cheer, wave, juggle or flourish a wand. Low detail and reduced motion suppress gestures. No gameplay or save changes.",
                   "Read OPS-10B profiles and active sources for the coverage overlay.",
                   "Selected entertainer shows current influence radius and optional planned patrol coverage using shared batched overlays. Distinguish active coverage from planned route, disconnected and absent states. Do not display permanent circles for every employee or add per-frame mesh rebuilds.",
                   "Attribute real encounters to the OPS-10B winning source.",

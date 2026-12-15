@@ -11,7 +11,7 @@ const ParkCharacterBody=(()=>{
  function create(geo,clothing,hair,equipment,staff){
   const {box,sphere,rod}=geo;
   const {garment,upperDetails,lowerClothing}=clothing;
-  const {guestHair}=hair,{wheelchair,cane}=equipment,{staffUniform}=staff;
+  const {guestHair}=hair,{wheelchair,cane}=equipment,{staffUniform,performerArms}=staff;
  function visitorBody(g,s,bodyY,seated,chair){
   const a=g.appearance,w=.46*s*a.shoulder,waist=w*a.waist,depth=.34*s*a.torso,headY=bodyY+headOffset*s,r=a.head*s;
   garment(bodyY,.60*s,waist,w,depth,a.topColor);
@@ -25,12 +25,14 @@ const ParkCharacterBody=(()=>{
    if(g.mobility==='cane')cane(s,bodyY);
   }
  }
- function legacyBody(g,s,bodyY,seated,chair){
+ function legacyBody(g,s,bodyY,seated,chair,gesture=0){
   box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
-  sphere(0,bodyY+headOffset*s,0,.26*s,.29*s,.25*s,g.skin,8,4);
-  sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
+  if(g.uniform?.costume!=='mascot'){
+   sphere(0,bodyY+headOffset*s,0,.26*s,.29*s,.25*s,g.skin,8,4);
+   sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
+  }
   staffUniform(g,s,bodyY);
-  for(const side of [-1,1]){rod([side*.25*s,bodyY+.46*s,0],[side*.34*s,bodyY+.12*s,.06],.075*s,g.skin,5)}
+  if(!performerArms?.(g,s,bodyY,gesture))for(const side of [-1,1]){rod([side*.25*s,bodyY+.46*s,0],[side*.34*s,bodyY+.12*s,.06],.075*s,g.skin,5)}
   if(chair){wheelchair(g.uniform?.trousers??'#405474');
   }else{
    for(const side of [-1,1]){if(seated){box(side*.22*s,-.05,.10*s,.15*s,.15*s,.42*s,(g.uniform?.trousers??'#405474'));box(side*.22*s,-.33*s,.27*s,.15*s,.35*s,.16*s,(g.uniform?.trousers??'#405474'));box(side*.22*s,-.37*s,.34*s,.19*s,.12*s,.25*s,'#3a4148')}else{box(side*.12*s,.12,0,.17*s,.37*s,.19*s,(g.uniform?.trousers??'#405474'));box(side*.12*s,.08,.05,.20*s,.13*s,.29*s,'#3a4148')}}

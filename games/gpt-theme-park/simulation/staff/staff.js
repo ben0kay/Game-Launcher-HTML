@@ -92,8 +92,9 @@ const ParkStaff=(()=>{
   function make(record){
    const candidate=M.staffCandidates[record.id];
    const role=M.staffRoleFor(record.id);
-   return {...candidate,id:'staff:'+record.id,record,roleId:role.id,role:role.name,uniform:role.uniform,scale:1,shirt:role.uniform.shirt,
-    skin:candidate.skin,hair:role.uniform.hair??candidate.portrait.hair,mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
+   const costume=role.costumeFor?.(record.id),uniform=costume?.uniform??role.uniform;
+   return {...candidate,...costume,id:'staff:'+record.id,record,roleId:role.id,role:role.name,uniform,scale:1,shirt:uniform.shirt,
+    skin:candidate.skin,hair:uniform.hair??candidate.portrait.hair,mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
     stage:'staffIdle',node:null,target:null,previous:null,routes:null,goal:0,payrollPaused:!!state.payroll?.suspended,
     hunger:record.hunger??candidate.hunger,thirst:record.thirst??20,toilet:record.toilet??12,
     stamina:record.stamina??100,mood:record.mood??80,boredom:record.boredom??0,stars:record.stars??candidate.stars,lifePreferences:Life.preferences(record.id),optionalWelfareIn:Life.optionalDelay(record.id),welfareCheck:0};

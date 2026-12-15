@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.458
+# GPT Theme Park — v0.5.459
+
+OPS-10D.2 — OPS-10D.2 adds four stable costumes and six cached gesture poses using the existing character pipeline. Active entertainers cheer, wave, juggle or flourish a wand. Low detail and reduced motion suppress gestures. No gameplay or save changes. D.1 patrol SVG fixture updated to inspect the new routes group. Staged geometry, cache, eligibility and CPU/GPU template routing checks passed in isolation; browser visual and full CI verification remain outstanding.
 
 SEC-02B linking polish: CCTV assignment no longer contributes to the pause predicate. `ui/placement/camera-link-overlay.js` and its CSS draw a clipped electric link preview, source pulse and selectable office markers over the existing green world outlines. Targets refresh against authoritative eligibility when operations change and at a bounded 250 ms interval while assigning; commits revalidate. Staff assignment pause, manual park speed, camera links and saves remain unchanged.
 
