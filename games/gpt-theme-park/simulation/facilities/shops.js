@@ -91,6 +91,7 @@ const ParkShops=(()=>{
   const reward=shop.def.recreation?{...shop.def,moodBonus:(shop.def.moodBonus??0)*M.assetTier(shop.build.id).happinessMultiplier}:shop.def;
   Needs.applyEvent(g,reward,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
+  Needs.priceFeedback(g,'goodValue',M,shop.build,fee);
   shop.served++;shop.revenue=M.roundGuestMoney(shop.revenue+fee);
   if(fee)pay(fee,Finance.serviceCategory(M.items[shop.build.id]));
   return true;
@@ -254,6 +255,7 @@ const ParkShops=(()=>{
    if(chance>=1)return preferred;
    const roll=random();
    if(roll<chance)return preferred;
+   Needs.priceFeedback(g,'tooExpensive',M,preferred.build,price(preferred));
    const allowed=shop=>shop!==preferred&&M.priceAcceptance(g,shop.build,need)>roll;
    if(kind==='weather')return weatherDestination(g,allowed);
    if(kind==='browse'){

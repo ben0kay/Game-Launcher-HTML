@@ -130,6 +130,6 @@ const ParkNeeds=(()=>{
   if(force||due)flushRoutine(guest);else metrics.deferred++;
  }
  const tickStaff=(worker,dt,life)=>tick(worker,dt,sharedProfiles[worker.stage]??'staffIdle',0,0,life);
- return {tickStaff,applyEvent,registerEnvironment,environmentRate,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
+ return {tickStaff,applyEvent,registerEnvironment,environmentRate,remember:Memories.record,rememberWithCooldown:Memories.recordWithCooldown,priceFeedback:Memories.priceFeedback,priceThought:Memories.priceThought,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

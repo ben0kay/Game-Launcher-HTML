@@ -5,6 +5,8 @@ const ParkVisitorIcons=(()=>{
  const T=typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('../../simulation/visitors/thought-definitions.js');
  const ns='http://www.w3.org/2000/svg';
  const art=Object.freeze({
+  'price-high':['M3 4h8l10 10-7 7L3 10V4zM7 7h.1','M13 9v4m0 3h.1'],
+  'price-good':['M3 4h8l10 10-7 7L3 10V4zM7 7h.1','M10 13l3 3 4-5'],
   coaster:['M2 19h20M4 19V9m7 10v-6m7 6v-9M2 9c4 0 5 5 9 5s5-8 11-8','M4 6h4l2 3-3 2-3-3z','M17 3v4m-2-2h4'],
   meal:['M4 3v6a3 3 0 0 0 6 0V3M7 3v18M15 3v9h4V3c-3 2-4 5-4 9m4 0v9','M11 16l2 2 3-3'],
   'burger-check':['M3 10h18c0-5-4-7-9-7s-9 2-9 7zm-1 4h20M3 18h9m-9-4v4m18-4v2','M14 19l2 2 5-5'],
@@ -34,7 +36,7 @@ const ParkVisitorIcons=(()=>{
   needMiss:Object.freeze({art:'need-miss',tone:'negative',label:'Unmet need',icon:'☹'}),
   service:Object.freeze({art:'service-check',tone:'positive',label:'Completed a service',icon:'☺'})
  });
- const memoryThoughts={ride:'enjoyed',queueFull:'queueFull',toilet:'toiletRelieved',carnivalWin:'carnivalWin',serviceUnavailable:'shopBusy'};
+ const memoryThoughts={tooExpensive:'tooExpensive',goodValue:'goodValue',ride:'enjoyed',queueFull:'queueFull',toilet:'toiletRelieved',carnivalWin:'carnivalWin',serviceUnavailable:'shopBusy'};
  function experienceInfo(entry){return T.thoughts[entry.thoughtId]??T.thoughts[memoryThoughts[entry.kind]]??memoryOnly[entry.kind]??{art:entry.emotion==='negative'?'sad':'service-check',tone:entry.emotion,icon:entry.emotion==='negative'?'☹':'☺'}}
  const overhead=info=>!!info&&info.overhead!==false;
  function paint(node,info,doc){

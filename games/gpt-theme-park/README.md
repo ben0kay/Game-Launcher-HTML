@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.444
+# GPT Theme Park — v0.5.445
+
+SPEND-01C — v0.5.445: Visitors show Too expensive after a real price-willingness refusal and Good value after completing a purchase at least 10% below its catalogue default. Shops, rides and carnival games share the existing thought bubble, inspector and five-entry experience history; memories identify the asset and exact offered/paid price and percentage. Feedback is visit-local, rate-limited by the existing 30 park-minute per-kind memory cooldown, and does not change happiness, spending probabilities, RNG or payment rules.
 
 SEC-02B — v0.5.444: Place a 1×1 pole CCTV camera ($250, 0.1 kW, four park-minute construction) and select a highlighted Security Office with free capacity. Ten explicit links per office, saved through building ownership keys; moving offices preserves links, demolition clears them, and closure temporarily disables coverage. Camera and office inspectors show assignment and operating state. Cached circular 12-tile coverage provides automatic detection and 35% nonstacking deterrence through SEC-01. No guard staffing requirement or video rendering. `simulation/security/cameras.js` owns links, derived status and feed pose metadata; SEC-02C plans grainy per-office live feeds. Focused isolated fixture and syntax checks passed; integrated CI/browser verification pending.
 

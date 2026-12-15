@@ -204,7 +204,7 @@ const ParkVisitorActivities=(()=>{
    }
    return false;
   }
-  const recreationPolicy=Recreation.create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels,Model});
+  const recreationPolicy=Recreation.create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels,Model,Needs});
   // The same plan is sampled live and read by the Visitor Lab.
   function decisionPlan(g,settings,curves){
    const services=g.shopCooldown<=0?shops.serviceChoices(g,false,true):[];

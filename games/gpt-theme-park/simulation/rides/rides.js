@@ -314,7 +314,7 @@ const ParkRides=(()=>{
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
-   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
+   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;Needs.priceFeedback(g,'goodValue',M,r.build,g.rideFare);delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
   }
   function leaveWithoutRide(g,node,thought='rideClosed'){
    Patience.clear(g);delete g.rideCarrier;delete g.rideFare;

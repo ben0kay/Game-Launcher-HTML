@@ -4,7 +4,7 @@ const ParkRecreationChannels=(()=>{
  const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./recreation-policy.js');
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const rideEligible=g=>g.cooldown<=0&&!(g.rideDecisionCooldown>0);
- function create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels=[],Model}){
+ function create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels=[],Model,Needs}){
   const handlers={
    ride:{
     eligible:rideEligible,
@@ -12,6 +12,7 @@ const ParkRecreationChannels=(()=>{
     select:(g,offer,settings)=>rides.chooseRecreation(g,offer,random,settings),
     admit(g,ride){
      if(Model?.acceptsPrice&&!Model.acceptsPrice(g,ride.build,random)){
+      Needs?.priceFeedback?.(g,'tooExpensive',Model,ride.build,Model.guestPrice(ride.build));
       g.rideDecisionCooldown=Balance.decisions.rideDecisionRetry;return false;
      }
      g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;chooseNext(g);return true;

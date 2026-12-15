@@ -13,7 +13,8 @@ const ParkVisitorMemories=(()=>{
   dirtySurroundings:['Noticed','negative'],dirtyToilet:['Used a dirty','negative'],
   securityIncident:['Witnessed','negative'],securityWarning:['Received a warning for','negative'],
   securityExpulsion:['Expelled for','negative'],
-  serviceUnavailable:['Could not get service','negative'],needMiss:['Unmet need','negative']
+  serviceUnavailable:['Could not get service','negative'],needMiss:['Unmet need','negative'],
+  tooExpensive:['Too expensive:','negative'],goodValue:['Good value:','positive']
  });
  function record(guest,{kind,subject='',detail='',delta=null,thoughtId=null}={}){
   // Only live visitor records have a visit clock; shared staff needs do not.
@@ -35,6 +36,28 @@ const ParkVisitorMemories=(()=>{
   if(!previous)last.set(guest,times);
   return true;
  }
- return {LIMIT,record,recordWithCooldown,recent};
+ // Price feedback is observational and shares the existing memory cooldown.
+ // Record the actual rejected offer or completed quoted charge, not a preview.
+ const priceFeedbackRules=Object.freeze({goodValueDiscount:10,thoughtDuration:Calendar.toSimulationSeconds(4)});
+ const priceStages=new Set(['wandering','headingShop','shopExit','carnivalExit']);
+ function priceThought(g){
+  if(!g?.priceFeedback||g.departureReason||!priceStages.has(g.stage)||g.visitTime>=g.priceFeedback.until)return null;
+  if(g.toilet>=85||g.hunger>=95||g.thirst>=95||g.stamina<=15)return null;
+  return g.priceFeedback.id;
+ }
+ function priceFeedback(g,kind,model,build,fee){
+  if(kind!=='tooExpensive'&&kind!=='goodValue')return false;
+  const base=model.defaultGuestPrice(build),item=model.items[build?.id];
+  if(!(base>0)||!Number.isFinite(fee)||fee<0||!item||Object.hasOwn(item.service?.effects??{},'toilet'))return false;
+  const adjustment=Math.round((fee/base-1)*10000)/100;
+  if(kind==='goodValue'&&adjustment> -priceFeedbackRules.goodValueDiscount)return false;
+  const money=n=>'$'+n.toFixed(2),pct=(adjustment>0?'+':'')+adjustment+'%';
+  const detail=money(fee)+' ('+pct+' vs '+money(base)+' default)';
+  if(!recordWithCooldown(g,{kind,subject:item.name,detail,thoughtId:kind}))return false;
+  g.priceFeedback={id:kind,until:g.visitTime+priceFeedbackRules.thoughtDuration};
+  if(priceThought(g))g.thought=kind;
+  return true;
+ }
+ return {LIMIT,record,recordWithCooldown,recent,priceFeedbackRules,priceFeedback,priceThought};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorMemories;

@@ -103,7 +103,7 @@ const ParkCarnival=(()=>{
   }
   function reserveAt(person,game,party=person.id){
    if(requests.has(person)||!available(game)||game.waiting.length>=limit(game)||!qualifies(person,game))return false;
-   if(!M.acceptsPrice(person,game.build,random)){person.carnivalCooldown=Math.max(person.carnivalCooldown??0,6);return false;}
+   if(!M.acceptsPrice(person,game.build,random)){Needs.priceFeedback(person,'tooExpensive',M,game.build,price(game));person.carnivalCooldown=Math.max(person.carnivalCooldown??0,6);return false;}
    const booking={person,party,game,remaining:32,arrival:false,settled:false};
    game.waiting.push(booking);requests.set(person,booking);
    person.carnivalId=game.id;person.stage='headingCarnival';person.thought='carnivalWait';
@@ -143,7 +143,7 @@ const ParkCarnival=(()=>{
     const cost=price(game);person.money=M.roundGuestMoney(person.money-cost);if(cost)pay(cost);
     game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;requests.delete(person);
     person.stage='carnivalPlay';person.thought='carnivalPlay';
-    return {person,slot,rate:rates[slot]/fastest,progress:0,settled:false};
+    return {person,slot,paidPrice:cost,rate:rates[slot]/fastest,progress:0,settled:false};
    });
   }
   function tick(dt,pay,parkOpen=true){
@@ -183,6 +183,7 @@ const ParkCarnival=(()=>{
         Needs.applyEvent(p.person,{moodBonus:def.enjoyment+(p===winner?def.winBonus:0),visitRelief:6},{kind:p===winner?'carnivalWin':'carnival',subject:M.items[game.build.id]?.name});
         p.person.carnivalCooldown=24;p.person.thought=p===winner?'carnivalWin':'enjoyed';
         sendOut(game,p.person);
+        Needs.priceFeedback(p.person,'goodValue',M,game.build,p.paidPrice);
        }
        game.players=[];
       }

@@ -364,6 +364,7 @@ const ParkVisitors=(()=>{
    if(g.target===null)g.turnWait=.5;
   }
   function thought(g){
+   const priceThought=Needs.priceThought(g);if(priceThought)return priceThought;
    const activityThought=activities.thought(g);
    if(activityThought)return activityThought;
    if(g.stage==='leaving'||g.stage==='outside')return g.hunger>84?'hungry':g.thirst>84?'thirsty':g.toilet>84?'toilet':'leaving';
