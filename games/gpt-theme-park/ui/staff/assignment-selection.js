@@ -15,34 +15,26 @@ const ParkAssignmentSelection=(()=>{
   }
   return {start,reset,pick,get active(){return !!draft},get draft(){return draft}};
  }
- // Keep the hire confirmation independent of world selection. Recruitment
- // remains open underneath the native modal, so skipping cannot unpause it.
- function createPrompt({dialog,name,detail,yes,no,getTargets,onSelect,onSkip}){
-  let pending=null;
-  function reset(){pending=null;if(dialog.open)dialog.close();}
-  function finish(manual){
-   const request=pending;if(!request)return false;
-   pending=null;dialog.close();
-   if(manual)onSelect(request.worker,request.returnTo);
-   else onSkip(request.worker,request.returnTo);
-   return true;
-  }
+ // Attendant-specific content delegates the native modal lifecycle.
+ function createPrompt({confirmation,dialog,title,name,message,detail,yes,no,getTargets,onSelect,onSkip}){
+  const shared=confirmation??(typeof ParkConfirmationDialog!=='undefined'?ParkConfirmationDialog:require('../confirmation.js')).create({dialog,title,name,message,detail,yes,no});
+  let pending=false;
+  function reset(){pending=false;shared.reset();}
   function open(worker,returnTo){
    if(pending)reset();
    const count=getTargets(worker).length;
-   pending={worker,returnTo};
-   name.textContent=worker.name+' · '+'★'.repeat(worker.stars)+'☆'.repeat(5-worker.stars);
-   detail.textContent=count?count+' reachable, vacant ride'+(count===1?'':'s')+' available. Choose a specific ride or leave this employee on automatic assignment.':
-    'No reachable vacant rides right now. You can assign this employee later when a ride has connected access and a free post.';
-   yes.disabled=!count;
-   no.textContent=worker.record.assignment?'Cancel · Keep assignment':'No · Automatic assignment';
-   if(!dialog.open)dialog.showModal();
-   (count?yes:no).focus({preventScroll:true});
+   pending=shared.open({
+    title:'Assign ride attendant',name:worker.name+' · '+'★'.repeat(worker.stars)+'☆'.repeat(5-worker.stars),
+    message:'Would you like to assign this employee to a specific ride?',
+    detail:count?count+' reachable, vacant ride'+(count===1?'':'s')+' available. Choose a specific ride or leave this employee on automatic assignment.':
+     'No reachable vacant rides right now. You can assign this employee later when a ride has connected access and a free post.',
+    acceptLabel:'Yes · Select a ride',acceptDisabled:!count,
+    declineLabel:worker.record.assignment?'Cancel · Keep assignment':'No · Automatic assignment',
+    onClosed:action=>{pending=false;if(action==='accept')onSelect(worker,returnTo);else onSkip(worker,returnTo);}
+   });
+   return pending;
   }
-  yes.addEventListener('click',()=>{if(!yes.disabled)finish(true)});
-  no.addEventListener('click',()=>finish(false));
-  dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false)});
-  return {open,reset,get active(){return !!pending}};
+  return {open,reset,get active(){return pending}};
  }
  return {create,createPrompt};
 })();

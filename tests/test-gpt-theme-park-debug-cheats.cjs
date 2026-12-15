@@ -21,5 +21,12 @@ assert.equal(closed.breakdown,undefined);assert.equal(unready.breakdown,undefine
 assert.equal(evacuating.breakdown,undefined);assert.equal(missing.breakdown,undefined);
 const actions=D.CHEAT_CATEGORIES.flatMap(c=>c.actions);
 assert.equal(new Set(actions.map(a=>a.id)).size,actions.length);
-assert.equal(actions.length,24);assert.equal(actions.filter(a=>a.id==='break-ride').length,1);
+assert.equal(actions.length,26);assert.equal(actions.filter(a=>a.id==='break-ride').length,1);
+for(const severity of ['major_breakdown','critical_breakdown']){
+ const b=make(8);park.builds=[b];const ops=new Map([[M.ownerKey(b),{build:b,ready:true,riders:[]}]]);
+ assert.equal(D.breakRandomRide(park,M,ops,()=>0,'invalid'),null);
+ assert.equal(D.breakRandomRide(park,M,ops,()=>0,severity),b);
+ assert.equal(M.maintenance.breakdownInfo(b).severity,severity);
+ assert.equal(M.maintenance.awaitingApproval(b),severity==='critical_breakdown');
+}
 console.log('Debug cheat registry and shared breakdown transaction checks passed.');

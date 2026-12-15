@@ -681,8 +681,13 @@ const ParkStaff=(()=>{
      provider.id===repairs.service.id?repairs.serviceProgress(b):b.upgradeWork?.elapsed/b.upgradeWork?.duration||0;
     const status=worker?({approach:'On the way',waiting:'Waiting for guests to clear',enter:'Entering',work:'In progress',exit:'Leaving'})[phase]:
      target.route?'Awaiting mechanic':'Access unavailable';
-    work.push({build:b,worker,label:provider.label,progress,status,priority:provider.engineeringPriority(target)});
+    const team=target.team?repairs.crewInfo(b):null;
+    work.push({build:b,worker,label:team?.label??provider.label,progress,status:team?
+     (!team.connected?'Access unavailable':team.present===team.mechanics?'Repairing · '+team.present+'/'+team.mechanics+' present':team.assigned?'Assembling · '+team.present+'/'+team.mechanics+' present · '+team.assigned+' assigned':'Waiting for '+team.mechanics+' mechanics'):status,priority:provider.engineeringPriority(target)});
+
    }
+   // Pending quotes have no dispatched job. Include them only in the on-demand dashboard read.
+   for(const record of rideOperations?.values()??[]){const b=record.build;if(M.maintenance.awaitingApproval(b)){const info=M.maintenance.breakdownInfo(b);work.push({build:b,worker:null,label:info.label,progress:b.repairWork??0,status:(info.approval==='declined'?'Deferred':'Approval required')+' · $'+info.quote.toLocaleString('en-US'),priority:4});}}
    work.sort((a,b)=>b.priority-a.priority);
    const standby=worker=>worker.job?.provider.id===repairs.depot.id;
    return {mechanics,work,available:mechanics.filter(worker=>canTakeWork(worker)||standby(worker)).length,

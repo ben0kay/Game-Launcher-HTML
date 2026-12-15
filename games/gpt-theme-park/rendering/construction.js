@@ -11,13 +11,14 @@ const ParkConstructionRenderer=(()=>{
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
  // Shared low-poly cloud; no particle objects, recurring uploads or simulation state.
  const SMOKE_SITES=6,SMOKE_PUFFS=5,SMOKE_LIFE=6;
+ const SMOKE_STYLE=Object.freeze({breakdown:{opacity:.58,scale:1},major_breakdown:{opacity:.73,scale:1.12},critical_breakdown:{opacity:.87,scale:1.26}});
  let smokeSites=[],smokeMesh=null,smokeVisible=false,smokeKey='';
  const smokePose={x:0,y:0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]};
  function clearSmoke(){if(smokeMesh)releaseMesh(smokeMesh);smokeMesh=null;smokeSites=[];smokeKey='';smokeVisible=false;}
  function smokeAnimating(){return smokeVisible;}
  function smokeSource(b){
   const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),tile=ParkModel.TILE??2;
-  return {x:(f.x+f.w/2)*tile,z:(f.z+f.h/2)*tile,y:Math.max(3.0,(ParkModel.items[b.id].height??5)*.72),phase:((Math.imul(b.x+1,73856093)^Math.imul(b.z+1,19349663))>>>0)/4294967296};
+  return {style:SMOKE_STYLE[b.breakdownIncident?.severity]??SMOKE_STYLE.breakdown,x:(f.x+f.w/2)*tile,z:(f.z+f.h/2)*tile,y:Math.max(3.0,(ParkModel.items[b.id].height??5)*.72),phase:((Math.imul(b.x+1,73856093)^Math.imul(b.z+1,19349663))>>>0)/4294967296};
  }
  function drawSmoke(draw,minutes,animate,visible=null,mainView=true){
   if(mainView)smokeVisible=false;
@@ -33,9 +34,9 @@ const ParkConstructionRenderer=(()=>{
    });
    const phase=animate?(((minutes/SMOKE_LIFE+s.phase)*SMOKE_PUFFS%1+1)%1)/SMOKE_PUFFS:.10;
    for(let i=SMOKE_PUFFS-1;i>=0;i--){
-    const t=phase+i/SMOKE_PUFFS,opacity=.58*Math.min(1,t/.10)*Math.pow(1-t,1.35);
+    const t=phase+i/SMOKE_PUFFS,opacity=s.style.opacity*Math.min(1,t/.10)*Math.pow(1-t,1.35);
     if(opacity<.018)continue;
-    const scale=.62+1.65*t,p=smokePose;
+    const scale=(.62+1.65*t)*s.style.scale,p=smokePose;
     p.x=s.x+3.6*t*t;p.y=s.y+6.8*t;p.z=s.z+.22*Math.sin(t*9+s.phase*6.28);
     p.side[0]=scale;p.up[1]=scale;p.forward[2]=scale;
     draw(smokeMesh,p,opacity);
@@ -178,7 +179,7 @@ const ParkConstructionRenderer=(()=>{
   barrierMesh=replace(barrierMesh,()=>{for(const b of closed)closedBuildingBarriers(b,rides.get(ParkModel.ownerKey(b)),brokenSet.has(b))});
  }
  if(broken.length){
-  const key=revision+':'+broken.map(ParkModel.ownerKey).join(',');
+  const key=revision+':'+broken.map(b=>ParkModel.ownerKey(b)+':'+(b.breakdownIncident?.severity??'breakdown')).join(',');
   if(key!==smokeKey){smokeKey=key;smokeSites=broken.map(smokeSource);}
  }else if(smokeSites.length||smokeMesh)clearSmoke();
  // One cached, reversible perimeter animation for construction, setup and closure.

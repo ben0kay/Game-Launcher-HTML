@@ -34,7 +34,9 @@ const ParkDebug=(()=>{
    {id:'staff-spawn',label:'Spawn employees by role'}
   ]},
   {id:'incidents',label:'Park incidents',actions:[
-   {id:'break-ride',label:'Break a random ride',description:'Trigger a real breakdown on one eligible operating ride.'},
+   {id:'break-ride',label:'Breakdown · random ride',description:'Trigger an ordinary breakdown on one eligible operating ride.'},
+   {id:'break-major',label:'Major Breakdown · random ride',description:'Requires two mechanics.'},
+   {id:'break-critical',label:'Critical Breakdown · random ride',description:'Requires approval and three mechanics.'},
    {id:'break-many',label:'Break multiple rides'},
    {id:'vandalism',label:'Trigger vandalism'},
    {id:'theft',label:'Trigger theft'},
@@ -44,7 +46,8 @@ const ParkDebug=(()=>{
    {id:'mass-injury',label:'Mass injury event'}
   ]}
  ].map(category=>Object.freeze({...category,actions:Object.freeze(category.actions.map(Object.freeze))})));
- function breakRandomRide(park,model,operations,random=Math.random){
+ function breakRandomRide(park,model,operations,random=Math.random,severity='breakdown'){
+  if(!['breakdown','major_breakdown','critical_breakdown'].includes(severity))return null;
   const candidates=(park?.builds??[]).filter(b=>{
    if(!model.items[b.id]?.ride||!model.mechanicRepair(b)||!model.operationalAvailable(b))return false;
    const operation=operations?.get(model.ownerKey(b));
@@ -54,7 +57,7 @@ const ParkDebug=(()=>{
   const value=random();
   if(!Number.isFinite(value)||value<0||value>=1)return null;
   const build=candidates[Math.floor(value*candidates.length)];
-  return model.setDownReason(build,'breakdown',true,park)?build:null;
+  return model.setDownReason(build,'breakdown',true,park,null,severity)?build:null;
  }
  function grantAll(park,model){
   const progress=park.progression??{},ids=Object.values(model.catalogue).flatMap(c=>c.ids??[]);
@@ -236,13 +239,16 @@ const ParkDebug=(()=>{
   const cheatNav=document.createElement('nav');cheatNav.className='debug-cheat-nav';cheatNav.setAttribute('aria-label','Cheat categories');
   const cheatBody=document.createElement('div');cheatBody.className='debug-cheat-body';
   const overview=[column(spawnGroup,parkGroup),column(timeGroup,weatherGroup,incidentGroup)];
+  function triggerBreakdown(severity){
+   const broken=breakRandomRide(getPark(),model,getVisitors()?.rides?.rides,Math.random,severity);
+   status.textContent=broken?model.maintenance.breakdownInfo(broken).label+' triggered · '+model.items[broken.id].name+' ('+broken.x+', '+broken.z+')':'No eligible operating ride to break';
+   if(broken)onBreakdown(broken);
+   invalidate();
+  }
   const cheatHandlers=Object.freeze({
-   'break-ride':()=>{
-    const broken=breakRandomRide(getPark(),model,getVisitors()?.rides?.rides);
-    status.textContent=broken?'Breakdown triggered · '+model.items[broken.id].name+' ('+broken.x+', '+broken.z+')':'No eligible operating ride to break';
-    if(broken)onBreakdown(broken);
-    invalidate();
-   }
+   'break-ride':()=>triggerBreakdown('breakdown'),
+   'break-major':()=>triggerBreakdown('major_breakdown'),
+   'break-critical':()=>triggerBreakdown('critical_breakdown')
   });
   const categoryPages=new Map([['overview',overview]]);
   for(const category of CHEAT_CATEGORIES){

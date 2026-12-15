@@ -534,7 +534,9 @@ Remaining: OPS-04J owns world warning marker/dialog, severity smoke and explicit
 
 #### OPS-04J — Critical repair warning, approval UI & visual severity (ChatGPT)
 
-**Planned** · `ops-04j`
+**Implemented in v0.5.551; visual/device verification pending** · `ops-04j`
+
+OPS-04J — implemented in v0.5.551: one reusable native confirmation controller (`ui/confirmation.js`) now serves the original attendant assignment prompt and critical repair approval, reusing existing dialog markup, pause/focus/keyboard guards and the maintenance transaction. Persistent red critical markers use the existing projected ride marker layer and ride iteration; inspector Review repair opens the same modal even when funds are insufficient. Escape dismisses without changing approval; Deny defers; accept is idempotent. Major/critical smoke varies size and opacity without increasing the six-site/five-puff cap or uploading additional meshes. Existing crew status reads show physically present/required mechanics and the engineering dashboard includes unpaid/declined quotes on demand. Debug Cheats has explicit ordinary/major/critical triggers. Focused regressions added; live device, concurrent crew and FPS verification remain OPS-04K.
 
 - Require OPS-04I's verified authoritative incident, approval and crew APIs. Extend the existing shared world structure marker/projection/hit-testing foundations (ui/placement/camera-link-overlay.js and existing ride markers) with a persistent clickable red warning triangle for critical repair approval, not a separate permanent camera-link mode or per-building DOM loop. Show only genuine pending/declined critical incidents; cull and pool markers, support desktop click/mobile tap, accessible label and keyboard-accessible inspector fallback. Avoid conflicts with camera/staff linking, placement, dialog, POV and pan; refresh on state/layout changes and existing render cadence.
 

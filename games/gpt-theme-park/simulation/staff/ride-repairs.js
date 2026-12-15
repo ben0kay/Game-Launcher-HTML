@@ -73,18 +73,18 @@ const ParkRideRepairs=(()=>{
    return policy.minutes*severity(build)*crew.info.duration*
     (jobs.reduce((sum,job)=>sum+qualification(job?.worker).duration,0)/jobs.length);
   }
+  function present(job){
+   if(job?.phase!=='work')return false;
+   const worker=job.worker,position=job.key.point;
+   return worker&&!worker.hidden&&!worker.rest&&!worker.pendingDismissal&&!worker.payrollPaused&&
+    Math.abs(worker.x-position.x)<.01&&Math.abs(worker.z-position.z)<.01;
+  }
   function crewTarget(slot){
    const {record,crew,index,point}=slot,{team,incident}=crew,build=record.build;
    const route=access(record,rideSite);
    const valid=()=>record===slot.record&&!crew.finished&&!crew.interrupted&&build.breakdown&&build.breakdownIncident===incident&&
     !M.maintenance.awaitingApproval(build)&&!M.constructing(build)&&record.entryKey===route.entry&&!!record.route;
    const safe=()=>valid()&&rideSite.clear(record);
-   function present(job){
-    if(job?.phase!=='work')return false;
-    const worker=job.worker,position=job.key.point;
-    return worker&&!worker.hidden&&!worker.rest&&!worker.pendingDismissal&&!worker.payrollPaused&&
-     Math.abs(worker.x-position.x)<.01&&Math.abs(worker.z-position.z)<.01;
-   }
    return {...route,key:slot,team:crew,waypoints:[...route.waypoints,point],valid,safe,
     assignmentChanged(job){
      team.attach(index,job);
@@ -105,7 +105,7 @@ const ParkRideRepairs=(()=>{
    const crew=crews.get(build),info=M.maintenance.breakdownInfo(build);
    const active=crew?.incident===info.incident&&crew;
    const assigned=active?active.team.jobs.filter(job=>job?.worker):[];
-   return {...info,connected:!!active?.slots[0].record.route,assigned:assigned.length,present:assigned.filter(job=>job.phase==='work').length,
+   return {...info,connected:!!active?.slots[0].record.route,assigned:assigned.length,present:assigned.filter(present).length,
     minutes:Math.ceil((1-(build.repairWork??0))*(active?crewMinutes(build,active):minutes(build)*info.duration))};
   }
   function sync(_builds,_net,_rides,facilities){

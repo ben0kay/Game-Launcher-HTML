@@ -30,5 +30,11 @@ const released=releases;b.breakdown=false;update();assert.equal(smoke().length,0
 assert.equal(barrier().count,manual.count,'manual closure returns to ordinary barrier');
 b.open=true;update();assert.equal(barrier().count,0);
 for(let rot=0;rot<4;rot++){b.rot=rot;b.breakdown=true;revision++;update();assert(barrier().count>manual.count);assert(smoke().length>0)}
+const density=severity=>{
+ b.breakdownIncident={severity};update();
+ return smoke(false).reduce((sum,p)=>sum+p.alpha*p.scale*p.scale,0);
+};
+const smokeUploads=uploads,ordinary=density('breakdown'),major=density('major_breakdown'),critical=density('critical_breakdown');
+assert(ordinary<major&&major<critical);assert.equal(uploads,smokeUploads,'severity uses the same mesh');
 renderer.clearSmoke();assert.equal(smoke().length,0);assert(!renderer.smokeAnimating());
 console.log('Breakdown visuals: actual closure flags, shared safety geometry, rotation, culling, fade, static pose, cached smoke and cleanup passed.');

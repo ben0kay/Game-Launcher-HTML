@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Confirmation=require('../games/gpt-theme-park/ui/confirmation.js');
+const Assignment=require('../games/gpt-theme-park/ui/staff/assignment-selection.js');
+function node(){return {textContent:'',disabled:false,handlers:{},addEventListener(k,fn){this.handlers[k]=fn},focus(){this.focused=true},click(){if(!this.disabled)this.handlers.click?.()}}}
+const dialog={...node(),open:false,showModal(){assert(!this.open);this.open=true},close(){this.open=false;this.handlers.close?.()}};
+const title=node(),name=node(),message=node(),detail=node(),yes=node(),no=node(),shared=Confirmation.create({dialog,title,name,message,detail,yes,no});
+let payments=0,declines=0;
+const request={title:'Critical Breakdown',name:'Ride',message:'Parts',detail:'$850',acceptLabel:'Accept',declineLabel:'Deny',onAccept:()=>{payments++;return {ok:true}},onDecline:()=>{declines++;return {ok:true}}};
+assert(shared.open(request));assert(!shared.open(request));assert.equal(title.textContent,'Critical Breakdown');
+yes.click();yes.click();assert.equal(payments,1);assert(!shared.active);
+shared.open(request);dialog.handlers.cancel({preventDefault(){}});assert.equal(declines,0);assert(!dialog.open);
+shared.open(request);no.click();assert.equal(declines,1);
+shared.open({...request,acceptDisabled:true});yes.click();assert.equal(payments,1);assert(no.focused);shared.reset();
+shared.open({...request,onAccept:()=>({ok:false,reason:'Stale quote'})});yes.click();assert(dialog.open);assert.equal(detail.textContent,'Stale quote');shared.reset();
+let selected=0,skipped=0,targets=[];
+const assignment=Assignment.createPrompt({confirmation:shared,getTargets:()=>targets,onSelect:()=>selected++,onSkip:()=>skipped++});
+const worker={name:'Alex',stars:3,record:{}};
+assignment.open(worker,null);assert.equal(title.textContent,'Assign ride attendant');assert(yes.disabled);no.click();assert.equal(skipped,1);
+targets=[{}];assignment.open(worker,null);assert(!yes.disabled);yes.click();assert.equal(selected,1);assert(!assignment.active);
+assignment.open(worker,null);dialog.handlers.cancel({preventDefault(){}});assert.equal(skipped,2);
+shared.open(request);shared.reset();assert.equal(declines,1);assert(!dialog.open);
+console.log('Shared confirmation: reusable attendant/repair content, disabled approval, dismissal versus denial, duplicate/stale transaction and reset passed.');

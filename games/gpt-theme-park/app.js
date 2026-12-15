@@ -13,9 +13,12 @@
  const recruitmentDialog=$('recruitment-dialog');
  const assignmentSelection=ParkAssignmentSelection.create(()=>crew,(id,x,z,rot)=>({...M.footprint(id,x,z,rot),height:M.items[id]?.height}));
  const assignmentPromptDialog=$('assignment-prompt-dialog');
+ const confirmation=ParkConfirmationDialog.create({
+  dialog:assignmentPromptDialog,title:$('assignment-prompt-title'),name:$('assignment-prompt-name'),message:$('assignment-prompt-message'),
+  detail:$('assignment-prompt-detail'),yes:$('assignment-prompt-yes'),no:$('assignment-prompt-no')
+ });
  const assignmentPrompt=ParkAssignmentSelection.createPrompt({
-  dialog:assignmentPromptDialog,name:$('assignment-prompt-name'),detail:$('assignment-prompt-detail'),
-  yes:$('assignment-prompt-yes'),no:$('assignment-prompt-no'),
+  confirmation,
   getTargets:worker=>crew.assignmentTargets(worker),
   onSelect:(worker,returnTo)=>startAssignment(worker,returnTo),
   onSkip:worker=>{
@@ -835,6 +838,26 @@
   lastPointer=null;rebuild();
   toast('Bought '+plan.plots.length+' plot'+(plan.plots.length===1?'':'s')+' · $'+plan.cost.toLocaleString('en-US'));
  }
+ // Shared native confirmation: capture the current incident and park, never a stale quote.
+ function openCriticalRepair(b){
+  if(!inPark||!state.builds.includes(b)||!M.maintenance.awaitingApproval(b)||confirmation.active)return false;
+  const park=state,info=M.maintenance.breakdownInfo(b),incident=info.incident,estimate=crew.repairInfo(b).minutes;
+  const money=n=>'$'+n.toLocaleString('en-US');
+  const commit=accept=>{
+   if(state!==park)return {ok:false,reason:'This park is no longer active'};
+   const result=M.maintenance.approveBreakdown(b,park,incident,accept);
+   if(result.ok){refreshOperatingStatistics();paintClock();paintStructure(true);invalidate();}
+   return result;
+  };
+  const opened=confirmation.open({title:'Critical Breakdown',name:M.items[b.id].name,
+   message:'Repairs needed · '+info.mechanics+' mechanics · Approx. '+estimate+' park min of work (travel extra).',
+   detail:'Replacement parts: '+money(info.quote)+' · Available cash: '+money(park.cash)+(park.cash<info.quote?' · Insufficient funds.':'')+' · Ride remains closed until repaired.',
+   acceptLabel:'Accept · '+money(info.quote),declineLabel:'Deny / defer',acceptDisabled:park.cash<info.quote,focusDecline:true,
+   onAccept:()=>commit(true),onDecline:()=>commit(false),onClosed:()=>{paintStructure(true);invalidate();}
+  });
+  if(opened)invalidate();
+  return opened;
+ }
  function clearRideMarkers(){for(const marker of rideMarkers.values())marker.remove();rideMarkers.clear()}
  function constructionETA(stage){
   return state.speed===0?'Paused':Math.ceil(ParkCalendar.toSimulationSeconds(stage.remaining)/state.speed)+'s';
@@ -842,27 +865,34 @@
  function paintRideMarkers(){
   if(!inPark||!S.available){clearRideMarkers();return}
   const bounds=canvas.getBoundingClientRect(),visible=new Set();
-  function marker(key,x,y,z,label,eta='',handle=false,trackOwner=null){
+  function marker(key,x,y,z,label,eta='',handle=false,trackOwner=null,repairOwner=null){
    const p=S.project(x,y,z);
    if(!p||p.x<bounds.left+12||p.x>bounds.right-12||p.y<bounds.top+22||p.y>bounds.bottom-10)return;
    visible.add(key);let node=rideMarkers.get(key);
    if(!node){
-    node=document.createElement(trackOwner?'button':'span');
+    node=document.createElement(trackOwner||repairOwner?'button':'span');
     if(trackOwner){node.type='button';node.className='ride-world-marker track-warning';node.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3L5 21M17 3L19 21M5 6H19M5 12H19M3 18H21"/></svg>';node.addEventListener('click',()=>resumeTrack(node.trackOwner))}
+    else if(repairOwner){node.type='button';node.className='ride-world-marker critical-repair-warning';node.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 2L23 21H1Z" fill="#c73342" stroke="#ffe3df" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8v6m0 3v.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';node.addEventListener('click',()=>{if(active()&&!loadDialog.open&&!placementActive()&&!patrolDraft&&!insightMaximize.active)openCriticalRepair(node.repairOwner)})}
     else node.className=handle?'ride-world-marker queue-handle':eta?'ride-world-marker construction-marker':'ride-world-marker access-warning';
     node.markerLabel=label;node.title=label;node.setAttribute('aria-label',label);
     $('ride-world-markers').append(node);rideMarkers.set(key,node);
    }
    if(trackOwner)node.trackOwner=trackOwner;
+   if(repairOwner)node.repairOwner=repairOwner;
    if(node.markerLabel!==label){node.markerLabel=label;node.title=label;node.setAttribute('aria-label',label)}
    const text=handle?'↔':eta||'!';
-   if(!trackOwner&&node.textContent!==text)node.textContent=text;
+   if(!trackOwner&&!repairOwner&&node.textContent!==text)node.textContent=text;
    node.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,'+(handle?'-50%':'-100%')+')';
   }
   const handles=isQueue()&&(phone.matches||touchUI.matches)?queueHandles().filter(q=>!queueBusy(q)):[];
   const handleOwners=new Set(handles.map(q=>M.ownerKey(q.ride)));
   for(const q of handles){const t=q.tail;marker(M.ownerKey(q.ride)+':touch-handle',(t.x+.5)*M.TILE,.2,(t.z+.5)*M.TILE,'Drag here to build queue','',true)}
+  const repairMarkersAllowed=active()&&!loadDialog.open&&!placementActive()&&!patrolDraft&&!insightMaximize.active;
   for(const r of visitors.rides.rides.values()){
+   if(repairMarkersAllowed&&M.maintenance.awaitingApproval(r.build)){
+    const b=r.build,f=M.footprint(b.id,b.x,b.z,b.rot);
+    marker(r.id+':critical-repair',(f.x+f.w/2)*M.TILE,(M.items[b.id].height??3)+.8,(f.z+f.h/2)*M.TILE,'Critical Breakdown · '+M.items[b.id].name+' · Review repairs','',false,null,b);
+   }
    for(const p of r.warnings){
     if(p.kind==='track'){
      if(trackEdit!==r.build)marker(r.id+':track',(p.x+.5)*2,.85,(p.z+.5)*2,'Continue custom track · Click or tap to edit','',false,r.build);
@@ -1288,7 +1318,7 @@
    selectStructure(b);
    const f=M.footprint(b.id,b.x,b.z,b.rot);
    S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);
-  },openResearch,openUpgradeResearch,installUpgrade,beginAddon,removeAddon:child=>requestDemolition([child],false),refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack,assignRideFromInspector,clearRideAssignment}
+  },openResearch,openUpgradeResearch,installUpgrade,beginAddon,removeAddon:child=>requestDemolition([child],false),refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack,assignRideFromInspector,clearRideAssignment,openCriticalRepair}
  });
  structureInspector.register({
   id:'security-camera-feeds',root:'security-camera-feeds',matches:({i})=>!!i.securityOffice,

@@ -67,6 +67,7 @@ const ParkInspectorShared=(()=>{
      if(M.setDownReason(b,'manual',b.open!==false)){actions.refreshOperatingStatistics?.();paint();actions.invalidate();}
     });
     on('building-repair','click',({b,state})=>{
+     if(M.maintenance.awaitingApproval(b)&&actions.openCriticalRepair){actions.openCriticalRepair(b);return;}
      const repaired=M.maintenance.awaitingApproval(b)?
       M.maintenance.approveBreakdown(b,state,approvalShown).ok:M.repairBuilding(b,state);
      if(repaired){actions.refreshOperatingStatistics?.();actions.paintClock();paint();actions.invalidate();}
@@ -115,7 +116,7 @@ const ParkInspectorShared=(()=>{
      text('building-repair-status',breakdown.approval==='declined'?'Parts declined · approval can be reconsidered':'Awaiting approval for repair parts');
     }else if(automatic&&breakdown.mechanics>1){
      const {assigned,present,connected,progress,minutes}=crew.repairInfo(b);
-     const status=connected?present+'/'+breakdown.mechanics+' mechanics at the work site · '+assigned+' assigned':'Connect the building’s public access';
+     const status=!connected?'Connect the building’s public access':present===breakdown.mechanics?'Repairing · '+present+'/'+breakdown.mechanics+' present':assigned?'Assembling crew · '+present+'/'+breakdown.mechanics+' present · '+assigned+' assigned':progress?'Interrupted · waiting for full crew':'Waiting for '+breakdown.mechanics+' available mechanics';
      text('building-repair-status',status+' · '+Math.floor(progress*100)+'% · '+minutes+' park min of work');
     }else if(automatic){
      const {worker,phase,connected,progress,minutes,severity}=crew.repairInfo(b);
@@ -127,10 +128,10 @@ const ParkInspectorShared=(()=>{
     }
     const repair=$('building-repair');
     const decline=$('building-repair-decline');
-    decline.hidden=!pending||breakdown.approval==='declined';
+    decline.hidden=!!actions.openCriticalRepair||!pending||breakdown.approval==='declined';
     repair.hidden=!pending&&(!!game||automatic);
-    text('building-repair',pending?'Approve parts · $'+breakdown.quote.toLocaleString('en-US'):'Repair · $'+cost.toLocaleString('en-US'));
-    repair.disabled=pending?state.cash<breakdown.quote:automatic||M.maintenance?.claimed(b)||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
+    text('building-repair',pending?(actions.openCriticalRepair?'Review repair · $':'Approve parts · $')+breakdown.quote.toLocaleString('en-US'):'Repair · $'+cost.toLocaleString('en-US'));
+    repair.disabled=pending?!actions.openCriticalRepair&&state.cash<breakdown.quote:automatic||M.maintenance?.claimed(b)||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
      condition>=100&&!b.breakdown||state.cash<cost;
    }};
   const sanitation={id:'toilet-cleanliness',matches:({i})=>!!i.sanitation,paint(){},
