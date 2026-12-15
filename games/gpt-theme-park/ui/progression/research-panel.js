@@ -10,15 +10,16 @@ const ParkResearchPanel=(()=>{
  const tabIds=['overview','tree','discoveries','upgrades','milestones'];
  const money=value=>Number.isFinite(value)?'$'+value.toLocaleString('en-US'):'To be set';
 
- function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding,onOpen=()=>{}}){
+ function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding,onOpen=()=>{},motion=()=>true}){
   const doc=dialog.ownerDocument,find=id=>dialog.querySelector('#research-'+id);
   const body=find('body'),detail=find('detail'),filter=find('filter'),field=find('field'),layout=find('layout');
   const panes=new Map(tabIds.slice(1,4).map(id=>[id,find(id+'-nodes')]));
-  let selected=null,list=!!doc.defaultView?.matchMedia?.('(max-width: 600px)').matches,lastActive,lastMetrics='',lastStatus='',activeTab=0;
+  let selected=null,list=!!doc.defaultView?.matchMedia?.('(max-width: 600px)').matches,lastActive,lastMetrics='',lastStatus='',activeTab=0,lastProgress=null,lastProject=null,lastSetbacks=null,lastFunding='',fundingPreview=false;
   const tabIndex=id=>tabIds.indexOf(id);
   function selectTab(id){activeTab=tabIndex(id);tabs.select(activeTab);body.scrollTop=0;}
   function syncTab(){const index=tabIds.findIndex(id=>find('tab-'+id)?.getAttribute?.('aria-selected')==='true');if(index<0||index===activeTab)return;activeTab=index;selected=null;paintDetails(rowsForDetails);body.scrollTop=0;}
   const tabBar=dialog.querySelector('[role="tablist"]');tabBar?.addEventListener?.('click',syncTab);tabBar?.addEventListener?.('keydown',syncTab);
+  const fundingTiers=Object.entries(fundingOptions??{}),fundingSelect=find('funding'),fundingSlider=find('funding-slider'),fundingButtons=[];
   const fieldIcons={all:'🔀',rides:'🎡',attractions:'🎭',commercial:'🛍',scenery:'🌳',facilities:'🏛',engineering:'⚙'};
   const node=(tag,text,css)=>{
    const el=doc.createElement(tag);
@@ -155,7 +156,7 @@ const ParkResearchPanel=(()=>{
    const park=getPark(),{rows,fields,work,selectedField}=view.snapshot(park,readWork());
    rowsForDetails=rows;
    fieldTitles=new Map(fields.map(group=>[group.id,group.title]));
-   if(fundingOptions)find('funding').value=work.fundingId;
+   if(fundingOptions)syncFunding(work.fundingId);
    const savedFilter=filter.value;
    filter.replaceChildren(option('All fields',''));
    field.replaceChildren(option('Choose a field',''));
@@ -187,22 +188,73 @@ const ParkResearchPanel=(()=>{
    paintDetails(rows);
    showMilestones(find('milestones'));
   }
+  function showFunding(index){
+   const [id,tier]=fundingTiers[index]??fundingTiers[0]??[];
+   if(!tier)return;
+   fundingSlider.value=String(index);fundingSlider.setAttribute('aria-valuetext',tier.label+', '+money(tier.daily)+' per working day, '+Math.round(tier.multiplier*100)+'% research output');
+   find('funding-level').textContent=tier.label;
+   find('funding-amount').textContent=money(tier.daily);
+   find('funding-multiplier').textContent=Math.round(tier.multiplier*100)+'% research output';
+   find('funding-visual').style.width=(index/Math.max(1,fundingTiers.length-1)*100)+'%';
+   fundingButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+  }
+  function syncFunding(id){
+   const index=fundingTiers.findIndex(([key])=>key===id);
+   if(index<0)return;
+   if(lastFunding!==id){lastFunding=id;fundingSelect.value=id;}
+   if(!fundingPreview)showFunding(index);
+  }
+  function commitFunding(index){
+   const id=fundingTiers[index]?.[0];if(!id)return;
+   fundingPreview=false;fundingSelect.value=id;
+   if(lastFunding!==id)setFunding(id);
+   syncFunding(id);live();
+  }
   function paintLive(work){
    const waiting=work.waitingReason??'Build a Research Centre and hire scientists to begin.';
    if(waiting!==lastStatus){find('waiting').textContent=waiting;lastStatus=waiting;}
    const progress=Math.max(0,Math.min(100,Number.parseFloat(work.progress)||0));
-   const bar=find('progress-bar');bar.value=progress;
+   const bar=find('progress-bar'),card=find('live-card'),running=!!work.activeId&&work.running===true;
+   card.dataset.motion=motion()?'on':'off';
+   card.dataset.running=running?'yes':'no';
+   const changedProject=lastProject!==work.activeId,setbacks=Number.parseInt(work.setbacks,10)||0;
+   if(changedProject||lastProgress===null||setbacks<lastSetbacks)card.dataset.effect='none';
+   else if(setbacks>lastSetbacks)card.dataset.effect='setback';
+   else if(progress>lastProgress)card.dataset.effect='none';
+   lastProject=work.activeId;lastProgress=progress;lastSetbacks=setbacks;
+   bar.value=progress;find('progress-fill').style.width=progress+'%';
    find('progress-number').textContent=progress+'%';
    const active=rowsForDetails.find(r=>r.id===work.activeId);
    const category=active&&fieldTitles.get(active.field);
    find('current-title').textContent=active?(active.discovered?active.title:category?'Unknown '+category+' research':'Unknown research'):'Awaiting research';
-   const key=JSON.stringify([work.capacity,work.output,work.breakthroughChance,work.ordinaryChance,work.setbackChance,work.latestOutcome,work.setbacks,work.funding]);
+   find('project-symbol').textContent=active?'?':'·';
+   find('project-status').textContent=running?'Research in progress':active?'Research on hold':'Awaiting project';
+   if(fundingOptions&&work.fundingId!==lastFunding)syncFunding(work.fundingId);
+   const key=JSON.stringify([work.capacity,work.output,work.teamCounts,work.postCapacity,work.breakthroughChance,work.ordinaryChance,work.setbackChance,!!work.probabilities,work.latestOutcome,work.latestOutcomeKind,work.setbacks]);
    if(key===lastMetrics)return;
    lastMetrics=key;
    const metrics=find('metrics');metrics.replaceChildren();
-   for(const [label,value] of [['Scientists at work',work.capacity],['Research rate',work.output],['Breakthrough chance',work.breakthroughChance],['Ordinary progress chance',work.ordinaryChance],['Setback chance',work.setbackChance],['Project setbacks',work.setbacks],['Latest research outcome',work.latestOutcome],['Current funding',work.funding]]){
-    const pair=node('div');pair.append(node('dt',label),node('dd',value??'—'));metrics.append(pair);
+   const pair=(label,value,cls)=>{const item=node('div',undefined,cls);item.append(node('dt',label),node('dd',value??'—'));metrics.append(item);return item;};
+   const staff=pair('Working scientists',work.capacity,'research-stat research-stat-staff');
+   const staffArt=node('span',undefined,'research-scientist-icons');staffArt.setAttribute('aria-hidden','true');
+   const counts=work.teamCounts??[],limit=12,occupied=counts.reduce((sum,count)=>sum+count,0);
+   let shown=0;
+   for(let i=counts.length-1;i>=0&&shown<limit;i--)for(let j=0;j<counts[i]&&shown<limit;j++,shown++){
+    const person=node('i',undefined,'research-scientist');person.dataset.stars=String(i+1);person.title=(i+1)+'-star scientist';staffArt.append(person);
    }
+   const total=Math.max(occupied,work.postCapacity??0);
+   for(;shown<Math.min(total,limit);shown++)staffArt.append(node('i',undefined,'research-scientist research-post-empty'));
+   if(total>limit)staffArt.append(node('small','+'+(total-limit)+' posts'));
+   staff.append(staffArt);
+   pair('Research speed',work.output,'research-stat research-stat-speed');
+   pair('Project setbacks',work.setbacks,'research-stat research-stat-setbacks');
+   const probs=work.probabilities,valid=!!probs&&['breakthrough','progress','setback'].every(k=>Number.isFinite(probs[k])&&probs[k]>=0&&probs[k]<=1);
+   const oddsBar=find('odds-bar');oddsBar.dataset.available=valid?'yes':'no';
+   for(const [kind,label] of [['breakthrough','Breakthrough'],['progress','Progress'],['setback','Setback']]){
+    find('odds-'+kind).style.width=(valid?probs[kind]*100:0)+'%';
+    find('odds-'+kind+'-label').textContent=label+' '+(valid?(probs[kind]*100).toFixed(1)+'%':'—');
+   }
+   const outcome=find('latest-outcome');outcome.textContent=work.latestOutcome??'No checkpoint outcome yet';outcome.dataset.kind=work.latestOutcomeKind??'none';
   }
   function live(){
    if(!dialog.open)return;
@@ -233,12 +285,19 @@ const ParkResearchPanel=(()=>{
    if(dependencies.length===1&&!dependencies[0].startsWith('milestone:')){navigate(dependencies[0].replace(/^blueprint:/,'research:'));return;}
    selected={kind:'asset',id};selectTab('tree');paintDetails(rowsForDetails);detail.focus({preventScroll:true});body.scrollTop=0;
   }
-  if(fundingOptions){
-   const funding=find('funding');
-   for(const [id,tier] of Object.entries(fundingOptions)){
-    funding.append(option(tier.label+' · $'+tier.daily+'/day',id));
-   }
-   funding.onchange=()=>{setFunding(funding.value);refresh();};
+  if(fundingTiers.length){
+   fundingTiers.forEach(([id,tier],i)=>{
+    fundingSelect.append(option(tier.label+' · '+money(tier.daily)+'/day',id));
+    const tick=button('', 'research-funding-tick',()=>commitFunding(i));
+    tick.append(node('strong',tier.label),node('small',money(tier.daily)));
+    fundingButtons.push(tick);find('funding-ticks').append(tick);
+   });
+   fundingSlider.min='0';fundingSlider.max=String(fundingTiers.length-1);fundingSlider.step='1';
+   fundingSlider.oninput=()=>{fundingPreview=true;showFunding(Number(fundingSlider.value));};
+   fundingSlider.onchange=()=>commitFunding(Number(fundingSlider.value));
+   fundingSlider.onblur=()=>{if(fundingPreview){fundingPreview=false;syncFunding(lastFunding);}};
+   fundingSelect.onchange=()=>{const index=fundingTiers.findIndex(([id])=>id===fundingSelect.value);if(index>=0)commitFunding(index);};
+   find('funding-console').hidden=false;fundingSelect.hidden=true;
   }
   filter.onchange=refresh;
   field.onchange=()=>{

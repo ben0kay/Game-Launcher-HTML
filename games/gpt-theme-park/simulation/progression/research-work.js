@@ -166,7 +166,9 @@ const ParkResearchWork=(()=>{
     breakthroughChance:estimate('breakthrough'),ordinaryChance:estimate('progress'),setbackChance:estimate('setback'),
     latestOutcome:work?.lastOutcome?outcomeLabel[work.lastOutcome.kind]:'No checkpoint outcome yet',
     setbacks:node?(entry.setbacks??0)+' / '+outcomes.maxSetbacks:'—',
-    activeId:entry?.id,waitingReason:reason};
+    activeId:entry?.id,waitingReason:reason,
+    teamCounts:team.slice(0,skills.length),postCapacity:capacity,probabilities,
+    latestOutcomeKind:work?.lastOutcome?.kind,running:!!entry&&!paused&&!blocked&&!waiting(mode,work,team,capacity)};
   }
 
   return {advance,setFunding,snapshot};

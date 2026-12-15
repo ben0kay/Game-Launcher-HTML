@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.470
+# GPT Theme Park — v0.5.471
+
+RES-UI-04B — v0.5.471: animated blueprint research overview, real progress, qualification-coloured lab posts (bounded display), checkpoint probability strip and latest outcome, plus a discrete investment slider and clickable tier labels derived from the existing funding registry. Slider previews cost/output while dragging and commits only on change. Research timing, costs, RNG, secrecy and saves are unchanged. CSS motion respects game settings, active research, dialog/tab visibility and reduced-motion. Focused actual-panel mock checks passed; full CI and live desktop/mobile verification pending.
 
 OPS-03H.3 / LINK-UI-01 — v0.5.470: shared target-link overlay now serves CCTV and manual ride attendant assignment. Existing green 3D target outlines remain; reachable vacant rides display pulsing LINK RIDE markers, and a projected electric line follows the pointer or nearest visible target from the employee. Click/tap either a marker or a valid ride. One cached SVG renderer, shared hit testing, optional capacity badges, reduced-motion support and existing cleanup. CCTV retains live linking and connected/offline presentation; attendants retain paused assignment, exclusive claims, cancel/skip and saved intent. No simulation or save changes. Focused mock SVG tests added; browser/device verification pending.
 

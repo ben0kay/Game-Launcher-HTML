@@ -1343,7 +1343,7 @@
    for(const worker of crew.researchWorkers())team[worker.stars-1]++;
    return parkResearch.snapshot(team,capacity,state.speed===0);
   },
-  onOpen:()=>researchNotice.syncHost(),
+  onOpen:()=>researchNotice.syncHost(),motion:()=>settings.motion&&!reduced,
   fundingOptions:ParkResearchWork.funding,setFunding:id=>{parkResearch.setFunding(id);invalidate();},
   showMilestones:root=>ParkMilestoneView.render(root,parkStatistics,parkMilestones,ParkStatistics.metrics),
   onChange:result=>{
@@ -1501,7 +1501,7 @@
  $('cancel-leave').onclick=()=>leaveDialog.close();
  $('leave').onclick=()=>{leaveDialog.close();menuDialog.close();showTitle()};
  $('save-leave').onclick=()=>{leaveDialog.close();openSave(true)};
- for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{state.speed=+b.dataset.speed;paintClock();invalidate()});
+ for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{state.speed=+b.dataset.speed;paintClock();researchPanel.live();invalidate()});
  for(const b of document.querySelectorAll('[data-cat]'))b.addEventListener('click',()=>setCategory(category===b.dataset.cat?null:b.dataset.cat));$('close-panel').addEventListener('click',()=>{const key=category;setCategory(null);document.querySelector('[data-cat="'+key+'"]')?.focus()});
  $('mobile-view').onclick=()=>{
   const button=$('mobile-view');
