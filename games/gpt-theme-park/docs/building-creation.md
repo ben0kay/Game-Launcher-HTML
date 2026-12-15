@@ -460,6 +460,8 @@ Give future windows, doors and furniture fixed dimensions in world units. Repeat
 
 ### Immersive POV detail
 
+Planning reference: [Major Plan 12](../ROADMAP.md#major-plan-12--immersive-pov--playable-park-experience) consolidates IPD and WILD-17. Phase 4 is planned, not a current API. Fixed interaction positions, optional walkable local areas and moving ride anchors are independent capabilities; co-locate unique declarations only as needed. Preserve existing provider/visual contracts until implementation.
+
 **Mandatory immersive reuse gate (all new or modified POV assets).** Before authoring an immersive employee, prop, held object or effect, inspect the existing registered immersive descriptors and shared model library. Reuse actual cached geometry wherever the shape is identical; sharing a helper alone does not guarantee shared GPU buffers.
 
 - **Employees:** Default to `ParkModelProps.attendantBodyBuilder(geo)` with `sharedMesh:true`. Use the same stable builder identity for every compatible cosmetic attendant, including future shops, restaurants and carnival booths. Do not make a new body for each building. Change the uniform, cap, apron, badge, held object, local anchor or animation independently. Extend the common foundation only for a genuinely different required silhouette or articulation; document the exception.

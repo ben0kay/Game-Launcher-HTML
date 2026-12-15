@@ -2384,58 +2384,6 @@
                 ]
               }
             ]
-          },
-          {
-            "id": "gpt-park-extra-36",
-            "title": "Idea 36 — Immersive POV building detail",
-            "items": [
-              "IPD-01 and IPD-02 implemented (v0.5.484 / v0.5.487); desktop visual acceptance pending; IPD-03/04 planned. Additive local static and cosmetic animated layers are eligible only for live visitor walking POV and free-walking POV; management, staff, ride, indoor/seated tracking, CCTV captures, title, previews, thumbnails and map retain base visuals. Alternate base meshes, object-level occlusion culling and global static chunk culling are deferred. No new gameplay, staffing, collision, navigation or park save fields."
-            ],
-            "subphases": [
-              {
-                "id": "ipd-01",
-                "title": "IPD-01 — Shared immersive detail foundation (Codex)",
-                "items": [
-                  "Review of v0.5.484 (08db4388): the dedicated immersive detail and startup/script-cache tests passed in CI run 49579910507. The independent Theme Park suite still reports the same 95 failing test files as the preceding commit (run 49577307215); full CI is not green. Actual WebGL appearance, simultaneous live CCTV, device FPS and dense-park resource measurements remain unverified.",
-                  "Current implementation: Low is the default (12-tile static range, no animation); Medium/High use 24 static and 12 animated tiles. The renderer shares one local mesh per layer descriptor, with one-tile exit hysteresis, frustum rejection before lazy upload, tier budgets and eviction. Candidate refresh scans the building array on layout/source changes, camera travel of two tiles, or movement of at least one world unit after 150 ms; it is not a spatial index. Per-frame traversal of the nearby candidate list is not itself capped by the visible-object budget. No object-level occlusion; ordinary depth testing hides overlapping surfaces.",
-                  "IPD-02 authoring: use the existing immersive descriptor on the Lemonade Stand model family (assets/models/shops.js); use local world coordinates about the footprint center, +Z frontage, conservative bounds enclosing animated travel, instance-independent mesh builders and read-only visibility/elevation/pose hooks. The current animated contract supports one rigid layer and local x/y/z/yaw offset, not skeletal or articulated worker motion or transaction-event dispatch. Add a small reusable extension only if the pilot needs it; never read per-building price/state inside a shared static mesh builder. Oversized/empty layers are cached as non-drawable until eviction or reset; keep mandatory props within Low's 3,000-vertex per-layer budget or design an explicit quality fallback. Test animation on Medium/High; no simulated staff.",
-                  "Read latest main, root/local AGENTS.md, lessons learned.md, building-creation and runtime standards, Idea 36, existing assets/model registry, static-chunks, mesh-buffers, rendering/scene.js, rendering/pov/perspective-camera.js, rendering/pov/feed-target.js, ui/pov/walking-view.js and free-walk.js. Audit actual camera session identity and simultaneous CCTV capture path; reuse current render ownership, geometry/material builders, GPU buffer lifecycle and camera state. Do not infer eligibility from perspective projection alone.",
-                  "Register opt-in providers by stable asset ID/capability, with asset-local static detail builders, optional bounded cosmetic animated builders and optional replacement mesh support (only if the existing base can be safely suppressed per eligible pass without rebuilding global static chunks; otherwise document as deferred). Use authoritative building ID, position, rotation, height and visual/layout revisions; gate details on construction completion and appropriate operating state. No asset-ID branches in the scene or second asset catalogue.",
-                  "Use an explicit render-pass/camera intent contract: live walking visitor POV and free-walk opt in; all other modes and offscreen CCTV captures opt out even during immersive POV. Preserve the ordinary model, projection, state and shadow/GL restoration. No duplicate scene, global camera mutation, separate simulation or permanent per-building geometry. Keep details absent from thumbnails, previews, title, map and management.",
-                  "Select nearby eligible buildings through existing spatial/layout infrastructure where suitable, at a bounded cadence with hysteresis and conservative view culling. Initial configurable trial distances in tiles: animated detail within 12, static within 24; outside use base only. Use shared/cached geometry and materials, lazy creation, bounded pooled or reusable resources, activation/build budgets and cold eviction; avoid full-park scans per frame, global static chunk rebuilds on camera motion, per-frame uploads of static detail, and updates for inactive animations. Handle mode exit, pause/reduced motion, move/rotate, removal, construction, closure, load/reset and context disposal. Reuse profiler counters or add capture-scoped active meshes, builds/uploads, CPU cost and resource counts.",
-                  "Add device-local Immersive POV Detail Off/Low/Medium/High through the existing graphics settings; choose conservative defaults and document tier budgets. Off and excluded passes incur no detail preparation or draw work. Preserve mobile controls, PWA/script order, CommonJS tests and settings compatibility. Provide a minimal existing-asset pilot on the lemonade stand (one simple counter prop, optionally a bounded idle transform) to prove the full path; defer detailed interior, worker art and purchase animations to IPD-02.",
-                  "Document the provider authoring recipe, coordinate/visibility contracts, lifecycle, resource limits and how future service events can drive cosmetic animations without gameplay mutations. Add focused regressions for eligible/excluded modes, simultaneous CCTV, distance hysteresis, limits, rotation/placement lifecycle, disabled/reduced-motion behavior, cleanup, repeated entry/exit and base parity. Run focused checks and node core/check.cjs; compare matched management/POV profiler captures and browser desktop/mobile where available; report actual tests and device gaps. Update roadmap, Ideas, README, scoped instructions and game release notes. Do not begin IPD-02."
-                ]
-              },
-              {
-                "id": "ipd-02",
-                "title": "IPD-02 — Lemonade stand immersive pilot (ChatGPT)",
-                "items": [
-                  "IPD-02 visual refinement v0.5.489: rendered actual model meshes using the existing 58-degree visitor perspective projection in an isolated depth-buffered software preview, front and angled (not a live WebGL game test). Added legible LEMONADE fascia, finished jambs, larger menu lettering, rear shelves, spare cups, bottles, fruit crate and folded cloth; adjusted tray, cup stack and facial details. All five layers fit the existing 3,000-vertex Low limit, full/station/track base geometry is byte-identical, and isolated IPD regression/actual-art checks passed. Prior v0.5.487 CI passed the IPD tests; full suite had 95 failures. Live browser lighting, motion and FPS remain pending.",
-                  "Implemented in v0.5.487; desktop visual/performance acceptance pending. The existing Lemonade Stand gains a detailed dispenser, drip tray, cups, straws, register, lemons/prep board, hanging menu with actual price, and a cosmetic attendant in eligible POV only. A reusable rest-capable attachment/price-variant contract keeps Low static and enables shoulder motion on Medium/High. The real successful service completion timestamp drives a short serving gesture; unavailable shops hide the attendant. No independent worker simulation, gameplay/save changes, whole-model replacement or new occlusion pass. Actual art generation fits the Low tier's per-layer budget; fixture and integration checks do not establish live WebGL appearance.",
-                  "IPD-01 foundation is implemented; start with live appearance and resource checks on the existing fixture. Use the documented current provider limitations and tier budgets; a shared event/pose extension for articulated workers or real purchase reactions may be required. Do not recreate the rendering foundation.",
-                  "Requires verified IPD-01 provider contract. Preserve the existing lemonade stand exterior, placement and service access; use the registered local detail layer to furnish the serving counter with lemonade dispensers/liquid, paper cups, lemons, preparation surface, shelves, cash register and a menu board showing the authoritative price.",
-                  "Add one cosmetic shop attendant behind the counter using shared character primitives and cached templates. No recruitment, payroll, needs, pathfinding, independent AI or gameplay staff requirement. Use subtle idle movement and bounded serving animation driven by real successful lemonade transactions where supported; no fake transactions, offscreen animation work or simulation effects. Closed/unavailable shops should show appropriate inactive detail.",
-                  "Check close-up first-person composition, rotated copies, construction/closure, toggling POV and graphics tiers, CCTV exclusion and matched management/POV CPU, frame times, triangles, draws and memory on desktop/mobile where available. Adjust detail budgets using evidence before wider rollout."
-                ]
-              },
-              {
-                "id": "ipd-03",
-                "title": "IPD-03 — Immersive asset expansion (ChatGPT)",
-                "items": [
-                  "Dependency: complete the shared visual asset library parity refactor (Major Plan 11, VAL-01A–I) and obtain owner acceptance before expanding IPD content. Reuse its shared prop/signage helpers; other proposed IPD architecture extensions remain separate.",
-                  "Requires IPD-02 visual and performance acceptance. Add localized providers incrementally for burger stand (grill, cook, ingredients), balloon shop (racks and assistant), restaurant (visible furnishings), carnival games (prizes/operator), ride stations (controls), and selected facilities such as Trauma Centre, research centre and security office (interiors only in eligible player POV). Reuse shared prop/character libraries, never add bespoke global render logic.",
-                  "Keep all additions optional, bounded and cosmetic; respect the existing footprint, access, operations and state. Use alternate visual mesh only when necessary and supported by IPD-01. Test each asset independently and monitor aggregate budgets in dense parks."
-                ]
-              },
-              {
-                "id": "ipd-04",
-                "title": "IPD-04 — Immersive atmosphere (future ChatGPT)",
-                "items": [
-                  "After the pilot and asset expansion, consider nearby spatial ambience (grills, machinery, shop activity), small animated machinery and environmental effects. Reuse existing audio mixer, positional audio if available, motion settings and IPD lifecycle/budgets. Limit concurrent emitters and update only eligible nearby assets; exclude CCTV and management, clean up on exit and preserve gameplay, saves and controls. Any actual playable visitor interactions remain WILD-17, not this visual system."
-                ]
-              }
-            ]
           }
         ]
       },
@@ -2922,15 +2870,6 @@
             "items": [
               "Add warehouses, delivery vehicles, shop inventory, maintenance yards and staff-only service roads. Use shared staff jobs, finance, service capacity, utilities and transport reservations; keep stock and deliveries lightweight, with clear shortages and optional logistics difficulty."
             ]
-          },
-          {
-            "id": "gpt-park-wild-play-as-visitor",
-            "title": "WILD-17 — Play as a visitor",
-            "items": [
-              "WILD-17A implemented in v0.5.566: desktop visitor mode, shared interaction HUD and Water Blaster Race pilot.",
-              "WILD-17B planned: aiming and shot feedback for Water Blaster Race.",
-              "Extend the existing POV and free-walking camera into an optional controllable guest mode: explore the live park, buy food, queue, board rides and play carnival games through the normal activity, admission and transaction systems. Return safely to management view; preserve simulation, saves and desktop/mobile controls."
-            ]
           }
         ]
       },
@@ -3011,6 +2950,81 @@
             "items": [
               "Reconcile the audit inventory with actual migrated consumers; remove superseded duplicate helpers only after checking all call sites and standalone/browser dependencies. Confirm stable IDs, saves, placements, preview/ghost/thumbnail/title behavior, animation and material/quality parity. Compare deterministic mesh streams (byte-for-byte where feasible); investigate every difference and stop or obtain owner approval for unavoidable visual deviations. Do not change appearance to make tests pass.",
               "Run focused tests, startup/offline and catalogue/roadmap checks, then core/check.cjs; compare existing failing tests against baseline. Where possible inspect matched desktop screenshots and profiler captures with identical park, camera, settings and population: mesh build/rebuild CPU, allocations, draw calls, triangles, uploads, memory, frame time. No increase in runtime overhead accepted without explicit review; report measured benefits only. Document final helper catalogue and authoring examples, unresolved validation gaps and any deferred extractions. Release IPD-03 content work only after owner acceptance of the parity refactor."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gpt-park-immersive-pov",
+        "title": "Major Plan 12 — Immersive POV & Playable Park Experience",
+        "description": "One plan for managing the park from above and experiencing the same live world from within. IPD and WILD-17 are merged; preserve all historical IDs and completed work. POV-06, ride POV, WILD-05, ORG-ASSET and VAL remain referenced, separate foundations.",
+        "preamble": "Build upon the existing game rather than recreating it. Read latest main, root/local AGENTS.md and relevant standards. Reuse existing cameras, visual/interaction registries, service and ride systems. No separate renderer, simulation or catalogue. Implement only the requested phase.",
+        "phases": [
+          {
+            "id": "imp-01",
+            "title": "Phase 1 — Core POV foundation (POV-06)",
+            "items": [
+              "Implemented; live acceptance pending.",
+              "Retain free walking, public paths/queues, existing camera controls and ride POV. No repeat implementation."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-36",
+            "title": "Phase 2 — Immersive rendering foundation (IPD-01/02/04/05)",
+            "items": [
+              "Implemented foundation; live acceptance pending.",
+              "Retain additive detail, quality/cache budgets, shared props and employee buffers, live service poses and Park Guide preview. Lemonade, Burger and Water Blaster art already exists. Replacement meshes not implemented."
+            ]
+          },
+          {
+            "id": "gpt-park-wild-play-as-visitor",
+            "title": "Phase 3 — Player interaction foundation (WILD-17A)",
+            "items": [
+              "Implemented foundation; live acceptance pending.",
+              "Retain desktop E prompts, provider/session lifecycle, $50 session wallet, golden tickets and Water Blaster pilot. WILD-17B aiming and shot feedback remains planned in Phase 6."
+            ]
+          },
+          {
+            "id": "imp-04",
+            "title": "Phase 4 — Advanced immersive foundations (Codex)",
+            "items": [
+              "Planned.",
+              "4A — Extend existing interaction sessions and local anchors. Optional independent fixed, walkable and moving modes; authored local position, rotation/elevation, look limits, entry/exit/return anchors and eligibility. Press E to enter, Escape/Done to return. Fixed mode snaps to a position, disables translation, permits look/input; no interior needed. Buildings can offer multiple interaction points, including inside walkable areas. One active session, safe cancellation, closure/removal/move handling and validated public return; no failed-entry charges/rewards.",
+              "4B — Walkable areas: building owns optional local floor polygon/grid, simple walls/obstacle bounds, entrance/exit and counter anchors. Garden Restaurant example: enter, walk among tables to the counter, look around and leave; kitchen/staff-only zones blocked. E-based entry acceptable initially; seamless doors later. Bounded local collision for one active player only, reuse existing transforms and movement, no physics engine or NPC routing changes. No runtime cost outside active player session.",
+              "4C — Fixed pilot: Test Your Strength example, E snaps player to authored station, allow look and gameplay input, return to safe exterior on completion/cancel. Reuse Water Blaster as proof if simpler; actual strength gameplay belongs to Phase 6. Prove walkable mode with minimal Garden Restaurant or fixture. Moving mode consumes existing seat poses; actual boarding requires safe capacity/admission and may be deferred to Phase 6 if cross-system integration is not minimal.",
+              "4D — Rendering/performance: additive by default; optional replacement/split-shell support only when a pilot needs it and safe without global static batch rebuilds. Explicit live session render intent, keep management/CCTV/Guide isolation. Essential geometry and boundaries remain valid at every quality tier. Lazy cached art, bounded resources, no inactive session processing. Profile cache churn/dense parks and repeated entry/exit; optimize only with evidence. Document asset-local authoring and focused lifecycle/rotation/closure/return tests. Minimal end-to-end pilots, no bulk art or minigames."
+            ]
+          },
+          {
+            "id": "imp-05",
+            "title": "Phase 5 — Immersive building expansion (IPD-03)",
+            "items": [
+              "Partial; remaining content planned.",
+              "After Phase 4 and relevant VAL reuse/acceptance, expand shops, rides, facilities, attractions and scenery in small asset-local batches. Reuse props, uniforms, articulation and animations. Keep ORG-ASSET migration separate. Walkable areas and interactions remain optional."
+            ]
+          },
+          {
+            "id": "imp-06",
+            "title": "Phase 6 — Playable attractions and services (WILD-17B onward)",
+            "items": [
+              "Planned.",
+              "Complete Water Blaster aiming/feedback, then Test Your Strength, shop purchases, restaurants, arcade/carnival games and moving rides. Use actual pricing, admission, capacity, ride/queue/service lifecycle and safe exits. No bypassing admission for ride teleport. Session wallet/tickets remain provisional. ChatGPT content; Codex only for unresolved ride/admission foundations."
+            ]
+          },
+          {
+            "id": "imp-07",
+            "title": "Phase 7 — Immersive atmosphere (former IPD-04 proposal)",
+            "items": [
+              "Partial; remaining ambience planned.",
+              "Reuse Water Blaster ambience, shared audio and motion settings. Add bounded nearby sound, cooking effects, water, machinery and lighting only for real consumers. No offscreen loops."
+            ]
+          },
+          {
+            "id": "imp-08",
+            "title": "Phase 8 — Optimization, mobile and integration",
+            "items": [
+              "Planned.",
+              "Verify dense-park frame times, cache eviction, resource release, management parity, mobile Guide and eventual playable controls, startup/offline and full regression. Focused checks throughout earlier phases; existing live and CI gaps remain open."
             ]
           }
         ]
