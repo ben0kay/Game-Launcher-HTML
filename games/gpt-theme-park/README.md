@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.500
+# GPT Theme Park — v0.5.501
+
+Debug session timer: the existing desktop debug header displays real elapsed HH:MM:SS since the current park loaded, across all three tabs and including pauses. `debug/debug.js` owns the monotonic session clock, resets it on the existing park lifecycle, and writes only when the displayed second changes. No new timer loop, save data or gameplay changes. Focused test added; full CI and live browser checks pending.
 
 Roadmap planning — QOL-03A includes a top-right notification bell with a device-local on/off preference, immediate clearing of visible/pending toasts when muted, and no replay on unmute. Gameplay events and overhead icons remain unaffected. QOL-03A combines a compact priority-toast foundation and MED-04C.2 medical pilot for regular ChatGPT. Seven visible toasts maximum, backward-compatible legacy adapter, bounded queue and event hooks; QOL-03B history/preferences and other providers deferred. MED-04C.1 2D map overlay deferred. Planning only; no runtime or game version change.
 

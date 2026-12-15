@@ -31,6 +31,14 @@ const ParkDebug=(()=>{
   }
   return {start,reset,tick,get pending(){return pending},get total(){return total},get ceiling(){return ceiling},get batch(){return batch}};
  }
+ // Real elapsed session time, independent of simulation dt, speed and frame cadence.
+ function createSessionClock(now=()=>performance.now()){
+  let started=null;
+  function reset(active=false){started=active?now():null}
+  function seconds(){return started===null?0:Math.max(0,Math.floor((now()-started)/1000))}
+  function format(value){const hours=Math.floor(value/3600),minutes=Math.floor(value/60)%60,secs=value%60;return [hours,minutes,secs].map(n=>String(n).padStart(2,'0')).join(':')}
+  return {reset,seconds,format};
+ }
  function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},invalidate,configuration}){
   const panel=document.createElement('aside');panel.id='park-debug';panel.hidden=true;
   panel.setAttribute('aria-label','Temporary developer controls');
@@ -43,7 +51,8 @@ const ParkDebug=(()=>{
 #park-debug .debug-spawn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#park-debug .debug-spawn-grid button{text-align:center}
 #park-debug .debug-timings{display:grid;gap:3px;font-size:11px}#park-debug .debug-timings>div{display:flex;justify-content:space-between;gap:4px}#park-debug .debug-timings b{font-variant-numeric:tabular-nums;white-space:nowrap}
 #park-debug .debug-toggles{display:grid;gap:3px;border-top:1px solid #526c82;padding-top:5px}#park-debug .debug-toggles label{display:flex;align-items:center;gap:5px;font-size:11px}#park-debug textarea{width:100%;height:110px;box-sizing:border-box}
-#park-debug header{font-weight:750;color:#f3c982;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+#park-debug header{font-weight:750;color:#f3c982;font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#park-debug .debug-session-time{font:700 11px system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;color:#b8cfe4;white-space:nowrap;text-transform:none}
 #park-debug button{min-height:29px;text-align:left;padding:5px 7px;border:1px solid #506980;border-radius:4px;background:#2b4157;color:#eef5ff;font:600 12px system-ui,sans-serif;cursor:pointer}
 #park-debug button:hover:not(:disabled){background:#38566f}#park-debug button:disabled{opacity:.6;cursor:default}
 #park-debug output{font-size:11px;line-height:1.4;color:#b8cfe4;overflow-wrap:anywhere}
@@ -51,6 +60,10 @@ const ParkDebug=(()=>{
 `;
   document.head.append(style);
   const title=document.createElement('header');title.textContent='Debug · Temporary';
+  const sessionClock=createSessionClock(),sessionTime=document.createElement('span');sessionTime.className='debug-session-time';sessionTime.title='Real elapsed time since this park loaded (includes pauses)';
+  let lastSessionSecond=-1;
+  function paintSessionTime(){const seconds=sessionClock.seconds();if(seconds===lastSessionSecond)return;lastSessionSecond=seconds;sessionTime.textContent='Session '+sessionClock.format(seconds)}
+  paintSessionTime();title.append(sessionTime);
   const status=document.createElement('output');status.setAttribute('aria-live','polite');status.textContent='Ready';
   const spawner=createSpawner();
   let inPark=false;
@@ -110,10 +123,10 @@ const ParkDebug=(()=>{
   function selectTab(id){if(tab!==id)panel.scrollTop=0;tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.profiler.setActive(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
   tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
   document.getElementById('park-screen').append(panel);
-  function reset(active=false){inPark=active;securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
+  function reset(active=false){inPark=active;sessionClock.reset(active);paintSessionTime();securityRefresh=0;securityStatus.textContent=medicalStatus.textContent='';lab?.reset();spawner.reset();setSpawnBusy(false);spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
   function tick(dt){
    const visible=enabled();if(panel.hidden===visible)panel.hidden=!visible;
-   if(!visible){perf?.profiler.setActive(false);return}if(tab==='profiler')perf?.profiler.setActive(true);
+   if(!visible){perf?.profiler.setActive(false);return}paintSessionTime();if(tab==='profiler')perf?.profiler.setActive(true);
    if(tab==='cheats'&&(securityRefresh-=dt)<=0){
     securityRefresh=1;
     const sim=getVisitors();
@@ -135,6 +148,6 @@ const ParkDebug=(()=>{
   }
   return {reset,tick,profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get configuration(){return perf?.getConfig()}};
  }
- return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,MAX_PEOPLE,grantAll,createSpawner,connect};
+ return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,MAX_PEOPLE,grantAll,createSpawner,createSessionClock,connect};
 })();
 if(typeof module!=='undefined')module.exports=ParkDebug;

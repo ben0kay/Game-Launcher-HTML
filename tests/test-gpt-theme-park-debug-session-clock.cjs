@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createSessionClock}=require('../games/gpt-theme-park/debug/debug.js');
+let time=123456;
+const clock=createSessionClock(()=>time);
+assert.equal(clock.seconds(),0);
+clock.reset(true);
+assert.equal(clock.format(clock.seconds()),'00:00:00');
+time+=999;assert.equal(clock.seconds(),0);
+time+=1;assert.equal(clock.format(clock.seconds()),'00:00:01');
+time+=3661000;assert.equal(clock.format(clock.seconds()),'01:01:02');
+time+=100*3600000;assert.equal(clock.format(clock.seconds()),'101:01:02');
+clock.reset(true);assert.equal(clock.seconds(),0);
+time+=120000;assert.equal(clock.format(clock.seconds()),'00:02:00');
+clock.reset();time+=9000;assert.equal(clock.seconds(),0);
+console.log('Debug session clock checks passed');
