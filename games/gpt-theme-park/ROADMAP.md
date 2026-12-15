@@ -2848,9 +2848,9 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### VAL-01F — Vegetation & natural structure migration (ChatGPT)
 
-**Planned** · `val-01f`
+**Implemented in v0.5.512** · `val-01f`
 
-- Audit trees.js, shrubs.js, flowers.js, scenery-tools.js and existing primitive helpers. Extract common tapered trunk, branch, stem and foliage-support construction where useful; supply explicit dimensions, taper, lean, color, segment counts, attachment positions and original detail profiles. Reuse existing tapered-cylinder/rod helpers; avoid redundant wrappers.
+- Migrated reusable tapered trunk/crown assemblies, planter pairs, foliage rows, stems/leaves/blossoms and flowering shrubs through `assets/models/library/vegetation.js`, including park and title trees, flower beds, hedges, pond vegetation, recruitment/research/trauma planters and Skyloop/railway planting. Pine, birch, palm and other distinctive recipes retain the existing primitive calls. 672 direct before/after captures matched exactly; full CI/live validation remains pending.
 - Preserve each tree species, canopy shape, trunk and branch silhouette, scenery variants, seeded random draw sequence, growth transforms, visual bounds, shadows and placement. No changes to scenery scoring, collision or density.
 
 ### VAL-01G — Building fixtures & remaining shared families (ChatGPT)

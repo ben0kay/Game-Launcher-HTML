@@ -1,5 +1,6 @@
 'use strict';
 const ParkCoasterModels=(()=>{
+ const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('../library/vegetation.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../library/railings.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../library/signage.js');
  function create(geo,ParkModel,ParkCoaster,ParkRides){
@@ -113,8 +114,8 @@ const ParkCoasterModels=(()=>{
   // A few low planting islands within the empty centre; keep clear of every rail.
   for(const [X,Z,W,D] of [[-4.5,.8,3.9,2.0],[1.2,2.0,3.4,1.9],[-2.2,5.1,2.9,1.15],[-6.3,-10.25,2.2,1.15],[-2.6,-10.25,2.2,1.15]]){
    const clear=samples.every(p=>Math.hypot(p.x-X,p.z-Z)>Math.hypot(W,D)/2+.9);if(!clear)continue;
-   box(x+X,.045,z+Z,W,.14,D,'#c5b69b');box(x+X,.185,z+Z,W-.22,.045,D-.22,'#779e58');
-   for(let i=0;i<5;i++){const xx=x+X+(i-2)*W*.17,zz=z+Z+(i%2?.20:-.20);sphere(xx,.39,zz,.31,.23,.28,i%2?'#6fa650':'#4c924d',8,5);sphere(xx,.59,zz,.09,.075,.09,i%2?'#f4c357':'#ef876b',6,4)}
+   vegetation.rectangularPlanter(geo,x+X,z+Z,[.045,W,.14,D,'#c5b69b'],[.185,W-.22,.045,D-.22,'#779e58']);
+   for(let i=0;i<5;i++){const xx=x+X+(i-2)*W*.17,zz=z+Z+(i%2?.20:-.20);vegetation.floweringShrub(geo,xx,zz,[.39,.31,.23,.28,i%2?'#6fa650':'#4c924d',8,5],[.59,.09,.075,.09,i%2?'#f4c357':'#ef876b',6,4])}
   }
   assignDelay(plantingStart,2.44);
   }

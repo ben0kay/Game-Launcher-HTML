@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.511
+# GPT Theme Park — v0.5.512
+
+VAL-01F: `assets/models/library/vegetation.js` shares tapered trunk/crown assemblies, rectangular and round planters, foliage rows, stems/leaves/blossoms and flowering shrubs. Migrated tree, flower, hedge, pond, facility and ride planting recipes; specialized pine, birch, palm, grass and topiary keep their existing forms and use the original primitives. Title tree consumers reuse the same emitter. Direct before/after comparisons matched 672 captures and 23,639,040 ordered finite numeric entries, including tested facility construction and representative coaster planting delay streams. No seeded RNG, growth, scenery score, placement or rendering lifecycle changes. Full CI and placed-model/preview/device validation remain outstanding.
 
 Person inspector hierarchy: Happiness is the first wellbeing row on both cards, with shared `visitor-need-primary` styling, a full-width 16px bar (14px on phone) and prominent percentage. Other needs retain compact rows; existing IDs, colours, live updates and rating calculations are unchanged. Static layout regression added; browser and CI verification pending.
 

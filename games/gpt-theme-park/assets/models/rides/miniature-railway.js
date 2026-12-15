@@ -1,6 +1,7 @@
 'use strict';
 // Little Meadow Railway station, track and rolling stock artwork.
 const ParkMiniatureRailwayModels=(()=>{
+ const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('../library/vegetation.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../library/railings.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('../library/furniture.js');
  function create(geo,ParkModel,railway,ParkRides){
@@ -52,8 +53,8 @@ const ParkMiniatureRailwayModels=(()=>{
    const fence=(a,b)=>railings.postAndRodRails(geo,x,z,...a,...b,{spacing:1.6,post:[.05,.11,.72,.11],postColor:green,heights:[.23,.61],radius:.045,railColor:green,sides:4,worldFirst:true});
    for(const [a,b] of [[[-9.8,-7.75],[9.8,-7.75]],[[-9.8,-7.75],[-9.8,7.75]],[[9.8,-7.75],[9.8,7.75]],[[-9.8,7.75],[-6.2,7.75]],[[-3.8,7.75],[3.8,7.75]],[[6.2,7.75],[9.8,7.75]]])fence(a,b);
    for(const X of [-3.1,0,3.1]){
-    box(x+X,.05,z,1.8,.15,1.5,'#b3a18b');box(x+X,.20,z,1.60,.045,1.30,'#6e9556');
-    for(let j=0;j<4;j++){sphere(x+X+(j-1.5)*.38,.35,z+(j%2?.28:-.28),.22,.20,.22,'#568b54',6,4);sphere(x+X+(j-1.5)*.38,.52,z+(j%2?.28:-.28),.09,.08,.09,j%2?'#efb858':'#e77d69',6,4)}
+    vegetation.rectangularPlanter(geo,x+X,z,[.05,1.8,.15,1.5,'#b3a18b'],[.20,1.60,.045,1.30,'#6e9556']);
+    for(let j=0;j<4;j++){vegetation.floweringShrub(geo,x+X+(j-1.5)*.38,z+(j%2?.28:-.28),[.35,.22,.20,.22,'#568b54',6,4],[.52,.09,.08,.09,j%2?'#efb858':'#e77d69',6,4])}
    }
    if(delays)railway.placement.appendDelays(delays,start,vertexCount(),railway.placement.delay(samples.length-1));
   }

@@ -2915,7 +2915,7 @@
             "id": "val-01f",
             "title": "VAL-01F — Vegetation & natural structure migration (ChatGPT)",
             "items": [
-              "Audit trees.js, shrubs.js, flowers.js, scenery-tools.js and existing primitive helpers. Extract common tapered trunk, branch, stem and foliage-support construction where useful; supply explicit dimensions, taper, lean, color, segment counts, attachment positions and original detail profiles. Reuse existing tapered-cylinder/rod helpers; avoid redundant wrappers.",
+              "Implemented in v0.5.512. Shared vegetation emitters for tapered tree crowns, planters, foliage rows, stems and flowering shrubs across scenery, title art, facilities and rides. 672 direct before/after captures matched exactly; original species, variation and growth retained.",
               "Preserve each tree species, canopy shape, trunk and branch silhouette, scenery variants, seeded random draw sequence, growth transforms, visual bounds, shadows and placement. No changes to scenery scoring, collision or density."
             ]
           },

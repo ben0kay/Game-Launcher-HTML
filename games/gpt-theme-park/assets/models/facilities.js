@@ -1,5 +1,6 @@
 'use strict';
 const ParkFacilityModels=(()=>{
+ const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('./library/vegetation.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('./library/railings.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
@@ -178,9 +179,8 @@ const ParkFacilityModels=(()=>{
    // Low planters, accent lighting and a small flag at each corner.
    for(const side of [-1,1]){
     const X=x+side*3.25;
-    box(X,.21,z+2.40,2.45,.25,.77,'#8b9c9f');
-    box(X,.46,z+2.40,2.23,.045,.58,'#627f50');
-    for(const d of [-.78,0,.78])sphere(X+d,.66,z+2.40,.28,.26,.25,'#6ea25e',8,5);
+    vegetation.rectangularPlanter(geo,X,z+2.40,[.21,2.45,.25,.77,'#8b9c9f'],[.46,2.23,.045,.58,'#627f50']);
+    vegetation.foliageRow(geo,X,z+2.40,[-.78,0,.78],{y:.66,rx:.28,ry:.26,rz:.25,color:'#6ea25e',n:8,m:5});
     rod([x+side*4.47,.21,z+2.40],[x+side*4.47,3.85,z+2.40],.036,'#a3b9c0',6);
     const px=x+side*4.47;
     quad([px,3.75,z+2.40],[px-side*.67,3.67,z+2.40],[px-side*.67,3.22,z+2.40],[px,3.30,z+2.40],navy);
@@ -355,9 +355,8 @@ const ParkFacilityModels=(()=>{
    for(const [a,b] of [[[-.16,.60],[.16,.60]],[[-.10,.60],[-.10,.35]],[[-.10,.35],[-.32,.04]],[[-.32,.04],[.32,.04]],[[.32,.04],[.10,.35]],[[.10,.35],[.10,.60]]])rod(P(...a),P(...b),.032,white,5);
    quad(P(-.22,.16),P(.22,.16),P(.30,.055),P(-.30,.055),'#ace9bb');
    for(const side of [-1,1]){
-    box(x+side*3.58,.24,z+3.26,2.46,.26,.60,navy);
-    box(x+side*3.58,.50,z+3.26,2.24,.07,.44,'#567c63');
-    for(const d of [-.73,0,.73])sphere(x+side*3.58+d,.65,z+3.26,.25,.22,.20,'#6da35e',8,5);
+    vegetation.rectangularPlanter(geo,x+side*3.58,z+3.26,[.24,2.46,.26,.60,navy],[.50,2.24,.07,.44,'#567c63']);
+    vegetation.foliageRow(geo,x+side*3.58,z+3.26,[-.73,0,.73],{y:.65,rx:.25,ry:.22,rz:.20,color:'#6da35e',n:8,m:5});
    }
   }
  }
@@ -763,9 +762,8 @@ const ParkFacilityModels=(()=>{
    }
    B(cx,4.47,-7.91,7.1,.32,.16,white);
    B(side*9.29,4.47,-2,.16,.32,11.8,white);
-   B(side*6.8,.20,6.65,3.9,.34,1.48,white);
-   B(side*6.8,.54,6.65,3.65,.05,1.25,'#526c4a');
-   for(const off of [-1.2,0,1.2])sphere(x+side*6.8+off,.75,z+6.65,.43,.29,.40,'#6d9859',8,4);
+   vegetation.rectangularPlanter(geo,x+side*6.8,z+6.65,[.20,3.9,.34,1.48,white],[.54,3.65,.05,1.25,'#526c4a']);
+   vegetation.foliageRow(geo,x+side*6.8,z+6.65,[-1.2,0,1.2],{y:.75,rx:.43,ry:.29,rz:.40,color:'#6d9859',n:8,m:4});
    B(side*4.1,.20,7.75,.18,.72,.18,navy);
    B(side*4.1,.92,7.75,.19,.16,.19,'#f5e4b1');
   }
