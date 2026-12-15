@@ -1,5 +1,6 @@
 'use strict';
 const ParkSplashModels=(()=>{
+ const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../library/signage.js');
  function create(geo,ParkRides){
  const {box,rod,sphere,cylinder,quad,roof}=geo;
  // Colourful waterside pavilion; keep the existing docks and channel openings.
@@ -22,18 +23,10 @@ const ParkSplashModels=(()=>{
    box(x,3.00,z+3.53,11.58,.20,.25,cream);
    for(let i=0;i<14;i++)box(x-5.39+i*.83,2.79,z+3.53,.78,.22,.32,i%2?coral:cream);
    // Rounded crest on a dark, raised sign above the front roofline.
-   box(x,3.48,z+3.45,7.22,1.20,.36,navy);
-   box(x,3.57,z+3.66,6.98,1.00,.08,'#187f94');
+   signage.framedPanel(geo,x,[3.48,z+3.45,7.22,1.20,.36,navy],[3.57,z+3.66,6.98,1.00,.08,'#187f94']);
    box(x,4.65,z+3.45,7.36,.12,.40,cream);
    const glyphs={S:[[1,1],[0,1],[0,.52],[1,.52],[1,0],[0,0]],P:[[0,0],[0,1],[1,1],[1,.53],[0,.53]],L:[[0,1],[0,0],[1,0]],A:[[0,0],[.5,1],[1,0],null,[.22,.42],[.78,.42]],H:[[0,0],[0,1],null,[0,.5],[1,.5],null,[1,0],[1,1]]};
-   for(const [i,letter] of [...'SPLASH'].entries()){
-    let before=null;
-    for(const point of glyphs[letter]){
-     if(!point){before=null;continue}
-     const next=[x+(i-2.5)*.88+(point[0]-.5)*.55,3.77+point[1]*.64,z+3.74];
-     if(before)rod(before,next,.055,cream,6);before=next;
-    }
-   }
+   signage.strokePaths(geo,'SPLASH',glyphs,(i,point)=>[x+(i-2.5)*.88+(point[0]-.5)*.55,3.77+point[1]*.64,z+3.74],.055,cream,6);
    // A crest of sculpted water above the sign, visible from the overhead camera.
    for(const [u,h,r] of [[-1.36,4.81,.30],[-.75,5.02,.36],[0,5.19,.43],[.74,5.02,.36],[1.35,4.81,.30]]){
     sphere(x+u,h,z+3.32,r,r*1.25,.24,aqua,10,6);
@@ -88,3 +81,4 @@ const ParkSplashModels=(()=>{
  }
  return {create};
 })();
+if(typeof module!=='undefined')module.exports=ParkSplashModels;

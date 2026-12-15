@@ -14,26 +14,7 @@ const ParkFacilityModels=(()=>{
  // columns. Shell and roof share the same geometry in preview and construction.
  // Four-sided raised wayfinding sign. Geometry stays inside the footprint,
  // above the roof and clear of the public waiting area.
- function restroomSign(x,z){
-  const navy='#19485f',white='#fff9e7',gold='#edc777';
-  box(x,2.84,z,.20,1.04,.20,navy);
-  box(x,3.78,z,1.76,1.46,1.76,navy);
-  box(x,3.76,z,1.82,.11,1.82,gold);
-  box(x,5.19,z,1.82,.12,1.82,gold);
-  for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]]){
-   const P=(u,v)=>[x+dx*.892+dz*u,3.96+v,z+dz*.892-dx*u];
-   const rect=(u,v,w,h,c)=>quad(P(u,v),P(u+w,v),P(u+w,v+h),P(u,v+h),c);
-   const disk=(u,v,r,c)=>{for(let i=0;i<12;i++){const a=i*Math.PI/6,b=(i+1)*Math.PI/6;tri(P(u,v),P(u+Math.cos(a)*r,v+Math.sin(a)*r),P(u+Math.cos(b)*r,v+Math.sin(b)*r),c)}};
-   rect(-.018,.08,.036,1.04,'#70b8c2');
-   for(const [u,skirt] of [[-.42,false],[.42,true]]){
-    disk(u,.98,.125,white);
-    rect(u-.12,.49,.24,.32,white);
-    rect(u-.25,.51,.10,.27,white);rect(u+.15,.51,.10,.27,white);
-    if(skirt)tri(P(u-.24,.36),P(u+.24,.36),P(u,.80),white);
-    rect(u-.12,.09,.085,skirt?.28:.40,white);rect(u+.035,.09,.085,skirt?.28:.40,white);
-   }
-  }
- }
+ function restroomSign(x,z){signage.restroomPylon(geo,x,z,{navy:'#19485f',white:'#fff9e7',gold:'#edc777'})}
  function restroom(x,z,part){
   const cream='#e9e3d4',teal='#407c87',dark='#325d6b',tile='#c7d9d6',gold='#e9c78c';
   if(part!=='track'){
@@ -189,14 +170,10 @@ const ParkFacilityModels=(()=>{
    mark(start,.10);
    start=vertexCount();
    // Legible geometric lettering on a dark corporate fascia.
-   box(x,3.00,z+1.74,5.62,.64,.18,navy);
-   box(x,3.05,z+1.84,5.44,.50,.055,'#355b73');
+   signage.framedPanel(geo,x,[3.00,z+1.74,5.62,.64,.18,navy],[3.05,z+1.84,5.44,.50,.055,'#355b73']);
    const glyph={R:[[0,0],[0,1],[.66,1],[.8,.8],[.66,.55],[0,.55],null,[.4,.55],[.85,0]],E:[[.8,1],[0,1],[0,0],[.8,0],null,[0,.52],[.65,.52]],C:[[.8,1],[.15,1],[0,.8],[0,.2],[.15,0],[.8,0]],U:[[0,1],[0,.15],[.16,0],[.65,0],[.8,.15],[.8,1]],I:[[.1,1],[.7,1],null,[.4,1],[.4,0],null,[.1,0],[.7,0]],T:[[0,1],[.8,1],null,[.4,1],[.4,0]],M:[[0,0],[0,1],[.4,.5],[.8,1],[.8,0]],N:[[0,0],[0,1],[.8,0],[.8,1]]};
    const word='RECRUITMENT CENTRE';
-   for(let i=0;i<word.length;i++){
-    let prev=null;
-    for(const v of glyph[word[i]]||[]){if(!v){prev=null;continue}const pos=[x+(i-(word.length-1)/2)*.296+(v[0]-.4)*.27,3.12+v[1]*.32,z+1.88];if(prev)rod(prev,pos,.017,'#fff2d3',5);prev=pos;}
-   }
+   signage.strokePaths(geo,word,glyph,(i,v)=>[x+(i-(word.length-1)/2)*.296+(v[0]-.4)*.27,3.12+v[1]*.32,z+1.88],.017,'#fff2d3',5);
    // Low planters, accent lighting and a small flag at each corner.
    for(const side of [-1,1]){
     const X=x+side*3.25;
@@ -386,26 +363,7 @@ const ParkFacilityModels=(()=>{
 
  // Staff welfare shells: no visitor service, seating reservation or need relief
  // until OPS-02 registers the staff welfare activity. Shared generic assembly.
- const welfareGlyphs={
-  A:['010','101','111','101','101'],C:['111','100','100','100','111'],
-  E:['111','100','110','100','111'],F:['111','100','110','100','100'],
-  N:['101','111','111','111','101'],O:['111','101','101','101','111'],
-  S:['111','100','111','001','111'],T:['111','010','010','010','010'],
-  W:['101','101','111','111','101'],
-  M:['101','111','111','101','101'],I:['111','010','010','010','111'],D:['110','101','101','101','110'],P:['110','101','110','100','100'],
-  R:['110','101','110','101','101'],Y:['101','101','010','010','010'],
-  L:['100','100','100','100','111'],U:['101','101','101','101','111'],G:['111','100','101','101','111']
- };
- function welfareSign(x,y,z,label,pixel){
-  const width=(label.length*4-1)*pixel;
-  for(let i=0;i<label.length;i++){
-   const glyph=welfareGlyphs[label[i]];if(!glyph)continue;
-   for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(glyph[r][c]==='1'){
-    const X=x-width/2+(i*4+c)*pixel,Y=y+(4-r)*pixel;
-    quad([X,Y,z],[X+pixel*.9,Y,z],[X+pixel*.9,Y+pixel*.9,z],[X,Y+pixel*.9,z],'#f6edda');
-   }
-  }
- }
+ function welfareSign(x,y,z,label,pixel){signage.welfareText(geo,x,y,z,label,pixel)}
  function staffWelfareShell(x,z,{w,d,wallHeight,accent,label,windows}){
   const dark='#354d55',cream='#dedbd0',glass=surface('#82aeb5','glass'),metal=surface('#a2b0ad','paintedMetal');
   const front=d/2-.95,depth=d-.95;
@@ -873,10 +831,7 @@ const ParkFacilityModels=(()=>{
   B(0,2.55,4.09,3.52,.22,.94,blue);
   B(0,4.28,3.93,3.16,.39,.16,dark);
   const letters={S:[[0,1,1,1],[0,1,0,.5],[0,.5,1,.5],[1,.5,1,0],[1,0,0,0]],E:[[0,0,0,1],[0,1,1,1],[0,.5,.8,.5],[0,0,1,0]],C:[[1,1,0,1],[0,1,0,0],[0,0,1,0]],U:[[0,1,0,0],[0,0,1,0],[1,0,1,1]],R:[[0,0,0,1],[0,1,1,1],[1,1,1,.5],[1,.5,0,.5],[0,.5,1,0]],I:[[.5,0,.5,1]],T:[[0,1,1,1],[.5,1,.5,0]],Y:[[0,1,.5,.5],[1,1,.5,.5],[.5,.5,.5,0]]};
-  for(const [i,l] of [...'SECURITY'].entries())for(const [a,b,c,d] of letters[l]){
-   const start=-1.27+i*.34;
-   R([start+a*.24,4.36+b*.22,4.03],[start+c*.24,4.36+d*.22,4.03],.019,white,4);
-  }
+  signage.strokeSegments(geo,'SECURITY',letters,(i,a,b)=>{const start=-1.27+i*.34;return [x+(start+a*.24),4.36+b*.22,z+4.03]},.019,white,4);
   B(0,4.77,3.91,.94,.53,.19,navy);
   const P=(a,b)=>[x+a,5.00+b,z+4.015];
   tri(P(-.31,.20),P(-.25,-.07),P(0,-.24),gold);

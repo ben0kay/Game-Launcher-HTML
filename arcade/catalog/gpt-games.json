@@ -2898,7 +2898,7 @@
             "id": "val-01d",
             "title": "VAL-01D — Signage, symbols & mounting geometry (ChatGPT)",
             "items": [
-              "Extract reusable sign frames, panels, pylons, glyph geometry, restroom pictograms and mounting helpers from existing models; retain current symbols, colors, proportions, placement, wording and per-building choices exactly. Audit Universal Toilet, Outhouse, Premium Restroom, Staff Restroom and other signs; reuse existing shared icon sources where appropriate. Move lemonade POV glyphs into the shared library with exact output, preserving existing dynamic-price cache keys.",
+              "Implemented in v0.5.505. Shared restroom pictograms/pylon, welfare and lemonade glyphs, rod lettering and framed panels. 336 direct mesh/delay comparisons matched exactly, including lemonade price variants; existing signs and materials remain unchanged.",
               "Explicit visual parity gate: do not add male/female icons to buildings that do not already have them, replace WC text, or redesign existing icons during this refactor. Shared symbol availability enables a separate owner-approved consistency/art pass later. No new text rendering pipeline or unbounded dynamic mesh variants."
             ]
           },

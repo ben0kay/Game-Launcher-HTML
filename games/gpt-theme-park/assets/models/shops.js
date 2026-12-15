@@ -1,5 +1,6 @@
 'use strict';
 const ParkShopModels=(()=>{
+ const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('./library/furniture.js');
  function create(geo,ParkModel){
   const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount}=geo;
@@ -218,35 +219,7 @@ const ParkShopModels=(()=>{
   }
  }
  // IPD-02: local art only; the ordinary kiosk shell is unchanged.
- const signGlyphs={
-  '0':['111','101','101','101','111'],'1':['010','110','010','010','111'],
-  '2':['111','001','111','100','111'],'3':['111','001','111','001','111'],
-  '4':['101','101','111','001','001'],'5':['111','100','111','001','111'],
-  '6':['111','100','111','101','111'],'7':['111','001','010','010','010'],
-  '8':['111','101','111','101','111'],'9':['111','101','111','001','111'],
-  '$':['010','111','110','011','010'],'.':['000','000','000','000','010'],
-  'F':['111','100','110','100','100'],'R':['110','101','110','101','101'],
-  'E':['111','100','110','100','111'],'S':['111','100','111','001','111'],
-  'H':['101','101','111','101','101'],
-  'L':['100','100','100','100','111'],'M':['101','111','111','101','101'],
-  'O':['111','101','101','101','111'],'N':['101','111','111','111','101'],
-  'A':['010','101','111','101','101'],'D':['110','101','101','101','110']
- };
- function shopSign(text,x,y,z,width,height,color){
-  const pixel=Math.min(width/Math.max(1,text.length*4-1),height/5),left=x-(text.length*4-1)*pixel/2;
-  for(let i=0;i<text.length;i++){
-   const glyph=signGlyphs[text[i]];if(!glyph)continue;
-   // Merge adjacent lit cells into strokes; the old separated dots became
-   // difficult to read at a normal visitor's viewing distance.
-   for(let row=0;row<5;row++)for(let col=0;col<3;){
-    if(glyph[row][col]!=='1'){col++;continue}
-    let end=col+1;while(end<3&&glyph[row][end]==='1')end++;
-    const X=left+(i*4+col)*pixel,Y=y+(4-row)*pixel,R=X+(end-col)*pixel;
-    quad([X,Y,z],[R,Y,z],[R,Y+pixel,z],[X,Y+pixel,z],color);
-    col=end;
-   }
-  }
- }
+ function shopSign(text,x,y,z,width,height,color){signage.shopText(geo,text,x,y,z,width,height,color)}
  const lemonadeColors={teal:'#286e68',yellow:'#f4ce4c',cream:'#fff0ce',skin:'#dca481',hair:'#574036',shirt:'#fff0cd',apron:'#3b9486'};
  function lemonadeEquipment(){
   const {teal,yellow,cream}=lemonadeColors;
@@ -279,8 +252,7 @@ const ParkShopModels=(()=>{
   box(.23,1.50,.47,.10,.17,.10,surface('#b1ba94','glass'));
   box(.23,1.67,.47,.065,.035,.065,teal);
   // Hanging menu. The price itself is a bounded cached variant.
-  box(.54,1.79,1.49,.48,.26,.065,dark);
-  box(.54,1.807,1.527,.44,.225,.010,'#fff1cb');
+  signage.framedPanel(geo,.54,[1.79,1.49,.48,.26,.065,dark],[1.807,1.527,.44,.225,.010,'#fff1cb']);
   shopSign('FRESH',.54,1.965,1.539,.34,.055,teal);
   for(const X of [.37,.71])rod([X,2.05,1.49],[X,2.12,1.49],.015,metal,4);
  }
@@ -293,8 +265,7 @@ const ParkShopModels=(()=>{
    box(X,.99,1.535,.10,1.12,.024,cream);
   }
   // The existing blank lamp becomes the mounting point for a branded fascia.
-  box(0,2.10,1.86,1.65,.29,.07,dark);
-  box(0,2.123,1.901,1.59,.243,.012,cream);
+  signage.framedPanel(geo,0,[2.10,1.86,1.65,.29,.07,dark],[2.123,1.901,1.59,.243,.012,cream]);
   box(0,2.13,1.914,1.55,.018,.012,yellow);
   shopSign('LEMONADE',0,2.167,1.922,1.36,.165,teal);
   for(const X of [-.73,.73]){

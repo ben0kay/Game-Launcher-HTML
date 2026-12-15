@@ -11,6 +11,105 @@ const ParkModelSignage=(()=>{
    geo.rod([x+ax*scale,y+ay*scale,z],[x+bx*scale,y+by*scale,z],radius,color,4);
   }
  }
- return {wcLetters};
+ // Shared 3x5 glyph data; each legacy style retains its supported alphabet and spacing.
+ const glyphs={
+  "0":["111","101","101","101","111"],
+  "1":["010","110","010","010","111"],
+  "2":["111","001","111","100","111"],
+  "3":["111","001","111","001","111"],
+  "4":["101","101","111","001","001"],
+  "5":["111","100","111","001","111"],
+  "6":["111","100","111","101","111"],
+  "7":["111","001","010","010","010"],
+  "8":["111","101","111","101","111"],
+  "9":["111","101","111","001","111"],
+  "A":["010","101","111","101","101"],
+  "C":["111","100","100","100","111"],
+  "E":["111","100","110","100","111"],
+  "F":["111","100","110","100","100"],
+  "N":["101","111","111","111","101"],
+  "O":["111","101","101","101","111"],
+  "S":["111","100","111","001","111"],
+  "T":["111","010","010","010","010"],
+  "W":["101","101","111","111","101"],
+  "M":["101","111","111","101","101"],
+  "I":["111","010","010","010","111"],
+  "D":["110","101","101","101","110"],
+  "P":["110","101","110","100","100"],
+  "R":["110","101","110","101","101"],
+  "Y":["101","101","010","010","010"],
+  "L":["100","100","100","100","111"],
+  "U":["101","101","101","101","111"],
+  "G":["111","100","101","101","111"],
+  "$":["010","111","110","011","010"],
+  ".":["000","000","000","000","010"],
+  "H":["101","101","111","101","101"]
+ };
+ const welfareAlphabet="ACEFNOSTWMIDPRYLUG",shopAlphabet="0123456789$.FRESHLMONAD";
+ function welfareText(geo,x,y,z,label,pixel,color='#f6edda'){
+  const width=(label.length*4-1)*pixel;
+  for(let i=0;i<label.length;i++){
+   const ch=label[i],glyph=welfareAlphabet.includes(ch)?glyphs[ch]:null;if(!glyph)continue;
+   for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(glyph[r][c]==='1'){
+    const X=x-width/2+(i*4+c)*pixel,Y=y+(4-r)*pixel;
+    geo.quad([X,Y,z],[X+pixel*.9,Y,z],[X+pixel*.9,Y+pixel*.9,z],[X,Y+pixel*.9,z],color);
+   }
+  }
+ }
+ function shopText(geo,text,x,y,z,width,height,color){
+  const pixel=Math.min(width/Math.max(1,text.length*4-1),height/5),left=x-(text.length*4-1)*pixel/2;
+  for(let i=0;i<text.length;i++){
+   const ch=text[i],glyph=shopAlphabet.includes(ch)?glyphs[ch]:null;if(!glyph)continue;
+   for(let row=0;row<5;row++)for(let col=0;col<3;){
+    if(glyph[row][col]!=='1'){col++;continue}
+    let end=col+1;while(end<3&&glyph[row][end]==='1')end++;
+    const X=left+(i*4+col)*pixel,Y=y+(4-row)*pixel,R=X+(end-col)*pixel;
+    geo.quad([X,Y,z],[R,Y,z],[R,Y+pixel,z],[X,Y+pixel,z],color);
+    col=end;
+   }
+  }
+ }
+ // Keep each distinctive rod font's authored paths and point arithmetic.
+ function strokePaths(geo,text,font,point,radius,color,sides){
+  for(let i=0;i<text.length;i++){
+   let prev=null;
+   for(const p of font[text[i]]||[]){
+    if(!p){prev=null;continue}
+    const next=point(i,p);if(prev)geo.rod(prev,next,radius,color,sides);prev=next;
+   }
+  }
+ }
+ function strokeSegments(geo,text,font,point,radius,color,sides){
+  for(let i=0;i<text.length;i++)for(const [a,b,c,d] of font[text[i]]||[])
+   geo.rod(point(i,a,b),point(i,c,d),radius,color,sides);
+ }
+ // Frame followed by inset, with absolute Y/Z, width/height/depth/material.
+ function framedPanel(geo,x,frame,inset){
+  geo.box(x,...frame);geo.box(x,...inset);
+ }
+ // Existing universal restroom pictogram. Normal points along a cardinal face.
+ // Scale is for an intentional sign-size variant, never a building-footprint multiplier.
+ function restroomPictograms(geo,x,y,z,dx,dz,{offset=.892,scale=1,color='#fff9e7',divider='#70b8c2'}={}){
+  const P=(u,v)=>[x+dx*offset+dz*(u*scale),y+v*scale,z+dz*offset-dx*(u*scale)];
+  const rect=(u,v,w,h,c)=>geo.quad(P(u,v),P(u+w,v),P(u+w,v+h),P(u,v+h),c);
+  const disk=(u,v,r,c)=>{for(let i=0;i<12;i++){const a=i*Math.PI/6,b=(i+1)*Math.PI/6;geo.tri(P(u,v),P(u+Math.cos(a)*r,v+Math.sin(a)*r),P(u+Math.cos(b)*r,v+Math.sin(b)*r),c)}};
+  rect(-.018,.08,.036,1.04,divider);
+  for(const [u,skirt] of [[-.42,false],[.42,true]]){
+   disk(u,.98,.125,color);
+   rect(u-.12,.49,.24,.32,color);
+   rect(u-.25,.51,.10,.27,color);rect(u+.15,.51,.10,.27,color);
+   if(skirt)geo.tri(P(u-.24,.36),P(u+.24,.36),P(u,.80),color);
+   rect(u-.12,.09,.085,skirt?.28:.40,color);rect(u+.035,.09,.085,skirt?.28:.40,color);
+  }
+ }
+ function restroomPylon(geo,x,z,{navy,white,gold}){
+  geo.box(x,2.84,z,.20,1.04,.20,navy);
+  geo.box(x,3.78,z,1.76,1.46,1.76,navy);
+  geo.box(x,3.76,z,1.82,.11,1.82,gold);
+  geo.box(x,5.19,z,1.82,.12,1.82,gold);
+  for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]])
+   restroomPictograms(geo,x,3.96,z,dx,dz,{color:white});
+ }
+ return {wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,restroomPictograms,restroomPylon};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelSignage;

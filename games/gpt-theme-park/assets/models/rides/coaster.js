@@ -1,5 +1,6 @@
 'use strict';
 const ParkCoasterModels=(()=>{
+ const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../library/signage.js');
  function create(geo,ParkModel,ParkCoaster,ParkRides){
  const {box,rod,sphere,cylinder,quad,tri,roof,disk,vertexCount,appendPose}=geo;
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
@@ -83,9 +84,9 @@ const ParkCoasterModels=(()=>{
   for(const Z of [roofZ-half,roofZ+half]){box(x,base-.02,Z,17.0,.17,.18,gold);box(x,base+.16,Z,17.0,.10,.12,navy)}
   // Sculpted aviation-style marquee. Letter strokes are geometry, not pixel blocks.
   const signZ=z+11.57;
-  box(x,3.80,signZ,10.5,1.58,.37,navy);box(x,3.89,signZ+.19,10.15,1.40,.10,gold);box(x,3.98,signZ+.255,9.87,1.22,.06,'#204b68');
+  signage.framedPanel(geo,x,[3.80,signZ,10.5,1.58,.37,navy],[3.89,signZ+.19,10.15,1.40,.10,gold]);box(x,3.98,signZ+.255,9.87,1.22,.06,'#204b68');
   const letters={S:[[.82,1],[.18,1],[0,.82],[0,.61],[.18,.50],[.64,.50],[.82,.36],[.82,.17],[.64,0],[0,0]],K:[[0,0],[0,1],null,[.82,1],[0,.47],[.84,0]],Y:[[0,1],[.42,.53],[.84,1],null,[.42,.53],[.42,0]],L:[[0,1],[0,0],[.84,0]],O:[[.19,0],[0,.18],[0,.82],[.19,1],[.65,1],[.84,.82],[.84,.18],[.65,0],[.19,0]],P:[[0,0],[0,1],[.66,1],[.84,.83],[.84,.65],[.66,.49],[0,.49]]};
-  for(const [i,ch] of [...'SKYLOOP'].entries()){let prev=null;for(const pt of letters[ch]){if(!pt){prev=null;continue}const v=[x+(i-3)*1.12+(pt[0]-.42)*.94,4.19+pt[1]*.84,signZ+.296];if(prev)rod(prev,v,.065,'#fff3cf',6);prev=v}}
+  signage.strokePaths(geo,'SKYLOOP',letters,(i,pt)=>[x+(i-3)*1.12+(pt[0]-.42)*.94,4.19+pt[1]*.84,signZ+.296],.065,'#fff3cf',6);
   for(const side of [-1,1]){const X=x+side*4.60;rod([X-side*.31,4.57,signZ+.30],[X+side*.16,4.86,signZ+.30],.06,'#72d2e1',5);rod([X-side*.31,4.57,signZ+.30],[X+side*.16,4.28,signZ+.30],.06,'#72d2e1',5)}
   for(let i=0;i<13;i++)sphere(x+(i-6)*.76,3.91,signZ+.31,.06,.06,.035,'#ffe3a0',6,4);
   }
@@ -144,3 +145,4 @@ const ParkCoasterModels=(()=>{
  }
  return {create};
 })();
+if(typeof module!=='undefined')module.exports=ParkCoasterModels;

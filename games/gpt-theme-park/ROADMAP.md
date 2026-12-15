@@ -2824,9 +2824,9 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### VAL-01D — Signage, symbols & mounting geometry (ChatGPT)
 
-**Planned** · `val-01d`
+**Implemented in v0.5.505** · `val-01d`
 
-- Extract reusable sign frames, panels, pylons, glyph geometry, restroom pictograms and mounting helpers from existing models; retain current symbols, colors, proportions, placement, wording and per-building choices exactly. Audit Universal Toilet, Outhouse, Premium Restroom, Staff Restroom and other signs; reuse existing shared icon sources where appropriate. Move lemonade POV glyphs into the shared library with exact output, preserving existing dynamic-price cache keys.
+- Migrated restroom pictograms/pylon, shared welfare and lemonade 3×5 glyph data with distinct drawing styles, recruitment/Security/Skyloop/Splash rod lettering, and framed panels through `assets/models/library/signage.js`. Retained authored font paths, mount positions and existing price keys. 336 direct before/after mesh/delay captures matched exactly; full CI and live visual checks pending. Bespoke emblems and unique sign silhouettes remain with their owners.
 - Explicit visual parity gate: do not add male/female icons to buildings that do not already have them, replace WC text, or redesign existing icons during this refactor. Shared symbol availability enables a separate owner-approved consistency/art pass later. No new text rendering pipeline or unbounded dynamic mesh variants.
 
 ### VAL-01E — Fences, railings & structural trim (ChatGPT)
