@@ -711,7 +711,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  // Saved paid coaster routes retain their geometry; readiness revalidates it for repair.
  for(const owner of new Set(out.builds.filter(b=>b.id==='queue').map(b=>b.owner))){const q=queueInfo(out,owner,map);if(!q||!same(q.entry,q.chain[0]))return null;for(let i=0;i<q.chain.length;i++){const b=q.chain[i];if(b.order!==i||i>0&&!adjacent(b,q.chain[i-1]))return null}}
  if(Array.isArray(s.staff)){
-  const staff=[],seen=new Set(),claimed=new Set();
+  const staff=[],seen=new Set(),claimed=new Map();
   for(const raw of s.staff){
    if(!raw||!Object.hasOwn(staffCandidates,raw.id)||seen.has(raw.id))continue;
    const record={id:raw.id,home:typeof raw.home==='string'&&/^-?\d+:-?\d+$/.test(raw.home)?raw.home:''};

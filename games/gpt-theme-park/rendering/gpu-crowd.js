@@ -55,10 +55,13 @@ const ParkGpuCrowd=(()=>{
   return {vertex:'#define PARK_SUNLIGHT\nprecision highp float;\n'+worldVertex.replace(header,atlasInputs).replace(normalAttribute,'').replace(beginning,'void main(){float aDelay=0.0;vWaterDistance=aDelay;'+poseSource).replace(normalStart,normalSource),fragment:'#define PARK_SUNLIGHT\n'+worldFragment};
  }
  const finiteAxis=a=>a&&a.length===3&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&Number.isFinite(a[2]);
- const supportedPose=g=>Number.isFinite(g.x)&&Number.isFinite(g.z)&&Number.isFinite(g.scale)&&g.scale>0&&Number.isFinite(g.y??0)&&
-  (g.rideBasis?Number.isFinite(g.y)&&finiteAxis(g.rideBasis.right)&&finiteAxis(g.rideBasis.up)&&finiteAxis(g.rideBasis.forward):Number.isFinite(g.heading));
+ function supportedPose(g){
+  const basis=g.rideBasis??g.medicalBasis;
+  return Number.isFinite(g.x)&&Number.isFinite(g.z)&&Number.isFinite(g.scale)&&g.scale>0&&Number.isFinite(g.y??0)&&
+   (basis?Number.isFinite(g.y)&&finiteAxis(basis.right)&&finiteAxis(basis.up)&&finiteAxis(basis.forward):Number.isFinite(g.heading));
+ }
  function writeInstance(dst,o,g,slot,animate){
-  const basis=g.rideBasis,walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&Number.isFinite(g.walk);
+  const basis=g.rideBasis??g.medicalBasis,walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&Number.isFinite(g.walk);
   const phase=walking?Math.sin(g.walk):0;
   dst[o++]=g.x;dst[o++]=(g.y||0)+(basis?0:Math.abs(phase)*.055);dst[o++]=g.z;dst[o++]=slot;
   dst[o++]=phase*.11;dst[o++]=walking?Math.sin(g.walk+Math.PI)*.11:0;dst[o++]=walking?.48*g.scale:0;

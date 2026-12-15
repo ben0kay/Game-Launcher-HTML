@@ -1055,7 +1055,7 @@ Idea 13 — Security cameras is a historical cross-reference to SEC-02/03; Idea 
 
 ### Idea 06 — Trauma Centre, medics & medical response
 
-**In progress · MED-01 implemented** · `gpt-park-extra-06`
+**In progress · MED-03 implemented** · `gpt-park-extra-06`
 
 Build upon the existing game rather than recreating it. Consolidates former Ideas 06 and 07 into one medical plan; Idea 06 keeps its existing stable ID, Idea 07 is retired and later idea numbers stay unchanged. Implement only the selected phase.
 
@@ -1088,7 +1088,7 @@ MED-02 building pass — v0.5.477: buildable `trauma_centre` under Facilities �
 
 #### MED-03 — Major/critical response, coordinated transport & recovery (Codex)
 
-**Planned** · `med-03`
+**Implemented in v0.5.485** · `med-03`
 
 - Extend the existing dispatcher with a reusable bounded coordinated-job/group reservation contract only where necessary. Major: one medic stabilizes the visitor and escorts them to a reachable Trauma Centre at a controlled pace; recovery 1–2 park hours. Critical: first medic stabilizes, second joins, both transport the patient as one coordinated stretcher movement to a reserved bed; recovery 3–5 park hours. Critical > major > minor priority; avoid deadlocks and duplicate patient/worker/bed claims. Use actual path reachability and one shared route for the moving group. Two medics initially; no third required.
 - Make centre admission, recovery, staffing and discharge authoritative using the existing facility, staff, clock and persistence systems. Care requires eligible staffing, with medics released from escort/carrying after safe handover and available for other jobs when not required for care. Major patients may resume or leave after recovery; critical patients safely leave after discharge. Handle full/closed/disconnected centre, missing second medic, interruptions, welfare, payroll, park closing, movement/topology edits, dismissal, save/load and bounded nonfatal assisted departure when care cannot be delivered. Never teleport through invalid routes or leave a half-claimed team.

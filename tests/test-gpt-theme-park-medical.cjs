@@ -55,11 +55,15 @@ function sample(category){
  const service=Medical.create({network:()=>graph,release:guest=>{guest.stage='wandering'},seed:70});
  for(let i=1;i<=100_000;i++){
   const incident=service.rideCompleted(patient(i,key(19,37)),{build:{id:'fixture'}},{catalogueGroup:category});
-  if(incident){assert.equal(incident.severity,'minor');service.cancel(incident.id);}
+  if(incident){assert(Object.hasOwn(Definitions.severities,incident.severity));service.cancel(incident.id);}
  }
  assert.equal(service.statistics().checks,100_000);
  assert(service.recent().length<=64);
- for(const severity of ['major','critical'])assert.equal(service.register(patient(0,key(19,37)),{source:{type:'fixture'},severity}),null);
+ for(const severity of ['major','critical']){
+  const incident=service.register(patient(0,key(19,37)),{source:{type:'fixture'},severity});
+  assert.equal(incident.severity,severity);
+  service.cancel(incident.id);
+ }
  return service.snapshot();
 }
 const thrill=sample('thrill'),gentle=sample('gentle');

@@ -96,12 +96,12 @@ const ParkDebug=(()=>{
   cheats.className=perfPage.className='debug-page';cheats.append(cash,unlock,status,weatherTitle,weatherGrid,weatherHint,spawnTitle,spawnGrid,cancel,spawnStatus);
   const securityStatus=document.createElement('output');
   const medicalStatus=document.createElement('output');
-  const injure=button('Trigger minor injury',()=>{
-   const incident=getVisitors()?.triggerMedical?.();
+  const injure=['minor','major','critical'].map(severity=>button('Trigger '+severity+' injury',()=>{
+   const incident=getVisitors()?.triggerMedical?.(undefined,severity);
    status.textContent=incident?(incident.pending?'First aid will trigger at the next path tile for ':'First aid requested for ')+incident.guest.name:'No eligible visitor on public paving';
    securityRefresh=0;invalidate();
-  });
-  cheats.append(securityStatus,injure,medicalStatus);
+  }));
+  cheats.append(securityStatus,...injure,medicalStatus);
   let securityRefresh=0;
   const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration});
   let tab='cheats';

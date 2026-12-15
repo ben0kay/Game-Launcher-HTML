@@ -148,11 +148,16 @@ const ParkInspectorShared=(()=>{
     const meter=$('medical-capacity-meter'),percent=Math.round(100*occupied/capacity);
     if(meter.style.width!==percent+'%')meter.style.width=percent+'%';
     meter.parentElement.setAttribute('aria-valuenow',String(percent));
-    text('medical-bed-count',occupied+' / '+capacity+' beds occupied');
+    text('medical-bed-count',occupied+' / '+capacity+' occupied · '+(info?.reserved??0)+' reserved');
     text('medical-access',construction?'Under construction':!info?.connected?'Connect paving at the centre of the patient entrance':info.ready?'Entrance connected · building ready':'Building unavailable');
-    text('medical-admission-status','Admissions disabled · '+capacity+' planned beds · '+i.medicalFacility.standby.length+' future standby posts');
+    text('medical-admission-status',!info?.ready?'Admissions unavailable':info.busy?'All beds allocated':'Admissions open');
+    text('medical-care-status',info?.careStaff?'On care duty '+info.careStaff:occupied?'Recovery paused awaiting a medic':'No patients in recovery');
+    text('medical-bed-status',info?.bedStatus.map(b=>(b.index+1)+' '+b.state+(b.patient?' ('+b.patient+')':'')).join(' · ')??'');
    },
-   summary:()=> 'Trauma care preparation · patient transport and admissions arrive in MED-03'};
+   summary:({b,visitors})=>{
+    const info=visitors?.facilities?.medical?.info(b);
+    return (info?.available?'Admissions open':'Admissions unavailable')+' · '+(info?.occupied??0)+' occupied · '+(info?.reserved??0)+' reserved';
+   }};
   return [utilities,sanitation,receiver,securityOffice,securityCamera,medicalFacility,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
  return {create};

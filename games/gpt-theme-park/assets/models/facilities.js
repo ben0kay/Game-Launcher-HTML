@@ -976,7 +976,11 @@ const ParkFacilityModels=(()=>{
    cameraHeadMesh??=cameraHeadUpload(()=>securityCameraHead(0,0));
    mesh(cameraHeadMesh,0,-1,0,undefined,tint,{x,y:0,z,side:[c,0,-s],up:[0,1,0],forward:[s,0,c]});
   }};
-  return {restroomSign,restroom,models:{
+  function medicalStretcher(){
+   box(0,.54,0,.66,.12,1.85,'#37576a');
+   box(0,.66,0,.56,.08,1.56,'#e7ebdf');
+  }
+  return {restroomSign,restroom,medicalStretcher,models:{
    security_camera:{build:({x,z,b,preview})=>securityCamera(x,z,!b||preview||ParkModel.constructing(b)),motion:cameraMotion},
    trauma_centre:{build:({x,z})=>traumaCentre(x,z)},
    security_office:{build:({x,z})=>securityOffice(x,z)},

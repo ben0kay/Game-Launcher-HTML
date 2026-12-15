@@ -234,7 +234,7 @@ const ParkVisitors=(()=>{
   }):null;
   let savedMedical=park?.medical,pendingMedical=null;
   const medical=medicalOptions===false?null:Medical.create({
-   ...medicalOptions,network:()=>net,release:releasePatient,saved:savedMedical,
+   ...medicalOptions,network:()=>net,release:releasePatient,saved:savedMedical,facilities:facilities.medical,
    canHold:g=>!incidents?.held(g)&&!waste.isEating(g),
    onIncident(incident){
     incidents?.removeGuest(incident.guest);
@@ -244,9 +244,11 @@ const ParkVisitors=(()=>{
   if(park&&medical)Object.defineProperty(park,'medical',{
    enumerable:true,configurable:true,get:()=>savedMedical??medical.snapshot()
   });
-  function releasePatient(g,reason){
+  function releasePatient(g,reason,severity){
    g.stage='wandering';g.turnWait=0;g.thinkIn=0;g.thought='curious';
+   g.y=0;g.target=null;
    if(reason==='park-closed')g.departureReason??='parkClosed';
+   if(['critical-discharge','care-unavailable'].includes(reason)||['timeout','cancelled'].includes(reason)&&severity!=='minor')g.departureReason??='medicalAssistance';
    if(reason!=='path-unavailable'&&net.distance[g.node]>=0)return;
    // A disconnected patient leaves through a reachable gate with assistance.
    g.departureReason??='medicalAssistance';
@@ -454,9 +456,9 @@ const ParkVisitors=(()=>{
   }
   function chooseNext(g){
    if(g.stage===Medical.stage||incidents?.held(g))return;
-   if(pendingMedical===g){
-    pendingMedical=null;
-    if(parkOpen()&&!g.departureReason&&medical.register(g,{source:{type:'debug'}}))return;
+   if(pendingMedical?.guest===g){
+    const {severity}=pendingMedical;pendingMedical=null;
+    if(parkOpen()&&!g.departureReason&&medical.register(g,{source:{type:'debug'},severity}))return;
    }
    // Decisions use needs accrued through the current movement step.
    if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
@@ -738,7 +740,7 @@ const ParkVisitors=(()=>{
    const cleanupMark=prof?.mark();
    // Providers can mark guests gone, including ones visited earlier in the loop.
    // Check the final population rather than relying solely on movement events.
-   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);blockedDepartures.delete(g);if(pendingMedical===g)pendingMedical=null;security?.release(g);incidents?.removeGuest(g);if(g.family){const members=families.get(g.groupId);members?.delete(g);if(!members?.size)families.delete(g.groupId)}if(g.arrivalType==='car'&&carGroups.has(g.groupId)){const remaining=carGroups.get(g.groupId)-1;if(remaining>0)carGroups.set(g.groupId,remaining);else carGroups.delete(g.groupId)}onVisitorRemoved?.(g);return false});
+   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);blockedDepartures.delete(g);if(pendingMedical?.guest===g)pendingMedical=null;security?.release(g);incidents?.removeGuest(g);if(g.family){const members=families.get(g.groupId);members?.delete(g);if(!members?.size)families.delete(g.groupId)}if(g.arrivalType==='car'&&carGroups.has(g.groupId)){const remaining=carGroups.get(g.groupId)-1;if(remaining>0)carGroups.set(g.groupId,remaining);else carGroups.delete(g.groupId)}onVisitorRemoved?.(g);return false});
    prof?.end('visitorCleanup',cleanupMark);
    if(prof?.count){
     const m=cadence.metrics;
@@ -774,14 +776,14 @@ const ParkVisitors=(()=>{
    if(insights){result.insights=insights.snapshot();result.meanVisitSeconds=visitDurationSamples?visitDurationSum/visitDurationSamples:null;result.visitDurationSamples=visitDurationSamples;result.departureLabels=departureLabels;}
    return result;
   }
-  function triggerMedical(guest){
+  function triggerMedical(guest,severity='minor'){
    if(!medical||!parkOpen())return null;
    const canRequest=g=>g.inside&&g.stage==='wandering'&&!g.departureReason&&
     (medical.eligible(g)||net.distance[g.target]>=0);
    const patient=guest??guests.find(canRequest);
    if(!patient||!guests.includes(patient)||!canRequest(patient))return null;
-   if(medical.eligible(patient))return medical.register(patient,{source:{type:'debug'}});
-   pendingMedical=patient;
+   if(medical.eligible(patient))return medical.register(patient,{source:{type:'debug'},severity});
+   pendingMedical={guest:patient,severity};
    return {guest:patient,pending:true};
   }
   return {medical,triggerMedical,setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};

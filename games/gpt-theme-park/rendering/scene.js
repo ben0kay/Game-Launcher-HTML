@@ -72,7 +72,9 @@ const ParkScene=(()=>{
  const {tree}=treeModels,{flower}=flowerModels,{bench}=furnitureModels,{lamp}=decorModels;
  const sceneryVariants={...treeModels.variants,...flowerModels.variants,...shrubModels.variants,...furnitureModels.variants,...decorModels.variants};
  const {kiosk,models:shopModels}=ParkShopModels.create(geo,ParkModel);
- const {models:facilityModels}=ParkFacilityModels.create(geo,ParkModel);
+ const {models:facilityModels,medicalStretcher}=ParkFacilityModels.create(geo,ParkModel);
+ let stretcherMesh;
+ const stretcherPose={x:0,y:0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]};
  const rideMeshes=new Map();
  function clearRideMeshes(){for(const record of rideMeshes.values())releaseBuffer(record.mesh.buffer);rideMeshes.clear();rideKey=null;}
  // Geometry-only fields; changing condition, queues, payments or clocks must not upload meshes.
@@ -497,6 +499,14 @@ const ParkScene=(()=>{
  shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh,pose);prof?.end('shadows',shadowMark);
  }
  if(wasteRenderer.size)wasteRenderer.draw(mesh,(perspective||view).sphereVisibility(size.w,size.h));
+ if(waste?.medical?.hasTransport())for(const group of waste.medical.transportPoses()){
+  if(!group.critical||vehicleVisibility&&!vehicleVisibility(group.x,group.y+.6,group.z,1.5))continue;
+  stretcherMesh??=upload(medicalStretcher);
+  const c=Math.cos(group.heading),s=Math.sin(group.heading),p=stretcherPose;
+  p.x=group.x;p.y=group.y;p.z=group.z;
+  p.side[0]=c;p.side[2]=-s;p.forward[0]=s;p.forward[2]=c;
+  mesh(stretcherMesh,0,-1,0,undefined,0,p);
+ }
  if(lighting.night>0)groundLights.draw(builds,revision,lighting.night,(perspective||view).sphereVisibility(size.w,size.h),mesh);
  if(animate&&waterMesh?.count){
   gl.uniform1f(loc.uWaterFlow,1);
@@ -555,6 +565,6 @@ const ParkScene=(()=>{
  return Math.round(triangles);
 
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();immersive.clear();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();releaseMesh(stretcherMesh);stretcherMesh=null;immersive.clear();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,immersiveDetailPending:()=>immersive.pending,immersiveDetailAnimating:()=>immersive.animating,captureFeed,releaseFeedTarget,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,transportConstructionAnimating:transportConstruction.animating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

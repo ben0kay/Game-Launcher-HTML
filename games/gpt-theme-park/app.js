@@ -515,7 +515,7 @@
   securityOffices=ParkSecurityOffices.create(M);
   securityCameras=ParkSecurityCameras.create(M,securityOffices,visitors.securityIncidents.coverage,{clock:()=>ParkCalendar.toSimulationSeconds(state.minutes)});
   crew=ParkStaff.create(state,Math.random,{onRetrofitComplete,onRetention:notifyRetention,
-   groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors,jobProviders:[visitors.securityResponse,visitors.medical.provider],
+   groundMess:()=>visitors.groundMess,wasteFacilities:()=>visitors,jobProviders:[visitors.securityResponse,visitors.medical.provider,visitors.facilities.medical.staffProvider],
    influence:visitors.influence});
   closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');
   $('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();
@@ -926,8 +926,9 @@
   $('staff-retention-status').textContent=retentionStatus;
   $('staff-retention-status').toggleAttribute('data-retention-warning',retention.warning||retention.leaving);
   const attendant=worker.roleId==='ride_attendant';
-  $('staff-assignment-actions').hidden=!attendant;
-  $('staff-assign-ride').textContent=worker.record.assignment?'Reassign ride':'Assign ride';
+  const medic=worker.roleId==='medic';
+  $('staff-assignment-actions').hidden=!attendant&&!medic;
+  $('staff-assign-ride').textContent=(worker.record.assignment?'Reassign ':'Assign ')+(medic?'Trauma Centre':'ride');
   $('staff-clear-assignment').hidden=!worker.record.assignment;
   const assigned=worker.record.assignment;
   $('staff-assignment-label').textContent=assigned?(M.items[assigned.assetId]?.name??'Ride')+' · '+assigned.owner:'Automatic assignment';
@@ -1065,7 +1066,7 @@
   toast(assigned?'CCTV assigned to Security Office':draft.camera.securityOfficeKey?'Previous office assignment retained':'Camera unassigned · inactive');invalidate();
  }
  function startAssignment(worker,returnTo){
-  if(!worker||worker.roleId!=='ride_attendant')return false;
+  if(!worker||!['ride_attendant','medic'].includes(worker.roleId))return false;
   // Clear unrelated selection before starting; no simulation tick occurs
   // between closing recruitment and arming the paused placement tool.
   closeGuest();closeStaff();closeStructure();clearTool();showInsight(null);
@@ -1079,7 +1080,8 @@
  function previewAssignment(){
   const draft=assignmentSelection.draft;if(!draft)return;
   ghost=draft.ghost;
-  statusText('Assign '+draft.worker.name+' · '+(draft.targets.size?'Select a glowing ride or link icon ('+draft.targets.size+' available)':'No reachable vacant rides')+(draft.worker.record.assignment?' · Cancel to retain assignment':' · Skip for automatic assignment'));
+  const target=draft.worker.roleId==='medic'?'Trauma Centre':'ride';
+  statusText('Assign '+draft.worker.name+' · '+(draft.targets.size?'Select a highlighted '+target+' ('+draft.targets.size+' available)':'No reachable '+target+' with an available post')+(draft.worker.record.assignment?' · Cancel to retain assignment':' · Skip for automatic assignment'));
  }
  function pickAssignment(p){
   const draft=assignmentSelection.draft;
@@ -1602,7 +1604,7 @@
    if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paint({camera:cameraAssignment.camera,targets:cameraAssignment.targets,pointer:lastPointer,hover:cameraOfficeAt(lastPointer),motion});
   }else if(assignmentSelection.active){
    const draft=assignmentSelection.draft,worker=draft.worker;
-   if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paintTargets({sourcePoint:{x:worker.x,y:(worker.y??0)+1.7*(worker.scale??1),z:worker.z},targets:draft.targets,pointer:lastPointer,hover:linkTargetAt(lastPointer,draft.targets),motion,targetLabel:'LINK RIDE'});
+   if(drawn||!cameraLinkOverlay.visible)cameraLinkOverlay.paintTargets({sourcePoint:{x:worker.x,y:(worker.y??0)+1.7*(worker.scale??1),z:worker.z},targets:draft.targets,pointer:lastPointer,hover:linkTargetAt(lastPointer,draft.targets),motion,targetLabel:worker.roleId==='medic'?'LINK CENTRE':'LINK RIDE'});
   }else if(!placementActive()&&!patrolDraft&&selectedStructure&&M.items[selectedStructure.id]?.securityCamera){
    const connection=securityCameras?.info(selectedStructure);
    if(connection?.office&&selectedStructure.securityOfficeKey===M.ownerKey(connection.office)){

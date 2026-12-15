@@ -4,16 +4,19 @@ const ParkMedicalIncidents=(()=>{
  const D=typeof ParkMedicalDefinitions!=='undefined'?ParkMedicalDefinitions:require('./definitions.js');
  const Persistence=typeof ParkMedicalPersistence!=='undefined'?ParkMedicalPersistence:require('./persistence.js');
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
+ const Advanced=typeof ParkAdvancedMedical!=='undefined'?ParkAdvancedMedical:require('./advanced-response.js');
  const stage='medicalPatient';
  function create({network,release,canHold=()=>true,saved,seed=D.defaults.seed,
   treatmentMinutes=D.defaults.treatmentMinutes,maxWaitMinutes=D.defaults.maxWaitMinutes,
-  riskModifier=()=>1,onIncident=()=>{}}){
+  riskModifier=()=>1,onIncident=()=>{},facilities}){
   const active=new Map(),history=[];
   const treatmentTime=Number.isFinite(treatmentMinutes)&&treatmentMinutes>0?treatmentMinutes:D.defaults.treatmentMinutes;
   const waitLimit=Number.isFinite(maxWaitMinutes)&&maxWaitMinutes>0?maxWaitMinutes:D.defaults.maxWaitMinutes;
   let rng=saved?.rng??seed>>>0,serial=saved?.serial??0,cursor=0,checks=0;
   let resolved=saved?.resolved??0,unmet=saved?.unmet??0;
   const reachable=entry=>Number.isInteger(entry)&&network().paths.has(entry)&&network().distance[entry]>=0;
+  const advanced=Advanced.create(facilities,network,reachable);
+  const medicalRandom=()=>{rng=D.roll(rng);return rng/0x100000000;};
   function eligible(guest){
    return guest.inside&&guest.stage==='wandering'&&guest.target===null&&reachable(guest.node)&&canHold(guest);
   }
@@ -23,54 +26,86 @@ const ParkMedicalIncidents=(()=>{
    const incident={id:restored?.id??++serial,patientId:guest.id,guest,severity,
     source:Persistence.source(source),entry:guest.node,
     elapsed:restored?.elapsed??0,waiting:restored?.waiting??0,progress:restored?.progress??0,job:null,
-    get status(){return this.outcome??(this.job?.phase==='work'?'treating':this.job?'assigned':'waiting');},
+    get status(){
+     if(this.outcome)return this.outcome;
+     if(this.team){
+      if(this.phase!=='response')return this.phase;
+      return this.team.jobs.some(j=>j?.phase==='work')?
+       this.progress<D.severities[this.severity].stabilization?'stabilizing':'awaiting-transport':
+       this.team.jobs.some(Boolean)?'assigned':'waiting';
+     }
+     return this.job?.phase==='work'?'treating':this.job?'assigned':'waiting';
+    },
     requiredStaff:D.severities[severity].requiredStaff};
    guest.stage=stage;
    guest.thought='medicalWaiting';
+   if(severity!=='minor')advanced.initialize(incident,restored);
    active.set(incident.id,incident);
    if(!restored)onIncident(incident);
    return incident;
   }
   function rideCompleted(guest,ride,asset){
    // The discharge event owns the roll; no queue, refund or per-tick rolls.
-   rng=D.roll(rng);checks++;
+   const roll=medicalRandom();checks++;
    const modifier=riskModifier({guest,ride,asset});
-   if(rng/0x100000000>=Math.min(1,D.risk(asset)*(Number.isFinite(modifier)?Math.max(0,modifier):1)))return null;
-   return register(guest,{source:{type:'ride',id:ride.id??ride.build.id,assetId:ride.build.id}});
+   if(roll>=Math.min(1,D.risk(asset)*(Number.isFinite(modifier)?Math.max(0,modifier):1)))return null;
+   const weights=Object.entries(D.severities).filter(([,rule])=>rule.enabled);
+   let sample=medicalRandom()*weights.reduce((sum,[,rule])=>sum+rule.weight,0);
+   const severity=weights.find(([,rule])=>(sample-=rule.weight)<0)?.[0]??'minor';
+   return register(guest,{severity,source:{type:'ride',id:ride.id??ride.build.id,assetId:ride.build.id}});
   }
   function finish(incident,outcome,reason){
    if(!active.delete(incident.id))return false;
    incident.outcome=outcome;
+   if(incident.team)advanced.finish(incident);
    if(outcome==='resolved')resolved++;
    else unmet++;
    history.push({id:incident.id,patientId:incident.patientId,source:incident.source,
     severity:incident.severity,outcome,reason,elapsed:incident.elapsed,waiting:incident.waiting});
    if(history.length>D.defaults.historyLimit)history.shift();
-   if(incident.guest.stage===stage)release(incident.guest,reason);
+   if(incident.guest.stage===stage)release(incident.guest,reason,incident.severity);
    return true;
   }
   function update(minutes,open){
    for(const incident of active.values()){
     incident.elapsed+=minutes;
+    if(incident.guest.stage!==stage){finish(incident,'unmet','patient-unavailable');continue;}
+    if(incident.team){
+     advanced.update(incident,minutes,open,(outcome,reason)=>finish(incident,outcome,reason),medicalRandom);
+     if(!active.has(incident.id))continue;
+     if(incident.phase==='response'&&incident.waiting>=waitLimit)advanced.assist(incident,'timeout');
+     else if(incident.phase==='response'){
+      incident.guest.thought=incident.status==='stabilizing'?'medicalTreatment':
+       incident.status==='assigned'?'medicalResponding':'medicalWaiting';
+     }else if(incident.phase==='recovering')incident.guest.thought='medicalRecovery';
+     else if(incident.phase==='discharging')incident.guest.thought='medicalDischarge';
+     continue;
+    }
     if(incident.status!=='treating')incident.waiting+=minutes;
-    if(incident.guest.stage!==stage)finish(incident,'unmet','patient-unavailable');
-    else if(!open)finish(incident,'unmet','park-closed');
+    if(!open)finish(incident,'unmet','park-closed');
     else if(!reachable(incident.entry))finish(incident,'unmet','path-unavailable');
     else if(incident.waiting>=waitLimit)finish(incident,'unmet','timeout');
    }
   }
   function* requests(){
    // Rotate same-severity calls so repeated unreachable requests cannot starve newer ones.
-   const pending=[...active.values()].filter(i=>!i.job);
+   const pending=[...active.values()].filter(i=>i.team?i.phase==='response'&&!i.team.jobs.every(Boolean):!i.job);
    pending.sort((a,b)=>D.severities[b.severity].priority-D.severities[a.severity].priority||
+    Number(b.team?.jobs.some(Boolean)??false)-Number(a.team?.jobs.some(Boolean)??false)||
     (a.id<=cursor)-(b.id<=cursor)||a.id-b.id);
-   yield* pending;
+   for(const incident of pending){
+    if(!incident.team){yield {incident};continue;}
+    const jobs=incident.team.jobs;
+    if(!jobs[0])yield {incident,slot:0};
+    else if(jobs[0].phase==='work')for(let slot=1;slot<jobs.length;slot++)if(!jobs[slot])yield {incident,slot};
+   }
   }
   const provider={
    id:'medical-response',label:'Treating',roleIds:['medic'],priority:90,
-   requested:{limit:4,routeBudget:512,travelTime:true},requests,
-   target(incident){
+   requested:{limit:4,routeBudget:512,travelTime:true,interruptIdle:true},requests,
+   target({incident,slot}){
     cursor=incident.id;
+    if(incident.team)return advanced.target(incident,slot,()=>active.get(incident.id)===incident);
     const {id,guest,entry}=incident;
     return {key:id,entry,label:guest.name??'visitor',routeCache:incident,
      safe:()=>active.get(id)===incident&&guest.stage===stage&&guest.node===entry&&reachable(entry),
@@ -93,25 +128,45 @@ const ParkMedicalIncidents=(()=>{
    thoughts:{
     medicalWaiting:{icon:'✚',art:'medical-cross',label:'Waiting for first aid',tone:'negative',color:'#f27979',persistent:true,pulse:'waiting'},
     medicalResponding:{icon:'✚',art:'medical-cross',label:'Medic on the way',tone:'need',color:'#e5b65b',persistent:true,pulse:'waiting'},
+    medicalTransport:{icon:'✚',art:'medical-cross',label:'Going to the Trauma Centre',tone:'need',color:'#e5b65b',persistent:true},
+    medicalRecovery:{icon:'✚',art:'medical-cross',label:'Recovering in the Trauma Centre',tone:'positive',color:'#65bd84',persistent:true},
+    medicalDischarge:{icon:'✚',art:'medical-cross',label:'Leaving medical care',tone:'positive',color:'#65bd84',persistent:true},
     medicalTreatment:{icon:'✚',art:'medical-cross',label:'Receiving first aid',tone:'positive',color:'#65bd84',persistent:true,pulse:'treatment'}
    }
   };
   function snapshot(){
    return {rng,serial,resolved,unmet,active:[...active.values()].map(i=>({
     id:i.id,patientId:i.patientId,entry:i.entry,source:i.source,severity:i.severity,
-    elapsed:i.elapsed,waiting:i.waiting,progress:i.progress,patient:Persistence.patient(i.guest)
+    elapsed:i.elapsed,waiting:i.waiting,progress:i.progress,patient:Persistence.patient(i.guest),...advanced.saved(i)
    }))};
   }
   function statistics(){
    let assigned=0,treating=0;
    for(const i of active.values()){
-    if(i.job)assigned++;
-    if(i.job?.phase==='work')treating++;
+    assigned+=i.team?i.team.jobs.filter(Boolean).length:Number(!!i.job);
+    if(['treating','stabilizing','transporting','recovering'].includes(i.status))treating++;
    }
    return {active:active.size,waiting:active.size-treating,assigned,treating,resolved,unmet,checks};
   }
-  return {register,rideCompleted,activity,provider,eligible,snapshot,statistics,
-   cancel:(id,reason='cancelled')=>active.has(id)&&finish(active.get(id),'unmet',reason),
+  function hasTransport(){
+   for(const incident of active.values())if(incident.phase==='transporting'||incident.phase==='assisting')return true;
+   return false;
+  }
+  function* transportPoses(){
+   for(const incident of active.values())if(incident.team){
+    const pose=advanced.pose(incident);
+    if(pose)yield pose;
+   }
+  }
+  function cancel(id,reason='cancelled'){
+   const incident=active.get(id);
+   if(!incident)return false;
+   if(incident.phase==='recovering'){advanced.discharge(incident,reason);return true;}
+   if(incident.phase==='transporting'){advanced.assist(incident,reason);return true;}
+   if(incident.phase==='discharging'||incident.phase==='assisting')return false;
+   return finish(incident,'unmet',reason);
+  }
+  return {register,rideCompleted,activity,provider,eligible,snapshot,statistics,hasTransport,transportPoses,cancel,
    recent:()=>history.slice()};
  }
  return {create,stage};

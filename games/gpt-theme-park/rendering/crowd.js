@@ -1,6 +1,6 @@
 'use strict';
 const ParkCrowdRenderer=(()=>{
- const visibleGuest=g=>!g.rideUnloading&&!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null||!!g.shopWalkthrough||!!g.shopPair)&&g.stage!=='staffResting'&&!g.staffInterior&&!g.hidden;
+ const visibleGuest=g=>!g.rideUnloading&&!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null||!!g.shopWalkthrough||!!g.shopPair)&&g.stage!=='staffResting'&&!g.staffInterior&&!g.medicalIndoor&&!g.hidden;
  // Conservative local sphere encloses current standing/seated bodies, walking
  // offsets, wheelchairs and held tools. Orthonormal ride bases preserve it.
  // Extend the envelope and regression tests for future larger character art.
@@ -47,7 +47,7 @@ const ParkCrowdRenderer=(()=>{
  function packOriginal(people,templates,animate,directional,pose){
   let o=0;
   for(let k=0;k<people.length;k++){const g=pose?pose(people[k]):people[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
-   const basis=g.rideBasis;
+   const basis=g.rideBasis??g.medicalBasis;
    for(let i=0;i<t.length;i+=vertexStride){
     const x=t[i],y=t[i+1],nx=t[i+6],ny=t[i+7],nz=t[i+8];
     let z=t[i+2];
@@ -77,7 +77,7 @@ const ParkCrowdRenderer=(()=>{
   const dst=crowdData,bytes=crowdBytes,vs=vertexStride,gs=gpuStride;
   let o=0;
   for(let k=0;k<people.length;k++){
-   const g=pose?pose(people[k]):people[k],t=templates[k],gx=g.x,gy=g.y,gz=g.z,basis=g.rideBasis;
+   const g=pose?pose(people[k]):people[k],t=templates[k],gx=g.x,gy=g.y,gz=g.z,basis=g.rideBasis??g.medicalBasis;
    const walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair';
    const phase=walking?Math.sin(g.walk):0,positive=phase*.11,negative=walking?Math.sin(g.walk+Math.PI)*.11:0;
    const bob=walking?Math.abs(phase)*.055:0,w=walking?weights(t,g.scale):null;

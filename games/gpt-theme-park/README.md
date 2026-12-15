@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.484
+# GPT Theme Park — v0.5.485
+
+MED-03 — v0.5.485 adds major and critical medical response, coordinated transport and staffed Trauma Centre recovery. The existing minor first-aid path remains in place. [Medical contracts](docs/medical.md) cover the shared team pose, bed claims and save reconciliation.
 
 IPD-01 — v0.5.484: shared `rendering/pov/immersive-detail.js` pass, explicit live walking/free POV intent and offscreen CCTV exclusion; existing Lemonade Stand dispenser/cups fixture. `assets/models/registry.js` validates providers; `assets/models/shops.js` owns the pilot. Low (default) is static-only; Medium/High enable nearby animated layers. Shared local meshes, per-tier caps, lazy uploads, frustum culling and cleanup; candidate refresh currently scans the building list at movement/layout boundaries, not a spatial index. Alternate base meshes, occlusion and articulated animation are deferred. [Authoring, settings and limits](docs/building-creation.md#immersive-pov-detail). Review of v0.5.484 (08db4388): the dedicated immersive detail and startup/script-cache tests passed in CI run 49579910507. The independent Theme Park suite still reports the same 95 failing test files as the preceding commit (run 49577307215); full CI is not green. Actual WebGL appearance, simultaneous live CCTV, device FPS and dense-park resource measurements remain unverified. IPD-02 remains planned.
 

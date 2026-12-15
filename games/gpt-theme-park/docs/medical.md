@@ -5,14 +5,14 @@ MED-01 uses the visitor activity planner, ride discharge event, shared public-pa
 | Severity | Weight | Required medics | Enabled |
 | --- | ---: | ---: | --- |
 | Minor | 90% | 1 | Yes |
-| Major | 9% | 1 | MED-03 |
-| Critical | 1% | 2 | MED-03 |
+| Major | 9% | 1 | Yes |
+| Critical | 1% | 2 | Yes |
 
 ## Register an incident
 
 Call `visitors.medical.register(guest, {source: {type, id}, severity: 'minor'})` when a visitor is stationary at a reachable public tile and has safely exited their previous activity. The return value is the active incident, or null if registration is ineligible. An existing patient cannot be registered twice. For ride incidents, the source includes the placed ride key and asset ID. Future triggers can supply their own source types and stable IDs. Providers retain responsibility for completing or cancelling bookings and safely returning guests to public paving before registration.
 
-`definitions.js` holds category defaults: thrill 0.05%, gentle 0.005%, children 0.0025% and scenic 0.001%. A ride's validated `capabilities.injuryRisk` value overrides its default and accepts zero. One seeded roll runs on each completed passenger discharge using the saved medical RNG state. The optional `riskModifier({guest, ride, asset})` defaults to 1 and lets future rules combine condition, upgrades or weather without changing the discharge event. Refunded or abandoned rides skip the event. The configured severity weights are reserved for MED-03. Every generated injury in MED-01 is minor.
+`definitions.js` holds category defaults: thrill 0.05%, gentle 0.005%, children 0.0025% and scenic 0.001%. A ride's validated `capabilities.injuryRisk` value overrides its default and accepts zero. One seeded risk roll runs on completed passenger discharge using the saved medical RNG state. An injury draws severity from the same independent medical stream. The optional `riskModifier({guest, ride, asset})` defaults to 1 and lets future rules combine condition, upgrades or weather without changing the discharge event. Refunded or abandoned rides skip the event.
 
 ## Patient and job lifecycle
 
@@ -26,12 +26,12 @@ Dispatch releases claims on dismissal, loss of funding, unsafe route or critical
 
 `persistence.js` validates the optional medical section, containing active patients, their stable IDs, source, tile, elapsed and waiting time, accumulated treatment and independent RNG state. Active patients are reconstructed on the first network sync. Employee claims are reconciled by redispatch, using the original treatment progress. The remaining ordinary visitors still follow the park's existing transient visitor lifecycle. Older saves can omit the medical section.
 
-MED-02 building pass adds `trauma_centre` (10 × 9, six planned beds). Validated immutable `medicalFacility` metadata declares `capacity` and `severities`; shared public frontage supplies physical access. No patient admission, reservation, standby dispatch or bed occupancy is enabled yet. Use the existing facility/provider and coordinated job contracts when enabling these systems. MED-03 can extend the same incident lifecycle with explicit facility reservation, escort and admission states. The severity table already exposes priority and required staff count; coordinated assignment needs a matching shared staff reservation extension before enabling major or critical injuries. Existing active incidents and outcome IDs remain the medical record.
+## MED-03 transport and recovery
 
-Use Debug → Cheats → Trigger minor injury to test a stationary visitor or the next safe public tile reached by a roaming visitor. Debug shows active cases, waiting visitors, assigned medics, ongoing treatments and cumulative outcomes. Visitor thoughts and the normal staff inspector show waiting, approach and treatment.
+The existing medical facility service exposes six stable bed slots through `facilities.medical.info(build)`. Emergency dispatch prioritizes critical, major and minor calls. A critical case's first medic stabilizes the patient while a second responds. A complete team reserves a bed at the nearest reachable centre and shares one route. `medical.transportPoses()` yields the group ID, position, heading, movement flag and patient/medic offsets for presentation.
 
-## MED-02B/C facility and visual preparation
+The `medical-centre` staff provider uses a single on-duty medic to cover occupied beds. Recovery is qualification-adjusted within 1–2 park hours for major cases and 3–5 hours for critical cases during uninterrupted care. Progress pauses without a medic. After three park hours without care, the centre discharges the patient with assistance. A reserved bed is released on interruption. Transport resumes through normal dispatch or uses bounded assisted departure. Critical patients leave after discharge.
 
-`simulation/medical/facilities.js` registers the read-only `medical` provider in the existing visitor facility registry. `get(ownerKey,'medical')` exposes connected central frontage entry/exit, physical readiness, six immutable rotated bed anchors (`slots`), door position, and four rotated standby anchors. `facilities.medical.info(build)` supplies the same descriptor to the inspector. The model uses the declared standby anchors for painted forecourt marks. Beds are indoor logical positions, not rendered furnishings. The provider does not yet allocate or reserve beds, dispatch idle medics, construct route fields or admit any visitor. Occupied/reserved counts remain zero and `available:false`; MED-03 owns live claims, safe traversal and discharge. Public access comes from `ParkModel.frontageAccessTiles` (one/two central tiles for medical facilities); the existing frontage policy is unchanged for other assets. Major/critical generation remains disabled.
+Use the medic inspector to assign a centre or set a patrol. Emergency jobs can interrupt care and standby, and staff resume their duties through the normal dispatcher. A saved centre assignment and bed claim reconcile by placed building identity and slot. An interrupted or loaded transport rebuilds the team and route from the last public node, preserving the patient position and stabilization. Occupied beds restore recovery progress and require a newly dispatched medic.
 
-Medic uniforms use shared epaulettes, belt and cached `medicalKit` held-tool geometry. Waiting patients display a red cross, assigned patients an amber cross and active treatment a green cross. The normal bounded thought-bubble pool supports persistent state in change-only mode; hidden mode, decorative-motion settings and reduced-motion preference still apply. There is no new simulation scan or per-frame geometry rebuild.
+Use Debug → Cheats to trigger a minor, major or critical injury on public paving.
