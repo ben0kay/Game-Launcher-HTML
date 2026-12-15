@@ -4,9 +4,9 @@ const fs=require('node:fs'),path=require('node:path');
 const dir=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(dir,name),'utf8');
 const STRIDE=10,EPSILON=1e-6;
 const unavailable=()=>{throw Error('GPU operations are unavailable in the CPU model probe')};
-function createCpuProbe(model,tail){
+function createCpuProbe(model,tail,sourceOverrides={}){
  // Reuse the actual CPU initialization boundary used by model-mesh regressions.
- const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|simulation\/tracks\/profiles\.js|rendering\/(?:shadows|upgrade-visuals|placed-models|transport-construction|vehicle-batches|preview)\.js)\?v=\d+"/g)].map(m=>read(m[1]));
+ const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|simulation\/tracks\/profiles\.js|rendering\/(?:shadows|upgrade-visuals|placed-models|transport-construction|vehicle-batches|preview)\.js)\?v=\d+"/g)].map(m=>sourceOverrides[m[1]]??read(m[1]));
  const scene=read('rendering/scene.js'),start=scene.indexOf(' let verts=[];'),end=scene.indexOf(' const object=ParkPlacedModels.create(');
  if(!scripts.length||start<0||end<=start)throw Error('CPU model setup changed; update the authoring probe');
  const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
@@ -15,7 +15,7 @@ function createCpuProbe(model,tail){
   model,require('../simulation/rides/rides.js'),require('../assets/tracks/coaster.js'),
   require('../simulation/facilities/carnival.js'),require('../simulation/tracks/track.js'),require('../assets/tracks/presets.js'),require('../simulation/transport/transport.js'),unavailable,unavailable);
 }
-function createModelCapture(model){
+function createModelCapture(model,sourceOverrides){
  return createCpuProbe(model,`
  const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,make=>{verts=[];make();return verts},vertexStride);
  return ({b,level,smooth,base,paving,part,queueLink,thumbnail})=>{
@@ -28,7 +28,7 @@ function createModelCapture(model){
   }
   return {verts};
  };
- `);
+ `,sourceOverrides);
 }
 function createMeshProbe(model){
  const capture=createModelCapture(model);

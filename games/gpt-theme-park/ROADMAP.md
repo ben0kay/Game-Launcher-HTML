@@ -2869,6 +2869,8 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 - Migrated restroom pictograms/pylon, shared welfare and lemonade 3×5 glyph data with distinct drawing styles, recruitment/Security/Skyloop/Splash rod lettering, and framed panels through `assets/models/library/signage.js`. Retained authored font paths, mount positions and existing price keys. 336 direct before/after mesh/delay captures matched exactly; full CI and live visual checks pending. Bespoke emblems and unique sign silhouettes remain with their owners.
 - Explicit visual parity gate: do not add male/female icons to buildings that do not already have them, replace WC text, or redesign existing icons during this refactor. Shared symbol availability enables a separate owner-approved consistency/art pass later. No new text rendering pipeline or unbounded dynamic mesh variants.
 
+- Owner-approved separate art follow-up (v0.5.520): Premium restroom and Outhouse now use shared restroom pictograms with intentionally different scales, spacing and colors. Universal Toilet and staff WC remain unchanged. Historical VAL-01D parity excludes this later approved sign change; verify non-sign geometry and current icon fixtures separately.
+
 ### VAL-01E — Fences, railings & structural trim (ChatGPT)
 
 **Implemented in v0.5.508** · `val-01e`

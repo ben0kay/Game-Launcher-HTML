@@ -96,12 +96,12 @@ const ParkModelSignage=(()=>{
  }
  // Existing universal restroom pictogram. Normal points along a cardinal face.
  // Scale is for an intentional sign-size variant, never a building-footprint multiplier.
- function restroomPictograms(geo,x,y,z,dx,dz,{offset=.892,scale=1,color='#fff9e7',divider='#70b8c2'}={}){
+ function restroomPictograms(geo,x,y,z,dx,dz,{offset=.892,scale=1,spacing=.42,color='#fff9e7',divider='#70b8c2'}={}){
   const P=(u,v)=>[x+dx*offset+dz*(u*scale),y+v*scale,z+dz*offset-dx*(u*scale)];
   const rect=(u,v,w,h,c)=>geo.quad(P(u,v),P(u+w,v),P(u+w,v+h),P(u,v+h),c);
   const disk=(u,v,r,c)=>{for(let i=0;i<12;i++){const a=i*Math.PI/6,b=(i+1)*Math.PI/6;geo.tri(P(u,v),P(u+Math.cos(a)*r,v+Math.sin(a)*r),P(u+Math.cos(b)*r,v+Math.sin(b)*r),c)}};
   rect(-.018,.08,.036,1.04,divider);
-  for(const [u,skirt] of [[-.42,false],[.42,true]]){
+  for(const [u,skirt] of [[-spacing,false],[spacing,true]]){
    disk(u,.98,.125,color);
    rect(u-.12,.49,.24,.32,color);
    rect(u-.25,.51,.10,.27,color);rect(u+.15,.51,.10,.27,color);

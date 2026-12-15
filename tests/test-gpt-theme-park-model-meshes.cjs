@@ -3,6 +3,34 @@ const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
 const M=require('../games/gpt-theme-park/model.js');
 const {createModelCapture}=require('../games/gpt-theme-park/tools/audit-asset-heights.cjs');
 const capture=createModelCapture(M);
+// v0.5.520: preserve historical WC hashes and isolate the approved sign
+// change in a test-only CPU probe. Actual current art is checked separately.
+const fs=require('node:fs'),path=require('node:path');
+const facilityPath='assets/models/facilities.js';
+let oldFacility=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park',facilityPath),'utf8');
+const historicalSigns=[
+ ["signage.restroomPictograms(geo,x,1.681,z+.766,0,1,{offset:0,scale:.20,spacing:.60,color:'#4c513e',divider:'#92794d'});", "signage.wcLetters(geo,x,1.73,z+.766,{scale:.40,radius:.023*.40,color:'#4c513e'});"],
+ ["signage.restroomPictograms(geo,x,4.015,z+1.56,0,1,{offset:0,scale:.54,spacing:.75,color:'#fff6dc',divider:'#d9bf88'});", "signage.wcLetters(geo,x,4.14,z+1.56,{scale:1.55,radius:.023*1.55,color:'#fff6dc'});"]
+];
+for(const [now,old] of historicalSigns){assert(oldFacility.includes(now),'current sign call');oldFacility=oldFacility.replace(now,old);}
+const historicalCapture=createModelCapture(M,{[facilityPath]:oldFacility});
+const updatedSigns=new Set(['outhouse','premium_restroom']);
+function checkedRestroomCapture(options){
+ const current=capture(options);
+ if(!updatedSigns.has(options.b.id))return current;
+ const old=historicalCapture(options),a=old.verts,b=current.verts;
+ assert(b.every(Number.isFinite),'finite new sign mesh');
+ if(a.length===b.length){assert.deepEqual(b,a,'site geometry unchanged');}
+ else {
+  assert.equal(a.length-b.length,270,'only sign vertex count changes');
+  let start=0;while(start<Math.min(a.length,b.length)&&Object.is(a[start],b[start]))start++;
+  start=Math.floor(start/30)*30;
+  assert.deepEqual(b.slice(0,start),a.slice(0,start),'pre-sign geometry');
+  assert.deepEqual(b.slice(start+1410),a.slice(start+1680),'post-sign geometry');
+  if(old.delays){assert.equal(current.delays.length,b.length/10);assert(current.delays.every(v=>v===.12));}
+ }
+ return old;
+}
 
 function restroomFingerprints(){
  const result={};
@@ -22,10 +50,10 @@ function restroomFingerprints(){
   }
   for(const level of [0,1,2])for(const smooth of [false,true])for(const rot of [0,1,2,3]){
    const b={id,x:3,z:5,rot};
-   for(const part of [null,'site','station','track'])append(capture({b,level,smooth,part}));
-   append(capture({b,level,smooth,paving:'plaza'}));
+   for(const part of [null,'site','station','track'])append(checkedRestroomCapture({b,level,smooth,part}));
+   append(checkedRestroomCapture({b,level,smooth,paving:'plaza'}));
   }
-  append(capture({b:{id,x:3,z:5,rot:2},thumbnail:true}));
+  append(checkedRestroomCapture({b:{id,x:3,z:5,rot:2},thumbnail:true}));
   result[id]=[raw.digest('hex'),float32.digest('hex')];
  }
  return result;
@@ -51,7 +79,7 @@ assert.deepEqual(exact, {
     "4a2f37c0ad6d92a6f8f67af61356349bc714bb1466246b7ca542ccf7eec1b936"
   ]
 }, 'exact WC mesh and delay stream parity');
-console.log('VAL-01B WC parity: 484 capture cases matched the pre-extraction bytes.');
+console.log('VAL-01B historical WC parity and v0.5.520 intentional sign-only changes: 484 captures checked.');
 if(process.argv.includes('--wc-only'))process.exit(0);
 
 function hash(value){let h=2166136261;for(const n of value){const q=Math.round(n*1e6);h=Math.imul(h^(q|0),16777619)}return h>>>0}

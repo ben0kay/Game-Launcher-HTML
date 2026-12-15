@@ -10,9 +10,7 @@ const ParkFacilityModels=(()=>{
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('./library/signage.js');
  // Authored dimensions in world units, independent of the building footprint.
  const wcStyles={
-  universal:{scale:1,radius:.024,color:'#325d6b'},
-  outhouse:{scale:.40,radius:.023*.40,color:'#4c513e'},
-  premium:{scale:1.55,radius:.023*1.55,color:'#fff6dc'}
+  universal:{scale:1,radius:.024,color:'#325d6b'}
  };
  function create(geo,ParkModel){
   const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount}=geo;
@@ -63,7 +61,7 @@ const ParkFacilityModels=(()=>{
   for(let i=1;i<4;i++)box(x-.43+i*.215,.21,z+.732,.015,1.77,.012,'#806143');
   box(x+.31,1.04,z+.745,.10,.045,.08,'#d3b57b');
   box(x,1.68,z+.741,.49,.24,.035,'#e9dfc4');
-  signage.wcLetters(geo,x,1.73,z+.766,wcStyles.outhouse);
+  signage.restroomPictograms(geo,x,1.681,z+.766,0,1,{offset:0,scale:.20,spacing:.60,color:'#4c513e',divider:'#92794d'});
   shells.eavedGable(geo,x,z-.08,[2.245,1.70,.10,1.71,trim],[2.345,1.84,1.80,.375,roofColor]);
  }
  // Premium washroom: open forecourt accommodates the existing two-column
@@ -96,7 +94,7 @@ const ParkFacilityModels=(()=>{
   for(const side of [-1,1])box(x+side*1.65,3.14,z+3.35,.92,.045,.16,surface('#f4e6b5','emissive'));
   box(x,3.98,z+1.20,3.36,.68,.68,navy);
   box(x,4.66,z+1.20,3.50,.06,.78,'#d9bf88');
-  signage.wcLetters(geo,x,4.14,z+1.56,wcStyles.premium);
+  signage.restroomPictograms(geo,x,4.015,z+1.56,0,1,{offset:0,scale:.54,spacing:.75,color:'#fff6dc',divider:'#d9bf88'});
   // Discreet wayfinding strips on the paved forecourt.
   for(const side of [-1,1])for(let i=0;i<6;i++)box(x+side*.95,.19,z+4.77-i*.38,.66,.016,.15,'#bdcecd');
  }
