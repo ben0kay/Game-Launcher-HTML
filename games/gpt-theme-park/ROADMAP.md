@@ -1000,7 +1000,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 
 **Implemented in v0.5.444** · `sec-02b`
 
-- Implemented v0.5.444: 1×1 pole CCTV ($250, 0.1 kW, 4 park-minute construction), twelve-tile circular coverage, 35% deterrence and automatic detection through the existing incident service. Overlapping cameras do not stack; guard and CCTV modifiers combine multiplicatively.
+- Implemented v0.5.444: 1×1 pole CCTV ($250, 0.1 kW, 4 park-minute construction), twelve-tile circular coverage, 35% deterrence (75% since v0.5.482) and automatic detection through the existing incident service. Overlapping cameras do not stack; guard and CCTV modifiers combine multiplicatively.
 - Placement pauses and highlights operational Security Offices with spare capacity; the player chooses a building explicitly. Each office supports ten links. Cancel leaves a new camera inactive or retains its existing link. The camera inspector supports reassignment; the office inspector shows assigned and active counts.
 - Persist the office owner reference using the existing building key convention; remap on office relocation, clear on demolition, sanitize on load. Closed, disconnected, under-construction or unpowered offices/cameras cannot contribute coverage. No automatic office reassignment or staffing requirement. Cached CCTV coverage rebuilds only when the active source set changes. Guard influence uses OPS-10B.
 - Camera metadata exposes placed rotation, position and lens height/pitch for future feeds. No actual feed rendering or line-of-sight simulation in SEC-02B.
@@ -1013,7 +1013,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 **Implemented in v0.5.446** · `sec-02b-1`
 
 - Implemented in v0.5.446: active CCTV heads hold for five simulation seconds, turn smoothly by 90° over one second, and repeat. Asset metadata controls hold, turn, step, aspect and optional vertical FOV; absent an override the shared walking POV default applies. Derive horizontal FOV mathematically from these optics, never hardcode the detection angle.
-- Use deterministic position-based phase offsets and the existing simulation clock. The same pose drives the visible head, live directional detection and future feed camera. Retain 35% circular deterrence within 12 tiles and existing office links. Cache local candidate sources on active-set revisions; evaluate headings only for relevant sources and reuse a shared head mesh. No raycasting, extra feed rendering or new save fields.
+- Use deterministic position-based phase offsets and the existing simulation clock. The same pose drives the visible head, live directional detection and future feed camera. Retain circular deterrence within 12 tiles (75% since v0.5.482) and existing office links. Cache local candidate sources on active-set revisions; evaluate headings only for relevant sources and reuse a shared head mesh. No raycasting, extra feed rendering or new save fields.
 
 ##### SEC-02C — Office CCTV feeds (ChatGPT / Codex if renderer foundation required)
 

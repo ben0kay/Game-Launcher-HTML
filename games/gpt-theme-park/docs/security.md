@@ -67,3 +67,6 @@ LINK-UI-01: CCTV continues using the `ParkCameraLinkOverlay` adapter; shared `Pa
 
 
 SEC-03B CCTV world visualization (v0.5.472): `securityCameras.coverageView(selected,out,pool)` reads the authoritative active source cache, using the same scan clock, heading and horizontal half-FOV as incident detection. Its output uses world-space tile centers and radii; the shared patrol SVG draws a union of blue circles and sectors, updating path geometry only when source positions, radii or headings change. Selected CCTV displays only its own coverage; Security displays all operational cameras alongside guards. No active zone for unassigned, offline or constructing cameras. The existing green connection overlay remains independent. Conflicting tools, modal/maximized/POV views suppress coverage. This is an approximation of the tile-based detection area on the ground, not a new line-of-sight or occlusion mechanic. Separate 2D map and gap layers remain planned.
+
+
+v0.5.482 CCTV balance: the base `securityCamera.deterrence` is 0.75 (previously 0.35) across its unchanged 12-tile circular radius. The strongest eligible CCTV source applies, without stacking; guards combine multiplicatively. With a guard at 80% deterrence, the combined reduction is 95%. Detection cone, scan timing and eligibility are unchanged.

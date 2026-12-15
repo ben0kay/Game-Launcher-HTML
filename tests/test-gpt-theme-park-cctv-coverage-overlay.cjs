@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const root='../games/gpt-theme-park/';
 const C=require(root+'simulation/security/cameras.js'),Optics=require(root+'rendering/pov/perspective-camera.js'),Overlay=require(root+'ui/staff/patrol-overlay.js');
-const items={office:{securityOffice:{cameraCapacity:10}},cam:{securityCamera:{radius:12,deterrence:.35,viewHeight:3.63,viewPitch:-.28,viewOffset:.84,viewAspect:16/9,viewFov:65,scanHoldSeconds:5,scanTurnSeconds:1,scanStepDegrees:90}}};
+const items={office:{securityOffice:{cameraCapacity:10}},cam:{securityCamera:{radius:12,deterrence:.75,viewHeight:3.63,viewPitch:-.28,viewOffset:.84,viewAspect:16/9,viewFov:65,scanHoldSeconds:5,scanTurnSeconds:1,scanStepDegrees:90}}};
 const model={items,TILE:2,ownerKey:b=>b.x+':'+b.z,tileKey:p=>p.x+':'+p.z,inside:()=>true,operationalAvailable:b=>!b.closed};
 const office={id:'office',x:1,z:1},a={id:'cam',x:10,z:10,rot:0,securityOfficeKey:'1:1'},b={id:'cam',x:20,z:20,rot:1,securityOfficeKey:'1:1'};
 let seconds=0,category;
@@ -10,7 +10,7 @@ const service=C.create(model,{info:b=>b?{capacity:10,available:!b.closed}:null},
 service.sync([office,a,b]);const rows=[],pool=[];
 assert.equal(service.coverageView(null,rows,pool).length,2);
 const saved=rows[0];assert.equal(service.coverageView(a,rows,pool).length,1);assert.equal(rows[0],saved);
-assert.equal(rows[0].radius,24);assert.equal(rows[0].x,21);assert.equal(rows[0].z,21);
+assert.equal(rows[0].deterrence,.75);assert.equal(rows[0].radius,24);assert.equal(rows[0].x,21);assert.equal(rows[0].z,21);
 assert.equal(rows[0].halfFov,Optics.horizontalFov(65,16/9)/2);
 const d0=Overlay.cctvSector(rows[0]);seconds=5.5;service.coverageView(a,rows,pool);
 assert.equal(rows[0].heading,service.feedPose(a).heading);assert.notEqual(Overlay.cctvSector(rows[0]),d0);
