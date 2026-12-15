@@ -7,6 +7,7 @@ const Staff=require(root+'simulation/staff/staff.js');
 const Security=require(root+'simulation/security/incidents.js');
 const Definitions=require(root+'simulation/security/definitions.js');
 const Coverage=require(root+'simulation/security/coverage.js');
+const Traits=require(root+'simulation/visitors/spawn-traits.js');
 
 const key=(z,x=19)=>M.tileKey({x,z});
 const park=M.defaults();
@@ -35,18 +36,18 @@ function seeded(seed){
  return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
 }
 function rate(withGuard){
- const sim=Security.create(M,{random:seeded(167)});
+ let visitors=[];const sim=Security.create(M,{random:seeded(167),getVisitors:()=>visitors});
  sim.sync(net);
  if(withGuard)sim.coverage.updateGuard({id:'staff:guard',roleId:'security',node:key(31)});
  const cohorts=20,size=2500;
  for(let batch=0;batch<cohorts;batch++){
-  const visitors=Array.from({length:size},(_,i)=>visitor(batch*size+i));
-  for(const guest of visitors)sim.init(guest);
+  visitors=Array.from({length:size},(_,i)=>visitor(batch*size+i));
+  for(const guest of visitors){Traits.inject(guest);sim.init(guest);}
   for(let minute=0;minute<360;minute+=.5){
    sim.advance(.5,true);
    for(const guest of visitors){
     guest.visitTime=minute;
-    sim.observe(guest);
+    if(guest.visitTime>=guest.securityCheckAt)sim.observe(guest);
    }
   }
   for(const guest of visitors)sim.removeGuest(guest);
@@ -54,7 +55,7 @@ function rate(withGuard){
  return sim.statistics().created/(cohorts*size)*1000;
 }
 const unguarded=rate(false),guarded=rate(true);
-assert(unguarded>=3&&unguarded<=8,`no-guard trial: ${unguarded} per thousand`);
+assert(unguarded>=1&&unguarded<=7,`no-guard trial: ${unguarded} per thousand`);
 assert(guarded<unguarded*.35,`guarded trial: ${guarded} per thousand`);
 const coverage=Coverage.create(M,Definitions.policy);
 const source={roleId:'security',node:key(20)};
@@ -71,12 +72,9 @@ coverage.registerCategory({id:'fixture',operational:()=>powered,capacity:()=>1,
 powered=true;
 assert(Math.abs(coverage.query(key(20)).deterrence-.9)<1e-9);
 
-const sim=Security.create(M,{random:()=>0,settings:{cooldownMinutes:0,guardBands:[0,0,0]}});
-sim.sync(net);
 const offender=visitor(1),witness=visitor(2,key(30));
-sim.init(offender);sim.init(witness);
-offender.securityCheckAt=witness.securityCheckAt=Infinity;
-sim.observe(offender);sim.observe(witness);
+const sim=Security.create(M,{random:()=>0,settings:{cooldownMinutes:0,guardBands:[0,0,0]},getVisitors:()=>[offender,witness]});
+sim.sync(net);
 const incident=sim.report('disruption',offender);
 assert(incident);
 assert.equal(sim.report('disruption',offender),null);
@@ -153,7 +151,7 @@ patrolPark.minutes=lounge.completesAt;
 M.finishConstruction(patrolPark.builds,patrolPark.minutes);
 patrolPark.staff=[{id:'security_mei'}];
 const visitors=V.create({random:()=>.4,cap:1,park:patrolPark,securityOptions:{
- random:()=>.2,settings:{guardBands:[0,0,0]},traits:[{id:'fixture',weight:1,risk:0}]
+ random:()=>.2,settings:{guardBands:[0,0,0],misconductChance:0}
 }});
 visitors.updateNetwork(patrolPark.builds);
 const patrol=Staff.create(patrolPark,()=>.5,{jobProviders:[visitors.securityResponse],securityCoverage:visitors.securityIncidents.coverage});

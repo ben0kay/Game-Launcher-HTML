@@ -233,7 +233,7 @@ const ParkVisitors=(()=>{
   const carGroups=new Map();
   const families=new Map();
   const incidents=securityOptions?(typeof ParkSecurityIncidents!=='undefined'?ParkSecurityIncidents:require('../security/incidents.js')).create(M,{
-   ...securityOptions,isOpen:parkOpen,queueEntry:guest=>rides.rides.get(guest.rideId)?.entryKey??null
+   ...securityOptions,isOpen:parkOpen,getVisitors:()=>guests,queueEntry:guest=>rides.rides.get(guest.rideId)?.entryKey??null
   }):null;
   let savedMedical=park?.medical,pendingMedical=null;
   const medical=medicalOptions===false?null:Medical.create({
@@ -708,7 +708,8 @@ const ParkVisitors=(()=>{
      g.external=g.external?.slice(0,Math.max(1,g.externalIndex)).reverse()??g.returnWalk??g.sideReturn??null;
      g.externalIndex=0;g.externalDelay=0;
     }
-    if(incidents&&g.inside){
+    // Unmarked guests have no security deadline and never enter observation.
+    if(incidents&&g.inside&&g.visitTime>=g.securityCheckAt){
      securityContext.queueAttempt=g.stage==='queue'||g.stage==='headingRide'&&g.queueWait>0;
      probeMark=probe?.mark();incidents.observe(g,securityContext,mechanics);probe?.end('visitor.security-observe',probeMark);
     }

@@ -1,14 +1,8 @@
 'use strict';
 const ParkSecurityDefinitions=(()=>{
- const traits=Object.freeze([
-  Object.freeze({id:'well-behaved',weight:75,risk:.0004}),
-  Object.freeze({id:'generally-well-behaved',weight:20,risk:.002}),
-  Object.freeze({id:'occasionally-disruptive',weight:4,risk:.055}),
-  Object.freeze({id:'troublemaker',weight:1,risk:.23})
- ]);
  const guardBandRadii=Object.freeze([5,10,15]);
  const policy=Object.freeze({
-  checkMinutes:20,referenceVisitMinutes:360,cooldownMinutes:90,incidentMinutes:90,
+  checkMinutes:30,misconductChance:.03,cooldownMinutes:90,incidentMinutes:90,
   maxActive:32,maxHistory:32,witnessRadius:2,maxWitnesses:8,reportChance:.65,
   reportDelayMinutes:2,witnessCooldownMinutes:15,responsePerDispatch:2,routeNodeBudget:4096,
   guardBandRadii,guardBands:Object.freeze([.8,.5,.2]),guardDetectionTiles:5,comfortMinutes:5,witnessDiscomfort:5,witnessMoodPerSeverity:.5,
@@ -42,24 +36,9 @@ const ParkSecurityDefinitions=(()=>{
   for(const definition of builtins)register(definition);
   return {register,get:id=>definitions.get(id),values:()=>definitions.values(),list:()=>Object.freeze([...definitions.values()])};
  }
- function traitFor(random,profiles=traits){
-  let roll=random()*profiles.reduce((sum,profile)=>sum+profile.weight,0);
-  for(const profile of profiles){
-   roll-=profile.weight;
-   if(roll<0)return profile;
-  }
-  return profiles.at(-1);
- }
- function chance(guest,trait,balance){
-  const unhappiness=Math.max(0,75-guest.mood)/75;
-  const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina)/100;
-  const frustration=Math.min(1,Math.max(guest.queueWait??0,guest.needWait??0)/30);
-  const pressure=.7+.55*unhappiness+.25*guest.boredom/100+.25*frustration+.15*discomfort;
-  return Math.min(1,trait.risk*balance.checkMinutes/balance.referenceVisitMinutes*pressure);
- }
  function intervention(severity,stars,balance=policy){
   return Math.max(balance.minInterventionMinutes,Math.min(balance.maxInterventionMinutes,10+2*(severity-1)-(stars-1)*1.25));
  }
- return {traits,policy,guardInfluence,registry,traitFor,chance,intervention};
+ return {policy,guardInfluence,registry,intervention};
 })();
 if(typeof module!=='undefined')module.exports=ParkSecurityDefinitions;

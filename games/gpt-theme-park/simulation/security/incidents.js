@@ -4,9 +4,9 @@ const ParkSecurityIncidents=(()=>{
  const Coverage=typeof ParkSecurityCoverage!=='undefined'?ParkSecurityCoverage:require('./coverage.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
 
- function create(model,{random=Math.random,settings={},traits=Definitions.traits,queueEntry=()=>null,isOpen}={}){
+ function create(model,{random=Math.random,settings={},getVisitors=()=>[],queueEntry=()=>null,isOpen}={}){
   const policy={...Definitions.policy,...settings},registry=Definitions.registry();
-  const active=new Map(),byGuest=new Map(),tiles=new Map(),recent=[];
+  const active=new Map(),byGuest=new Map(),recent=[];
   const sample=[];
   const totals={created:0,detected:0,warnings:0,expulsions:0,cancelled:0,deterrences:0};
   let serial=0,now=0,network,parkOpen=true,cursor=0;
@@ -29,41 +29,22 @@ const ParkSecurityIncidents=(()=>{
   }
 
   function init(guest,sample=random){
-   guest.behaviourTrait=Definitions.traitFor(sample,traits).id;
+   if(guest.spawnTraits?.['misconduct-prone']!==true)return;
+   // Spread the first check across the initial half-hour.
    guest.securityCheckAt=(guest.visitTime??0)+sample()*policy.checkMinutes;
-  }
-  const profiles=new Map(traits.map(trait=>[trait.id,trait]));
-  function unindex(guest){
-   if(guest.securityTile==null)return;
-   const bucket=tiles.get(guest.securityTile);
-   bucket?.delete(guest);
-   if(bucket&&!bucket.size)tiles.delete(guest.securityTile);
-   guest.securityTile=null;
-  }
-  function index(guest,tile){
-   if((guest.securityTile??null)===tile)return;
-   unindex(guest);
-   if(tile===null)return;
-   let bucket=tiles.get(tile);
-   if(!bucket)tiles.set(tile,bucket=new Set());
-   bucket.add(guest);
-   guest.securityTile=tile;
   }
   function collect(tile,guest){
    sample.length=0;
-   const {x,z}=model.tilePosition(tile),radius=policy.witnessRadius;
-   for(let dz=-radius;dz<=radius;dz++){
-    for(let dx=-radius;dx<=radius;dx++){
-     if(dx*dx+dz*dz>radius*radius||!model.inside(x+dx,z+dz))continue;
-     const bucket=tiles.get(model.tileKey({x:x+dx,z:z+dz}));
-     if(!bucket)continue;
-     let checked=0;
-     for(const witness of bucket){
-      if(witness!==guest&&contactTile(witness)===witness.securityTile)sample.push(witness);
-      if(sample.length>=policy.maxWitnesses)return;
-      if(++checked>=policy.maxWitnesses)break;
-     }
-    }
+   const {x,z}=model.tilePosition(tile),radiusSquared=policy.witnessRadius**2;
+   // Rare incident context only; no continuous population indexing.
+   for(const witness of getVisitors()){
+    if(witness===guest)continue;
+    const contact=contactTile(witness);
+    if(contact===null)continue;
+    const point=model.tilePosition(contact),dx=point.x-x,dz=point.z-z;
+    if(dx*dx+dz*dz>radiusSquared)continue;
+    sample.push(witness);
+    if(sample.length>=policy.maxWitnesses)return;
    }
   }
   function snapshot(incident){
@@ -135,14 +116,13 @@ const ParkSecurityIncidents=(()=>{
    return publish(definition,ctx);
   }
   function observe(guest,options,mechanics){
-   const tile=contactTile(guest);
-   index(guest,tile);
-   if(tile===null||guest.visitTime<guest.securityCheckAt)return;
+   if(guest.spawnTraits?.['misconduct-prone']!==true||!(guest.visitTime>=guest.securityCheckAt))return;
    guest.securityCheckAt=guest.visitTime+policy.checkMinutes;
-   if(!valid(guest,tile)||random()>=Definitions.chance(guest,profiles.get(guest.behaviourTrait),policy))return;
-   // Preserve the RNG-before-coverage evaluation order.
-   const roll=random(),mark=mechanics?.mark(),multiplier=coverage.multiplier(tile);mechanics?.end('visitor.security-deterrence',mark);
-   if(roll>=multiplier){totals.deterrences++;return;}
+   const tile=contactTile(guest);
+   if(!valid(guest,tile))return;
+   const mark=mechanics?.mark(),multiplier=coverage.multiplier(tile);mechanics?.end('visitor.security-deterrence',mark);
+   if(random()>=policy.misconductChance)return;
+   if(random()>=multiplier){totals.deterrences++;return;}
    const ctx=context(guest,tile,options);
    let chosen=null,weight=0;
    for(const definition of registry.values()){
@@ -167,7 +147,6 @@ const ParkSecurityIncidents=(()=>{
    }
   }
   function removeGuest(guest){
-   unindex(guest);
    const incident=byGuest.get(guest);
    if(incident)finish(incident,'visitor-unavailable');
   }

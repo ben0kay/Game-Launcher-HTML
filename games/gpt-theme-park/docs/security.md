@@ -4,7 +4,7 @@
 
 | Module | Responsibility |
 | --- | --- |
-| `simulation/security/definitions.js` | Stable incident types, behaviour profiles, weights, severity and park-time balance |
+| `simulation/security/definitions.js` | Stable incident types, weights, severity and park-time balance |
 | `simulation/security/incidents.js` | Occurrences, reports, guard job targets, witness effects, warnings, expiry and statistics |
 | `simulation/security/coverage.js` | Security aggregation and guard adapter for the [OPS-10B dynamic index](dynamic-influence.md) |
 | `simulation/staff/requested-jobs.js` | Bounded public-path route search for the shared dispatcher |
@@ -13,7 +13,7 @@
 
 Pass `securityOptions` to the visitor simulation to enable SEC-01. The app registers `visitors.securityResponse` as a job provider and shares `visitors.securityIncidents.coverage.influence` with the crew. The Visitor Lab and isolated simulations can omit the option. Guards use the existing public path graph, payroll, welfare, employee saves and patrol intent. Existing saves need no migration. Occurrences, guard claims, warnings and effects are visit state and reset with the visitor population when a park is reopened. Deliberate litter persists through the existing ground-mess save path.
 
-The default traits are weighted 75/20/4/1. Checks are staggered over 20 park minutes, with a 90-minute cooldown after an incident. Happiness, boredom, waiting frustration and physical discomfort can raise the chance. Rate calibration uses a 360-minute visit and provisional balance. Actual admissions rates vary with visit length, guest conditions, activity availability and coverage. Visitors witness events within two tiles. The incident applies a small immediate mood effect and temporary physical discomfort to at most eight witnesses, with an independent witness cooldown. Memories record the witnessed event or the guard's decision. The existing rating samples the affected mood, including completed-visit feedback.
+The existing lifetime spawn-trait registry assigns `misconduct-prone` to 1% of visitors. Only these guests receive a security deadline. The first check is staggered across 30 park minutes; subsequent checks occur every 30 park minutes with a provisional 3% chance per eligible check, subject to existing guard/CCTV deterrence and 90-minute incident cooldown. Other visitors cannot initiate spontaneous misconduct but may witness or participate in incidents. Explicit reports retain their original eligibility and deterrence rules. Actual incidence varies with visit length, activity availability and coverage. Visitors witness events within two tiles. The incident applies a small immediate mood effect and temporary physical discomfort to at most eight witnesses, with an independent witness cooldown. Memories record the witnessed event or the guard's decision. The existing rating samples the affected mood, including completed-visit feedback.
 
 ## Add an incident type
 
@@ -25,7 +25,7 @@ Queue jumping records a failed attempt at a busy line without changing position 
 
 Call `coverage.registerCategory({id, query, operational, capacity})` once per park. The query receives tile coordinates, a reusable output object and effective source capacity. It writes a detection boolean and the strongest eligible deterrence value for that category. Use the OPS-10B service for moving staff and the existing camera cache for CCTV. Evaluate power and office capacity in the category hooks. The shared service combines different categories multiplicatively and skips sources at zero operating capacity. The guard profile in security definitions supplies both channels. Guard bands are 80%, 50%, 20% through 5, 10, and 15 tiles using circular tile distance. Guard detection reaches five tiles. Visitor reports may detect incidents even when no staff are on duty.
 
-`statistics()` and `coverage.query(tile)` return frozen snapshots. The Cheats debug tab refreshes incident totals once per second. At most 32 incidents and 32 historical outcomes are retained. Dispatch considers at most two requests per dispatch and stops each route search after 4,096 public nodes. It retains only the winning route. Guards update coverage as part of their existing tick. Witness lookup uses the public-tile visitor index maintained by the existing visitor traversal.
+`statistics()` and `coverage.query(tile)` return frozen snapshots. The Cheats debug tab refreshes incident totals once per second. At most 32 incidents and 32 historical outcomes are retained. Dispatch considers at most two requests per dispatch and stops each route search after 4,096 public nodes. It retains only the winning route. Guards update coverage as part of their existing tick. Witness lookup runs only when an incident context is needed, scanning live visitors for the existing two-tile contact radius and stopping at eight witnesses. Ordinary visitors require no continuous security spatial indexing. Population-order selection replaces bucket ordering; the rare worst-case scan is linear in population.
 
 ## SEC-02A office capacity and guard appearance
 

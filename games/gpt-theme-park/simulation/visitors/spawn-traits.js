@@ -3,7 +3,8 @@
 // owning systems; this module only chooses traits at visitor creation.
 const ParkVisitorSpawnTraits=(()=>{
  const defaults=Object.freeze([
-  Object.freeze({id:'ignore-rubbish',label:'Unbothered by rubbish',chance:.05})
+  Object.freeze({id:'ignore-rubbish',label:'Unbothered by rubbish',chance:.05}),
+  Object.freeze({id:'misconduct-prone',label:'Potential troublemaker',chance:.01})
  ]);
  const empty=Object.freeze(Object.create(null));
  const UINT=4294967296;
