@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-14-home-quick-commands","date":"2026-12-14","area":"Home","summary":"Added a compact Quick Commands panel with one-click copying for Windows High Performance, Ultimate Performance, Balanced and active-plan commands.","href":"index.html"},
   {"id":"2026-12-14-sound-friends-six-animals","date":"2026-12-14","area":"Arcade","summary":"Little Sound Friends GPT adds donkey, owl, monkey, turkey, goose and wolf with real recordings and bounded category audio preloading.","href":"games/little-animal-friends/index.html"},
   {"id":"2026-12-14-sound-friends-categories","date":"2026-12-14","area":"Arcade","summary":"Little Sound Friends GPT introduces Animals and Machinery categories, a real car engine start and a repeated real pig oink.","href":"games/little-animal-friends/index.html"},
   {"id":"2026-12-14-animal-friends-expansion","date":"2026-12-14","area":"Arcade","summary":"Little Animal Friends GPT adds six animals and adjusts audio with louder calls, quieter narration and natural-paced English voice selection.","href":"games/little-animal-friends/index.html"},

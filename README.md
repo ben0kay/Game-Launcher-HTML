@@ -4,6 +4,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **Homepage:** https://ben0kay.github.io/Nexus/
 
+**Home Quick Commands:** a compact copy-only command panel below Quick Launch. The public, stable-ID catalogue in `home/quick-commands.js` starts with four Windows power-management commands. Ultimate Performance creation returns a new GUID; activate that GUID separately. The panel never executes commands or stores private data.
+
 **[Nexus Development Roadmap](nexus-roadmap.html):** existing CORE framework phases and planned [MIG-01–MIG-06 repository migration](nexus-roadmap.html#mig-01) to `ben0kay/Nexus`, including centralized URL configuration. The owner renamed the existing repository on 2026-12-13. [MIG-01 audit inventory and cutover checklist](docs/nexus-migration-audit.md) records confirmed references, offline/storage risks and outstanding full-checkout verification.
 
 **Games:** https://ben0kay.github.io/Nexus/arcade.html

@@ -23,3 +23,13 @@ html[data-nexus-hide-watch] [data-nexus-widget="watch"],
 html[data-nexus-hide-grocery] [data-nexus-widget="grocery"],
 html[data-nexus-hide-recent] [data-nexus-widget="recent"],
 html[data-nexus-hide-glance] [data-nexus-glance],html[data-nexus-hide-glance] .widgets{display:none!important}
+
+/* Home quick commands: a local panel using existing widget/button tokens. */
+.quick-commands{margin-bottom:var(--nexus-space-18,18px)}
+.quick-commands[hidden]{display:none}
+.command-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:var(--nexus-space-8,8px)}
+.command-card{min-width:0;display:grid;gap:var(--nexus-space-5,5px);padding:var(--nexus-space-9,9px);border:1px solid var(--line);border-radius:var(--nexus-radius-8,8px)}
+.command-card-head{display:flex;justify-content:space-between;align-items:center;gap:var(--nexus-space-7,7px)}
+.command-card-head button{flex:none;min-height:30px}
+.command-card code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;color:var(--accent);font-size:11px}
+.command-card p,.command-status{font-size:11px}
