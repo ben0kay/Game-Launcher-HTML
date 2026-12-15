@@ -24,7 +24,8 @@ const ParkCrowdRenderer=(()=>{
   return pixels>=high?'high':pixels>=medium?'medium':'low';
  }
  function protectedDetail(g,selected){
-  return !!(selected?.includes(g.id)||g.stage==='riding'||g.rideBasis||g.accessibleSeat||g.mobility==='wheelchair'||g.mobility==='cane');
+  // Only explicit selection overrides projected size; seat bases and equipment are supported by every mesh profile.
+  return !!selected?.includes(g.id);
  }
  function create(buffers,usage,Geometry,Templates,{vertexStride,gpuStride,writeNormal}){
  const {createBuffer,bufferUpload}=buffers;

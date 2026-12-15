@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.543
+# GPT Theme Park — v0.5.544
+
+RED-03: removed blanket high-detail overrides for riding, ride-basis, accessible-seat, wheelchair and cane characters. Explicit selection still forces high detail; nearby characters follow existing 40/16 CSS-pixel thresholds, hysteresis and transition budget. Existing seated poses, mobility models, ride-basis transforms, CPU/GPU template paths, simulation and saves unchanged. Representative seated passenger 268→156 triangles at low detail; wheelchair/accessible passenger 412→156; cane 264→150. Focused mesh and routing checks passed in isolated JavaScript runtime; live visual/FPS and full CI verification pending.
 
 Sanitation balance — v0.5.543: outhouse dirt/use 4, universal 2, premium 0.5; closure remains at 35% hygiene. Base cleaning minutes 4/6/10 respectively; qualification hygiene targets 90/92.5/95/97.5/100%. Ground litter 2.5 min, vomit 5 min, default bin emptying threshold 85% of capacity (actual capacity and full marker unchanged). Toilet dispatch can still redirect approaching janitors but cannot interrupt active ground work or bin emptying; existing waste delivery, welfare and save behavior unchanged. Focused threshold, duration and dispatch eligibility checks passed in isolated harness; integration/browser verification pending. No visitor trait or waste generation changes.
 

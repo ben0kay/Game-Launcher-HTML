@@ -11,7 +11,7 @@ for(const mesh of [high,medium,low]){assert.equal(mesh.length%30,0);assert(mesh.
 assert.equal(api.guestTemplate(g),high);assert.equal(api.guestTemplate(g,'low'),low);
 g.stage='riding';assert.notEqual(api.guestTemplate(g,'low'),low);g.stage='wandering';assert.equal(api.guestTemplate(g,'low'),low);
 assert.equal(C.chooseLOD(40),'high');assert.equal(C.chooseLOD(39),'medium');assert.equal(C.chooseLOD(16),'medium');assert.equal(C.chooseLOD(15),'low');assert.equal(C.chooseLOD(34,'high'),'high');assert.equal(C.chooseLOD(33,'high'),'medium');assert.equal(C.chooseLOD(45,'medium'),'medium');assert.equal(C.chooseLOD(46,'medium'),'high');assert.equal(C.chooseLOD(13,'medium'),'low');assert.equal(C.chooseLOD(14,'medium'),'medium');assert.equal(C.chooseLOD(18,'low'),'low');assert.equal(C.chooseLOD(19,'low'),'medium');assert.equal(C.chooseLOD(Infinity),'high');
-assert(C.protectedDetail(g,[1]));assert(C.protectedDetail({...g,mobility:'cane'}));assert(C.protectedDetail({...g,stage:'riding'}));assert(!C.protectedDetail(g,[]));
+assert(C.protectedDetail(g,[1]));assert(!C.protectedDetail({...g,mobility:'cane'}));assert(!C.protectedDetail({...g,stage:'riding'}));assert(!C.protectedDetail(g,[]));
 const renderer=C.create({createBuffer:()=>({}),bufferUpload(){}},0,G,T,B),counts={},prof={mark:()=>0,end(){},count(k,v){counts[k]=v}};
 const projectedHeight=()=>4,lod={projectedHeight,selected:[]};
 assert.equal(renderer.upload([g],false,false,prof,true,null,null,lod).count,low.length/10);
@@ -49,3 +49,34 @@ identity.prune(new Map([[g.id,replacement]]));assert.equal(identity.cache.size,0
 assert.notEqual(identity.guestTemplate(replacement),prior);
 identity.prune(new Map([[g.id,replacement]]));assert.equal(identity.cache.size,1);
 console.log('FOUND-02 template identity pruning passed.');
+
+ // RED-03: distant passengers and mobility equipment use the existing LOD
+ // templates and normal CPU/GPU routing, without altering seated transforms.
+ {
+  const rideBasis={right:[1,0,0],up:[0,0,1],forward:[0,-1,0]};
+  const cases=[
+   [{stage:'riding'},[268,212,156]],
+   [{stage:'riding',rideBasis},[268,212,156]],
+   [{stage:'riding',rideBasis,accessibleSeat:true,mobility:'wheelchair'},[412,268,156]],
+   [{mobility:'wheelchair'},[412,268,156]],
+   [{mobility:'cane'},[264,206,150]]
+  ];
+  for(const [fields,expected] of cases){
+   const person={...g,x:3,y:2,z:5,heading:.5,walk:.2,...fields};
+   const templates=T.create(G),meshes=['high','medium','low'].map(d=>templates.guestTemplate(person,d));
+   assert.deepEqual(meshes.map(m=>m.length/30),expected);
+   assert(meshes.every(m=>m.length%30===0&&m.every(Number.isFinite)));
+   assert(!C.protectedDetail(person,[]));assert(C.protectedDetail(person,[person.id]));
+   const r=C.create({createBuffer:()=>({}),bufferUpload(){}},0,G,T,B);
+   let received;const gpu={prepare(people,templates){received=templates[0];return new Set(people)}};
+   const lod={projectedHeight:()=>4,selected:[]};
+   assert.equal(r.upload([person],true,true,prof,true,null,null,lod).count,meshes[2].length/10);
+   assert.equal(counts.lodLowPeople,1);
+   r.upload([person],true,true,prof,true,null,gpu,lod);assert.equal(received.length,meshes[2].length);
+   r.upload([person],true,true,prof,true,null,gpu,{...lod,selected:[person.id]});assert.equal(received.length,meshes[0].length);
+   r.upload([person],true,true,prof,true,null,gpu,{projectedHeight:()=>24,selected:[]});assert.equal(received.length,meshes[1].length);
+   r.upload([person],true,true,prof,true,null,gpu,{projectedHeight:()=>80,selected:[]});assert.equal(received.length,meshes[0].length);
+   r.upload([person],true,true,prof,true,null,gpu,null);assert.equal(received.length,meshes[0].length);
+  }
+  console.log('RED-03: seated and banked riders, accessible seats, wheelchair and cane LOD routing, triangle budgets and selection protection verified.');
+ }
