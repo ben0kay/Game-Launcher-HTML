@@ -1,0 +1,36 @@
+/* Shared building-local upgrades: one drawer, existing inspector lifecycle. */
+#structure-panel .panel-head .upgrade-drawer-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;margin-left:auto;min-height:32px;padding:4px 9px;font-size:11px;background:#284a62;color:#e7f5ff;border:1px solid #628eaa;border-radius:7px;white-space:nowrap}
+#structure-panel .panel-head .upgrade-drawer-toggle[hidden]{display:none}
+#structure-panel .panel-head .upgrade-drawer-toggle[aria-expanded=true]{background:#315e65;border-color:#86c9ca}
+#upgrade-inspector{width:100%;min-width:0;max-height:48vh;max-height:48dvh;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-self:end;pointer-events:auto;background:var(--chrome,#172b40);border:1px solid #4e738e;padding:9px}
+#upgrade-inspector[hidden]{display:none}
+#upgrade-inspector .upgrade-drawer-head{position:sticky;top:0;z-index:2;background:var(--chrome,#172b40);padding:2px 0 7px;margin:0;border-bottom:1px solid #45647f}
+#upgrade-inspector .upgrade-drawer-head h2{font-size:14px;color:#e3f2fc}
+#upgrade-building-name{display:block;color:#9bbdd4;font-size:11px;margin-top:3px}
+.upgrade-drawer-hint{font-size:10px;line-height:1.4;color:var(--muted,#a9c5db);margin:7px 0}
+.building-upgrade-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.upgrade-inspector-row{display:grid;min-width:0;gap:5px;padding:9px;border:1px solid #486d88;border-left:3px solid #75aacc;border-radius:8px;background:#1b3248}
+.upgrade-inspector-row[hidden]{display:none}
+.upgrade-inspector-row[data-kind=addon]{border-left-color:#c5a771}
+.upgrade-inspector-row[data-state=installed]{border-color:#4f9a82;border-left-color:#71d2aa}
+.upgrade-inspector-row[data-state=undiscovered]{border-color:#526575;background:#192b3b}
+.upgrade-card-kind{font-size:10px;font-weight:750;letter-spacing:.03em;color:#9bc6e2}
+[data-kind=addon]>.upgrade-card-kind{color:#e0c58f}
+.upgrade-inspector-row strong{font-size:12px;color:#e4eff8;overflow-wrap:anywhere}
+.upgrade-inspector-row[data-state=installed] strong{color:#a2e2c6}
+.upgrade-inspector-row small{font-size:11px;line-height:1.45;color:#b7cede;overflow-wrap:anywhere}
+#upgrade-inspector .upgrade-card-action{width:100%;min-height:34px;font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#upgrade-inspector .upgrade-card-action[hidden]{display:none}
+#upgrade-inspector button:focus-visible,.upgrade-drawer-toggle:focus-visible{outline:2px solid #9cdeed;outline-offset:1px}
+@media(min-width:800px){
+ .bottom:has(>#upgrade-inspector:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px);align-items:end}
+ .bottom:has(>#upgrade-inspector:not([hidden]))>#structure-panel{grid-column:1;grid-row:1;justify-self:end;width:100%}
+ .bottom:has(>#upgrade-inspector:not([hidden]))>#upgrade-inspector{grid-column:2;grid-row:1}
+}
+@media(max-width:799px){
+ .bottom:has(>#upgrade-inspector:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr)}
+ .bottom:has(>#upgrade-inspector:not([hidden]))>#structure-panel,.bottom:has(>#upgrade-inspector:not([hidden]))>#upgrade-inspector{grid-column:1;grid-row:1}
+ #upgrade-inspector{z-index:4;max-height:46vh;max-height:46dvh;touch-action:pan-y;box-shadow:0 -4px 20px #0006}
+ #upgrade-inspector .upgrade-card-action{min-height:42px}
+ #structure-panel .panel-head .upgrade-drawer-toggle{min-height:36px}
+}

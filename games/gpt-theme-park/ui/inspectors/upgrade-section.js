@@ -8,23 +8,35 @@ const ParkInspectorUpgrades=(()=>{
  const percent=n=>Math.round(n*1000)/10+'%';
  const addonEffects=item=>Object.entries(item.linkedAddon.stats??{}).map(([key,value])=>(labels[key]??key)+': '+percent(value)).join(' · ');
  function create({$,doc,M,actions}){
-  const nodes=[];
+  const nodes=[];let selected=null,opened=false;
+  const drawer=$('upgrade-inspector'),toggle=$('building-upgrades-open');
+  function setOpen(value){opened=value;drawer.hidden=!value;toggle.setAttribute('aria-expanded',String(value));}
+  function clear(){for(const n of nodes){n.root.hidden=true;set(n.heading,'');set(n.detail,'');set(n.button,'');n.button.onclick=null;}}
+  $('building-upgrades-close').addEventListener('click',()=>{setOpen(false);clear();toggle.focus({preventScroll:true});});
   function make(){
-   const root=doc.createElement('li'),heading=doc.createElement('strong'),detail=doc.createElement('small'),button=doc.createElement('button');
-   root.className='upgrade-inspector-row';button.type='button';button.className='research-link';
-   root.append(heading,detail,button);$('building-upgrade-list').append(root);
-   return {root,heading,detail,button};
+   const root=doc.createElement('li'),kind=doc.createElement('span'),heading=doc.createElement('strong'),detail=doc.createElement('small'),button=doc.createElement('button');
+   root.className='upgrade-inspector-row';kind.className='upgrade-card-kind';button.type='button';button.className='inspector-action inspector-action-primary upgrade-card-action';
+   root.append(kind,heading,detail,button);$('building-upgrade-list').append(root);
+   return {root,kind,heading,detail,button};
   }
   function set(el,value){if(el.textContent!==value)el.textContent=value;}
   return [{
-   id:'building-upgrades',root:'upgrade-inspector',
+   id:'building-upgrades',root:'building-upgrades-open',
+   bind:on=>on('building-upgrades-open','click',ctx=>{setOpen(!opened);if(opened){render(ctx);$('building-upgrades-close').focus({preventScroll:true});}else clear();}),
    matches:({b})=>!!M.upgradeState&&M.upgrades.forAsset(b.id).length>0||M.linked?.forParent(b.id).length>0,
-   paint({b,state,crew}){
+   paint(ctx){
+    if(selected!==ctx.b){selected=ctx.b;setOpen(false);clear();}
+    if(opened)render(ctx);
+   },
+   deactivate(){selected=null;setOpen(false);clear();}
+  }];
+  function render({b,state,crew}){
+    set($('upgrade-building-name'),M.items[b.id].name);
     const rows=M.upgradeState.rows(state,b);
     for(const [i,row] of rows.entries()){
      const n=nodes[i]??(nodes[i]=make());
      n.root.hidden=false;n.button.hidden=false;
-     n.root.dataset.state=row.state;
+     n.root.dataset.state=row.state;n.root.dataset.kind='retrofit';set(n.kind,'⬡ Internal retrofit');
      if(row.state==='undiscovered'){
       set(n.heading,'🔒 Unknown upgrade');set(n.detail,'Discover designs through research.');
       set(n.button,'Open research');n.button.disabled=false;n.button.onclick=()=>actions.openResearch();
@@ -51,7 +63,7 @@ const ParkInspectorUpgrades=(()=>{
      const installed=group.filter(child=>child.id===item.id);
      for(const child of installed){
       const n=nodes[index]??(nodes[index]=make());index++;
-      n.root.hidden=false;n.root.dataset.state=M.constructing(child)?'installing':'installed';
+      n.root.hidden=false;n.root.dataset.state=M.constructing(child)?'installing':'installed';n.root.dataset.kind='addon';set(n.kind,'▣ Physical add-on');
       set(n.heading,item.name+' · '+(M.constructing(child)?'Under construction':'Built'));
       const effects=addonEffects(item);
       set(n.detail,'Tile '+child.x+', '+child.z+(effects?' · '+(M.constructing(child)?'On completion: ':'Active upgrade: ')+effects:''));
@@ -60,7 +72,7 @@ const ParkInspectorUpgrades=(()=>{
      }
      if(installed.length>=item.linkedAddon.limit)continue;
      const n=nodes[index]??(nodes[index]=make());index++;
-     n.root.hidden=false;n.root.dataset.state='available';
+     n.root.hidden=false;n.root.dataset.state='available';n.root.dataset.kind='addon';set(n.kind,'▣ Physical add-on');
      const gate=item.linkedAddon.research?M.linked.researchStatus?.(state,item.id):null;
      if(item.linkedAddon.research&&!gate?.available){
       n.root.dataset.state=gate?.discovered?'blocked':'undiscovered';
@@ -81,9 +93,7 @@ const ParkInspectorUpgrades=(()=>{
     for(let i=index;i<nodes.length;i++){
      const n=nodes[i];n.root.hidden=true;set(n.heading,'');set(n.detail,'');set(n.button,'');n.button.onclick=null;
     }
-   },
-   deactivate(){for(const n of nodes){n.root.hidden=true;set(n.heading,'');set(n.detail,'');set(n.button,'');n.button.onclick=null;}}
-  }];
+   }
  }
  return {create};
 })();

@@ -134,8 +134,6 @@
 #research-dialog .research-field-random{grid-column:1/-1;min-height:52px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:3px 9px}
 #research-dialog .research-field-random .research-field-icon{grid-row:1/3}
 
-/* Compact building-local upgrade rows reuse the inspector and research controls. */
-.building-upgrade-list{list-style:none;padding:0;margin:4px 0;display:grid;gap:5px}.upgrade-inspector-row{min-width:0;display:grid;gap:3px;padding:6px 7px;border:1px solid #45647f;border-radius:6px;background:#1b2c43}.upgrade-inspector-row[hidden]{display:none}.upgrade-inspector-row strong{font-size:11px;color:#e3edf5}.upgrade-inspector-row small{font-size:10px;line-height:1.35;color:#a4bdd6;overflow-wrap:anywhere}.upgrade-inspector-row button{justify-self:start;max-width:100%;white-space:normal}.upgrade-inspector-row[data-state=installed] strong{color:#9be5bf}
 
 /* RES-09B — separate control overview and read-only, scrollable dependency graph. */
 #research-dialog{width:min(960px,calc(100vw - 24px))}

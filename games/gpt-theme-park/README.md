@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.548
+# GPT Theme Park — v0.5.549
+
+Building upgrade drawer: compatible buildings expose an Upgrades shortcut in the sticky inspector header. The separately scrolling side panel lists existing internal retrofits and physical add-ons using the shared registry, research gates and transactions. Narrow screens show the drawer over the inspector; close or change selection to dismiss it. No upgrade rows are projected while the drawer is closed. Focused regressions added; full CI and device verification pending.
 
 OPS-04I — implemented in v0.5.546 (Codex commit 104dbf95). Random mechanic-repairable ride failures use fixed conditional weights 70/25/5 and require 1/2/3 mechanics at 1/2/4× duration, preserving the hazard formula and cost-based complexity. The team duration uses mean qualification factor; all slots are reserved together, actual workers walk to distinct rotated anchors, and only slot zero advances progress while all members are present and safe. Critical parts quote is max($100, ceil(10% of catalogue purchase cost)); pending/declined incidents have no repair jobs, acceptance debits the maintenance ledger once, and inspector approval is already functional. Optional breakdownIncident and repairWork survive normalization; runtime claims are rebuilt. Legacy, implicit, debug and forced zero-condition failures remain ordinary; no condition-dependent severity weighting yet.
 

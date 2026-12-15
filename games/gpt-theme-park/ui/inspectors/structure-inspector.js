@@ -60,7 +60,7 @@ const ParkStructureInspector=(()=>{
    const ctx=context();
    if(!ctx){previous=null;return;}
    const {b,i,stateName,operational}=ctx;
-   const focused=doc.activeElement,ownedFocus=!!focused&&panel.contains(focused);
+   const focused=doc.activeElement,drawer=$('upgrade-inspector'),ownedFocus=!!focused&&(panel.contains(focused)||drawer.contains(focused));
    const visualKey=M.upgradeEffects?.resolve(b)?.visuals?.join(',')??'';
    force=force||previous!==b||previousVisuals!==visualKey;
    previous=b;previousVisuals=visualKey;
@@ -100,7 +100,9 @@ const ParkStructureInspector=(()=>{
    $('structure-basic').hidden=!showSummary;
    if(showSummary)text('structure-basic',summary??defaultSummary(ctx));
    if(tags)paintTags(tags);
-   if(ownedFocus&&(!panel.contains(focused)||focused.disabled||focused.closest('[hidden]')))focusClose();
+   if(ownedFocus&&(!(panel.contains(focused)||drawer.contains(focused))||focused.disabled||focused.closest('[hidden]'))){
+    const toggle=$('building-upgrades-open');if(drawer.contains(focused)&&!toggle.hidden)toggle.focus({preventScroll:true});else focusClose();
+   }
   }
   function paintTags(labels){
    const list=$('structure-tags');
