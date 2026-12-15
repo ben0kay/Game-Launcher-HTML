@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.540
+# GPT Theme Park — v0.5.541
+
+Queue stamina balance: shared visitor waiting profile now drains 0.025 stamina points per simulation second (1.5 per park hour at adult baseline), instead of 0.20 (12/hour). Walking remains 0.065 (3.9/hour). Ride, shop and carnival waiting share the corrected profile; age/personality multipliers, queue impatience, other needs, walking, riding, resting and staff profiles remain unchanged. Focused direct and staggered needs regression covers every age group; live behavior and full CI pending.
 
 OPS-04I–K roadmap extension (planning only): Breakdown / Major Breakdown / Critical Breakdown; 1/2/3 real mechanics, progressively longer repairs, critical-only quoted parts cost and explicit player approval through a clickable red structure warning triangle. Existing hazard, safe closure, finance, dispatch and persistence foundations retained. Proposed tuning is provisional; no gameplay changes.
 

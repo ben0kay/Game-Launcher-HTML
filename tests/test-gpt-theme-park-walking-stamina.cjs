@@ -12,10 +12,22 @@ assert.equal(B.needProfiles.walking.needRate,1);assert.equal(B.needProfiles.staf
 const individual=make('wandering');individual.personality.staminaUse=1.5;N.tick(individual,60,'walking');near(individual.stamina,94.15);
 const shop=make('wandering');N.tick(shop,60,'shopExit');near(shop.stamina,96.1);
 const idle=make('staffIdle');N.tick(idle,60);near(idle.stamina,100);
-const queue=make('wandering');N.tick(queue,60,'waiting');near(queue.stamina,88);
+const queue=make('wandering');N.tick(queue,60,'waiting');near(queue.stamina,98.5);
+assert(B.needProfiles.waiting.staminaRate<0&&B.needProfiles.waiting.staminaRate>B.needProfiles.walking.staminaRate);
+assert.equal(B.needProfiles.waiting.needRate,.8);assert.equal(B.needProfiles.waiting.waiting,true);assert.equal(B.needProfiles.waiting.accumulatesBoredom,true);
+for(const age of B.ageProfiles){
+ const walk=make('wandering'),wait=make('queue'),batched=make('queue');
+ for(const g of [walk,wait,batched])g.personality={staminaUse:age.staminaUse,recovery:age.recovery};
+ N.tick(walk,60,'walking');N.tick(wait,60,'waiting');
+ near(walk.stamina,100-3.9*age.staminaUse);near(wait.stamina,100-1.5*age.staminaUse);
+ assert(wait.stamina>walk.stamina&&wait.stamina<100);
+ const metrics={calls:0,flushes:0,deferred:0};
+ for(let i=0;i<600;i++)N.accumulateRoutine(batched,.1,5,0,false,metrics,'waiting');
+ N.flushRoutine(batched);near(batched.stamina,wait.stamina);
+}
 const ride=make('wandering');N.tick(ride,60,'riding');near(ride.stamina,92.8);
 assert.equal(B.needProfiles.staffLab.staminaRate,-.35);assert.equal(B.needProfiles.staffResting.staminaRate,5);assert.equal(B.needProfiles.resting.staminaRate,1.2);
 const staggered=make('wandering'),metrics={calls:0,flushes:0,deferred:0};
 for(let i=0;i<600;i++)N.accumulateRoutine(staggered,.1,5,0,false,metrics,'walking');
 N.flushRoutine(staggered);near(staggered.stamina,visitor.stamina);
-console.log('Walking balance: both roles, shop exit, unchanged queue/ride/rest/work and staggered elapsed time passed.');
+console.log('Walking/waiting balance: all ages, both roles, shop exit, unchanged ride/rest/work and staggered elapsed time passed.');

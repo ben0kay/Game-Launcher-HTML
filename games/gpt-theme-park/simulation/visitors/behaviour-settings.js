@@ -28,7 +28,8 @@ const ParkVisitorBalance=(()=>{
  // Ordinary travel should not dominate fatigue during a full park outing.
  const walkingStaminaRate=-.065;
  const walking={needRate:1,staminaRate:walkingStaminaRate,exploring:true,accumulatesBoredom:true};
- const waiting={needRate:.8,staminaRate:-.20,waiting:true,accumulatesBoredom:true};
+ // Standing in a queue is less tiring than walking; impatience is independent.
+ const waiting={needRate:.8,staminaRate:-.025,waiting:true,accumulatesBoredom:true};
  const riding={needRate:.65,staminaRate:-.12};
  const resting={needRate:.55,staminaRate:1.2};
  const dining={needRate:.45,staminaRate:.65};
