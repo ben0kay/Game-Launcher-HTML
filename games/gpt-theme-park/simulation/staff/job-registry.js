@@ -15,6 +15,7 @@ const ParkStaffJobs=(()=>{
       (requested!==undefined&&(localAt!==undefined||typeof requests!=='function'||definition.stationary||
        !Number.isSafeInteger(requested.limit)||requested.limit<1||requested.limit>8||
        !Number.isSafeInteger(requested.routeBudget)||requested.routeBudget<1||requested.routeBudget>16384||
+       (requested.subscribeWake!==undefined&&typeof requested.subscribeWake!=='function')||
        (requested.approachPaceMultiplier!==undefined&&(!Number.isFinite(requested.approachPaceMultiplier)||requested.approachPaceMultiplier<1||requested.approachPaceMultiplier>3))))||
       (localAt===undefined?requested===undefined&&typeof sites!=='function':typeof localAt!=='function'||typeof localKey!=='function'||definition.stationary===true)||
       (welfarePolicy!==undefined&&welfarePolicy!=='finish-work')||

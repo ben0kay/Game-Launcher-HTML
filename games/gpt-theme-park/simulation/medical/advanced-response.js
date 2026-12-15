@@ -6,7 +6,7 @@ const ParkAdvancedMedical=(()=>{
  const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
  const escort=Object.freeze([{side:-.4,forward:0},{side:.4,forward:0}].map(Object.freeze));
  const stretcher=Object.freeze([{side:0,forward:0},{side:0,forward:1.20},{side:0,forward:-1.20}].map(Object.freeze));
- function create(facilities,network,reachable,record=()=>{}){
+ function create(facilities,network,reachable,record=()=>{},wakeRequests=()=>{}){
   function initialize(i,row){
    i.phase='response';i.team=Team.create('medical:'+i.id,i.requiredStaff);i.generation=0;
    i.carryBasis={right:[-1,0,0],up:[0,0,1],forward:[0,1,0]};
@@ -54,7 +54,7 @@ const ParkAdvancedMedical=(()=>{
   function finish(i){stop(i);facilities?.release(i.bed);i.bed=null;delete i.guest.medicalIndoor;}
   function cancelTransport(i){
    if(i.phase!=='transporting')return;
-   stop(i);facilities.release(i.bed);i.bed=null;i.phase='response';i.retry=0;
+   stop(i);facilities.release(i.bed);i.bed=null;i.phase='response';i.retry=0;wakeRequests();
   }
   function target(i,slot,active){
    const generation=i.generation,entry=i.entry,{guest,team}=i;
@@ -69,6 +69,8 @@ const ParkAdvancedMedical=(()=>{
      const previous=team.jobs[slot]?.worker;
      if(previous&&previous!==job?.worker)delete previous.medicalCarry;
      team.attach(slot,job);
+     // A lost claim or lead arrival exposes a new response slot.
+     if(active()&&i.phase==='response'&&(!job||slot===0&&current()&&job.phase==='work'&&team.jobs.some(j=>!j)))wakeRequests();
      if(current()&&job?.phase==='work'&&i.phase==='response')record(i,job.worker,'responses');
      if(current()&&i.phase==='response')guest.thought=assigned()?'medicalResponding':'medicalWaiting';
     },

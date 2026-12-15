@@ -82,6 +82,7 @@ const ParkStaff=(()=>{
   const waste=wasteFacilities?WasteService.create(M,state,wasteFacilities):null;
   const wasteProviders=waste?[waste.bin,waste.requested,waste.hauling,waste.recovery]:[];
   const providers=JobRegistry.create(M.staffRoles,[repairs.provider,repairs.service,repairs.depot,research.provider,retrofit.provider,attendants.provider,...(groundMess?[GroundCleaning.create(groundMess)]:[]),...wasteProviders,...jobProviders]);
+  const requestSchedule=RequestedJobs.scheduler(providers);
   const localJobs=LocalJobs.create(providers,localJobPolicy);
   const jobs=new Set();
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
@@ -350,6 +351,32 @@ const ParkStaff=(()=>{
   }
   // This is the shared assignment availability boundary; future schedules belong here, not in jobs.
   const canTakeWork=w=>!w.hidden&&!w.job&&!w.rest&&!w.payrollPaused&&!w.pendingDismissal;
+  function dispatchRequested(provider,available){
+   const pool=provider.requested.interruptIdle?workers:available;
+   const candidates=pool.filter(worker=>provider.roleIds.includes(worker.roleId)&&
+    (canTakeWork(worker)||provider.requested.interruptIdle&&worker.job?.local&&worker.job.provider.yieldToRequested&&
+     !worker.rest&&!worker.payrollPaused&&!worker.pendingDismissal)&&!waste?.known(worker));
+   if(!candidates.length&&!provider.requested.subscribeWake)return false;
+   let attempts=0,outstanding=false;
+   for(const request of provider.requests(workers)){
+    if(!candidates.length||attempts++>=provider.requested.limit)return true;
+    const target=provider.target(request);
+    if(!target||localClaimed(provider,target.key)||!target.safe())continue;
+    const eligible=candidates.filter(worker=>(!worker.job||provider.requested.interruptIdle&&worker.job.provider.yieldToRequested&&target.canInterrupt?.(worker.job)!==false)&&
+     (!provider.eligible||provider.eligible(worker,target)));
+    if(!eligible.length){outstanding=true;continue;}
+    const match=provider.requested.travelTime
+     ?RequestedJobs.fastest(net,target,eligible,provider.requested.routeBudget,w=>walkingPace(w)*JobRegistry.approachPaceMultiplier(provider),Movement.center,M.TILE)
+     :RequestedJobs.nearest(net,target.entry,eligible,provider.requested.routeBudget);
+    if(match){
+     if(match.worker.job)releaseJob(match.worker.job);
+     claimLocal(match.worker,provider,{target,route:match.route});
+     // A rejected claim must remain retryable.
+     if(!localClaimed(provider,target.key))outstanding=true;
+    }else outstanding=true;
+   }
+   return outstanding;
+  }
   function dispatch(){
    const elapsed=Math.max(0,state.minutes-lastEngineeringMinute);
    lastEngineeringMinute=state.minutes;
@@ -364,30 +391,7 @@ const ParkStaff=(()=>{
    let engineeringDispatched=false;
    for(const provider of providers){
     if(provider.localAt)continue;
-    if(provider.requested){
-     const pool=provider.requested.interruptIdle?workers:available;
-     const candidates=pool.filter(worker=>provider.roleIds.includes(worker.roleId)&&
-      (canTakeWork(worker)||provider.requested.interruptIdle&&worker.job?.local&&worker.job.provider.yieldToRequested&&
-       !worker.rest&&!worker.payrollPaused&&!worker.pendingDismissal)&&!waste?.known(worker));
-     if(!candidates.length)continue;
-     let attempts=0;
-     for(const request of provider.requests(workers)){
-      if(attempts++>=provider.requested.limit)break;
-      const target=provider.target(request);
-      if(!target||localClaimed(provider,target.key)||!target.safe())continue;
-      const eligible=candidates.filter(worker=>(!worker.job||provider.requested.interruptIdle&&worker.job.provider.yieldToRequested&&target.canInterrupt?.(worker.job)!==false)&&
-       (!provider.eligible||provider.eligible(worker,target)));
-      if(!eligible.length)continue;
-      const match=provider.requested.travelTime
-       ?RequestedJobs.fastest(net,target,eligible,provider.requested.routeBudget,w=>walkingPace(w)*JobRegistry.approachPaceMultiplier(provider),Movement.center,M.TILE)
-       :RequestedJobs.nearest(net,target.entry,eligible,provider.requested.routeBudget);
-      if(match){
-       if(match.worker.job)releaseJob(match.worker.job);
-       claimLocal(match.worker,provider,{target,route:match.route});
-      }
-     }
-     continue;
-    }
+    if(provider.requested){requestSchedule.run(provider,()=>dispatchRequested(provider,available),true);continue;}
     const entries=providerJobs.get(provider.id);
     const free=job=>!job.worker&&!!job.target.route&&(!job.provider.exclusiveBuilding||!exclusive.has(job.target.build));
     const eligible=(worker,job)=>free(job)&&!worker.job&&job.provider.roleIds.includes(worker.roleId)&&
@@ -713,6 +717,11 @@ const ParkStaff=(()=>{
    }
    dispatchIn-=dt;
    if(dispatchIn<=0){const mark=mechanics?.mark();dispatch();mechanics?.end('staff.dispatch',mark);dispatchIn=.5;}
+   else if(requestSchedule.awake){
+    const mark=mechanics?.mark();
+    for(const provider of providers)if(provider.requested)requestSchedule.run(provider,()=>dispatchRequested(provider,workers),false);
+    mechanics?.end('staff.dispatch',mark);
+   }
    for(const worker of workers){
     if(worker.pendingDismissal){if(worker.job)stepJob(worker,dt);else welfare.step(worker,dt,false);continue;}
     if(worker.hidden){influence?.updateStaff(worker);continue;}

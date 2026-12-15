@@ -13,7 +13,7 @@ const place=(person,node)=>Object.assign(person,V.center(node),{node,target:null
 const patient=(id,node)=>place({id,inside:true,stage:'wandering'},node);
 const path=(park,x,z,toX,toZ)=>assert(M.placePaths(park,'plaza',{x,z},{x:toX,z:toZ}).ok);
 const finishBuildings=park=>{park.minutes=Math.max(park.minutes,...park.builds.map(b=>b.completesAt??0));M.finishConstruction(park.builds,park.minutes)};
-function setup({ids=['medic_mina'],medicalOptions={},securityOptions,park=M.defaults(),existing=false}={}){
+function setup({ids=['medic_mina'],medicalOptions={},securityOptions,park=M.defaults(),existing=false,observeRequests}={}){
  let open=true;
  if(!existing){
   path(park,19,29,19,39);
@@ -22,7 +22,8 @@ function setup({ids=['medic_mina'],medicalOptions={},securityOptions,park=M.defa
  }
  const sim=V.create({random:()=>.4,park,parkOpen:()=>open,medicalOptions,securityOptions,cap:0});
  sim.updateNetwork(park.builds);
- const crew=Staff.create(park,()=>.5,{jobProviders:[sim.medical.provider]});
+ const provider=sim.medical.provider;
+ const crew=Staff.create(park,()=>.5,{jobProviders:[observeRequests?{...provider,requests(...args){observeRequests();return provider.requests(...args)}}:provider]});
  crew.sync(park.builds,sim.network);
  function add(x,z){
   assert.equal(sim.spawnGuests(1,sim.guests.length+1),1);
@@ -103,16 +104,23 @@ assert.equal(select().worker,far);
 assert.equal(target.routeCache.search,cache);
 
 // Real dispatcher and ordinary movement integration: an emergency approach
-// moves exactly 1.5 times the stamina-adjusted distance on an unobstructed segment.
-const response=setup();response.park.speed=1;
+// moves exactly twice the stamina-adjusted distance on an unobstructed segment.
+let requestPasses=0;
+const response=setup({observeRequests:()=>requestPasses++});response.park.speed=1;
+// An idle provider performs no request searches, even across regular dispatch passes.
+for(let i=0;i<11;i++)response.tick(.1);
+assert.equal(requestPasses,0);
 const responding= response.crew.workers[0];
 place(responding,key(19,31));responding.stamina=100;responding.hunger=0;responding.thirst=0;responding.toilet=0;responding.welfareCheck=100;
 const call=response.sim.triggerMedical(response.add(19,37));assert(call);
 const start={x:responding.x,z:responding.z},basePace=Staff.walkingPace(responding);
 response.tick(.1);
 assert.equal(responding.job?.provider.id,'medical-response');
-assert(Math.abs(Math.hypot(responding.x-start.x,responding.z-start.z)-basePace*.15)<1e-7);
+assert(Math.abs(Math.hypot(responding.x-start.x,responding.z-start.z)-basePace*.2)<1e-7);
 assert.equal(call.progress,0);
+assert.equal(requestPasses,1,'new case must wake the medical provider');
+for(let i=0;i<10;i++)response.tick(.1);
+assert.equal(requestPasses,1,'fully assigned case needs no dispatch polling');
 
 const s=setup({ids:['medic_mina','medic_nadia']});
 const p1=s.add(19,35),p2=s.add(19,37);

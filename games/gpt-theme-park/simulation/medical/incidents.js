@@ -10,14 +10,16 @@ const ParkMedicalIncidents=(()=>{
  function create({network,release,canHold=()=>true,saved,seed=D.defaults.seed,
   treatmentMinutes=D.defaults.treatmentMinutes,maxWaitMinutes=D.defaults.maxWaitMinutes,
   riskModifier=()=>1,onIncident=()=>{},facilities,getMinute=()=>0}){
-  const active=new Map(),history=[];
+  const active=new Map(),history=[],requestListeners=new Set();
+  const wakeRequests=()=>{for(const listener of requestListeners)listener();};
+  function subscribeWake(listener){requestListeners.add(listener);if(active.size)listener();return ()=>requestListeners.delete(listener);}
   const treatmentTime=Number.isFinite(treatmentMinutes)&&treatmentMinutes>0?treatmentMinutes:D.defaults.treatmentMinutes;
   const waitLimit=Number.isFinite(maxWaitMinutes)&&maxWaitMinutes>0?maxWaitMinutes:D.defaults.maxWaitMinutes;
   let rng=saved?.rng??seed>>>0,serial=saved?.serial??0,cursor=0,checks=0;
   let resolved=saved?.resolved??0,unmet=saved?.unmet??0;
   const reachable=entry=>Number.isInteger(entry)&&network().paths.has(entry)&&network().distance[entry]>=0;
   const metrics=Metrics.create(getMinute);
-  const advanced=Advanced.create(facilities,network,reachable,metrics.record);
+  const advanced=Advanced.create(facilities,network,reachable,metrics.record,wakeRequests);
   const medicalRandom=()=>{rng=D.roll(rng);return rng/0x100000000;};
   function eligible(guest){
    return guest.inside&&guest.stage==='wandering'&&guest.target===null&&reachable(guest.node)&&canHold(guest);
@@ -43,6 +45,7 @@ const ParkMedicalIncidents=(()=>{
    guest.thought='medicalWaiting';
    if(severity!=='minor')advanced.initialize(incident,restored);
    active.set(incident.id,incident);
+   wakeRequests();
    if(!restored)onIncident(incident);
    return incident;
   }
@@ -104,7 +107,7 @@ const ParkMedicalIncidents=(()=>{
   }
   const provider={
    id:'medical-response',label:'Treating',roleIds:['medic'],priority:90,
-   requested:{limit:4,routeBudget:512,travelTime:true,interruptIdle:true,approachPaceMultiplier:D.defaults.responsePaceMultiplier},requests,
+   requested:{limit:4,routeBudget:512,travelTime:true,interruptIdle:true,approachPaceMultiplier:D.defaults.responsePaceMultiplier,subscribeWake},requests,
    target({incident,slot}){
     cursor=incident.id;
     if(incident.team)return advanced.target(incident,slot,()=>active.get(incident.id)===incident);
@@ -113,6 +116,7 @@ const ParkMedicalIncidents=(()=>{
      safe:()=>active.get(id)===incident&&guest.stage===stage&&guest.node===entry&&reachable(entry),
      assignmentChanged(job){
       incident.job=job;
+      if(active.has(id)&&!job)wakeRequests();
       if(active.has(id)&&job?.phase==='work')metrics.record(incident,job.worker,'responses');
       if(active.has(id))guest.thought=job?.phase==='work'?'medicalTreatment':job?'medicalResponding':'medicalWaiting';
      },

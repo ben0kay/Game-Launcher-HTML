@@ -78,6 +78,23 @@ const ParkStaffRequestedJobs=(()=>{
   for(let hop=seen.get(winner.start).next;hop!==null;hop=seen.get(hop).next)route.push(hop);
   return {worker:winner.worker,route};
  }
- return {nearest,fastest};
+ // Opt-in event-driven requested providers wake only their own dispatch pass.
+ // Unresolved work retains the ordinary bounded retry cadence.
+ function scheduler(providers){
+  const reactive=new Set(),wake=new Set(),pending=new Set();
+  for(const provider of providers)if(provider.requested?.subscribeWake){
+   reactive.add(provider);
+   provider.requested.subscribeWake(()=>wake.add(provider));
+  }
+  function run(provider,dispatch,regular){
+   if(!reactive.has(provider)){if(regular)dispatch();return;}
+   if(!wake.has(provider)&&!(regular&&pending.has(provider)))return;
+   // Clear before dispatch: synchronous assignment callbacks may wake again.
+   wake.delete(provider);pending.delete(provider);
+   if(dispatch())pending.add(provider);
+  }
+  return {run,get awake(){return wake.size>0;}};
+ }
+ return {nearest,fastest,scheduler};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaffRequestedJobs;

@@ -102,3 +102,6 @@ Add presentation-only job families in `ui/staff/status-icons.js` using the exist
 
 
 MED-04D: a requested job may declare `requested.approachPaceMultiplier` (finite 1–3, default 1). The registry validates and freezes the requested descriptor. Fastest-worker dispatch and requested public-path approach use the same multiplier on stamina-adjusted walking pace. It scales only movement distance, never simulation time, work progression, needs, ordinary patrol, service entry/egress or provider-controlled group movement. Medical response opts into 1.5; other providers remain neutral.
+
+
+MED-04D follow-up (v0.5.517): requested providers may opt into `requested.subscribeWake(listener)`; signal when new work becomes assignable. The shared scheduler coalesces wake events and runs only that provider on the next funded staff tick, in provider priority order. Unresolved requests retain bounded regular retries; idle subscribed providers do not enumerate requests or candidates. Legacy providers retain their cadence. Signal loss/release and new team slots as well as creation; keep request ownership and safe checks in the provider. No new timers or dispatch loop.

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.516
+# GPT Theme Park — v0.5.517
+
+MED-04D follow-up: medical incidents wake the existing requested-job dispatcher on the next funded simulation tick; idle medical providers are skipped, unresolved work retains bounded half-second retries. Lead arrival/lost claims wake further response slots. Medical approach pace is now 2×, with unchanged route selection, treatment, transport and patrol pace. Shared opt-in subscribeWake contract. Focused checks passed; full integration/browser verification pending.
 
 VAL-01H: `assets/models/library/props.js` exposes fixed-size, positionable retail props (drink dispenser, cup stack, straw holder, cash register, shelves, stock cups/bottles and fruit crate). `library/signage.js` adds mounted shop panels with existing lettering, explicit accents and mounts. Lemonade POV uses these helpers; price variants, attachment identities, arm anchor/pose, culling and camera isolation remain unchanged. 60 direct before/after production mesh streams (772,920 finite ordered numeric entries) matched exactly across six geometry profiles, all five layers, three price values and base construction parts. Regression fixture added; CI/live device validation pending. Unique attendant and prep geometry remain local.
 
