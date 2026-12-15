@@ -16,7 +16,7 @@ assert(M.placePaths(park,'plaza',p(15,24),p(19,24)).ok);
 assert(M.placePaths(park,'plaza',p(19,25),p(19,25)).ok);
 assert.deepEqual(M.upgradeState.rows(park,ride),[{state:'undiscovered',available:false}]);
 assert(!M.acquireBlueprint(park,blueprint).ok);
-const research=Research.create(park,M,undefined,()=>.5);
+const research=Research.create(park,M,undefined,()=>1/0x100000000);
 M.selectResearchField(park,'engineering');research.setFunding('standard');
 assert(research.advance(5000,[0,0,1,0,0]).includes(blueprint));
 const beforeBlueprint=park.cash;

@@ -1,0 +1,40 @@
+'use strict';
+const assert=require('node:assert/strict');
+const M=require('../games/gpt-theme-park/model.js');
+const R=require('../games/gpt-theme-park/simulation/progression/retrofit.js');
+const Welfare=require('../games/gpt-theme-park/simulation/staff/welfare.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
+const upgrades=[["reinforced_machinery","engineering_reinforced_machinery",{"conditionDecayMultiplier":0.8},800,450],["precision_components","engineering_precision_components",{"breakdownRiskMultiplier":0.75},1200,650],["improved_service_equipment","engineering_improved_service_equipment",{"serviceSpeedMultiplier":1.2},600,250],["expanded_staff_seating","engineering_expanded_staff_seating",{"staffWelfareCapacityMultiplier":1.25},500,300],["premium_staff_furnishings","engineering_premium_staff_furnishings",{"staffLeisureReliefMultiplier":1.2},650,350]];
+const park=M.defaults();assert.equal(M.upgrades.all.length,6);
+for(const [id,bp,stats,fee,cost] of upgrades){
+ const d=M.upgrades.get(id);assert(d.compatibleAssets.length);assert.equal(d.installation.cost,cost);
+ assert(!M.acquireBlueprint(park,bp).ok);
+ assert(M.recordProgression(park,'research',bp));const cash=park.cash;
+ assert(M.acquireBlueprint(park,bp).ok);assert.equal(park.cash,cash-fee);
+ assert(!M.acquireBlueprint(park,bp).ok);
+ const asset=d.compatibleAssets[0],build={id:asset,installedUpgrades:[id]};
+ for(const [key,v] of Object.entries(stats)){assert.equal(M.upgradeEffects.factor(build,key),v);assert.equal(M.upgradeEffects.factor({id:asset},key),1);}
+ assert(M.upgradeState.validated(asset,build,park.progression));
+}
+assert(M.upgrades.forAsset('cyclone').some(d=>d.id==='rapid_loading'));assert(!M.upgrades.forAsset('garden').length);
+assert(!M.upgrades.forAsset('restroom').some(d=>d.id==='improved_service_equipment'));
+const ride={id:'coaster',condition:90,wearMultiplier:1},reinforced={...ride,installedUpgrades:['reinforced_machinery']};
+M.tickWear([ride,reinforced],1440,()=>.99999);assert(Math.abs((90-reinforced.condition)/(90-ride.condition)-.8)<1e-8);
+const standalone=M.defaults(),shop={id:'burger',x:8,z:8,rot:0};standalone.builds.push(shop);
+const bp='engineering_improved_service_equipment';assert(M.recordProgression(standalone,'research',bp));assert(M.acquireBlueprint(standalone,bp).ok);
+const site={build:shop,access:{entry:4},route:new Int32Array(8),front:{x:0,z:0,dx:0,dz:1,edge:1},line:[{}],indoorGuests:[],departing:[],browseClaims:new Set()};
+let finished=0;const retrofit=R.create(M,standalone,()=>finished++);
+retrofit.provider.sync(standalone.builds,null,null,{shops:new Map([[M.ownerKey(shop),site]])});
+const cash=standalone.cash;assert(retrofit.request(shop,'improved_service_equipment').ok);assert.equal(standalone.cash,cash-250);
+assert(!retrofit.request(shop,'improved_service_equipment').ok);
+const job=retrofit.provider.target(retrofit.provider.sites([],null)[0]);assert(!job.safe());site.line.length=0;site.departing.push({});assert(!job.safe());site.departing.length=0;assert(job.safe());
+assert(job.advance({},45));job.complete();assert.equal(finished,1);assert.equal(M.upgradeEffects.factor(shop,'serviceSpeedMultiplier'),1.2);assert(!shop.upgradeWork);
+const welfarePark=M.defaults(),lounge={id:'staff_lounge',x:8,z:8,rot:0};welfarePark.builds.push(lounge);
+const sim=V.create({random:()=>.5}),crew=Staff.create(welfarePark,()=>.5);
+const front=M.shopFront(lounge),entry=M.tileKey(front.middle??front.left),net={paths:new Set([entry]),distance:new Int32Array(M.KEY_COUNT).fill(-1),neighbors:()=>[]};net.distance[entry]=0;
+const w=Welfare.create(M,{frontagePath:()=>entry,walkTo:()=>true,placeAtEntrance:()=>{}});
+w.sync([lounge],net,[]);assert.equal(w.info(lounge).capacity,10);
+lounge.installedUpgrades=['expanded_staff_seating','premium_staff_furnishings'];w.refreshUpgrade(lounge);assert.equal(w.info(lounge).capacity,13);assert(Math.abs(w.retrofitSite(lounge).leisure.boredomRelief-2.4)<1e-8);
+delete lounge.installedUpgrades;
+console.log('RES-09C: discovery and purchase, compatible effects, real wear, paid shop drain and live lounge refresh passed.');

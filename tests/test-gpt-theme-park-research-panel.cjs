@@ -54,7 +54,7 @@ assert.equal(row('wheel',{acquiredBlueprints:['wheel']}).status,'available');
 const live=View.create(real,M).snapshot(M.defaults());
 assert.equal(live.fields.length,6);
 assert.deepEqual(live.fields.filter(field=>field.available).map(field=>field.id),['rides','attractions','commercial','scenery','facilities','engineering']);
-assert.deepEqual(live.rows.map(row=>row.id),["unlock_ferris_wheel","engineering_rapid_loading","unlock_kraken","unlock_abyss_drop","unlock_space_science_center","unlock_garden_restaurant","unlock_premium_restroom","unlock_grand_fountain"]);
+assert.deepEqual(live.rows.map(row=>row.id),["unlock_ferris_wheel","engineering_rapid_loading","unlock_kraken","unlock_abyss_drop","unlock_space_science_center","unlock_garden_restaurant","unlock_premium_restroom","unlock_grand_fountain","engineering_reinforced_machinery","engineering_precision_components","engineering_improved_service_equipment","engineering_expanded_staff_seating","engineering_premium_staff_furnishings"]);
 assert(M.selectResearchField(M.defaults(),'rides'));
 
 function element(){

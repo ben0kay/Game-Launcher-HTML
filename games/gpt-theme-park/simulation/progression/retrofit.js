@@ -11,13 +11,21 @@ const ParkRetrofit=(()=>{
  };
  // Mechanics need connected access during paid shutdown. Manual closure and
  // the retrofit flag itself do not prevent work.
- const connected=access=>!!(access?.ready&&access.route);
+ const connected=access=>!!(access?.ready&&access.route&&Number.isInteger(access.entry)&&access.entry>=0);
  const labels={approach:'Mechanic on the way',waiting:'Mechanic waiting for safe access',enter:'Mechanic entering',work:'Installing',exit:'Mechanic leaving'};
  const reasons={cash:'Insufficient funds',construction:'Finish construction first','active-work':'A retrofit is already in progress',blueprint:'Acquire the blueprint first'};
  function create(M,park,onComplete=()=>{},siteProviders=[rideSite]){
   const pending=new Set((park.builds??[]).filter(b=>b.upgradeWork));
+  let shops;
+  // Use the existing live shop records, including the admitted queue and egress.
+  const shopSite={
+   get(M,b){const site=shops?.get(M.ownerKey(b));return site?.build===b?site:null;},
+   access:shop=>({ready:!!shop.access,entry:shop.access?.entry,route:shop.route,waypoints:[shop.door??{x:shop.front.x+shop.front.dx*(shop.front.edge-.33),z:shop.front.z+shop.front.dz*(shop.front.edge-.33)}]}),
+   safe:shop=>!!shop.access&&!shop.line.length&&!shop.indoorGuests.length&&!shop.departing.length&&!shop.browseClaims?.size
+  };
+  const adapters=[...siteProviders,shopSite];
   function operation(build,operations){
-   for(const adapter of siteProviders){
+   for(const adapter of adapters){
     const site=adapter.get(M,build,operations);
     if(site)return {build,site,access:adapter.access(site),safe:()=>adapter.safe(site)};
    }
@@ -36,10 +44,11 @@ const ParkRetrofit=(()=>{
    pending.add(build);
    return {ok:true};
   }
-  const blocked=b=>b.breakdown===true||b.hazard===true;
+  const blocked=b=>b.breakdown===true||M.hasBreakdown?.(b)||b.hazard===true||b.maintenance===true||!!b.pendingConfiguration;
   const provider={
    id,engineeringPriority:()=>2,roleIds:['mechanic'],label:'Retrofitting',exclusiveBuilding:true,
-   sync(builds){
+   sync(builds,_net,_rides,facilities){
+    shops=facilities?.shops;
     if(!pending.size)return;
     const live=new Set(builds);
     for(const b of pending)if(!live.has(b))pending.delete(b);
@@ -50,6 +59,8 @@ const ParkRetrofit=(()=>{
    target(operation){
     const {build,access}=operation,work=build.upgradeWork;
     if(!work||blocked(build)||!connected(access))return null;
+    // Re-read the active record after a facility/network refresh, but only for
+    // the small number of active paid jobs; never scan guests or buildings.
     const safe=()=>build.upgradeWork===work&&!blocked(build)&&operation.safe();
     return {build,entry:access.entry,route:access.route,waypoints:access.waypoints,safe,
      advance(_worker,minutes){
@@ -71,7 +82,7 @@ const ParkRetrofit=(()=>{
    if(!work)return null;
    const site=operation(build,rides);
    const status=build.breakdown?'Paused for repairs':build.hazard?'Paused for hazard clearance':
-    !connected(site?.access)?'Waiting for connected access':
+    build.maintenance?'Paused for servicing':build.pendingConfiguration?'Paused for configuration':!connected(site?.access)?'Waiting for connected access':
     !site.safe()?'Finishing operations and clearing guests':labels[job?.phase]??'Waiting for a mechanic';
    return {status,progress:Math.floor(100*work.elapsed/work.duration),entry:site?.access.entry};
   }

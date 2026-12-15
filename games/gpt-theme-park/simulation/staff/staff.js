@@ -68,7 +68,12 @@ const ParkStaff=(()=>{
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0,engineeringAssets=[],lastEngineeringMinute=state.minutes;
   const research=ResearchPosts.create(M);
   const repairs=RideRepairs.create(M,repairPolicy,state);
-  const retrofit=Retrofit.create(M,state,onRetrofitComplete,[Retrofit.rideSite,...retrofitSites]);
+  const welfareSite={
+   get(_model,build){return welfare.retrofitSite(build);},
+   access:site=>({ready:site.connected,entry:site.entry,route:site.route,waypoints:[site.door]}),
+   safe:site=>site.connected&&site.claims.size===0
+  };
+  const retrofit=Retrofit.create(M,state,(build,design)=>{welfare.refreshUpgrade(build);onRetrofitComplete(build,design);},[Retrofit.rideSite,welfareSite,...retrofitSites]);
   const workers=[],payroll=Payroll.create(state),assignments=Assignments.create(M.items,workers);
   const attendants=AttendantPosts.create(M,assignments);
   const waste=wasteFacilities?WasteService.create(M,state,wasteFacilities):null;

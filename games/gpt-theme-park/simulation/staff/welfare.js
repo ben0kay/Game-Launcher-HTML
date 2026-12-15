@@ -37,6 +37,14 @@ const ParkStaffWelfare=(()=>{
    worker.rest=null;
    if(visit.phase!=='approach')worker.staffInterior=false;
   }
+  function refreshEffects(site){
+   const {def,build}=site;
+   site.capacity=Math.max(1,Math.round(def.capacity*(M.upgradeEffects?.factor(build,'staffWelfareCapacityMultiplier')??1)));
+   const leisure=def.leisure;
+   const relief=leisure?(M.upgradeEffects?.factor(build,'staffLeisureReliefMultiplier')??1):1;
+   const mood=leisure?(M.upgradeEffects?.factor(build,'staffLeisureMoodMultiplier')??1):1;
+   site.leisure=relief===1&&mood===1?leisure:{...leisure,boredomRelief:leisure.boredomRelief*relief,moodRecovery:leisure.moodRecovery*mood};
+  }
   function sync(builds,net,workers){
    const next=new Map();
    paths=net.paths;
@@ -48,11 +56,8 @@ const ParkStaffWelfare=(()=>{
     const site=previous?.entry===entry?previous:{build,entry,def,claims:new Set(),
      door:{x:front.x+front.dx*(front.edge-.55),z:front.z+front.dz*(front.edge-.55)}};
     site.route=entry===null?null:RouteChoice.routeMap(net,entry,site.route);
-    site.capacity=Math.max(1,Math.round(def.capacity*(M.upgradeEffects?.factor(build,'staffWelfareCapacityMultiplier')??1)));
-    const leisure=def.leisure;
-    const relief=leisure?(M.upgradeEffects?.factor(build,'staffLeisureReliefMultiplier')??1):1;
-    const mood=leisure?(M.upgradeEffects?.factor(build,'staffLeisureMoodMultiplier')??1):1;
-    site.leisure=relief===1&&mood===1?leisure:{...leisure,boredomRelief:leisure.boredomRelief*relief,moodRecovery:leisure.moodRecovery*mood};
+    site.connected=entry!==null&&net.distance[entry]>=0&&!!site.route;
+    refreshEffects(site);
     next.set(build,site);
    }
    sites=next;
@@ -196,6 +201,7 @@ const ParkStaffWelfare=(()=>{
   }
   function overview(){return [...sites.values()].map(site=>{const data=info(site.build);return {build:site.build,key:M.ownerKey(site.build),capacity:data.capacity,occupied:data.occupants.length,reserved:data.reserved,available:data.available,connected:data.connected&&!!site.route}})}
   return {sync,evaluate,approach,step,release,cancel,eject,info,overview,essentialAvailable,
+   retrofitSite:build=>sites.get(build),refreshUpgrade(build){const site=sites.get(build);if(site)refreshEffects(site);},
    trainingAvailable:(worker,id)=>[...sites.values()].some(site=>site.def.courses?.includes(id)&&canReserve(site,worker.target??worker.node))};
  }
  return {create,checkSeconds};

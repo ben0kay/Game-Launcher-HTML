@@ -643,7 +643,9 @@ v0.5.429: five separate tabs, a read-only data-driven dependency graph (includin
 
 #### RES-09C — Meaningful upgrade catalogue (ChatGPT)
 
-**Planned** · `res-09c`
+**Implemented in v0.5.436** · `res-09c`
+
+Five new engineering blueprints plus expanded rapid-loading compatibility. Shared mechanic work now supports live shops and staff welfare sites; completed lounge retrofits refresh capacity and leisure effects immediately. Reinforced machinery and precision components may stack; the latter requires the former blueprint. Upgrades are building-local and stat-only; physical seating, utility effects and global modifiers remain deferred. Focused registry and retrofit fixtures added; full regression and device verification outstanding.
 
 - Add a small initial set of real ride reliability, loading, service and staff-facility upgrades through existing registry, cached effective stats, retrofit and mechanic providers. Prefer existing stat consumers and compatibility traits; only add shared effects where needed.
 - Use existing prerequisites and exclusive groups for meaningful alternatives where justified. Keep research/blueprint cost separate from per-building installation. Extend tests and defer complex seat geometry, global modifiers and utility changes until their consumers are ready.
