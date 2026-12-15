@@ -129,6 +129,15 @@ const ParkModelSignage=(()=>{
    geo.quad(point(-width/2,y,z),point(width/2,y,z),point(width/2,y+h,z),point(-width/2,y+h,z),c);
   }
  }
- return {segmentedMeter,wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
+ // Coloured fairground bulbs along an explicit local span, using the existing material.
+ function marqueeBulbs(geo,a,b,{count,radius=.09,colors=['#ff7a6f','#ffda67','#66e6cd','#a9b9ff','#f4a8df']}={}){
+  if(!Array.isArray(a)||!Array.isArray(b)||a.length!==3||b.length!==3||![...a,...b,radius].every(Number.isFinite)||radius<=0||
+   !Number.isSafeInteger(count)||count<1||count>64||!Array.isArray(colors)||!colors.length||colors.some(c=>typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c)))throw Error('Invalid marquee bulbs');
+  for(let i=0;i<count;i++){
+   const t=count===1?.5:i/(count-1),p=a.map((v,j)=>v+(b[j]-v)*t);
+   geo.sphere(...p,radius,radius,radius,geo.surface(colors[i%colors.length],'emissive'),8,5);
+  }
+ }
+ return {marqueeBulbs,segmentedMeter,wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelSignage;

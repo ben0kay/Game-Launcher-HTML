@@ -528,7 +528,7 @@ const ParkScene=(()=>{
   if(motion&&(diag?.rides!==false||motion.source==='security-camera')&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
    const visible=motion.cosmetic&&diag?.offscreenCulling!==false?(cosmeticVisibility??=(perspective||view).sphereVisibility(size.w,size.h)):null;
-   const activity=motion.source==='service'?waste?.shops?.shops.get(key):motion.source==='security-camera'?securityCameras?.feedPose(b):rides.get(key);
+   const activity=motion.source==='service'?waste?.shops?.shops.get(key):motion.source==='security-camera'?securityCameras?.feedPose(b):motion.source==='carnival'?carnivals?.get(key):rides.get(key);
    motion.draw(mesh,b,activity,highlighted(b)?.20:0,motion.build?rideMeshes.get(key)?.mesh:null,animate,visible);
   }
  }

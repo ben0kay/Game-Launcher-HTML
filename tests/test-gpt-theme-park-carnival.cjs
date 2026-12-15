@@ -182,7 +182,7 @@ const geometry=require('../games/gpt-theme-park/assets/models/geometry.js');
 const props=require('../games/gpt-theme-park/assets/models/library/props.js');
 const signage=require('../games/gpt-theme-park/assets/models/library/signage.js');
 const verts=[],geo=geometry.create(()=>verts);
-const models=vm.runInNewContext(fs.readFileSync(path.join(dir,'assets/models/carnival.js'),'utf8')+'\nParkCarnivalModels',{ParkModelProps:props,ParkModelSignage:signage});
+const models=vm.runInNewContext(fs.readFileSync(path.join(dir,'assets/models/carnival.js'),'utf8')+'\nParkCarnivalModels',{ParkModelProps:props,ParkModelSignage:signage,ParkModelRailings:require('../games/gpt-theme-park/assets/models/library/railings.js'),ParkModel:M});
 const visual=models.create(geo,C)[strengthId];visual.build({x:0,z:0});
 assert(verts.length>0&&verts.every(Number.isFinite));
 for(let i=0;i<verts.length;i+=10)assert(Math.abs(verts[i])<=2&&verts[i+1]>=0&&verts[i+1]<=sd.height+1e-6&&Math.abs(verts[i+2])<=5);
@@ -203,3 +203,36 @@ for(let rot=0;rot<4;rot++){
  }
 }
 console.log('Strength tester: win/loss, payment, footprint and rotated active/result meshes.');
+
+const motion=visual.motion,hammerVertices=[];
+let templates=0,pose;
+motion.prepare(make=>{verts.length=0;make();hammerVertices.push(...verts);templates++;return {count:verts.length/10};});
+const drawHammer=(_mesh,_a,_b,_c,_d,_e,p)=>{pose=p;};
+for(let rot=0;rot<4;rot++){
+ const b={id:strengthId,x:12,z:12,rot},front=M.shopFront(b);
+ const g={front,def:sd.carnival,time:sd.carnival.seconds*.30,players:[{settled:true,rate:.96}]};
+ motion.draw(drawHammer,b,g,0,null,true);
+ let min=Infinity,max=-Infinity,xMin=Infinity,xMax=-Infinity,zMin=Infinity,zMax=-Infinity;
+ // Local head centre comes from the pad-derived hammer length; transform all hammer vertices.
+ const L=Math.hypot(.72+.42,.49+.20-1.18);
+ const centre=[pose.x-pose.forward[0]*L,pose.y-pose.forward[1]*L,pose.z-pose.forward[2]*L];
+ const pad=C.local(front,0,-.42);
+ assert(Math.hypot(centre[0]-pad.x,centre[2]-pad.z)<1e-8);
+ assert(Math.abs(centre[1]-.69)<1e-8);
+ for(let i=0;i<hammerVertices.length;i+=10){
+  const x=pose.x+hammerVertices[i]*pose.side[0]+hammerVertices[i+1]*pose.up[0]+hammerVertices[i+2]*pose.forward[0];
+  const y=pose.y+hammerVertices[i]*pose.side[1]+hammerVertices[i+1]*pose.up[1]+hammerVertices[i+2]*pose.forward[1];
+  const z=pose.z+hammerVertices[i]*pose.side[2]+hammerVertices[i+1]*pose.up[2]+hammerVertices[i+2]*pose.forward[2];
+  min=Math.min(min,y);max=Math.max(max,y);
+  const lx=(x-front.x)*front.dz-(z-front.z)*front.dx,lz=(x-front.x)*front.dx+(z-front.z)*front.dz;
+  xMin=Math.min(xMin,lx);xMax=Math.max(xMax,lx);zMin=Math.min(zMin,lz);zMax=Math.max(zMax,lz);
+ }
+ assert(min>=.479&&max<sd.height&&xMin>=-2&&xMax<=2&&zMin>=-5&&zMax<=5);
+ const impact=pose;
+ motion.draw(drawHammer,b,null,0,null,true);assert.deepEqual(pose,impact);
+ g.time=sd.carnival.seconds*.15;motion.draw(drawHammer,b,g,0,null,true);assert(pose.forward[1]<-.9);
+ motion.draw(drawHammer,b,g,0,null,false);assert.deepEqual(pose,impact);
+}
+assert.equal(templates,1,'all strength testers reuse one mallet mesh');
+assert.throws(()=>signage.marqueeBulbs(geo,[0,0,0],[1,1,1],{count:65}),/Invalid marquee bulbs/);
+console.log('Strength tester: shared hammer pose hits pad for all rotations; cached template and reduced-motion rest.');

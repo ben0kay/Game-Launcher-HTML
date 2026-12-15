@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Carnival high striker visual polish — v0.5.527: fairground colours, shared decorative bulb spans and low fences, aligned single hammer pose (rest and strike), unchanged 2×5 footprint and gameplay.
+
 Carnival expansion — v0.5.525: Test Your Strength (2×5), individual score target, animated hammer and rising puck, emissive stepped meter and success flash. Water Blaster Race retains competitive outcomes. Further formats and tangible prizes remain future work.
 
 VIS-PERF-01C / medical risk balance — v0.5.524: existing immutable lifetime trait registry injects `injury-prone` independently at 5%. Only marked visitors enter the medical risk callback after successful passenger discharge; direct rideCompleted calls defensively enforce the same gate. Conditional defaults per marked ride exit: thrill 0.5%, gentle 0.05%, children 0.025%, scenic 0.01%; existing asset overrides and riskModifier apply to the conditional probability. Nominal population-average default rates are half the previous rates if riders have the same trait distribution. Ordinary visitors skip the medical RNG and profiler roll entirely. No per-step checks, no new save fields, no change to severity weights, manual debug incidents, existing active patient restoration, dispatch or care. As for existing spawn traits, restored patient objects receive derived traits during recreation rather than a persisted trait flag. Medical RNG progression intentionally changes. Focused tests updated; full integration/CI and device profiling pending.

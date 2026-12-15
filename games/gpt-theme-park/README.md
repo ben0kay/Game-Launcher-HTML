@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.526
+# GPT Theme Park — v0.5.527
+
+Carnival high striker visual follow-up: warm timber and red/cream/teal fairground palette, reusable emissive marquee bulbs and shared railings, clear two-tile frontage, pad-derived hammer contact and one cached rigid mallet pose via the existing motion registry (source carnival). Rest pose is included in previews/construction; runtime uses the same geometry and pose. Original footprint, height, scoring, fees, queue and save state unchanged. Focused mesh and impact tests added; CI/browser verification pending.
 
 RES-09E.P2 — physical upgrade research foundation and live Staff Lounge pilot: `linkedAddon.research` references a validated research-only technology, and `M.linked.researchStatus(park,id)` controls new placement in the existing inspector, begin-placement action and linked placement transaction. Staff recreation facilities (2,400 research points, Engineering & Upgrades) directly unlocks the existing $900 recreation pavilion. Completed/pending legacy add-ons remain valid without discovery; existing physical effects, construction and costs unchanged. Public blueprint acquisition and the six internal retrofits remain unchanged. Next Codex task is the shared internal retrofit eligibility/save foundation with Expanded staff seating as its sole production pilot; ChatGPT migrates the other five after review. Focused fixtures updated; CI/browser verification pending.
 
