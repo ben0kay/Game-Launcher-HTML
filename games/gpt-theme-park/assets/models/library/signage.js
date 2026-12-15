@@ -24,6 +24,7 @@ const ParkModelSignage=(()=>{
   "8":["111","101","111","101","111"],
   "9":["111","101","111","001","111"],
   "A":["010","101","111","101","101"],
+  "B":["110","101","110","101","110"],
   "C":["111","100","100","100","111"],
   "E":["111","100","110","100","111"],
   "F":["111","100","110","100","100"],
@@ -56,10 +57,10 @@ const ParkModelSignage=(()=>{
    }
   }
  }
- function shopText(geo,text,x,y,z,width,height,color){
+ function shopText(geo,text,x,y,z,width,height,color,alphabet=shopAlphabet){
   const pixel=Math.min(width/Math.max(1,text.length*4-1),height/5),left=x-(text.length*4-1)*pixel/2;
   for(let i=0;i<text.length;i++){
-   const ch=text[i],glyph=shopAlphabet.includes(ch)?glyphs[ch]:null;if(!glyph)continue;
+   const ch=text[i],glyph=alphabet.includes(ch)?glyphs[ch]:null;if(!glyph)continue;
    for(let row=0;row<5;row++)for(let col=0;col<3;){
     if(glyph[row][col]!=='1'){col++;continue}
     let end=col+1;while(end<3&&glyph[row][end]==='1')end++;

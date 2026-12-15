@@ -85,6 +85,34 @@ const ParkModelProps=(()=>{
   geo.cylinder(x,y+.065,z,.145,.043,.43,'#f47d20',10);
   geo.cylinder(x,y+.24,z,.105,.079,.11,'#fff1d8',10);
  }
- return {trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ // Fixed-size carnival water gun fittings around an existing swivel/barrel.
+ function waterBlasterFittings(geo,[x,y,z],{color='#e7bd65',metal='#b7d3d7',dark='#344650'}={}){
+  const m=geo.surface(metal,'polishedMetal'),body=geo.surface(color,'plastic'),rubber=geo.surface(dark,'plastic');
+  const P=(a,b,c)=>[x+a,y+b,z+c];
+  geo.cylinder(x,y,z,.165,.165,.035,m,8);
+  geo.rod(P(0,.24,.12),P(0,.26,-.17),.122,body,8);
+  geo.rod(P(0,.27,-.18),P(0,.29,-.31),.116,m,8);
+  geo.rod(P(0,.215,.13),P(0,.185,.24),.083,rubber,8);
+  geo.rod(P(0,.18,.22),P(0,.045,.24),.063,rubber,6);
+  geo.rod(P(-.065,.17,.16),P(-.065,.085,.10),.018,m,5);
+  geo.rod(P(-.065,.085,.10),P(-.065,.085,-.01),.018,m,5);
+  geo.rod(P(-.065,.085,-.01),P(-.065,.20,-.05),.018,m,5);
+  geo.rod(P(-.048,.20,.07),P(-.048,.14,.12),.022,body,5);
+  for(const side of [-1,1]){
+   geo.box(x+side*.116,y+.205,z-.025,.022,.058,.16,dark);
+   geo.box(x+side*.129,y+.218,z-.025,.008,.028,.10,metal);
+  }
+  const hose=[P(.04,.075,.20),P(.20,.025,.23),P(.28,-.13,.21),P(.23,-.30,.14)];
+  for(let i=1;i<hose.length;i++)geo.rod(hose[i-1],hose[i],.029,rubber,6);
+ }
+ // Shallow metal collection tray with a recessed water-colored surface.
+ function drainTray(geo,[x,y,z],{metal='#a6c1c5',water='#4697a8',dark='#3b5260'}={}){
+  geo.box(x,y,z,.88,.025,.38,geo.surface(metal,'paintedMetal'));
+  geo.box(x,y+.025,z,.78,.009,.28,geo.surface(water,'glass'));
+  for(const side of [-1,1])geo.box(x+side*.42,y+.025,z,.04,.04,.38,metal);
+  for(const side of [-1,1])geo.box(x,y+.025,z+side*.17,.80,.04,.04,metal);
+  for(let i=0;i<7;i++)geo.box(x-.30+i*.10,y+.035,z,.027,.012,.24,dark);
+ }
+ return {waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;

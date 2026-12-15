@@ -47,6 +47,49 @@ const ParkCarnivalModels=(()=>{
    tri([x+sx,4.48,z-1.89],[x+sx,4.12,z-1.89],[x+sx+Math.sign(sx)*.47,4.30,z-1.89],gold);
   }
  }
+ // IPD-03A: additive walking POV art; the ordinary lanes stay unchanged.
+ const laneColors=['#e7bd65','#77b96c','#e785a2','#78b8db'];
+ function waterBlasterLane(slot){
+  const x=(slot-1.5)*1.65,color=laneColors[slot],cream='#fff0c9',dark='#384553',metal='#b7d3d7';
+  const {quad}=geo,props=ParkModelProps,signs=ParkModelSignage;
+  props.waterBlasterFittings(geo,[x,.65,.10],{color,metal,dark});
+  props.drainTray(geo,[x,.71,-1.43],{metal,water:'#489caa',dark});
+  signs.framedPanel(geo,x,[.28,.337,.47,.26,.04,dark],[.302,.362,.41,.21,.015,color]);
+  signs.shopText(geo,String(slot+1),x,.337,.372,.15,.14,dark);
+  for(const side of [-1,1]){
+   sphere(x+side*.10,1.485,-1.096,.012,.013,.009,'#fff6df',6,3,true);
+   sphere(x+side*.20,1.395,-1.136,.045,.026,.014,cream,6,3,true);
+   // Meter trim stays beside the existing moving progress column.
+   box(x+side*.135,1.80,-1.62,.045,.91,.065,metal);
+   for(let i=0;i<5;i++){
+    const a=x+side*.18,b=x+side*.235,Y=1.84+i*.19;
+    const lo=Math.min(a,b),hi=Math.max(a,b);
+    quad([lo,Y,-1.566],[hi,Y,-1.566],[hi,Y+.018,-1.566],[lo,Y+.018,-1.566],cream);
+   }
+  }
+  // Colored target rosette below the existing muzzle.
+  const cy=1.12,cz=-1.075;
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,b=(i+1)*Math.PI/6;
+   const P=(r,t,z)=>[x+r*Math.cos(t),cy+r*Math.sin(t),z];
+   quad(P(.12,a,cz),P(.12,b,cz),P(.082,b,cz),P(.082,a,cz),cream);
+   tri([x,cy,cz+.002],P(.065,a,cz+.002),P(.065,b,cz+.002),geo.surface('#d75d4b','plastic'));
+  }
+  box(x,2.70,-1.62,.25,.045,.11,dark);
+  sphere(x,2.78,-1.62,.085,.065,.06,color,8,4,true);
+ }
+ function waterBlasterFascia(){
+  const signs=ParkModelSignage,dark=geo.surface('#654974','paintedMetal'),cream='#fff0c9',gold='#f4c257';
+  signs.framedPanel(geo,0,[2.47,1.17,5.58,.35,.10,dark],[2.505,1.229,5.43,.28,.022,geo.surface('#286d77','paintedMetal')]);
+  signs.shopText(geo,'WATER BLASTER RACE',0,2.55,1.242,4.85,.18,cream,'WATERBLSC');
+  signs.marqueeBulbs(geo,[-2.56,2.79,1.25],[2.56,2.79,1.25],{count:6,radius:.04,colors:[gold,cream]});
+  for(const x of [-2.58,2.58])box(x,2.82,1.08,.09,.14,.20,dark);
+ }
+ const waterBlasterDetail={
+  bounds:{height:1.50,radius:4.65},
+  static:{build:waterBlasterFascia},
+  attachments:laneColors.map((_,slot)=>({build:()=>waterBlasterLane(slot)}))
+ };
  function carnivalEffects(game,animate){
   const {front,def}=game;
   const at=(x,z,y)=>{const p=ParkCarnival.local(front,x,z);return [p.x,y,p.z];};
@@ -167,7 +210,7 @@ const ParkCarnivalModels=(()=>{
    }
   }
  }
- return {carnival_water_blaster:{build:({x,z,part})=>waterBlaster(x,z,part),effect:carnivalEffects},
+ return {carnival_water_blaster:{build:({x,z,part})=>waterBlaster(x,z,part),effect:carnivalEffects,immersive:waterBlasterDetail},
   carnival_strength_tester:{build:({x,z,b,preview})=>strengthTester(x,z,!b||preview||ParkModel.constructing(b)),motion:hammerMotion,effect:strengthEffects}};
 
  }
