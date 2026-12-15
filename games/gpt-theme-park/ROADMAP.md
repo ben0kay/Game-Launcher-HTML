@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+RES-09D — v0.5.467: daily funded project checkpoints now choose breakthrough, ordinary progress or setback using the existing seeded RNG. Active scientist reliability is weighted by contribution; qualification multipliers are 0.75/0.875/1/1.125/1.25 and setback risks are 12/9/6/3/1%. Each setback removes 5% of accumulated progress, at most twice per project; 100% work still guarantees discovery. Saved setback counts and latest outcome normalize backward-compatibly. The Research tab shows conditional current-progress odds and latest result. No staffing, centre limits, project selection, funding, blueprint or retrofit changes. Focused actual-module checks passed in isolation; full CI and live play pending.
+
 VISITOR-SPAWN-TRAITS-01 — v0.5.465: A shared spawn-time trait catalogue gives 5% of new guests a lifetime immunity to nearby rubbish and full bins. They receive no surrounding-rubbish mood drain or noticing-rubbish memory, while ordinary guests keep their age-based sensitivity. Other traits can be added independently; disposal, sanitation and weather are unchanged. Stable salted rolls preserve simulation RNG order, and frozen flags are assigned once at shared visitor creation. Unselected guests share the empty flags object. Focused actual-module tests passed for distribution, one-time assignment, independent extension and cleanliness immunity; full CI and live play pending.
 
 LITTER cleanliness sensitivity — v0.5.462: Children, teenagers, adults and older adults now react differently to nearby litter and full bins (0.25×, 0.50×, 1.00× and 1.25× baseline happiness drain). Each visitor varies by ±10% relative to their age baseline. Existing detection, memory, disposal, absolute mood-loss cap and park cleanliness scoring remain unchanged. The Park Guide and Visitor Lab use the shared balance. Stable per-guest variation preserves existing RNG order; no additional searches, timers, or save fields. Focused profile, exposure, cap and unchanged rating checks passed in isolation; full CI and live gameplay pending.
@@ -679,7 +681,9 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 #### RES-09D — Scientist qualifications & research outcomes (ChatGPT)
 
-**Planned** · `res-09d`
+**Implemented in v0.5.467** · `res-09d`
+
+- RES-09D — implemented in v0.5.467: contribution-weighted scientist reliability, one seeded daily roll, at most two 5% setbacks per project, guaranteed completion and saved latest outcome. Current-progress odds shown in Research; full CI and live balance verification pending.
 
 - Preserve autonomous weighted projects and saved seeded RNG. Extend the existing daily breakthrough checkpoints with qualification-sensitive success, ordinary progress and bounded setbacks; higher qualifications should improve reliability as well as output.
 - Keep a guaranteed eventual completion path; do not erase whole projects, charge duplicate funding, or roll per tick. Show truthful probabilities and outcomes; verify deterministic pause, speed, switching fields, funding interruption and saves. Balance with real park income.

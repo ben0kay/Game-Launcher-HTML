@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.466
+# GPT Theme Park — v0.5.467
+
+RES-09D — v0.5.467: daily funded project checkpoints now choose breakthrough, ordinary progress or setback using the existing seeded RNG. Active scientist reliability is weighted by contribution; qualification multipliers are 0.75/0.875/1/1.125/1.25 and setback risks are 12/9/6/3/1%. Each setback removes 5% of accumulated progress, at most twice per project; 100% work still guarantees discovery. Saved setback counts and latest outcome normalize backward-compatibly. The Research tab shows conditional current-progress odds and latest result. No staffing, centre limits, project selection, funding, blueprint or retrofit changes. Focused actual-module checks passed in isolation; full CI and live play pending.
 
 STAFF-UI-01A — consolidated staff management rail with registry-driven recruitable professions, all-staff view, role-coloured icons and existing Security/Cleanliness panels. Existing roster, scoped facility views and maximize actions remain available. `ParkStaffManagementHub.highlightRole` and `matches(worker)` expose transient all/role/off selection for STAFF-UI-01B; no silhouette renderer or simulation changes yet.
 

@@ -9376,6 +9376,7 @@ const GAMES = [
                 "id": "res-09d",
                 "title": "RES-09D — Scientist qualifications & research outcomes (ChatGPT)",
                 "items": [
+                  "RES-09D — implemented in v0.5.467: contribution-weighted scientist reliability, one seeded daily roll, at most two 5% setbacks per project, guaranteed completion and saved latest outcome. Current-progress odds shown in Research; full CI and live balance verification pending.",
                   "Preserve autonomous weighted projects and saved seeded RNG. Extend the existing daily breakthrough checkpoints with qualification-sensitive success, ordinary progress and bounded setbacks; higher qualifications should improve reliability as well as output.",
                   "Keep a guaranteed eventual completion path; do not erase whole projects, charge duplicate funding, or roll per tick. Show truthful probabilities and outcomes; verify deterministic pause, speed, switching fields, funding interruption and saves. Balance with real park income."
                 ]

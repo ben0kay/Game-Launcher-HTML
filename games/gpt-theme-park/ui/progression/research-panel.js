@@ -194,11 +194,11 @@ const ParkResearchPanel=(()=>{
    find('progress-number').textContent=progress+'%';
    const active=rowsForDetails.find(r=>r.id===work.activeId);
    find('current-title').textContent=active?(active.discovered?active.title:'Unknown research'):'Awaiting research';
-   const key=JSON.stringify([work.capacity,work.output,work.breakthroughChance,work.funding]);
+   const key=JSON.stringify([work.capacity,work.output,work.breakthroughChance,work.ordinaryChance,work.setbackChance,work.latestOutcome,work.setbacks,work.funding]);
    if(key===lastMetrics)return;
    lastMetrics=key;
    const metrics=find('metrics');metrics.replaceChildren();
-   for(const [label,value] of [['Scientists at work',work.capacity],['Research rate',work.output],['Daily breakthrough chance',work.breakthroughChance],['Current funding',work.funding]]){
+   for(const [label,value] of [['Scientists at work',work.capacity],['Research rate',work.output],['Breakthrough chance',work.breakthroughChance],['Ordinary progress chance',work.ordinaryChance],['Setback chance',work.setbackChance],['Project setbacks',work.setbacks],['Latest research outcome',work.latestOutcome],['Current funding',work.funding]]){
     const pair=node('div');pair.append(node('dt',label),node('dd',value??'—'));metrics.append(pair);
    }
   }

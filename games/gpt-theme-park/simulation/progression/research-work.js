@@ -4,22 +4,41 @@ const ParkResearchWork=(()=>{
  const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const config=typeof ParkResearchDefinitions!=='undefined'?ParkResearchDefinitions:require('../../assets/progression/research.js');
  const DAY=1440,EPS=1e-8;
- const {funding,skills}=config;
+ const {funding,skills,outcomes}=config;
  const own=(object,key)=>typeof key==='string'&&Object.hasOwn(object,key);
  const bound=(value,min,max)=>Number.isFinite(value)?Math.max(min,Math.min(max,value)):min;
  const chance=fraction=>fraction<.2?0:Math.min(.6,.6*((fraction-.2)/.8)**2);
+ const outcomeKinds=new Set(['breakthrough','progress','setback','completion']);
+ // Weight the active qualification counts by their share of research output.
+ function odds(team,fraction,setbacks=0){
+  let total=0,boost=0,risk=0;
+  for(let i=0;i<skills.length;i++){
+   const contribution=skills[i]*(team[i]??0);
+   total+=contribution;boost+=contribution*outcomes.breakthroughMultiplier[i];
+   risk+=contribution*outcomes.setbackChance[i];
+  }
+  if(!(total>0))return null;
+  const breakthrough=Math.min(outcomes.maxBreakthrough,chance(fraction)*boost/total);
+  const setback=setbacks>=outcomes.maxSetbacks?0:Math.min(1-breakthrough,risk/total);
+  return {breakthrough,setback,progress:1-breakthrough-setback};
+ }
+ const outcomeLabel=Object.freeze({breakthrough:'Breakthrough — discovery made',progress:'Ordinary progress',setback:'Setback — '+(outcomes.setbackLoss*100)+'% of accumulated progress lost',completion:'Research completed — discovery made'});
+ const pct=value=>(value*100).toFixed(1)+'%';
 
  function normalize(raw,definitions,completed){
   if(!raw||typeof raw!=='object')return;
   const seed=Number.isInteger(raw.seed)&&raw.seed>0&&raw.seed<=0xffffffff?raw.seed:0;
   const out={funding:own(funding,raw.funding)?raw.funding:'off',seed,carry:bound(raw.carry,0,1-EPS),fields:{}};
+  if(outcomeKinds.has(raw.lastOutcome?.kind))out.lastOutcome={kind:raw.lastOutcome.kind};
   for(const [field,entry] of Object.entries(raw.fields??{})){
    const id=entry?.id;
    if(!own(definitions,id)||completed.includes(id))continue;
    const node=definitions[id];
    if(node.field!==field||!(node.work>0)||!Number.isFinite(node.work))continue;
    const time=bound(entry.time,0,1e9);
+   const setbacks=Math.floor(bound(entry.setbacks,0,outcomes.maxSetbacks));
    out.fields[field]={id,points:bound(entry.points,0,node.work),time,checkpoint:Math.floor((time+EPS)/DAY)};
+   if(setbacks)out.fields[field].setbacks=setbacks;
   }
   if(own(out.fields,raw.autoField))out.autoField=raw.autoField;
   return out;
@@ -105,9 +124,18 @@ const ParkResearchWork=(()=>{
     if(charge)Finance.change(park,'research',-Math.min(park.cash,charge/100));
     entry.points+=elapsed*speed;entry.time+=elapsed;remaining-=elapsed;
     let finished=entry.points>=node.work-EPS;
-    if(!finished&&entry.time>=next-EPS){
+    if(finished)work.lastOutcome={kind:'completion'};
+    else if(entry.time>=next-EPS){
      entry.checkpoint++;
-     finished=roll(work)<chance(entry.points/node.work);
+     const probabilities=odds(team,entry.points/node.work,entry.setbacks??0);
+     const result=roll(work);
+     if(result<probabilities.breakthrough){
+      finished=true;work.lastOutcome={kind:'breakthrough'};
+     }else if(result>=1-probabilities.setback){
+      entry.points*=1-outcomes.setbackLoss;
+      entry.setbacks=(entry.setbacks??0)+1;
+      work.lastOutcome={kind:'setback'};
+     }else work.lastOutcome={kind:'progress'};
     }
     if(finished){
      delete work.fields[field];
@@ -126,6 +154,8 @@ const ParkResearchWork=(()=>{
    const work=getWork(),mode=park.progression.researchField,id=work?.funding??'off',tier=funding[id];
    const field=activeField(work,mode),entry=work?.fields[field],node=entry&&definitions[entry.id];
    const progress=node?Math.min(1,entry.points/node.work):0;
+   const probabilities=node?odds(team,progress,entry.setbacks??0):null;
+   const estimate=value=>probabilities?pct(probabilities[value])+' at current progress':'—';
    const {remaining,eligible}=mode?candidates(mode):{remaining:[],eligible:[]};
    const blocked=entry?!model.progressionPrerequisites(park,'research',entry.id).available:!(mode==='all'?randomPool(work,eligible):eligible).length;
    const reason=mode&&blocked?remaining.length?'No eligible designs. Check prerequisites.':mode==='all'?'All research designs are discovered.':'All designs in this field are discovered.':
@@ -133,13 +163,15 @@ const ParkResearchWork=(()=>{
    return {fundingId:id,funding:tier.label+' · $'+tier.daily+'/working day',
     capacity:team.reduce((sum,count)=>sum+count,0)+' / '+capacity+' operational posts',
     output:rate(team,tier).toFixed(2)+' points / park minute',progress:Math.floor(progress*100)+'%',
-    breakthroughChance:node?Math.round(chance(progress)*100)+'% at current progress':'—',
+    breakthroughChance:estimate('breakthrough'),ordinaryChance:estimate('progress'),setbackChance:estimate('setback'),
+    latestOutcome:work?.lastOutcome?outcomeLabel[work.lastOutcome.kind]:'No checkpoint outcome yet',
+    setbacks:node?(entry.setbacks??0)+' / '+outcomes.maxSetbacks:'—',
     activeId:entry?.id,waitingReason:reason};
   }
 
   return {advance,setFunding,snapshot};
  }
- return {create,normalize,funding};
+ return {create,normalize,funding,odds};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkResearchWork;

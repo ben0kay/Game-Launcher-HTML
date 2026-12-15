@@ -10,6 +10,11 @@ const ParkResearchDefinitions=Object.freeze({
   engineering:'Engineering & Upgrades'
  }),
  skills:Object.freeze([.70,.85,1,1.25,1.50]),
+ outcomes:Object.freeze({
+  breakthroughMultiplier:Object.freeze([.75,.875,1,1.125,1.25]),
+  setbackChance:Object.freeze([.12,.09,.06,.03,.01]),
+  maxBreakthrough:.75,setbackLoss:.05,maxSetbacks:2
+ }),
  funding:Object.freeze({
   off:{label:'Off',daily:0,multiplier:0},
   low:{label:'Low',daily:50,multiplier:.65},
