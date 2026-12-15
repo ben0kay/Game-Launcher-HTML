@@ -1,11 +1,19 @@
 'use strict';
-// SICK-01: only susceptible completed thrill rides create delayed events.
+// Only susceptible visitors completing eligible rides create delayed events.
 // No population scan, medical dispatch, wall-clock timer or shared RNG.
 const ParkVisitorSickness=(()=>{
  const stage='motionSickness',trait='motion-sickness-prone';
- const defaults=Object.freeze({chance:.5,maxDelay:10,holdSeconds:2,moodPenalty:5,seed:0x5349434b});
- const eligibleRide=asset=>asset?.catalogueGroup===undefined
-  ?asset?.ride?.appeal?.includes('thrill')===true:asset.catalogueGroup==='thrill';
+ const risks=Object.freeze({thrill:.5,gentle:.05,scenic:.05,children:.05});
+ const defaults=Object.freeze({maxDelay:10,holdSeconds:2,moodPenalty:5,seed:0x5349434b});
+ function risk(asset){
+  const group=asset?.catalogueGroup;
+  if(Object.hasOwn(risks,group))return risks[group];
+  if(group!==undefined)return 0;
+  // Save-only ride assets may lack catalogue metadata; use their authored appeal.
+  for(const id of Object.keys(risks))if(asset?.ride?.appeal?.includes(id))return risks[id];
+  return 0;
+ }
+ const eligibleRide=asset=>risk(asset)>0;
  function create({model,mess,network,applyMood,canHold=()=>true,random}){
   let state=defaults.seed,clock=0;
   const roll=random??(()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;});
@@ -17,8 +25,9 @@ const ParkVisitorSickness=(()=>{
    return true;
   }
   function rideCompleted(g,asset){
-   if(g.spawnTraits?.[trait]!==true||!eligibleRide(asset)||!g.inside||g.stage!=='wandering'||g.departureReason||events.has(g))return false;
-   events.set(g,{due:clock+roll()*defaults.maxDelay,active:false});
+   if(g.spawnTraits?.[trait]!==true||!g.inside||g.stage!=='wandering'||g.departureReason||events.has(g))return false;
+   const chance=risk(asset);if(!chance)return false;
+   events.set(g,{due:clock+roll()*defaults.maxDelay,active:false,chance});
    g.sicknessPending=true;
    return true;
   }
@@ -37,7 +46,7 @@ const ParkVisitorSickness=(()=>{
     }
     if(clock+1e-9<event.due){if(event.active)g.sicknessProgress=Math.max(0,Math.min(1,1-(event.due-clock)/defaults.holdSeconds));continue;}
     if(event.active){cancel(g);continue;}
-    const sick=roll()<defaults.chance,tile=sick?physicalTile(g):null;
+    const sick=roll()<event.chance,tile=sick?physicalTile(g):null;
     if(!sick||tile===null){cancel(g);continue;}
     delete g.sicknessPending;
     applyMood(g,-defaults.moodPenalty);
@@ -50,6 +59,6 @@ const ParkVisitorSickness=(()=>{
    needsProfile:()=> 'waiting'};
   return {rideCompleted,advance,cancel,activity,get pendingCount(){return events.size;}};
  }
- return {create,defaults,stage,trait,eligibleRide};
+ return {create,defaults,risks,risk,stage,trait,eligibleRide};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorSickness;

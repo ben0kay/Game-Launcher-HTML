@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.530
+# GPT Theme Park — v0.5.532
+
+Sickness balance — v0.5.532: conditional risk per completed ride for the existing 5% motion-sickness-prone spawn trait is 50% thrill, 5% gentle, 5% scenic and 5% children. Catalogue metadata takes priority over legacy appeal; unrecognized categories have zero risk. Each pending event retains its source ride probability for the existing delayed roll. No changes to animation, needs, cleaning, medical dispatch, save format or movement cadence. Nominal rates are 2.5% and 0.25% of all eligible ride completions respectively if riders match the spawn distribution; cancellations may reduce actual rates. Focused category boundary regressions passed in an isolated harness; live verification pending.
 
 PERF-GPU-01A/B: optional capture-only WebGL 1 EXT_disjoint_timer_query in `rendering/gpu-timer.js`. Existing Record 10s owns the query lifecycle; no queries or extension probing during regular gameplay or live CPU monitoring. Main park render scope excludes CCTV and browser presentation; CPU and GPU time overlap. Reports retain gpuMs as valid-sample mean (null without valid samples) and add gpuTiming with mean/P95/peak, coverage, status, submitted, invalid, backpressure and pending-at-end counts. Maximum 16 outstanding queries, nonblocking readiness polling, conservative whole-capture invalidation on disjoint/context loss, cancellation/reset cleanup and no post-capture drain. Unsupported extension is reported, not emulated. Focused tests added; actual browser/driver support and CI pending.
 

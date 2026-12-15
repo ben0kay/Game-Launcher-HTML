@@ -11,7 +11,7 @@ const guest=(id,trait=true)=>({id,inside:true,stage:'wandering',x:3,z:3,node:3,t
 const thrill={catalogueGroup:'thrill'},gentle={catalogueGroup:'gentle',ride:{appeal:['thrill']}};
 assert.equal(Traits.defaults.find(t=>t.id===S.trait).chance,.05);
 assert.equal(sim.rideCompleted(guest(1,false),thrill),false);
-assert.equal(sim.rideCompleted(guest(2),gentle),false);
+assert.equal(sim.rideCompleted(guest(2),{catalogueGroup:'carnival'}),false);
 assert.equal(calls,0);
 const a=guest(3);assert.equal(sim.rideCompleted(a,thrill),true);assert.equal(sim.rideCompleted(a,thrill),false);
 sim.advance(4.99);assert.equal(calls,1);assert.equal(mess.count(),0);assert.equal(a.stage,'wandering');
@@ -28,3 +28,22 @@ const job=C.create(()=>mess).target(mess.at(4));assert.equal(job.label,'Vomit');
 const saved={builds:[{x:1,z:1}]};G.restore(saved,{groundMess:[{id:1,tile:4,type:'vomit'}]},{...model,publicPath:()=>true});
 assert.equal(saved.groundMess[0].type,'vomit');assert.equal(G.type('vomit').cleaningMinutes,10);
 console.log('SICK-01 trait gate, delay, roll, movement interruption, physical tile, cancellation, capacity and generic cleaner passed.');
+
+ // Category-specific conditional probabilities, including legacy ride appeal.
+ for(const group of ['thrill','gentle','scenic','children']){
+  const chance=group==='thrill'?.5:.05;
+  assert.equal(S.risk({catalogueGroup:group}),chance);
+  assert.equal(S.risk({ride:{appeal:[group]}}),chance);
+  for(const [value,expected] of [[chance-.0001,true],[chance,false],[chance+.0001,false]]){
+   const samples=[.5,value];let index=0;
+   const actor=guest(99),drops=[];
+   const run=S.create({model,network:()=>net,mess:{place:(...args)=>drops.push(args)},applyMood:(g,v)=>g.mood+=v,random:()=>samples[index++]});
+   assert.equal(run.rideCompleted(actor,{catalogueGroup:group}),true);
+   run.advance(4.99);assert.equal(index,1);assert.equal(drops.length,0);
+   run.advance(.01);assert.equal(index,2);assert.equal(actor.stage===S.stage,expected);assert.equal(drops.length,expected?1:0);
+  }
+ }
+ assert.equal(S.risk(gentle),.05); // Explicit catalogue group wins over appeal.
+ assert.equal(S.risk({catalogueGroup:'carnival',ride:{appeal:['thrill']}}),0);
+ assert.equal(S.risk({}),0);
+ console.log('Sickness category-specific risk thresholds and delayed rolls passed.');
