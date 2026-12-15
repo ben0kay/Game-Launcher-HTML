@@ -1,7 +1,7 @@
 'use strict';
 const ParkPerspectiveCamera=(()=>{
  const near=.10;
- const verticalFov=58*Math.PI/180;
+ const defaultVerticalFov=58;
  const maxTurnRate=100*Math.PI/180;
  const turnResponse=6;
  const turnEpsilon=.001;
@@ -11,7 +11,7 @@ const ParkPerspectiveCamera=(()=>{
   const far=Math.hypot(land.maxX-land.minX,land.maxZ-land.minZ)+200;
   const depthScale=(far+near)/(far-near);
   const depthOffset=-2*far*near/(far-near);
-  const fov=Number.isFinite(options.fov)?Math.max(35,Math.min(95,options.fov))*Math.PI/180:verticalFov;
+  const fov=resolveVerticalFov(options.fov)*Math.PI/180;
   const halfHeight=Math.tan(fov/2);
   let x=0,y=0,z=0,heading=0,sin=0,cos=1,pitch=0,sp=0,cp=1,turning=false,basis=null;
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -127,6 +127,8 @@ const ParkPerspectiveCamera=(()=>{
   }
   return {follow,freePose,setLookYaw,get lookYaw(){return lookYaw},applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
  }
- return {create};
+ function resolveVerticalFov(degrees){return Number.isFinite(degrees)?Math.max(35,Math.min(95,degrees)):defaultVerticalFov;}
+ function horizontalFov(degrees,aspect){return 2*Math.atan(Math.tan(resolveVerticalFov(degrees)*Math.PI/360)*aspect);}
+ return {create,defaultVerticalFov,resolveVerticalFov,horizontalFov};
 })();
 if(typeof module!=='undefined')module.exports=ParkPerspectiveCamera;

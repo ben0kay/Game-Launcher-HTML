@@ -263,7 +263,7 @@ const ParkAssetRegistry=(()=>{
    }
    if(item.securityCamera!==undefined){
     const c=item.securityCamera;
-    if(cat!=='staff'||!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).some(k=>!['radius','deterrence','viewHeight','viewPitch'].includes(k))||!Number.isSafeInteger(c.radius)||c.radius<1||c.radius>32||!Number.isFinite(c.deterrence)||c.deterrence<0||c.deterrence>=1||!Number.isFinite(c.viewHeight)||c.viewHeight<=0||c.viewHeight>item.height||!Number.isFinite(c.viewPitch)||Math.abs(c.viewPitch)>Math.PI/2||item.facing!==true)throw new Error('Invalid security camera definition for '+id);
+    if(cat!=='staff'||!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).some(k=>!['radius','deterrence','viewHeight','viewPitch','viewOffset','viewAspect','viewFov','scanHoldSeconds','scanTurnSeconds','scanStepDegrees'].includes(k))||!Number.isSafeInteger(c.radius)||c.radius<1||c.radius>32||!Number.isFinite(c.deterrence)||c.deterrence<0||c.deterrence>=1||!Number.isFinite(c.viewHeight)||c.viewHeight<=0||c.viewHeight>item.height||!Number.isFinite(c.viewPitch)||Math.abs(c.viewPitch)>Math.PI/2||!Number.isFinite(c.viewOffset)||c.viewOffset<0||c.viewOffset>Math.min(w,h)||!Number.isFinite(c.viewAspect)||c.viewAspect<.5||c.viewAspect>4||(c.viewFov!==undefined&&(!Number.isFinite(c.viewFov)||c.viewFov<35||c.viewFov>95))||!Number.isFinite(c.scanHoldSeconds)||c.scanHoldSeconds<=0||c.scanHoldSeconds>600||!Number.isFinite(c.scanTurnSeconds)||c.scanTurnSeconds<=0||c.scanTurnSeconds>60||!Number.isInteger(c.scanStepDegrees)||c.scanStepDegrees<1||c.scanStepDegrees>180||360%c.scanStepDegrees!==0||item.facing!==true)throw new Error('Invalid security camera definition for '+id);
    }
    if(item.securityOffice!==undefined){
     const office=item.securityOffice;

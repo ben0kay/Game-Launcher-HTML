@@ -105,7 +105,7 @@ const ParkOverlays=(()=>{
   }
   if(!g||!g.f)return;
   if(g.preview){
-   object(g.preview,g.paving,g.sceneryBase);
+   object(g.preview,g.paving,g.sceneryBase,null,!!ParkModel.items[g.preview.id]?.securityCamera);
    visuals[g.preview.id]?.ghost?.(g.preview);
   }
   const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';

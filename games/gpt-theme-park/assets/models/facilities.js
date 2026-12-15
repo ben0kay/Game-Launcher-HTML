@@ -862,22 +862,39 @@ const ParkFacilityModels=(()=>{
   B(1.18,5.87,-1.35,.10,.07,.10,'#a9bcd1');
  }
  // Pole-mounted camera faces +Z; placed rotation supplies future feed heading.
- function securityCamera(x,z){
-  const metal=surface('#526779','paintedMetal'),navy=surface('#23384f','paintedMetal'),cream=surface('#dce3e4','paintedMetal');
+ function securityCamera(x,z,full=true){
+  const metal=surface('#526779','paintedMetal'),navy=surface('#23384f','paintedMetal');
   box(x,.02,z,1.48,.13,1.48,'#aeb9ba');
   cylinder(x,.15,z,.22,.18,.18,navy,8);
   cylinder(x,.33,z,.095,.075,2.57,metal,8);
   box(x,1.28,z,.26,.37,.22,navy);
   box(x,1.39,z+.125,.10,.09,.025,'#e9c66a');
+  cylinder(x,2.9,z,.12,.12,.09,navy,8);
+  if(full)securityCameraHead(x,z);
+ }
+ function securityCameraHead(x,z){
+  const metal=surface('#526779','paintedMetal'),navy=surface('#23384f','paintedMetal'),cream=surface('#dce3e4','paintedMetal');
   rod([x,2.83,z],[x,3.04,z+.32],.07,metal,6);
   box(x,2.88,z+.38,.34,.30,.61,cream);
   box(x,3.18,z+.41,.40,.08,.74,navy);
   box(x,2.92,z+.70,.31,.22,.055,navy);
-  rod([x,3.03,z+.72],[x,2.98,z+.79],.096,'#172c3b',8);
+  rod([x,3.05,z+.70],[x,3.025,z+.79],.096,'#172c3b',8);
   box(x+.14,2.93,z+.73,.047,.042,.025,'#d56c53');
  }
+ // One shared head mesh; only the head rotates, and the pole stays in static chunks.
+ let cameraHeadMesh,cameraHeadUpload;
+ const cameraMotion={source:'security-camera',cosmetic:true,
+  prepare(upload){cameraHeadUpload=upload;cameraHeadMesh=null;},
+  draw(mesh,b,pose,tint,_instance,_animate,visible){
+   if(!cameraHeadUpload)return;
+   const x=pose?.pivotX??(b.x+.5)*2,z=pose?.pivotZ??(b.z+.5)*2;
+   if(visible&&!visible(x,3.04,z,1))return;
+   const heading=pose?.heading??-(b.rot??0)*Math.PI/2,s=Math.sin(heading),c=Math.cos(heading);
+   cameraHeadMesh??=cameraHeadUpload(()=>securityCameraHead(0,0));
+   mesh(cameraHeadMesh,0,-1,0,undefined,tint,{x,y:0,z,side:[c,0,-s],up:[0,1,0],forward:[s,0,c]});
+  }};
   return {restroomSign,restroom,models:{
-   security_camera:{build:({x,z})=>securityCamera(x,z)},
+   security_camera:{build:({x,z,b,preview})=>securityCamera(x,z,!b||preview||ParkModel.constructing(b)),motion:cameraMotion},
    security_office:{build:({x,z})=>securityOffice(x,z)},
    security_office_legacy:{build:({x,z})=>securityOfficeLegacy(x,z)},
    recycling_centre:{build:({x,z})=>recyclingCentre(x,z)},

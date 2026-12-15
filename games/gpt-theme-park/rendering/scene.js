@@ -204,7 +204,7 @@ const ParkScene=(()=>{
   for(const leaf of doorLeaves)mesh(leaf.mesh,0,-1,-leaf.side*(1-opening)*Math.PI,leaf.pivot);
  }
  let transportArtKey=null;
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null,transportPark=null){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null,transportPark=null,securityCameras=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
@@ -481,10 +481,10 @@ const ParkScene=(()=>{
    continue;
   }
   const motion=visuals[b.id]?.motion;
-  if(diag?.rides!==false&&motion&&ParkModel.items[b.id].ride?.operational!==false){
+  if(motion&&(diag?.rides!==false||motion.source==='security-camera')&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
    const visible=motion.cosmetic&&diag?.offscreenCulling!==false?(cosmeticVisibility??=(perspective||view).sphereVisibility(size.w,size.h)):null;
-   const activity=motion.source==='service'?waste?.shops?.shops.get(key):rides.get(key);
+   const activity=motion.source==='service'?waste?.shops?.shops.get(key):motion.source==='security-camera'?securityCameras?.feedPose(b):rides.get(key);
    motion.draw(mesh,b,activity,highlighted(b)?.20:0,motion.build?rideMeshes.get(key)?.mesh:null,animate,visible);
   }
  }

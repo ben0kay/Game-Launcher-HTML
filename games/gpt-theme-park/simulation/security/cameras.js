@@ -1,5 +1,5 @@
 'use strict';
-// SEC-02B: explicit persisted office links, derived camera status and static coverage.
+// SEC-02B.1: explicit office links, cached radial deterrence and time-based directional detection.
 const ParkSecurityCameras=(()=>{
  const keyValid=v=>typeof v==='string'&&/^-?\d+:-?\d+$/.test(v)&&v.length<=40;
  function copyLink(build,source,items){
@@ -18,13 +18,28 @@ const ParkSecurityCameras=(()=>{
   const valid=new Set(builds.filter(b=>items[b.id]?.securityOffice).map(key));
   for(const b of builds)if(items[b.id]?.securityCamera&&!valid.has(b.securityOfficeKey))delete b.securityOfficeKey;
  }
- function create(model,offices,coverage,{powered=()=>true}={}){
+ function scanHeading(build,config,seconds,phaseOffset=0){
+  const step=config.scanStepDegrees*Math.PI/180,span=config.scanHoldSeconds+config.scanTurnSeconds,cycle=span*(360/config.scanStepDegrees);
+  const t=((seconds+phaseOffset)%cycle+cycle)%cycle,index=Math.floor(t/span);
+  const blend=Math.max(0,Math.min(1,(t-index*span-config.scanHoldSeconds)/config.scanTurnSeconds));
+  const smooth=blend*blend*(3-2*blend);
+  // Placed models rotate +Z toward -X for positive quarter-turns.
+  return -(build.rot??0)*Math.PI/2+(index+smooth)*step;
+ }
+ function offsetFor(build,config){
+  const hash=(Math.imul(build.x,73856093)^Math.imul(build.z,19349663))>>>0;
+  return hash/4294967296*(config.scanHoldSeconds+config.scanTurnSeconds)*(360/config.scanStepDegrees);
+ }
+ function create(model,offices,coverage,{powered=()=>true,clock=()=>0,phaseOffset=offsetFor}={}){
+  const Optics=typeof ParkPerspectiveCamera!=='undefined'?ParkPerspectiveCamera:require('../../rendering/pov/perspective-camera.js');
   let cameras=[],officeBuilds=[],officeMap=new Map(),rows=new Map(),counts=new Map(),activeCounts=new Map(),tiles=new Map(),signature='';
+  let sources=new Map();
   const isCamera=b=>!!model.items[b?.id]?.securityCamera;
   const isOffice=b=>!!model.items[b?.id]?.securityOffice;
   function sync(builds){
    cameras=builds.filter(isCamera).sort((a,b)=>model.ownerKey(a).localeCompare(model.ownerKey(b)));
    officeBuilds=builds.filter(isOffice);officeMap=new Map(officeBuilds.map(b=>[model.ownerKey(b),b]));
+   const live=new Set(cameras);if([...sources.keys()].some(b=>!live.has(b)))signature='!';
    sample();
   }
   function sample(){
@@ -40,18 +55,21 @@ const ParkSecurityCameras=(()=>{
     next.set(b,Object.freeze({office,key:model.ownerKey(b),status,active:enabled,radius:config.radius,deterrence:config.deterrence}));
    }
    rows=next;counts=used;activeCounts=live;
-   const rev=active.map(b=>model.ownerKey(b)+':'+b.id).join('|');
+   const rev=active.map(b=>model.ownerKey(b)+':'+b.id+':'+(b.rot??0)).join('|');
    if(rev!==signature){
-    signature=rev;const map=new Map();
+    signature=rev;const map=new Map(),nextSources=new Map();
     for(const b of active){
      const c=model.items[b.id].securityCamera,r=c.radius;
+     const source={b,c,offset:phaseOffset(b,c),halfCos:Math.cos(Optics.horizontalFov(c.viewFov,c.viewAspect)/2),time:NaN,heading:0,sin:0,cos:1};nextSources.set(b,source);
      for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
       if(dx*dx+dz*dz>r*r||!model.inside(b.x+dx,b.z+dz))continue;
       const k=model.tileKey({x:b.x+dx,z:b.z+dz});
-      map.set(k,Math.max(map.get(k)??0,c.deterrence));
+      let cell=map.get(k);if(!cell){cell={deterrence:0,sources:[]};map.set(k,cell);}
+      cell.deterrence=Math.max(cell.deterrence,c.deterrence);
+      cell.sources.push(source);
      }
     }
-    tiles=map;
+    tiles=map;sources=nextSources;
    }
   }
   function targets(camera){
@@ -66,15 +84,35 @@ const ParkSecurityCameras=(()=>{
    camera.securityOfficeKey=model.ownerKey(office);sample();return {ok:true};
   }
   function unassign(camera){if(!cameras.includes(camera))return false;delete camera.securityOfficeKey;sample();return true;}
+  function direction(source,time){
+   if(source.time!==time){
+    source.time=time;source.heading=scanHeading(source.b,source.c,time,source.offset);
+    source.sin=Math.sin(source.heading);source.cos=Math.cos(source.heading);
+   }
+   return source;
+  }
   coverage.registerCategory({id:'cctv',capacity:()=>tiles.size,query(x,z,out){
-   const value=tiles.get(model.tileKey({x,z}));
-   out.detection=value!==undefined;out.deterrence=value??0;
+   const cell=tiles.get(model.tileKey({x,z}));
+   out.deterrence=cell?.deterrence??0;out.detection=false;
+   if(!cell)return;
+   const time=clock();
+   for(const source of cell.sources){
+    const dx=x-source.b.x,dz=z-source.b.z,len=Math.hypot(dx,dz);
+    const d=direction(source,time);
+    if(!len||(dx*d.sin+dz*d.cos)>=len*source.halfCos){out.detection=true;break;}
+   }
   }});
   return Object.freeze({sync,sample,targets,assign,unassign,info:b=>rows.get(b)??null,
    assigned:office=>counts.get(model.ownerKey(office))??0,active:office=>activeCounts.get(model.ownerKey(office))??0,
    camerasFor:office=>cameras.filter(b=>b.securityOfficeKey===model.ownerKey(office)),
-   feedPose(b){const c=model.items[b?.id]?.securityCamera;if(!c)return null;return {x:(b.x+.5)*model.TILE,y:c.viewHeight,z:(b.z+.5)*model.TILE,heading:b.rot*Math.PI/2,pitch:c.viewPitch};}});
+   hasActive:()=>sources.size>0,
+   feedPose(b){const c=model.items[b?.id]?.securityCamera;if(!c)return null;
+    const source=sources.get(b),heading=source?direction(source,clock()).heading:-(b.rot??0)*Math.PI/2;
+    const pivotX=(b.x+.5)*model.TILE,pivotZ=(b.z+.5)*model.TILE;
+    return {pivotX,pivotZ,x:pivotX+Math.sin(heading)*c.viewOffset,y:c.viewHeight,z:pivotZ+Math.cos(heading)*c.viewOffset,
+     heading,pitch:c.viewPitch,fov:Optics.resolveVerticalFov(c.viewFov),aspect:c.viewAspect,active:!!source};
+   }});
  }
- return {create,copyLink,clearRemoved,remapOffice,sanitize};
+ return {create,copyLink,clearRemoved,remapOffice,sanitize,scanHeading,offsetFor};
 })();
 if(typeof module!=='undefined')module.exports=ParkSecurityCameras;

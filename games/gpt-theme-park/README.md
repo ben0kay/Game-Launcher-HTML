@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.445
+# GPT Theme Park — v0.5.446
+
+SEC-02B.1 — v0.5.446: operational CCTV heads hold five simulation seconds, smoothly sweep 90° over one second and repeat with deterministic staggered phases. Directional detection follows the current yaw and derived horizontal FOV; the default inherits shared POV optics and can be overridden per camera asset. Deterrence stays circular. The same clock-driven pose supplies visible head rotation and future feeds, including lens offset. Cached radial tile candidates, lazy heading evaluation and a shared head mesh avoid rebuilding coverage or uploading meshes while turning. No new save fields, feeds or raycasts. Focused directional/optics and mesh fixtures plus syntax checks passed; full CI and browser testing pending.
 
 SPEND-01C — v0.5.445: Visitors show Too expensive after a real price-willingness refusal and Good value after completing a purchase at least 10% below its catalogue default. Shops, rides and carnival games share the existing thought bubble, inspector and five-entry experience history; memories identify the asset and exact offered/paid price and percentage. Feedback is visit-local, rate-limited by the existing 30 park-minute per-kind memory cooldown, and does not change happiness, spending probabilities, RNG or payment rules.
 

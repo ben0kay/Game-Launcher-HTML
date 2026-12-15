@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const root='../games/gpt-theme-park/';
 const C=require(root+'simulation/security/cameras.js');
-const items={office:{securityOffice:{cameraCapacity:2}},camera:{securityCamera:{radius:12,deterrence:.35,viewHeight:3.05,viewPitch:-.28}}};
+const items={office:{securityOffice:{cameraCapacity:2}},camera:{securityCamera:{radius:12,deterrence:.35,viewHeight:3.025,viewPitch:-.28,viewOffset:.84,viewAspect:16/9,scanHoldSeconds:5,scanTurnSeconds:1,scanStepDegrees:90}}};
 const M={items,TILE:2,ownerKey:b=>b.x+':'+b.z,tileKey:p=>p.x+':'+p.z,inside:(x,z)=>x>=0&&z>=0,operationalAvailable:b=>!b.closed&&!b.completesAt};
 const o={id:'office',x:1,z:1},p={id:'office',x:5,z:5},a={id:'camera',x:10,z:10,rot:0},b={id:'camera',x:11,z:10,rot:1},c={id:'camera',x:12,z:10,rot:2};
 const offices={info:b=>b?{capacity:2,available:!b.closed}:null};
@@ -27,4 +27,27 @@ const geo=require(root+'assets/models/geometry.js'),verts=[];
 require(root+'assets/models/facilities.js').create(geo.create(()=>verts),model).models.security_camera.build({x:0,z:0});
 assert(verts.length&&verts.every(Number.isFinite));
 for(let i=0;i<verts.length;i+=10){assert(Math.abs(verts[i])<=1.000001);assert(verts[i+1]>=0&&verts[i+1]<=def.height+1e-6);assert(Math.abs(verts[i+2])<=1.000001);}
-console.log('SEC-02B: manual links, capacity, overlap, offline state, relocation/removal, geometry passed.');
+const Optics=require(root+'rendering/pov/perspective-camera.js');
+const config=items.camera.securityCamera;
+let seconds=0;
+const cam={id:'camera',x:20,z:20,rot:0,securityOfficeKey:'1:1'};
+const sectorService=C.create(M,offices,{registerCategory:c=>channel=c},{clock:()=>seconds,phaseOffset:()=>0});
+sectorService.sync([o,cam]);
+function query(x,z){const result={};channel.query(x,z,result);return result;}
+assert(query(20,24).detection);assert(!query(24,20).detection);
+assert.equal(query(24,20).deterrence,.35);
+seconds=5.5;assert(Math.abs(sectorService.feedPose(cam).heading-Math.PI/4)<1e-8);assert(query(23,23).detection);
+seconds=6;assert(query(24,20).detection);assert(!query(20,24).detection);
+seconds=12;assert(query(20,16).detection);
+seconds=18;assert(query(16,20).detection);
+seconds=24;assert(query(20,24).detection);
+assert.equal(sectorService.feedPose(cam).fov,Optics.defaultVerticalFov);
+assert(Math.abs(C.scanHeading({...cam,rot:1},config,0)+Math.PI/2)<1e-8);
+assert.notEqual(C.offsetFor(cam,config),C.offsetFor({...cam,x:21},config));
+for(const [fov,expected] of [[35,false],[95,true]]){
+ const adjusted={...M,items:{...items,camera:{securityCamera:{...config,viewFov:fov}}}};
+ const service=C.create(adjusted,offices,{registerCategory:c=>channel=c},{clock:()=>0,phaseOffset:()=>0});
+ service.sync([o,cam]);assert.equal(query(23,24).detection,expected);
+ assert.equal(service.feedPose(cam).fov,fov);
+}
+console.log('SEC-02B/B.1: manual links, capacity, radial deterrence, directional rotation, configurable FOV, offline state, relocation/removal and geometry passed.');

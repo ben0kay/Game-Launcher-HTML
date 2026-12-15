@@ -975,12 +975,19 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 - Persist the office owner reference using the existing building key convention; remap on office relocation, clear on demolition, sanitize on load. Closed, disconnected, under-construction or unpowered offices/cameras cannot contribute coverage. No automatic office reassignment or staffing requirement. Cached coverage rebuilds only when the active source set changes.
 - Camera metadata exposes placed rotation, position and lens height/pitch for future feeds. No actual feed rendering or line-of-sight simulation in SEC-02B.
 
+##### SEC-02B.1 — Rotating CCTV and directional detection
+
+**Implemented in v0.5.446** · `sec-02b-1`
+
+- Implemented in v0.5.446: active CCTV heads hold for five simulation seconds, turn smoothly by 90° over one second, and repeat. Asset metadata controls hold, turn, step, aspect and optional vertical FOV; absent an override the shared walking POV default applies. Derive horizontal FOV mathematically from these optics, never hardcode the detection angle.
+- Use deterministic position-based phase offsets and the existing simulation clock. The same pose drives the visible head, live directional detection and future feed camera. Retain 35% circular deterrence within 12 tiles and existing office links. Cache local candidate sources on active-set revisions; evaluate headings only for relevant sources and reuse a shared head mesh. No raycasting, extra feed rendering or new save fields.
+
 ##### SEC-02C — Office CCTV feeds (ChatGPT / Codex if renderer foundation required)
 
 **Planned** · `sec-02c`
 
 - Requires SEC-02B and the existing rendering/POV foundation. Add a Camera Feeds action to each office inspector. Show only its explicitly linked cameras in a compact scrollable grid of small, low-resolution, grainy CCTV POVs; show clear offline states, camera labels and a click-to-enlarge view.
-- Use camera pose/rotation metadata and shared scene rendering. Limit simultaneous refreshes, stagger render-to-texture work, expose quality controls and stop all feed rendering when the window is closed. No continuous offscreen rendering, no new incident detection logic, and do not claim the radial gameplay coverage exactly matches visible geometry.
+- Use the SEC-02B.1 live `feedPose` (heading, lens position, pitch, FOV and aspect) and shared scene rendering. Limit simultaneous refreshes, stagger render-to-texture work, expose quality controls and stop all feed rendering when the window is closed. No continuous offscreen rendering, no new incident detection logic, and do not claim horizontal detection sectors exactly match visible geometry or occlusion.
 
 #### SEC-03 — Security management, coverage and alerts (ChatGPT)
 

@@ -12,7 +12,7 @@ const ParkPlacedModels=(()=>{
  const item=M.items[b.id];
  const assembly=item.construction?.style==='assembly';
  if(assembly&&part==='site'){box(x,.03,z,f.w*2-.24,.09,f.h*2-.24,'#bcb19a');return}
- const context={b,item,f,x,z,part,paving};
+ const context={b,item,f,x,z,part,paving,preview};
  const delays=visual?.build(context);
  if(part===null)UpgradeVisuals.append(geo,M,context,verts,from,vertexStride,preview);
  const variation=M.sceneryAppearance?.(b),height=variation?.height??1;

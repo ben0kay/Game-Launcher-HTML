@@ -140,7 +140,7 @@ const ParkInspectorShared=(()=>{
   const securityCamera={id:'security-camera',matches:({i})=>!!i.securityCamera,paint(){},
    summary:({b,i,construction,securityCameras})=>{
     const row=securityCameras?.info(b),office=row?.office;
-    return (construction?'Under construction':row?.status??'Unassigned')+' · '+(office?'Office '+office.x+', '+office.z:'No assigned office')+' · '+i.securityCamera.radius+' tile radius · '+Math.round(i.securityCamera.deterrence*100)+'% deterrence when active';
+    return (construction?'Under construction':row?.status??'Unassigned')+' · '+(office?'Office '+office.x+', '+office.z:'No assigned office')+' · '+i.securityCamera.radius+' tile range · rotating detection · '+Math.round(i.securityCamera.deterrence*100)+'% radial deterrence when active';
    }};
   return [utilities,sanitation,receiver,securityOffice,securityCamera,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
