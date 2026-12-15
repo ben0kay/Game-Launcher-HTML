@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.486
+# GPT Theme Park — v0.5.487
+
+IPD-02 — v0.5.487: Implemented in v0.5.487; desktop visual/performance acceptance pending. The existing Lemonade Stand gains a detailed dispenser, drip tray, cups, straws, register, lemons/prep board, hanging menu with actual price, and a cosmetic attendant in eligible POV only. A reusable rest-capable attachment/price-variant contract keeps Low static and enables shoulder motion on Medium/High. The real successful service completion timestamp drives a short serving gesture; unavailable shops hide the attendant. No independent worker simulation, gameplay/save changes, whole-model replacement or new occlusion pass. Actual art generation fits the Low tier's per-layer budget; fixture and integration checks do not establish live WebGL appearance. See [the authoring contract](docs/building-creation.md#immersive-pov-detail).
 
 MED-03 review — v0.5.485: CI run 49583217997 passed MED-01/02/03, Trauma Centre geometry and startup/cache checks; full Theme Park regression suite still reports 95 failures, as before MED-03. Review identified unstaffed critical assistance using a carrier-less stretcher pose, logical interior/discharge presentation and missing focused saturation/multi-centre/contention/topology coverage. See [medical review](docs/medical.md#review-of-v05485). Updated player guide and reusable medical, staff and facility contracts. Live browser/device and performance checks remain pending.
 

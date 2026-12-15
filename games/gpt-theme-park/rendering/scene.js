@@ -490,7 +490,7 @@ const ParkScene=(()=>{
  mesh(selectedMesh,0,-1,0,[0,0],capturing?0:.20);
  if(perspective&&ParkImmersiveDetail.eligible(detailIntent,menu,capturing)){
   immersive.draw({camera:perspective,buildings:builds,layout:layoutRevision,width:size.w,height:size.h,
-   level:graphics?.immersiveDetail??0,motion:animate,now:performance.now(),minutes,park:transportPark??park,mesh,prof});
+   level:graphics?.immersiveDetail??0,motion:animate,now:performance.now(),minutes,park:transportPark??park,services:waste?.shops,mesh,prof});
  }
  growthMeshes.draw(growth,mesh,capturing?null:selection,capturing?null:hover);
  if(!capturing){

@@ -61,6 +61,8 @@ Character geometry and pose templates live in `assets/models/characters/`: use s
 
 Camera mathematics, focus, hit-testing and projection live in `rendering/camera.js`; retain the ParkScene facade and CSS-pixel input coordinates. Keep app.js gestures separate from camera math and rendering/scene.js viewport sizing. Major Plan 8 in ROADMAP.md defines the ordered VIS-08 renderer passes; avoid duplicate registries and new graphics features during architecture-only work.
 
+IPD-02: Reuse registered rest-capable attachments and bounded value-keyed variants for dynamic signs; `serviceAge` is a read-only successful-service signal, not an independent simulation. Keep geometry local, cull before upload, hide unavailable attendants, and retain management/CCTV isolation. Low displays rest poses; Medium/High permit motion. PC visual trial is the acceptance priority; no new platform exclusion. See the authoring contract.
+
 IPD-01: Keep immersive art in the existing visual providers. Use the [POV authoring contract](docs/building-creation.md#immersive-pov-detail) and the shared live-pass allowlist. Secondary feeds and previews use the base model. `rendering/pov/immersive-detail.js` owns selection, tier limits, caching, frustum culling and rigid cosmetic poses. Keep builders instance-independent and within tier budgets; use read-only instance hooks for dynamic state. Low is static-only; articulated workers, transaction events, alternate meshes and object occlusion are not yet supported. No gameplay changes or additional global loops.
 
 ## Asset Codex

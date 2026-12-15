@@ -1,12 +1,15 @@
 'use strict';
 const ParkVisualRegistry=(()=>{
  function validImmersive(detail){
-  const validLayer=layer=>typeof layer?.build==='function';
+  const validLayer=layer=>typeof layer?.build==='function'&&
+   ['pose','visible','variant'].every(key=>layer[key]===undefined||typeof layer[key]==='function')&&
+   (layer.rest===undefined||typeof layer.rest==='boolean')&&
+   (layer.anchor===undefined||['x','y','z'].every(key=>Number.isFinite(layer.anchor?.[key])));
   return Number.isFinite(detail?.bounds?.height)&&Number.isFinite(detail.bounds.radius)&&detail.bounds.radius>0&&
-   (detail.static!==undefined||detail.animated!==undefined)&&
+   (detail.static!==undefined||detail.animated!==undefined||detail.attachments?.length>0)&&
    (detail.static===undefined||validLayer(detail.static))&&
-   (detail.animated===undefined||(validLayer(detail.animated)&&
-    ['pose','visible'].every(key=>detail.animated[key]===undefined||typeof detail.animated[key]==='function')))&&
+   (detail.animated===undefined||validLayer(detail.animated))&&
+   (detail.attachments===undefined||(Array.isArray(detail.attachments)&&detail.attachments.length<=8&&detail.attachments.every(validLayer)))&&
    ['visible','elevation'].every(key=>detail[key]===undefined||typeof detail[key]==='function');
  }
  function create(items,...families){

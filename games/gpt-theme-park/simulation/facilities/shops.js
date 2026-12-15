@@ -169,7 +169,17 @@ const ParkShops=(()=>{
   const canEnterCurrent=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather());
   const canApproach=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather(),false)&&M.priceVisitAllowed(g,shop.build);
   const toiletRequests=new Set();
-  let shops=new Map(),activeServices=defaultServices,indoorShops=[],weatherShops=[],attractions=new Map();
+  let shops=new Map(),activeServices=defaultServices,indoorShops=[],weatherShops=[],attractions=new Map(),serviceClock=0;
+  // Read-only cosmetic signal: only a successful existing service completion stamps it.
+  function finishService(shop,g,pay){
+   const completed=completeService(shop,g,pay,waste,getWeather());
+   if(completed)shop.lastServedAt=serviceClock;
+   return completed;
+  }
+  function serviceAge(build){
+   const shop=shops.get(M.ownerKey(build));
+   return shop?.build===build&&available(shop)?serviceClock-(shop.lastServedAt??-Infinity):null;
+  }
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
   function browseRoom(shop){if(shop.def.pairedPlay&&Pair.busy(shop))return 0;return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
@@ -313,6 +323,7 @@ const ParkShops=(()=>{
    return true;
   }
   function tick(dt,pay,parkOpen=true) {
+   serviceClock+=dt;
    for(const [g,claim] of browseClaims)if(g.stage!=='headingShop'||g.shopId!==claim.shop.id||g.departureReason||g.visitTime>=claim.until||!claim.shop.access||M.isDown(claim.shop.build))releaseBrowse(g);
    for(const shop of shops.values()){
     for(let i=shop.departing.length-1;i>=0;i--){
@@ -327,7 +338,7 @@ const ParkShops=(()=>{
     if(shop.def.pairedPlay){
      if(shop.pair){
       Pair.tick(shop,dt,parkOpen&&available(shop),walk,(g,completed)=>{
-       if(completed&&completeService(shop,g,pay,waste,getWeather()))g.lastIndoorShop=shop.id;
+       if(completed&&finishService(shop,g,pay))g.lastIndoorShop=shop.id;
        else {delete g.shopQuote;delete g.shopValueTolerance;g.shopCooldown=12;}
        leaveShop(shop,g,[]);
       },duration);
@@ -346,7 +357,7 @@ const ParkShops=(()=>{
      if(Merchandise.isWeatherItem(shop.def.merchandise)&&(g.rainwearTripCancelled||!Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())))g.serviceTime=0;
      if(g.shopWalkthrough){if(!tickWalkthrough(shop,g,dt,random,parkOpen))continue;}
      else if(g.serviceTime>1e-6)continue;
-     if(completeService(shop,g,pay,waste,getWeather())){
+     if(finishService(shop,g,pay)){
       if(!needDriven(shop.def))g.lastIndoorShop=shop.id;
       const sanitation=M.items[shop.build.id].sanitation;
       if(sanitation){
@@ -384,7 +395,7 @@ const ParkShops=(()=>{
      g.heading=Math.atan2(-shop.front.dx,-shop.front.dz);
      g.serviceTime+=dt;
      if(g.serviceTime<shop.def.seconds/serviceSpeed(shop))continue;
-     completeService(shop,g,pay,waste,getWeather());
+     finishService(shop,g,pay);
      leaveShop(shop,g,[position(shop,1.35)]);
      shop.line.shift();
      break;
@@ -404,7 +415,7 @@ const ParkShops=(()=>{
    Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
    toiletRequests.delete(shop);onSanitation?.(shop,true);
   }
-  return {pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,canApproach,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {serviceAge,pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,canApproach,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

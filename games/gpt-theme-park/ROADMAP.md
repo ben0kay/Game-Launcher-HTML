@@ -2160,9 +2160,9 @@ PARKMAP-01 — v0.5.451: the right HUD opens a maximizable read-only Canvas2D ma
 
 ### Idea 36 — Immersive POV building detail
 
-**Partial — IPD-01 implemented; pilot and expansion planned** · `gpt-park-extra-36`
+**Partial — IPD-01/02 implemented; desktop visual acceptance pending; expansion planned** · `gpt-park-extra-36`
 
-- IPD-01 implemented in v0.5.484; IPD-02–04 planned. Additive local static and cosmetic animated layers are eligible only for live visitor walking POV and free-walking POV; management, staff, ride, indoor/seated tracking, CCTV captures, title, previews, thumbnails and map retain base visuals. Alternate base meshes, object-level occlusion culling and global static chunk culling are deferred. No new gameplay, staffing, collision, navigation or park save fields.
+- IPD-01 and IPD-02 implemented (v0.5.484 / v0.5.487); desktop visual acceptance pending; IPD-03/04 planned. Additive local static and cosmetic animated layers are eligible only for live visitor walking POV and free-walking POV; management, staff, ride, indoor/seated tracking, CCTV captures, title, previews, thumbnails and map retain base visuals. Alternate base meshes, object-level occlusion culling and global static chunk culling are deferred. No new gameplay, staffing, collision, navigation or park save fields.
 
 #### IPD-01 — Shared immersive detail foundation (Codex)
 
@@ -2182,7 +2182,9 @@ Review of v0.5.484 (08db4388): the dedicated immersive detail and startup/script
 
 #### IPD-02 — Lemonade stand immersive pilot (ChatGPT)
 
-**Planned** · `ipd-02`
+**Implemented in v0.5.487; desktop visual verification pending** · `ipd-02`
+
+Implemented in v0.5.487; desktop visual/performance acceptance pending. The existing Lemonade Stand gains a detailed dispenser, drip tray, cups, straws, register, lemons/prep board, hanging menu with actual price, and a cosmetic attendant in eligible POV only. A reusable rest-capable attachment/price-variant contract keeps Low static and enables shoulder motion on Medium/High. The real successful service completion timestamp drives a short serving gesture; unavailable shops hide the attendant. No independent worker simulation, gameplay/save changes, whole-model replacement or new occlusion pass. Actual art generation fits the Low tier's per-layer budget; fixture and integration checks do not establish live WebGL appearance.
 
 - IPD-01 foundation is implemented; start with live appearance and resource checks on the existing fixture. Use the documented current provider limitations and tier budgets; a shared event/pose extension for articulated workers or real purchase reactions may be required. Do not recreate the rendering foundation.
 

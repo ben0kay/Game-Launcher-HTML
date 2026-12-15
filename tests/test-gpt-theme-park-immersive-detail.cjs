@@ -101,3 +101,64 @@ assert.deepEqual([created,deleted],[18,2],'oldest resources are evicted at the t
 bounded.clear();
 assert.equal(deleted,created);
 console.log('Theme Park immersive detail smoke checks passed');
+
+
+ // IPD-02: rest-capable articulated attachment, shared price variants,
+ // real-state visibility and existing mesh budgets.
+ const attach={build(){},rest:true,anchor:{x:.2,y:1.4,z:.8},visible:(b,p,s)=>s.serviceAge(b)!=null,
+  pose(out,b,p,m,s){out.pitch=-.5;out.yaw=.1;}};
+ const sign={variant:b=>b.price,build(value){assert.equal(typeof value,'string');}};
+ const pilot={bounds:{height:1.45,radius:2.15},static:{build(){}},attachments:[attach,sign]};
+ const registry=Registry.create({pilot:{id:'pilot'}},{pilot:{build(){},immersive:pilot}});
+ const sample={id:'pilot',x:0,z:0,rot:0,price:'$2.50'};
+ let allocations=0,disposals=0,open=true,poses=[];
+ const enhanced=Detail.create({model,visuals:registry,buildMesh:build=>{build();return ++allocations},release:()=>disposals++});
+ const sampleState={...state,buildings:[sample],level:1,motion:true,services:{serviceAge:()=>open?0.8:null},
+  mesh:(buffer,a,b,c,d,e,pose)=>poses.push({buffer,position:[pose.x,pose.y,pose.z],forward:[...pose.forward]})};
+ camera.freePose({x:1,y:0,z:-9,heading:0,pitch:0},1.6);
+ for(let i=0;i<4;i++){poses=[];enhanced.draw(sampleState)}
+ assert.equal(poses.length,3,'static props, resting arm and actual price on Low');
+ assert.deepEqual(poses[1].position,[1.2,1.4,1.8]);
+ assert.deepEqual(poses[1].forward,[0,0,1]);
+ assert.equal(allocations,3,'no rebuild for an unchanged price');
+ sample.price='$3.75';poses=[];enhanced.draw(sampleState);
+ assert.equal(allocations,4,'price change only builds one bounded variant');
+ open=false;poses=[];enhanced.draw(sampleState);
+ assert.equal(poses.length,2,'closed worker hidden; props and sign persist');
+ open=true;sampleState.level=2;
+ for(let i=0;i<3;i++){poses=[];enhanced.draw(sampleState)}
+ assert.equal(poses.length,3);
+ assert.ok(poses[1].forward[1]>0,'local shoulder pitch raises serving arm');
+ sampleState.motion=false;poses=[];enhanced.draw(sampleState);
+ assert.deepEqual(poses[1].forward,[0,0,1],'reduced motion preserves rest pose');
+ sampleState.level=0;enhanced.draw(sampleState);
+ assert.equal(disposals,allocations,'all cached variants and attachment meshes released');
+
+ // Validate the actual lemonade art, not just the mock provider.
+ const Geometry=require(root+'assets/models/geometry.js');
+ const ModelDetail=require(root+'assets/models/model-detail.js');
+ const ShopArt=require(root+'assets/models/shops.js');
+ let verts=[];
+ const geo=Geometry.create(()=>verts,10);
+ const lemonade=ShopArt.create(geo,{guestPrice:b=>b.price,items:{lemonade:{service:{price:2.5}}}}).models.lemonadeKiosk.immersive;
+ for(const level of [0,1,2]){
+  geo.setModelProfile(ModelDetail.profile(level,true));
+  for(const layer of [lemonade.static,...lemonade.attachments]){
+   verts=[];layer.build(layer.variant?'$123.45':undefined);
+   assert.ok(verts.length>0&&verts.length/10<=3000,'actual layer fits even the Low vertex cap');
+   assert.ok(verts.every(Number.isFinite),'finite mesh vertices');
+   for(let i=0;i<verts.length;i+=10){
+    const x=verts[i]+(layer.anchor?.x??0),y=verts[i+1]+(layer.anchor?.y??0),z=verts[i+2]+(layer.anchor?.z??0);
+    assert.ok(Math.hypot(x,y-lemonade.bounds.height,z)<=lemonade.bounds.radius,'conservative bounds');
+   }
+  }
+ }
+ assert.equal(lemonade.attachments[2].variant({id:'lemonade',price:3.75}),'$3.75');
+ assert.equal(lemonade.attachments[0].visible({},null,{serviceAge:()=>null}),false);
+ assert.equal(lemonade.attachments[0].visible({},null,{serviceAge:()=>Infinity}),true);
+ const armPose={pitch:0,yaw:0};
+ lemonade.attachments[1].pose(armPose,{},null,0,{serviceAge:()=>.8});
+ assert.equal(armPose.pitch,-.5,'real service age selects serving gesture');
+ lemonade.attachments[1].pose(armPose,{},null,0,{serviceAge:()=>Infinity});
+ assert.ok(Math.abs(armPose.pitch)<1e-9,'no sale has no serving gesture');
+ console.log('Theme Park IPD-02 attachment, price, pose and art checks passed');

@@ -321,6 +321,8 @@ Indoor shops with empty `effects` can declare `service.merchandise` as a stable 
 
 ### Immersive POV detail
 
+**IPD-02 update (v0.5.487):** The lemonade pilot uses `attachments` (up to eight registered layers). Each layer can optionally declare `visible(building, park, services)`, `variant(building, park, services)` returning a finite number or string for a bounded shared cache key, and `build(value)`; do not bake per-building mutable state into an unkeyed mesh. A `pose(out, building, park, minutes, services)` callback can set local `pitch` and `yaw`; an `anchor: {x,y,z}` locates the pivot and `rest: true` keeps the rest pose visible on Low and with motion disabled. `services.serviceAge(building)` returns seconds since a real completed service (Infinity before first sale, null when unavailable). Read only; no independent service events. Draws share existing bounds, culling and tier budgets. The pilot's static equipment, attendant body, arm and price layers each fit 3,000 vertices. Low renders rest detail; Medium/High animate the arm. Actual PC appearance and FPS are pending owner trial. Older IPD-01 notes below are historical where they describe the original single animated layer or deferred transaction hooks.
+
 Add an optional `immersive` descriptor alongside `build` in the existing model family. The [Lemonade Stand](../assets/models/shops.js) is the static example.
 
 ```js

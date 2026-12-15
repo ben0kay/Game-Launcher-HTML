@@ -10786,7 +10786,7 @@ const GAMES = [
             "id": "gpt-park-extra-36",
             "title": "Idea 36 — Immersive POV building detail",
             "items": [
-              "IPD-01 implemented in v0.5.484; IPD-02–04 planned. Additive local static and cosmetic animated layers are eligible only for live visitor walking POV and free-walking POV; management, staff, ride, indoor/seated tracking, CCTV captures, title, previews, thumbnails and map retain base visuals. Alternate base meshes, object-level occlusion culling and global static chunk culling are deferred. No new gameplay, staffing, collision, navigation or park save fields."
+              "IPD-01 and IPD-02 implemented (v0.5.484 / v0.5.487); desktop visual acceptance pending; IPD-03/04 planned. Additive local static and cosmetic animated layers are eligible only for live visitor walking POV and free-walking POV; management, staff, ride, indoor/seated tracking, CCTV captures, title, previews, thumbnails and map retain base visuals. Alternate base meshes, object-level occlusion culling and global static chunk culling are deferred. No new gameplay, staffing, collision, navigation or park save fields."
             ],
             "subphases": [
               {
@@ -10808,6 +10808,7 @@ const GAMES = [
                 "id": "ipd-02",
                 "title": "IPD-02 — Lemonade stand immersive pilot (ChatGPT)",
                 "items": [
+                  "Implemented in v0.5.487; desktop visual/performance acceptance pending. The existing Lemonade Stand gains a detailed dispenser, drip tray, cups, straws, register, lemons/prep board, hanging menu with actual price, and a cosmetic attendant in eligible POV only. A reusable rest-capable attachment/price-variant contract keeps Low static and enables shoulder motion on Medium/High. The real successful service completion timestamp drives a short serving gesture; unavailable shops hide the attendant. No independent worker simulation, gameplay/save changes, whole-model replacement or new occlusion pass. Actual art generation fits the Low tier's per-layer budget; fixture and integration checks do not establish live WebGL appearance.",
                   "IPD-01 foundation is implemented; start with live appearance and resource checks on the existing fixture. Use the documented current provider limitations and tier budgets; a shared event/pose extension for articulated workers or real purchase reactions may be required. Do not recreate the rendering foundation.",
                   "Requires verified IPD-01 provider contract. Preserve the existing lemonade stand exterior, placement and service access; use the registered local detail layer to furnish the serving counter with lemonade dispensers/liquid, paper cups, lemons, preparation surface, shelves, cash register and a menu board showing the authoritative price.",
                   "Add one cosmetic shop attendant behind the counter using shared character primitives and cached templates. No recruitment, payroll, needs, pathfinding, independent AI or gameplay staff requirement. Use subtle idle movement and bounded serving animation driven by real successful lemonade transactions where supported; no fake transactions, offscreen animation work or simulation effects. Closed/unavailable shops should show appropriate inactive detail.",
