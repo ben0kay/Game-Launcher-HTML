@@ -1,0 +1,16 @@
+/* PARKMAP-01 — shared navy insight panel, presentation only. */
+#parkmap-window{width:min(480px,calc(100vw - 78px - env(safe-area-inset-right)))}
+#parkmap-window:not([hidden]){display:flex;flex-direction:column;gap:6px}
+#parkmap-canvas{display:block;width:100%;height:clamp(120px,45dvh,340px);border:1px solid #59758c;border-radius:7px;background:#14232d;touch-action:none;cursor:grab;outline-offset:2px;min-height:0}
+#parkmap-canvas:active{cursor:grabbing}
+#parkmap-canvas:focus-visible{outline:2px solid #a6f5ff}
+#parkmap-window.insight-maximized #parkmap-canvas{flex:1 1 auto;height:auto;min-height:90px}
+.parkmap-tools,#parkmap-layers{display:flex;flex-wrap:wrap;gap:5px}
+.parkmap-tools button,#parkmap-layers button{border:1px solid #526d87;border-radius:5px;color:#e8f4ff;background:#29435b;padding:6px 10px;font:inherit;cursor:pointer;min-height:32px}
+#parkmap-layers button[aria-pressed=true]{background:#436987;border-color:#8fc2e8}
+#parkmap-layers:empty{display:none}
+#parkmap-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#d6e8f4;max-height:68px;overflow:auto}
+#parkmap-legend span{display:inline-flex;gap:4px;align-items:center}
+#parkmap-legend i{width:10px;height:10px;flex:none;border-radius:2px}
+#parkmap-status{font-variant-numeric:tabular-nums}
+@media(max-height:460px){.park-insights .insight-buttons{gap:3px;max-height:calc(100dvh - 12px);overflow:auto;scrollbar-width:thin}.park-insights .insight-buttons .square{height:36px;width:36px}#parkmap-canvas{height:clamp(95px,38dvh,220px)}}

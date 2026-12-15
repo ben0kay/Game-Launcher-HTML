@@ -1,0 +1,5 @@
+# Park map layer contract
+
+`ParkMapLayers.layout({M,park,presets})` derives world-metre geometry from the authoritative model and catalogue. Static geometry is compiled on open and committed layout changes; the panel releases paths and its canvas backing store on close. It never scans visitors or runs a continuous separate frame loop.
+
+Future QOL-04, staff and utility layers use `parkMap.register({id,label,read,revision})`. `read({M,park})` returns an array of groups `{id,label,fill,stroke,width,rects,lines,polygons}` in world metres. Rectangles use `{x,z,w,h}`; lines/polygons use arrays of `{x,z}`. Optional `revision({M,park})` returns a stable source revision to reuse compiled paths. Registration creates a disabled-by-default toggle; refresh via `parkMap.refreshLayers()` on relevant source changes or a bounded visible HUD cadence. `refresh()` invalidates the static layout as well. Never simulate or mutate park state in a provider. No work is performed for disabled layers. Overlay providers should use authoritative coverage/utility data; do not estimate absent data. The panel is a presentation consumer, not a second coverage system.

@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),L=require('../games/gpt-theme-park/ui/park-map/layers.js'),M=require('../games/gpt-theme-park/model.js'),P=require('../games/gpt-theme-park/assets/tracks/presets.js');
+const park=M.defaults();park.builds=[{id:'garden',x:1,z:1,rot:0},{id:'queue',x:2,z:1,rot:0}];
+const item=Object.values(M.items).find(i=>i.cat==='shops'&&i.w!==i.h);assert(item);
+const b={id:item.id,x:4,z:5,rot:1};park.builds.push(b);
+let snapshot=L.layout({M,park,presets:P});assert(snapshot.groups.some(g=>g.id==='garden'));assert(snapshot.groups.some(g=>g.id==='queue'));assert(snapshot.groups.some(g=>g.id==='water'));assert(snapshot.groups.some(g=>g.id==='roads'));
+assert.deepEqual(snapshot.buildings[0].rect,{x:8,z:10,w:item.h*M.TILE,h:item.w*M.TILE});assert.equal(L.hit(snapshot,8.1,10.1),b);assert.equal(L.hit(snapshot,2.1,2.1),null);
+park.builds.pop();assert.equal(L.hit(L.layout({M,park,presets:P}),8.1,10.1),null);
+park.parcels=[{x:-M.PLOT,z:0}];assert(L.layout({M,park,presets:P}).bounds.x<snapshot.bounds.x);
+const v=L.fit(snapshot.bounds,400,250),p=L.worldPoint(v,400,250,80,120),z=L.zoom(v,400,250,80,120,2,v.scale*.5,v.scale*4);assert(Math.abs(L.worldPoint(z,400,250,80,120).x-p.x)<1e-9);assert(Math.abs(L.worldPoint(z,400,250,80,120).z-p.z)<1e-9);
+const registry=L.createRegistry();registry.register({id:'test',read:()=>[]});assert.throws(()=>registry.register({id:'test',read:()=>[]}));assert.equal(registry.entries().length,1);
+console.log('Park map geometry, rotation, paths, land, hit testing, anchored zoom and layer registry passed.');

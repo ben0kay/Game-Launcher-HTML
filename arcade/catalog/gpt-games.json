@@ -2223,13 +2223,14 @@
             "id": "gpt-park-extra-35",
             "title": "Idea 35 — Interactive 2D park map",
             "items": [
-              "Build upon the existing game rather than recreating it. Provide a lightweight, interactive park overview from the right HUD, with reusable toggleable management layers. Coordinate with QOL-04, OPS-10B, SEC-03 and UTIL; the existing systems remain authoritative. Planned only."
+              "Build upon the existing game rather than recreating it. Provide a lightweight, interactive park overview from the right HUD, with reusable toggleable management layers. Coordinate with QOL-04, OPS-10B, SEC-03 and UTIL; the existing systems remain authoritative. PARKMAP-01 implemented in v0.5.451; remaining overlays planned."
             ],
             "subphases": [
               {
                 "id": "parkmap-01",
                 "title": "PARKMAP-01 — Interactive 2D park map foundation (Codex)",
                 "items": [
+                  "Implemented in v0.5.451; live desktop/mobile and scale verification pending. Extend the existing map rather than rebuild it.",
                   "Add a map icon to the right-hand HUD. Open a compact, maximizable top-down 2D map with pan, zoom, fit-to-park, close and touch controls; reuse existing HUD/window controls.",
                   "Draw simplified live paths (public, plaza, garden, queue), land, water, roads, track outlines and actual building footprints with category colours and a legend driven by the existing asset catalogue. Tap a building to inspect it or focus the 3D camera.",
                   "Reuse authoritative park coordinates, layout revisions and stable IDs; cache static layers and expose one lightweight layer/provider contract shared with QOL-04. Render only while open, without a second 3D scene or simulation. Verify placement/removal, rotations, expanded land, desktop/mobile and closed-map overhead."

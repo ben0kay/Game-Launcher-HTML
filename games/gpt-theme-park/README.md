@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.450
+# GPT Theme Park — v0.5.451
+
+PARKMAP-01 — v0.5.451: the right HUD opens a maximizable read-only Canvas2D map with actual rotated footprints, category legend, public/queue paths, owned land, exterior roads/water/transport and track outlines. Pointer pan/pinch, wheel, keyboard, fit and building focus reuse the existing inspector and camera. `ui/park-map/layers.js` owns world-space geometry and optional provider contracts; `panel.js` owns event-driven drawing, cached paths and lifecycle. No map rendering while closed, new simulation, save fields or 3D scene. Staff/utility overlays remain planned. Focused tests added; live browser/device and full CI verification pending.
 
 Roadmap planning only — Major Plan 3 OPS-10: retain implemented OPS-10B and condense the remaining entertainer work into OPS-10C functional entertainers, OPS-10D management/statistics/visuals and OPS-10E performance/balancing. Former A/F/G/H are merged or retired as documented in the roadmap. SHOW-06 and OPS-09 remain separate. No gameplay, save or version changes.
 

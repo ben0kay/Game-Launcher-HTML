@@ -2009,13 +2009,15 @@ Facility proximity follow-up (v0.5.405): use shared squared entrance distance fo
 
 ### Idea 35 — Interactive 2D park map
 
-**Planned** · `gpt-park-extra-35`
+**Partial — PARKMAP-01 implemented; overlays planned** · `gpt-park-extra-35`
 
-- Build upon the existing game rather than recreating it. Provide a lightweight, interactive park overview from the right HUD, with reusable toggleable management layers. Coordinate with QOL-04, OPS-10B, SEC-03 and UTIL; the existing systems remain authoritative. Planned only.
+- Build upon the existing game rather than recreating it. Provide a lightweight, interactive park overview from the right HUD, with reusable toggleable management layers. Coordinate with QOL-04, OPS-10B, SEC-03 and UTIL; the existing systems remain authoritative.
 
 #### PARKMAP-01 — Interactive 2D park map foundation (Codex)
 
-**Planned** · `parkmap-01`
+**Implemented v0.5.451; live verification pending** · `parkmap-01`
+
+PARKMAP-01 — v0.5.451: the right HUD opens a maximizable read-only Canvas2D map with actual rotated footprints, category legend, public/queue paths, owned land, exterior roads/water/transport and track outlines. Pointer pan/pinch, wheel, keyboard, fit and building focus reuse the existing inspector and camera. `ui/park-map/layers.js` owns world-space geometry and optional provider contracts; `panel.js` owns event-driven drawing, cached paths and lifecycle. No map rendering while closed, new simulation, save fields or 3D scene. Staff/utility overlays remain planned. Focused tests added; live browser/device and full CI verification pending.
 
 - Add a map icon to the right-hand HUD. Open a compact, maximizable top-down 2D map with pan, zoom, fit-to-park, close and touch controls; reuse existing HUD/window controls.
 - Draw simplified live paths (public, plaza, garden, queue), land, water, roads, track outlines and actual building footprints with category colours and a legend driven by the existing asset catalogue. Tap a building to inspect it or focus the 3D camera.

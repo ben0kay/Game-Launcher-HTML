@@ -225,7 +225,7 @@
   (active?hud:footer).append(camera,legend,status);
   document.body.classList.toggle('placement-active',active);
   $('cleanliness-toggle').hidden=active;
-  if(active&&insight==='cleanliness')showInsight(null);
+  if(active&&(insight==='cleanliness'||insight==='parkmap'))showInsight(null);
   if(active&&selectedGuest!==null)closeGuest();
   lastPointer=null;pathDrag=null;
   syncViewport();
@@ -242,10 +242,11 @@
  function invalidate(){frames.invalidate()}
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
- const insightNames=['facility','happiness','staff','cleanliness','security','finance'];
+ const insightNames=['facility','happiness','staff','cleanliness','security','finance','parkmap'];
  const insightMaximize=ParkInsightMaximize.create({$,doc:document,rail:document.querySelector('.park-insights'),names:insightNames,onChange:invalidate});
  const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.()});
  const securityPanel=ParkSecurityPanel.create({$,getData:()=>inPark?{workers:crew.workers,builds:state.builds,items:M.items,incidents:visitors.securityIncidents,offices:securityOffices,cameras:securityCameras,open:gateAdmission?.isOpen()===true}:null,onLocate:id=>{const worker=crew.workers.find(w=>w.id===id);if(worker)locateStaff(worker,true);}});
+ const parkMap=ParkMapPanel.create({$,M,presets:ParkTrackPresets,getPark:()=>inPark?state:null,onLocate:b=>{if(!state.builds.includes(b))return;const f=M.footprint(b.id,b.x,b.z,b.rot);showInsight(null);closeGuest();closeStaff();selectStructure(b);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate();}});
  let lastFinancePaint=-Infinity,lastSecurityPaint=-Infinity;
  function openFinance(){if(!inPark)return;if(gateInspector.active)closeStructure();showInsight('finance');$('finance-toggle').focus({preventScroll:true});}
  const cleanlinessPanel=ParkCleanlinessPanel.create({$,getCleanliness:()=>parkCleanliness,getWorkers:()=>crew.workers,getCleaningJobs:()=>crew.workers.filter(w=>w.roleId==='janitor'&&w.job&&!w.pendingDismissal).length});
@@ -253,10 +254,11 @@
  let staffScope=null,staffRole='all',staffRestOnly=false,staffRoleKey='';const staffRows=new Map();
  const staffDashboard=ParkOperationsPanel.create({$,doc:document,getData:()=>parkOperations?.snapshot().staff,onTab:()=>paintStaffRoster(),onCleanliness:()=>showInsight('cleanliness'),onLocate:row=>{if(row.build&&state.builds.includes(row.build)){const f=M.footprint(row.build.id,row.build.x,row.build.z,row.build.rot);showInsight(null);closeGuest();closeStaff();selectStructure(row.build);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate()}else if(row.worker&&crew.workers.includes(row.worker))locateStaff(row.worker,true);else if(Number.isInteger(row.entry)&&visitors.network.paths.has(row.entry)){insightMaximize.restore(false);const pt=M.tilePosition(row.entry);S.focusAt((pt.x+.5)*M.TILE,(pt.z+.5)*M.TILE,settings.motion&&!reduced);invalidate()}}});
  function showInsight(next,focus=false){
-  if(next==='cleanliness'&&placementActive())return;
+  if((next==='cleanliness'||next==='parkmap')&&placementActive())return;
   const previous=insight;
   if(next!==previous)insightMaximize.restore(false);
   insight=next;
+  if(previous==='parkmap'&&next!=='parkmap')parkMap.close();
   if(next!=='staff'){staffDashboard.reset();staffScope=null;staffRole='all';staffRestOnly=false;staffRows.clear();$('staff-roster').replaceChildren()}
   for(const name of insightNames){
    $(name+'-window').hidden=name!==next;
@@ -266,6 +268,7 @@
   if(next==='cleanliness')cleanlinessPanel.paint();
   else if(next==='finance')financePanel.paint();
   else if(next==='security')securityPanel.paint();
+  else if(next==='parkmap')parkMap.open();
   else if(next)paintInsights(visitors.stats(false,next==='happiness'));
   else if(focus&&previous)$(previous+'-toggle').focus({preventScroll:true});
   if(next!=='staff')patrolOverlay.hide();
@@ -433,7 +436,7 @@
   placementStage('statistics',()=>{M.utilities.sync(state.builds);refreshOperatingStatistics(true)});
   if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides,{shops:visitors.shops.shops,carnival:visitors.carnival.games}));paintGuests()}
   else if(insight==='cleanliness')cleanlinessPanel.paint();
-  occupied=placementStage('occupancy',()=>M.occupancy(state));revision++;
+  occupied=placementStage('occupancy',()=>M.occupancy(state));revision++;if(insight==='parkmap')parkMap.refresh();
   placementStage('ui',()=>{paintClock();updateGhost();invalidate()});
  }
  function showPark(s,name=null){
@@ -1456,7 +1459,7 @@
   allowed:()=>active()&&!loadDialog.open&&!placementActive()&&!patrolDraft&&!insightMaximize.active&&!document.hidden,
   overWorld:p=>document.elementFromPoint(p.x,p.y)===canvas,
   layout:panel=>{const bottom=document.querySelector('.bottom').getBoundingClientRect().top-8,top=document.querySelector('.clock').getBoundingClientRect().bottom+6;panel.style.bottom=Math.max(8,window.innerHeight-bottom)+'px';panel.style.maxHeight=Math.max(64,bottom-top)+'px'},
-  onPurchase:()=>paintClock(),notify:toast,invalidate});
+  onPurchase:()=>{paintClock();if(insight==='parkmap')parkMap.refresh()},notify:toast,invalidate});
  // Share the existing pointer gesture lifecycle, keeping structure hover unchanged.
  const worldHover={move:p=>{if(transportUI.move(p))assetHover.clear();else assetHover.move(p)},hold:()=>{transportUI.clearHover();assetHover.hold()},clear:()=>{transportUI.clearHover();assetHover.clear()}};
  ParkInput.connectPointer({
@@ -1496,7 +1499,7 @@
  framePose=interpolate?(prof?profiledMovementPose:visitors.movementPose):null;
  poseProfiler=prof;poseSamples=0;
  if(prof){prof.count('movementSelectedHz',movementHz);prof.count('movementInterpolation',interpolate?1:0);}
- if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz,movementHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(M.infrastructure.finishConstruction(state))frames.dirty=true;M.utilities.tick();if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
+ if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);debug?.tick(dt);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz,movementHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail();prof?.end('hud',uiMark)}const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(M.infrastructure.finishConstruction(state)){frames.dirty=true;if(insight==='parkmap')parkMap.refresh();}M.utilities.tick();if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){frames.dirty=true;
   if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues(buildingProjects,M,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}
   if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild('construction');paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);M.utilities.sample();if(state.minutes-lastOperatingSample>=4)refreshOperatingStatistics(true);lastMinute=m;paintClock();frames.dirty=true}}
  if(inPark&&!run){debug?.tick(0);if(insight==='finance'&&now-lastFinancePaint>=500){lastFinancePaint=now;financePanel.paint()}if(insight==='security'&&now-lastSecurityPaint>=500){lastSecurityPaint=now;securityPanel.paint()}}
