@@ -225,7 +225,7 @@ const ParkResearchPanel=(()=>{
    bar.value=progress;find('progress-fill').style.width=progress+'%';
    find('progress-number').textContent=progress+'%';
    const active=rowsForDetails.find(r=>r.id===work.activeId);
-   const category=active&&fieldTitles.get(active.field);
+   const category=field.value!=='all'&&active&&fieldTitles.get(active.field);
    find('current-title').textContent=active?(active.discovered?active.title:category?'Unknown '+category+' research':'Unknown research'):'Awaiting research';
    find('project-symbol').textContent=active?'?':'·';
    find('project-status').textContent=running?'Research in progress':active?'Research on hold':'Awaiting project';
@@ -312,18 +312,49 @@ const ParkResearchPanel=(()=>{
  // A queued, transient notification independent of the research window and save data.
  function createNotice({root,dialog,getRow,thumbnails,openDiscovery,onReveal=()=>{},motion=()=>true,delay=12000,clock=globalThis}){
   const doc=root.ownerDocument,queue=[];
-  let current=null,timer=null;
-  const find=id=>root.querySelector('#'+id);
+  let current=null,timer=null,fxTimer=null;
+  const shown=new Set(),find=id=>root.querySelector('#'+id),fx=find('research-notice-fx');
+  const palette=['#ffce45','#ff557e','#59e5ef','#a88cff','#70ef94','#fff5cc'];
+  function stopCelebration(){
+   if(fxTimer!==null)clock.clearTimeout(fxTimer);
+   fxTimer=null;root.dataset.celebrating='no';fx.replaceChildren();
+  }
+  // Small screen-space equivalent of the ride completion fountain.
+  // Fixed geometry, no simulation RNG or per-frame JS; only 40 transient nodes.
+  function celebrate(){
+   if(!motion()||doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+   root.dataset.celebrating='yes';
+   const pieces=[];
+   function particle(kind,x,y,dx,dy,spin,delay,life,color){
+    const el=doc.createElement('span');el.className='research-celebration-piece '+kind;
+    for(const [key,value] of Object.entries({'--x':x+'%','--y':y+'%','--dx':dx+'px','--dy':dy+'px','--spin':spin+'deg','--delay':delay+'ms','--life':life+'ms','--colour':color}))el.style.setProperty(key,value);
+    pieces.push(el);
+   }
+   for(let i=0;i<24;i++){
+    const side=i%4,t=(Math.floor(i/4)+.5)/6,dir=side===0?-1:side===1?1:0;
+    const x=side===0?0:side===1?100:t*100,y=side===2?0:side===3?100:t*100;
+    const dx=dir*(36+i%5*11)+(dir===0?(i%3-1)*42:0);
+    const dy=side===3?55+i%4*12:side===2?-35-i%4*12:35+i%5*10;
+    particle(i%4===0?'ribbon':'confetti',x,y,dx,dy,(i%2?-1:1)*(150+i*19),180+i%6*48,1050+i%4*120,palette[i%palette.length]);
+   }
+   for(let b=0;b<2;b++)for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,r=42+(i%2)*12;
+    particle('spark',b?88:12,5,Math.cos(a)*r,Math.sin(a)*r, i*45,420+b*190,780,palette[(i+b*2)%palette.length]);
+   }
+   fx.replaceChildren(...pieces);
+   fxTimer=clock.setTimeout(stopCelebration,1950);
+  }
   function host(){
    const parent=dialog.open?dialog:doc.body;
    if(root.parentNode===parent)return;
+   if(current&&!root.hidden)stopCelebration();
    if(root.matches?.(':popover-open'))root.hidePopover();
    parent.append(root);
    if(current&&!root.hidden)root.showPopover?.();
   }
   function hide(){
    if(timer!==null)clock.clearTimeout(timer);
-   timer=null;
+   timer=null;stopCelebration();
    if(root.matches?.(':popover-open'))root.hidePopover();
    root.hidden=true;current=null;
   }
@@ -341,12 +372,13 @@ const ParkResearchPanel=(()=>{
    root.dataset.motion=motion()?'on':'off';
    host();root.hidden=false;
    if(!root.matches?.(':popover-open'))root.showPopover?.();
+   shown.add(current);celebrate();
    onReveal(current);
    timer=clock.setTimeout(next,delay);
   }
   find('research-notice-dismiss').onclick=next;
   find('research-notice-view').onclick=()=>{const id=current;if(!id)return;next();openDiscovery(id);host();};
-  return {show(id){if(id!==current&&!queue.includes(id))queue.push(id);if(!current)next();},syncHost:host,clear(){queue.length=0;hide();}};
+  return {show(id){if(shown.has(id)||id===current||queue.includes(id))return;queue.push(id);if(!current)next();},syncHost:host,clear(){queue.length=0;shown.clear();hide();}};
  }
  function createUnread({getPark,paint}){
   const ids=()=>getPark().progression.unreadResearch??[];

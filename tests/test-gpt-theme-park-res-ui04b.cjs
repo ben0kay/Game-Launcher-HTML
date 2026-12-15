@@ -11,7 +11,7 @@ let work={activeId:'hidden',progress:'10%',fundingId:'standard',capacity:'3 / 6 
 let motion=true,calls=[];
 const panel=Panel.create({dialog,model:{},view:{snapshot:()=>({fields,rows,work,selectedField:'all'}),describe:()=>'',label:()=>''},tabs:{select(){}},thumbnails:{get:()=>null},getPark:()=>({}),readWork:()=>work,showMilestones(){},onChange(){},motion:()=>motion,fundingOptions:Config.funding,setFunding:id=>{calls.push(id);work={...work,fundingId:id};}});
 panel.open();
-assert.equal(get('current-title').textContent,'Unknown Rides research');
+assert.equal(get('current-title').textContent,'Unknown research');
 assert.equal(get('progress-fill').style.width,'10%');
 assert.equal(get('live-card').dataset.running,'yes');
 assert.equal(get('funding-slider').value,'2');

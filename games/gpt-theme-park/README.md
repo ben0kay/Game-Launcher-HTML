@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.477
+# GPT Theme Park — v0.5.478
+
+RES-UI-04C — v0.5.478: discovery notices use a one-shot glowing entrance, model reveal, 24 edge confetti/ribbon pieces and two eight-spark bursts, using the ride celebration palette in the DOM rather than the 3D construction renderer. Effects clean up after 1.95 seconds or on dismissal, host change or park reset. Reduced-motion/game motion preferences suppress particles; original sound, queue and blueprint actions retained. Random mode shows Unknown research; explicit fields retain category labels. Focused actual-panel fixtures passed in isolation; full CI and desktop/mobile visual checks pending.
 
 MED-02 building pass — v0.5.477: buildable `trauma_centre` under Facilities → Medical & Emergency (10 × 9, $6,500, 6.6 wu). Twin ward wings, glazed reception, covered patient entrance, medical sign, roof ventilation and landscaped forecourt. Shared assembly, frontage, catalogue/Codex and utility profiles (14 kW, 80 L/h) apply; six planned beds and major/critical eligibility are immutable asset metadata, not active admissions. Inspector shows construction/access and planned capacity. Minor first aid unchanged; medic kit polish and operational integration remain open. Browser/device checks pending.
 

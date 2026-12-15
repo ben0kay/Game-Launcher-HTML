@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Panel=require('../games/gpt-theme-park/ui/progression/research-panel.js');
+function element(){return {children:[],dataset:{},style:{setProperty(k,v){this[k]=v}},attributes:{},value:'',hidden:false,append(...x){this.children.push(...x)},replaceChildren(...x){this.children=x},setAttribute(k,v){this.attributes[k]=v},classList:{toggle(){}},querySelectorAll(){return []},focus(){}};}
+const elements=new Map(),body=element(),dialog=element();let reduced=false,enabled=true;
+for(const parent of [body,dialog])parent.append=function(el){el.parentNode=this;};
+const root=element();root.parentNode=body;root.ownerDocument={body,createElement:element,defaultView:{matchMedia:()=>({matches:reduced})}};
+root.querySelector=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id);};
+const get=id=>root.querySelector('#research-notice-'+id),timers=new Map();let nextTimer=0;
+const clock={setTimeout(fn,ms){const id=++nextTimer;timers.set(id,{fn,ms});return id},clearTimeout(id){timers.delete(id)}};
+const revealed=[],opened=[];
+const notice=Panel.createNotice({root,dialog,getRow:id=>({title:id,assets:[],acquisitionFee:50}),thumbnails:{get:()=>null},openDiscovery:id=>opened.push(id),onReveal:id=>revealed.push(id),motion:()=>enabled,clock});
+notice.show('first');assert.equal(root.dataset.celebrating,'yes');assert.equal(get('fx').children.length,40);
+assert.equal(get('fx').children.filter(el=>el.className.endsWith('spark')).length,16);
+assert.equal(get('fx').children.filter(el=>el.className.endsWith('ribbon')).length,6);
+assert.equal(root.hidden,false);assert.deepEqual(revealed,['first']);
+notice.show('first');notice.show('second');assert.deepEqual(revealed,['first']);
+const finish=[...timers.values()].find(t=>t.ms===1950);finish.fn();assert.equal(get('fx').children.length,0);assert.equal(root.hidden,false);assert.equal(root.dataset.celebrating,'no');
+get('dismiss').onclick();assert.deepEqual(revealed,['first','second']);assert.equal(get('fx').children.length,40);
+dialog.open=true;notice.syncHost();assert.equal(root.parentNode,dialog);assert.equal(get('fx').children.length,0);assert.deepEqual(revealed,['first','second']);
+get('view').onclick();assert.deepEqual(opened,['second']);assert(root.hidden);
+notice.show('first');assert(root.hidden);assert.equal(timers.size,0);
+reduced=true;notice.show('third');assert.equal(get('fx').children.length,0);assert.equal(root.dataset.celebrating,'no');notice.clear();assert.equal(timers.size,0);
+reduced=false;enabled=false;notice.show('first');assert.equal(root.dataset.motion,'off');assert.equal(get('fx').children.length,0);notice.clear();
+enabled=true;notice.show('first');assert.equal(get('fx').children.length,40);notice.clear();assert.equal(timers.size,0);assert.equal(get('fx').children.length,0);
+console.log('RES-UI-04C: bounded one-shot celebration, queue, cleanup, host switch, duplicate guard, motion preferences and action passed.');
