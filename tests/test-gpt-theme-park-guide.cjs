@@ -104,6 +104,10 @@ const sections=data.subcategories.thoughts;
 assert.deepEqual(sections.map(s=>s.id),['behaviour','needs','age','queues','memories','visits','icons']);
 assert.equal(sections.at(-1).mountId,'guide-thoughts');
 assert(!data.mechanics.some(c=>c.description.includes('prioritize essential services and rest')));
+for(const title of ['Rain & umbrellas','Rubbish & bins','Takeaway food & seating','Cleanliness','Security waiting','Boredom by age','Closing the park','Inspecting a visitor','Attractions beyond rides'])assert(visitorCards.some(c=>c.title===title),title);
+assert.match(mechanics.get('Rain & umbrellas'),/20%.*ten simulation seconds/);
+assert.match(mechanics.get('Choosing a destination'),/straight-line distance.*no fixed search radius/i);
+assert.match(mechanics.get('Arrival baselines'),/patience .* simulation seconds/);
 const graphs=VG.graphs();
 assert.equal(Object.keys(graphs).length,10);
 for(const chart of Object.values(graphs)){assert(chart.title&&chart.description&&chart.x.length>1);for(const series of chart.series){assert.equal(series.values.length,chart.x.length);assert(series.values.every(n=>Number.isFinite(n)&&n>=(chart.yMin??0)&&n<=chart.yMax))}}
@@ -112,7 +116,7 @@ assert(Math.abs(graphs.preferences.series[0].values[2]-B.ageProfiles[2].thrill*1
 assert.equal(graphs.queue.series[0].values.at(-1),Q.probability(3,1)*100);
 assert.equal(graphs.duration.series[2].values.at(-1),B.ageProfiles[2].outing+B.visit.plannedExtension);
 assert(html.includes('>Visitors</button>'));
-for(const [name,version] of [['ui/guide/guide-charts.js',2],['ui/guide/visitor-guide.js',6],['ui/guide/guide.css',3]]){assert(html.includes(name+'?v='+version));assert(sw.includes("'"+name+"?v="+version+"'"))}
+for(const [name,version] of [['ui/guide/guide-charts.js',2],['ui/guide/visitor-guide.js',7],['ui/guide/guide.css',3]]){assert(html.includes(name+'?v='+version));assert(sw.includes("'"+name+"?v="+version+"'"))}
 // Minimal DOM supports arbitrary groups and reuses externally owned content mounts.
 class Node{
  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attrs={};this.events={};this.style={};this.id='';this.hidden=false}

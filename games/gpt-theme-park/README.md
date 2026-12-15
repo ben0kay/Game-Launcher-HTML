@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.405
+# GPT Theme Park — v0.5.406
+
+Visitor guide refresh — v0.5.406: updated the existing Visitors topics for nearby eligible facilities, exhibition/experience choices, weather-triggered umbrellas, age-specific boredom, security screening, seated takeaway, waste and cleanliness, visitor inspection, admission and closure. Corrected patience units, expanded the existing preference chart and preserved all topic IDs and chart IDs. Guide text only; no simulation, save or roadmap phase changes. Full CI and browser verification pending.
 
 Facility proximity — v0.5.405: visitors choose the nearest eligible food, drink, toilet and retail facility by squared straight-line distance to its cached public entrance. Need probabilities, family dining preference, capacity, price and access checks remain; ride and indoor attraction preferences are unchanged. Umbrella shops skip currently full destinations and preserve the 20% staggered roll and one attempt per shower. Shared navigation no longer retains per-route distance arrays. No hard radius or new save fields. Integrated verification pending.
 
