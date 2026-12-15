@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.534
+# GPT Theme Park — v0.5.536
+
+POP-SAVE-01 — optional compact population snapshots in `persistence/population.js` preserve admitted visitors and staff public-path poses, needs and visitor identity/traits/items in named saves. Managed activity claims rebuild safely, existing medical and carried-waste recovery remains authoritative, no extra admission charges or per-tick persistence. Browser/device and full integration verification pending.
 
 RES-09E.P4: all six engineering retrofits are now research-only, using the existing generic registry and paid mechanic lifecycle. Removed remaining blueprint fees from Rapid Loading, Reinforced Machinery, Precision Components, Improved Service Equipment and Premium Staff Furnishings; Precision Components depends on completed Reinforced Machinery research. Stable IDs, installation prices/durations, effects, old paid work and historic ownership retained. New catalogue blueprint purchases unchanged; Staff Lounge physical recreation discovery remains unchanged. Focused regression expectations updated; Codex pilot full mechanic completion and startup tests passed in earlier CI, migration-specific CI/live verification pending. No security expansion in this pass.
 

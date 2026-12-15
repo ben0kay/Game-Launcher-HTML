@@ -78,7 +78,7 @@ const ParkStatistics=(()=>{
     ticketRevenue:totals.ticketRevenue??0,ticketTurnaways:totals.ticketTurnaways??0,refunds:totals.refunds,paidRepairs:totals.paidRepairs,operatingProfit:totals.grossSales-totals.refunds-totals.paidRepairs,best:{...totals.best}};
   }
 
-  return {gateCrossed,guestPayment,ticketTurnaway,refreshFacilities,snapshot,attractiveness:()=>attractiveness};
+  return {gateCrossed,restorePopulation:count=>{current.visitorsInside=Math.max(0,Math.floor(safe(count)))},guestPayment,ticketTurnaway,refreshFacilities,snapshot,attractiveness:()=>attractiveness};
  }
  return {metrics,normalize,recordPaidRepair,create};
 })();

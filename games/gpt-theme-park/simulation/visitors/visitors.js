@@ -39,6 +39,7 @@ const ParkVisitors=(()=>{
  const thoughts=(typeof ParkVisitorThoughts!=='undefined'?ParkVisitorThoughts:require('./thought-definitions.js')).thoughts;
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const SpawnTraits=typeof ParkVisitorSpawnTraits!=='undefined'?ParkVisitorSpawnTraits:require('./spawn-traits.js');
+ const Population=typeof ParkPopulationSave!=='undefined'?ParkPopulationSave:require('../../persistence/population.js');
  const Sickness=typeof ParkVisitorSickness!=='undefined'?ParkVisitorSickness:require('./sickness.js');
  const ageProfiles=Balance.ageProfiles;
  const Insights=typeof ParkGuestInsights!=='undefined'?ParkGuestInsights:require('./guest-insights.js');
@@ -344,7 +345,11 @@ const ParkVisitors=(()=>{
    // Stable personality variation, independent of gameplay and cosmetic RNG.
    const cleanlinessRoll=(Math.imul(guest.id,2654435761)>>>0)/4294967296;
    Object.assign(guest,profileForAge(age,mobility,guest.pace,draw,tuning,cleanlinessRoll));
-   SpawnTraits.inject(guest);
+   if(restored?.population){
+    const known=new Set(SpawnTraits.defaults.map(t=>t.id));
+    const flags=Object.freeze(Object.fromEntries(restored.population.flags.filter(id=>known.has(id)).map(id=>[id,true])));
+    Object.defineProperty(guest,'spawnTraits',{value:flags,enumerable:true,writable:false,configurable:false});
+   }else SpawnTraits.inject(guest);
    guest.patience*=guest.personality.patience;
    if(snapshot){
     for(const field of ['name','pace','money','hunger','thirst','toilet','stamina','mood','boredom',
@@ -352,7 +357,12 @@ const ParkVisitors=(()=>{
      if(snapshot[field]!==undefined)guest[field]=snapshot[field];
     }
    }
+   if(restored?.population){
+    Object.assign(guest,restored.population.patient);
+    Object.assign(guest.personality,restored.population.preferences);
+   }
    guest.appearance=appearanceFor(guest);
+   if(restored?.population)for(const id of restored.population.items)Merchandise.acquire(guest,id,currentWeather);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.
    if(onThoughtChange){let value=guest.thought;Object.defineProperty(guest,'thought',{enumerable:true,configurable:true,get(){return value},set(next){if(value!==next){value=next;onThoughtChange(guest)}}});onThoughtChange(guest)}
    if(restored)incidents?.init(guest,draw);
@@ -435,6 +445,20 @@ const ParkVisitors=(()=>{
     guests.push(g);
    }
    return n;
+  }
+  // Rehydrate after the public graph and medical cases exist. Ordinary managed
+  // activities reacquire claims via the existing providers, not stale object references.
+  function restorePopulation(rows){
+   const used=new Set(guests.map(g=>g.id));
+   for(const row of rows){
+    const data=Population.guest(row),node=data.position[0];
+    if(used.has(data.id)||!net.paths.has(node))continue;
+    serial=Math.max(serial,data.id);used.add(data.id);
+    const g=make(node,undefined,true,{patientId:data.id,patient:data.patient,population:data});
+    Population.pose(g,data.position);
+    Object.assign(g,{inside:true,stage:'wandering',entranceDecision:'admitted'});
+    guests.push(g);
+   }
   }
   const activities=createActivityPlanner();
   const {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryRecovery,tryWeatherPurchase}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
@@ -834,7 +858,7 @@ const ParkVisitors=(()=>{
    pendingMedical={guest:patient,severity};
    return {guest:patient,pending:true};
   }
-  return {medical,sickness,triggerMedical,setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
+  return {medical,sickness,restorePopulation,triggerMedical,setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get departures(){return departures},get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,recoveryStatus,recoveryAtNode,visitBalance};
 })();

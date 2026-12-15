@@ -42,7 +42,7 @@
  }
  function unlockAudio(){audio.unlock();soundtrack.unlock()}
  document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('keydown',unlockAudio,{capture:true});
- const mapDialogs=ParkMapDialogs.create({$,M,store,document,saveDialog,loadDialog,menuDialog,getPark:()=>state,showPark,showTitle,toast});
+ const mapDialogs=ParkMapDialogs.create({$,M,store,document,saveDialog,loadDialog,menuDialog,getPark:()=>({...state,population:ParkPopulationSave.capture(visitors,crew.workers,M)}),showPark,showTitle,toast});
  const {refreshLoad,openSave}=mapDialogs;
  const pointers=new Map();let mobileTile=null,mobilePan=false,touchSeen=false,pathDrag=null,fx=null,lastLayout='';const pathFX=ParkPathFX.create(),growthFX=ParkSceneryGrowth.create();let growthFrame=null,scenerySeed=null;let landMode='rectangle';
  function landModeUI(){$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
@@ -552,7 +552,10 @@
   closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');
   $('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();
   if(phone.matches)S.entrance();else S.fit(state.parcels);
-  lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);
+  lastPointer=null;rebuild();
+  if(state.population){visitors.restorePopulation(state.population.guests);crew.restorePopulation(state.population.staff);delete state.population;}
+  parkStatistics.restorePopulation(visitors.stats().inside);paintGuests();
+  lastMinute=Math.floor(state.minutes);
   $('return-menu').focus({preventScroll:true});invalidate();
  }
  function showTitle(){cctvPanel.close();visitors.influence?.dispose();transportUI?.reset();resetCashFeedback();setParkUpdates(false);setWeatherRunning(false);assignmentPrompt.reset();walkingPOV?.stop(false);debug?.reset();researchNotice.clear();assetHover.clear();S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;S.clearCoasterAnimation?.();soundtrack.setScreen('menu');closeStaff();closeStructure();pathFX.clear();fx=null;growthFX.clear();growthFrame=null;closeGuest();resetThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}

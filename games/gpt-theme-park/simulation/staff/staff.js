@@ -187,6 +187,17 @@ const ParkStaff=(()=>{
    if(influence)for(const worker of workers)influence.updateStaff(worker);
   }
 
+  function restorePopulation(rows){
+   const saved=new Map(rows.map(row=>[row[0],row]));
+   const Population=typeof ParkPopulationSave!=='undefined'?ParkPopulationSave:require('../../persistence/population.js');
+   for(const worker of workers){
+    const row=saved.get(worker.record.id);if(!row||worker.wasteRestored||!net.paths.has(row[1][0]))continue;
+    Population.pose(worker,row[1]);worker.hidden=false;worker.stage=worker.target===null?'staffIdle':'staffWalking';
+    if(worker.record.patrol?.length>row[2])worker.goal=row[2];
+    influence?.updateStaff(worker);
+   }
+  }
+
   function hire(centre,id){
    const candidate=M.staffCandidates[id],role=M.staffRoleFor(id);
    if(!candidate||!role?.recruitable||!builds.includes(centre)||!M.items[centre.id]?.recruitment)return {ok:false,reason:'Select a Recruitment Centre'};
@@ -843,7 +854,7 @@ const ParkStaff=(()=>{
    return {jobs:rows,welfare:welfare.overview()};
   }
   const statusPolicy=Object.freeze({needs:welfare.statusThresholds,boredom:life.policy.boredomThreshold,mood:life.policy.retention.recover});
-  return {workers,statusPolicy,operationsInfo,sync,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,retentionStatus:worker=>life.retentionStatus(worker),setPatrol,clearPatrol,previewPatrol,patrolOverview,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,statusPolicy,operationsInfo,sync,restorePopulation,hire,dismiss,requestExit,destinationRoute:worker=>({label:activity(worker),points:PersonRoute.readStaff(worker,net,Movement.center)}),registerCourse:life.registerCourse,trainingCourses:life.courses,trainingInfo,trainingIssue,enrolTraining,cancelTraining,retentionInfo:life.retentionInfo,retentionStatus:worker=>life.retentionStatus(worker),setPatrol,clearPatrol,previewPatrol,patrolOverview,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject,protects,protectsQueue,protectsAccess,repairInfo,serviceInfo,wasteReceiverInfo:build=>waste?.info(build),toiletCleaningPhase:build=>waste&&providerJobs.get(waste.requested.id).get(build)?.phase,engineeringInfo,setMaintenancePolicy,depotInfo:repairs.depotInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  function moodFactors(worker,minutes){
   if(worker.rest?.site.def.leisure&&(worker.rest.phase==='resting'||worker.rest.kind==='leisure'&&onBreak(worker)))return 'Recreation is relieving boredom';

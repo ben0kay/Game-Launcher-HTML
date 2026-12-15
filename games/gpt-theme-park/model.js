@@ -14,6 +14,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  }
  const layouts=typeof ParkAssetLayouts!=='undefined'?ParkAssetLayouts:require('./assets/layouts.js');
  const Migrations=typeof ParkSaveMigrations!=='undefined'?ParkSaveMigrations:require('./persistence/migrations.js');
+ const Population=typeof ParkPopulationSave!=='undefined'?ParkPopulationSave:require('./persistence/population.js');
  const MedicalPersistence=typeof ParkMedicalPersistence!=='undefined'?ParkMedicalPersistence:require('./simulation/medical/persistence.js');
  const MapSlots=typeof ParkMapSlots!=='undefined'?ParkMapSlots:require('./persistence/map-slots.js');
  const {stamp,restoreBuilding,relocationId}=Migrations.create(items,layouts);
@@ -720,7 +721,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
    // Legacy mechanic records omit roleId; stable candidate IDs still identify their role.
    if(raw.roleId!==undefined||role.id!=='mechanic')record.roleId=role.id;
    if(StaffPatrol.valid(raw.patrol,validKey))record.patrol=raw.patrol.slice();
-   for(const key of ['hunger','thirst','toilet','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
+   for(const key of ['hunger','thirst','toilet','mood','boredom'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
    const stamina=raw.stamina??raw.energy;
    if(Number.isFinite(stamina))record.stamina=Math.max(0,Math.min(100,stamina));
    StaffLife.restore(record,raw,staffCandidates[raw.id].stars);
@@ -733,6 +734,8 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const GroundMess=typeof ParkGroundMess!=='undefined'?ParkGroundMess:require('./simulation/waste/ground-mess.js');
  GroundMess.restore(out,s,{publicPath,tileKey});
  WasteFacilityState.restore(out,s,validKey,staffRoleFor);
+ const population=Population.normalize(s.population,{publicPath,tileKey,tilePosition,adjacentKeys,TILE},out);
+ if(population===null)return null;if(population!==undefined)out.population=population;
  return out}
  const {read,write}=MapSlots;
  const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});
