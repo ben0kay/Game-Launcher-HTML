@@ -7,7 +7,7 @@ const source=fs.readFileSync(path.join(__dirname,root,'carnival.js'),'utf8');
 const Models=vm.runInNewContext(source+'\nParkCarnivalModels',{ParkModelProps:props,ParkModelSignage:signage,ParkModel:{operationalAvailable:(b,ready)=>ready&&!b.closed&&!b.breakdown}});
 const verts=[],geo=Geometry.create(()=>verts,10),visual=Models.create(geo,{}).carnival_water_blaster;
 const art=visual.immersive;
-assert.equal(art.attachments.length,8);
+assert.equal(art.attachments.length,9);
 assert.equal(Registry.create({carnival_water_blaster:{id:'carnival_water_blaster'}},{carnival_water_blaster:visual}).carnival_water_blaster,visual);
 const counts=[];
 for(const level of [0,1,2])for(const smooth of [false,true]){

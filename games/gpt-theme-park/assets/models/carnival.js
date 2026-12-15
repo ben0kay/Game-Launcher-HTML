@@ -137,6 +137,9 @@ const ParkCarnivalModels=(()=>{
    game.flash=t>=8&&t<10?10-t:0;game.winner=game.flash>0?1:-1;
   }};
  }
+ const carnivalWorkerAnchor={x:-3.12,y:.16,z:-.48};
+ function carnivalWorkerVisible(b,p,s){const game=gameFor(b,s);return !!game&&ParkModel.operationalAvailable(b,!!game.ready,true)}
+ function carnivalWorkerPose(out,b,p,minutes,s){const game=gameFor(b,s);out.yaw=hasWinner(game)?-.35*Math.sin(game.flash*Math.PI/2):.045*Math.sin(minutes*.65);}
  const waterBlasterDetail={
   demo:waterBlasterDemo,
   bounds:{height:1.50,radius:4.65},
@@ -146,12 +149,11 @@ const ParkCarnivalModels=(()=>{
    pose(out,b,p,minutes,s){out.y=.025*Math.sin(gameFor(b,s).time*19)}},
   attachments:[...laneColors.map((_,slot)=>({build:()=>waterBlasterLane(slot)})),
    {build:waterBlasterPrizes},{build:waterBlasterTickets},
-   {build:()=>ParkModelProps.boothAttendant(geo),anchor:{x:-3.12,y:.16,z:-.48},rest:true,
-    visible(b,p,s){const game=gameFor(b,s);return !!game&&ParkModel.operationalAvailable(b,!!game.ready,true)},
-    pose(out,b,p,minutes,s){const game=gameFor(b,s);out.yaw=hasWinner(game)?-.35*Math.sin(game.flash*Math.PI/2):.045*Math.sin(minutes*.65);}},
+   {build:ParkModelProps.attendantBodyBuilder(geo),sharedMesh:true,anchor:carnivalWorkerAnchor,rest:true,visible:carnivalWorkerVisible,pose:carnivalWorkerPose},
    {build:waterBlasterWinner,anchor:{x:0,y:2.78,z:-1.46},
     visible:(b,p,s)=>hasWinner(gameFor(b,s)),
-    pose(out,b,p,minutes,s){const game=gameFor(b,s);out.x=(game.winner-1.5)*1.65;out.y=2.78+.08*Math.sin(game.flash*10);out.z=-1.46;}}
+    pose(out,b,p,minutes,s){const game=gameFor(b,s);out.x=(game.winner-1.5)*1.65;out.y=2.78+.08*Math.sin(game.flash*10);out.z=-1.46;}},
+   {build:()=>{ParkModelProps.attendantUniform(geo);ParkModelProps.attendantIdleArm(geo)},anchor:carnivalWorkerAnchor,rest:true,visible:carnivalWorkerVisible,pose:carnivalWorkerPose}
   ]
  };
  function carnivalEffects(game,animate){

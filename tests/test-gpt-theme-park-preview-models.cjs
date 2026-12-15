@@ -22,7 +22,7 @@ for(const id of ['lemonade','burger','carnival_water_blaster']){
  assert.equal(S.preview.hasImmersive(id),true);
  const art=S.preview.captureImmersive(b,M.items[id]);assert.ok(art&&art.animated,id);
  const rest=art.frame(null),active=art.frame(.8),winner=art.frame(9);
- assert.equal(rest.filter(Boolean).length,{lemonade:5,burger:6,carnival_water_blaster:8}[id],id+' rest layers');
+ assert.equal(rest.filter(Boolean).length,{lemonade:6,burger:7,carnival_water_blaster:9}[id],id+' rest layers');
  assert.notEqual(JSON.stringify(rest),JSON.stringify(active),id+' animation');
  for(const poses of [rest,active,winner])for(const p of poses.filter(Boolean))assert.ok(Object.values(p).flat().every(Number.isFinite));
  assert.deepEqual(S.preview.capture(b),base,id+' standard mesh unchanged');

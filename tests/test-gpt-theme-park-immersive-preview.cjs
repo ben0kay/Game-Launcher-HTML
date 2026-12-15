@@ -18,7 +18,7 @@ for(const asset of Object.values(M.items)){
  assert.notEqual(JSON.stringify(rest),JSON.stringify(active));
  assert.ok(q.parts.every(a=>a.length%30===0&&a.every(Number.isFinite)));
  assert.deepEqual(base,preview.capture({id:asset.id}));
- if(asset.id==='carnival_water_blaster'){assert.equal(rest.filter(Boolean).length,8);assert.equal(active.filter(Boolean).length,9);assert.equal(winner.filter(Boolean).length,9);}
+ if(asset.id==='carnival_water_blaster'){assert.equal(rest.filter(Boolean).length,9);assert.equal(active.filter(Boolean).length,10);assert.equal(winner.filter(Boolean).length,10);}
  let uploads=0,draws=0,deleted=0,contexts=0,lost=0;
  const noop=()=>{},gl={createShader:()=>({}),shaderSource:noop,compileShader:noop,getShaderParameter:()=>true,deleteShader:noop,createProgram:()=>({}),attachShader:noop,linkProgram:noop,getProgramParameter:()=>true,deleteProgram:()=>deleted++,createBuffer:()=>({}),deleteBuffer:()=>deleted++,bindBuffer:noop,bufferData:()=>uploads++,useProgram:noop,getAttribLocation:()=>1,enableVertexAttribArray:noop,vertexAttribPointer:noop,getUniformLocation:()=>({}),enable:noop,clearColor:noop,uniform3fv:noop,uniform1f:noop,uniform2f:noop,isContextLost:()=>false,viewport:noop,clear:noop,drawArrays:()=>draws++,getExtension:()=>({loseContext:()=>lost++})};
  const canvas={width:0,height:0,getContext:()=>{contexts++;return gl}},engine=O.create(canvas,base);
@@ -34,3 +34,19 @@ for(const asset of Object.values(M.items)){
  engine.dispose();engine.dispose();assert.equal(deleted,count+1);assert.equal(lost,1);assert.equal(engine.setDetail(q),false);
 }
 console.log('Immersive asset preview: three registered asset demos, base parity, rest/active/winner poses, single WebGL context, cached geometry and disposal passed.');
+
+// Verify real cross-asset cache identity, not just identical generated vertices.
+const I=require(root+'rendering/pov/immersive-detail.js');
+const bodies=Object.values(visuals).map(v=>v.immersive.attachments.find(a=>a.sharedMesh));
+assert.ok(bodies.every(a=>a&&a.build===bodies[0].build),'one stable body builder for all three assets');
+const bodyOnly=Object.fromEntries(Object.keys(visuals).map((id,i)=>[id,{immersive:{bounds:visuals[id].immersive.bounds,static:{...bodies[i],pose:undefined}}}]));
+const model={footprint:(id,x,z)=>({x,z,w:M.items[id].w,h:M.items[id].h}),constructing:()=>false};
+let builds=0,releases=0,submissions=[];
+const renderer=I.create({model,visuals:bodyOnly,buildMesh:build=>{verts=[];build();assert.ok(verts.length);return ++builds;},release:()=>releases++});
+const buildings=Object.keys(visuals).map((id,i)=>({id,x:i*2,z:0,rot:0}));
+const state={camera:{x:0,z:0,sphereVisibility:()=>()=>true},buildings,layout:0,width:800,height:600,level:1,motion:true,now:0,minutes:1,services:{serviceAge:()=>.8,carnivalFor:()=>({ready:true})},mesh:(buffer,a,b,c,d,e,pose)=>submissions.push([buffer,pose.x,pose.y,pose.z])};
+for(let i=0;i<20;i++){submissions=[];renderer.draw(state);}
+assert.equal(builds,1);assert.equal(submissions.length,3);assert.ok(submissions.every(p=>p[0]===1));
+assert.equal(new Set(submissions.map(p=>p.slice(1).join(','))).size,3);
+renderer.clear();renderer.clear();assert.equal(releases,1);
+console.log('Shared attendant body: three actual asset descriptors, one buffer upload and one release.');

@@ -4,7 +4,7 @@ const root='../games/gpt-theme-park/assets/models/';
 const Geometry=require(root+'geometry.js'),Detail=require(root+'model-detail.js'),Kiosks=require(root+'shops/kiosks.js'),Registry=require(root+'registry.js');
 const verts=[],geo=Geometry.create(()=>verts,10),M={guestPrice:b=>b.price,items:{burger:{service:{price:5}}}};
 const visual=Kiosks.create(geo,M).models.burger,art=visual.immersive;
-assert.equal(art.attachments.length,5);
+assert.equal(art.attachments.length,6);
 assert.equal(Registry.create({burger:{id:'burger'}},{burger:visual}).burger,visual);
 let count=0;
 for(const level of [0,1,2])for(const smooth of [false,true]){

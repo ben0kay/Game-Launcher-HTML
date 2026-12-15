@@ -141,21 +141,19 @@ const ParkModelProps=(()=>{
   geo.cylinder(x+.08,y+.275,z,.036,.036,.028,geo.surface('#86ce9a','emissive'),6);
  }
  // Cosmetic booth worker, floor origin and +Z frontage. Not a simulated person.
- function boothAttendant(geo,{shirt='#fff0c9',vest='#329fa7',cap='#d96d58',skin='#d4a17e',hair='#533c33',rightArm=true}={}){
+ // One neutral employee body per geometry sink, shared by every immersive booth.
+ // The stable builder identity is the opt-in renderer mesh key.
+ const attendantBodies=new WeakMap();
+ function attendantBody(geo,{shirt='#fff0c9',skin='#d4a17e',hair='#533c33'}={}){
   const {box,rod,sphere,cylinder}=geo;
   for(const side of [-1,1]){
    box(side*.09,.035,.04,.15,.095,.24,'#34404c');
    box(side*.09,.13,0,.145,.70,.17,'#344c5e');
-   if(side<0||rightArm){
-    rod([side*.19,1.43,0],[side*.24,1.22,.10],.065,shirt,6);
-    rod([side*.24,1.22,.10],[side*.17,1.13,.23],.046,skin,6);
-    sphere(side*.17,1.13,.25,.05,.045,.06,skin,5,3,true);
-   }
   }
+  rod([-.19,1.43,0],[-.24,1.22,.10],.065,shirt,6);
+  rod([-.24,1.22,.10],[-.17,1.13,.23],.046,skin,6);
+  sphere(-.17,1.13,.25,.05,.045,.06,skin,5,3,true);
   box(0,.78,0,.33,.60,.24,shirt);
-  box(0,.83,.123,.29,.48,.025,vest);
-  for(const side of [-1,1])box(side*.105,1.27,.127,.045,.13,.024,vest);
-  box(-.09,1.23,.142,.067,.035,.01,'#fff5cf');
   cylinder(0,1.38,0,.055,.065,.10,skin,6);
   sphere(0,1.62,0,.143,.154,.13,skin,8,4,true);
   sphere(0,1.70,-.025,.145,.092,.13,hair,6,3,true);
@@ -165,8 +163,46 @@ const ParkModelProps=(()=>{
   }
   sphere(0,1.60,.137,.023,.026,.022,skin,5,3,true);
   box(0,1.565,.129,.045,.009,.012,'#90534f');
+ }
+ function attendantBodyBuilder(geo){
+  let build=attendantBodies.get(geo);
+  if(!build){build=()=>attendantBody(geo);attendantBodies.set(geo,build);}
+  return build;
+ }
+ function attendantUniform(geo,{vest='#329fa7',cap='#d96d58',badge='#fff5cf',logo=null}={}){
+  const {box,sphere}=geo;
+  box(0,.83,.123,.29,.48,.025,vest);
+  for(const side of [-1,1])box(side*.105,1.27,.127,.045,.13,.024,vest);
+  box(-.09,1.23,.142,.067,.035,.01,badge);
   sphere(0,1.758,0,.15,.07,.137,cap,6,3,true);
   box(0,1.735,.13,.20,.023,.14,cap);
+  if(logo)box(0,1.762,.145,.055,.035,.012,logo);
+ }
+ // Same shoulder-origin right arm for drinks, food or idle pose.
+ const attendantShoulder=Object.freeze({x:.19,y:1.43,z:0});
+ function attendantArm(geo,{shirt='#fff0c9',skin='#d4a17e',held=null}={}){
+  geo.rod([0,0,0],[.05,-.21,.10],.065,shirt,6);
+  geo.rod([.05,-.21,.10],[-.02,-.30,.23],.046,skin,6);
+  geo.sphere(-.02,-.30,.25,.05,.045,.06,skin,5,3,true);
+  held?.(geo,[-.02,-.25,.30]);
+ }
+ function attendantIdleArm(geo,colors={}){
+  const {x,y,z}=attendantShoulder;
+  attendantArm(at(geo,[x,y,z],[0,0,0]),colors);
+ }
+ function boothAttendant(geo,colors={}){
+  attendantBody(geo,colors);attendantUniform(geo,colors);
+  if(colors.rightArm!==false)attendantIdleArm(geo,colors);
+ }
+ function attendantServingPose(out,b,park,minutes,services,{pitch=.48,idle=.018}={}){
+  const age=services?.serviceAge?.(b),serving=age>=0&&age<1.6?Math.sin(Math.PI*age/1.6):0;
+  out.pitch=-pitch*serving-idle*Math.sin(minutes*.65);out.yaw=.12*serving;
+ }
+ function drinkServingArm(geo){
+  attendantArm(geo,{held(g,[x,y,z]){
+   g.cylinder(x,y-.035,z+.03,.035,.049,.115,'#fff0ce',8);
+   g.cylinder(x,y+.08,z+.03,.049,.049,.012,'#e2b958',8);
+  }});
  }
  // Human-scale food preparation props, anchored on supporting surfaces.
  function burgerFood(geo,[x,y,z],{bun='#edb460',patty='#75452f',lettuce='#71a64b',cheese='#ffc452'}={}){
@@ -202,11 +238,8 @@ const ParkModelProps=(()=>{
  }
  // Right shoulder-origin attachment; matches the booth worker at rest.
  function burgerServingArm(geo,{shirt='#fff0c9',skin='#d4a17e'}={}){
-  geo.rod([0,0,0],[.05,-.21,.10],.065,shirt,6);
-  geo.rod([.05,-.21,.10],[-.02,-.30,.23],.046,skin,6);
-  geo.sphere(-.02,-.30,.25,.05,.045,.06,skin,5,3,true);
-  burgerTray(geo,[-.02,-.25,.30]);
+  attendantArm(geo,{shirt,skin,held:burgerTray});
  }
- return {burgerFood,flatGriddle,condimentBottle,burgerTray,burgerServingArm,hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ return {attendantBodyBuilder,attendantUniform,attendantShoulder,attendantIdleArm,attendantServingPose,drinkServingArm,burgerFood,flatGriddle,condimentBottle,burgerTray,burgerServingArm,hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;

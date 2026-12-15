@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.564
+# GPT Theme Park — v0.5.565
+
+IPD-05 — Shared immersive employees: Lemonade, Burger and Water Blaster now use one neutral cached 888-vertex body mesh, separate role-specific clothing and right-arm/held-item geometry, shared serving motion, and existing live service/carnival state. Opt-in stable-builder cache identity shares actual live buffers across asset types. Low retains 24 meshes (was 16); per-layer vertex and upload budgets unchanged; modular descriptors allow ten attachments. Isolated checks passed 138 layer captures (max 2,568 vertices), three preview demos and 20 draws with one shared body upload and release. Lemonade intentionally adopts the common body proportions; no normal building geometry, real staff, gameplay or mobile control changes. Guide viewer uses its existing independent context. Expanded regressions await CI and live visual/FPS acceptance.
 
 Roadmap planning — ORG-ASSET-01–04 extend Major Plan 1 with catalogue-aligned asset folders, a minimal Codex Lemonade Stand extraction pilot, ChatGPT migration batches and focused ownership/parity review. Shared registries, rendering, props and simulation remain in their existing owners; no runtime changes or version bump. Existing ORG-05 verification status retained.
 

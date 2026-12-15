@@ -102,7 +102,10 @@ const ParkKioskModels=(()=>{
   signage.shopText(geo,'BURGER',.60,1.923,1.575,.36,.064,dark,'BURGER');
   for(const X of [.43,.77])rod([X,2.04,1.53],[X,2.10,1.53],.012,metal,4);
  }
- const burgerWorkerVisible=(b,park,services)=>services?.serviceAge?.(b)!=null;
+ const shopWorkerVisible=(b,park,services)=>services?.serviceAge?.(b)!=null;
+ const sharedEmployeeBody=props.attendantBodyBuilder(geo);
+ const burgerWorkerAnchor={x:0,y:.05,z:.90},lemonadeWorkerAnchor={x:0,y:.12,z:.85};
+ const shoulderAt=a=>({x:a.x+props.attendantShoulder.x,y:a.y+props.attendantShoulder.y,z:a.z+props.attendantShoulder.z});
  // Preview-only service clock, independent of the actual shop manager.
  function serviceDemo(){
   let age=Infinity;
@@ -114,14 +117,11 @@ const ParkKioskModels=(()=>{
   static:{build:burgerKitchen},
   attachments:[
    {build:burgerCounter},{build:burgerFitout},
-   {build:()=>props.boothAttendant(geo,{...burgerColors,rightArm:false}),anchor:{x:0,y:.05,z:.90},visible:burgerWorkerVisible},
-   {build:()=>props.burgerServingArm(geo,burgerColors),anchor:{x:.19,y:1.48,z:.90},rest:true,visible:burgerWorkerVisible,
-    pose(out,b,park,minutes,services){
-     const age=services?.serviceAge?.(b),serving=age>=0&&age<1.6?Math.sin(Math.PI*age/1.6):0;
-     out.pitch=-.48*serving-.018*Math.sin(minutes*.65);out.yaw=.12*serving;
-    }},
+   {build:sharedEmployeeBody,sharedMesh:true,anchor:burgerWorkerAnchor,visible:shopWorkerVisible},
+   {build:()=>props.burgerServingArm(geo),anchor:shoulderAt(burgerWorkerAnchor),rest:true,visible:shopWorkerVisible,pose:props.attendantServingPose},
    {variant(b){const price=ParkModel.guestPrice(b)??ParkModel.items[b.id]?.service?.price;return Number.isFinite(price)?'$'+price.toFixed(2):null},
-    build(price){shopSign(price,.60,1.815,1.575,.39,.092,burgerColors.dark)}}
+    build(price){shopSign(price,.60,1.815,1.575,.39,.092,burgerColors.dark)}},
+   {build:()=>props.attendantUniform(geo,burgerColors),anchor:burgerWorkerAnchor,visible:shopWorkerVisible}
   ]
  };
  // IPD-02: local art only; the ordinary kiosk shell is unchanged.
@@ -171,58 +171,18 @@ const ParkKioskModels=(()=>{
   box(.43,1.365,-.30,.27,.07,.20,'#a4d0c3');
   box(.43,1.44,-.30,.24,.035,.18,cream);
  }
- function lemonadeAttendant(){
-  const {teal,yellow,cream,skin,hair,shirt,apron}=lemonadeColors;
-  // Lower body sits behind the opaque kiosk counter.
-  box(0,.84,.85,.30,.33,.23,'#344d5b');
-  box(0,1.12,.85,.36,.39,.24,shirt);
-  box(0,1.12,.978,.31,.35,.025,apron);
-  for(const X of [-.105,.105])box(X,1.42,.976,.045,.09,.028,apron);
-  box(0,1.19,1.003,.12,.09,.012,'#62afa0');
-  box(-.115,1.40,1.006,.075,.038,.012,cream);
-  cylinder(0,1.49,.85,.06,.07,.075,skin,8);
-  sphere(0,1.69,.85,.150,.164,.136,skin,12,6,true);
-  sphere(0,1.78,.81,.151,.085,.137,hair,10,4,true);
-  for(const X of [-.135,.135])sphere(X,1.69,.85,.025,.045,.025,skin,6,3,true);
-  for(const X of [-.043,.043]){
-   box(X,1.708,.982,.021,.019,.013,'#453a32');
-   box(X,1.737,.978,.028,.008,.012,hair);
-  }
-  sphere(0,1.679,.991,.023,.029,.025,skin,6,3,true);
-  box(0,1.645,.980,.045,.008,.011,'#995c53');
-  sphere(0,1.825,.85,.158,.075,.141,teal,12,4,true);
-  box(0,1.805,.958,.21,.026,.13,teal);
-  box(0,1.835,.973,.055,.035,.012,yellow);
-  rod([-.17,1.45,.85],[-.23,1.32,.91],.066,shirt,6);
-  rod([-.23,1.32,.91],[-.21,1.23,1.13],.045,skin,6);
-  sphere(-.21,1.23,1.14,.048,.040,.055,skin,8,4,true);
- }
- function lemonadeServingArm(){
-  const {shirt,skin,cream}=lemonadeColors;
-  // Local shoulder pivot; renderer supplies pitch and yaw.
-  rod([0,0,0],[.035,-.14,.08],.066,shirt,6);
-  rod([.035,-.14,.08],[.015,-.22,.32],.045,skin,6);
-  sphere(.015,-.22,.33,.048,.044,.055,skin,8,4,true);
-  cylinder(.015,-.24,.377,.035,.049,.115,cream,8);
-  cylinder(.015,-.125,.377,.049,.049,.012,'#e2b958',8);
- }
- const lemonadeWorkerVisible=(building,park,services)=>services?.serviceAge?.(building)!=null;
  const lemonadeDetail={
   demo:serviceDemo,
   bounds:{height:1.45,radius:2.55},
   static:{build:lemonadeEquipment},
   attachments:[
-   {build:lemonadeAttendant,visible:lemonadeWorkerVisible},
-   {build:lemonadeServingArm,visible:lemonadeWorkerVisible,rest:true,anchor:{x:.17,y:1.45,z:.85},
-    pose(out,building,park,minutes,services){
-     const age=services?.serviceAge?.(building);
-     const serving=age>=0&&age<1.6?Math.sin(Math.PI*age/1.6):0;
-     out.pitch=-.50*serving-.025*Math.sin(minutes*.65);
-     out.yaw=.12*serving;
-    }},
+   {build:sharedEmployeeBody,sharedMesh:true,anchor:lemonadeWorkerAnchor,visible:shopWorkerVisible},
+   {build:()=>props.drinkServingArm(geo),visible:shopWorkerVisible,rest:true,anchor:shoulderAt(lemonadeWorkerAnchor),
+    pose(out,b,park,minutes,services){props.attendantServingPose(out,b,park,minutes,services,{pitch:.50,idle:.025})}},
    {variant(building){const price=ParkModel.guestPrice(building)??ParkModel.items[building.id]?.service?.price;return Number.isFinite(price)?'$'+price.toFixed(2):null},
     build(price){shopSign(price,.54,1.83,1.539,.40,.115,'#264b49')}},
-   {build:lemonadeFitout}
+   {build:lemonadeFitout},
+   {build:()=>props.attendantUniform(geo,{vest:lemonadeColors.apron,cap:lemonadeColors.teal,logo:lemonadeColors.yellow}),anchor:lemonadeWorkerAnchor,visible:shopWorkerVisible}
   ]
  };
  function lemonadeKiosk(x,z,part,paving){

@@ -3,7 +3,7 @@ const ParkImmersiveDetail=(()=>{
  const TILE=2,RESELECT_MS=150,SEARCH_PADDING=2*TILE,HYSTERESIS=TILE;
  const profiles=Object.freeze([
   null,
-  Object.freeze({staticTiles:12,animatedTiles:0,objects:8,uploads:1,cache:16,vertices:3000}),
+  Object.freeze({staticTiles:12,animatedTiles:0,objects:8,uploads:1,cache:24,vertices:3000}),
   Object.freeze({staticTiles:24,animatedTiles:12,objects:16,uploads:2,cache:32,vertices:6000}),
   Object.freeze({staticTiles:24,animatedTiles:12,objects:24,uploads:3,cache:48,vertices:12000})
  ]);
@@ -37,12 +37,13 @@ const ParkImmersiveDetail=(()=>{
    source=buildings;revision=layout;selectedAt=now;originX=camera.x;originZ=camera.z;
   }
   function cached(layer,profile,building,park,services){
-   let key=layer,value;
+   // Opt-in: identical stable builders share actual cached buffers across assets.
+   let key=layer.sharedMesh?layer.build:layer,value;
    if(layer.variant){
     value=layer.variant(building,park,services);
     if(typeof value!=='string'&&!(typeof value==='number'&&Number.isFinite(value)))return null;
-    let id=layerIds.get(layer);
-    if(id===undefined){id=++nextLayerId;layerIds.set(layer,id)}
+    let id=layerIds.get(key);
+    if(id===undefined){id=++nextLayerId;layerIds.set(key,id)}
     key=id+':'+typeof value+':'+value;
    }
    let entry=cache.get(key);

@@ -4,12 +4,13 @@ const ParkVisualRegistry=(()=>{
   const validLayer=layer=>typeof layer?.build==='function'&&
    ['pose','visible','variant'].every(key=>layer[key]===undefined||typeof layer[key]==='function')&&
    (layer.rest===undefined||typeof layer.rest==='boolean')&&
+   (layer.sharedMesh===undefined||typeof layer.sharedMesh==='boolean')&&
    (layer.anchor===undefined||['x','y','z'].every(key=>Number.isFinite(layer.anchor?.[key])));
   return Number.isFinite(detail?.bounds?.height)&&Number.isFinite(detail.bounds.radius)&&detail.bounds.radius>0&&
    (detail.static!==undefined||detail.animated!==undefined||detail.attachments?.length>0)&&
    (detail.static===undefined||validLayer(detail.static))&&
    (detail.animated===undefined||validLayer(detail.animated))&&
-   (detail.attachments===undefined||(Array.isArray(detail.attachments)&&detail.attachments.length<=8&&detail.attachments.every(validLayer)))&&
+   (detail.attachments===undefined||(Array.isArray(detail.attachments)&&detail.attachments.length<=10&&detail.attachments.every(validLayer)))&&
    ['visible','elevation','demo'].every(key=>detail[key]===undefined||typeof detail[key]==='function');
  }
  // A named motion source must be backed by the corresponding existing provider.

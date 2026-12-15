@@ -81,7 +81,7 @@ assert.equal(draw(12,{intent:'free-walking'}).length,8,'object cap and shared ge
 assert.equal(uploads,3);
 detail.clear();detail.clear();
 assert.equal(releases,3);
-const many=Object.fromEntries(Array.from({length:18},(_,i)=>[i,{immersive:{
+const many=Object.fromEntries(Array.from({length:26},(_,i)=>[i,{immersive:{
  bounds:provider.bounds,static:{build(){}}
 }}]));
 let created=0,deleted=0,submitted=0;
@@ -93,11 +93,11 @@ bounded.draw(budgetState);
 assert.deepEqual([created,submitted,bounded.pending],[1,1,true]);
 bounded.draw(budgetState);
 assert.deepEqual([created,submitted,bounded.pending],[2,3,false]);
-for(let id=2;id<18;id++){
+for(let id=2;id<26;id++){
  budgetState.buildings=[{id,x:0,z:0}];
  bounded.draw(budgetState);
 }
-assert.deepEqual([created,deleted],[18,2],'oldest resources are evicted at the tier cache limit');
+assert.deepEqual([created,deleted],[26,2],'oldest resources are evicted at the tier cache limit');
 bounded.clear();
 assert.equal(deleted,created);
 console.log('Theme Park immersive detail smoke checks passed');
