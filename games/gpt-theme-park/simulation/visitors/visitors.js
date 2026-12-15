@@ -338,7 +338,8 @@ const ParkVisitors=(()=>{
    guest.appearance=appearanceFor(guest);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.
    if(onThoughtChange){let value=guest.thought;Object.defineProperty(guest,'thought',{enumerable:true,configurable:true,get(){return value},set(next){if(value!==next){value=next;onThoughtChange(guest)}}});onThoughtChange(guest)}
-   if(!restored){incidents?.init(guest);gateAdmission?.quote(guest);}
+   if(restored)incidents?.init(guest,draw);
+   else {incidents?.init(guest);gateAdmission?.quote(guest);}
    return guest;
   }
    // Group arrivals become ordinary visitors at the gate; exterior waypoints never enter the park path graph.

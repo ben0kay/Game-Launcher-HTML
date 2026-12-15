@@ -13,14 +13,14 @@ const place=(person,node)=>Object.assign(person,V.center(node),{node,target:null
 const patient=(id,node)=>place({id,inside:true,stage:'wandering'},node);
 const path=(park,x,z,toX,toZ)=>assert(M.placePaths(park,'plaza',{x,z},{x:toX,z:toZ}).ok);
 const finishBuildings=park=>{park.minutes=Math.max(park.minutes,...park.builds.map(b=>b.completesAt??0));M.finishConstruction(park.builds,park.minutes)};
-function setup({ids=['medic_mina'],medicalOptions={},park=M.defaults(),existing=false}={}){
+function setup({ids=['medic_mina'],medicalOptions={},securityOptions,park=M.defaults(),existing=false}={}){
  let open=true;
  if(!existing){
   path(park,19,29,19,39);
   path(park,16,37,22,37);
   park.staff=ids.map(id=>({id}));
  }
- const sim=V.create({random:()=>.4,park,parkOpen:()=>open,medicalOptions,cap:0});
+ const sim=V.create({random:()=>.4,park,parkOpen:()=>open,medicalOptions,securityOptions,cap:0});
  sim.updateNetwork(park.builds);
  const crew=Staff.create(park,()=>.5,{jobProviders:[sim.medical.provider]});
  crew.sync(park.builds,sim.network);
@@ -123,13 +123,14 @@ assert(i2.progress>i1.progress);
 
 const saved=M.normalize(JSON.parse(JSON.stringify(s.park)));
 assert.equal(saved.medical.active.length,2);
-const loaded=setup({park:saved,existing:true});
+const loaded=setup({park:saved,existing:true,securityOptions:{random:()=>.4}});
 assert.deepEqual(loaded.sim.guests.map(g=>g.id),[p1.id,p2.id]);
 assert.equal(loaded.sim.medical.statistics().assigned,0);
 assert.equal(loaded.park.medical.active[0].progress,i1.progress);
 loaded.until(()=>loaded.sim.medical.statistics().resolved===2);
 assert(loaded.sim.guests.every(g=>g.stage!==Medical.stage));
 assert.equal(loaded.park.medical.active.length,0);
+for(let i=0;i<300;i++)loaded.tick();
 assert.equal(M.normalize(M.defaults()).medical,undefined);
 
 // Dismissal releases the exclusive claim but keeps partial treatment.

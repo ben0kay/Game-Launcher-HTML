@@ -28,9 +28,9 @@ const ParkSecurityIncidents=(()=>{
    return tile!==null&&guest.stage==='wandering'&&reachable(guest.target)?guest.target:tile;
   }
 
-  function init(guest){
-   guest.behaviourTrait=Definitions.traitFor(random,traits).id;
-   guest.securityCheckAt=random()*policy.checkMinutes;
+  function init(guest,sample=random){
+   guest.behaviourTrait=Definitions.traitFor(sample,traits).id;
+   guest.securityCheckAt=(guest.visitTime??0)+sample()*policy.checkMinutes;
   }
   const profiles=new Map(traits.map(trait=>[trait.id,trait]));
   function unindex(guest){
