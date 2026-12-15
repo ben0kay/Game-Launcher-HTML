@@ -231,8 +231,10 @@
  }
  function syncViewport(){layoutGuestCard();if(!inPark||!phone.matches){document.body.style.removeProperty('--world-top');document.body.style.removeProperty('--world-height');lastLayout='';return}const top=Math.ceil(document.querySelector('.clock').getBoundingClientRect().bottom+4),bottom=Math.floor(placementActive()?window.innerHeight-6:document.querySelector('.bottom').getBoundingClientRect().top-4),height=Math.max(90,bottom-top),key=top+':'+height;if(key===lastLayout)return;lastLayout=key;document.body.style.setProperty('--world-top',top+'px');document.body.style.setProperty('--world-height',height+'px');lastPointer=null;pathDrag=null;updateGhost();invalidate()}
 
+ const titleAnimations=ParkMenuAnimations.create({canvas,screen:$('title-screen'),button:$('title-animation-next'),caption:$('title-scene-caption'),scene:S,invalidate});
  const frames=ParkFrameLoop.create({document,phone,S,getSettings:()=>settings,isInPark:()=>inPark,
   titleBlocked:()=>settingsDialog.open||guideDialog.open||loadDialog.open||leaveDialog.open||menuDialog.open,
+  updateTitle:(dt,moving)=>titleAnimations.update(dt,moving),
   stopParkAudio,frame,requestAnimationFrame,cancelAnimationFrame,setTimeout,clearTimeout});
  const {ensureFrame}=frames;
  function invalidate(){frames.invalidate()}

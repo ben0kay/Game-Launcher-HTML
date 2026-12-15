@@ -1,6 +1,6 @@
 'use strict';
 const ParkFrameLoop=(()=>{
- function create({document,phone,S,getSettings,isInPark,titleBlocked,stopParkAudio,frame,
+ function create({document,phone,S,getSettings,isInPark,titleBlocked,updateTitle=()=>{},stopParkAudio,frame,
   requestAnimationFrame,cancelAnimationFrame,setTimeout,clearTimeout}){
   let frameRunning=false,angle=0,last=0,raf=0,wake=0;
   const loop={dirty:true,get angle(){return angle},ensureFrame,invalidate,request,delay,idle,end,cancel};
@@ -23,6 +23,7 @@ const ParkFrameLoop=(()=>{
    try{
     if(moving){angle=(angle+dt*.15)%(Math.PI*2);loop.dirty=true}
     if(loop.dirty){
+     updateTitle(dt,moving);
      S.draw(true,angle,settings.quality,[],null,false,0,null,[],settings.menuMotion);
      loop.dirty=false;
     }

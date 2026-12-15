@@ -158,7 +158,8 @@ const ParkScene=(()=>{
  }
  const view=ParkCamera.create(canvas,ParkModel);
  const {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,hitStructure}=view;
- let perspective=null,hiddenPersonId=null;
+ let perspective=null,hiddenPersonId=null,titleCamera=null;
+ function setTitleCamera(camera){titleCamera=camera}
  function setPerspective(camera,personId=null){perspective=camera;hiddenPersonId=personId}
  function project(x,y,z){return (perspective||view).project(x,y,z)};
  function projector(rect){return perspective?(x,y,z)=>perspective.project(x,y,z):view.projector(rect)}
@@ -195,7 +196,8 @@ const ParkScene=(()=>{
  const {lighting,sun,directional,reflection,ground}=lightingPass.apply(menu,minutes,graphics,lightingSupported,size.h,view.span);
  const contact=shadowSupported&&!menu?(graphics?.contactOcclusion??0):0;
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- if(perspective&&!menu)perspective.applyProjection(gl,loc,size.w,size.h);
+ if(menu&&titleCamera)titleCamera.applyProjection(gl,loc,size.w,size.h);
+ else if(perspective&&!menu)perspective.applyProjection(gl,loc,size.w,size.h);
  else view.applyProjection(gl,loc,menu,size.w,size.h,menu&&animate?angle:0);
  function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1,wallClear=-1,first=0,count=m?.count){
   if(!m||!count)return;
@@ -500,5 +502,5 @@ const ParkScene=(()=>{
 
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();groundLights.clear();clearRideMeshes();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
+ return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,celebrationAnimating:construction.celebrationAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

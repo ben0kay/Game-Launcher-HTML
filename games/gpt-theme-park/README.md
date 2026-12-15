@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.412
+# GPT Theme Park — v0.5.413
+
+MENU-POV-01 — v0.5.413: Use the compact Next animation icon beside Export HTML to switch between the original animated park overview and an eight-second first-person walk through the demonstration park, fading at the loop boundary. The menu motion setting still applies; no live park simulation or save is involved. `ui/menu/title-animations.js` owns the registered shots, fixed path, fade and cosmetic time. The title frame scheduler and existing perspective camera render the same cached diorama; no extra RAF, world geometry uploads or gameplay state. Standalone export and offline script manifest remain aligned. Focused pose, loop, controls and scheduling checks passed; live device and browser checks pending.
 
 Expandable dashboards — v0.5.412: `ui/hud/insight-maximize.js` owns the shared compact/maximized lifecycle for the existing insight rail, with matching `insight-maximize.css`. All five panels receive a restore/maximize button, Escape restores, panel changes reset expansion, and the finance view reflows existing chart and category nodes into a responsive dashboard. No ledger, billing, simulation or save changes. Browser and full CI verification pending.
 

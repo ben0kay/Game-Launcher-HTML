@@ -1,0 +1,11 @@
+/* Compact title utilities and an isolated background-only loop fade. */
+#title-screen{isolation:isolate}
+#title-screen::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:#08182c;opacity:var(--title-clip-fade,0)}
+.title-content{position:relative}
+.title-utilities .standalone-export{flex:0 0 auto;position:relative}
+.title-utilities #export-standalone,.title-utilities #title-animation-next{display:inline-grid;place-items:center;width:38px;height:38px;min-width:38px;padding:0;background:var(--chrome);color:var(--accent);border:1px solid var(--border);border-radius:7px;box-shadow:var(--shadow);pointer-events:auto}
+.title-utilities #title-animation-next .icon,.title-utilities #export-standalone .icon{width:20px;height:20px}
+#title-animation-next[aria-pressed="true"]{border-color:var(--accent)}
+#title-animation-next:disabled{opacity:.45;cursor:default}
+#export-standalone-status:not(:empty){position:absolute;right:0;top:100%;width:148px;padding:6px;background:var(--chrome);border:1px solid var(--border);border-radius:6px;z-index:2}
+@media(max-width:760px) and (orientation:portrait){.title-utilities #export-standalone,.title-utilities #title-animation-next{width:40px;height:40px;min-width:40px}.title-utilities .game-updates{width:min(220px,calc(100vw - 116px))}}
