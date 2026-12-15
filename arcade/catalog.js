@@ -11466,7 +11466,7 @@ const GAMES = [
     "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
     "guidePath": "games/frostwild-gpt/AGENTS.md",
     "theme": "frostwild-gpt",
-    "updatedAt": "2026-12-15T04:49:00Z",
+    "updatedAt": "2026-12-15T04:50:00Z",
     "summary": "Explore a deterministic 2.048 × 2.048 kilometre wilderness with rolling hills, rare mountains and trails. Fight six weathered, armoured sword-wielding skeletons with articulated footwork using two timed sword attacks, sprint and an eight-slot hotbar. Nearby chunks stream with three scenery LODs. Desktop only.",
     "infoStats": [
       {
