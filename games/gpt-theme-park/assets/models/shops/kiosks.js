@@ -68,6 +68,56 @@ const ParkKioskModels=(()=>{
    kioskLamp(x,z+1.77,2.08);
   }
  }
+ // IPD-03C: additive kitchen and counter fit-out.
+ const burgerColors={dark:'#653b2d',cream:'#fff0cf',red:'#b84a35',gold:'#edb65e',shirt:'#fff0c9',vest:'#b84a35',cap:'#edb65e',skin:'#d4a17e'};
+ function burgerKitchen(){
+  const {dark}=burgerColors,metal=surface('#aeb8b9','paintedMetal');
+  box(-.37,.20,-.33,1.16,1.04,.48,dark);
+  box(-.37,1.24,-.33,1.19,.06,.50,metal);
+  props.flatGriddle(geo,[-.48,1.30,-.33]);
+  box(.43,.20,-.30,.43,1.04,.44,dark);
+  box(.43,1.24,-.30,.46,.06,.46,metal);
+  box(.43,1.30,-.30,.34,.027,.29,'#cfa675');
+  props.burgerFood(geo,[.43,1.327,-.30]);
+  box(-.48,1.78,-.37,.82,.16,.43,metal);
+  box(-.48,1.76,-.17,.72,.035,.08,dark);
+  for(let i=0;i<5;i++)box(-.73+i*.125,1.765,-.16,.07,.018,.055,'#98a4a5');
+ }
+ function burgerCounter(){
+  const {dark,cream,red}=burgerColors;
+  props.cashRegister(geo,[.53,1.115,1.58],{dark,cream,body:red});
+  props.burgerTray(geo,[-.47,1.115,1.58]);
+  props.condimentBottle(geo,[-.17,1.115,1.56],{color:'#b64b33'});
+  props.condimentBottle(geo,[.01,1.115,1.56],{color:'#e8b64e'});
+ }
+ function burgerFitout(){
+  const {dark,cream,red}=burgerColors,metal=surface('#aeb8b9','paintedMetal');
+  for(const X of [-.85,.85]){
+   box(X,.94,1.51,.095,1.12,.055,dark);
+   box(X,.98,1.542,.055,1.01,.018,cream);
+  }
+  signage.framedPanel(geo,0,[2.15,1.82,1.72,.25,.075,dark],[2.177,1.866,1.65,.195,.019,red]);
+  signage.shopText(geo,'BURGERS',0,2.195,1.877,1.35,.15,cream,'BURGERS');
+  signage.framedPanel(geo,.60,[1.76,1.53,.48,.28,.058,dark],[1.78,1.565,.43,.24,.016,cream]);
+  signage.shopText(geo,'BURGER',.60,1.923,1.575,.36,.064,dark,'BURGER');
+  for(const X of [.43,.77])rod([X,2.04,1.53],[X,2.10,1.53],.012,metal,4);
+ }
+ const burgerWorkerVisible=(b,park,services)=>services?.serviceAge?.(b)!=null;
+ const burgerDetail={
+  bounds:{height:1.25,radius:2.65},
+  static:{build:burgerKitchen},
+  attachments:[
+   {build:burgerCounter},{build:burgerFitout},
+   {build:()=>props.boothAttendant(geo,{...burgerColors,rightArm:false}),anchor:{x:0,y:.05,z:.90},visible:burgerWorkerVisible},
+   {build:()=>props.burgerServingArm(geo,burgerColors),anchor:{x:.19,y:1.48,z:.90},rest:true,visible:burgerWorkerVisible,
+    pose(out,b,park,minutes,services){
+     const age=services?.serviceAge?.(b),serving=age>=0&&age<1.6?Math.sin(Math.PI*age/1.6):0;
+     out.pitch=-.48*serving-.018*Math.sin(minutes*.65);out.yaw=.12*serving;
+    }},
+   {variant(b){const price=ParkModel.guestPrice(b)??ParkModel.items[b.id]?.service?.price;return Number.isFinite(price)?'$'+price.toFixed(2):null},
+    build(price){shopSign(price,.60,1.815,1.575,.39,.092,burgerColors.dark)}}
+  ]
+ };
  // IPD-02: local art only; the ordinary kiosk shell is unchanged.
  function shopSign(text,x,y,z,width,height,color){signage.shopText(geo,text,x,y,z,width,height,color)}
  const lemonadeColors={teal:'#286e68',yellow:'#f4ce4c',cream:'#fff0ce',skin:'#dca481',hair:'#574036',shirt:'#fff0cd',apron:'#3b9486'};
@@ -212,7 +262,7 @@ const ParkKioskModels=(()=>{
   }
  }
   return {kiosk,models:{
-   burger:{build:({x,z,part,paving})=>burger(x,z,part,paving)},
+   burger:{build:({x,z,part,paving})=>burger(x,z,part,paving),immersive:burgerDetail},
    lemonadeKiosk:{build:({x,z,part,paving})=>lemonadeKiosk(x,z,part,paving),immersive:lemonadeDetail}
   }};
  }

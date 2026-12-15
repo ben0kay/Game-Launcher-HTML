@@ -141,14 +141,16 @@ const ParkModelProps=(()=>{
   geo.cylinder(x+.08,y+.275,z,.036,.036,.028,geo.surface('#86ce9a','emissive'),6);
  }
  // Cosmetic booth worker, floor origin and +Z frontage. Not a simulated person.
- function boothAttendant(geo,{shirt='#fff0c9',vest='#329fa7',cap='#d96d58',skin='#d4a17e',hair='#533c33'}={}){
+ function boothAttendant(geo,{shirt='#fff0c9',vest='#329fa7',cap='#d96d58',skin='#d4a17e',hair='#533c33',rightArm=true}={}){
   const {box,rod,sphere,cylinder}=geo;
   for(const side of [-1,1]){
    box(side*.09,.035,.04,.15,.095,.24,'#34404c');
    box(side*.09,.13,0,.145,.70,.17,'#344c5e');
-   rod([side*.19,1.43,0],[side*.24,1.22,.10],.065,shirt,6);
-   rod([side*.24,1.22,.10],[side*.17,1.13,.23],.046,skin,6);
-   sphere(side*.17,1.13,.25,.05,.045,.06,skin,5,3,true);
+   if(side<0||rightArm){
+    rod([side*.19,1.43,0],[side*.24,1.22,.10],.065,shirt,6);
+    rod([side*.24,1.22,.10],[side*.17,1.13,.23],.046,skin,6);
+    sphere(side*.17,1.13,.25,.05,.045,.06,skin,5,3,true);
+   }
   }
   box(0,.78,0,.33,.60,.24,shirt);
   box(0,.83,.123,.29,.48,.025,vest);
@@ -166,6 +168,45 @@ const ParkModelProps=(()=>{
   sphere(0,1.758,0,.15,.07,.137,cap,6,3,true);
   box(0,1.735,.13,.20,.023,.14,cap);
  }
- return {hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ // Human-scale food preparation props, anchored on supporting surfaces.
+ function burgerFood(geo,[x,y,z],{bun='#edb460',patty='#75452f',lettuce='#71a64b',cheese='#ffc452'}={}){
+  geo.cylinder(x,y,z,.104,.118,.035,bun,8);
+  geo.cylinder(x,y+.035,z,.117,.117,.027,patty,8);
+  geo.cylinder(x,y+.062,z,.125,.116,.016,lettuce,8);
+  geo.box(x,y+.078,z,.174,.013,.174,cheese);
+  geo.sphere(x,y+.097,z,.118,.044,.118,bun,8,4,true);
+  for(const [dx,dz] of [[-.044,0],[.035,.035],[.02,-.046]])geo.box(x+dx,y+.137,z+dz,.016,.006,.009,'#fff0c9');
+ }
+ function flatGriddle(geo,[x,y,z],{steel='#aeb8b9',dark='#40474b'}={}){
+  const metal=geo.surface(steel,'paintedMetal');
+  geo.box(x,y,z,.70,.14,.42,metal);
+  geo.box(x,y+.14,z,.64,.025,.36,geo.surface(dark,'paintedMetal'));
+  geo.box(x,y+.165,z-.175,.66,.11,.035,metal);
+  for(const side of [-1,1])geo.box(x+side*.315,y+.165,z,.035,.065,.34,metal);
+  for(const X of [-.20,0,.20]){
+   geo.rod([x+X,y+.065,z+.205],[x+X,y+.065,z+.245],.032,'#32383d',6);
+   geo.box(x+X,y+.108,z+.214,.023,.012,.008,'#e3a257');
+  }
+  for(const X of [-.17,.17])geo.cylinder(x+X,y+.166,z,.10,.10,.026,'#75452f',8);
+ }
+ function condimentBottle(geo,[x,y,z],{color='#b64b33',cap='#fff0c9'}={}){
+  geo.cylinder(x,y,z,.036,.041,.12,geo.surface(color,'plastic'),8);
+  geo.cylinder(x,y+.12,z,.038,.015,.034,cap,8);
+  geo.cylinder(x,y+.154,z,.014,.010,.024,cap,6);
+  geo.box(x,y+.035,z+.04,.05,.038,.008,'#fff0c9');
+ }
+ function burgerTray(geo,[x,y,z]){
+  geo.box(x,y,z,.34,.022,.27,'#ad5341');
+  geo.box(x,y+.022,z,.29,.008,.22,'#fff0cf');
+  burgerFood(geo,[x,y+.03,z]);
+ }
+ // Right shoulder-origin attachment; matches the booth worker at rest.
+ function burgerServingArm(geo,{shirt='#fff0c9',skin='#d4a17e'}={}){
+  geo.rod([0,0,0],[.05,-.21,.10],.065,shirt,6);
+  geo.rod([.05,-.21,.10],[-.02,-.30,.23],.046,skin,6);
+  geo.sphere(-.02,-.30,.25,.05,.045,.06,skin,5,3,true);
+  burgerTray(geo,[-.02,-.25,.30]);
+ }
+ return {burgerFood,flatGriddle,condimentBottle,burgerTray,burgerServingArm,hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;
