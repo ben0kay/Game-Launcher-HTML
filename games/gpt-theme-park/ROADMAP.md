@@ -706,15 +706,16 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 #### OPS-10B — Shared dynamic spatial influence
 
-**Planned** · `ops-10b`
+**Implemented in v0.5.447** · `ops-10b`
 
-- Add a park-local dynamic influence provider/index alongside static scenery-influence.js. Reuse tile keys and suitable falloff utilities, but do not rebuild the static field on staff movement. Cache bounded local coverage, source attribution and reusable buffers; initially refresh at about 2 Hz in simulation time or on tile/eligibility changes. Invalidate immediately when a source becomes ineligible, moves out, is dismissed or park closes; no offline or paused accrual.
-- Resolve local effective coverage by strongest eligible source (stable ID tie-break), not an additive stack. Support radius/falloff configuration, accurate source attribution and future role-specific channels without implementing security effects. No guest × staff scans, global per-frame rebuilds, extra route searches or renderer dependencies. Keep static scenery unchanged.
+- [Shared dynamic influence](docs/dynamic-influence.md) generalizes the SEC-01 moving guard index into one park-local service. Configurable circular channels support bands, continuous falloff, role eligibility and stable strongest-source attribution. Staff changes update local buckets and use the authoritative gate state. Static scenery and CCTV retain their existing caches.
+- Guard detection remains five tiles and deterrence remains 80% / 50% / 20% through 5 / 10 / 15 tiles. Focused fixtures cover movement, independent channels, attribution, payroll, welfare, dismissal, closure, saves, separate parks and CCTV combinations.
 
 #### OPS-10C — Happiness, boredom & age appreciation
 
 **Planned** · `ops-10c`
 
+- Register happiness and boredom channels in the OPS-10B service and apply effects through the existing encounter rules.
 - Use bounded encounters with one guest-wide entertainment cooldown (initial proposal 45 park minutes via Calendar.toSimulationSeconds, tune with H), no per-entertainer cooldown exploit. Apply via shared needs/event path; settle deferred needs first so FOUND-04 modes cannot duplicate or lose effects. Walking visitors receive distance-scaled happiness and boredom relief; do not satisfy hunger, thirst, toilet, fatigue or reset visit length. Preserve departure and activity policies.
 - Illustrative 1–5-star radius in tiles: 3/4/5/6/7; happiness points: +2/+3/+4/+5/+6; boredom relief points: 5/8/12/16/20. Age appreciation: Child 1.5×, Teen 0.8×, Adult 1×, Older adult 1.1×. Clamp actual mood and boredom to 0–100; reduce underlying exploring elapsed consistently with current boredom formula, not just the displayed value. No full boredom reset, free money, park-wide mood bonus or artificial rating. Values provisional, centralized and measurable.
 
@@ -722,6 +723,7 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 **Planned** · `ops-10d`
 
+- Read OPS-10B profiles and active sources for the coverage overlay.
 - Reuse existing two-point staff patrol route and selection APIs. Allow automatic roaming or selected reachable patrol endpoints, including inside gate plaza, queue approaches, family zones and long paths. Reuse desktop/mobile placement and overlay interactions; cancel safely, preserve previous assignment, validate path edits and resume patrol after welfare. No automatic new zoning engine.
 - Selected entertainer shows current influence radius and optional planned patrol coverage using shared batched overlays. Distinguish active coverage from planned route, disconnected and absent states. Do not display permanent circles for every employee or add per-frame mesh rebuilds.
 
@@ -729,6 +731,7 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 **Planned** · `ops-10e`
 
+- Attribute real encounters to the OPS-10B winning source.
 - Record actual successful encounters, happiness/boredom points restored, distinct visitors served per park day (bounded per-guest/source accounting, no unbounded history), and current patrol status. Separate encounters from unique people and planned coverage from actual results. Reuse staff inspector/roster, park-day clock and existing aggregation; reset daily metrics correctly and avoid fake samples.
 - Register bounded positive entertainment/welcome memories and thoughts via existing visitor experience registry. Record only actual meaningful outcomes, not every tick; attribution must match the source applied. Feed future ratings/reviews only through real observed evidence; no direct rating or arrival bonus. Support OPS-08 coverage without a second dashboard or economy.
 
@@ -736,6 +739,7 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 **Planned** · `ops-10f`
 
+- Use the OPS-10B source and the same encounter cooldown for welcomes and queue entertainment.
 - Reward gate patrols through one actual welcome encounter per admitted guest, only inside the park and in active influence shortly after entry; no benefit to rejected guests, no extra fee, no duplicate rewards with the ordinary encounter. Preserve ticket transaction and gate routing. Use the same cooldown, source attribution and age effects; welcome memory is optional evidence.
 - For physically present queued visitors within reach, offer a bounded temporary reduction in queue-related mood penalty rather than altering queue tolerance, capacity, boarding or dispatch. Preserve attendant tolerance snapshots and existing abandonment checks. No wall/indoor entertainment through inaccessible geometry where existing cheap access checks can exclude it; no per-guest LOS raycasts. Exclude riding, indoor, outside and departing guests from new encounters. Reuse shared visitor state and needs paths.
 
@@ -743,6 +747,7 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 **Planned** · `ops-10g`
 
+- Read existing staff activity for visual cues and keep OPS-10B influence independent of cosmetics.
 - Author a distinctive entertainer uniform and optional cosmetic mascot/jester/magician variants through existing character templates, role metadata and crowd batching; select appearance once, use cached equipment/poses and subtle waves or juggling gestures while working. Keep all motion and visual effects cosmetic, respect reduced-motion and device settings.
 - Costume-specific preferences and show staffing are optional later extensions; no new gameplay dependencies or individual draw calls. SHOW-06 later uses real staff at registered performer posts and disables roaming influence while assigned there.
 
@@ -750,6 +755,7 @@ Five new engineering blueprints plus expanded rapid-loading compatibility. Share
 
 **Planned** · `ops-10h`
 
+- Profile the shared OPS-10B index with representative staff and guest populations.
 - Test no-entertainer parity, all qualification/age combinations, distance falloff, overlapping sources, shared cooldown, boredom elapsed consistency, queue vs attendant independence, gate admissions, patrol routing, breaks, payroll suspension, dismissal, closure, saves/old saves, pause and 1×/2×/4×. Test all routine-needs modes and independent parks; do not introduce offline rewards or save compatibility regressions.
 - Compare actual visitor happiness, unhappy departures, park-time stay, encounters per wage, overlap and queue outcomes for gate/plaza/queue/quiet-area patrols. Tune provisional values without making unmet needs irrelevant. Measure warmed 1,000+ guest desktop/mobile simulation and crowd cost; no claimed FPS without evidence. Run focused tests and core/check.cjs; document results and outstanding checks. Keep OPS-09 shifts and SHOW-06 venue staffing separate.
 
@@ -952,7 +958,7 @@ Condensed the proposed SEC-01–10 into five deliverable packages: initial SEC-0
 - Five guard qualifications use the existing Recruitment Centre, payroll, staff welfare, roaming and assigned patrols. Guards work independently of offices.
 - Four incident types use age-independent behavioural traits, staggered park-time decisions, context and cooldowns. Queue jumping is recorded as an attempt and leaves FIFO intact. Deliberate litter uses the shared ground-mess service.
 - Guard proximity and bounded visitor reports detect incidents. The shared dispatcher reserves a route for the nearest reachable eligible guard within its search budget. The response issues a warning or requests safe departure for serious and repeat offences. Closure, staff interruption and visitor availability revalidate assignments.
-- Guard deterrence falls off by tile distance. Category queries, incident snapshots and office availability/capacity hooks are documented in the [security contract](docs/security.md). Debug counters use the existing Cheats tab.
+- Guard deterrence falls off by tile distance through the OPS-10B shared index. Category queries, incident snapshots and office availability/capacity hooks are documented in the [security contract](docs/security.md). Debug counters use the existing Cheats tab.
 
 SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, badges, radio, belt and epaulettes through the cached shared character model. No new movement or confrontation animations.
 
@@ -972,7 +978,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 
 - Implemented v0.5.444: 1×1 pole CCTV ($250, 0.1 kW, 4 park-minute construction), twelve-tile circular coverage, 35% deterrence and automatic detection through the existing incident service. Overlapping cameras do not stack; guard and CCTV modifiers combine multiplicatively.
 - Placement pauses and highlights operational Security Offices with spare capacity; the player chooses a building explicitly. Each office supports ten links. Cancel leaves a new camera inactive or retains its existing link. The camera inspector supports reassignment; the office inspector shows assigned and active counts.
-- Persist the office owner reference using the existing building key convention; remap on office relocation, clear on demolition, sanitize on load. Closed, disconnected, under-construction or unpowered offices/cameras cannot contribute coverage. No automatic office reassignment or staffing requirement. Cached coverage rebuilds only when the active source set changes.
+- Persist the office owner reference using the existing building key convention; remap on office relocation, clear on demolition, sanitize on load. Closed, disconnected, under-construction or unpowered offices/cameras cannot contribute coverage. No automatic office reassignment or staffing requirement. Cached CCTV coverage rebuilds only when the active source set changes. Guard influence uses OPS-10B.
 - Camera metadata exposes placed rotation, position and lens height/pitch for future feeds. No actual feed rendering or line-of-sight simulation in SEC-02B.
 
 ##### SEC-02B.1 — Rotating CCTV and directional detection
@@ -994,7 +1000,7 @@ SEC-01 visuals — **Implemented in v0.5.439**: navy guard uniforms with cap, ba
 **Planned** · `sec-03`
 
 - Requires SEC-01/02. Add a compact right-side Security insight using existing maximize, roster, map-focus, QOL overlay and refresh contracts. Show guard states, camera/office counts and capacity, active/recent incidents, response times, warnings, expulsions and measured security score; expose provisional balance and actual outcomes without fabricated rating.
-- Display small optional incident markers and guard-response status; toggle cached guard/CCTV coverage and reuse existing patrol assignment tools (extend only if needed). No confrontation animations. Keep desktop/mobile layout compact, hide overlays during conflicting placement/POV, and avoid per-frame DOM rebuilds. Test controls, selection, stale references, closure/load and crowded map readability.
+- Display small optional incident markers and guard-response status; show guard coverage from OPS-10B and CCTV coverage from the camera cache and reuse existing patrol assignment tools (extend only if needed). No confrontation animations. Keep desktop/mobile layout compact, hide overlays during conflicting placement/POV, and avoid per-frame DOM rebuilds. Test controls, selection, stale references, closure/load and crowded map readability.
 
 #### SEC-04 — Security progression and balancing (ChatGPT)
 

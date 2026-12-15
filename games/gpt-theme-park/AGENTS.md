@@ -38,6 +38,9 @@ Extend `appearancePools`, `outfits` and `appearanceFor` in simulation/visitors/v
 
 Declare stable role metadata and applicants in `assets/staff/catalogue.js` (exposed by ParkModel as `staffRoles` and `staffCandidates`); recruitment, saves and worker creation use the same catalogue. Use role IDs for job eligibility, display names only for UI. Declare shared uniform colours, hat style and optional held tool on the role; author reusable tool geometry in `assets/models/characters/equipment.js` and reuse cached crowd templates. Do not duplicate pathing, patrol, needs, lounge or roster logic for new roles. Preserve legacy candidate IDs and role-less mechanic records. Register new jobs through the [staff job provider contract](docs/staff-jobs.md).
 
+
+Register proximity roles in the [dynamic influence service](docs/dynamic-influence.md). Use the existing crew lifecycle, stable employee IDs and role eligibility callbacks. Keep effects with their consumers and update the index when new lifecycle actions change a source's tile or availability.
+
 ## File and folder organization
 
 Keep modules focused on one responsibility. Put asset data, shared gameplay rules, rendering and UI wiring in the files that own those concerns. When a feature has several cohesive parts, group them in a clearly named feature folder with descriptive filenames, as in `assets/definitions.js` and `assets/registry.js`. When touching a long file, first look for a natural extraction of the code you are changing, such as a definition table, validator or independent subsystem. Keep entry points and compatibility adapters thin. Use responsibility boundaries to decide where to split, and avoid unrelated file moves or arbitrary line limits.

@@ -4,13 +4,13 @@ const ParkSecurityIncidents=(()=>{
  const Coverage=typeof ParkSecurityCoverage!=='undefined'?ParkSecurityCoverage:require('./coverage.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
 
- function create(model,{random=Math.random,settings={},traits=Definitions.traits,queueEntry=()=>null}={}){
+ function create(model,{random=Math.random,settings={},traits=Definitions.traits,queueEntry=()=>null,isOpen}={}){
   const policy={...Definitions.policy,...settings},registry=Definitions.registry();
-  const coverage=Coverage.create(model,policy);
   const active=new Map(),byGuest=new Map(),tiles=new Map(),recent=[];
   const sample=[];
   const totals={created:0,detected:0,warnings:0,expulsions:0,cancelled:0,deterrences:0};
   let serial=0,now=0,network,parkOpen=true,cursor=0;
+  const coverage=Coverage.create(model,policy,{isOpen:isOpen??(()=>parkOpen)});
   const reachable=tile=>network?.distance[tile]>=0&&network.paths.has(tile);
   const publicTile=guest=>guest.inside&&reachable(guest.node)?guest.node:null;
   const live=guest=>guest.inside&&guest.stage!=='gone'&&guest.stage!=='leaving'&&!guest.departureReason;

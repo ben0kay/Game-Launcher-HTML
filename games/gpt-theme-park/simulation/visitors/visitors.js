@@ -171,7 +171,7 @@ const ParkVisitors=(()=>{
   const carGroups=new Map();
   const families=new Map();
   const incidents=securityOptions?(typeof ParkSecurityIncidents!=='undefined'?ParkSecurityIncidents:require('../security/incidents.js')).create(M,{
-   ...securityOptions,queueEntry:guest=>rides.rides.get(guest.rideId)?.entryKey??null
+   ...securityOptions,isOpen:parkOpen,queueEntry:guest=>rides.rides.get(guest.rideId)?.entryKey??null
   }):null;
   function expel(guest){
    guest.departureReason='securityExpulsion';

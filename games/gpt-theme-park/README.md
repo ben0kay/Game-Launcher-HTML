@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.446
+# GPT Theme Park — v0.5.447
+
+OPS-10B — v0.5.447. Guards now use the park-local [dynamic influence service](docs/dynamic-influence.md). The shared buckets support multiple independently resolved channels per source and optional stable attribution. The existing guard ranges, security incident service, CCTV rules and save format carry over. Crew and gate state drive influence eligibility. Entertainer effects are scheduled for OPS-10C.
 
 SEC-02B.1 — v0.5.446: operational CCTV heads hold five simulation seconds, smoothly sweep 90° over one second and repeat with deterministic staggered phases. Directional detection follows the current yaw and derived horizontal FOV; the default inherits shared POV optics and can be overridden per camera asset. Deterrence stays circular. The same clock-driven pose supplies visible head rotation and future feeds, including lens offset. Cached radial tile candidates, lazy heading evaluation and a shared head mesh avoid rebuilding coverage or uploading meshes while turning. No new save fields, feeds or raycasts. Focused directional/optics and mesh fixtures plus syntax checks passed; full CI and browser testing pending.
 
@@ -731,6 +733,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `simulation/visitors/route-preview.js` — route preview traversal and shared park labels.
 - `simulation/visitors/needs.js` — shared rates, stamina, need relief and happiness effects.
 - `simulation/rides/rides.js` — ride and queue lifecycle.
+- `simulation/influence/dynamic.js` — park-local dynamic source buckets, channel falloff and attribution.
 - `simulation/staff/staff.js` — crew simulation and shared job dispatch.
 - `simulation/facilities/facilities.js` — shared facility adapters.
 - `simulation/facilities/carnival.js` — walk-up games and service reservations.

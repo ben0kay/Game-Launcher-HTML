@@ -50,4 +50,22 @@ for(const [fov,expected] of [[35,false],[95,true]]){
  service.sync([o,cam]);assert.equal(query(23,24).detection,expected);
  assert.equal(service.feedPose(cam).fov,fov);
 }
+// Exercise the actual CCTV category together with the migrated moving guard.
+const Coverage=require(root+'simulation/security/coverage.js');
+const {policy}=require(root+'simulation/security/definitions.js');
+const combined=Coverage.create(model,policy);
+const liveCameras=C.create(M,offices,combined,{clock:()=>0,phaseOffset:()=>0});
+liveCameras.sync([o,cam]);
+const key=(x,z)=>model.tileKey({x,z});
+const guard={id:'staff:guard',roleId:'security',node:key(24,20)};
+combined.updateGuard(guard);
+assert.deepEqual(combined.query(key(24,20)).channels,{
+ guards:{detection:true,deterrence:.8},cctv:{detection:false,deterrence:.35}
+});
+assert.equal(combined.multiplier(key(24,20)),(1-.8)*(1-.35));
+guard.node=key(39,39);
+combined.updateGuard(guard);
+assert.equal(combined.query(key(20,24)).detected,true);
+assert.equal(combined.query(key(24,20)).detected,false);
+assert.equal(combined.multiplier(key(24,20)),1-.35);
 console.log('SEC-02B/B.1: manual links, capacity, radial deterrence, directional rotation, configurable FOV, offline state, relocation/removal and geometry passed.');
