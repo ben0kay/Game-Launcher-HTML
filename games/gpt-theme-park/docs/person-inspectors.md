@@ -18,3 +18,7 @@ Add any new scripts before `app.js` and mirror the versioned URLs in `park-sw.js
 
 
 MED-04B.2 registers `medic-section.js` as a specialist section (roleId medic) with its own CSS, using the controller's existing motion and selection lifecycle. Static source review: common selection, needs, layout, POV, role-specific registry, hidden control guards and cleanup are present; existing card shells remain separate as designed. Focused lifecycle regression exercised in isolation; full CI/browser acceptance outstanding.
+
+## Wellbeing meters
+
+Both person cards share the positive-direction `needs` descriptors and `wellbeing` presentation helper in `inspector.js`. Hunger, thirst, toilet need and boredom are inverted for display only; stamina and mood retain their original values. Use Satiety, Hydration, Toilet comfort, Stamina, Happiness and Engagement labels. The bar and adjacent percentage always represent the same normalized value. Green ≥70, amber 35–69, red ≤34 are visual conventions, not gameplay urgency thresholds; tooltips/accessible value text expose the raw inverse need. Non-finite inputs display a neutral dash. Preserve original simulation fields and IDs.

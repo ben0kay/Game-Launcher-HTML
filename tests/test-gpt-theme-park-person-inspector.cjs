@@ -13,7 +13,8 @@ const doc={activeElement:null,querySelector:selector=>({
 function node(id,parent){
  assert(html.includes('id="'+id+'"'),id+' must exist in the game');
  const events=new Map(),classes=new Set(),attributes=new Set();
- const element={parent,hidden:false,value:0,textContent:'',style:{},attributes,
+ const element={parent,hidden:false,value:0,textContent:'',style:{},attributes,dataset:{},title:'',
+  getAttribute(name){return this[name]??null},setAttribute(name,value){this[name]=String(value)},
   classList:{add:name=>classes.add(name)},
   addEventListener:(event,handler)=>events.set(event,handler),
   dispatch:event=>events.get(event)?.({type:event}),
@@ -62,6 +63,13 @@ assert.throws(()=>inspector.register(specialist),/duplicate/);
 
 inspector.open('guest',guest.id);
 assert.equal(nodes.get('value-mood').textContent,'82%');
+assert.equal(nodes.get('need-hunger').value,100);
+assert.equal(nodes.get('value-hunger').textContent,'100%');
+assert.equal(nodes.get('need-boredom').value,96);
+assert.equal(nodes.get('need-hunger').dataset.wellbeing,'good');
+assert.equal(nodes.get('need-hunger').title,'Satiety: 100% (Hunger: 0%)');
+assert.equal(nodes.get('need-hunger').getAttribute('aria-valuetext'),nodes.get('need-hunger').title);
+assert.equal(guest.hunger,0);assert.equal(guest.boredom,4);
 assert.equal(nodes.get('visitor-inspector').style.maxHeight,'509px');
 assert(!visitor.hidden&&welfare.hidden&&entertainer.hidden);
 assert.deepEqual(pov.at(-1),['guest',guest.id]);
@@ -69,8 +77,17 @@ assert.deepEqual(lifecycle.splice(0),['guest paint']);
 
 inspector.open('staff',staff.id);
 assert(visitor.hidden&&!welfare.hidden&&!entertainer.hidden);
+assert.equal(nodes.get('staff-need-hunger').value,100);
+assert.equal(nodes.get('staff-value-boredom').textContent,'96%');
 assert.deepEqual(closed,['guest']);
 assert.deepEqual(lifecycle.splice(0),['staff paint','activate','paint']);
+staff.hunger=100;staff.thirst=65;staff.toilet=95;staff.stamina=20;staff.mood=70;staff.boredom=30;
+inspector.paint();
+assert.deepEqual(['hunger','thirst','toilet','stamina','mood','boredom'].map(id=>nodes.get('staff-need-'+id).value),[0,35,5,20,70,70]);
+assert.deepEqual(['hunger','thirst','toilet','stamina','mood','boredom'].map(id=>nodes.get('staff-need-'+id).dataset.wellbeing),['critical','warning','critical','critical','good','good']);
+assert.equal(nodes.get('staff-value-toilet').textContent,'5%');
+assert.equal(staff.toilet,95);
+assert.deepEqual(lifecycle.splice(0),['staff refresh','paint']);
 control.disabled=true;
 control.dispatch('change');
 control.disabled=false;
@@ -98,4 +115,15 @@ inspector.paint();
 assert(nodes.get('staff-inspector').hidden);
 assert.equal(inspector.selected('staff'),null);
 assert.deepEqual(closed,['guest','staff']);
+const lookup=id=>Inspector.needs.find(n=>n.id===id);
+for(const id of ['hunger','thirst','toilet','boredom']){
+ const need=lookup(id);
+ assert.equal(Inspector.wellbeing(need,0).value,100);
+ assert.equal(Inspector.wellbeing(need,100).value,0);
+ assert.equal(Inspector.wellbeing(need,31).tone,'warning');
+ assert.equal(Inspector.wellbeing(need,66).tone,'critical');
+}
+assert.equal(Inspector.wellbeing(lookup('stamina'),NaN).label,'—');
+assert.equal(Inspector.wellbeing(lookup('mood'),Infinity).tone,'unknown');
+assert.equal(Inspector.wellbeing(lookup('mood'),120).value,100);
 console.log('Person inspector selection, simultaneous sections, focus, hidden inputs, needs, POV and lifecycle passed.');

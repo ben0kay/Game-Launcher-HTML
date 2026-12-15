@@ -1,6 +1,23 @@
 'use strict';
 const ParkPersonInspector=(()=>{
- const needs=['hunger','thirst','toilet','stamina','mood','boredom'];
+ // Presentation-only: every meter is a positive wellbeing measure.
+ const needs=Object.freeze([
+  {id:'hunger',label:'Satiety',rawLabel:'Hunger',inverse:true},
+  {id:'thirst',label:'Hydration',rawLabel:'Thirst',inverse:true},
+  {id:'toilet',label:'Toilet comfort',rawLabel:'Toilet need',inverse:true},
+  {id:'stamina',label:'Stamina'},
+  {id:'mood',label:'Happiness'},
+  {id:'boredom',label:'Engagement',rawLabel:'Boredom',inverse:true}
+ ].map(Object.freeze));
+ function wellbeing(need,raw){
+  if(!Number.isFinite(raw))return {value:0,label:'—',tone:'unknown',title:need.label+': unavailable'};
+  const bounded=Math.max(0,Math.min(100,raw));
+  const value=Math.round(need.inverse?100-bounded:bounded);
+  const tone=value>=70?'good':value>=35?'warning':'critical';
+  const label=value+'%';
+  const title=need.label+': '+label+(need.inverse?' ('+need.rawLabel+': '+Math.round(bounded)+'%)':'');
+  return {value,label,tone,title};
+ }
  function create({document:doc,viewport,cards,isInPark,paintPOV,onClose,invalidate}){
   const nodes=new Map(),sections=new Map(),active=new Set();
   const $=id=>{
@@ -92,9 +109,12 @@ const ParkPersonInspector=(()=>{
    text(prefix+'-name',identity.name);
    text(prefix+'-profile',identity.profile);
    for(const need of needs){
-    const value=Math.round(person[need]),meter=$(needsPrefix+'need-'+need);
+    const {value,label,tone,title}=wellbeing(need,person[need.id]),meter=$(needsPrefix+'need-'+need.id);
     if(meter.value!==value)meter.value=value;
-    text(needsPrefix+'value-'+need,value+'%');
+    if(meter.dataset.wellbeing!==tone)meter.dataset.wellbeing=tone;
+    if(meter.title!==title)meter.title=title;
+    if(meter.getAttribute('aria-valuetext')!==title)meter.setAttribute('aria-valuetext',title);
+    text(needsPrefix+'value-'+need.id,label);
    }
    const context={kind,person,motion};
    for(const entry of sections.values()){
@@ -123,6 +143,6 @@ const ParkPersonInspector=(()=>{
   }
   return {$,text,key,selected,layout,open,close,paint,presentation,register};
  }
- return {create};
+ return {create,needs,wellbeing};
 })();
 if(typeof module!=='undefined')module.exports=ParkPersonInspector;
