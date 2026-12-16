@@ -20,7 +20,7 @@ for(const name of ['paintStructure','frame','mobilePreview']){
 }
 assert.equal((read('ui/settings/dialog.js').match(/function openSettings\s*\(/g)||[]).length,1,'settings dialog owns openSettings');
 assert(!/function openSettings\s*\(/.test(app),'app must not duplicate the settings controller');
-assert(/M\.tickWear\(state\.builds,m-lastMinute,Math\.random,visitors\.rides\.rides(?:,null,state)?\)/.test(app),'wear ticking must remain enabled');
+assert(/M\.tickWear\(state\.builds,m-lastMinute,Math\.random,visitors\.rides\.rides(?:,null,state(?:,settings\.developerTuning)?)?\)/.test(app),'wear ticking must remain enabled');
 // Syntax checking alone does not exercise classic-script initialization order.
 // Run the actual browser sequence through the model, without Node require.
 const names=scripts.map(url=>url.split('?')[0]);

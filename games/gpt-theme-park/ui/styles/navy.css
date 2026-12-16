@@ -635,3 +635,8 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .ride-world-marker.critical-repair-warning{pointer-events:auto;cursor:pointer;box-sizing:border-box;width:40px;height:40px;min-width:40px;padding:0;background:#421b26cc;border:1px solid #e66a76;border-radius:9px;box-shadow:0 2px 8px #1d1024a0;animation:none}
 .critical-repair-warning svg{pointer-events:none;display:block}.critical-repair-warning::after{display:none}.critical-repair-warning:hover,.critical-repair-warning:focus-visible{outline:2px solid #ffe2dc;outline-offset:2px}
 @media(max-width:760px){.ride-world-marker.critical-repair-warning{width:44px;height:44px;min-width:44px}}
+
+/* Developer categories wrap on narrow screens and keep a clear selected state. */
+#developer-tuning-fields .park-dialog-tabs{flex-wrap:wrap}
+#developer-tuning-fields .park-dialog-tabs button{flex:1 1 84px;min-height:36px}
+#developer-tuning-fields .park-dialog-tabs button[aria-pressed=true]{background:#28516b;color:#eaf8ff;border-color:#619bb6;box-shadow:0 2px 5px #07132655}

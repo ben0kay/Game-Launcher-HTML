@@ -226,7 +226,7 @@ const ParkVisitors=(()=>{
   const rainwear=Merchandise.createWeatherDecisions();rainwear.setWeather(currentWeather);
   // SIM-PROF: capture-scoped optional sink; never persisted on a guest.
   let activeMechanics=null;
-  const rides=R.create({random,getQueueSettings:()=>tuning.queue,
+  const rides=R.create({random,getQueueSettings:()=>tuning.queue,getDeveloperTuning,
    onCompleted:(guest,ride)=>{
     const asset=M.items[ride.build.id];let result;
     if(medical&&SpawnTraits.has(guest,'injury-prone')){const mark=activeMechanics?.mark();result=medical.rideCompleted(guest,ride,asset);activeMechanics?.end('visitor.medical-roll',mark);}
@@ -339,6 +339,7 @@ const ParkVisitors=(()=>{
    const guest={id:restored?.patientId??++serial,name:select(names[gender]),gender,age,accessibility,mobility,shirt:select(shirts),skin:select(skins),hair:select(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
     x:outside.x,z:outside.z,entranceId:entrance?.id,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:range(...Balance.arrival.pace),walk:0,
     money:Math.floor(range(...Balance.arrival.money)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,rideDecisionCooldown:0,recreationCooldown:0,y:0,hunger:range(...Balance.arrival.hunger),thirst:range(...Balance.arrival.thirst),toilet:range(...Balance.arrival.toilet),stamina:range(...Balance.arrival.stamina),mood:range(...Balance.arrival.mood),boredom:0,patience:range(...Balance.arrival.patience),elapsed:0,thought:'excited',thinkIn:range(...Balance.arrival.think),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
+   if(!restored)guest.money=Math.floor(guest.money*(getDeveloperTuning()?.visitorStartingMoney??1));
    if(sideArrival)guest.sideReturn=[outside];
    else if(syntheticWalkIn)guest.walkInOutsideZ=WALK_IN_Z;
    // Stable personality variation, independent of gameplay and cosmetic RNG.
@@ -474,7 +475,7 @@ const ParkVisitors=(()=>{
    const def=M.items[rideId]?.ride;if(!def||!M.items[rideId].ports)return null;
    const settings=Balance.normalizeTuning(raw),profile=profileForAge(age,'walking',2,()=>.5,settings);
    const [lo,hi]=Balance.arrival.patience,guest={...profile,patience:(lo+hi)/2*profile.personality.patience};
-   const threshold=QueuePatience.tolerance(guest,def,settings.queue);
+   const threshold=QueuePatience.tolerance(guest,def,settings.queue,getDeveloperTuning()?.rideQueuePatience??1);
    return {ageGroup:profile.ageGroup,appeal:QueuePatience.appeal(guest,def),threshold,probability:QueuePatience.probability(Math.max(0,wait),threshold)};
   }
   function previewVisitor(scenario,raw=tuning){return prepareVisitorPreview(raw)(scenario)}
@@ -486,7 +487,7 @@ const ParkVisitors=(()=>{
     const age=Number.isFinite(scenario.age)?scenario.age:35,mobility=scenario.mobility??'walking';
     const g={...center(node),node,target:null,stage:'wandering',inside:true,visitTime:0,cooldown:0,shopCooldown:0,rideDecisionCooldown:0,recreationCooldown:0,carnivalCooldown:0,age,mobility,gender:scenario.gender??'female',money:scenario.money??40,hunger:scenario.hunger??25,thirst:scenario.thirst??30,toilet:scenario.toilet??15,stamina:scenario.stamina??85,mood:scenario.mood??85,...profileForAge(age,mobility,2,random,settings)};
     const result={guest:g,...previewDecision(g,settings.decisions,settings.urgency)};
-    if(rideId){const def=M.items[rideId]?.ride;if(def&&M.items[rideId].ports){const [lo,hi]=Balance.arrival.patience;g.patience=(lo+(hi-lo)*random())*g.personality.patience*(scenario.patienceMultiplier??1);const threshold=QueuePatience.tolerance(g,def,settings.queue);result.queue={threshold,probability:QueuePatience.probability(Math.max(0,wait),threshold)}}}
+    if(rideId){const def=M.items[rideId]?.ride;if(def&&M.items[rideId].ports){const [lo,hi]=Balance.arrival.patience;g.patience=(lo+(hi-lo)*random())*g.personality.patience*(scenario.patienceMultiplier??1);const threshold=QueuePatience.tolerance(g,def,settings.queue,getDeveloperTuning()?.rideQueuePatience??1);result.queue={threshold,probability:QueuePatience.probability(Math.max(0,wait),threshold)}}}
     return result;
    };
   }

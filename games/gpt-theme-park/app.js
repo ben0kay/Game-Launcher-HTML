@@ -1376,7 +1376,7 @@
    },0);
    const team=[0,0,0,0,0];
    for(const worker of crew.researchWorkers())team[worker.stars-1]++;
-   return parkResearch.snapshot(team,capacity,state.speed===0);
+   return parkResearch.snapshot(team,capacity,state.speed===0,settings.developerTuning);
   },
   onOpen:()=>researchNotice.syncHost(),motion:()=>settings.motion&&!reduced,
   fundingOptions:ParkResearchWork.funding,setFunding:id=>{parkResearch.setFunding(id);invalidate();},
@@ -1414,7 +1414,7 @@
   }
  }
  function advanceResearch(minutes){
-  const before=state.progression,discovered=parkResearch.advance(minutes,crew.researchTeam);
+  const before=state.progression,discovered=parkResearch.advance(minutes,crew.researchTeam,settings.developerTuning);
   if(!discovered.length)return;
   catalogueGlow.notify({...state,progression:before},state);
   for(const id of discovered){researchUnread.add(id);researchNotice.show(id);}
@@ -1612,7 +1612,7 @@
  prof?.end('frameSetup',frameMark);
  if(inPark&&run){const simSeconds=dt*state.speed,parkMinutes=ParkCalendar.toParkMinutes(simSeconds);frameMark=prof?.mark();debug?.tick(dt);prof?.end('debugTick',frameMark);let mark=prof?.mark();const previousDoor=gateAdmission.door;if(diag?.simulation!==false)visitors.tick(simSeconds,prof,diag?.randomRoutes!==false,diag?.detailedVisitorProfiling===true,diag?.visitorNeedsHz,movementHz);prof?.end('visitors',mark);mark=prof?.mark();crew.tick(simSeconds,prof?.simulation);prof?.end('staff',mark);mark=prof?.mark();advanceResearch(parkMinutes);prof?.end('research',mark);if(gateAdmission.door!==previousDoor||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){frames.dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;const uiMark=prof?.mark();researchPanel.live();paintGuests();paintStructure();if(staffSelection())paintStaff();else personInspector.paint();prof?.end('hud',uiMark)}frameMark=prof?.mark();const previousMinutes=state.minutes;state.minutes+=parkMinutes;if(M.infrastructure.finishConstruction(state)){frames.dirty=true;if(insight==='parkmap')parkMap.refresh();}prof?.end('construction',frameMark);frameMark=prof?.mark();M.utilities.tick();prof?.end('utilities',frameMark);frameMark=prof?.mark();if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkTrackPresets,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}prof?.end('audio',frameMark);if(buildingProjects.length){frames.dirty=true;
   frameMark=prof?.mark();if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues(buildingProjects,M,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}
-  prof?.end('audio',frameMark);frameMark=prof?.mark();if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild('construction');paintStructure()}prof?.end('construction',frameMark);}const m=Math.floor(state.minutes);if(m!==lastMinute){frameMark=prof?.mark();M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state);prof?.end('wear',frameMark);frameMark=prof?.mark();M.utilities.sample();prof?.end('utilities',frameMark);if(state.minutes-lastOperatingSample>=4){frameMark=prof?.mark();refreshOperatingStatistics(true);prof?.end('operatingStats',frameMark);}lastMinute=m;frameMark=prof?.mark();paintClock();prof?.end('clockUI',frameMark);frames.dirty=true}}
+  prof?.end('audio',frameMark);frameMark=prof?.mark();if(M.finishConstruction(buildingProjects,state.minutes)){lastAudioScan=-Infinity;rebuild('construction');paintStructure()}prof?.end('construction',frameMark);}const m=Math.floor(state.minutes);if(m!==lastMinute){frameMark=prof?.mark();M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides,null,state,settings.developerTuning);prof?.end('wear',frameMark);frameMark=prof?.mark();M.utilities.sample();prof?.end('utilities',frameMark);if(state.minutes-lastOperatingSample>=4){frameMark=prof?.mark();refreshOperatingStatistics(true);prof?.end('operatingStats',frameMark);}lastMinute=m;frameMark=prof?.mark();paintClock();prof?.end('clockUI',frameMark);frames.dirty=true}}
  if(inPark&&!run){frameMark=prof?.mark();debug?.tick(0);prof?.end('debugTick',frameMark);frameMark=prof?.mark();if(insight==='finance'&&now-lastFinancePaint>=500){lastFinancePaint=now;financePanel.paint()}if(insight==='security'&&now-lastSecurityPaint>=500){lastSecurityPaint=now;securityPanel.paint()}prof?.end('hud',frameMark);}
  frameMark=prof?.mark();const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}

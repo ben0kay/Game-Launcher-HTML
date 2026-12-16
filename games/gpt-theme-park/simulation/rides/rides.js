@@ -27,7 +27,7 @@ const ParkRides=(()=>{
   return {pts,length};
  }
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
- function create({random=Math.random,getQueueSettings=()=>Patience.balance,onCompleted=null}={}){
+ function create({random=Math.random,getQueueSettings=()=>Patience.balance,onCompleted=null,getDeveloperTuning=()=>null}={}){
   let rides=new Map(),net=null,park=null;
   const editing=new WeakSet();
   const schedules=new WeakMap();
@@ -314,11 +314,11 @@ const ParkRides=(()=>{
    }
    g.rideValueTolerance=tolerance;
    if(walkUp){boardGuest(r,g,slot,fee,onPayment);r.sinceBoarding=0;return true;}
-   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=fee;g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
+   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=fee;g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier*(getDeveloperTuning()?.rideQueuePatience??1));Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
    delete g.rideUnloading;
-   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;Needs.priceFeedback(g,'goodValue',M,r.build,g.rideFare,g.rideValueTolerance);delete g.rideValueTolerance;delete g.quotedPrice;delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
+   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)*tierFor(r).happinessMultiplier*(getDeveloperTuning()?.rideEnjoyment??1)},{kind:'ride',subject:M.items[r.build.id]?.name});g.thought='enjoyed';g.cooldown=5;Needs.priceFeedback(g,'goodValue',M,r.build,g.rideFare,g.rideValueTolerance);delete g.rideValueTolerance;delete g.quotedPrice;delete g.rideCarrier;delete g.rideFare;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
    onCompleted?.(g,r);
   }
   function leaveWithoutRide(g,node,thought='rideClosed'){

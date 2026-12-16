@@ -3450,3 +3450,8 @@ Implemented in v0.5.487; desktop visual/performance acceptance pending. The exis
 - WILD-17B adds aiming and shot feedback to the Water Blaster Race provider. Planned.
 
 - Extend the existing POV and free-walking camera into an optional controllable guest mode: explore the live park, buy food, queue, board rides and play carnival games through the normal activity, admission and transaction systems. Return safely to management view; preserve simulation, saves and desktop/mobile controls.
+
+
+### DEV-TUNE-03 — Wider gameplay balance controls
+
+**Implemented v0.5.582 — focused regression coverage; full CI/live verification pending.** Add 12 registry descriptors, retaining all 10 previous IDs and defaults. Staff/visitor continuous mood and boredom rates use the existing needs tick; arrival wallet and ride rewards/queue tolerance are event-time effects. Maintenance multipliers use existing per-minute wear and hazard calculations; hazard zero does not override safety closure. Research output/odds apply in advance and read-only snapshot; zero output pauses progress and charges; caps, setback limit, seeded checkpoints and funding rules retained. No added per-frame UI, scheduler or population scans. Category buttons wrap responsively. Further parameters must have a genuine existing engine hook and tests, not inert sliders.

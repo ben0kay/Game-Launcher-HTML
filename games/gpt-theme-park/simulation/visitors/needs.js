@@ -113,12 +113,12 @@ const ParkNeeds=(()=>{
   guest.needWait=activity.waiting?(guest.needWait||0)+dt:0;
   const discomfort=Math.min(100,Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina)+(guest.securityDiscomfort??0));
   const recovery=discomfort<=balance.comfortable?balance.recovery:0;
-  const waitPenalty=activity.waiting?Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate):0;
+  const waitPenalty=activity.waiting?Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate)*(visitorTuning?.visitorQueueFrustration??1):0;
   if(staffLife){
    if(staffLife.leisure?.staminaRecovery)guest.stamina=clamp(guest.stamina+staffLife.leisure.staminaRecovery*dt*(staffTuning?.staffStaminaRecovery??1));
    const rate=staffLife.leisure?-staffLife.leisure.boredomRelief:
     staffLife.policy.boredomRates[staffLife.activity]*guest.lifePreferences.boredomRate;
-   guest.boredom=clamp(guest.boredom+rate*dt);
+   guest.boredom=clamp(guest.boredom+rate*dt*(rate<0?(staffTuning?.staffBoredomRelief??1):(staffTuning?.staffBoredomGain??1)));
   }
   const boredomPenalty=staffLife?above(guest.boredom,staffLife.policy.boredomThreshold)*staffLife.policy.boredomMoodRate:
    above(guest.boredom,balance.boredomThreshold)*balance.boredomRate;
@@ -127,7 +127,7 @@ const ParkNeeds=(()=>{
   // It never changes needs, fatigue, boredom accumulation or queue penalties.
   const sceneryRelief=boredomPenalty>0&&activity.exploring&&Number.isFinite(sceneryInfluence)&&Number.isFinite(guest.sceneryAppreciation)
    ?Math.max(0,Math.min(1,sceneryInfluence))*Math.max(0,Math.min(.4,guest.sceneryAppreciation)):0;
-  const moodRate=activity.moodRateOverride??(recovery+(activity.moodRecovery||0)+(staffLife?.leisure?.moodRecovery??0)-above(discomfort,balance.uncomfortable)*balance.discomfort
+  const moodRate=activity.moodRateOverride??(recovery+(activity.moodRecovery||0)+(staffLife?.leisure?.moodRecovery??0)-above(discomfort,balance.uncomfortable)*balance.discomfort*(visitorTuning?.visitorDiscomfort??1)
    -boredomPenalty*(1-sceneryRelief)-waitPenalty);
   const mood=guest.mood+moodRate*dt-environmentLoss;
   if(entertainment){

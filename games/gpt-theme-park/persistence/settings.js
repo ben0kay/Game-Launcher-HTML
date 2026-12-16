@@ -2,20 +2,32 @@
 const ParkSettings=(function(){
  const ATLAS_BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]),DEFAULT_ATLAS_BUDGET_MIB=256;
  const atlasBudgetMiB=value=>ATLAS_BUDGET_OPTIONS_MIB.includes(value)?value:DEFAULT_ATLAS_BUDGET_MIB;
- // Trusted, data-driven control definitions. All current settings multiply
- // continuous staff and visitor needs; add future sections here rather than hardcoding UI.
+ // Trusted, data-driven control definitions. Multipliers are neutral at 1×.
+ // Extend the owning engine and this registry; do not add a polling loop.
  const developerFields=Object.freeze([
   {id:'staffStaminaDrain',group:'Staff',label:'Stamina consumption',description:'Energy used while walking or working'},
   {id:'staffStaminaRecovery',group:'Staff',label:'Stamina recovery',description:'Energy restored during rest and leisure'},
   {id:'staffHunger',group:'Staff',label:'Hunger accumulation',description:'How quickly employees become hungry'},
   {id:'staffThirst',group:'Staff',label:'Thirst accumulation',description:'How quickly employees become thirsty'},
   {id:'staffToilet',group:'Staff',label:'Toilet need accumulation',description:'How quickly employees need the toilet'},
+  {id:'staffBoredomGain',group:'Staff',label:'Boredom accumulation',description:'How quickly idle or working employees become bored'},
+  {id:'staffBoredomRelief',group:'Staff',label:'Boredom relief',description:'Boredom relieved by leisure and training'},
   {id:'visitorStaminaDrain',group:'Visitors',label:'Stamina consumption',description:'Energy used while walking, waiting or riding'},
   {id:'visitorStaminaRecovery',group:'Visitors',label:'Stamina recovery',description:'Energy regained during rest and dining'},
   {id:'visitorHunger',group:'Visitors',label:'Hunger accumulation',description:'How quickly visitors become hungry'},
   {id:'visitorThirst',group:'Visitors',label:'Thirst accumulation',description:'How quickly visitors become thirsty'},
-  {id:'visitorToilet',group:'Visitors',label:'Toilet need accumulation',description:'How quickly visitors need the toilet'}
- ].map(field=>Object.freeze({...field,min:0,max:3,step:.05,defaultValue:1})));
+  {id:'visitorToilet',group:'Visitors',label:'Toilet need accumulation',description:'How quickly visitors need the toilet'},
+  {id:'visitorStartingMoney',group:'Visitors',label:'Arrival spending money',description:'Wallet size for new arrivals only; 0 means no spending money'},
+  {id:'visitorDiscomfort',group:'Visitors',label:'Needs-related unhappiness',description:'Continuous mood loss from unmet needs'},
+  {id:'visitorQueueFrustration',group:'Visitors',label:'Waiting frustration',description:'Continuous unhappiness from standing in queues'},
+  {id:'rideQueuePatience',group:'Rides',label:'Ride queue patience',description:'Time tolerated when joining a new ride queue',min:.1},
+  {id:'rideEnjoyment',group:'Rides',label:'Ride happiness reward',description:'Happiness awarded upon completing a ride'},
+  {id:'maintenanceWear',group:'Maintenance',label:'Condition deterioration',description:'Wear of all maintainable buildings and rides'},
+  {id:'maintenanceBreakdownRisk',group:'Maintenance',label:'Random breakdown hazard',description:'Random mechanical failure risk; zero-condition and forced failures still apply'},
+  {id:'researchSpeed',group:'Research',label:'Research output',description:'Points produced by funded scientists; 0 pauses output and funding'},
+  {id:'researchBreakthrough',group:'Research',label:'Breakthrough chance',description:'Chance multiplier at each research checkpoint, within existing cap'},
+  {id:'researchSetback',group:'Research',label:'Setback chance',description:'Chance multiplier at each research checkpoint, within existing limits'}
+ ].map(field=>Object.freeze({min:0,max:3,step:.05,defaultValue:1,...field})));
  function normalizeDeveloper(raw){
   return Object.fromEntries(developerFields.map(({id,min,max,step,defaultValue})=>{
    const value=Number.isFinite(raw?.[id])?Math.max(min,Math.min(max,raw[id])):defaultValue;

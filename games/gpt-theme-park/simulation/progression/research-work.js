@@ -11,7 +11,7 @@ const ParkResearchWork=(()=>{
  const chance=fraction=>fraction<.2?0:Math.min(.6,.6*((fraction-.2)/.8)**2);
  const outcomeKinds=new Set(['breakthrough','progress','setback','completion']);
  // Weight the active qualification counts by their share of research output.
- function odds(team,fraction,setbacks=0){
+ function odds(team,fraction,setbacks=0,tuning=null){
   let total=0,boost=0,risk=0;
   for(let i=0;i<skills.length;i++){
    const contribution=skills[i]*(team[i]??0);
@@ -19,8 +19,8 @@ const ParkResearchWork=(()=>{
    risk+=contribution*outcomes.setbackChance[i];
   }
   if(!(total>0))return null;
-  const breakthrough=Math.min(outcomes.maxBreakthrough,chance(fraction)*boost/total);
-  const setback=setbacks>=outcomes.maxSetbacks?0:Math.min(1-breakthrough,risk/total);
+  const breakthrough=Math.min(outcomes.maxBreakthrough,chance(fraction)*boost/total*(tuning?.researchBreakthrough??1));
+  const setback=setbacks>=outcomes.maxSetbacks?0:Math.min(1-breakthrough,risk/total*(tuning?.researchSetback??1));
   return {breakthrough,setback,progress:1-breakthrough-setback};
  }
  const outcomeLabel=Object.freeze({breakthrough:'Breakthrough — discovery made',progress:'Ordinary progress',setback:'Setback — '+(outcomes.setbackLoss*100)+'% of accumulated progress lost',completion:'Research completed — discovery made'});
@@ -99,11 +99,12 @@ const ParkResearchWork=(()=>{
    if(!team.some(Boolean))return 'Waiting for scientists to occupy lab posts.';
    return '';
   }
-  function advance(minutes,team){
+  function advance(minutes,team,tuning=null){
    let work=getWork();
    const mode=park.progression.researchField;
    if(!Number.isFinite(minutes)||minutes<=0||waiting(mode,work,team,1))return [];
-   const tier=funding[work.funding],speed=rate(team,tier),cost=fundedRate(tier),discoveries=[];
+   const tier=funding[work.funding],speed=rate(team,tier)*(tuning?.researchSpeed??1),cost=fundedRate(tier),discoveries=[];
+   if(!(speed>0))return discoveries;
    let remaining=minutes;
    while(remaining>EPS){
     const cash=Math.floor(park.cash*100+EPS);
@@ -128,7 +129,7 @@ const ParkResearchWork=(()=>{
     if(finished)work.lastOutcome={kind:'completion'};
     else if(entry.time>=next-EPS){
      entry.checkpoint++;
-     const probabilities=odds(team,entry.points/node.work,entry.setbacks??0);
+     const probabilities=odds(team,entry.points/node.work,entry.setbacks??0,tuning);
      const result=roll(work);
      if(result<probabilities.breakthrough){
       finished=true;work.lastOutcome={kind:'breakthrough'};
@@ -151,25 +152,25 @@ const ParkResearchWork=(()=>{
    return discoveries;
   }
 
-  function snapshot(team,capacity,paused=false){
+  function snapshot(team,capacity,paused=false,tuning=null){
    const work=getWork(),mode=park.progression.researchField,id=work?.funding??'off',tier=funding[id];
    const field=activeField(work,mode),entry=work?.fields[field],node=entry&&definitions[entry.id];
    const progress=node?Math.min(1,entry.points/node.work):0;
-   const probabilities=node?odds(team,progress,entry.setbacks??0):null;
+   const probabilities=node?odds(team,progress,entry.setbacks??0,tuning):null;
    const estimate=value=>probabilities?pct(probabilities[value])+' at current progress':'—';
    const {remaining,eligible}=mode?candidates(mode):{remaining:[],eligible:[]};
    const blocked=entry?!model.progressionPrerequisites(park,'research',entry.id).available:!(mode==='all'?randomPool(work,eligible):eligible).length;
    const reason=mode&&blocked?remaining.length?'No eligible designs. Check prerequisites.':mode==='all'?'All research designs are discovered.':'All designs in this field are discovered.':
-    waiting(mode,work,team,capacity)||(paused?'Park clock is paused.':'Funded research runs while the park is playing.');
+    waiting(mode,work,team,capacity)||((tuning?.researchSpeed??1)===0?'Developer research output is paused.':paused?'Park clock is paused.':'Funded research runs while the park is playing.');
    return {fundingId:id,funding:tier.label+' · $'+tier.daily+'/working day',
     capacity:team.reduce((sum,count)=>sum+count,0)+' / '+capacity+' operational posts',
-    output:rate(team,tier).toFixed(2)+' points / park minute',progress:Math.floor(progress*100)+'%',
+    output:(rate(team,tier)*(tuning?.researchSpeed??1)).toFixed(2)+' points / park minute',progress:Math.floor(progress*100)+'%',
     breakthroughChance:estimate('breakthrough'),ordinaryChance:estimate('progress'),setbackChance:estimate('setback'),
     latestOutcome:work?.lastOutcome?outcomeLabel[work.lastOutcome.kind]:'No checkpoint outcome yet',
     setbacks:node?(entry.setbacks??0)+' / '+outcomes.maxSetbacks:'—',
     activeId:entry?.id,waitingReason:reason,
     teamCounts:team.slice(0,skills.length),postCapacity:capacity,probabilities,
-    latestOutcomeKind:work?.lastOutcome?.kind,running:!!entry&&!paused&&!blocked&&!waiting(mode,work,team,capacity)};
+    latestOutcomeKind:work?.lastOutcome?.kind,running:!!entry&&!paused&&!blocked&&(tuning?.researchSpeed??1)>0&&!waiting(mode,work,team,capacity)};
   }
 
   return {advance,setFunding,snapshot};

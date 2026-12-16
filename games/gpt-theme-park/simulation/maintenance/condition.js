@@ -149,8 +149,9 @@ const ParkConditionMaintenance=(()=>{
   const factor=value=>1-(value-50)/100;
   // Optional future weather provider: (build, resolvedProfile) => {wearMultiplier, breakdownRiskMultiplier}.
   // Omitted today: neutral, no additional allocation or weather query.
-  function tickWear(builds,minutes,random=Math.random,rideOperations=null,environment=null,park=null){
+  function tickWear(builds,minutes,random=Math.random,rideOperations=null,environment=null,park=null,tuning=null){
    if(!Number.isFinite(minutes)||minutes<=0)return;
+   const wearScale=tuning?.maintenanceWear??1,riskScale=tuning?.maintenanceBreakdownRisk??1;
    for(const b of builds){
     const p=profile(b);
     if(!p||constructing(b))continue;
@@ -178,7 +179,7 @@ const ParkConditionMaintenance=(()=>{
     }
     const weather=environment?.(b,p);
     const weatherWear=weather?weatherFactor(weather.wearMultiplier):1;
-    b.condition=Math.max(0,before-p.wear*b.wearMultiplier*minutes/1440*rate*factor(durability(b))*upgradeEffects.factor(b,'conditionDecayMultiplier')*weatherWear);
+    b.condition=Math.max(0,before-p.wear*b.wearMultiplier*minutes/1440*rate*factor(durability(b))*upgradeEffects.factor(b,'conditionDecayMultiplier')*weatherWear*wearScale);
     const threshold=p.threshold;
     if(p.closeBelowThreshold&&!b.breakdown&&before>=threshold&&b.condition<threshold)record(b,'breakdowns',park);
     if(threshold===undefined||b.breakdown)continue;
@@ -190,7 +191,7 @@ const ParkConditionMaintenance=(()=>{
     const exposure=p.failure?(operation?.phase==='running'?1:down?0:rideOperations?(operation&&operation.ready!==false ? .10 : 0):1):1;
     if(!exposure||(!p.failure&&b.condition>threshold))continue;
     const weatherRisk=weather?weatherFactor(weather.breakdownRiskMultiplier):1;
-    const hazardPerHour=failureHazard(p,b.condition)*factor(resistance(b))*upgradeEffects.factor(b,'breakdownRiskMultiplier')*weatherRisk*exposure;
+    const hazardPerHour=failureHazard(p,b.condition)*factor(resistance(b))*upgradeEffects.factor(b,'breakdownRiskMultiplier')*weatherRisk*exposure*riskScale;
     if(hazardPerHour>0&&random()<-Math.expm1(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true,park,null,p.mechanic&&items[b.id].ride?rollSeverity(random):ordinary);
    }
   }
