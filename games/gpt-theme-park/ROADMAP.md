@@ -3679,3 +3679,67 @@ Implemented in v0.5.487; desktop visual/performance acceptance pending. The exis
 ### DEV-TUNE-03 — Wider gameplay balance controls
 
 **Implemented v0.5.582 — focused regression coverage; full CI/live verification pending.** Add 12 registry descriptors, retaining all 10 previous IDs and defaults. Staff/visitor continuous mood and boredom rates use the existing needs tick; arrival wallet and ride rewards/queue tolerance are event-time effects. Maintenance multipliers use existing per-minute wear and hazard calculations; hazard zero does not override safety closure. Research output/odds apply in advance and read-only snapshot; zero output pauses progress and charges; caps, setback limit, seeded checkpoints and funding rules retained. No added per-frame UI, scheduler or population scans. Category buttons wrap responsively. Further parameters must have a genuine existing engine hook and tests, not inert sliders.
+
+## Major Plan 13 — AI Development Optimization
+
+**Planned — all seven phases; execute only on owner request.** · `gpt-park-ai-development-optimization`
+
+Reduce ChatGPT and Codex context, discovery and verification overhead through concise scoped instructions, task-specific skills, accurate source maps and risk-based checks. Development workflow only; no gameplay changes.
+
+**Build upon the existing game rather than recreating it.** Reuse existing instruction owners, agents/ roles, registries and tests. Keep source/gameplay, saves, existing roadmap IDs and runtime versions unchanged during instruction-only work. This is separate from ASTRA runtime performance.
+
+### AI-OPT-01 — Instruction and context audit (ChatGPT)
+
+**Planned** · `ai-opt-01`
+
+- Planned. Prerequisites: None.
+- Inventory root/local AGENTS.md, existing agents/ roles, lessons learned, authoring standards, roadmap and copy prompts. Measure file sizes and mandatory read chains; identify repetition, stale links and common unnecessary source searches. Record representative visual, UI and simulation task baselines where usage metrics are available.
+- Produce a concise ownership and routing proposal; preserve mandatory safety, save, performance, reuse and delivery requirements. Audit only; do not restructure runtime code.
+
+### AI-OPT-02 — Condense core instructions (ChatGPT)
+
+**Planned** · `ai-opt-02`
+
+- Planned. Prerequisites: AI-OPT-01.
+- Keep root and game AGENTS.md concise, retaining universal invariants and clear task routing. Move specialist detail to its canonical owner and replace blanket document reading with targeted links where safe.
+- Verify all critical rules still have an authoritative location, nested instruction scope is correct, and copied Ideas prompts avoid redundant reads.
+
+### AI-OPT-03 — Task-specific development skills (ChatGPT; Codex only if needed)
+
+**Planned** · `ai-opt-03`
+
+- Planned. Prerequisites: AI-OPT-02.
+- Extend existing platform-neutral agents/ roles rather than duplicating instructions. Pilot visual changes with concise source-discovery, reuse, scope and focused-check guidance; then add building, immersive POV, UI, visitor, staff, coaster, performance, documentation and testing roles only where responsibilities differ.
+- Provide thin Codex SKILL.md wrappers in a supported .agents/skills location where appropriate; validate discovery and explicit invocation. For other AI environments use direct role paths. Skills load on demand; permissions and core AGENTS.md remain authoritative.
+
+### AI-OPT-04 — Targeted source navigation (ChatGPT)
+
+**Planned** · `ai-opt-04`
+
+- Planned. Prerequisites: AI-OPT-01–03.
+- Create concise verified ownership maps for asset registry and model folders, shared visual/lighting components, simulation, rendering, UI, tests and authoring contracts. Prefer existing registries, relative links and current source over duplicate inventories.
+- Pilot a visual-only edit discovery path without reading unrelated simulation. Check paths and update maps when owners move; expand investigation when actual dependencies require it.
+
+### AI-OPT-05 — Modular lessons and standards (ChatGPT)
+
+**Planned** · `ai-opt-05`
+
+- Planned. Prerequisites: AI-OPT-02–04.
+- Separate universal lessons from domain-specific guidance; consolidate duplicated rules into their existing canonical standards or roles. Keep historical incidents available without mandatory full-history reading.
+- Preserve authoring gates, reusable foundations, compatibility and regression lessons. Verify links and prevent conflicting instructions.
+
+### AI-OPT-06 — Risk-based verification workflow (ChatGPT)
+
+**Planned** · `ai-opt-06`
+
+- Planned. Prerequisites: AI-OPT-03–05.
+- Map task categories to focused syntax, model/geometry, UI, simulation, save and integration checks. Limit redundant reads and verbose command output; defer nonessential documentation only when explicitly permitted.
+- Retain required delivery gates and expand tests for shared or high-risk changes; do not suppress failures or claim unrun checks. Separate heavy device/scale verification from small isolated changes when permitted.
+
+### AI-OPT-07 — Benchmark and maintain (ChatGPT)
+
+**Planned** · `ai-opt-07`
+
+- Planned. Prerequisites: AI-OPT-01–06.
+- Compare matched before/after tasks: visual tweak, inspector change and visitor logic change; record available input/output/reasoning tokens, tool calls, files read, elapsed time and correctness. Distinguish measured usage from estimates and plan limits.
+- Review missed dependencies, test coverage, instruction drift and maintenance cost. Keep only proven useful instructions; report limitations and no invented savings.
