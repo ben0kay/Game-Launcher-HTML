@@ -1,7 +1,7 @@
 'use strict';
 // Local-only, plain text rendering. No remote requests or execution of commands.
 (function(){
- const M=globalThis.TechDeskCodex,S=globalThis.TechDeskStorage,U=globalThis.NexusUI,$=id=>document.getElementById(id);
+ const M=globalThis.TechDeskCodex,S=globalThis.TechDeskStorage,U=globalThis.NexusUI,I=globalThis.TechDeskIcons,$=id=>document.getElementById(id);
  const form=$('codex-form'),catForm=$('codex-category-form'),view=$('codex-view'),message=$('codex-message'),list=$('codex-list'),f=form.elements;
  const labels={symptoms:'Issue / symptoms',causes:'Possible causes',steps:'Fix / troubleshooting steps',alternatives:'Alternative solutions',observations:'Personal observations',commands:'Commands (reference only)'},status={untested:'Untested',tested:'Personally tested',review:'Needs review'},kind={fix:'Fix','known-issue':'Known issue',reference:'Reference'};
  const e=(tag,text,cls)=>U.element(tag,text,cls),btn=(text,action)=>U.button(text,action),now=()=>new Date().toISOString(),uuid=p=>p+'-'+(globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
@@ -16,11 +16,11 @@
  function syncCategoryEditor(){const c=state.categories.find(c=>c.id===$('codex-category-edit').value);catForm.elements.name.value=c?.name??'';fill(catForm.elements.parentId,'Main category (no parent)',c?M.descendants(state,c.id):new Set());catForm.elements.parentId.value=c?(c.parentId??''):categoryId;if(![...catForm.elements.parentId.options].some(o=>o.value===catForm.elements.parentId.value))catForm.elements.parentId.value=''}
  function renderNavigation(focusId=null,focusGroup=''){
   const bar=$('codex-main-categories'),tree=$('codex-tree'),root=M.categoryPath(state,categoryId)[0]?.id??'';
-  const make=(c,group,active)=>{const b=btn(c.name,()=>{categoryId=c.id;if(editing===null&&selected&&categoryId&&!M.descendants(state,categoryId).has(state.articles.find(a=>a.id===selected)?.categoryId)){selected=null;renderView()}renderNavigation(c.id,group);renderList()});b.dataset.categoryId=c.id;b.setAttribute('aria-pressed',String(active));return b};
+  const make=(c,group,active)=>{const b=btn(c.name,()=>{categoryId=c.id;if(editing===null&&selected&&categoryId&&!M.descendants(state,categoryId).has(state.articles.find(a=>a.id===selected)?.categoryId)){selected=null;renderView()}renderNavigation(c.id,group);renderList()});b.dataset.categoryId=c.id;b.setAttribute('aria-pressed',String(active));b.className='codex-category-button';b.title=c.name;b.replaceChildren(I.create(document,c.id,M.categoryPath(state,c.id)),e('span',c.name,'codex-category-label'));return b};
   bar.replaceChildren(make({id:'',name:'All'},'main',!root),...M.children(state).map(c=>make(c,'main',c.id===root)));
   tree.replaceChildren();const rows=root?M.categoryTree(state,root):M.children(state).map(c=>({...c,depth:0}));
   if(root){const c=state.categories.find(c=>c.id===root);tree.append(make({id:root,name:'All '+c.name},'tree',categoryId===root))}
-  for(const c of rows){const b=make(c,'tree',categoryId===c.id);b.style.setProperty('--codex-depth',String(Math.min(c.depth??0,8)));tree.append(b)}
+  for(const c of rows){const b=make(c,'tree',categoryId===c.id);b.style.setProperty('--codex-depth',String(Math.min((c.depth??0)+(root?1:0),5)));tree.append(b)}
   if(!rows.length)tree.append(e('p','No subcategories yet.'));
   if(focusId!==null){const panel=focusGroup==='main'?bar:tree;[...panel.querySelectorAll('button')].find(b=>b.dataset.categoryId===focusId)?.focus({preventScroll:true})}
  }

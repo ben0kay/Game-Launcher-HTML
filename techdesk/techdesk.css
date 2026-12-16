@@ -14,10 +14,20 @@ body{margin:0;min-height:100vh;background:var(--nexus-color-bg);color:var(--nexu
 /* TECH-02A: sticky subject navigation and reusable vertical taxonomy. */
 .tech-hero{padding:14px 18px;margin:12px 0}.tech-hero h1{font-size:clamp(24px,3vw,32px)}
 .codex-main-categories{position:sticky;top:var(--tech-header-height,0px);z-index:2;display:flex;gap:6px;overflow-x:auto;align-items:center;padding:9px 0;background:var(--nexus-color-panel);border-bottom:1px solid var(--nexus-color-border);scrollbar-width:thin}
-.codex-main-categories:empty{display:none}.codex-main-categories button{white-space:nowrap;flex:none}.codex button[aria-pressed=true]{border-color:var(--nexus-color-accent);color:var(--nexus-color-accent)}
-.codex-side-heading{font-size:13px;margin:6px 0;color:var(--nexus-color-muted)}.codex-tree{display:grid;gap:4px;margin-bottom:12px}.codex-tree button{text-align:left;margin-inline-start:calc(var(--codex-depth,0)*12px);overflow-wrap:anywhere}.codex-tree p{font-size:12px}
+.codex-main-categories:empty{display:none}
+.codex{--codex-category-tile:92px;--codex-tree-indent:17px}
+.codex .codex-main-categories .codex-category-button{flex:0 0 var(--codex-category-tile);width:var(--codex-category-tile);height:var(--codex-category-tile);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:7px 4px;white-space:normal;line-height:1.2;text-align:center;border-radius:var(--nexus-radius-8)}
+.codex-category-icon{display:block;width:20px;height:20px;flex:none;color:var(--nexus-color-muted)}
+.codex-main-categories .codex-category-icon{width:29px;height:29px}
+.codex-category-label{min-width:0;overflow-wrap:anywhere}
+.codex-main-categories .codex-category-label{font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.codex .codex-category-button:hover,.codex .codex-category-button[aria-pressed=true]{border-color:var(--nexus-color-accent);color:var(--nexus-color-accent)}
+.codex .codex-category-button[aria-pressed=true]{background:var(--nexus-color-bg);box-shadow:inset 0 0 0 1px var(--nexus-color-accent)}
+.codex-category-button:hover .codex-category-icon,.codex-category-button[aria-pressed=true] .codex-category-icon{color:var(--nexus-color-accent)}
+.codex-side-heading{font-size:13px;margin:6px 0;color:var(--nexus-color-muted)}.codex-tree{display:grid;gap:4px;margin-bottom:12px} .codex .codex-tree .codex-category-button{display:flex;align-items:center;gap:8px;min-height:36px;text-align:left;margin-inline-start:calc(var(--codex-depth,0)*var(--codex-tree-indent));padding:7px 8px;overflow-wrap:anywhere}.codex-tree .codex-category-icon{width:18px;height:18px}.codex-tree p{font-size:12px}
 .codex-layout{grid-template-columns:minmax(200px,260px) minmax(0,1fr);align-items:start}.codex-list{display:block;max-height:460px;overflow:auto}.codex-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.codex-table th,.codex-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--nexus-color-border);padding:9px 7px;overflow-wrap:anywhere}.codex-table th{position:sticky;top:0;background:var(--nexus-color-bg);color:var(--nexus-color-muted);z-index:1}.codex-table th:last-child{width:20%}.codex-table td p{margin:4px 0;white-space:pre-wrap}.codex-table td small{display:block;color:var(--nexus-color-muted)}.codex-table .codex-item{display:block;text-align:left;width:100%;padding:5px 7px}.codex-detail:not(:empty),#codex-form:not([hidden]){margin-top:18px;padding-top:14px;border-top:1px solid var(--nexus-color-border)}
 .tech-modules{margin:14px 0}.tech-modules summary{cursor:pointer;color:var(--nexus-color-muted);padding:8px 0}
 @media(max-width:720px){.codex-layout{grid-template-columns:minmax(0,1fr)}.codex-list{max-height:320px}.codex-tree{max-height:260px;overflow:auto}.codex-table{font-size:12px}.codex-table th,.codex-table td{padding:6px 4px}.codex-table th:last-child{width:22%}}
 
-.codex-detail,#codex-form{scroll-margin-top:calc(var(--tech-header-height,0px) + 64px)}
+.codex-detail,#codex-form{scroll-margin-top:calc(var(--tech-header-height,0px) + var(--codex-category-tile) + 30px)}
+@media(max-width:720px){.codex{--codex-category-tile:76px;--codex-tree-indent:16px}.codex-main-categories .codex-category-icon{width:24px;height:24px}.codex-main-categories .codex-category-label{font-size:11px}.codex .codex-main-categories .codex-category-button{gap:4px;padding:4px}}
