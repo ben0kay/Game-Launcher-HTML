@@ -1,13 +1,15 @@
 'use strict';
 const ParkDecorModels=(()=>{
  const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('./library/vegetation.js');
+ const parkBin=typeof ParkParkBinModel!=='undefined'?ParkParkBinModel:require('../buildings/facilities/waste/park-bin/model.js');
  function create(geo,tools){
+  const bin=parkBin.create(geo);
   const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount}=geo;
  function lamp(x,z){cylinder(x,.03,z,.19,.14,.15,palette.dark,8);rod([x,.15,z],[x,1.7,z],.055,surface(palette.dark,'paintedMetal'));sphere(x,1.72,z,.16,.19,.16,surface(palette.cream,'emissive'),8,5)}
   function variant(id,x,z){
    const {leaf,dark,stone,ball,planter}=tools.create(geo,x,z);
    switch(id){
-   case 'bin':cylinder(x,.04,z,.28,.31,.68,'#3d817c',10);cylinder(x,.72,z,.34,.31,.08,dark,10);cylinder(x,.80,z,.21,.21,.015,'#152d38',10);for(let i=0;i<8;i++){const a=i*Math.PI/4;rod([x+.29*Math.cos(a),.15,z+.29*Math.sin(a)],[x+.31*Math.cos(a),.65,z+.31*Math.sin(a)],.018,'#a0c5ab',4)}break;
+   case 'bin':bin.build(x,z,dark);break;
    case 'lantern':case 'tall_lamp':{const tall=id==='tall_lamp',H=tall?4.86:2.3525; // Extend poles; retain the original base and lamp-head dimensions.
     cylinder(x,.04,z,.24,.16,.20,dark,8);rod([x,.23,z],[x,H,z],.055,dark,8);if(tall){rod([x-.58,H,z],[x+.58,H,z],.055,dark);for(const dx of [-.52,.52]){box(x+dx,H-.08,z,.42,.20,.34,dark);box(x+dx,H-.12,z,.33,.05,.26,surface('#ffe4a6','emissive'))}}else{cylinder(x,H-.18,z,.22,.20,.33,surface('#f5d6a0','emissive'),8);for(let i=0;i<4;i++){const a=i*Math.PI/2;rod([x+.20*Math.cos(a),H-.17,z+.20*Math.sin(a)],[x+.20*Math.cos(a),H+.16,z+.20*Math.sin(a)],.025,dark,4)}cylinder(x,H+.15,z,.29,.035,.26,dark,8)}break}
    case 'fountain':cylinder(x,.045,z,.88,.84,.25,stone,20);cylinder(x,.295,z,.74,.74,.025,'#63b6d3',20);cylinder(x,.31,z,.18,.12,.62,stone,10);cylinder(x,.91,z,.43,.25,.12,stone,14);cylinder(x,1.03,z,.32,.32,.025,'#8ed4e6',14);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);rod([x,1.27,z],[x+dx*.24,1.12,z+dz*.24],.024,'#b7e9ef',4);rod([x+dx*.24,1.12,z+dz*.24],[x+dx*.42,.34,z+dz*.42],.021,'#9bdce9',4)}ball(x,1.26,z,.075,.1,.075,'#bbe9eb');break;

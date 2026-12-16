@@ -35,6 +35,8 @@ subcategory for ungrouped categories. The Lemonade Stand uses
 
 All six public attractions now use the same catalogue-aligned layout. Keep both Open-air Stage definitions in `shows/open-air-stage/definition.js` and their single model/pose bank together. The carnival definitions consume the shared maintenance settings supplied by the category aggregator; both carnival interactions are local, and the former Water Blaster interaction path remains a compatibility facade. The carnival visual aggregator supplies existing shared libraries to the local builders. Tennis retains its local ball mesh cache; shared simulation remains in its existing owner. See `tests/test-gpt-theme-park-attraction-organization.cjs` for migration checks.
 
+All fifteen public facilities now use building-local definition/model modules. Keep saved variants beside their owning building (Staff Lounge, Recruitment Centre and Security Office) and the linked Recreation Add-on with Staff Lounge. Shared welfare shell/sign helpers stay in the staff model aggregator and are supplied to local consumers; the carried medical stretcher stays in the civic aggregator. The Park Bin is a waste facility despite its underlying scenery placement capability; its local model uses the existing decor palette and adapter. Keep camera optics authoritative in its definition and preserve the single cached head mesh. See `tests/test-gpt-theme-park-facility-organization.cjs` for parity checks.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

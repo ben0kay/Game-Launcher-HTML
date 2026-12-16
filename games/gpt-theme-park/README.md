@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.584
+# GPT Theme Park — v0.5.585
+
+ORG-ASSET-03A/B — v0.5.585: all fifteen public facilities now own catalogue-aligned definitions and models (seven staff, one medical, two security, three hygiene and two waste). All 19 definition records match before/after, including three legacy variants and the Staff Lounge Recreation Add-on. Existing registration order, aliases, shared staff welfare shell/sign, medical stretcher and rotating CCTV mesh cache retained; bin art uses its local model through the existing decor adapter. Isolated actual production geometry comparison passed 912 static/stage/profile/origin captures (29,292,480 numeric values including construction delays), four camera head poses and the shared stretcher. Fixture model data used for civic captures; unrelated staff/civic aggregators stubbed in hygiene-only harness. Added regression fingerprints, CPU audit coverage and cache/script updates. Prior ORG-ASSET-02 shop and attraction regressions passed in CI run 49693600052; 100 total failing files remain, matching pre-ORG-ASSET-01 baseline. New facility CI and live browser verification pending. Rides and scenery next.
 
 RED-CROWD zoom tuning (v0.5.584): enter 2D overview at or below 4.5%, return to 3D at or above 5.5%. Preserves one percentage point of hysteresis and all existing LOD exclusions. No simulation or camera changes. Focused threshold checks passed; full CI and browser verification pending.
 
