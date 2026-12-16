@@ -31,7 +31,7 @@ subcategory for ungrouped categories. The Lemonade Stand uses
 1. Confirm the catalogue keys and find the asset's definition and visual descriptors through the existing aggregators. Capture definition, construction mesh, immersive layer and pose parity before moving code.
 2. Move only asset-specific code. The pilot uses `definition.js` and `model.js`, with its immersive details and serving pose kept with the model. Keep shared components and simulation with their current owners. Compose the new exports through the existing aggregators in their original slots.
 3. Match the existing classic-script and CommonJS conventions. Load each asset module after its dependencies and before its aggregator. Mirror the versioned script URLs in `park-sw.js` and check standalone export.
-4. Run focused catalogue, save, startup, offline and affected visual tests. Compare against the baseline and record any live checks still outstanding.
+4. Run focused catalogue, save, startup, offline and affected visual tests. Compare against the baseline and record any live checks still outstanding. The authoring-only `tools/audit-asset-heights.cjs` reads the real HTML script order, including `assets/buildings/**/model.js`; keep any future visual script dependencies discoverable by its filter. All five shops now use local `definition.js` and `model.js`; Garden Restaurant retains its authored table/seat layout in its definition and the separate terrace interaction module. `tests/test-gpt-theme-park-shop-organization.cjs` retains the pre-move fingerprints and exercises the CPU audit loader.
 
 ### 0B. Authoritative ownership and reuse map
 

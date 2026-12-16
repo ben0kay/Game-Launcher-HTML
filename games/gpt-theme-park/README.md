@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.577
+# GPT Theme Park — v0.5.580
+
+ORG-ASSET-02A/B — v0.5.580: moved Garden Restaurant, Umbrella Shop and Balloon Gift Shop definitions and models into their catalogue folders, completing the shop category (five shops). Preserved the concurrent Garden Restaurant terrace interaction module. Fixed the authoring-only CPU geometry audit to load building-local model scripts in HTML order. Direct isolated comparison passed the three migrated definitions and 144 production geometry/stage/profile/origin captures (5,284,512 ordered finite numeric values including construction delays); unrelated kiosk/attraction aggregators were stubbed only in that harness. Added pre-move fingerprints and a five-shop CPU audit regression. Full Node/CI and live browser/device checks pending. Attractions remain next.
 
 IMP-06 first public content pass (v0.5.579): Test Your Strength uses real carnival admission and rounds, one timed Space strike, the existing score meter and bell, configured price and one golden ticket for meeting the score target. Garden Restaurant offers free entry to the existing open terrace, flat collision and a menu price action, with no access to the solid dining hall, NPC capacity changes or meal transaction. Asset-local interaction modules are explicitly registered in app.js. No new meshes, saves or mobile interaction changes; focused tests added, 14 isolated provider/session assertions passed, live verification pending.
 

@@ -293,9 +293,10 @@ The catalogue-aligned asset extension builds on the existing ORG/CORE/VIS and sh
 
 ### ORG-ASSET-02 — Shop & attraction migration (ChatGPT)
 
-**Partial — Burger Stand migrated in v0.5.568; remaining shops and attractions planned** · `gpt-park-org-asset-02`
+**Partial — all five shops migrated; attractions remain planned (v0.5.580)** · `gpt-park-org-asset-02`
 
-- In progress — Burger Stand migrated to assets/buildings/shops/food/burger-stand/ in v0.5.568; other shops and attractions remain planned. Direct before/after shop definition, staged geometry and immersive output comparisons passed; full CI/live checks pending.
+- ORG-ASSET-02A/B — v0.5.580: moved Garden Restaurant, Umbrella Shop and Balloon Gift Shop definitions and models into their catalogue folders, completing the shop category (five shops). Preserved the concurrent Garden Restaurant terrace interaction module. Fixed the authoring-only CPU geometry audit to load building-local model scripts in HTML order. Direct isolated comparison passed the three migrated definitions and 144 production geometry/stage/profile/origin captures (5,284,512 ordered finite numeric values including construction delays); unrelated kiosk/attraction aggregators were stubbed only in that harness. Added pre-move fingerprints and a five-shop CPU audit regression. Full Node/CI and live browser/device checks pending. Attractions remain next.
+- Previously — Burger Stand migrated to assets/buildings/shops/food/burger-stand/ in v0.5.568; other shops and attractions remain planned. Direct before/after shop definition, staged geometry and immersive output comparisons passed; full CI/live checks pending.
 - Pilot review: ORG-ASSET-01 focused checks were reported passing; its GitHub Pages deployment succeeded, but the overall CI run failed. Retain outstanding integrated verification.
 
 - After verified ORG-ASSET-01, migrate Burger Stand first, then other shops and attractions in small independently reversible catalogue-group batches. Co-locate unique definitions, normal/immersive geometry, motion and existing asset-specific interaction declarations where present; shared service, activity and interaction engines stay in their current owners. Preserve model aliases and use existing aggregators. Do not invent new behavior or placeholder files.
