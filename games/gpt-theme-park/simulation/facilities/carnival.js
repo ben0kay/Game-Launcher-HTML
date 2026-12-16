@@ -48,10 +48,10 @@ const ParkCarnival=(()=>{
     if(!def)continue;
     const id=M.ownerKey(build),front=M.shopFront(build),old=games.get(id);
     const frontage=M.frontageTiles(front),width=frontage.length;
-    const access=frontage.find(tile=>M.inside(tile.x,tile.z)&&plazas.has(M.tileKey(tile))&&net.distance[M.tileKey(tile)]>=0);
-    let entry=access?M.tileKey(access):null;
-    // Keep the existing outlet for anyone physically at the booth.
-    if(old?.build===build&&old.entry!==null&&plazas.has(old.entry)&&net.distance[old.entry]>=0)entry=old.entry;
+    // Keep the chosen outlet for existing reservations and physical guests.
+    const occupied=old?.build===build&&(old.waiting.length||old.players.length||old.exiting.length);
+    const access=M.sharedAccess(build,net,key=>plazas.has(key),occupied?old.entry:null);
+    const entry=access?.entry??null;
     const game=old?.build===build?old:{id,waiting:[],players:[],exiting:[],time:0,load:0,flash:0,winner:-1,sessions:build.carnivalSessions??0,revenue:build.carnivalRevenue??0};
     Object.assign(game,{build,def,front,width,entry,ready:entry!==null&&!M.constructing(build),route:entry===null?null:RouteChoice.routeMap(net,entry,game.route)});
     next.set(id,game);
@@ -73,7 +73,7 @@ const ParkCarnival=(()=>{
    if(!frontages){
     frontages=new Map();
     for(const game of games.values()){
-     for(const tile of M.frontageTiles(game.front)){
+     for(const tile of M.sharedFrontageTiles(game.build)){
       if(!M.inside(tile.x,tile.z))continue;
       const key=M.tileKey(tile);
       if(!connectedPlaza(key))continue;

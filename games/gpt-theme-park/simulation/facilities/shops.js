@@ -36,15 +36,6 @@ const ParkShops=(()=>{
   for(const shop of records){if(!allowed(shop))continue;const d=proximity(g,shop);if(!best||d<distance){best=shop;distance=d;}}
   return best;
  }
- function access(build,net) {
-  const f=M.shopFront(build);
-  const key=p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
-  if(M.items[build.id].service.centerAccess&&f.middle){const middle=key(f.middle);if(middle>=0)return {entry:middle,exit:middle}}
-  if(M.items[build.id].service.walkthrough||M.items[build.id].service.pairedPlay)return null; // Only the authored doorway is passable.
-  const left=key(f.left),right=key(f.right);
-  if(left<0&&right<0)return null;
-  return {entry:left>=0?left:right,exit:right>=0?right:left};
- }
  function position(shop,side) {
   const {x,z,dx,dz,edge}=shop.front;
   return {x:x+dx*(edge-.33)+dz*side,z:z+dz*(edge-.33)-dx*side};
@@ -221,7 +212,7 @@ const ParkShops=(()=>{
     const def=M.items[build.id]?.service;
     if(!def)continue;
     if(!def.indoor||needDriven(def))offered.add(def);
-    const id=M.ownerKey(build),point=access(build,net);
+    const id=M.ownerKey(build),point=M.sharedAccess(build,net);
     const previous=shops.get(id);
     const shop=previous?.build===build?previous:{id,line:[],indoorGuests:[],departing:[],served:0,revenue:0,browseClaims:new Set()};
     Object.assign(shop,{build,def,front:M.shopFront(build),access:point,entryPoint:point?center(point.entry):null,route:point?RouteChoice.routeMap(net,point.entry,shop.route):null});
@@ -342,12 +333,12 @@ const ParkShops=(()=>{
    }
    releaseBrowse(g);delete g.earlyService;delete g.serviceNeed;g.shopQuote=fee;g.shopValueTolerance=tolerance;
    if(shop.def.indoor){
-    g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
+    g.shopId=shop.id;g.target=null;g.shopExit=g.node;
     if(!shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,g,random);
     else {g.stage='shopLine';g.thought=shop.def.waitingThought||'browsing';shop.line.push(g)}
     return true;
    }
-   g.stage='shopLine';g.shopId=shop.id;g.target=null;g.shopExit=shop.access.exit;g.serviceTime=0;g.y=.15;
+   g.stage='shopLine';g.shopId=shop.id;g.target=null;g.shopExit=g.node;g.serviceTime=0;g.y=.15;
    shop.line.push(g);return true;
   }
   function cancelWaiting(g,shop,reason=6){

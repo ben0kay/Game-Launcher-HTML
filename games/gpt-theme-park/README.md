@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.625
+# GPT Theme Park — v0.5.626
+
+ACCESS-01B — v0.5.626: completed shared shop and carnival entry/exit selection via ParkModel.sharedAccess. Central-first frontage candidates are shared with placement markers and paving; connected historical edge tiles remain valid. Authored strict doorways retain their access constraints. One cached route per building, shop admissions snapshot their return tile, carnival reservations retain their connected outlet until drained. Local queue geometry, dedicated ride ports, saves and service rules unchanged. Focused isolated checks; full CI/browser verification pending.
 
 RES-UI-02A — v0.5.625: visual research tree uses permanent field lanes, compact icon/thumbnail-first nodes, status markers, a small navigation toolbar and optional list view. Removed tree filters; overview funding field remains independent. Pending purchase shortcut centres the first pending design without hiding other nodes. Existing dependency links, secrecy, pan/zoom, research and blueprint transactions retained. RES-UI-02B (hover paths, discovery effects and zoom detail) remains planned. Browser verification pending.
 
@@ -20,7 +22,7 @@ Visitor entry preview — v0.5.619: Play as Visitor displays a CSS-animated curs
 
 Visitor Brain Simulation — v0.5.618: Debug → Profiler offers Original and Optimized (5 Hz) under the Astra switch. `simulation/visitors/brain.js` owns transient deadlines and staggered needs in the existing visitor loop. Original movement cadence and the save format are preserved.
 
-ACCESS-01A — v0.5.617: shared access markers and best-effort starter plaza paving for new and relocated frontage buildings. Existing ride ports and queues remain separate; markers identify current frontage candidates rather than overriding live routing. Reuse compatible public paving, do not overwrite obstructed or incompatible tiles, and charge normal paving costs. ACCESS-01B remains planned: unify actual admission/egress and centered frontage selection without changing local queues, ride queue requirements or existing saves.
+ACCESS-01A — v0.5.617: shared access markers and best-effort starter plaza paving for new and relocated frontage buildings. Existing ride ports and queues remain separate; markers identify current frontage candidates rather than overriding live routing. Reuse compatible public paving, do not overwrite obstructed or incompatible tiles, and charge normal paving costs. ACCESS-01B subsequently completed in v0.5.626; see the current entry.
 
 Inspector detail polish — v0.5.616: reuse SVG symbols for ride metrics, condense optional attendant summaries, and move descriptor-generated operating controls into a shared Settings drawer. The Settings and Upgrades drawers share one lifecycle and positioning, are mutually exclusive and close on selection change. Stable controls, transactions and saves retained. Focused syntax and lifecycle checks; full browser verification pending.
 

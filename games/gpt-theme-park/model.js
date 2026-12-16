@@ -254,19 +254,36 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   }
   return item.capabilities?.access==='plazaFrontage'||item.researchPosts?frontageTiles(front):[front.middle,front.left,front.right].filter(Boolean);
  }
- // Placement-facing access markers are separate from ride queue ports and live admission.
+ // Shared access candidates are ordered from the physical center outward.
+ // Keep historical edge connections usable in saved parks. Authored single
+ // doorways retain their stricter access contract.
+ function sharedFrontageTiles(b){
+  const front=shopFront(b);
+  if(!front)return [];
+  const item=items[b.id],tiles=frontageTiles(front),mid=(tiles.length-1)/2;
+  if(item.service?.walkthrough||item.service?.pairedPlay)return front.middle?[front.middle]:[];
+  if(!item.service&&!item.carnival)return frontageAccessTiles(b);
+  return tiles.map((p,i)=>({p,i})).sort((a,b)=>Math.abs(a.i-mid)-Math.abs(b.i-mid)||a.i-b.i).map(v=>v.p);
+ }
  function placementAccess(b){
   if(items[b.id]?.ports)return buildingPorts(b);
   const front=shopFront(b);
   if(!front)return [];
-  const item=items[b.id];
-  let candidates=frontageAccessTiles(b);
-  // Keep the current provider's real candidate tiles until shared routing is migrated.
-  if(item.service){
-   if(item.service.walkthrough||item.service.pairedPlay)candidates=front.middle?[front.middle]:[];
-   else candidates=item.service.centerAccess&&front.middle?[front.middle,front.left,front.right]:[front.left,front.right];
-  }
+  const candidates=sharedFrontageTiles(b);
   return candidates.filter((p,i,a)=>a.findIndex(q=>q.x===p.x&&q.z===p.z)===i).map(p=>({...p,role:'shared',dx:front.dx,dz:front.dz,owner:ownerKey(b)}));
+ }
+ // Resolve at provider synchronization, never in a per-visitor update.
+ // Plaza-only providers supply their existing plaza membership predicate.
+ function sharedAccess(b,net,compatible=()=>true,preferred=null){
+  let first=null;
+  for(const p of sharedFrontageTiles(b)){
+   if(!inside(p.x,p.z))continue;
+   const key=tileKey(p);
+   if(!(net.distance[key]>=0)||!compatible(key))continue;
+   if(key===preferred)return {entry:key,exit:key};
+   if(first===null)first=key;
+  }
+  return first===null?null:{entry:first,exit:first};
  }
  function seedFrontageAccess(s,b){
   const tiles=[],blocked=[];let cost=0;
@@ -290,7 +307,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   const front=shopFront(b);
   if(!front)return null;
   const plaza=items[b.id].capabilities?.access==='plazaFrontage';
-  for(const p of frontageAccessTiles(b)){
+  for(const p of sharedFrontageTiles(b)){
    const tile=at(s,map,p.x,p.z);
    if(plaza?items[tile?.id]?.capabilities?.paving==='plaza':publicPath(tile?.id))return tile.id;
   }
@@ -785,6 +802,6 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
   (typeof ParkSettings!=='undefined'?ParkSettings:require('./persistence/settings.js')).create();
  const Configuration=typeof ParkBuildingConfiguration!=='undefined'?ParkBuildingConfiguration:require('./simulation/configuration/settings.js');
  const configuration=Configuration.create({items,setVisitSetting,setRideMaxAge,upgradeEffects,constructing,downReasons});
- return {MAP,infrastructure,utilities,finance:Finance,linked,checkAddon,placeAddon,maintenance,configuration,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetTier,assetPrestige,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,moveStaffAssignments:Assignments.moved,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,guestPriceAdjustment,setGuestPriceAdjustment,roundGuestMoney,spendingPolicy,priceTolerance,priceAcceptance,acceptsPrice,purchaseDecision,priceVisitAllowed,priceServiceRetryPending,rememberPriceRefusal,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,frontageAccessTiles,placementAccess,seedFrontageAccess,shopPaving,shopPlacement,coaster,fixedClearance,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,mechanicRepair,graphicsPreset};
+ return {MAP,infrastructure,utilities,finance:Finance,linked,checkAddon,placeAddon,maintenance,configuration,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetTier,assetPrestige,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,moveStaffAssignments:Assignments.moved,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,guestPriceAdjustment,setGuestPriceAdjustment,roundGuestMoney,spendingPolicy,priceTolerance,priceAcceptance,acceptsPrice,purchaseDecision,priceVisitAllowed,priceServiceRetryPending,rememberPriceRefusal,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,frontageAccessTiles,sharedFrontageTiles,sharedAccess,placementAccess,seedFrontageAccess,shopPaving,shopPlacement,coaster,fixedClearance,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,operationalState,operationalAvailable,hasBreakdown,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,mechanicRepair,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;
