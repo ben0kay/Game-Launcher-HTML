@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.597';
+const CACHE = PREFIX + 'v0.5.598';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -91,7 +91,12 @@ const assets = new Set([
   'assets/buildings/scenery/trees/birch-tree/definition.js?v=1',
   'assets/buildings/scenery/trees/autumn-maple/definition.js?v=1',
   'assets/buildings/scenery/trees/palm-tree/definition.js?v=1',
-  'assets/definitions/scenery.js?v=5',
+  'assets/buildings/scenery/flowers/flower-bed/definition.js?v=1',
+  'assets/buildings/scenery/flowers/rose-planter/definition.js?v=1',
+  'assets/buildings/scenery/flowers/tulip-bed/definition.js?v=1',
+  'assets/buildings/scenery/flowers/sunflower-bed/definition.js?v=1',
+  'assets/buildings/scenery/flowers/flower-island/definition.js?v=1',
+  'assets/definitions/scenery.js?v=6',
   'assets/definitions.js?v=82',
   'assets/models/upgrade-visuals.js?v=3',
   'simulation/maintenance/condition.js?v=7',
@@ -239,7 +244,13 @@ const assets = new Set([
   'assets/buildings/scenery/trees/autumn-maple/model.js?v=1',
   'assets/buildings/scenery/trees/palm-tree/model.js?v=1',
   'assets/models/trees.js?v=5',
-  'assets/models/flowers.js?v=3',
+  'assets/models/library/flower-planter.js?v=1',
+  'assets/buildings/scenery/flowers/flower-bed/model.js?v=1',
+  'assets/buildings/scenery/flowers/rose-planter/model.js?v=1',
+  'assets/buildings/scenery/flowers/tulip-bed/model.js?v=1',
+  'assets/buildings/scenery/flowers/sunflower-bed/model.js?v=1',
+  'assets/buildings/scenery/flowers/flower-island/model.js?v=1',
+  'assets/models/flowers.js?v=4',
   'assets/models/shrubs.js?v=2',
   'assets/models/library/furniture.js?v=2',
   'assets/models/furniture.js?v=3',

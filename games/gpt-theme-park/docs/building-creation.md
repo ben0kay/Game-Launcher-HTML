@@ -49,6 +49,8 @@ Water scenery uses `assets/buildings/scenery/water/<asset-slug>/definition.js` a
 
 All five Trees catalogue assets use `assets/buildings/scenery/trees/<asset-slug>/definition.js` and `model.js`. Preserve the `ParkTreeModels` facade, the `shadeTree` model alias and generic `tree(x,z,scale)` environment helper. Shared geometry recipes remain in `assets/models/library/vegetation.js`; growth, randomization and placement stay in the existing engines.
 
+All five Flowers catalogue assets use `assets/buildings/scenery/flowers/<asset-slug>/definition.js` and `model.js`. Keep the `ParkFlowerModels` facade, environment flower helper and `flowerBed` model alias. The rose, tulip and sunflower local builders reuse `assets/models/library/flower-planter.js` for the original seven-stem arrangement; species blooms are local. Other vegetation and planter primitives remain shared.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.
