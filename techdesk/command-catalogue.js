@@ -2,6 +2,11 @@
 // Curated public reference records. Nothing is executed. IDs stay stable.
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TechDeskCommandCatalogue=api})(globalThis,function(){
  const groups=[
+{
+  "id": "files-folders",
+  "name": "Files & folders",
+  "icon": "files-folders"
+},
   {
     "id": "network",
     "name": "Networking",
@@ -582,6 +587,138 @@
     "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-service",
     "warning": ""
   }
+,{
+  "id": "files-lock-resmon",
+  "group": "files-folders",
+  "title": "Find a locking process in Resource Monitor",
+  "code": "resmon.exe",
+  "shell": "run",
+  "effect": "open",
+  "admin": false,
+  "description": "Open Resource Monitor, select CPU, expand Associated Handles and search for a distinctive file or folder name. Close the identified application normally before retrying deletion.",
+  "url": "https://learn.microsoft.com/en-gb/answers/questions/4080625/releasing-files-in-windows",
+  "warning": "Check the process and PID; do not terminate an unknown or system process."
+},
+{
+  "id": "files-lock-handle",
+  "group": "files-folders",
+  "title": "Find open file handles (Sysinternals)",
+  "code": "handle.exe \"C:\\REPLACE_WITH_FOLDER_PATH\"",
+  "shell": "both",
+  "effect": "read",
+  "admin": true,
+  "description": "Requires Microsoft's Sysinternals Handle utility downloaded and available in PATH. Search for matching open file handles and identify the owning process and PID.",
+  "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/handle",
+  "warning": "Replace the example path. Read-only search; do not force-close individual handles because this can destabilize applications."
+},
+{
+  "id": "files-lock-locksmith",
+  "group": "files-folders",
+  "title": "Find locking apps (PowerToys File Locksmith)",
+  "code": "PowerToys.FileLocksmith.CLI.exe \"C:\\REPLACE_WITH_FOLDER_PATH\"",
+  "shell": "both",
+  "effect": "read",
+  "admin": true,
+  "description": "Requires a recent PowerToys installation with the File Locksmith CLI available in PATH. Lists processes using the selected folder. The File Explorer context menu also offers Unlock with File Locksmith.",
+  "url": "https://learn.microsoft.com/en-us/windows/powertoys/file-locksmith",
+  "warning": "Replace the example path. Administrator elevation may be needed to see other users' processes. Do not use the bulk kill option."
+},
+{
+  "id": "files-check-pid",
+  "group": "files-folders",
+  "title": "Verify the locking process",
+  "code": "Get-Process -Id REPLACE_WITH_PID",
+  "shell": "ps",
+  "effect": "read",
+  "admin": false,
+  "description": "Confirm the name and identity of the process ID reported by Handle, File Locksmith or Resource Monitor.",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-process",
+  "warning": "Replace REPLACE_WITH_PID with the current numeric PID; PIDs can be reused, so recheck immediately before stopping an app."
+},
+{
+  "id": "files-stop-pid",
+  "group": "files-folders",
+  "title": "Stop a verified locking process (PowerShell)",
+  "code": "Stop-Process -Id REPLACE_WITH_PID -Confirm",
+  "shell": "ps",
+  "effect": "change",
+  "admin": true,
+  "description": "After a normal application close has failed, terminate a single verified process with a confirmation prompt, then check whether the lock was released.",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/stop-process",
+  "warning": "Replace REPLACE_WITH_PID with the verified locking application's current numeric PID. Ask the customer to save work and close the app normally first. Forced termination can lose unsaved data, destabilize Windows or disconnect remote support. Never stop critical Windows, security or remote-access processes."
+},
+{
+  "id": "files-taskkill-pid",
+  "group": "files-folders",
+  "title": "Force-stop a verified locking process (CMD)",
+  "code": "taskkill /PID REPLACE_WITH_PID /F",
+  "shell": "cmd",
+  "effect": "change",
+  "admin": true,
+  "description": "Last resort to terminate one verified unresponsive application. This does not delete the folder; verify that the lock is gone before deleting.",
+  "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill",
+  "warning": "Replace REPLACE_WITH_PID with the verified locking application's current numeric PID. Ask the customer to save work and close the app normally first. Forced termination can lose unsaved data, destabilize Windows or disconnect remote support. Never stop critical Windows, security or remote-access processes. This command does not ask for confirmation."
+},
+{
+  "id": "files-list",
+  "group": "files-folders",
+  "title": "Inspect folder contents",
+  "code": "Get-ChildItem -LiteralPath 'C:\\REPLACE_WITH_FOLDER_PATH' -Force",
+  "shell": "ps",
+  "effect": "read",
+  "admin": false,
+  "description": "List the immediate files and subfolders, including hidden items, before deletion.",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-childitem",
+  "warning": "Replace the example path; inspect any subfolders separately before deleting."
+},
+{
+  "id": "files-permissions",
+  "group": "files-folders",
+  "title": "Inspect folder permissions",
+  "code": "icacls \"C:\\REPLACE_WITH_FOLDER_PATH\"",
+  "shell": "both",
+  "effect": "read",
+  "admin": false,
+  "description": "Display access permissions to help distinguish a permissions problem from an active file lock. Does not grant permissions or take ownership.",
+  "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls",
+  "warning": "Replace the example path. Do not change protected Windows permissions as a deletion shortcut."
+},
+{
+  "id": "files-delete-preview",
+  "group": "files-folders",
+  "title": "Preview recursive folder deletion (PowerShell)",
+  "code": "Remove-Item -LiteralPath 'C:\\REPLACE_WITH_FOLDER_PATH' -Recurse -Force -WhatIf",
+  "shell": "ps",
+  "effect": "read",
+  "admin": false,
+  "description": "Preview the intended recursive removal without deleting anything. Does not guarantee that files are unlocked or that deletion permissions are available.",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/remove-item",
+  "warning": "Replace the entire example path with the exact authorized folder. Check its contents, backup and sync status; never target Windows, Program Files, a drive root or an entire user profile."
+},
+{
+  "id": "files-delete-force",
+  "group": "files-folders",
+  "title": "Force-delete an unlocked folder (PowerShell)",
+  "code": "Remove-Item -LiteralPath 'C:\\REPLACE_WITH_FOLDER_PATH' -Recurse -Force -Confirm",
+  "shell": "ps",
+  "effect": "change",
+  "admin": false,
+  "description": "Delete the selected folder and its contents, including eligible hidden/read-only items. Force does not bypass an active file lock or access restrictions. Preview first and release locks before using.",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/remove-item",
+  "warning": "PERMANENT DELETION, bypasses Recycle Bin. Replace the entire example path with the exact authorized folder. Check its contents, backup and sync status; never target Windows, Program Files, a drive root or an entire user profile. Confirm only the intended target. Administrator permissions may be needed; stop if access is denied."
+},
+{
+  "id": "files-delete-cmd",
+  "group": "files-folders",
+  "title": "Delete a folder and its contents (CMD)",
+  "code": "rmdir /s \"C:\\REPLACE_WITH_FOLDER_PATH\"",
+  "shell": "cmd",
+  "effect": "change",
+  "admin": false,
+  "description": "Remove an unlocked directory tree in Command Prompt, keeping its confirmation prompt. If the current directory is inside the target, change to another directory first. Does not bypass a lock.",
+  "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rmdir",
+  "warning": "PERMANENT DELETION, bypasses Recycle Bin. Replace the entire example path with the exact authorized folder. Check its contents, backup and sync status; never target Windows, Program Files, a drive root or an entire user profile. Do not add /q to suppress the prompt. Inspect any hidden/read-only or permissions errors separately."
+}
 ];
  return Object.freeze({groups:Object.freeze(groups.map(Object.freeze)),records:Object.freeze(records.map(Object.freeze))});
 });
