@@ -79,3 +79,6 @@ v0.5.614: carnival operations use the same header action row for Open/Close Game
 
 
 v0.5.615: label manual paid condition restoration Service in both shared building and carnival inspectors. Keep actual breakdown repair approval terminology and existing control IDs/transactions.
+
+
+v0.5.616: shared `createDrawer` in the inspector controller owns exclusive drawer visibility, aria-expanded, close focus and callbacks. Sections retain capability predicates and selection deactivation. Operating configuration uses the same out-of-flow drawer as upgrades, via Settings; descriptors, inputs and transactions are unchanged. Do not add per-building settings panels. Ride statistic icons use shared SVG symbols; attendant status and bonus visibility are presentation-only.

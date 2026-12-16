@@ -14,6 +14,20 @@ const ParkStructureInspector=(()=>{
  function create({document:doc,model:M,carnival:C,getBuilding,getRuntime,preview,constructionETA,actions}){
   const $=id=>doc.getElementById(id),panel=$('structure-panel'),sections=new Map(),activeSections=new Set();
   let previous=null,previousVisuals='';
+  const drawers=[];
+  // Shared out-of-flow drawer lifecycle; only one building drawer can be open.
+  function createDrawer({panelId,toggleId,closeId,onClose}){
+   const drawer=$(panelId),toggle=$(toggleId),close=$(closeId);
+   const entry={drawer,toggle,get opened(){return !drawer.hidden;},setOpen(value){
+    if(value)for(const other of drawers)if(other!==entry)other.setOpen(false);
+    const wasOpen=!drawer.hidden;drawer.hidden=!value;toggle.setAttribute('aria-expanded',String(value));
+    if(wasOpen&&!value)onClose?.();
+   },focus(){close.focus({preventScroll:true});}};
+   drawers.push(entry);
+   close.addEventListener('click',()=>{entry.setOpen(false);toggle.focus({preventScroll:true});});
+   entry.setOpen(false);
+   return entry;
+  }
   const contextPrototype=Object.create(null);
   function registerContext(id,read){
    if(id in contextPrototype||typeof read!=='function')throw new Error('Invalid inspector context provider: '+id);
@@ -60,7 +74,7 @@ const ParkStructureInspector=(()=>{
    const ctx=context();
    if(!ctx){previous=null;return;}
    const {b,i,stateName,operational}=ctx;
-   const focused=doc.activeElement,drawer=$('upgrade-inspector'),ownedFocus=!!focused&&(panel.contains(focused)||drawer.contains(focused));
+   const focused=doc.activeElement,focusedDrawer=focused&&drawers.find(entry=>entry.drawer.contains(focused)),ownedFocus=!!focused&&(panel.contains(focused)||!!focusedDrawer);
    const visualKey=M.upgradeEffects?.resolve(b)?.visuals?.join(',')??'';
    force=force||previous!==b||previousVisuals!==visualKey;
    previous=b;previousVisuals=visualKey;
@@ -102,8 +116,8 @@ const ParkStructureInspector=(()=>{
    $('structure-basic').hidden=!showSummary;
    if(showSummary)text('structure-basic',summary??defaultSummary(ctx));
    if(tags)paintTags(tags);
-   if(ownedFocus&&(!(panel.contains(focused)||drawer.contains(focused))||focused.disabled||focused.closest('[hidden]'))){
-    const toggle=$('building-upgrades-open');if(drawer.contains(focused)&&!toggle.hidden)toggle.focus({preventScroll:true});else focusClose();
+   if(ownedFocus&&(!(panel.contains(focused)||drawers.some(entry=>entry.drawer.contains(focused)))||focused.disabled||focused.closest('[hidden]'))){
+    if(focusedDrawer&&!focusedDrawer.toggle.hidden)focusedDrawer.toggle.focus({preventScroll:true});else focusClose();
    }
   }
   function paintTags(labels){
@@ -128,7 +142,7 @@ const ParkStructureInspector=(()=>{
    return i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+price:
     'Construction cost: $'+price;
   }
-  const api={$,text,M,C,doc,paint,actions,focusClose,constructionETA,registerContext};
+  const api={$,text,M,C,doc,paint,actions,focusClose,constructionETA,registerContext,createDrawer};
   for(const factory of [Shared,Services,Staff,Rides,Research,Medical,Upgrades,Configuration]){
    for(const section of factory.create(api))register(section);
   }

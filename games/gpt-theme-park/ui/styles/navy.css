@@ -356,8 +356,6 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #structure-panel #building-maintenance button{min-height:28px;padding:3px 7px;font-size:11px}
 #structure-panel .guest-price-control input[type=range]{min-height:20px}
 /* Settings span both inspector columns, never the thumbnail track. */
-#operating-configuration{grid-column:1/-1;min-width:0;margin:2px 0 0;padding:5px 0 0;border-top:1px solid var(--border);font-size:11px}
-#operating-configuration summary{cursor:pointer;color:#a2e5d7;font-weight:750;min-height:26px;padding:4px 2px}
 #operating-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
 .operating-setting{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px 5px;min-width:0;padding:5px 7px;background:var(--control);border:1px solid var(--border);border-radius:6px}
 .operating-setting label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:5px;min-width:0;font-weight:700;color:var(--ink)}
@@ -377,7 +375,6 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
  #structure-panel .ride-field b{font-size:13px}
  #structure-panel .guest-price-control input[type=range]{min-height:32px}
  #structure-panel #building-maintenance button{min-height:38px}
- #operating-configuration summary{min-height:38px;padding:8px 2px}
  #operating-settings{grid-template-columns:minmax(0,1fr)}
  .operating-setting input,.operating-setting select{min-height:38px;font-size:16px}
  .operating-setting .inspector-action{min-height:38px;padding:5px 10px}
@@ -661,32 +658,22 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #structure-panel .guest-price-control output{font-size:13px;white-space:nowrap}
 #structure-panel #operating-configuration{grid-column:1/-1;margin:2px 0 0;padding:3px 0 0}
 #structure-panel #operating-configuration summary{min-height:24px;padding:3px 2px}
-#structure-panel button:not(#structure-close),#upgrade-inspector .upgrade-card-action{
+#structure-panel button:not(#structure-close),.building-inspector-drawer .inspector-action{
  --inspector-button-top:#36566e;--inspector-button-bottom:#254257;--inspector-button-border:#62839b;
  min-height:28px;padding:4px 8px;border:1px solid var(--inspector-button-border);border-radius:6px;
  background:linear-gradient(180deg,var(--inspector-button-top),var(--inspector-button-bottom));color:#e5f2fc;
  font-size:11px;font-weight:750;line-height:1.2;box-shadow:inset 0 1px #ffffff14;cursor:pointer
 }
-#structure-panel button:not(#structure-close):not(:disabled):hover,#upgrade-inspector .upgrade-card-action:not(:disabled):hover{filter:brightness(1.18)}
-#structure-panel button:not(#structure-close):not(:disabled):active,#upgrade-inspector .upgrade-card-action:not(:disabled):active{filter:brightness(.88)}
-#structure-panel button:not(#structure-close):focus-visible,#upgrade-inspector .upgrade-card-action:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-#structure-panel button:not(#structure-close):disabled,#upgrade-inspector .upgrade-card-action:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#structure-panel button:not(#structure-close):not(:disabled):hover,.building-inspector-drawer .inspector-action:not(:disabled):hover{filter:brightness(1.18)}
+#structure-panel button:not(#structure-close):not(:disabled):active,.building-inspector-drawer .inspector-action:not(:disabled):active{filter:brightness(.88)}
+#structure-panel button:not(#structure-close):focus-visible,.building-inspector-drawer .inspector-action:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#structure-panel button:not(#structure-close):disabled,.building-inspector-drawer .inspector-action:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 #structure-panel #structure-trash{--inspector-button-top:#57424a;--inspector-button-bottom:#44333f;--inspector-button-border:#88616b;color:#ffc4ae}
 #structure-panel .guest-price-control button{padding:2px;min-width:28px;font-size:15px}
 #structure-panel #building-maintenance button{min-height:28px;padding:4px 8px}
-@media(min-width:761px){
- #structure-panel .inspector-details:has(>#ride-controls:not([hidden]) #ride-attendant-fields:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:9px;align-items:start}
- #structure-panel .inspector-details:has(>#ride-controls:not([hidden]) #ride-attendant-fields:not([hidden]))>*{grid-column:1/-1}
- #structure-panel #ride-controls:not([hidden]):has(#ride-attendant-fields:not([hidden])){display:contents}
- #structure-panel #ride-controls:not([hidden]):has(#ride-attendant-fields:not([hidden]))>.ride-status-row,
- #structure-panel #ride-controls:not([hidden]):has(#ride-attendant-fields:not([hidden]))>.ride-inspector-grid{grid-column:1/-1}
- #structure-panel #ride-controls:not([hidden]):has(#ride-attendant-fields:not([hidden]))>#ride-attendant-fields{grid-column:1}
- #structure-panel .inspector-details:has(>#ride-controls:not([hidden]) #ride-attendant-fields:not([hidden]))>#operating-configuration:not([hidden]){grid-column:2;margin:0;padding:0 0 0 7px;border-top:0;border-left:1px solid var(--border)}
- #structure-panel .inspector-details:has(>#ride-controls:not([hidden]) #ride-attendant-fields:not([hidden]))>#operating-configuration #operating-settings{grid-template-columns:minmax(0,1fr)}
-}
 @media(max-width:760px){
  #structure-panel .inspector-layout{grid-template-columns:76px minmax(0,1fr)}
- #structure-panel button:not(#structure-close),#structure-panel #building-maintenance button,#upgrade-inspector .upgrade-card-action{min-height:42px}
+ #structure-panel button:not(#structure-close),#structure-panel #building-maintenance button,.building-inspector-drawer .inspector-action{min-height:42px}
  #structure-panel .guest-price-control{grid-template-columns:auto minmax(35px,1fr) auto 32px;gap:3px 4px;padding:3px}
  #structure-panel .guest-price-control input[type=range]{min-height:42px}
  #structure-panel .guest-price-control label{white-space:normal;font-size:10px}
@@ -707,3 +694,27 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #structure-panel .structure-ride-status[data-state=setup],#structure-panel .structure-ride-status[data-state=construction],#structure-panel .structure-ride-status[data-state=closing]{color:#ffd38b}
 #structure-panel .structure-header-actions button{white-space:nowrap}
 #structure-panel #building-repair:disabled{pointer-events:auto}
+
+
+/* Ride metrics and the optional attendant summary share the navy inspector palette. */
+#structure-panel .ride-field{position:relative}
+#structure-panel .ride-field>span{padding-right:21px}
+#structure-panel .inspector-stat-icon{position:absolute;top:4px;right:5px;width:16px;height:16px;color:#82bed8;pointer-events:none}
+#structure-panel .ride-field:has(#ride-queue) .inspector-stat-icon{color:#edb46a}
+#structure-panel .ride-field:has(#ride-revenue) .inspector-stat-icon{color:#a8e4bd}
+#structure-panel #ride-attendant-fields:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:5px;padding:5px 6px;background:var(--control);border:1px solid var(--border);border-radius:6px}
+#structure-panel .ride-attendant-summary{display:flex;align-items:center;flex:1 1 170px;min-width:0;flex-wrap:wrap;gap:3px 6px}
+#structure-panel .ride-attendant-summary [hidden]{display:none!important}
+#structure-panel .ride-attendant-label{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-size:11px}
+#structure-panel .inspector-attendant-icon{width:15px;height:15px;color:#a3d6e9}
+#structure-panel #ride-attendant-name{color:var(--ink)}
+#structure-panel #ride-attendant-stars{color:#f3c46f}
+#structure-panel #ride-attendant-status{color:#b6cde0}
+#structure-panel #ride-attendant-assignment{font-size:10px;color:var(--muted)}
+#structure-panel #ride-attendant-bonus{flex-basis:100%;color:#a8e4bd;font-size:10px}
+#structure-panel #ride-attendant-fields .staff-actions{flex:0 1 245px;min-width:0;margin:0}
+@media(max-width:760px){
+ #structure-panel #ride-attendant-fields .staff-actions{flex:1 1 100%}
+ #structure-panel .inspector-stat-icon{width:13px;height:13px}
+ #structure-panel .ride-field>span{padding-right:15px}
+}

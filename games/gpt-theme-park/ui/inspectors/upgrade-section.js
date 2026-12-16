@@ -7,12 +7,10 @@ const ParkInspectorUpgrades=(()=>{
  const money=n=>Number.isFinite(n)?'$'+n.toLocaleString('en-US'):'—';
  const percent=n=>Math.round(n*1000)/10+'%';
  const addonEffects=item=>Object.entries(item.linkedAddon.stats??{}).map(([key,value])=>(labels[key]??key)+': '+percent(value)).join(' · ');
- function create({$,doc,M,actions}){
-  const nodes=[];let selected=null,opened=false;
-  const drawer=$('upgrade-inspector'),toggle=$('building-upgrades-open');
-  function setOpen(value){opened=value;drawer.hidden=!value;toggle.setAttribute('aria-expanded',String(value));}
+ function create({$,doc,M,actions,createDrawer}){
+  const nodes=[];let selected=null;
+  const drawer=createDrawer({panelId:'upgrade-inspector',toggleId:'building-upgrades-open',closeId:'building-upgrades-close',onClose:clear});
   function clear(){for(const n of nodes){n.root.hidden=true;set(n.heading,'');set(n.detail,'');set(n.button,'');n.button.onclick=null;}}
-  $('building-upgrades-close').addEventListener('click',()=>{setOpen(false);clear();toggle.focus({preventScroll:true});});
   function make(){
    const root=doc.createElement('li'),kind=doc.createElement('span'),heading=doc.createElement('strong'),detail=doc.createElement('small'),button=doc.createElement('button');
    root.className='upgrade-inspector-row';kind.className='upgrade-card-kind';button.type='button';button.className='inspector-action inspector-action-primary upgrade-card-action';
@@ -22,13 +20,13 @@ const ParkInspectorUpgrades=(()=>{
   function set(el,value){if(el.textContent!==value)el.textContent=value;}
   return [{
    id:'building-upgrades',root:'building-upgrades-open',
-   bind:on=>on('building-upgrades-open','click',ctx=>{setOpen(!opened);if(opened){render(ctx);$('building-upgrades-close').focus({preventScroll:true});}else clear();}),
+   bind:on=>on('building-upgrades-open','click',ctx=>{drawer.setOpen(!drawer.opened);if(drawer.opened){render(ctx);drawer.focus();}}),
    matches:({b})=>!!M.upgradeState&&M.upgrades.forAsset(b.id).length>0||M.linked?.forParent(b.id).length>0,
    paint(ctx){
-    if(selected!==ctx.b){selected=ctx.b;setOpen(false);clear();}
-    if(opened)render(ctx);
+    if(selected!==ctx.b){selected=ctx.b;drawer.setOpen(false);clear();}
+    if(drawer.opened)render(ctx);
    },
-   deactivate(){selected=null;setOpen(false);clear();}
+   deactivate(){selected=null;drawer.setOpen(false);clear();}
   }];
   function render({b,state,crew}){
     set($('upgrade-building-name'),M.items[b.id].name);

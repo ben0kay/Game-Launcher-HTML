@@ -55,16 +55,19 @@ const ParkInspectorRides=(()=>{
     text('ride-automatic',show?'Performers: automatic · no staff required':'Staff: automatic operation');
     if(supportsPost){
      const labels={'unstaffed':'Unstaffed','unavailable':'Post unavailable','en-route':'En route','on-post':'On post',assigned:'Assigned · awaiting post','on-break':'On break','leaving':'Leaving post','payroll-paused':'Payroll paused'};
+     const owner=staffing?.assignedWorker??staffing?.worker;
      text('ride-attendant-name',staffing?.worker?.name??staffing?.assignedWorker?.name??'None');
+     $('ride-attendant-name').hidden=!owner;
      const stars=staffing?.worker?staffing.stars:(staffing?.assignedWorker?.stars??0);
      text('ride-attendant-stars',stars?'★'.repeat(stars)+'☆'.repeat(5-stars):'—');
+     $('ride-attendant-stars').hidden=!stars;
      text('ride-attendant-status',labels[staffing?.status]??'Post unavailable');
      const bonus=Math.round(((staffing?.queueToleranceMultiplier??1)-1)*100);
      const unload=Math.round(((staffing?.unloadingSpeedMultiplier??1)-1)*100);
      text('ride-attendant-bonus',[bonus>0?'Queue patience +'+bonus+'%':'',unload>0?'Unloading speed +'+unload+'%':''].filter(Boolean).join(' · ')||'No active bonus');
+     $('ride-attendant-bonus').hidden=bonus<=0&&unload<=0;
      // Only roster identity is read while painting; route validation is done
      // by crew.assign on explicit action, not on every inspector refresh.
-     const owner=staffing?.assignedWorker??staffing?.worker;
      const options=(ctx.crew?.workers??[]).filter(w=>w.roleId==='ride_attendant'&&!w.pendingDismissal&&(!owner||owner===w));
      const choice=$('ride-attendant-choice'),key=M.ownerKey(b)+'|'+options.map(w=>w.record.id).join(',');
      if(choice.dataset.staffKey!==key){
@@ -77,6 +80,7 @@ const ParkInspectorRides=(()=>{
      choice.disabled=!options.length||!!staffing?.assignedWorker;
      $('ride-attendant-clear').hidden=!staffing?.assignedWorker;
      text('ride-attendant-assignment',staffing?.assignedWorker?'Permanent assignment':'Automatic assignment');
+     $('ride-attendant-assignment').hidden=!owner;
     }
     text('ride-cycles',r.cycles);
     text('ride-revenue','$'+r.revenue.toLocaleString('en-US'));

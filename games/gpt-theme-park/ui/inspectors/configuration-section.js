@@ -1,9 +1,10 @@
 'use strict';
 
 const ParkInspectorConfiguration=(()=>{
- function create({$,doc,M,paint}){
+ function create({$,doc,M,paint,text,createDrawer}){
   const settings=$('operating-settings'),api=M.configuration;
   let selected,schema,rows=[];
+  const drawer=createDrawer({panelId:'operating-configuration',toggleId:'building-settings-open',closeId:'building-settings-close'});
   function node(tag,parent,label){
    const element=parent.appendChild(doc.createElement(tag));
    if(label)element.textContent=label;
@@ -88,19 +89,21 @@ const ParkInspectorConfiguration=(()=>{
    while(settings.lastElementChild)settings.lastElementChild.remove();
    rows=[];
   }
-  return [{id:'operating-configuration',root:'operating-configuration',
+  return [{id:'operating-configuration',root:'building-settings-open',
    matches:({b})=>!!api?.schema(b).length,
+   bind:on=>on('building-settings-open','click',()=>{drawer.setOpen(!drawer.opened);if(drawer.opened){paint();drawer.focus();}}),
    paint(ctx){
     const {b}=ctx,next=api.schema(b),rebuild=selected!==b||schema!==next;
     if(rebuild){
-     clear();selected=b;schema=next;
+     drawer.setOpen(false);clear();selected=b;schema=next;
+     text('operating-building-name',M.items[b.id].name);
      rows=next.map(setting=>build(ctx,setting));
     }
-    for(const row of rows){
+    if(rebuild||drawer.opened)for(const row of rows){
      row.runtime=ctx.visitors.configuration;
      update(row,b,rebuild);
     }
-   },deactivate:clear}];
+   },deactivate(){drawer.setOpen(false);clear();}}];
  }
  return {create};
 })();

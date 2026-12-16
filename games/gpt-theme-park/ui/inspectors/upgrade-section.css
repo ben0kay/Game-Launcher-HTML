@@ -1,14 +1,14 @@
 /* Shared building-local upgrades: the drawer is out of flow, never a grid column. */
 .bottom{position:relative}
-#structure-panel .structure-preview-column .upgrade-drawer-toggle{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;width:100%;box-sizing:border-box;min-height:30px;padding:4px 3px;font-size:10px;line-height:1.15;white-space:normal}
-#structure-panel .structure-preview-column .upgrade-drawer-toggle[hidden]{display:none}
-#structure-panel .structure-preview-column .upgrade-drawer-toggle[aria-expanded=true]{--inspector-button-top:#3e7779;--inspector-button-bottom:#315e65;--inspector-button-border:#86c9ca}
+#structure-panel .structure-preview-column .inspector-drawer-toggle{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;width:100%;box-sizing:border-box;min-height:30px;padding:4px 3px;font-size:10px;line-height:1.15;white-space:normal}
+#structure-panel .structure-preview-column .inspector-drawer-toggle[hidden]{display:none}
+#structure-panel .structure-preview-column .inspector-drawer-toggle[aria-expanded=true]{--inspector-button-top:#3e7779;--inspector-button-bottom:#315e65;--inspector-button-border:#86c9ca}
 .upgrade-toggle-icon{display:block;font-size:15px;line-height:1;color:#a3d6e9}
-#upgrade-inspector{position:absolute;bottom:0;left:0;width:min(330px,100%);min-width:0;z-index:5;max-height:48vh;max-height:48dvh;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-self:end;pointer-events:auto;background:var(--chrome,#172b40);border:1px solid #4e738e;padding:9px}
-#upgrade-inspector[hidden]{display:none}
-#upgrade-inspector .upgrade-drawer-head{position:sticky;top:0;z-index:2;background:var(--chrome,#172b40);padding:2px 0 7px;margin:0;border-bottom:1px solid #45647f}
-#upgrade-inspector .upgrade-drawer-head h2{font-size:14px;color:#e3f2fc}
-#upgrade-building-name{display:block;color:#9bbdd4;font-size:11px;margin-top:3px}
+#structure-panel ~ .building-inspector-drawer{position:absolute;bottom:0;left:0;width:min(330px,100%);min-width:0;z-index:5;max-height:48vh;max-height:48dvh;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-self:end;pointer-events:auto;background:var(--chrome,#172b40);border:1px solid #4e738e;padding:9px}
+#structure-panel ~ .building-inspector-drawer[hidden]{display:none}
+#structure-panel ~ .building-inspector-drawer :is(.upgrade-drawer-head,.inspector-drawer-head){position:sticky;top:0;z-index:2;background:var(--chrome,#172b40);padding:2px 0 7px;margin:0;border-bottom:1px solid #45647f}
+#structure-panel ~ .building-inspector-drawer :is(.upgrade-drawer-head,.inspector-drawer-head) h2{font-size:14px;color:#e3f2fc}
+#upgrade-building-name,#operating-building-name{display:block;color:#9bbdd4;font-size:11px;margin-top:3px}
 .upgrade-drawer-hint{font-size:10px;line-height:1.4;color:var(--muted,#a9c5db);margin:7px 0}
 .building-upgrade-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
 .upgrade-inspector-row{display:grid;min-width:0;gap:5px;padding:9px;border:1px solid #486d88;border-left:3px solid #75aacc;border-radius:8px;background:#1b3248}
@@ -21,19 +21,22 @@
 .upgrade-inspector-row strong{font-size:12px;color:#e4eff8;overflow-wrap:anywhere}
 .upgrade-inspector-row[data-state=installed] strong{color:#a2e2c6}
 .upgrade-inspector-row small{font-size:11px;line-height:1.45;color:#b7cede;overflow-wrap:anywhere}
-#upgrade-inspector .upgrade-card-action{width:100%;min-height:34px;font-size:11px;white-space:normal;overflow-wrap:anywhere}
-#upgrade-inspector .upgrade-card-action[hidden]{display:none}
-#upgrade-inspector button:focus-visible,.upgrade-drawer-toggle:focus-visible{outline:2px solid #9cdeed;outline-offset:1px}
+#structure-panel ~ .building-inspector-drawer .upgrade-card-action{width:100%;min-height:34px;font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#structure-panel ~ .building-inspector-drawer .upgrade-card-action[hidden]{display:none}
+#structure-panel ~ .building-inspector-drawer button:focus-visible,.inspector-drawer-toggle:focus-visible{outline:2px solid #9cdeed;outline-offset:1px}
 /* Wide screens: anchor to the left edge of the unchanged, centered shared-width inspector.
    On smaller screens, overlap its left edge instead of taking layout space. */
 @media(min-width:1200px){
- #upgrade-inspector{--upgrade-width:clamp(230px,calc((100vw - var(--structure-inspector-width))/2 - 16px),330px);width:var(--upgrade-width);left:calc(50% - var(--structure-inspector-width)/2 - var(--upgrade-width) - 8px)}
+ #structure-panel ~ .building-inspector-drawer{--upgrade-width:clamp(230px,calc((100vw - var(--structure-inspector-width))/2 - 16px),330px);width:var(--upgrade-width);left:calc(50% - var(--structure-inspector-width)/2 - var(--upgrade-width) - 8px)}
 }
 @media(min-width:800px) and (max-width:1199px){
- #upgrade-inspector{left:max(calc((100% - 100vw)/2 + 8px),calc(50% - var(--structure-inspector-width)/2 - 230px));width:260px}
+ #structure-panel ~ .building-inspector-drawer{left:max(calc((100% - 100vw)/2 + 8px),calc(50% - var(--structure-inspector-width)/2 - 230px));width:260px}
 }
 @media(max-width:799px){
- #upgrade-inspector{width:100%;max-height:46vh;max-height:46dvh;touch-action:pan-y;box-shadow:0 -4px 20px #0006}
- #upgrade-inspector .upgrade-card-action{min-height:42px}
- #structure-panel .structure-preview-column .upgrade-drawer-toggle{min-height:42px;font-size:10px}
+ #structure-panel ~ .building-inspector-drawer{width:100%;max-height:46vh;max-height:46dvh;touch-action:pan-y;box-shadow:0 -4px 20px #0006}
+ #structure-panel ~ .building-inspector-drawer .upgrade-card-action{min-height:42px}
+ #structure-panel .structure-preview-column .inspector-drawer-toggle{min-height:42px;font-size:10px}
 }
+
+#structure-panel ~ .building-inspector-drawer #operating-settings{grid-template-columns:minmax(0,1fr)}
+#structure-panel .inspector-drawer-icon{width:15px;height:15px;flex:none;color:#a3d6e9}
