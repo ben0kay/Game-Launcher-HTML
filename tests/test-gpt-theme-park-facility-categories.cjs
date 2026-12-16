@@ -64,7 +64,9 @@ for(const g of expected){
  for(const name of g.future)assert(!Object.values(M.items).some(a=>a.name===name),name+' should remain catalogue-only');
 }
 assert.equal(byKey.medical.title,'Medical & Emergency');
-assert(byKey.medical.future.includes('First aid stall'));
+assert(byKey.medical.ids.includes('trauma_centre'));
+assert(M.items.trauma_centre.medicalFacility.capacity>0);
+assert(!byKey.medical.future.includes('First aid stall'));
 assert(byKey.medical.future.includes('Fire station'));
 assert(!byKey.staff.future?.includes('Information booth'));
 assert(byKey.staff.ids.includes('recruitment'));
@@ -75,5 +77,8 @@ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 assert(app.includes("function makePlaceholder(c,name){return makeItem(c,null,name,'Coming later')}"));
 assert(app.includes('row.disabled=true'));
 const sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8');
-for(const url of ['assets/registry.js?v=39','ui/styles/navy.css?v=75']){assert(html.includes(url));assert(sw.includes(url));}
+for(const file of ['assets/registry.js','ui/styles/navy.css']){
+ const url=html.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=\\d+'))?.[0];
+ assert(url&&sw.includes(url),file);
+}
 console.log('Theme Park facility category and placeholder checks passed.');

@@ -10,7 +10,7 @@ const C=require('../games/gpt-theme-park/ui/guide/guide-charts.js');
 const G=require('../games/gpt-theme-park/ui/guide/park-guide.js');
 const V=require('../games/gpt-theme-park/simulation/visitors/thought-definitions.js');
 const charts=VG.graphs(),round=n=>Math.round(n*10)/10;
-assert.equal(Object.keys(charts).length,10);
+assert.deepEqual(Object.keys(charts).sort(),['urgency','preferences','queue','duration','departures','starting','hourly','stamina','physical','tolerance','access'].sort());
 for(const chart of Object.values(charts))for(const s of chart.series){
  assert.equal(s.values.length,chart.x.length,chart.id);
  assert(s.values.every(n=>Number.isFinite(n)&&n>=(chart.yMin??0)&&n<=chart.yMax),chart.id);
@@ -51,11 +51,11 @@ for(const chart of Object.values(charts)){
 }
 const data=G.content({limits:{maximum:()=>64},catalogue:{},buildingTagGuide:()=>[]},V);
 for(const title of ['Ride attendants','Park entrance & tickets','Park rating','Park finances','Seated shows','Steel Viper','Asset settings','Cleanliness & waste'])assert(data.mechanics.some(a=>a.title===title),title);
-assert.equal(data.subcategories.thoughts.flatMap(a=>a.charts??[]).length,10);
+assert.deepEqual(data.subcategories.thoughts.flatMap(a=>a.charts??[]).map(c=>c.id).sort(),Object.values(charts).map(c=>c.id).sort());
 assert(!JSON.stringify(data.subcategories).includes('will be rebalanced in TIME-01B'));
 const html=read('index.html'),sw=read('park-sw.js');
 for(const file of ['simulation/visitors/behaviour-settings.js','simulation/visitors/visitors.js','ui/guide/guide-charts.js','ui/guide/visitor-guide.js','ui/guide/park-guide.js']){
  const url=html.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=\\d+'))?.[0];assert(url&&sw.includes("'"+url+"'"),file);
 }
 assert(html.indexOf('simulation/staff/ride-attendant-posts.js')<html.indexOf('ui/guide/visitor-guide.js'));
-console.log('GUIDE-01A/B: ten source-derived charts, signed SVG bars, exact data tables, 10,001 accessibility thresholds, pace parity, current mechanics and offline URLs passed.');
+console.log('GUIDE-01A/B: eleven source-derived charts, signed SVG bars, exact data tables, 10,001 accessibility thresholds, pace parity, current mechanics and offline URLs passed.');

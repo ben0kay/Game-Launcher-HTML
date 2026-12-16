@@ -17,6 +17,10 @@ for(const plan of park.ideas){
 assert.equal(api.ideaPreamble({},{}),standard);
 assert.equal(api.ideaPreamble({preamble:'Custom'},{}),'Custom');
 assert.equal(api.ideaPreamble({preamble:'Custom'},park),prefix+'\n\nCustom');
-for(const game of games.filter(g=>g!==park))assert(!game.ideasInstructionPrefix);
+for(const game of games.filter(g=>g!==park)){
+ const otherPrefix=game.ideasInstructionPrefix;
+ if(otherPrefix){assert(otherPrefix.includes('AGENTS.md'));assert.equal(api.ideaPreamble({},game),otherPrefix.trim()+'\n\n'+standard);}
+ else assert.equal(api.ideaPreamble({},game),standard);
+}
 assert(app.includes('$("ideas-preamble").textContent=ideaPreamble(path,g);'));
 console.log('Shared Theme Park contributor instructions verified for '+park.ideas.length+' plans and '+count+' phases; other games unchanged.');

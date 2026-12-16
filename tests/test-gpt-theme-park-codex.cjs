@@ -53,7 +53,8 @@ assert(!flatten(cards.find(n=>n.dataset.assetId==='tree')).some(n=>n.className==
 assert.equal(cards.find(n=>n.dataset.assetId==='tree').children[1].children[1].textContent,'1 × 1 tiles · $90');
 const treeBody=cards.find(n=>n.dataset.assetId==='tree').children[1];
 assert.equal(treeBody.children.find(n=>n.className==='codex-description').textContent,M.items.tree.description);
-assert(!treeBody.children.some(n=>n.className==='codex-height'));
+assert(Number.isFinite(M.items.tree.height)&&M.items.tree.height>0);
+assert.equal(treeBody.children.find(n=>n.className==='codex-height').textContent,'Height: '+M.items.tree.height+' world units');
 const pineBody=cards.find(n=>n.dataset.assetId==='pine').children[1];
 assert.equal(pineBody.children.find(n=>n.className==='codex-height').textContent,'Height: 3.7 world units');
 assert.deepEqual(pineBody.children.find(n=>n.className==='structure-tags codex-tags').children.map(n=>n.textContent),M.buildingTags('pine'));
@@ -68,9 +69,12 @@ assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
 assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
 assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
 assert(html.indexOf('ui/codex/asset-codex.js?v=10')<html.indexOf('<script src="app.js?v='));
-assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
+assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('park-guide-button').onclick=openGuide"));
 assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)},assetViewer.open)"));
-assert(sw.includes("'ui/codex/asset-codex.js?v=10'")&&sw.includes("'ui/codex/codex.css?v=6'"));
+for(const file of ['ui/codex/asset-codex.js','ui/codex/codex.css']){
+ const url=html.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=\\d+'))?.[0];
+ assert(url&&sw.includes("'"+url+"'"),file);
+}
 console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');
 
 assert(html.indexOf('ui/asset-thumbnails.js?v=3')<html.indexOf('ui/codex/asset-codex.js?v=10'));

@@ -27,7 +27,7 @@ assert.deepEqual(body.children.map(n=>n.title),['latest','older']);assert.notEqu
 body.scrollTop=77;handlers.click();assert(panel.hidden);handlers.click();assert(!panel.hidden);assert.equal(reads,1);assert.equal(body.scrollTop,77);
 closeHandlers.click();assert(panel.hidden&&button.focused);assert.equal(attrs['aria-expanded'],'false');
 handlers.click();api.openPauseMenu();assert(dialog.open&&panel.hidden);assert.equal(invalidations,1);
-assert.match(app,/escape\(\)\{if\(!\$\('park-updates'\)\.hidden\)setParkUpdates\(false,true\)/);
-assert.match(app,/function showTitle\(\)\{setParkUpdates\(false\)/);
+assert.match(app,/escape\(\)\{if\(insightMaximize\.active\)insightMaximize\.restore\(\);else if\(!\$\('park-updates'\)\.hidden\)setParkUpdates\(false,true\)/);
+assert.match(app,/function showTitle\(\)\{[^\n]*setParkUpdates\(false\)/);
 assert.match(app,/function showPark\(s,name=null\)\{\s*setParkUpdates\(false\)/);
 console.log('Toolbar What’s New: single source, nonmodal toggle, focus, scroll retention, pause reset, responsive rules and cache URLs passed.');
