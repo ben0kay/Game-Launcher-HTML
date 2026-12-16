@@ -37,6 +37,8 @@ All six public attractions now use the same catalogue-aligned layout. Keep both 
 
 All fifteen public facilities now use building-local definition/model modules. Keep saved variants beside their owning building (Staff Lounge, Recruitment Centre and Security Office) and the linked Recreation Add-on with Staff Lounge. Shared welfare shell/sign helpers stay in the staff model aggregator and are supplied to local consumers; the carried medical stretcher stays in the civic aggregator. The Park Bin is a waste facility despite its underlying scenery placement capability; its local model uses the existing decor palette and adapter. Keep camera optics authoritative in its definition and preserve the single cached head mesh. See `tests/test-gpt-theme-park-facility-organization.cjs` for parity checks.
 
+Gentle and Children's ride folders own the authored definitions and visual providers for Merry-go-round, Ferris Wheel (including the saved legacy variant), Mini Swing Roundabout and Little Meadow Railway. Keep shared spinner descriptors and ride motion/track engines in their existing owners. The railway's local `track.js` contains only its authored circuit and is consumed through the existing track preset facade; load it after Track Core and before the facade and preset registry. Existing `assets/models/rides/` entry points remain thin compatibility adapters. See `tests/test-gpt-theme-park-gentle-ride-organization.cjs` for focused checks.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

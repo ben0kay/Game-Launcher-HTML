@@ -19,7 +19,7 @@ for(const [file,global] of [['kraken','ParkKrakenModels'],['cyclone','ParkCyclon
 }
 const spinner=read('assets/models/rides/spinners.js');
 assert(!/function (kraken|cyclone|carousel(?:Base)?|roundabout(?:Base|Swings))\(/.test(spinner));
-for(const file of ['carousel','roundabout'])assert(read('assets/models/rides/'+file+'.js').includes('ParkSpinnerModels.create(ParkModel,ParkRides,'));
+for(const slug of ['gentle/merry-go-round','children/mini-swing-roundabout'])assert(read('assets/buildings/rides/'+slug+'/model.js').includes('ParkSpinnerModels.create(ParkModel,ParkRides,'));
 assert(!scene.includes('ParkSpinnerModels.create(geo,ParkModel,ParkRides)'));
 for(const file of ['assets/tracks/miniature-railway.js','assets/models/rides/miniature-railway.js']){
  const url=scriptUrls.find(url=>url.startsWith(file+'?'));

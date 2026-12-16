@@ -1,0 +1,5 @@
+'use strict';
+const ParkMiniatureRailwayDefinition=(()=>{
+ return {id:'miniature_railway',utilities:{electricityKw:12},name:'Little Meadow Railway',description:'A gentle ground-level train circuit with a covered station, steam-style locomotive and two open passenger carriages.',cat:'rides',catalogueGroup:'children',catalogueOrder:1,tier:1,w:10,h:8,cost:2800,height:4.02,capabilities:{maintenance:'condition',catalogueArt:'art-miniature_railway'},maintenanceProfile:{profile:'ride'},maintenanceStats:{durability:65,resistance:60},construction:{profile:'track',geometry:'custom',trackPreset:'miniature_railway',shell:5,finish:8,lift:2.4},ride:{motion:'coaster',appeal:['gentle','family'],price:3,duration:26,minAge:4,dispatchDelay:8,slots:Array.from({length:8},(_,i)=>({car:1+Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.73,accessible:false}))},ports:[{role:'entrance',x:2,z:8,dx:0,dz:1,apron:2},{role:'exit',x:7,z:8,dx:0,dz:1,apron:2}]};
+})();
+if(typeof module!=='undefined')module.exports=ParkMiniatureRailwayDefinition;
