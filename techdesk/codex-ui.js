@@ -29,7 +29,7 @@
  function renderResources(){
   const panel=$('codex-category-resources'),links=R.forCategory(M.categoryPath(state,categoryId));panel.replaceChildren();panel.hidden=!links.length;if(!links.length)return;
   const heading=e('h4','Official drivers & support'),row=e('div',undefined,'codex-resource-links');
-  for(const item of links){const a=e('a');a.href=M.safeLink(item.url);a.target='_blank';a.rel='noopener noreferrer';a.append(I.create(document,'printer-setup'),e('span',item.name+' drivers & support'),e('span','↗','codex-resource-external'));row.append(a)}
+  for(const item of links){const a=e('a');a.href=M.safeLink(item.url);a.target='_blank';a.rel='noopener noreferrer';if(item.note)a.title=item.note;a.append(I.create(document,'printer-setup'),e('span',item.name+' drivers & support'),e('span','↗','codex-resource-external'));row.append(a)}
   panel.append(heading,row,e('p','Choose the exact printer model and operating system on the manufacturer’s site. Opens in a new tab.'));
  }
  function renderList(){

@@ -1,12 +1,14 @@
 'use strict';
 // Pure article/category model, shared by future TechDesk modules.
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TechDeskCodex=api})(globalThis,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./category-resources.js'):root.TechDeskResources);if(typeof module==='object'&&module.exports)module.exports=api;else root.TechDeskCodex=api})(globalThis,function(R){
  const fields=Object.freeze(['symptoms','causes','steps','alternatives','observations','commands']);
  const statuses=Object.freeze(['untested','tested','review']),kinds=Object.freeze(['fix','known-issue','reference']);
  // Stable starter taxonomy; user categories remain editable.
+ const printerDefaults=[...R.manufacturers.map(b=>[b.id,b.name,'printers']),["printer-general","General printer issues","printers"],["printer-setup","Printer setup & drivers","printer-general"],["printer-offline","Printing & offline issues","printer-general"],["scanners","Scanners","printer-general"],["printer-queue","Print queue & spooler","printer-general"],["printer-network","Wi-Fi & network printing","printer-general"],["printer-jams","Paper jams & feeding","printer-general"],["printer-quality","Print quality","printer-general"],["printer-ink","Ink & toner","printer-general"]];
+ const printerBrandIds=new Set(R.manufacturers.map(b=>b.id));
  const defaults=[
  ['hardware','Hardware',null],['software','Software',null],['networking','Internet & networking',null],['mobile','Mobile devices',null],['security','Security',null],
- ['printers','Printers & scanners','hardware'],['brother','Brother','printers'],['canon','Canon','printers'],['epson','Epson','printers'],['hp','HP','printers'],['printer-setup','Printer setup & drivers','printers'],['printer-offline','Printing & offline issues','printers'],['scanners','Scanners','printers'],['audio','Audio & speakers','hardware'],['displays','Displays & monitors','hardware'],['storage-devices','Storage devices','hardware'],['peripherals','Keyboards & mice','hardware'],
+ ['printers','Printers & scanners','hardware'],...printerDefaults,['audio','Audio & speakers','hardware'],['displays','Displays & monitors','hardware'],['storage-devices','Storage devices','hardware'],['peripherals','Keyboards & mice','hardware'],
  ['email','Email','software'],['outlook','Outlook','email'],['thunderbird','Thunderbird','email'],['windows-live-mail','Windows Live Mail','email'],['gmail','Gmail','email'],['email-accounts','Email setup & accounts','email'],['email-send-receive','Sending & receiving','email'],
  ['microsoft-office','Microsoft Office','software'],['word','Microsoft Word','microsoft-office'],['excel','Microsoft Excel','microsoft-office'],['powerpoint','Microsoft PowerPoint','microsoft-office'],['office-install','Office installation & activation','microsoft-office'],
  ['windows','Windows','software'],['windows-accounts','Windows accounts','windows'],['windows-updates','Windows updates','windows'],['windows-recovery','Recovery & reset','windows'],['macos','macOS','software'],['browsers','Web browsers','software'],['edge','Microsoft Edge','browsers'],['chrome','Google Chrome','browsers'],['firefox','Mozilla Firefox','browsers'],['cloud','Cloud storage & sync','software'],
@@ -59,6 +61,19 @@
   if(!categories.length||articles.some(a=>!cats.has(a.categoryId)||a.relatedIds.some(r=>!ids.has(r))))fail('Unknown category or related article');
   // Add the built-in recovery topic to existing v2 libraries without replacing user categories.
   if(categories.length<200&&cats.has('windows')&&!cats.has('windows-recovery')&&!categories.some(c=>c.parentId==='windows'&&c.name.toLowerCase()==='recovery & reset'))categories.push({id:'windows-recovery',name:'Recovery & reset',parentId:'windows'});
+  // Add missing built-ins without replacing user IDs or exceeding the category cap.
+  // Only move untouched original topics when the General group is first introduced.
+  const introduceGeneral=cats.has('printers')&&!cats.has('printer-general')&&!categories.some(c=>c.parentId==='printers'&&c.name.toLowerCase()==='general printer issues')&&categories.length<200;
+  for(const [key,name,parentId] of printerDefaults){
+   if(categories.length>=200)break;
+   if(cats.has(key)||!cats.has(parentId)||categories.some(c=>c.parentId===parentId&&c.name.toLowerCase()===name.toLowerCase()))continue;
+   categories.push({id:key,name,parentId});cats.add(key);
+  }
+  if(introduceGeneral&&cats.has('printer-general'))for(const [key,name,parentId] of printerDefaults){
+   if(parentId!=='printer-general')continue;
+   const found=categories.find(c=>c.id===key);
+   if(found?.parentId==='printers'&&found.name===name&&!categories.some(c=>c.parentId===parentId&&c.name.toLowerCase()===name.toLowerCase()))found.parentId=parentId;
+  }
   return {version:2,categories,articles};
  }
  function initial(){return validate({version:2,categories:defaults.map(([id,name,parentId])=>({id,name,parentId})),articles:[{id:'example-printer-offline',title:'Printer offline after router replacement',categoryId:'printers',status:'untested',kind:'fix',archived:false,createdAt:'2026-12-15T00:00:00.000Z',updatedAt:'2026-12-15T00:00:00.000Z',symptoms:'Printer appears offline after a router change.',causes:'The printer may have a new IP address or be disconnected from the new network.',steps:'1. Verify power and the correct network.\n2. Check the current printer IP address.\n3. Compare it with the configured printer port and update if appropriate.\n4. Print a test page.',alternatives:'Consult the manufacturer’s setup instructions for the exact model.',observations:'Editable example, not personally tested.',commands:'',tags:['printer','network','offline'],links:[],relatedIds:[],screenshot:null}]})}
@@ -69,7 +84,12 @@
  // An explicit existing category is inherited; All requires the user to choose.
  function newArticleCategory(v,activeId=''){return v.categories.some(c=>c.id===activeId)?activeId:''}
  function descendants(v,key){const ids=new Set([key]);let changed=true;while(changed){changed=false;for(const c of v.categories)if(c.parentId&&ids.has(c.parentId)&&!ids.has(c.id)){ids.add(c.id);changed=true}}return ids}
- function children(v,parentId=null){return sortedCategories(v).filter(c=>c.parentId===parentId)}
+ function children(v,parentId=null){
+  const rows=sortedCategories(v).filter(c=>c.parentId===parentId);
+  if(parentId!=='printers')return rows;
+  const order=c=>printerBrandIds.has(c.id)?0:c.id==='printer-general'?2:1;
+  return rows.sort((a,b)=>order(a)-order(b));
+ }
  function categoryTree(v,parentId=null,depth=0){return children(v,parentId).flatMap(c=>[{...c,depth},...categoryTree(v,c.id,depth+1)])}
  function filter(v,{categoryId='',query='',status='',kind='',archived=false}={}){const q=query.trim().toLowerCase(),ids=categoryId?descendants(v,categoryId):null;return v.articles.filter(a=>a.archived===archived&&(!ids||ids.has(a.categoryId))&&(!status||a.status===status)&&(!kind||a.kind===kind)&&(!q||[a.title,...categoryPath(v,a.categoryId).map(c=>c.name),...a.tags,...fields.map(f=>a[f])].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.title.localeCompare(b.title))}
  function sortedCategories(v){return [...v.categories].sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||a.id.localeCompare(b.id))}
