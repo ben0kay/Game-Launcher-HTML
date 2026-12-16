@@ -73,6 +73,7 @@ const ParkGpuCrowd=(()=>{
  function create(gl,buffers,{vertexStride=10,budget=BUDGET,worldVertex,worldFragment}={}){
   let ext=null,maxSize=0,program=null,loc=null,instanceBuffer=null,atlasBytes=0,failed=false,validated=false,enhanced=false,rows=2,frame=0;
   const groups=new Map(),accepted=new Set(),candidates=new Map(),batches=[],visibleTemplates=new Set(),resolved=[];
+  let textureAllocations=0,textureReleases=0;
   let instances=new Float32Array(0),scratch=new Float32Array(0);
   let consolidated=false,packing=false,pageSize=PAGE_SIZE,compactionMoves=0;
   // Retain ordered membership only, not moving transforms. Compare the same
@@ -110,7 +111,7 @@ const ParkGpuCrowd=(()=>{
    }catch(error){if(program)gl.deleteProgram(program);program=null;failed=true;return false}
    finally{for(const sh of stages)gl.deleteShader(sh)}
   }
-  function releasePage(page){gl.deleteTexture(page.texture);atlasBytes-=page.bytes}
+  function releasePage(page){gl.deleteTexture(page.texture);textureReleases++;atlasBytes-=page.bytes}
   function clear(){
    invalidateMembership();
    for(const group of groups.values()){for(const page of group.pages)releasePage(page);buffers.releaseBuffer(group.index)}
@@ -172,12 +173,12 @@ const ParkGpuCrowd=(()=>{
    while(slots>1&&atlasBytes+bytes>budget){slots/=2;bytes=group.n*rows*slots*16}
    if(atlasBytes+bytes>budget)return null;
    const height=rows*slots;
-   const texture=gl.createTexture();if(!texture)return null;
+   const texture=gl.createTexture();if(!texture)return null;textureAllocations++;
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texture);
    for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.NEAREST);
    for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,group.n,height,0,gl.RGBA,gl.FLOAT,null);
-   if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);return null}
+   if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);textureReleases++;return null}
    const page={texture,height,bytes,used:0,visible:0,free:Array.from({length:slots},(_,i)=>slots-1-i),people:[],lastSeen:frame};
    group.pages.push(page);atlasBytes+=bytes;return page;
   }
@@ -352,7 +353,17 @@ const ParkGpuCrowd=(()=>{
    if(retain!==retaining){invalidateMembership();retaining=retain}
    consolidated=!!singleUpload;
   }
-  return {prepare,draw,clear,configure,setBudget,setBatchOptions,retireTemplate,get atlasBytes(){return atlasBytes},get budget(){return budget}};
+  function resources(){
+   let slots=0,entries=0;
+   for(const group of groups.values()){
+    entries+=group.entries.size;
+    for(const page of group.pages)slots+=page.height/rows;
+   }
+   return {pages:textureAllocations-textureReleases,slots,entries,batches:batches.length,
+    retainedPeople:retainedPeople.length,instanceBytes:instances.byteLength,scratchBytes:scratch.byteLength,
+    bytes:atlasBytes,textureAllocations,textureReleases};
+  }
+  return {resources,prepare,draw,clear,configure,setBudget,setBatchOptions,retireTemplate,get atlasBytes(){return atlasBytes},get budget(){return budget}};
  }
  return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET,BUDGET_OPTIONS_MIB,budgetFromMiB,PAGE_OPTIONS,DESKTOP_PAGE_SIZE,pageSizeOption,PAGE_CAPACITIES};
 })();

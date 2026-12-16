@@ -147,7 +147,7 @@ const ParkPerformance=(()=>{
    live.push(s);
    let completed=false;
    if(capture){if(capture.start===null)capture.start=s.now;capture.samples.push(s);
-    if(s.now-capture.start>=10000){const endConfiguration=capture.endConfig?capture.endConfig():configuration;const gpuTiming=capture.gpu?.finish()??null;report={...summarize(capture.samples,s.now-capture.start,true),gpuMs:gpuTiming?.averageMs??null,gpuTiming,configuration:capture.configuration,endConfiguration};capture=null;completed=true}}
+    if(s.now-capture.start>=10000){const endConfiguration=capture.endConfig?capture.endConfig():configuration;const gpuTiming=capture.gpu?.finish()??null;report={...summarize(capture.samples,s.now-capture.start,true),gpuMs:gpuTiming?.averageMs??null,gpuTiming,capturedAtMs:boundary,configuration:capture.configuration,endConfiguration};capture=null;completed=true}}
    if(lastUpdate===null)lastUpdate=s.now;
    if(completed||s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart,false,false);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
   }
@@ -171,7 +171,7 @@ const ParkPerformance=(()=>{
   function cancel(){capture?.gpu?.cancel();postSample=null;postStart=null;capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
   return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get fullScope(){return (capture?.scope??'full')==='full'},get visitorScope(){return hasVisitors(capture?.scope??'full')},get crowdScope(){return hasCrowd(capture?.scope??'full')},get focusedVisitor(){return !!capture&&capture.scope!=='full'&&hasVisitors(capture.scope)},get simulation(){return current?capture?.mechanics??null:null},get gpuCapture(){return current?capture?.gpu??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
  }
- function mount({document,host,enabled,invalidate,configuration,createGpuCapture}){
+ function mount({document,host,enabled,invalidate,configuration,createGpuCapture,readResources}){
   const flags=freshFlags();let liveEnabled=false,visible=false;
   const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
   const summary=el('output','Profiling off · Record 10s for a temporary capture'),table=el('div');table.className='debug-timings';
@@ -266,9 +266,13 @@ const ParkPerformance=(()=>{
   const restore=el('button','Restore default switches');restore.type='button';
   function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);displayBrain();displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
-  host.append(mode,summary,gpuSummary,scopeRow,actions,table,counters,toggles,notice);
+  host.append(mode,summary,gpuSummary,scopeRow,actions);
+  const resourceMonitor=readResources&&typeof ParkResourceMonitor!=='undefined'?ParkResourceMonitor.mount({
+   document,host,enabled,read:()=>readResources(getConfig(),profiler.report)
+  }):null;
+  host.append(table,counters,toggles,notice);
   function reset(){liveEnabled=false;visible=false;scopeSelect.value='full';rows.other.previousElementSibling.textContent=labels.other;for(const key of ['crowdCpuDraw','crowdFallbackDraw'])rows[key].parentElement.hidden=true;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
-  return {profiler,flags,reset,getConfig,setVisible};
+  return {profiler,resourceMonitor,flags,reset,getConfig,setVisible};
  }
  return {create,summarize,freshFlags,mount};
 })();

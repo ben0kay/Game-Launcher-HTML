@@ -110,7 +110,7 @@ const ParkDebug=(()=>{
   function format(value){const hours=Math.floor(value/3600),minutes=Math.floor(value/60)%60,secs=value%60;return [hours,minutes,secs].map(n=>String(n).padStart(2,'0')).join(':')}
   return {reset,seconds,format};
  }
- function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},onBreakdown=()=>{},invalidate,configuration,createGpuCapture}){
+ function connect({document,desktop,getPark,getVisitors,model,onCash,onUnlock,onSpawn,onWeather=()=>{},onBreakdown=()=>{},invalidate,configuration,createGpuCapture,readResources}){
   const panel=document.createElement('aside');panel.id='park-debug';panel.hidden=true;
   panel.setAttribute('aria-label','Temporary developer controls');
   const style=document.createElement('style');style.textContent=`
@@ -278,7 +278,7 @@ const ParkDebug=(()=>{
   }
   cheats.append(cheatNav,cheatBody,status);selectCheatCategory('overview');
   let securityRefresh=0;
-  const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration,createGpuCapture});
+  const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration,createGpuCapture,readResources});
   let tab='cheats';
   const cheatTab=button('Cheats',()=>selectTab('cheats')),profTab=button('Profiler',()=>selectTab('profiler')),visitorTab=button('Visitors',()=>selectTab('visitors'));
   for(const b of [cheatTab,profTab,visitorTab])b.setAttribute('role','tab');profTab.disabled=!perf;visitorTab.disabled=!lab;
@@ -318,7 +318,7 @@ const ParkDebug=(()=>{
    else if(!sim.network.roots.length)paintSpawn('Connect a path to the gate');
    else if(sim.guests.length>=spawner.ceiling)paintSpawn('Waiting for room');
   }
-  return {reset,tick,get lightingMinutes(){return enabled()?timePreview.minutes:null},profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get astraOptimization(){return perf?.flags.astraOptimization!==false},get configuration(){return perf?.getConfig()}};
+  return {reset,tick,get lightingMinutes(){return enabled()?timePreview.minutes:null},profiler:perf?.profiler,resourceMonitor:perf?.resourceMonitor,get diagnostics(){return enabled()?perf?.flags:null},get astraOptimization(){return perf?.flags.astraOptimization!==false},get configuration(){return perf?.getConfig()}};
  }
  return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,SPAWN_PACES,MAX_PEOPLE,CHEAT_CATEGORIES,TIME_PRESETS,breakRandomRide,grantAll,createSpawner,createTimePreview,createSessionClock,connect};
 })();

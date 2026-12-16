@@ -6,18 +6,18 @@ const ParkThoughtBubbles=(()=>{
  const HOLD=2400,LIFETIME=3000,SCAN_MS=100,POSITION_MS=50,POOL_LIMIT=25;
  // A surface owns the shared DOM pool and a lazy per-paint camera snapshot.
  function createSurface({document,host,canvas,projector,poolLimit=38}){
-  const pool=[];
+  const pool=[],counts={nodes:0,discarded:0,svg:0};
   function frame(){let value;return ()=>value??(value=projectFrame(canvas,projector))}
-  return {frame,create:options=>create({document,host,canvas,projector,pool,poolLimit,...options})};
+  return {frame,resources:()=>({pooled:pool.length,capacity:poolLimit,...counts}),create:options=>create({document,host,canvas,projector,pool,poolLimit,counts,...options})};
  }
  function projectFrame(canvas,projector){const box=canvas.getBoundingClientRect();return {box,project:projector(box)}}
- function create({document,host,canvas,projector,thoughtId=g=>g.thought,personVisible=null,headHeight=null,profilePrefix='thought',className='',priority=false,pool=[],poolLimit=POOL_LIMIT}){
+ function create({document,host,canvas,projector,thoughtId=g=>g.thought,personVisible=null,headHeight=null,profilePrefix='thought',className='',priority=false,pool=[],poolLimit=POOL_LIMIT,counts={nodes:0,discarded:0,svg:0}}){
   const active=new Map(),pending=new Map(),visible=new Map();
   let mode=null,lastScan=-Infinity,lastSelected=null,lastMax=null,nextPaint=-Infinity,lastCamera=null,lastMotion=null;
   function release(id){
    const item=visible.get(id);if(!item)return;
    visible.delete(id);item.node.remove();
-   if(pool.length<poolLimit)pool.push(item.node);
+   if(pool.length<poolLimit)pool.push(item.node);else counts.discarded++;
   }
   function clear(){for(const id of visible.keys())release(id);active.clear();pending.clear();mode=null;lastScan=nextPaint=-Infinity;lastSelected=lastMax=lastCamera=lastMotion=null}
   function changed(guest){if(mode==='change')pending.set(guest.id,guest)}
@@ -31,7 +31,7 @@ const ParkThoughtBubbles=(()=>{
    return p.span>70&&!personVisible&&g.id%3!==0&&g.id!==selected?null:p;
   }
   function acquire(g){
-   const node=pool.pop()??document.createElement('div');node.className='guest-thought'+(className?' '+className:'');
+   let node=pool.pop();if(!node){node=document.createElement('div');counts.nodes++}node.className='guest-thought'+(className?' '+className:'');
    delete node.dataset.thought; // a recycled node may now belong to another channel
    const item={guest:g,node};host.append(node);visible.set(g.id,item);return item;
   }
@@ -91,7 +91,7 @@ const ParkThoughtBubbles=(()=>{
     const idValue=priority?item.idValue:thoughtId(g,now),info=priority?item.info:thoughtInfo(idValue),pos=remaining>0&&Icons.overhead(info)&&eligible(g)?locate(g):null;
     if(!pos){release(id);continue}
     const node=item.node;
-    if(node.dataset.thought!==idValue){node.dataset.thought=idValue;node.dataset.color=info.color;Icons.paint(node,info,document);node.title=info.label}
+    if(node.dataset.thought!==idValue){node.dataset.thought=idValue;node.dataset.color=info.color;if(Icons.paint(node,info,document))counts.svg++;node.title=info.label}
     const pulse=motion?(info.pulse??''):'';
     if(node.dataset.pulse!==pulse)node.dataset.pulse=pulse;
     const transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px) translate(-50%,-100%)';
@@ -101,7 +101,7 @@ const ParkThoughtBubbles=(()=>{
    }
    prof?.count(profilePrefix+'Candidates',candidates);prof?.count(profilePrefix+'Projections',projections);prof?.count(profilePrefix+'Visible',visible.size);prof?.count(profilePrefix+'Active',active.size);
   }
-  return {changed,removed,clear,paint,get hasWork(){return visible.size>0||pending.size>0||active.size>0},get visibleCount(){return visible.size}};
+  return {changed,removed,clear,paint,resources:()=>({active:visible.size,tracked:active.size,pending:pending.size}),get hasWork(){return visible.size>0||pending.size>0||active.size>0},get visibleCount(){return visible.size}};
  }
  return {create,createSurface,HOLD,LIFETIME,SCAN_MS,POSITION_MS};
 })();

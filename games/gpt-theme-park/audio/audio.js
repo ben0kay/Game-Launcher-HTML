@@ -226,20 +226,21 @@ const ParkAudio=(()=>{
  function create(Context,initial){
   let settings=prefs(initial),ctx=null,master=null,failed=false,last=-Infinity;
   const channels={},buffers=new Map(),voices=new Map(),retiring=new Set(),pending=new Map();
+  let fixedNodes=0,voiceNodes=0,musicSources=0,allocations=0,releases=0;
   const ramp=(param,value,time=.07)=>{param.cancelScheduledValues(ctx.currentTime);param.setTargetAtTime(value,ctx.currentTime,time)};
   function unlock(){
    if(!settings.enabled||!settings.volume||failed||!Context)return;
-   try{if(!ctx){ctx=new Context();master=ctx.createGain();master.gain.value=settings.volume;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=4;comp.attack.value=.008;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);for(const [id,level] of Object.entries(buses)){const n=ctx.createGain();n.gain.value=level;n.connect(master);channels[id]=n}}
+   try{if(!ctx){ctx=new Context();master=ctx.createGain();fixedNodes++;allocations++;master.gain.value=settings.volume;const comp=ctx.createDynamicsCompressor();fixedNodes++;allocations++;comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=4;comp.attack.value=.008;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);for(const [id,level] of Object.entries(buses)){const n=ctx.createGain();fixedNodes++;allocations++;n.gain.value=level;n.connect(master);channels[id]=n}}
     if(ctx.state==='suspended'||ctx.state==='interrupted')Promise.resolve(ctx.resume()).catch(()=>{});
    }catch{failed=true;stopAll(true)}
   }
   function buffer(id){if(!buffers.has(id)){const rate=22050,a=synthesize(id,rate),b=ctx.createBuffer(1,a.length,rate);b.getChannelData(0).set(a);buffers.set(id,b)}return buffers.get(id)}
-  function disconnect(v){v.source.disconnect();v.gain.disconnect();v.pan?.disconnect();retiring.delete(v)}
+  function disconnect(v){if(v.disconnected)return;v.disconnected=true;const count=v.pan?3:2;voiceNodes-=count;releases+=count;v.source.disconnect();v.gain.disconnect();v.pan?.disconnect();retiring.delete(v)}
   function release(id,immediate=false){const v=voices.get(id);if(!v)return;voices.delete(id);if(immediate){try{v.source.stop()}catch{}disconnect(v);return}retiring.add(v);ramp(v.gain.gain,0,.025);try{v.source.stop(ctx.currentTime+.12)}catch{disconnect(v)}}
   function stopAll(immediate=false){pending.clear();for(const id of [...voices.keys()])release(id,immediate);if(immediate)for(const v of [...retiring]){try{v.source.stop()}catch{}disconnect(v)}last=-Infinity}
   function configure(raw){settings=prefs(raw);if(master)ramp(master.gain,settings.enabled?settings.volume:0,.025);if(!settings.enabled||!settings.volume)stopAll(true)}
   // Non-spatial media input, independent of positional voices.
-  function connectMusic(element){if(!ctx||!master||!ctx.createMediaElementSource)return null;const source=ctx.createMediaElementSource(element),gain=ctx.createGain();gain.gain.value=0;source.connect(gain);gain.connect(master);return {gain:gain.gain,now:()=>ctx.currentTime,disconnect:()=>{source.disconnect();gain.disconnect()}}}
+  function connectMusic(element){if(!ctx||!master||!ctx.createMediaElementSource)return null;const source=ctx.createMediaElementSource(element),gain=ctx.createGain();gain.gain.value=0;source.connect(gain);gain.connect(master);musicSources++;allocations+=2;let connected=true;return {gain:gain.gain,now:()=>ctx.currentTime,disconnect:()=>{if(!connected)return;connected=false;musicSources--;releases+=2;source.disconnect();gain.disconnect()}}}
   function ready(){return !failed&&settings.enabled&&settings.volume>0&&ctx?.state==='running'}
   // Accept short positional events from any future placement tool. Queue is
   // bounded and ephemeral: never replay a missed/offscreen impact later.
@@ -271,13 +272,13 @@ const ParkAudio=(()=>{
      v={source,gain,pan,event:e};source.onended=()=>{if(voices.get(e.id)===v)voices.delete(e.id);disconnect(v)};
      let hash=0;for(const c of String(e.id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
      if(e.def.loop)source.start(0,(hash%7000)/1000);else{if(source.playbackRate)source.playbackRate.value=e.def.fixedPitch?1:.91+(hash%19)/100;source.start(0)}
-     voices.set(e.id,v);
+     voiceNodes+=pan?3:2;allocations+=pan?3:2;voices.set(e.id,v);
     }catch{failed=true;stopAll(true);return}}
     if(e.def.loop)ramp(v.gain.gain,e.gain*e.def.level*mix*(impacts?.68:1),.035);
     if(v.pan)ramp(v.pan.pan,e.pan);
    }
   }
-  return {unlock,configure,connectMusic,ready,enqueueCue,enqueueUI,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
+  return {resources:()=>({activeVoices:voices.size,retiringVoices:retiring.size,musicSources,nodes:fixedNodes+voiceNodes+2*musicSources,buffers:buffers.size,pending:pending.size,allocations,releases}),unlock,configure,connectMusic,ready,enqueueCue,enqueueUI,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
  }
  return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,carnivalAmbience,crossedCues,completionCues,worldCue,trackCues,pathCue,create};
 })();

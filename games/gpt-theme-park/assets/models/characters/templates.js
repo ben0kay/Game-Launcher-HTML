@@ -44,6 +44,7 @@ const ParkCharacterTemplates=(()=>{
    return [key,{...ParkCharacterBody.create(geometry,ParkCharacterClothing.create(geometry),ParkCharacterHair.create(geometry),equipment,ParkCharacterStaff.create(geometry,equipment)),merchandise:equipment.merchandise}];
   }));
   const guestTemplates=new Map();
+  let meshes=0;
   const baseKeys={high:['normal','seated'],medium:['normal:medium','seated:medium'],low:['normal:low','seated:low']};
  function guestTemplate(g,detail='high',retire,gesture=0,frame,minute,animate){
   if(!Object.hasOwn(bodies,detail))detail='high';
@@ -67,7 +68,7 @@ const ParkCharacterTemplates=(()=>{
   const carry=active&&!lying&&!seated&&!g.rideBasis&&!g.accessibleSeat&&g.shopSeat==null&&carryStages.has(g.stage)?active:null;
   const cacheKey=baseKeys[detail][seated?1:0]+(lying?':medical-lying':medicalCarry?':medical-'+medicalCarry:'')+(carry?(rainwear?':rainwear':':carry'):'')+(gesture?':gesture'+gesture:'')+(action?':'+action+actionPose:'');
   const {visitorBody,legacyBody,merchandise}=bodies[detail];
-  if(cached?.guest!==g){cached={guest:g,top,item,rainwear};guestTemplates.set(g.id,cached)}
+  if(cached?.guest!==g){if(cached)meshes-=Object.keys(cached).length-4;cached={guest:g,top,item,rainwear};guestTemplates.set(g.id,cached)}
   else {
    const all=cached.top!==top,carryChanged=cached.item!==item;
    const rainChanged=!!rainwear&&(cached.rainwear?.id!==rainwear.id||cached.rainwear?.color!==rainwear.color);
@@ -75,7 +76,7 @@ const ParkCharacterTemplates=(()=>{
     // Keep base and balloon templates when an umbrella is equipped; retire only
     // obsolete color variants so repeated showers cannot grow the GPU atlas.
     for(const key of Object.keys(cached))if(key==='normal'||key==='seated'||key.startsWith('normal:')||key.startsWith('seated:')){
-     if(all||carryChanged&&key.endsWith(':carry')||rainChanged&&key.endsWith(':rainwear')){retire?.(cached[key]);delete cached[key]}
+     if(all||carryChanged&&key.endsWith(':carry')||rainChanged&&key.endsWith(':rainwear')){retire?.(cached[key]);delete cached[key];meshes--}
     }
     cached.top=top;cached.item=item;
    }
@@ -94,11 +95,11 @@ const ParkCharacterTemplates=(()=>{
   legacyBody(visual,s,bodyY,seated,chair,gesture,action==='sickness'?actionPose:0,action==='mop'?actionPose:0);
   }
   if(carry)merchandise(carry,s,bodyY);
-  const data=new Float32Array(verts);verts=[];cached[cacheKey]=data;return data;
+  const data=new Float32Array(verts);verts=[];cached[cacheKey]=data;meshes++;return data;
  }
- function prune(active){for(const [id,cached] of guestTemplates)if(!active.has(id)||(typeof active.get==='function'&&active.get(id)!==cached.guest))guestTemplates.delete(id)}
- function clear(){guestTemplates.clear()}
-  return {guestTemplate,cache:guestTemplates,prune,clear};
+ function prune(active){for(const [id,cached] of guestTemplates)if(!active.has(id)||(typeof active.get==='function'&&active.get(id)!==cached.guest)){meshes-=Object.keys(cached).length-4;guestTemplates.delete(id)}}
+ function clear(){guestTemplates.clear();meshes=0}
+  return {guestTemplate,cache:guestTemplates,prune,clear,get meshCount(){return meshes}};
  }
  return {create,gestureFrame,actionFrame,stationaryPose};
 })();

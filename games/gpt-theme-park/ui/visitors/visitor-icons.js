@@ -59,7 +59,7 @@ const ParkVisitorIcons=(()=>{
   if(info?.art&&Object.hasOwn(art,info.art)&&doc.createElementNS){
    const svg=doc.createElementNS(ns,'svg');svg.setAttribute('class','visitor-icon-svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2.1');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
    for(const d of art[info.art]){const path=doc.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path)}
-   node.replaceChildren(svg);
+   node.replaceChildren(svg);return true;
   }else node.textContent=info?.icon??'';
  }
  function thoughtLabel(node,info,doc){

@@ -42,11 +42,11 @@ const ParkStaffPatrol=(()=>{
  // Free roaming: a real reachable destination, not a random hop at every tile.
  // Cache component membership and a bounded number of shared route fields.
  function createRoaming(random,center,routeMap){
-  let graph=null,budget=0;
+  let graph=null,budget=0,hits=0,misses=0,evictions=0,invalidated=0;
   const components=new Map(),fields=new Map();
   function sync(net){
    if(graph&&graph.paths===net.paths&&graph.neighbors===net.neighbors&&graph.distance===net.distance)return false;
-   graph=net;components.clear();fields.clear();return true;
+   graph=net;invalidated+=fields.size;components.clear();fields.clear();return true;
   }
   function component(start){
    if(components.has(start))return components.get(start);
@@ -74,10 +74,10 @@ const ParkStaffPatrol=(()=>{
    if(goal===null)return null;
    let field=fields.get(goal);
    if(!field){
-    field=routeMap(graph,goal);
-    if(fields.size>=4)fields.delete(fields.keys().next().value);
+    misses++;field=routeMap(graph,goal);
+    if(fields.size>=4){fields.delete(fields.keys().next().value);evictions++}
     fields.set(goal,field);
-   }
+   }else hits++;
    // Keep just the committed hops on the employee, not a map-sized field.
    const next=Object.create(null);
    let k=start,steps=0;
@@ -88,7 +88,7 @@ const ParkStaffPatrol=(()=>{
    }
    return {goal,next};
   }
-  return {sync,beginTick:()=>{budget=2;},plan};
+  return {sync,resources:()=>({entries:fields.size,capacity:4,components:components.size,hits,misses,evictions,invalidated}),beginTick:()=>{budget=2;},plan};
  }
  return {minPoints,maxPoints,valid,compile,reachable,nextGoal,color,createRoaming};
 })();

@@ -282,7 +282,8 @@ const ParkCrowdRenderer=(()=>{
   mesh.count=count/gpuStride;
   return mesh;
  }
- return {upload,clear,transitioning:()=>lodPending>0||zoomPending};
+ return {resources:()=>({templateOwners:characterTemplates.cache.size,templates:characterTemplates.meshCount,people:people.length,
+  activeIndex:active.size,cpuCapacityBytes:crowdData.byteLength}),upload,clear,transitioning:()=>lodPending>0||zoomPending};
  }
  return {create,visibleGuest,characterRadius,inView,chooseLOD,overviewDetail,protectedDetail,lodThresholds,lodTransitionLimit};
 })();

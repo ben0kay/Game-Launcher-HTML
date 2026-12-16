@@ -205,7 +205,7 @@ const ParkScene=(()=>{
    gl.viewport(0,0,size.w,size.h);buffers.setProfiler?.(null);
   }
  }
- function releaseFeedTarget(){feedTarget?.dispose();feedTarget=null;}
+ function releaseFeedTarget(){feedTarget?.dispose();}
  function setTitleCamera(camera,look=null,seconds=0,coasterSeconds=seconds){titleCamera=camera;titleLook=camera?look:null;titleSeconds=seconds;titleCoasterSeconds=coasterSeconds}
  function setPerspective(camera,personId=null,intent=null){
   if(detailIntent!==null&&(!camera||intent!==detailIntent||camera!==perspective)){immersive.clear();immersiveShops=immersiveCarnivals=null;}
@@ -620,5 +620,11 @@ const ParkScene=(()=>{
 
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();releaseMesh(stretcherMesh);stretcherMesh=null;immersive.clear();parkedCars.clear();wasteRenderer.clear();clearCoasterAnimation();construction.clearCelebrations();construction.clearSmoke();groundLights.clear();clearRideMeshes();animationCandidates.clear();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,immersiveAudioCamera:()=>ParkImmersiveDetail.eligible(detailIntent,false,capturing)?perspective:null,immersiveDetailPending:()=>immersive.pending,immersiveDetailAnimating:()=>immersive.animating,captureFeed,releaseFeedTarget,resize,fit,overview,entrance,pan,rotate,zoom,resetHeading,getCameraHeading,getZoomPercent,isOverviewCrowd:()=>overviewCrowd,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,bubbleCameraKey,hitStructure,setPerspective,setInteractionHighlight,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,createGpuCapture:()=>ParkGpuTimer.create(gl),hoardingPanels,hoardingAnimating,transportConstructionAnimating:transportConstruction.animating,celebrationAnimating:construction.celebrationAnimating,smokeAnimating:construction.smokeAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
+ function resources(){
+  return {buffers:buffers.resources(),lighting:lightingPass.resources(),atlas:gpuCrowd?.resources(),
+   crowd:crowd.resources(),feed:feedTarget?.resources(),staticChunks:staticChunks.size,
+   pendingChunks:staticChunks.pending,rideMeshes:rideMeshes.size,detailsMeshes:Number(!!detailsMesh),
+   construction:construction.resources(),contextLost:gl.isContextLost?.()===true};
+ }
+ return {resources,draw,immersiveAudioCamera:()=>ParkImmersiveDetail.eligible(detailIntent,false,capturing)?perspective:null,immersiveDetailPending:()=>immersive.pending,immersiveDetailAnimating:()=>immersive.animating,captureFeed,releaseFeedTarget,resize,fit,overview,entrance,pan,rotate,zoom,resetHeading,getCameraHeading,getZoomPercent,isOverviewCrowd:()=>overviewCrowd,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,bubbleCameraKey,hitStructure,setPerspective,setInteractionHighlight,setTitleCamera,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,createGpuCapture:()=>ParkGpuTimer.create(gl),hoardingPanels,hoardingAnimating,transportConstructionAnimating:transportConstruction.animating,celebrationAnimating:construction.celebrationAnimating,smokeAnimating:construction.smokeAnimating,waterAnimating,coasterAnimating,animateCoasterSections,clearCoasterAnimation,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

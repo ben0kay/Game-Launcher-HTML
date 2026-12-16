@@ -34,14 +34,15 @@ const ParkVisitors=(()=>{
   function neighbors(k){return model.adjacentKeys(k).filter(n=>paths.has(n))}
   for(const k of model.gateKeys)if(paths.has(k))roots.push(k);
   const routes=RouteChoice.build(model.KEY_COUNT,neighbors,roots),wanderCache=new Map();
+  let hits=0,misses=0;
   // The graph is replaced on topology changes. Keep only the ordered
   // reachable neighbors of nodes actually visited by wandering guests.
   function reachableNeighbors(k){
    let list=wanderCache.get(k);
-   if(!list){list=neighbors(k).filter(n=>routes.distance[n]>=0);wanderCache.set(k,list);}
+   if(!list){misses++;list=neighbors(k).filter(n=>routes.distance[n]>=0);wanderCache.set(k,list);}else hits++;
    return list;
   }
-  return {paths,roots,...routes,neighbors,reachableNeighbors};
+  return {paths,roots,...routes,neighbors,reachableNeighbors,wanderResources:()=>({entries:wanderCache.size,keySpace:model.KEY_COUNT,hits,misses})};
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
@@ -1048,7 +1049,7 @@ const ParkVisitors=(()=>{
    pendingMedical={guest:patient,severity};
    return {guest:patient,pending:true};
   }
-  return {medical,sickness,restorePopulation,triggerMedical,setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get arrivals(){return arrivals},get departures(){return departures},get guests(){return guests},get network(){return net}};
+  return {medical,sickness,resources:()=>({families:families.size,carGroups:carGroups.size,blockedDepartures:blockedDepartures.size}),restorePopulation,triggerMedical,setWeather,movementPose:cadence.pose,configureMovementPresentation:cadence.configure,resetMovementPresentation:cadence.resetPresentation,get tuning(){return tuning},recreationPolicy,configuration,setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,security,securityIncidents:incidents,securityResponse,influence,entertainment,facilities,bins,groundMess,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get remainingVisitors(){return guests.length},get blockedDepartures(){return blockedDepartures.size},get arrivals(){return arrivals},get departures(){return departures},get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,recoveryStatus,recoveryAtNode,visitBalance};
 })();

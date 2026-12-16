@@ -50,19 +50,19 @@ const ParkLighting=(()=>{
  }
  // Each renderer owns one lazily uploaded ground texture.
  function create(gl,loc,graphicsSupport){
- let groundTexture=null;
+ let groundTexture=null,allocations=0,releases=0;
  function prepareGroundTexture(){
   if(groundTexture)return true;
   const size=128,texture=gl.createTexture();
   if(!texture){graphicsSupport.ground=false;return false}
-  gl.bindTexture(gl.TEXTURE_2D,texture);
+  allocations++;gl.bindTexture(gl.TEXTURE_2D,texture);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,size,size,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,groundNoise(size));
   gl.generateMipmap(gl.TEXTURE_2D);
-  if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);graphicsSupport.ground=false;return false}
+  if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);releases++;graphicsSupport.ground=false;return false}
   groundTexture=texture;
   gl.uniform1i(loc.uGroundNoise,0);
   return true;
@@ -89,7 +89,7 @@ const ParkLighting=(()=>{
  state.lighting=lighting;state.sun=sun;state.directional=directional;state.reflection=reflection;state.ground=ground;
  return state;
  }
- return {apply};
+ return {apply,resources:()=>({textures:Number(!!groundTexture),bytes:groundTexture?43690:0,allocations,releases})};
  }
  return {daylight,sunShadow,sunlight,groundNoise,create};
 })();

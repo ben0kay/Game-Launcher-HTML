@@ -16,16 +16,20 @@ const ParkMeshBuffers=(()=>{
   bytes[offset+3]=material;
  }
  function create(gl){
-  let bufferBytes=0,prof=null;
+  let bufferBytes=0,prof=null,allocations=0,releases=0;
   const bufferSizes=new Map();
-  const createBuffer=()=>gl.createBuffer();
+  function createBuffer(){
+  const buffer=gl.createBuffer();
+  if(buffer){allocations++;bufferSizes.set(buffer,0)}
+  return buffer;
+ }
  function bufferUpload(buffer,data,usage){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,usage);
   const bytes=data.byteLength;prof?.count('uploadBytes',bytes);
   bufferBytes+=bytes-(bufferSizes.get(buffer)??0);bufferSizes.set(buffer,bytes);
  }
  function releaseBuffer(buffer){
-  bufferBytes-=bufferSizes.get(buffer)??0;bufferSizes.delete(buffer);gl.deleteBuffer(buffer);
+  bufferBytes-=bufferSizes.get(buffer)??0;if(bufferSizes.delete(buffer))releases++;gl.deleteBuffer(buffer);
  }
 
  function upload(verts,auxiliary,existing=null,usage=gl.STATIC_DRAW){
@@ -68,7 +72,7 @@ const ParkMeshBuffers=(()=>{
   releaseMesh(mesh);
   return upload(make);
  }
- return {setProfiler(value){prof=value},createBuffer,bufferUpload,upload,bindAttributes,releaseBuffer,releaseMesh,replace,get bufferBytes(){return bufferBytes}};
+ return {resources:()=>({live:bufferSizes.size,bytes:bufferBytes,allocations,releases}),setProfiler(value){prof=value},createBuffer,bufferUpload,upload,bindAttributes,releaseBuffer,releaseMesh,replace,get bufferBytes(){return bufferBytes}};
  }
  return {create,vertexStride,gpuStride,writeNormal};
 })();

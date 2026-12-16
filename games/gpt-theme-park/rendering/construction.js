@@ -280,7 +280,7 @@ const ParkConstructionRenderer=(()=>{
   }
   for(const site of celebrations.values())drawCelebration(mesh,site);
  }
- return {hoardingPanels,hoardingAnimating,celebrationAnimating,clearCelebrations,clearStages,prune,update,drawBuilding,drawBarriers,drawSmoke,smokeAnimating,clearSmoke};
+ return {resources:()=>({stages:constructionMeshes.size,hoarding:hoardingMeshes.size}),hoardingPanels,hoardingAnimating,celebrationAnimating,clearCelebrations,clearStages,prune,update,drawBuilding,drawBarriers,drawSmoke,smokeAnimating,clearSmoke};
  }
  return {create};
 })();
