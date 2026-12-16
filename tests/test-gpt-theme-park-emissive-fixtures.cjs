@@ -1,7 +1,5 @@
 'use strict';
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const vm=require('node:vm');
 const path=require('node:path');
 const root=path.resolve(__dirname,'../games/gpt-theme-park');
 const requirePark=file=>require(path.join(root,file));
@@ -19,15 +17,11 @@ values.clear();
 lighting.apply(false,1260,{},false,800,45);
 assert(!values.has('fixtureGlow'));
 
-const context=vm.createContext({ParkSceneryTools:requirePark('assets/models/scenery-tools.js')});
-for(const file of ['decor.js','shops.js']){
- vm.runInContext(fs.readFileSync(path.join(root,'assets/models',file),'utf8'),context);
-}
+// Material behavior uses the production CommonJS facades; classic script order has its own startup regression.
 let vertices=[];
 const geometry=Geometry.create(()=>vertices);
-const fixtures=vm.runInContext('({decor:ParkDecorModels.create,shops:ParkShopModels.create})',context);
-const decor=fixtures.decor(geometry,context.ParkSceneryTools);
-const shops=fixtures.shops(geometry,Model);
+const decor=requirePark('assets/models/decor.js').create(geometry,requirePark('assets/models/scenery-tools.js'));
+const shops=requirePark('assets/models/shops.js').create(geometry,Model);
 for(const build of [()=>decor.lamp(0,0),()=>decor.variants.lantern('lantern',0,0),()=>decor.variants.tall_lamp('tall_lamp',0,0),()=>shops.models.lemonadeKiosk.build({x:0,z:0})]){
  vertices=[];
  build();

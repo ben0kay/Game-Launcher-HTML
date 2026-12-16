@@ -20,7 +20,8 @@ assert.equal(M.shopPlacement(park,'burger',t,2,map,true).rot,2,'manual rotation 
 const b=M.place(park,'burger',16,35).build;
 const moved=M.structureMovePlan(park,b,point(21,35),2,undefined,true);
 assert(moved.ok);assert.equal(moved.build.rot,2);
-const rotate=app.slice(app.indexOf(' function rotateBuild('),app.indexOf(" $('staff-close').onclick"));
+// Only the production rotation function belongs in this isolated input harness.
+const rotate=app.match(/^ function rotateBuild\([^\n]+$/m)?.[0];assert(rotate);
 const Input=require('../games/gpt-theme-park/ui/input/gestures.js');
 const handlers={},zooms=[],updates=[],pans=[],orbits=[],placements=[];
 const api=vm.runInNewContext(`(()=>{

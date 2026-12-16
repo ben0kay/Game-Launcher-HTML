@@ -39,7 +39,7 @@ assert.deepEqual(M.prefs(JSON.parse(JSON.stringify(effects))),effects);
 
 const source=require('./helpers/gpt-theme-park-scene.cjs')();
 const canvas={getContext:()=>null};
-const context=vm.createContext({document:{getElementById:()=>canvas}});
+const context=vm.createContext({...require('./helpers/gpt-theme-park-scene.cjs').globals,document:{getElementById:()=>canvas}});
 vm.runInContext(source,context);
 const {sunlight,groundNoise}=vm.runInContext('ParkScene',context);
 const noise=groundNoise();

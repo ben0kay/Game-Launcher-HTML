@@ -4,6 +4,7 @@ const root=path.join(__dirname,'../games/gpt-theme-park');
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const Demolition=require(path.join(root,'ui/placement/demolition.js'));
 const Assignments=require(path.join(root,'simulation/staff/assignments.js'));
+const ParkSecurityCameras=require(path.join(root,'simulation/security/cameras.js'));
 const from=app.indexOf(' const demolition=ParkDemolition.connect('),to=app.indexOf(' const {requestDemolition}=demolition;',from);
 const moveFrom=app.indexOf(' function commitMove('),moveTo=app.indexOf(' function trashStructure()',moveFrom);
 assert(from>=0&&to>from&&moveFrom>=0&&moveTo>moveFrom);
@@ -20,7 +21,7 @@ const M={items:{restaurant:{name:'Garden Restaurant'},carousel:{name:'Carousel',
   const paths=removed.filter(o=>['queue','plaza'].includes(o.id)).length;
   return {ok:true,removed,builds:park.builds.filter(o=>!removed.includes(o)),paths,objects:removed.length-paths,attached:removed.includes(queue)&&!objects.includes(queue)?1:0}}};
 const crew={protects:()=>blocked,protectsAccess:()=>false},visitors={canRemoveBatch:()=>true};
-const deps={ParkDemolition:Demolition,$,M,demolitionDialog:dialog,state,crew,visitors,
+const deps={ParkDemolition:Demolition,ParkSecurityCameras,$,M,demolitionDialog:dialog,state,crew,visitors,
  pathFX:{clear(){}},growthFX:{clear(){}},rebuild:()=>rebuilds++,updateGhost(){},invalidate(){},toast:s=>notice=s,
  closeStructure:()=>clears++};
 const build=new Function(...Object.keys(deps),'let moving=null,fx=null,growthFrame=null,lastPointer=null;let selectedStructure=state.builds[0];\n'+app.slice(from,to)+'\nreturn demolition;');
@@ -37,7 +38,7 @@ tool.requestDemolition([paving],false);assert(!dialog.open&&!state.builds.includ
 state.builds.push(restaurant);tool.requestDemolition([restaurant],false);state.builds.pop();$('demolition-confirm').onclick();assert(!dialog.open&&/Selection changed/.test(notice));assert.equal(rebuilds,3);
 // Verify the actual move callback invokes the assignment remapper.
 const relocated={...ride,x:20,z:21};state.builds=[ride];
-const moveDeps={M,state,moving:{build:ride,touchTarget:null},movePlan:()=>({ok:true,build:relocated,builds:[relocated]}),canEditStructure:()=>true,
+const moveDeps={M,state,ParkSecurityCameras,moving:{build:ride,touchTarget:null},movePlan:()=>({ok:true,build:relocated,builds:[relocated]}),canEditStructure:()=>true,
  pathFX:deps.pathFX,growthFX:deps.growthFX,clearTool(){},rebuild:deps.rebuild,selectStructure(){},toast:deps.toast,updateGhost(){},invalidate(){}};
 new Function(...Object.keys(moveDeps),'let fx=null,growthFrame=null;\n'+app.slice(moveFrom,moveTo)+'\ncommitMove(null,false,{x:20,z:21});')(...Object.values(moveDeps));
 assert.equal(state.staff[0].assignment.owner,'20:21');assert.strictEqual(state.builds[0],relocated);assert.equal(rebuilds,4);
