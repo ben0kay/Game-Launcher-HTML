@@ -7,7 +7,6 @@ function createNavigation({app,links,menus}=applications){
   main:{className:'portal-nav',label:'Main navigation',links:links('main')},
   serviceMonitor:{className:'portal-subnav',label:'Service Monitor sections',links:links('serviceMonitor')},
   tools:{className:'portal-subnav',label:'Tools sections',links:links('tools')},
-  techdesk:{className:'portal-subnav',label:'TechDesk sections',links:links('techdesk')},
   deals:{className:'portal-subnav',label:'Deals & Savings sections',links:links('deals')},
   markets:{className:'portal-subnav',label:'Stock Market sections',links:links('markets')},
   utilities:{className:'portal-subnav',label:'Utility Toolbox sections',links:links('utilities')},
@@ -54,8 +53,8 @@ function createNavigation({app,links,menus}=applications){
  add('stock-market-roadmap','stock-market',[['markets','stock-market-roadmap']],'true');
  add('deals','deals',[['deals','deals']]);
  add('deals-roadmap','deals',[['deals','deals-roadmap']],'true');
- add('techdesk','utility-toolbox',[['tools','techdesk'],['techdesk','techdesk']],'true');
- add('techdesk-roadmap','utility-toolbox',[['tools','techdesk','true'],['techdesk','techdesk-roadmap']],'true');
+ add('techdesk','utility-toolbox',[['tools','techdesk']],'true');
+ add('techdesk-roadmap','utility-toolbox',[['tools','techdesk','true']],'true');
  add('service-monitor','home',[['serviceMonitor','service-monitor']],'true');
  add('service-monitor-roadmap','home',[['serviceMonitor','service-monitor-roadmap']],'true');
  const brand={name:"BEN'S NEXUS",home:app('home').file,icon:'nexus-icon.svg',width:34,height:34};

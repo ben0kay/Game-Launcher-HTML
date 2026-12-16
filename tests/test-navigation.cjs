@@ -27,7 +27,7 @@ assert.equal(routes['news-roadmap.html'][1].active,null);
 assert.equal(routes['recipes.html'][1].group,'recipes');
 assert.deepEqual(groups.tools.links.map(([href,label])=>[href,label]),[['utility-toolbox.html','Utility Toolbox'],['techdesk/index.html','TechDesk'],['gps.html','GPS']]);
 assert(groups.main.links.some(([href,label])=>href==='utility-toolbox.html'&&label==='Tools'));assert(!groups.main.links.some(([href])=>['gps.html','techdesk/index.html'].includes(href)));
-for(const [file,active,local] of [['utility-toolbox.html','utility-toolbox.html','utilities'],['utility-toolbox-roadmap.html','utility-toolbox.html','utilities'],['techdesk/index.html','techdesk/index.html','techdesk'],['techdesk/roadmap.html','techdesk/index.html','techdesk'],['gps.html','gps.html',null]]){const specs=routes[file];assert.equal(specs[0].active,'utility-toolbox.html');assert.equal(specs[1].group,'tools');assert.equal(specs[1].active,active);assert.equal(specs[2]?.group,local||undefined);}
+for(const [file,active,local] of [['utility-toolbox.html','utility-toolbox.html','utilities'],['utility-toolbox-roadmap.html','utility-toolbox.html','utilities'],['techdesk/index.html','techdesk/index.html',null],['techdesk/roadmap.html','techdesk/index.html',null],['gps.html','gps.html',null]]){const specs=routes[file];assert.equal(specs[0].active,'utility-toolbox.html');assert.equal(specs[1].group,'tools');assert.equal(specs[1].active,active);assert.equal(specs[2]?.group,local||undefined);}
 const kitchen=read('recipes.html'),app=read('kitchen/app.js');
 assert(kitchen.includes('href="recipes.html#recipes" id="recipeTab" aria-controls="recipeView" aria-current="page"'));
 assert(kitchen.includes('href="recipes.html#groceries" id="groceryTab" aria-controls="groceryView"'));
