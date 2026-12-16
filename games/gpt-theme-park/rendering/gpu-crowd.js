@@ -75,6 +75,20 @@ const ParkGpuCrowd=(()=>{
   const groups=new Map(),accepted=new Set(),candidates=new Map(),batches=[],visibleTemplates=new Set(),resolved=[];
   let instances=new Float32Array(0),scratch=new Float32Array(0);
   let consolidated=false,packing=false,pageSize=PAGE_SIZE,compactionMoves=0;
+  // Retain ordered membership only, not moving transforms. Compare the same
+  // inputs the grouping pass would consume; no simulation events or second
+  // population owner. Arrays are bounded by the last submitted crowd.
+  let retaining=false,retainedValid=false;
+  const retainedPeople=[],retainedTemplates=[],retainedSupport=[];
+  function invalidateMembership(){retainedValid=false;retainedPeople.length=retainedTemplates.length=retainedSupport.length=0}
+  function membershipMatches(people,templates){
+   if(!retainedValid||people.length!==retainedPeople.length)return false;
+   for(let i=0;i<people.length;i++){
+    const g=people[i];
+    if(g!==retainedPeople[i]||templates[i]!==retainedTemplates[i]||!!supportedPose(g)!==retainedSupport[i])return false;
+   }
+   return true;
+  }
   function initialize(){
    if(failed)return false;if(program)return true;
    const stages=[];
@@ -98,6 +112,7 @@ const ParkGpuCrowd=(()=>{
   }
   function releasePage(page){gl.deleteTexture(page.texture);atlasBytes-=page.bytes}
   function clear(){
+   invalidateMembership();
    for(const group of groups.values()){for(const page of group.pages)releasePage(page);buffers.releaseBuffer(group.index)}
    groups.clear();candidates.clear();accepted.clear();visibleTemplates.clear();resolved.length=0;batches.length=0;atlasBytes=0;
    if(instanceBuffer){buffers.releaseBuffer(instanceBuffer);instanceBuffer=null}
@@ -118,6 +133,7 @@ const ParkGpuCrowd=(()=>{
   function retireTemplate(template){
    const n=template.length/vertexStride,group=groups.get(n),entry=group?.entries.get(template);
    if(!entry)return false;
+   invalidateMembership();
    const page=entry.page;group.entries.delete(template);page.free.push(entry.slot);page.used--;
    if(!page.used){releasePage(page);group.pages.splice(group.pages.indexOf(page),1)}
    if(!group.pages.length){buffers.releaseBuffer(group.index);groups.delete(n)}
@@ -204,16 +220,31 @@ const ParkGpuCrowd=(()=>{
    return moved;
   }
   function prepare(people,templates,active,animate,prof,populationChanged=true){
-   accepted.clear();batches.length=0;candidates.clear();visibleTemplates.clear();frame++;compactionMoves=0;
-   if(!initialize()){prof?.count('gpuUnavailable',1);return accepted}
+   frame++;compactionMoves=0;
+   if(!initialize()){invalidateMembership();accepted.clear();batches.length=0;prof?.count('gpuUnavailable',1);return accepted}
    const pruneMark=prof?.mark();
-   if(populationChanged){prune(active,prof?.simulation);prof?.count('gpuPrunePasses',1)}
+   if(populationChanged){invalidateMembership();prune(active,prof?.simulation);prof?.count('gpuPrunePasses',1)}
    prof?.end('gpuPrune',pruneMark);
    const groupMark=prof?.mark();
+   // Keep the existing bounded compaction cadence and retry failed allocations
+   // through the normal path. Stable frames replace grouping/assignment with
+   // one ordered identity/template/pose-eligibility comparison.
+   if(retaining&&!populationChanged&&frame%30!==0&&membershipMatches(people,templates)){
+    for(const group of groups.values())for(const page of group.pages)if(page.people.length)page.lastSeen=frame;
+    prof?.end('gpuGroup',groupMark);
+    prof?.count('gpuBatchReuseFrames',1);prof?.count('gpuBatchReusedInstances',accepted.size);
+    reportAtlas(prof);
+    return accepted;
+   }
+   invalidateMembership();
+   accepted.clear();batches.length=0;candidates.clear();visibleTemplates.clear();
+   let retainable=retaining;
+   prof?.count('gpuBatchRebuildFrames',1);
    for(const group of groups.values())for(const page of group.pages){page.people.length=0;page.visible=0}
    for(let i=0;i<people.length;i++){
-    const g=people[i],t=templates[i],n=t.length/vertexStride;
-    if(!supportedPose(g)||!Number.isInteger(n)||n<3||n>maxSize)continue;
+    const g=people[i],t=templates[i],n=t.length/vertexStride,supported=!!supportedPose(g);
+    if(retaining){retainedPeople.push(g);retainedTemplates.push(t);retainedSupport.push(supported)}
+    if(!supported||!Number.isInteger(n)||n<3||n>maxSize)continue;
     if(!candidates.has(n))candidates.set(n,[]);candidates.get(n).push(i);visibleTemplates.add(t);
    }
    prof?.end('gpuGroup',groupMark);
@@ -221,7 +252,7 @@ const ParkGpuCrowd=(()=>{
    try{
     for(const [n,ids] of candidates){
      if(ids.length<2)continue;
-     const group=groupFor(n);if(!group)continue;
+     const group=groupFor(n);if(!group){retainable=false;continue;}
      if(packing&&frame%30===0&&compactionMoves<COMPACT_LIMIT)compactionMoves+=compact(group,prof,COMPACT_LIMIT-compactionMoves);
      let missing=ids.length;
      // Resolve existing entries once. Only new templates need allocation.
@@ -231,14 +262,19 @@ const ParkGpuCrowd=(()=>{
       let e=packing?resolved[i]:undefined;
       if(e)e.page.lastSeen=frame;
       else{e=entry(group,t,g,prof,packing?missing:ids.length-j);if(packing)missing--}
-      if(e)e.page.people.push(g,e.slot);
+      if(e)e.page.people.push(g,e.slot);else retainable=false;
      }
      // Flat person/slot pairs reuse the page's existing array, avoiding one
      // temporary object per instance. Preserve the same batch/instance order.
      for(const page of group.pages)if(page.people.length>=4){batches.push({group,page});for(let i=0;i<page.people.length;i+=2)accepted.add(page.people[i])}
     }
-   }catch(error){clear();failed=true;prof?.count('gpuUnavailable',1)}
+   }catch(error){retainable=false;clear();failed=true;prof?.count('gpuUnavailable',1)}
    finally{resolved.length=0;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);prof?.end('gpuAssign',assignMark)}
+   if(retainable)retainedValid=true;else invalidateMembership();
+   reportAtlas(prof);
+   return accepted;
+  }
+  function reportAtlas(prof){
    prof?.count('gpuAtlasBytes',atlasBytes);prof?.count('gpuAtlasBudgetBytes',budget);prof?.count('gpuEnhanced',enhanced?1:0);prof?.count('gpuInstances',accepted.size);prof?.count('gpuBatches',batches.length);
    if(prof){
     let pages=0,slots=0,used=0,partial=0,singletons=0,visiblePages=0;
@@ -252,7 +288,6 @@ const ParkGpuCrowd=(()=>{
     prof.count('gpuGeometryGroups',groups.size);prof.count('gpuAtlasPages',pages);prof.count('gpuAtlasSlots',slots);prof.count('gpuAtlasUsedSlots',used);
     prof.count('gpuAtlasPartialPages',partial);prof.count('gpuAtlasVisiblePages',visiblePages);prof.count('gpuSingletonPages',singletons);prof.count('gpuAtlasCompactionMoves',compactionMoves);prof.count('gpuAtlasPageCapacity',capacityLimit());
    }
-   return accepted;
   }
   function ensureInstances(needed){if(instances.length<needed)instances=new Float32Array(Math.max(needed,instances.length*2,256))}
   function uploadInstances(needed,prof){
@@ -308,11 +343,13 @@ const ParkGpuCrowd=(()=>{
   function setBudget(value=BUDGET){
    const next=Number.isSafeInteger(value)&&value>0&&value<=1024*1048576?value:BUDGET;
    if(next===budget)return;
-   budget=next;if(atlasBytes>budget)clear();
+   invalidateMembership();budget=next;if(atlasBytes>budget)clear();
   }
-  function setBatchOptions({singleUpload=false,pack=false,pageCapacity=PAGE_SIZE}={}){
+  function setBatchOptions({singleUpload=false,pack=false,pageCapacity=PAGE_SIZE,retainMembership=false}={}){
    const next=pack?pageSizeOption(pageCapacity):PAGE_SIZE;
    if(next!==pageSize||!!pack!==packing){clear();pageSize=next;packing=!!pack}
+   const retain=!!pack&&!!retainMembership;
+   if(retain!==retaining){invalidateMembership();retaining=retain}
    consolidated=!!singleUpload;
   }
   return {prepare,draw,clear,configure,setBudget,setBatchOptions,retireTemplate,get atlasBytes(){return atlasBytes},get budget(){return budget}};

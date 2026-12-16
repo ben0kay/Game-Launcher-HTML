@@ -147,3 +147,50 @@ pairMeshes[0]=t(3);assert.equal(wardrobe.prepare(pair,pairMeshes,pairIds,true,pr
 assert.equal(textureUploads.length,wardrobeUploads+1,'only replacement uploaded');
 assert(wardrobe.retireTemplate(pairMeshes[0]));assert(wardrobe.retireTemplate(pairMeshes[1]));assert.equal(wardrobe.atlasBytes,0);wardrobe.clear();
 console.log('MERCH-01 targeted atlas retirement, slot reuse and empty-page cleanup passed.');
+
+// ASTRA-04C.1: retained ordered GPU membership, with original rebuild fallback.
+{
+ const original=G.create(fake,buffers,B),retained=G.create(fake,buffers,B);
+ const setOptions=(renderer,retainMembership)=>renderer.setBatchOptions({singleUpload:true,pack:true,pageCapacity:128,retainMembership});
+ setOptions(original,false);setOptions(retained,true);
+ const members=Array.from({length:8},(_,i)=>g(10000+i)),meshes=members.map((_,i)=>t(i)),live=new Map(members.map(v=>[v.id,v]));
+ let visible=members.slice(),shownMeshes=meshes.slice(),changed=true,expectReuse=false,reused=0,rebuilds=0;
+ function step(){
+  const report={},p={mark:()=>0,end(){},count(k,v){report[k]=(report[k]??0)+v}};
+  const old=original.prepare(visible,shownMeshes,live,true,null,changed);
+  const next=retained.prepare(visible,shownMeshes,live,true,p,changed);
+  assert.deepEqual([...next],[...old],'accepted membership and order');
+  const begin=bufferUploads.length,oldDraw=original.draw(view,100,100,[1,1,1],true,null,restore),oldData=bufferUploads.slice(begin).flat();
+  const from=bufferUploads.length,nextDraw=retained.draw(view,100,100,[1,1,1],true,null,restore);
+  assert.deepEqual(nextDraw,oldDraw,'batch and triangle parity');assert.deepEqual(bufferUploads.slice(from).flat(),oldData,'dynamic transforms and slot parity');
+  assert.equal(report.gpuBatchReuseFrames??0,expectReuse?1:0);
+  assert.equal(report.gpuBatchRebuildFrames??0,expectReuse?0:1);
+  reused+=report.gpuBatchReuseFrames??0;rebuilds+=report.gpuBatchRebuildFrames??0;
+  changed=false;
+ }
+ step();
+ expectReuse=true;
+ for(let i=0;i<8;i++){members[0].x+=.25;members[1].heading+=.01;members[2].walk+=.1;step()}
+ expectReuse=false;visible=members.slice(1);shownMeshes=meshes.slice(1);step(); // hidden indoors or off screen
+ expectReuse=true;step();
+ expectReuse=false;visible=members.slice();shownMeshes=meshes.slice();step(); // visible again
+ expectReuse=true;step();
+ expectReuse=false;members[0].rideBasis={};step(); // unsupported pose falls back
+ expectReuse=true;step();
+ expectReuse=false;delete members[0].rideBasis;step();
+ assert(original.retireTemplate(meshes[1]));assert(retained.retireTemplate(meshes[1]));meshes[1]=t(99);shownMeshes=meshes.slice();step(); // appearance change
+ expectReuse=true;step();
+ expectReuse=false;members[2]=g(members[2].id);meshes[2]=t(88);live.set(members[2].id,members[2]);visible=members.slice();shownMeshes=meshes.slice();changed=true;step(); // same-ID replacement
+ expectReuse=true;step();
+ expectReuse=false;setOptions(retained,false);step();step();
+ setOptions(retained,true);step();expectReuse=true;step();
+ // Periodic compaction cadence is preserved, even on stable input.
+ for(let i=25;i<=31;i++){expectReuse=i!==30;step()}
+ expectReuse=false;retained.clear();original.clear();step();
+ expectReuse=true;step();
+ expectReuse=false;retained.setBudget(1);original.setBudget(1);step();
+ retained.setBudget(G.BUDGET);original.setBudget(G.BUDGET);step();
+ assert(reused>0&&rebuilds>0);
+ retained.clear();original.clear();
+ console.log('ASTRA retained GPU membership, movement bytes, visibility, pose, appearance, identity, switch, compaction and budget parity passed.');
+}

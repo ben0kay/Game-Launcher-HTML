@@ -586,7 +586,7 @@ const ParkScene=(()=>{
  if(gpu&&!ultra){
   gpu.configure(directional||reflection>0);
   const optimized=diag?.optimizedGpuBatching!==false;
-  gpu.setBatchOptions({singleUpload:optimized,pack:!!diag&&optimized,pageCapacity:diag?.gpuAtlasPageSize});
+  gpu.setBatchOptions({singleUpload:optimized,pack:!!diag&&optimized,pageCapacity:diag?.gpuAtlasPageSize,retainMembership:astraOptimization&&!capturing});
  }
  if(guests.length&&diag?.crowd!==false){
   buffers.setProfiler?.(crowdProf);

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.630
+# GPT Theme Park — v0.5.631
+
+Retained GPU batch membership — v0.5.631: ASTRA-04C.1 retains ordered visible GPU batch/page/slot membership when the same people, templates and pose eligibility are submitted. Replaces grouping and assignment on stable frames with a single comparison; changed frames rebuild using the original path (not yet per-character event-driven membership). Population/appearance retirement, atlas settings, renderer clear, capture views, unsupported poses and bounded compaction preserve their existing invalidation or fallback. Failed allocations retry. Master Astra OFF restores the original path. Character templates, simulation, draw frequency, GPU instance packing, visibility and LOD unchanged. Focused reports include gpuBatchReuseFrames, gpuBatchRebuildFrames and gpuBatchReusedInstances. Actual device savings pending.
 
 HUD-01A — v0.5.630: mouse-capable desktop normal play centres the building categories and Favorites above a thin full-width bottom helper strip, with a separate right-aligned four-tool shortcut dock. At narrower desktop widths the shortcut dock moves onto its own row to avoid clipping. Hide redundant normal-play desktop camera buttons and hide camera rotation/zoom/presets in mouse placement; retain contextual Done, Rotate and other construction controls, touch layouts, IDs and handlers. CSS-only layout change; no gameplay, save or simulation changes. Browser verification pending. HUD-01B (visual styling) and HUD-01C (further contextual polish) remain planned.
 

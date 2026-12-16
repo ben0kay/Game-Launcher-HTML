@@ -30,7 +30,7 @@ const ParkPerformance=(()=>{
  }
  const rebuildKeys=['ride','queue','access','static','water','details','pathFx','coasterArt'];
  const slowCounters=['visitorSteps','visitorUpdates','visitorArrivals','visitorDepartures','visitorsAdded','visitorsRemoved',
-  ...needsCauses.map(cause=>'visitorNeeds_'+cause),'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','uploadBytes','gpuTemplateUploadBytes',
+  ...needsCauses.map(cause=>'visitorNeeds_'+cause),'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','gpuBatchReuseFrames','gpuBatchRebuildFrames','gpuBatchReusedInstances','uploadBytes','gpuTemplateUploadBytes',
   'gpuInstanceUploadBytes','gpuInstanceUploadCalls','cpuInstances','cpuFallbackInstances','gpuFallbackDraws','gpuUnavailable',
   'hudRefreshes','staticChunksRebuilt','staticChunksRemoved','staticProfileChunksRebuilt','animationDispatchChecks','animationDispatchSkipped','animationCandidateSyncChecks'];
  const frameCounters=[...slowCounters,...rebuildKeys.map(key=>key+'Rebuilds')];
@@ -95,7 +95,7 @@ const ParkPerformance=(()=>{
     interpolationCpuSampleMs:round(sum(samples,s=>s.times?.interpolationSample??0)),
     interpolationCpuSamples:sum(samples,s=>s.interpolationTimingSamples??0)
    },
-   crowdBreakdownMs:Object.fromEntries(breakdownKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])),crowdPopulationChanges:sum(samples,s=>s.crowdPopulationChanges??0),gpuPrunePasses:sum(samples,s=>s.gpuPrunePasses??0),
+   crowdBreakdownMs:Object.fromEntries(breakdownKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])),crowdPopulationChanges:sum(samples,s=>s.crowdPopulationChanges??0),gpuPrunePasses:sum(samples,s=>s.gpuPrunePasses??0),gpuBatchReuseFrames:sum(samples,s=>s.gpuBatchReuseFrames??0),gpuBatchRebuildFrames:sum(samples,s=>s.gpuBatchRebuildFrames??0),gpuBatchReusedInstances:sum(samples,s=>s.gpuBatchReusedInstances??0),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
    lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,lodUltraPeople:latest?.lodUltraPeople??0,
    lodTransitions:sum(samples,s=>s.lodTransitions??0),lodMaxTransitionsPerFrame:samples.reduce((max,s)=>Math.max(max,s.lodTransitions??0),0),lodPending:latest?.lodPending??0,
