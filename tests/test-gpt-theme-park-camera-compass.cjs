@@ -17,7 +17,25 @@ zprior=zoomWrites;zoom=3.349;compass.paint(true);assert.equal(zoomLabel.textCont
 zprior=zoomWrites;zoom=3.348;compass.paint(true);assert.equal(zoomWrites,zprior);
 compass.paint(false);assert.equal(root.hidden,true);click();assert.equal(resets,1);
 yaw=NaN;compass.paint(true);assert.equal(root.hidden,true);
-const dock={getBoundingClientRect:()=>({height:60,top:700,right:1190})};
-compass.layout(dock,null,1200,800);assert.equal(root.style['--compass-bottom'],'108px');
-compass.layout(dock,null,1500,800);assert.equal(root.style['--compass-bottom'],'8px');
+let footerTop=680,layoutWrites=0,footerReads=0;
+const setProperty=root.style.setProperty;
+root.style.setProperty=function(k,v){layoutWrites++;setProperty.call(this,k,v)};
+const box=(left,right,top,height)=>({getBoundingClientRect:()=>({left,right,top,height,width:right-left})});
+const toolbar=box(200,1000,720,48),shortcuts=box(1010,1190,720,48),status=box(0,1200,772,28);
+const hiddenCamera=box(0,1200,0,0);
+const footer={
+ getBoundingClientRect(){footerReads++;return {left:0,right:1200,top:footerTop,height:800-footerTop,width:1200}},
+ querySelectorAll(selector){assert(!selector.includes('.panel'),'inspectors are excluded');return [toolbar,shortcuts,status,hiddenCamera]}
+};
+compass.layout(footer,null,1200,800);assert.equal(root.style['--compass-bottom'],'88px');
+const before=layoutWrites;
+footerTop=300;compass.layout(footer,null,1200,800);
+assert.equal(root.style['--compass-bottom'],'88px','opening an inspector does not lift the compass');
+assert.equal(layoutWrites,before,'inspector change does not rewrite position');
+assert.equal(footerReads,0,'footer bounds are never read');
+compass.layout(footer,null,1500,800);assert.equal(root.style['--compass-bottom'],'8px');
+const placement=box(500,1190,650,140);placement.hidden=false;
+compass.layout(footer,placement,1200,800);assert.equal(root.style['--compass-bottom'],'158px','active placement still clears its controls');
+placement.hidden=true;compass.layout(footer,placement,1200,800);assert.equal(root.style['--compass-bottom'],'88px');
+compass.layout(null,null,1200,800);assert.equal(root.style['--compass-bottom'],'8px');
 console.log('Theme Park compass: fixed cardinal labels, rotating needle, zoom and actual 2D state, hidden mode, layout and no redundant writes passed.');

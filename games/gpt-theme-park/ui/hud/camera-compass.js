@@ -23,10 +23,16 @@ const ParkCameraCompass=(()=>{
    }
   }
   function layout(footer,placement,width,height){
-   const dock=placement&&!placement.hidden?placement:footer;
-   const rect=dock?.getBoundingClientRect();
-   // Stay in the corner when clear; lift above a dock that extends into it.
-   const bottom=rect&&rect.height>0&&rect.right>width-116?Math.max(8,Math.ceil(height-rect.top+8)):8;
+   // Only the permanent bottom controls reserve corner space. The footer also
+   // contains expanding inspectors/catalogues, which must not move the compass.
+   const docks=placement&&!placement.hidden?[placement]:
+    footer?.querySelectorAll('.bottom-tools,.build-shortcut-dock,.camera-tools,.build-status,.access-legend')??[];
+   let bottom=8;
+   for(const dock of docks){
+    const rect=dock.getBoundingClientRect();
+    if(rect.height>0&&rect.width>0&&rect.right>width-116&&rect.left<width)
+     bottom=Math.max(bottom,Math.ceil(height-rect.top+8));
+   }
    if(bottom!==lastBottom){lastBottom=bottom;root.style.setProperty('--compass-bottom',bottom+'px')}
   }
   return {paint,layout};

@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Camera HUD — v0.5.637: compass and zoom readout reserve space for visible bottom navigation/status controls, not the encompassing footer whose height changes with inspectors or catalogue panels. Active placement HUD clearance remains intact. Existing compass reset, zoom and 2D/3D indicator retained. No new per-frame work. Browser verification pending.
+
 UI — v0.5.636: the saved park browser uses a responsive square-card grid (four columns above 820 px, three at medium widths and two at 600 px or below). Map names, park date, guest count and rating remain visible; long content can expand a card instead of clipping. Native radio selection, keyboard navigation, existing load/save behavior and compatibility are unchanged. Browser verification pending.
 
 RES-UI-04 — v0.5.635: widen the shared Research & Development dialog from 960 to 1440 px subject to viewport limits; replace stacked category lanes with a bottom-up technology atlas, central decorative hub, registry-driven horizontal field branches and upward prerequisite ranks. Curved research/blueprint links distinguish satisfied dependencies; decorative category routes are separate. First view/reset fits width (bounded zoom) and anchors to the bottom, preserving pan/zoom, list view, concealment and purchase logic. No simulation or save changes. Browser verification pending.

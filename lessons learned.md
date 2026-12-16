@@ -34,3 +34,10 @@ Read this file before starting repository changes. Record resolved regressions h
 - **Cause:** WILD-17A looked up `play-as-visitor`, absent from HTML, then assigned `.hidden` on null before the final `refreshLoad();ensureFrame()` calls. Browser smoke reported the null assignment.
 - **Fix:** Restore the required button, initially hidden, under the existing desktop capability policy. No storage changes.
 - **Prevention:** Startup test verifies literal app `$()` lookups against shell IDs; browser smoke must exercise initialization, not merely parse scripts.
+
+## LL-005 — Camera HUD follows expanding inspector
+
+- **Code correction:** 2026-12-16, GPT Theme Park v0.5.637; browser verification pending.
+- **Cause:** Compass clearance measured the entire bottom footer, which contains inspectors and catalogue panels, rather than its fixed navigation controls.
+- **Fix:** Measure only visible bottom controls during normal play; preserve active placement clearance. Keep camera HUD separate from panel geometry.
+- **Prevention:** Regression fixture changes footer height without changing toolbar bounds and verifies no compass position write. Check inspector open/close at desktop and mobile widths.

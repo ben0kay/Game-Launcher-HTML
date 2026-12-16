@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.636
+# GPT Theme Park — v0.5.637
+
+Camera HUD — v0.5.637: compass and zoom readout reserve space for visible bottom navigation/status controls, not the encompassing footer whose height changes with inspectors or catalogue panels. Active placement HUD clearance remains intact. Existing compass reset, zoom and 2D/3D indicator retained. No new per-frame work. Browser verification pending.
 
 UI — v0.5.636: the saved park browser uses a responsive square-card grid (four columns above 820 px, three at medium widths and two at 600 px or below). Map names, park date, guest count and rating remain visible; long content can expand a card instead of clipping. Native radio selection, keyboard navigation, existing load/save behavior and compatibility are unchanged. Browser verification pending.
 

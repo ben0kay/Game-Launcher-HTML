@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.636.map-card-grid';
+const CACHE = PREFIX + 'v0.5.637.camera-hud';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -459,7 +459,7 @@ const assets = new Set([
   'ui/park-map/panel.js?v=2',
   'ui/hud/cleanliness-panel.js?v=3',
   'ui/hud/display.js?v=9',
-  'ui/hud/camera-compass.js?v=2',
+  'ui/hud/camera-compass.js?v=3',
   'persistence/map-dialogs.js?v=3',
   'ui/placement/demolition.js?v=2',
   'ui/menu/cinematic.js?v=6',
