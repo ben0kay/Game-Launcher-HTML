@@ -235,7 +235,7 @@
   syncViewport();
   if(active)pan.focus({preventScroll:true});
  }
- function syncViewport(){personInspector.layout();if(inPark)cameraCompass.layout(document.querySelector('.bottom'),$('placement-hud'),window.innerWidth,window.innerHeight);if(!inPark||!phone.matches){document.body.style.removeProperty('--world-top');document.body.style.removeProperty('--world-height');lastLayout='';return}const top=Math.ceil(document.querySelector('.clock').getBoundingClientRect().bottom+4),bottom=Math.floor(placementActive()?window.innerHeight-6:document.querySelector('.bottom').getBoundingClientRect().top-4),height=Math.max(90,bottom-top),key=top+':'+height;if(key===lastLayout)return;lastLayout=key;document.body.style.setProperty('--world-top',top+'px');document.body.style.setProperty('--world-height',height+'px');lastPointer=null;pathDrag=null;updateGhost();invalidate()}
+ function syncViewport(){layoutToast();personInspector.layout();if(inPark)cameraCompass.layout(document.querySelector('.bottom'),$('placement-hud'),window.innerWidth,window.innerHeight);if(!inPark||!phone.matches){document.body.style.removeProperty('--world-top');document.body.style.removeProperty('--world-height');lastLayout='';return}const top=Math.ceil(document.querySelector('.clock').getBoundingClientRect().bottom+4),bottom=Math.floor(placementActive()?window.innerHeight-6:document.querySelector('.bottom').getBoundingClientRect().top-4),height=Math.max(90,bottom-top),key=top+':'+height;if(key===lastLayout)return;lastLayout=key;document.body.style.setProperty('--world-top',top+'px');document.body.style.setProperty('--world-height',height+'px');lastPointer=null;pathDrag=null;updateGhost();invalidate()}
 
  const titleAnimations=ParkMenuAnimations.create({canvas,screen:$('title-screen'),button:$('title-animation-next'),caption:$('title-scene-caption'),scene:S,invalidate});
  const frames=ParkFrameLoop.create({document,phone,S,getSettings:()=>settings,isInPark:()=>inPark,
@@ -244,7 +244,17 @@
   stopParkAudio,frame,requestAnimationFrame,cancelAnimationFrame,setTimeout,clearTimeout});
  const {ensureFrame}=frames;
  function invalidate(){frames.invalidate()}
- function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
+ // Position only on a notification or an existing HUD layout event, never per frame.
+ function layoutToast(){
+  const notice=$('toast');
+  if(!inPark||notice.hidden)return;
+  const stats=document.querySelector('.stats').getBoundingClientRect();
+  if(stats.height<=0)return;
+  const bottom=phone.matches?Math.max(stats.bottom,document.querySelector('.clock').getBoundingClientRect().bottom+4):stats.bottom;
+  const top=Math.ceil(bottom+8)+'px';
+  if(notice.style.getPropertyValue('--park-toast-top')!==top)notice.style.setProperty('--park-toast-top',top);
+ }
+ function toast(text){$('toast').textContent=text;$('toast').hidden=false;layoutToast();clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  let insight=null;
  const insightNames=['facility','happiness','staff','cleanliness','security','finance','parkmap'];
  const insightMaximize=ParkInsightMaximize.create({$,doc:document,rail:document.querySelector('.park-insights'),names:insightNames,onChange:invalidate});
@@ -1775,7 +1785,7 @@
  document.addEventListener('visibilitychange',()=>{visitors.resetMovementPresentation();soundtrack.setHidden(document.hidden);if(document.hidden){setWeatherRunning(false);personInspector.presentation(false,false);debug?.profiler?.cancel();worldHover.clear();transportUI.validate();stopParkAudio();pathFX.discardCues();frames.cancel()}else invalidate()});
  window.addEventListener('resize',()=>{worldHover.clear();syncViewport();invalidate()});
  window.addEventListener('blur',()=>worldHover.clear());
- if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.clock','.bottom','#placement-hud'])observer.observe(document.querySelector(selector))}
+ if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.stats','.clock','.bottom','#placement-hud'])observer.observe(document.querySelector(selector))}
  document.querySelector('.game-updates').open=!phone.matches;
  const debug=typeof ParkDebug==='undefined'?null:ParkDebug.connect({document,desktop:matchMedia('(min-width:761px) and (hover:hover) and (pointer:fine)'),getPark:()=>state,getVisitors:()=>visitors,model:M,onCash:paintClock,onWeather:paintClock,onUnlock:syncResearchProgress,onBreakdown:()=>paintStructure(true),onSpawn:()=>{frames.dirty=true},invalidate,createGpuCapture:S.createGpuCapture,configuration:()=>({speed:state.speed,settings:{...settings},viewport:{width:canvas.clientWidth,height:canvas.clientHeight},guests:visitors.guests.length,buildings:state.builds.length})});
  refreshLoad();ensureFrame();

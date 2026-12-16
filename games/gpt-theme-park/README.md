@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.632
+# GPT Theme Park — v0.5.633
+
+HUD-01D — v0.5.633: shared transient park action notifications anchor beneath the actual stats bar, with a compact rounded navy bubble, bounded width and pointer-transparent styling. Portrait phones also clear the clock. Reuse the existing HUD layout and resize observer; only measure when a notification is visible. Existing three-second replacement timing, title-screen fallback and separate research discovery notices remain unchanged. No per-frame work, gameplay or save changes. Browser verification pending.
 
 RES-UI-03 — v0.5.632: non-blueprint research details use a compact icon/preview, effect and registry-derived application guidance, with plain cost/time text and no duplicate status or technology name. Retrofits use eligible building Upgrades → Install upgrade; physical add-ons use Place add-on. Existing unmet requirement links, research secrecy and blueprint purchase flow retained. No simulation or save changes. Browser verification pending.
 

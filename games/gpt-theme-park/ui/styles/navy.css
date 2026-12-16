@@ -16,7 +16,8 @@ button{color:var(--ink)}button:focus-visible,select:focus-visible,input:focus-vi
 .access-in{color:#89d3ff}.access-out{color:#ff9b9b}.park-performance{background:#0e1b30ee;color:#c9e8fb;border:1px solid var(--border);border-radius:5px}
 .ride-status-row strong{color:#8edbc0}.ride-status-row button,.dialog-actions button{background:var(--control);border:1px solid var(--border);color:var(--ink);border-radius:6px}.ride-field input,select{background:#101e32;color:var(--ink);border-color:var(--border)}
 dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12px;box-shadow:0 15px 65px #07132688}.dialog-actions .primary{background:#24506e;border-color:#5995b3}.setting{border-color:var(--line)}input[type=checkbox]{accent-color:#60b9dd}
-#toast{background:#142b47;border:1px solid #456887;color:var(--ink);border-radius:8px}
+#toast{box-sizing:border-box;width:max-content;max-width:min(440px,calc(100% - 24px));padding:8px 15px;background:linear-gradient(180deg,#29465e,#172c42);border:1px solid #6c8ca3;border-radius:18px;color:#edf7ff;box-shadow:0 4px 12px #09182766,inset 0 1px #ffffff14;font-size:12px;line-height:1.35;overflow-wrap:anywhere;pointer-events:none}
+body.park-active #toast{top:var(--park-toast-top,64px);bottom:auto}
 @media(min-width:761px){
  #park-screen{padding:10px;gap:6px}.topbar{gap:8px}.park-title{min-width:185px;padding:5px 11px;gap:8px}.park-title .crest{padding:5px}.park-title .crest .icon{width:19px;height:19px}.park-title strong{font-size:13px}.park-title small{font-size:9px}.stats{padding:5px 2px}.stat{padding:1px 17px;gap:7px}.stat b{font-size:15px}.stat .icon{width:19px;height:19px}.square{width:36px;height:36px}.square .icon{width:18px;height:18px}.park-performance{top:51px;right:10px}.mid{gap:8px}.clock{display:flex;align-items:center;min-width:0;gap:10px;padding:4px 7px}.clock-head{padding:0;gap:7px}.clock-head>div{display:flex;align-items:center;gap:7px}.clock-head b{font-size:13px}.clock-head small{font-size:9px}.clock-head>span{display:none}.speed{padding:2px}.speed button{height:25px;min-width:29px}.scenario{max-width:250px;padding:7px 10px;margin-top:18px}.scenario h2{font-size:12px;margin:2px 0}.scenario p{font-size:10px}.scenario .phase{font-size:9px;margin-top:5px}
  .bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);width:min(1150px,100%);margin:auto;gap:3px 5px;align-items:end}.bottom>.panel,.bottom>.access-legend,.bottom>.build-status{grid-column:1/-1}.bottom>.panel{width:100%;padding:6px 9px}.panel-head{margin-bottom:5px}.panel-head h2{font-size:12px}.panel-head button{font-size:18px}.catalogue{grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:4px}.item{padding:5px 8px;min-height:35px}.item .icon{width:18px;height:18px}.item strong{font-size:11px}.item small{font-size:9px}
@@ -188,7 +189,7 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 /* Touch placement: compact, non-blocking guidance and a generous queue grab point. */
 .ride-world-marker.queue-handle{width:27px;height:27px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #d6f5ff;background:#21678a;color:#fff;font-size:16px;font-weight:900;box-shadow:0 0 0 3px #64d3f277,0 2px 7px #102739aa;animation:none;pointer-events:none}
 @media(max-width:760px){
- .placement-active #toast{top:calc(var(--world-top,140px) + 8px);bottom:auto;max-width:calc(100% - 20px);padding:7px 10px;font-size:12px;pointer-events:none;box-shadow:none}
+ #toast{max-width:min(440px,calc(100% - 20px));padding:7px 12px;font-size:12px}
  #placement-hud{align-items:center;gap:3px}
  #placement-hud .camera-tools{gap:3px;padding:3px;max-width:100%;box-shadow:none}
  #placement-hud .camera-tools button{min-height:38px;min-width:38px;padding:3px 7px}
@@ -304,7 +305,6 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .touch-placement #placement-hud #mobile-place{flex:2 1 90px;background:linear-gradient(#347b69,#235748);border-color:#8ed5ae;color:#fff;font-weight:900}
 .touch-placement #placement-hud #mobile-place:disabled{opacity:.45}
 .touch-placement #placement-hud .build-status,.touch-placement #placement-hud .access-legend{align-self:center}
-.touch-placement #toast{top:calc(var(--world-top,140px) + 8px);bottom:auto}
 #mobile-pan[hidden],#mobile-place[hidden]{display:none!important}
 
 /* Shared condition inspector: concise text and bar, independent of ride-only stats. */
