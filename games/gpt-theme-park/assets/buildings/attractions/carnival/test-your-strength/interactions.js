@@ -3,7 +3,6 @@
 const ParkStrengthTesterPlay=(()=>{
  const Play=typeof ParkVisitorPlay!=='undefined'?ParkVisitorPlay:require('../../../../../ui/pov/visitor-play.js');
  const id='carnival_strength_tester';
- const timing=game=>Math.max(0,1-Math.abs(game.time/game.def.seconds-.30)/.30);
  function create({model,carnival,getSimulation,isOpen,isRunning,pay}){
   const name=model.items[id].name;
   function nearby(pose){
@@ -21,27 +20,33 @@ const ParkStrengthTesterPlay=(()=>{
     !isRunning()?'Resume the simulation from park view':wallet.money<price?'Wallet balance too low':null,instructions:'E to play'};
   }
   function space({game}){
-   return Play.space({mode:'fixed',frame:game.front,entry:{x:0,y:.20,z:1.65,heading:Math.PI,pitch:0},
+   return Play.space({mode:'fixed',frame:game.front,entry:{x:0,y:.20,z:2.25,heading:Math.PI,pitch:-.24},
     look:{yaw:Math.PI/2,minPitch:-Math.PI/3,maxPitch:Math.PI/3}});
   }
   function start(candidate,wallet){
    if(quote(candidate,wallet).reason)return null;
-   const {game,node}=candidate,sim=getSimulation(),player=sim.startWalkUp(game,node,isOpen(),wallet,pay,0);
+   const {game,node}=candidate,sim=getSimulation(),player=sim.startWalkUp(game,node,isOpen(),wallet,pay,0,true);
    if(!player)return null;
    const {x,z,rot}=game.build;
-   let struck=false;
    const valid=()=>getSimulation()===sim&&isOpen()&&sim.available(game)&&
     sim.frontageAt(node)?.includes(game)&&game.build.x===x&&game.build.z===z&&game.build.rot===rot;
    return {
     valid:()=>!!player.result||valid(),
-    input(action){
-     if(action!=='primary'||struck||!valid()||!sim.playWalkUp(game,player,timing(game)))return false;
-     struck=true;return true;
+    input:()=>false,
+    pointerTarget(){
+     if(player.heldAt!==null||player.strikeAt!==null||!valid())return null;
+     const {grip,strike}=carnival.strengthHammer;
+     return {a:{...carnival.local(game.front,grip.x,grip.z),y:grip.y},
+      b:{...carnival.local(game.front,strike.x,strike.z),y:strike.top+.20}};
     },
-    view:()=>({name,instructions:struck?'Strike recorded · Wait for the bell':game.time>0?'Press Space when the meter is full · One strike':'Get ready · Esc to leave',
-     progress:struck?player.progress:timing(game)}),
+    pointer(action,hit){
+     if(!valid()||(action==='down'&&!hit))return false;
+     return sim.strikeInput(game,player,action);
+    },
+    view:()=>({name,instructions:player.strikeAt!==null?'Strike! · '+Math.round(player.progress*100)+'% power':player.heldAt!==null?'Release at the top of the power bar':'Hold left mouse on the hammer · Release to strike',
+     progress:player.strikeAt!==null?player.progress:carnival.strikePower(game,player)}),
     result(){
-     if(player.result==='won')return {message:'Bell rung · 1 golden ticket earned',tickets:1};
+     if(player.result==='won')return {message:'Bell rung · '+Math.round(player.progress*100)+'% · 1 golden ticket earned',tickets:1};
      if(player.result==='finished')return {message:'Score: '+Math.round(player.progress*100)+'%'};
      if(player.result)return {message:'The attraction closed'};
      return null;

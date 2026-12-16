@@ -14,6 +14,14 @@ const ParkCarnival=(()=>{
  const limit=g=>g.build.waitLimit??g.def.waitLimit;
  const condition=g=>g.build.condition??100;
  const {walk}=Movement;
+ // Shared authored high-striker anchors and manual round timings (simulation seconds).
+ const strengthHammer=Object.freeze({grip:Object.freeze({x:0,z:.72,y:1.18}),strike:Object.freeze({x:0,z:-.42,top:.49})});
+ const strikeImpactSeconds=.24,strikeResultSeconds=1.8,strikeTimeout=20;
+ function strikePower(game,player){
+  if(!player?.manualStrike||player.heldAt==null)return 0;
+  const phase=Math.max(0,game.time-player.heldAt)%2.4/1.2;
+  return phase<=1?phase:2-phase;
+ }
  function create(random=Math.random,staffCount=()=>0){
   let games=new Map(),frontages=null,plazas,net;
   const requests=new Map();
@@ -185,22 +193,32 @@ const ParkCarnival=(()=>{
    if(game.players.length||game.waiting.length||game.exiting.length||game.flash>0)return 'busy';
    return null;
   }
-  function startWalkUp(game,node,parkOpen,wallet,pay,slot){
+  function startWalkUp(game,node,parkOpen,wallet,pay,slot,manualStrike=false){
    if(walkUpStatus(game,node,parkOpen)||!Number.isInteger(slot)||slot<0||slot>=game.def.capacity)return null;
    const cost=price(game);
    if(!wallet.spend(cost))return null;
    const player={walkUp:true,node,slot,progress:0,settled:true,result:null};
    if(game.def.scoreTarget!==undefined){player.rate=0;game.resultScore=0;}
+   if(manualStrike&&game.def.scoreTarget!==undefined){player.manualStrike=true;player.heldAt=null;player.strikeAt=null;}
    game.players=[player];game.time=0;game.load=0;game.winner=-1;
    game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;
    if(cost)pay(cost);
    return player;
   }
   function playWalkUp(game,player,progress){
-   if(game.players[0]!==player||!player.walkUp||!(game.time>0)||!Number.isFinite(progress))return false;
+   if(game.players[0]!==player||!player.walkUp||player.manualStrike||!(game.time>0)||!Number.isFinite(progress))return false;
    player.progress=Math.min(1,Math.max(player.progress,progress));
    if(game.def.scoreTarget!==undefined)player.rate=player.progress;
    return true;
+  }
+  function strikeInput(game,player,action){
+   if(game.players[0]!==player||!player.manualStrike||player.strikeAt!==null)return false;
+   if(action==='down'&&player.heldAt===null){player.heldAt=game.time;return true;}
+   if(action==='cancel'&&player.heldAt!==null){player.heldAt=null;return true;}
+   if(action==='up'&&player.heldAt!==null){
+    player.progress=player.rate=strikePower(game,player);player.heldAt=null;player.strikeAt=game.time;return true;
+   }
+   return false;
   }
   function leaveWalkUp(game,player,result='cancelled'){
    if(!player?.walkUp||game.players[0]!==player)return false;
@@ -258,10 +276,12 @@ const ParkCarnival=(()=>{
      if(seated){
       game.time+=dt;
       for(const p of game.players)if(!p.walkUp)p.progress=Math.min(1,game.time/def.seconds*p.rate);
-      if(game.time>=def.seconds-1e-6){
+      const manual=player.manualStrike;
+      const finished=manual?(player.strikeAt===null?game.time>=strikeTimeout:game.time-player.strikeAt>=strikeResultSeconds):game.time>=def.seconds-1e-6;
+      if(finished){
        if(player.walkUp){
         const individual=def.scoreTarget!==undefined;
-        const won=player.progress>=(individual?def.scoreTarget:1);
+        const won=(!manual||player.strikeAt!==null)&&player.progress>=(individual?def.scoreTarget:1);
         if(individual)game.resultScore=player.progress;
         recordRound(game,won?player:null);
         if(!won&&!individual)game.flash=0;
@@ -307,9 +327,9 @@ const ParkCarnival=(()=>{
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
    return M.repairBuilding(game.build,state);
   }
-  return {sync,walkUpStatus,startWalkUp,playWalkUp,leaveWalkUp,frontageAt,reserve,recreationOffer,chooseRecreation,recreationWeight:appealFor,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
+  return {sync,walkUpStatus,startWalkUp,playWalkUp,strikeInput,leaveWalkUp,frontageAt,reserve,recreationOffer,chooseRecreation,recreationWeight:appealFor,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
  }
  const stationX=(width,capacity,slot)=>(slot-(capacity-1)/2)*(width*1.65/capacity);
- return {create,stationX,local,price,limit,condition};
+ return {create,stationX,local,price,limit,condition,strengthHammer,strikePower,strikeImpactSeconds,strikeResultSeconds};
 })();
 if(typeof module!=='undefined')module.exports=ParkCarnival;

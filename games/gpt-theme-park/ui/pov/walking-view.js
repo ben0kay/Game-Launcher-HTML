@@ -11,7 +11,7 @@ const ParkWalkingPOV=(()=>{
  function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false,freeButton,freeControls,paths,canFree,prepareFree,playButton,canPlay,visitorPlay}){
   if(!enabled||!scene.available)return null;
   let target=null,camera=null,indoors=false,free=null,selecting=false,playing=false,playPosition=false,playRefresh=0;
-  const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false;
+  const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false,gamePointer=null,gameCursor=false;
   const lookTitle=lookButton.title;
 
   let lookInput=null,drag=null;
@@ -82,6 +82,7 @@ const ParkWalkingPOV=(()=>{
 
   function stop(restoreFocus=true){
    if(free||selecting){
+    if(gameCursor){clearGamePointer();gameCursor=false;}
     if(playing)visitorPlay.stop();
     const returnTo=playing&&!playButton.hidden?playButton:freeButton;
     playing=false;playPosition=false;playRefresh=0;
@@ -117,8 +118,10 @@ const ParkWalkingPOV=(()=>{
     if(playing){
      if(!canPlay()){stop();return true;}
      visitorPlay.step();
+     if(!visitorPlay.pointerMode&&gameCursor){clearGamePointer();gameCursor=false;lookButton.hidden=false;}
+     if(blocked&&gamePointer!==null){visitorPlay.pointer('cancel');clearGamePointer();}
      playRefresh-=dt;
-     if(playRefresh<=0){refreshPlay();playRefresh=.10;}
+     if(playRefresh<=0){refreshPlay();playRefresh=visitorPlay.pointerMode?1/30:.10;}
      const exit=visitorPlay.takeReturn();
      if(exit&&surface.canStand(exit.x,exit.z)){
       free={...exit,y:surface.height(exit.x,exit.z)};playPosition=true;
@@ -128,7 +131,7 @@ const ParkWalkingPOV=(()=>{
       playPosition=true;
       if(blocked){keys.clear();held.clear();}
       else if(visitorPlay.surface)move(position,dt,visitorPlay.surface);
-      return setFreePose(position);
+      return setFreePose(position)||visitorPlay.pointerMode;
      }
     }
     if(!surface.canStand(free.x,free.z)){
@@ -166,7 +169,7 @@ const ParkWalkingPOV=(()=>{
    if(camera.setLookYaw(camera.lookYaw+delta))invalidate();
   });
   function requestLock(){
-   if(!free||!canvas.requestPointerLock||doc?.pointerLockElement===canvas)return;
+   if(!free||playing&&visitorPlay.pointerMode||!canvas.requestPointerLock||doc?.pointerLockElement===canvas)return;
    try{const result=canvas.requestPointerLock();result?.catch?.(()=>{});}catch{}
   }
   const eyeHeight=ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'});
@@ -180,6 +183,17 @@ const ParkWalkingPOV=(()=>{
   }
   const playPose=()=>({...((playing&&visitorPlay.position)||free),eyeHeight});
   const refreshPlay=()=>visitorPlay.update(playPose());
+  function clearGamePointer(){
+   const pointer=gamePointer;gamePointer=null;
+   if(pointer!==null&&canvas.hasPointerCapture?.(pointer))canvas.releasePointerCapture(pointer);
+   if(canvas.style)canvas.style.cursor='';
+  }
+  function unlockForGame(){
+   if(!playing||!visitorPlay.pointerMode)return;
+   gameCursor=true;lookButton.hidden=true;wasLocked=false;
+   if(doc.pointerLockElement===canvas)doc.exitPointerLock?.();
+  }
+  const hitsGame=(e)=>playing&&visitorPlay.pointerMode&&ParkVisitorPlay.pointerHit(visitorPlay.pointerTarget(),camera.project,e.clientX,e.clientY);
   function freeLook(dx,dy){
    if(!free)return;
    const position=playing&&visitorPlay.position;
@@ -215,6 +229,7 @@ const ParkWalkingPOV=(()=>{
     if(!free)return;
     const locked=doc.pointerLockElement===canvas;
     lookButton.setAttribute('aria-pressed',String(locked));
+    if(locked&&playing&&visitorPlay.pointerMode){unlockForGame();return;}
     if(wasLocked&&!locked){
      if(!playing){stop();return;}
      keys.clear();visitorPlay.cancel();refreshPlay();invalidate();
@@ -223,25 +238,42 @@ const ParkWalkingPOV=(()=>{
    });
    doc.addEventListener('mousemove',e=>{if(free&&doc.pointerLockElement===canvas)freeLook(e.movementX,e.movementY);});
    canvas.addEventListener('pointerdown',e=>{
-    if(!free||doc.pointerLockElement===canvas||e.button!==0||freeDrag)return;e.preventDefault();
+    if(!free||e.button!==0||freeDrag||gamePointer!==null)return;
+    if(playing&&visitorPlay.pointerMode&&hitsGame(e)&&visitorPlay.pointer('down',true)){
+     e.preventDefault();e.stopImmediatePropagation();gamePointer=e.pointerId;
+     try{canvas.setPointerCapture(e.pointerId)}catch{}
+     if(canvas.style)canvas.style.cursor='grabbing';
+     refreshPlay();invalidate();return;
+    }
+    if(doc.pointerLockElement===canvas)return;e.preventDefault();
     freeDrag={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch{}
    });
-   canvas.addEventListener('pointermove',e=>{if(freeDrag?.id!==e.pointerId||!free)return;freeLook(e.clientX-freeDrag.x,e.clientY-freeDrag.y);freeDrag.x=e.clientX;freeDrag.y=e.clientY;});
-   for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(freeDrag?.id===e.pointerId)freeDrag=null;});
+   canvas.addEventListener('pointermove',e=>{
+    if(gamePointer!==null)return;
+    if(freeDrag?.id===e.pointerId&&free){freeLook(e.clientX-freeDrag.x,e.clientY-freeDrag.y);freeDrag.x=e.clientX;freeDrag.y=e.clientY;}
+    else if(free&&playing&&visitorPlay.pointerMode&&canvas.style)canvas.style.cursor=hitsGame(e)?'grab':'';
+   });
+   for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
+    if(gamePointer===e.pointerId){
+     e.preventDefault();gamePointer=null;visitorPlay.pointer(event==='pointerup'?'up':'cancel');
+     if(canvas.style)canvas.style.cursor='';refreshPlay();invalidate();
+    }
+    if(freeDrag?.id===e.pointerId)freeDrag=null;
+   });
    doc.addEventListener('keydown',e=>{
     if(!free&&!selecting)return;
     if(doc.querySelector('dialog[open]'))return;
     const k=e.key.toLowerCase();
     if(k==='escape'){
      e.preventDefault();e.stopImmediatePropagation();
-     if(!e.repeat){if(playing&&visitorPlay.cancel()){keys.clear();held.clear();refreshPlay();invalidate();}else stop();}
+     if(!e.repeat){if(playing&&visitorPlay.cancel()){clearGamePointer();keys.clear();held.clear();refreshPlay();invalidate();}else stop();}
      return;
     }
     if(free&&playing&&canPlay()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
      if(k==='e'||k===' '&&(visitorPlay.position||e.target?.tagName!=='BUTTON')){
       e.preventDefault();e.stopImmediatePropagation();
       if(e.repeat)return;
-      if(k==='e'&&visitorPlay.interact(playPose(),exit=>paths().canStand(exit.x,exit.z))){keys.clear();held.clear();}
+      if(k==='e'&&visitorPlay.interact(playPose(),exit=>paths().canStand(exit.x,exit.z))){keys.clear();held.clear();if(visitorPlay.pointerMode&&visitorPlay.position){playPosition=true;setFreePose(visitorPlay.position);unlockForGame();}}
       if(k===' ')visitorPlay.input('primary');
       refreshPlay();invalidate();return;
      }
@@ -251,7 +283,7 @@ const ParkWalkingPOV=(()=>{
     e.preventDefault();e.stopImmediatePropagation();keys.add(k);invalidate();
    },true);
    doc.addEventListener('keyup',e=>{if(free)keys.delete(e.key.toLowerCase());},true);
-   const clearInput=()=>{keys.clear();held.clear();freeDrag=null;};
+   const clearInput=()=>{keys.clear();held.clear();freeDrag=null;if(gamePointer!==null){visitorPlay.pointer('cancel');clearGamePointer();refreshPlay();invalidate();}};
    doc.defaultView?.addEventListener('blur',clearInput);doc.addEventListener('visibilitychange',()=>{if(doc.hidden){clearInput();if(playing&&visitorPlay.cancel())refreshPlay();}});
    for(const button of freeControls.querySelectorAll('[data-walk]')){
     button.addEventListener('pointerdown',e=>{if(!free||playing&&visitorPlay.position&&!visitorPlay.surface)return;e.preventDefault();held.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}invalidate();});
@@ -261,7 +293,7 @@ const ParkWalkingPOV=(()=>{
   return {
    get active(){return !!target||!!free},
    get selecting(){return selecting},
-   get turning(){return !!free?(keys.size>0||held.size>0||(playing&&visitorPlay.moving)):!!target&&!indoors&&camera.turning},
+   get turning(){return !!free?(keys.size>0||held.size>0||(playing&&(visitorPlay.moving||visitorPlay.pointerMode))):!!target&&!indoors&&camera.turning},
    paint(kind,person){sources[kind].button.hidden=!publicPose(person)},
    stop,step
   };

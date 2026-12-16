@@ -79,6 +79,15 @@ const ParkVisitorPlay=(()=>{
   }
   return closest;
  }
+ // CSS-pixel projection of an authored handle/head segment; no scene raycast.
+ function pointerHit(target,project,x,y){
+  if(!target||!Number.isFinite(x)||!Number.isFinite(y))return false;
+  const a=project(target.a.x,target.a.y,target.a.z),b=project(target.b.x,target.b.y,target.b.z);
+  if(!a||!b)return false;
+  const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  const tolerance=Math.max(12,Math.min(42,Math.hypot(dx,dy)*.22));
+  return Math.hypot(x-a.x-t*dx,y-a.y-t*dy)<=tolerance;
+ }
  function create({providers,paint}){
   const registry=new Map();
   for(const provider of providers){
@@ -183,6 +192,8 @@ const ParkVisitorPlay=(()=>{
   }
   reset();
   return {enter(){enabled=true},stop,reset,cancel,interact,update,input(action){return active&&(!active.valid||active.valid())?active.input(action):false},
+   pointer(action,hit=false){return active&&(!active.valid||active.valid())?active.pointer?.(action,hit)??false:false},
+   pointerTarget(){return active?.pointerTarget?.()??null},get pointerMode(){return typeof active?.pointer==='function'},
    step,look,get moving(){return placement?.mode==='moving'},get surface(){return placement?.surface??null},get position(){return current},
    takeReturn(){const pose=returnPose;returnPose=null;return pose}};
  }
@@ -201,6 +212,6 @@ const ParkVisitorPlay=(()=>{
    if(!progress.hidden&&progress.value!==view.progress)progress.value=view.progress;
   };
  }
- return {create,hud,space};
+ return {create,hud,space,pointerHit};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorPlay;

@@ -182,7 +182,7 @@ const ParkCarnivalModels=(()=>{
  }
  // High striker: the authored pad, swing and preview all share the same local anchors.
  const meterY=1.25,meterZ=-2.46,meterHeight=4.15;
- const strike={x:0,z:-.42,top:.49},grip={x:0,z:.72,y:1.18};
+ const {strike,grip}=ParkCarnival.strengthHammer;
  // Shared mallet head radius is .20, so its lowest point touches the pad at impact.
  const impactY=strike.top+.20,hammerLength=Math.hypot(grip.z-strike.z,impactY-grip.y);
  const impactAngle=Math.atan2(impactY-grip.y,grip.z-strike.z);
@@ -205,8 +205,15 @@ const ParkCarnivalModels=(()=>{
    if(!hammerUpload)return;
    const front=game?.front??ParkModel.shopFront(b);
    if(visible&&!visible(front.x,1.5,front.z,2.1))return;
-   const active=game?.players?.[0]?.settled&&game.time>0;
-   const angle=animate&&active?swingAngle(game.time/game.def.seconds):impactAngle;
+   const player=game?.players?.[0],active=player?.settled&&game.time>0;
+   let angle=animate&&active?swingAngle(game.time/game.def.seconds):impactAngle;
+   if(player?.manualStrike){
+    const raised=1.50;
+    if(player.strikeAt!==null){
+     const t=Math.max(0,Math.min(1,(game.time-player.strikeAt)/ParkCarnival.strikeImpactSeconds));
+     angle=raised+(impactAngle-raised)*t*t;
+    }else if(player.heldAt!==null)angle=raised;
+   }
    hammerMesh??=hammerUpload(malletTemplate);
    mesh(hammerMesh,0,-1,0,undefined,tint,hammerPose(front,angle));
   }};
@@ -262,9 +269,11 @@ const ParkCarnivalModels=(()=>{
   if(!p&&!game.flash||p&&!p.settled)return;
   const t=p?Math.max(0,Math.min(1,game.time/def.seconds)):1;
   const score=p?p.rate:game.resultScore??0;
-  const rise=Math.max(0,Math.min(1,(t-.30)/.36));
+  const manual=p?.manualStrike,charging=manual&&p.strikeAt===null;
+  const rise=manual?(charging?0:Math.max(0,Math.min(1,(game.time-p.strikeAt-ParkCarnival.strikeImpactSeconds)/.75))):Math.max(0,Math.min(1,(t-.30)/.36));
   const level=Math.min(1,score/def.scoreTarget)*(1-(1-rise)**3),side=[front.dz,0,-front.dx];
-  for(const sign of [-1,1])ParkModelSignage.segmentedMeter(geo,(u,v,n)=>at(sign*.58+u,meterZ+.02+n,meterY+v),{height:meterHeight,progress:level,active:true});
+  const meter=charging?ParkCarnival.strikePower(game,p):level;
+  for(const sign of [-1,1])ParkModelSignage.segmentedMeter(geo,(u,v,n)=>at(sign*.58+u,meterZ+.02+n,meterY+v),{height:meterHeight,progress:meter,active:true});
   const pos=at(0,-2.32,1.18+level*4.74);
   rod([pos[0]-side[0]*.17,pos[1],pos[2]-side[2]*.17],[pos[0]+side[0]*.17,pos[1],pos[2]+side[2]*.17],.12,geo.surface('#d2e7f5','polishedMetal'),10);
   if(score>=def.scoreTarget&&rise>=1&&(!animate||Math.floor((game.flash||game.time)*6)%2===0)){
