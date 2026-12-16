@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Carnival inspector polish — v0.5.614: relocate carnival repair and open/close buttons to the shared header, hide on section deactivation, and rename Service to Repair with eligibility tooltips. Keep the existing carnival service transaction and restrictions; no simulation or save changes. Focused source and section lifecycle checks passed; full browser CI pending.
+
 Inspector startup fix — v0.5.613: browser-smoke and startup CI on v0.5.612 identified a second duplicated suffix in the repair tooltip in shared-sections.js (v0.5.609). Remove it, retain eligibility and tooltip wording, and bump HTML/precache versions. All recently modified runtime scripts compile in isolation; browser CI pending. Use literal replacements (callback or slicing) when generating source containing dollar-quote sequences; parse every changed executable script before pushing.
 
 Startup recovery — v0.5.612: remove the duplicated app.js suffix inserted inside the starter-paving price string in v0.5.610. Preserve the intended paid access seeding, Build more inspector registration and v0.5.611 middle panning. App syntax, unique startup/controller functions, literal app DOM IDs and HTML/precache references checked in isolation. Browser/full CI pending.

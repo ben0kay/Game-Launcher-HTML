@@ -73,3 +73,6 @@ v0.5.609: header actions are still bound to their existing capability sections. 
 
 
 v0.5.610: the shared header Build more action is visible for eligible discovered catalogue assets, including paths, scenery and buildings. It equips the existing build tool via the normal category/selection lifecycle and closes the inspector. Parent-linked upgrades and non-buildable infrastructure retain their existing workflows.
+
+
+v0.5.614: carnival operations use the same header action row for Open/Close Game and Repair (formerly Service). Preserve the existing carnival service transaction and active-player guard; hide relocated controls on deactivation.

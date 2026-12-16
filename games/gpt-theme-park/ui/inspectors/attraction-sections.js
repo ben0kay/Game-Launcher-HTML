@@ -91,6 +91,7 @@ const ParkInspectorRides=(()=>{
     else if(minAge!=null)labels.push('Ages '+minAge+'+');
    }};
   const carnival={id:'carnival-operations',root:'carnival-controls',showSummary:false,matches:({game})=>!!game,
+   deactivate(){for(const id of ['carnival-open','carnival-service'])$(id).hidden=true;},
    bind(on){
     on('carnival-open','click',({game})=>{
      M.setDownReason(game.build,'manual',game.build.open!==false);
@@ -116,8 +117,13 @@ const ParkInspectorRides=(()=>{
     text('carnival-stats',game.sessions+' games · $'+game.revenue+' revenue · '+Math.round(condition)+'% condition');
     text('carnival-staffing',def.staffRequired?def.staffRequired+' staff required':'Self-service');
     text('carnival-open',game.build.open===false?'Open game':'Close game');
-    text('carnival-service','Service · $'+cost);
-    $('carnival-service').disabled=!!playing||condition>=100||state.cash<cost;
+    $('carnival-open').hidden=false;
+    const repair=$('carnival-service');
+    repair.hidden=false;
+    text('carnival-service','Repair · $'+cost.toLocaleString('en-US'));
+    const blocked=playing?'Wait for active players to finish':condition>=100?'Condition is already 100%':state.cash<cost?'Insufficient funds for repair':'';
+    repair.disabled=!!blocked;
+    repair.title=blocked||('Pay $'+cost.toLocaleString('en-US')+' to restore condition to 100%');
     const input=$('carnival-wait');
     if(force||doc.activeElement!==input)input.value=limit;
    }};
