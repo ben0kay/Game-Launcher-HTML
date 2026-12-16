@@ -99,6 +99,9 @@ Example (illustrative metadata only; never register this fictitious game):
 - Developer Mode is a presentation toggle, not access control. All metadata in the public HTML can be read by anyone.
 - Keep editor links in Developer Mode, not in ordinary public game cards. Never replace the Play link with the editor link.
 
+### Editor-only experimental entries
+An explicitly requested editor-only project may use `planned: true`, `file: null` and an `editorAccess` version-1 encrypted record (base64 salt, IV, ciphertext). This is a development-only card, with an Open Editor button instead of Play/Embed. The shared `arcade/editor-access.js` helper uses PBKDF2-SHA256 (600,000 iterations) and AES-256-GCM; author records offline with a unique random salt and IV and a strong independently delivered access code. Never commit the code or the plaintext destination. Codes and unlocked URLs are not persisted by Nexus. The existing Developer Mode toggle remains presentation-only for ordinary games. Client-side encryption cannot revoke previously published URLs or control access on an external service; secure the destination separately for genuine private access.
+
 ## 4A. Developer Mode — expansion paths and ideas
 
 - Developer Mode provides an **Ideas** button for each game, independently of whether a Perchance link exists. GPT entries display registered GitHub source, roadmap and guide links where available, never Perchance editor controls. The All/GPT/Perchance collection selector is independent of genre, favourites, search and development tags; planned entries are counted only in Developer Mode. Keep this feature out of normal public browsing; the toggle is presentation only, not access control.

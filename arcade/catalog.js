@@ -12686,18 +12686,25 @@ const GAMES = [
     "title": "Testing",
     "platform": "gpt",
     "category": "Other",
-    "description": "Quick access to the external testing project.",
-    "file": "games/testing.html",
+    "description": "Experimental project in development.",
+    "file": null,
     "theme": "testing",
-    "summary": "A shortcut to the supplied Perchance testing editor. Requires an internet connection.",
+    "summary": "Development-stage editor access.",
     "contents": [
       {
-        "title": "Testing",
+        "title": "Development",
         "items": [
-          "External editor — Opens the supplied Perchance project."
+          "Editor access — Open the project with its developer access code."
         ]
       }
-    ]
+    ],
+    "planned": true,
+    "editorAccess": {
+      "version": 1,
+      "salt": "3bgBJftAlzvi0agxIi0SUA==",
+      "iv": "iYkgVpqyUaxtvaVO",
+      "ciphertext": "3I+IZdn7PCMjP2aoz9AgSDBmLJVjKmpv14r8HMYmtOgkUe3I7Q0R1Frq+nWWlc6D2zEpLtE="
+    }
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.

@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{webcrypto,randomBytes,pbkdf2Sync,createCipheriv}=require('node:crypto');
+const {unlock}=require('../arcade/editor-access.js'),root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+(async()=>{
+ const code='synthetic-test-code',url='https://perchance.org/synthetic-fixture#edit',salt=randomBytes(16),iv=randomBytes(12),key=pbkdf2Sync(code,salt,600000,32,'sha256'),cipher=createCipheriv('aes-256-gcm',key,iv);
+ const ciphertext=Buffer.concat([cipher.update(url),cipher.final(),cipher.getAuthTag()]);
+ const rec={version:1,salt:salt.toString('base64'),iv:iv.toString('base64'),ciphertext:ciphertext.toString('base64')};
+ assert.equal(await unlock(rec,code,webcrypto),url);
+ await assert.rejects(unlock(rec,'wrong',webcrypto));
+ await assert.rejects(unlock({...rec,version:2},code,webcrypto));
+ const games=vm.runInNewContext(read('arcade/catalog.js')+'\nGAMES');
+ const g=games.find(x=>x.id==='testing');assert(g.planned&&g.editorAccess&&g.file===null);
+ assert(!read('arcade.html').includes('href="games/testing.html"'));
+ assert(!read('games/testing.html').includes('perchance.org'));
+ const app=read('arcade/app.js');assert(app.includes('if(g.editorAccess){if(developerMode)actions.append(editorButton(g),info);}'));
+ const ctx={GAMES:games,developerMode:false};vm.createContext(ctx);
+ vm.runInContext(app.match(/function visibleCatalogue\(\)\{[^\n]+/)[0],ctx);
+ assert(!vm.runInContext('visibleCatalogue().some(g=>g.id==="testing")',ctx));
+ ctx.developerMode=true;assert(vm.runInContext('visibleCatalogue().some(g=>g.id==="testing")',ctx));
+ console.log('Editor access encryption, invalid code, developer visibility and legacy shortcut checks passed.');
+})().catch(error=>{console.error(error);process.exitCode=1;});
