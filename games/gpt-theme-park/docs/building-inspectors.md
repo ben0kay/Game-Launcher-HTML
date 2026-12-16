@@ -64,3 +64,6 @@ Research workspace (v0.5.573): the Research Centre's existing section is placed 
 
 
 Research window — v0.5.575: supersedes automatic tree fullscreen in v0.5.573. All three tabs share the normal bounded dialog size (90dvh desktop / 92dvh mobile); the existing maximize button remains available on every tab. Graph/list scrolling and independent design details retained. No research or save changes. Static source checks passed; live browser and CI pending.
+
+
+v0.5.608 compact layout: shared header action row, native button styling scoped to the structure/upgrade inspectors, guest-price controls with paid-price midpoint and accessible default/reset details, and shutdown reasons in the existing operational header. Configuration remains descriptor-generated and collapsible; it sits beside supported ride attendant controls on desktop and stacks on mobile. The upgrades drawer uses the same inspector width token. Preserve stable IDs and all existing transactions; no new per-asset layout or simulation work.

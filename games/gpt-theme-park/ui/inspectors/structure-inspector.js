@@ -75,9 +75,11 @@ const ParkStructureInspector=(()=>{
    }
    const indicator=$('building-state');
    indicator.dataset.state=stateName;
-   text('building-state',i.coasterProfile&&i.ride?.operational===false&&stateName==='setup'?
+   const shutdown=Shared.shutdownLabel(M,b,operational.downReasons);
+   const label=i.coasterProfile&&i.ride?.operational===false&&stateName==='setup'?
     (b.coasterRoute?.closed?'Awaiting train operation':'Circuit incomplete'):
-    stateName==='closing'?(operational.down?'Closing':'Reopening'):stateLabels[stateName]);
+    stateName==='closing'?(operational.down?'Closing':'Reopening'):stateLabels[stateName];
+   text('building-state',shutdown?(stateName==='closing'?label+' · '+shutdown:shutdown):label);
    text('structure-name',i.name);text('structure-size',i.w+' × '+i.h+' tiles');
    let summary,showSummary=true;
    const tags=force||refreshTags?M.buildingTags(b.id):null;

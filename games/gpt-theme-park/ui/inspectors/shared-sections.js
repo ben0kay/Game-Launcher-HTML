@@ -2,6 +2,7 @@
 
 const ParkInspectorShared=(()=>{
  const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard',retrofit:'Retrofit shutdown',maintenance:'Preventative maintenance',sanitation:'Awaiting toilet cleaning'};
+ function shutdownLabel(M,b,reasons){return (reasons??[]).map(reason=>reason==='breakdown'?(M.maintenance?.breakdownInfo(b)?.label??closureLabels.breakdown):(closureLabels[reason]??reason)).join(' · ');}
  function create({$,text,M,paint,actions}){
   function priceSection(capability,id){
    const root=id+'-control';
@@ -12,7 +13,10 @@ const ParkInspectorShared=(()=>{
     bind(on){
      on(id,'input',({b},input)=>{
       const value=input.valueAsNumber;
-      if(M.defaultGuestPrice(b)>0?M.setGuestPriceAdjustment(b,Math.round(value)):M.setGuestPrice(b,value))paint();
+      const relative=M.defaultGuestPrice(b)>0;
+      // Positive legacy adjustments beyond +100% still fit the upper half.
+      const adjustment=relative&&value>0&&upper>100?value*upper/100:value;
+      if(relative?M.setGuestPriceAdjustment(b,Math.round(adjustment)):M.setGuestPrice(b,value))paint();
      });
      on(id+'-reset','click',({b})=>{if(M.resetGuestPrice(b))paint();});
     },
@@ -25,12 +29,13 @@ const ParkInspectorShared=(()=>{
       upper=relative?Math.min(100*(M.PRICE_MAX/defaultPrice-1),Math.max(100,Math.ceil(adjustment))):M.PRICE_MAX;
      }
      if(relative)upper=Math.min(100*(M.PRICE_MAX/defaultPrice-1),Math.max(upper,Math.ceil(adjustment)));
-     input.min=relative?-100:0;input.max=relative?upper:M.PRICE_MAX;input.step=relative?'any':.01;
-     const sliderValue=relative?adjustment:value;
+     input.min=relative?-100:0;input.max=relative?100:M.PRICE_MAX;input.step=relative?'any':.01;
+     const sliderValue=relative?(adjustment>0&&upper>100?adjustment*100/upper:adjustment):value;
      if(input.value!==String(sliderValue))input.value=String(sliderValue);
      text(id+'-value',display);
      const detail=relative?'Default '+money(defaultPrice)+' · '+percent(adjustment):'Default Free · absolute price';
      text(id+'-baseline',detail);
+     input.title=detail;
      input.setAttribute('aria-valuetext',display+(relative?' ('+percent(adjustment)+' from default)':''));
      input.setAttribute('aria-label',relative?'Price adjustment from default':'Guest price');
      $(id+'-reset').disabled=value===defaultPrice;
@@ -99,9 +104,9 @@ const ParkInspectorShared=(()=>{
     meter.parentElement.setAttribute('aria-valuenow',String(condition));
     meter.parentElement.setAttribute('aria-valuetext',conditionLabel.textContent);
     const breakdown=M.maintenance.breakdownInfo(b);
-    const status=reasons.map(reason=>reason==='breakdown'?breakdown.label:closureLabels[reason]).join(' · ')||'No shutdown reasons';
     const policy=M.mechanicRepair(b)?M.maintenance.policies[M.maintenance.policyId(state,b)]:null;
-    text('building-down-reasons',policy?status+' · '+policy.label+(policy.threshold===null?'':' '+policy.threshold+'%'):status);
+    $('building-down-reasons').hidden=!policy;
+    text('building-down-reasons',policy?policy.label+(policy.threshold===null?'':' '+policy.threshold+'%'):'');
     const history=b.maintenanceCounts??{},metrics=b.maintenanceMetrics??{};
     const date=b.lastService===undefined?'No recorded service':M.clock(b.lastService).date+' '+M.clock(b.lastService).time;
     const lastRepair=b.lastRepair===undefined?'—':M.clock(b.lastRepair).date+' '+M.clock(b.lastRepair).time;
@@ -175,6 +180,6 @@ const ParkInspectorShared=(()=>{
    }};
   return [utilities,sanitation,receiver,securityOffice,securityCamera,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
  }
- return {create};
+ return {create,shutdownLabel};
 })();
 if(typeof module!=='undefined')module.exports=ParkInspectorShared;

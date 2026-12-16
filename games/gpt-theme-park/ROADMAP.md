@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Building inspector polish — v0.5.608: shared 700px desktop inspector, compact header actions, one-line guest prices (default paid price at slider midpoint, legacy high adjustments retained), shutdown reasons in the status header, smaller ride statistics and side-by-side staffing/configuration where space permits. Unified native button styling and responsive drawer positioning; mobile stacks controls with touch-sized targets. Existing actions, price transactions, simulation and saves retained. Live browser and full CI verification pending.
+
 Immersive animation authoring — mandatory three-layer scope in the [building creation standard](docs/building-creation.md): standard NPC animation, walking-POV-only cosmetic detail, and exact active human building/slot interaction effects. Reuse existing gates, sessions and bounded caches; preserve Test Your Strength and Water Blaster base effects. Documentation only; no runtime or phase-status changes.
 
 Building inbound staff routes — v0.5.606: the existing person route SVG now combines routes of staff approaching/entering a selected building, including registered jobs, local sanitation/waste targets and welfare visits. Selection-scoped roster refresh at most every 500 ms, with live destination revalidation on paint. Individual person selection retains priority; no new pathfinding, dispatch behavior, saved data or background scans. Focused route and overlay regressions passed in isolated harness; live browser and full CI pending.
