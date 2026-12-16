@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),M=require('../techdesk/recovery-simulator.js');
+const route=(ids,start='desktop')=>ids.reduce((s,id)=>{const n=M.go(s,id);assert.notEqual(n,s,id);return n},M.create(start));
+assert.equal(route(['start','power','shift','continue','troubleshoot','advanced']).screen,'advanced');
+assert.equal(route(['start','power','restart','interrupt','interrupt','continue','advanced','troubleshoot','advanced']).screen,'advanced');
+assert.equal(route(['start','power','restart','continue']).screen,'desktop');
+assert.deepEqual(M.screens.advanced.actions.map(x=>x.label),['Startup Repair','Uninstall Updates','Startup Settings','UEFI Firmware Settings','Command Prompt','System Restore']);
+for(const x of M.screens.advanced.actions)assert.equal(route([x.id],'advanced').screen,x.to);
+assert.equal(route(['startup','restart','4'],'advanced').screen,'safe-desktop');assert.equal(route(['startup','restart','5'],'advanced').screen,'safe-desktop');assert.equal(route(['startup','restart','6'],'advanced').screen,'cmd');assert.equal(route(['startup','restart','normal'],'advanced').screen,'desktop');
+assert.equal(route(['repair','run','advanced'],'advanced').screen,'choose');assert.equal(route(['updates','feature','confirm'],'advanced').screen,'result');assert.equal(route(['restore','next','update','finish'],'advanced').screen,'result');
+assert.equal(route(['uefi','restart'],'advanced').screen,'firmware');assert.equal(route(['more','image','cancel'],'advanced').screen,'more');
+const reset=route(['reset','keep','cloud'],'troubleshoot');assert.deepEqual(M.summary(reset),['Keep my files','Cloud download']);assert.equal(M.back(reset).screen,'reset-method');assert.equal(M.back(reset).values.method,undefined);assert.equal(M.go(reset,'reset').screen,'result');
+const erase=route(['reset','remove','local'],'troubleshoot');assert.deepEqual(M.summary(erase),['Remove everything','Local reinstall']);
+const initial=M.create();assert.equal(M.go(initial,'invalid'),initial);assert.equal(M.back(initial),initial);assert.throws(()=>M.validate({bad:{title:'bad',actions:[{id:'x',label:'x',to:'missing'}]}}));assert.match(M.command('dir'),/Example files only/);assert.match(M.command('format C:'),/unavailable/);
+const seen=new Set(),pending=['desktop'];while(pending.length){const id=pending.pop();if(seen.has(id))continue;seen.add(id);for(const a of M.actions(M.screens[id]))pending.push(a.to)}assert.equal(seen.size,Object.keys(M.screens).length);
+const html=fs.readFileSync(path.join(__dirname,'../techdesk/index.html'),'utf8');assert(html.includes('id="tech-simulator-open"'));assert(html.includes('id="tech-simulator"'));assert(html.indexOf('recovery-simulator.js?v=1')<html.indexOf('recovery-simulator-ui.js?v=1'));
+console.log('TechDesk simulator: reachable screens, entry routes, all six advanced options, recovery choices, back stack, mock commands and script order verified');
