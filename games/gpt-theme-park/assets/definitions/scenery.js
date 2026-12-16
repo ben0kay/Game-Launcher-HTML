@@ -14,6 +14,11 @@ const ParkSceneryDefinitions=(()=>{
  const tulipsDefinition=typeof ParkTulipBedDefinition!=='undefined'?ParkTulipBedDefinition:require('../buildings/scenery/flowers/tulip-bed/definition.js');
  const sunflowersDefinition=typeof ParkSunflowerBedDefinition!=='undefined'?ParkSunflowerBedDefinition:require('../buildings/scenery/flowers/sunflower-bed/definition.js');
  const flower_islandDefinition=typeof ParkFlowerIslandDefinition!=='undefined'?ParkFlowerIslandDefinition:require('../buildings/scenery/flowers/flower-island/definition.js');
+ const shrubDefinition=typeof ParkRoundedShrubDefinition!=='undefined'?ParkRoundedShrubDefinition:require('../buildings/scenery/shrubs/rounded-shrub/definition.js');
+ const hedgeDefinition=typeof ParkTrimmedHedgeDefinition!=='undefined'?ParkTrimmedHedgeDefinition:require('../buildings/scenery/shrubs/trimmed-hedge/definition.js');
+ const topiaryDefinition=typeof ParkTopiaryDefinition!=='undefined'?ParkTopiaryDefinition:require('../buildings/scenery/shrubs/topiary/definition.js');
+ const ornamental_grassDefinition=typeof ParkOrnamentalGrassDefinition!=='undefined'?ParkOrnamentalGrassDefinition:require('../buildings/scenery/shrubs/ornamental-grass/definition.js');
+ const hedge_rowDefinition=typeof ParkLongHedgeDefinition!=='undefined'?ParkLongHedgeDefinition:require('../buildings/scenery/shrubs/long-hedge/definition.js');
  const benchRest={diningPreference:1,slots:[
   {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
  ]};
@@ -32,10 +37,10 @@ const ParkSceneryDefinitions=(()=>{
   rosesDefinition,
   tulipsDefinition,
   sunflowersDefinition,
-  T.scenery({id:'shrub',sceneryInfluence:{radius:3,strength:0.18},tags:['nature'],description:"A low rounded green shrub for softening edges and filling garden spaces.",catalogueOrder:10,catalogueGroup:'shrubs',name:"Rounded shrub",cost:45,height:0.9}),
-  T.scenery({id:'hedge',sceneryInfluence:{radius:3,strength:0.18},tags:['nature'],description:"A neatly trimmed hedge for creating formal garden borders.",catalogueOrder:11,catalogueGroup:'shrubs',name:"Trimmed hedge",cost:60,height:0.92}),
-  T.scenery({id:'topiary',sceneryInfluence:{radius:3,strength:0.25},tags:['nature'],description:"A sculpted ornamental shrub that adds height and shape to landscaped areas.",catalogueOrder:12,catalogueGroup:'shrubs',name:"Topiary",cost:100,height:1.85}),
-  T.scenery({id:'ornamental_grass',sceneryInfluence:{radius:2,strength:0.12},tags:['nature'],description:"A clump of tall decorative grass for natural-looking borders.",catalogueOrder:13,catalogueGroup:'shrubs',name:"Ornamental grass",cost:40,height:0.8}),
+  shrubDefinition,
+  hedgeDefinition,
+  topiaryDefinition,
+  ornamental_grassDefinition,
   T.seating({id:'iron_bench',description:"An ornate park bench offering visitors a place to sit and regain stamina.",catalogueOrder:16,capabilities:{maintenance:'condition'},facing:true,name:"Ornate bench",cost:110,height:0.85,amenity:benchRest}),
   T.seating({id:'picnic',description:"A four-seat picnic table for resting and enjoying takeaway food and drinks.",catalogueOrder:17,name:"Picnic table",cost:145,height:0.85,amenity:picnicRest}),
  ],decor:[
@@ -46,7 +51,7 @@ const ParkSceneryDefinitions=(()=>{
   grand_fountain,
   flower_islandDefinition,
   T.scenery({id:'garden_gazebo',sceneryInfluence:{radius:4,strength:0.4},description:"A covered ornamental garden pavilion with seating details.",catalogueOrder:19,catalogueGroup:'structures',name:"Garden gazebo",w:2,h:2,cost:480,height:3.62,tags:['seating', 'shelter']}),
-  T.scenery({id:'hedge_row',sceneryInfluence:{radius:3,strength:0.25},tags:['nature'],description:"An extended trimmed hedge for creating longer landscaped borders.",catalogueOrder:14,catalogueGroup:'shrubs',name:"Long hedge",w:2,h:1,cost:110,height:1.1}),
+  hedge_rowDefinition,
   lily_pond,
  ]};
 })();

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.598
+# GPT Theme Park — v0.5.600
+
+ORG-ASSET-03K (Shrubs) — v0.5.600: Rounded Shrub, Trimmed Hedge, Topiary, Ornamental Grass and Long Hedge now own their definitions and authored models under `assets/buildings/scenery/shrubs/`. Keep `ParkShrubModels` and shared scenery palette, vegetation foliage rows, growth, placement, randomization and saved IDs. All five moved definitions and 25 registration slots matched (unmodified imported definitions represented by identical sentinels); 15 pre/post geometry-command captures matched. Loader/precache alignment checked. Full Node/CI and live browser verification pending. Eighteen public scenery assets migrated.
 
 IMP — v0.5.599: Umbrella Shop joins continuous player walking. Local interior, model and interactions share doorway, rack, case and counter collision. Restaurant and umbrella shop reuse ParkVisitorPlay.walkableShop; existing frontage, price and safe invalidation remain. Open double doors, merchandise props and shared cached attendant use existing geometry/POV foundations. Glass is reflective, not transparent; no NPC, economy or save changes. Focused isolated checks performed; CI and live browser verification pending.
 
