@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.622
 
+Astra baseline — [ASTRA-BL-20261216: three device profiler captures](docs/ASTRA-PERF-01.md#device-baseline--2026-12-16-visitor-brain-abc): all three 10-second profiler comparisons, settings, counters, forced-needs breakdown and next priorities retained under Major Plan 9. Needs calls reduced substantially; total simulation CPU and FPS gains remain unproven. Documentation only.
+
 Roadmap planning only — [Major Plan 13: AI Development Optimization](ROADMAP.md#major-plan-13--ai-development-optimization) adds AI-OPT-01–07 for instruction audit, compact AGENTS.md, on-demand specialist skills, source maps, modular lessons, focused verification and measured token efficiency. Reuses existing agent roles; all phases planned. Arcade Ideas synchronized; no gameplay, save or version changes.
 
 Visitor route cleanup — v0.5.622: Astra reuses graph-owned ordered reachable-neighbor lists and selects the same wandering hop without a second filtered array; public route selection reads registered provider route fields directly rather than allocating inspector label objects. Reduce repeated activity-profile lookups and routine deadline arithmetic. Graph replacement invalidates neighbor caches, Original non-Astra route selection remains available, and no scheduler or save fields are added. Focused isolated checks; full CI and live performance comparison pending.

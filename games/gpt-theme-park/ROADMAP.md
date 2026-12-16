@@ -2817,6 +2817,8 @@ Desktop placement controls (v0.5.110): wheel always zooms, middle-button horizon
 
 **ASTRA-PERF-01 — completed read-only audit, 15 December 2026.** [Full independent audit: benchmarks, source locations, risks, validation protocol and original Codex prompts](docs/ASTRA-PERF-01.md). Replaces FOUND as the active plan; earlier implementation history remains below. No gameplay or FPS claim from this planning change.
 
+**Current measured baseline (16 December 2026):** [ASTRA-BL-20261216: three device profiler captures](docs/ASTRA-PERF-01.md#device-baseline--2026-12-16-visitor-brain-abc). Astra OFF / Original, ON / Original, ON / Optimized (5 Hz), about 2,100 guests and 1,972 buildings. Optimized needs calls fell 82.7% (81.8% per visitor update), but visitor + activity CPU was unchanged (~4.80 ms/frame) and FPS did not improve. Critical/closing forced updates, movement and remaining per-step overhead are the next visitor priorities; repeat matched warmed captures before claiming gains. Read the baseline before further visitor optimization.
+
 Astra’s independent audit supersedes FOUND as the active performance plan. Preserve Original movement and existing simulation/visual quality; eliminate redundant work and measure each independently reversible phase.
 
 Build upon the existing game rather than recreating it. Read latest main, root/local AGENTS.md, lessons learned.md, relevant runtime/delivery standards, and games/gpt-theme-park/docs/ASTRA-PERF-01.md. Keep Original movement, current 2D thresholds, optional needs modes, spatial indexes, GPU crowd system, saves, provider ownership, deterministic RNG, mobile fallback and simulation semantics. Implement only the selected phase. Use matched warmed A/B tests; distinguish CPU callback, GPU execution and presented FPS. No new persisted state, release dependency or permanent per-frame diagnostics. Reject gameplay divergence or regressions; report actual checks and limitations.
@@ -2904,7 +2906,7 @@ Commit `5269546` (16 Dec 2026): shop sync builds an ordered all-service list and
 - Independently audit every writer of gone before conditional cleanup; retain final sweep if coverage is incomplete. Later feed exact add/remove changes into existing caches with fallback on reset/ownership change. Measure before changing atlas pruning.
 - Test no-staff, hire/fire, expulsion, medical removal, families, simultaneous replacement, CCTV and load. Report churn P99, allocations, prune passes, bytes and retaining paths; no stale identities.
 
-**Visitor Brain Simulation (v0.5.618):** The optimized visitor loop handles ordered terminal cleanup when signaled. The staffed draw and renderer cache work above remains planned. Routine needs run at staggered 5 Hz with event-boundary flushes and timestamp-based clocks. Batched mood can differ slightly at thresholds, so some seeded decisions can diverge. Device frame-time verification is pending.
+**Visitor Brain Simulation (v0.5.618):** The optimized visitor loop handles ordered terminal cleanup when signaled. The staffed draw and renderer cache work above remains planned. Routine needs run at staggered 5 Hz with event-boundary flushes and timestamp-based clocks. Batched mood can differ slightly at thresholds, so some seeded decisions can diverge. Initial device captures are recorded in [ASTRA-BL-20261216: three device profiler captures](docs/ASTRA-PERF-01.md#device-baseline--2026-12-16-visitor-brain-abc); overall net CPU improvement remains unproven.
 
 ### ASTRA-PERF-04C — Crowd rendering & camera transition spikes (Codex)
 

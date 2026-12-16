@@ -271,3 +271,82 @@ For a park builder experiencing path-edit stalls, move 04A immediately after 02A
 - Replacing shared BFS with per-visitor A*, building a second influence index, globally caching final eligibility, or recomputing scenery effects every frame.
 - Replacing every Map, hardcoding provider IDs, pooling every short-lived object, trimming another handful of character triangles, increasing atlas budget blindly, or rebuilding all cached meshes when zoom changes.
 - Moving the visitor loop to a worker now. It shares mutable claims, prices, callbacks, RNG and service state. A future routing experiment could transfer a versioned graph snapshot and typed results, discard stale revisions, and fall back synchronously on unsupported browsers. Include serialization, transfer, memory duplication and wait time before deciding. No current evidence warrants an engine rewrite.
+
+---
+
+## Device baseline — 2026-12-16, visitor brain A/B/C
+
+**Baseline ID: ASTRA-BL-20261216.** Three owner-supplied SIM-PROF-02C reports (reportVersion 3; attribution version 2), supplied after v0.5.622 visitor route cleanup. The captures do not include a build SHA/version; v0.5.622 ([ab70da6](https://github.com/ben0kay/Nexus/commit/ab70da65692e967e6582dec3f65e14610db4eb49)) is the conversation's implementation reference, not a verified client build. Preserve the December 15 original audit above as historical evidence. This is the current follow-up baseline, not a replacement for matched testing.
+
+### Setup and source mapping
+
+| Capture | Original uploaded filename | Astra master | Visitor Brain Simulation |
+|---|---|---|---|
+| A | Pasted text (3).txt | OFF | Original |
+| B | Pasted text (2)(3).txt | ON | Original |
+| C | Pasted text (3)(1).txt | ON | Optimized (5 Hz) |
+
+All three record 10.01 s, speed 1, Original movement (selectedHz 0; effective interpolation false despite the diagnostic preference being true), performance graphics preset, quality 0.75, 2552 × 922 viewport, 1,972 buildings, shadows off, character LOD on, world LOD off, random routes on, GPU crowd and optimized GPU batching on, 128 atlas page size, 256 MiB atlas budget, thought display change, detailed visitor and mechanics profiling off. No recorded placement events or static chunk rebuilds. Settings and diagnostics were unchanged between capture start and end. Each capture uses a different starting population and activity mix; the save, camera and warm-up protocol are not independently recorded. Single trial per configuration.
+
+### Recorded results
+
+Times are milliseconds unless stated; CPU categories are exclusive callback averages (not GPU or presentation timing). Movement is a sampled estimate within visitor CPU, not an additional category. Counts are totals unless labeled per frame.
+
+| Metric | A: OFF / Original | B: ON / Original | C: ON / Optimized |
+|---|---:|---:|---:|
+| Guests start → end | 2,111 → 2,094 | 2,133 → 2,126 | 2,076 → 2,052 |
+| Rendered frames / callbacks / visitor steps | 594 | 594 | 582 |
+| Reported FPS | 59.27 | 59.27 | 58.07 |
+| P95 / P99 drawn interval | 16.8 / 33.3 | 16.8 / 33.4 | 16.9 / 33.5 |
+| Mean callback CPU | 12.37 | 12.37 | 12.47 |
+| Slowest recorded CPU callback | 29.0 | 29.0 | 21.7 |
+| Visitor CPU mean | 4.1714 | 4.2862 | 3.9625 |
+| Visitor CPU P95 | 5.6 | 6.0 | 4.5 |
+| Visitor CPU peak | 8.6 | 9.4 | 12.4 |
+| Activities CPU mean | 0.7463 | 0.5120 | 0.8340 |
+| Visitors + activities mean | 4.9177 | 4.7982 | 4.7965 |
+| Movement estimated CPU/frame | 1.83 | 2.00 | 1.98 |
+| Visitor cleanup mean (rounded) | 0.06 | 0.06 | 0.01 |
+| Crowd CPU mean | 2.1660 | 2.1785 | 2.3692 |
+| Scene CPU mean | 1.6359 | 1.6131 | 1.4978 |
+| GPU execution mean | 9.1616 | 6.9183 | 8.6209 |
+| GPU execution P95 | 13.3816 | 12.0648 | 14.5582 |
+| Visitor updates | 1,248,644 | 1,264,434 | 1,201,415 |
+| Needs calls | 1,090,198 | 1,143,854 | 197,388 |
+| Needs forced flushes | 0 | 0 | 135,094 |
+| Needs deferred | 0 | 0 | 660,577 |
+| Needs calls per visitor update | 0.8731 | 0.9046 | 0.1643 |
+| Visitor CPU µs/update (derived) | 1.9844 | 2.0135 | 1.9196 |
+| Crowd population changes / GPU prune passes | 16 / 16 | 7 / 7 | 24 / 24 |
+| Animation dispatch checks / skipped | 1,171,368 / 0 | 15,444 / 1,155,924 | 15,132 / 1,132,572 |
+
+GPU execution is main-park WebGL timer-query time, not CPU submission, and may overlap CPU. Optimized C has 581 valid GPU samples out of 582 attempted; B has 593/594. All three are single short captures, not proof of a causal change in FPS or peak latency.
+
+### Optimized needs calls by cause (C)
+
+| Cause | Count |
+|---|---:|
+| Scheduled (calls minus forced flushes) | 62,294 |
+| Critical | 107,377 |
+| Closing / departing | 15,848 |
+| Decision | 8,062 |
+| Boundary | 1,805 |
+| Managed | 1,425 |
+| Event | 423 |
+| Thought | 109 |
+| Departure | 45 |
+| Switch / removal | 0 / 0 |
+| Total forced | 135,094 |
+| Total calls | 197,388 |
+
+**Interpretation:** Compared with B, C performed 82.7% fewer needs calls (946,466 fewer; 81.8% fewer per visitor update), yet visitor CPU fell only 7.6% raw or approximately 4.7% per visitor update. Visitor + activity CPU is essentially unchanged (4.7982 vs 4.7965 ms); total callback CPU and reported FPS did not improve. Visitor P95 improved, but visitor peak increased. Forced calls represent 68.4% of C's needs executions; critical calls are 79.5% of forced calls. The engine is still doing substantial full-frequency work around critical thresholds and departures. Movement remains approximately half of measured visitor CPU in C. The reduced cleanup mean and animation dispatch counts are promising, not isolated measurements of causal savings. Do not conflate the UI thought-icon CPU category with routine visitor thought decision CPU.
+
+### Follow-up work, in priority order
+
+1. Inspect `simulation/visitors/visitors.js` and `brain.js` critical and closing force reasons. Determine whether 5 Hz integration plus exact threshold-crossing/elapsed critical-duration accounting and explicit event flushes can preserve recovery, critical timing, arrival grace, closure and service admission while eliminating repeated full-rate needs integration. Do not remove safeguards blindly.
+2. Measure remaining bookkeeping, property accessors and environmental cache checks using the existing mechanics profiler in a separate diagnostic capture; preserve the basic baseline. Consolidate existing work rather than add a parallel scheduler. Investigate movement (about 1.98 ms/frame sampled in C) separately, retaining Original movement.
+3. Review legacy numeric needs-frequency callers before removing the old accumulator; preserve test and save compatibility. Environmental tile/weather/activity/protection invalidation remains a potential follow-up, not a completed event-only system.
+4. Continue ASTRA-04B/04C population/render cache work: churn-linked prune passes remain visible; no full-population reconciliation on unchanged frames where avoidable. No inference of GC causality from these reports.
+5. Repeat A/B/C from the same warmed saved park, same camera and settings, equivalent population/stage mix, fixed simulation rate and alternating order, ideally five paired trials. Compare CPU per step and per visitor update, visitor+activity CPU, frame P95/P99, GPU coverage, needs calls/forced causes and gameplay parity. Retain only measured net improvements. Keep the existing master and brain switches; no new settings or scheduler.
+
+**Handoff:** Future ChatGPT/Codex sessions should read this section via Major Plan 9 before proposing further Astra visitor optimizations. Append dated baselines rather than overwriting historical results. The source reports themselves remain conversation uploads; this checked-in summary preserves the main configuration, counters and conclusions, not every raw slow-frame record. No runtime changes, device retest or new CI pass are asserted by this documentation update.
