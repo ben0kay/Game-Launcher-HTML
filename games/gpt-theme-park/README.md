@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.614
+# GPT Theme Park — v0.5.615
+
+Service terminology — v0.5.615: standard paid condition-restoration buttons for buildings and carnival games are labelled Service; critical breakdown repair approvals retain their repair wording. No transaction, eligibility, pricing or save changes.
 
 Carnival inspector polish — v0.5.614: relocate carnival repair and open/close buttons to the shared header, hide on section deactivation, and rename Service to Repair with eligibility tooltips. Keep the existing carnival service transaction and restrictions; no simulation or save changes. Focused source and section lifecycle checks passed; full browser CI pending.
 

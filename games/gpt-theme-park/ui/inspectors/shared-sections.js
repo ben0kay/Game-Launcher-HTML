@@ -149,7 +149,7 @@ const ParkInspectorShared=(()=>{
     const decline=$('building-repair-decline');
     decline.hidden=!!actions.openCriticalRepair||!pending||breakdown.approval==='declined';
     repair.hidden=!pending&&(!!game||automatic);
-    text('building-repair',pending?(actions.openCriticalRepair?'Review repair · $':'Approve parts · $')+breakdown.quote.toLocaleString('en-US'):'Repair · $'+cost.toLocaleString('en-US'));
+    text('building-repair',pending?(actions.openCriticalRepair?'Review repair · $':'Approve parts · $')+breakdown.quote.toLocaleString('en-US'):'Service · $'+cost.toLocaleString('en-US'));
     const blocked=pending?(!actions.openCriticalRepair&&state.cash<breakdown.quote?'Insufficient funds for repair parts':''):
      automatic?'A mechanic must repair this breakdown':M.maintenance?.claimed(b)?'Maintenance already assigned to a mechanic':construction?'Construction must finish first':
      r?.evacuating?'Wait for the ride to finish evacuating':r?.riders.length?'Wait for all passengers to exit':r?.queue.length?'Close the ride and wait for its queue to clear':

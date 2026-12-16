@@ -120,7 +120,7 @@ const ParkInspectorRides=(()=>{
     $('carnival-open').hidden=false;
     const repair=$('carnival-service');
     repair.hidden=false;
-    text('carnival-service','Repair · $'+cost.toLocaleString('en-US'));
+    text('carnival-service','Service · $'+cost.toLocaleString('en-US'));
     const blocked=playing?'Wait for active players to finish':condition>=100?'Condition is already 100%':state.cash<cost?'Insufficient funds for repair':'';
     repair.disabled=!!blocked;
     repair.title=blocked||('Pay $'+cost.toLocaleString('en-US')+' to restore condition to 100%');

@@ -76,3 +76,6 @@ v0.5.610: the shared header Build more action is visible for eligible discovered
 
 
 v0.5.614: carnival operations use the same header action row for Open/Close Game and Repair (formerly Service). Preserve the existing carnival service transaction and active-player guard; hide relocated controls on deactivation.
+
+
+v0.5.615: label manual paid condition restoration Service in both shared building and carnival inspectors. Keep actual breakdown repair approval terminology and existing control IDs/transactions.
