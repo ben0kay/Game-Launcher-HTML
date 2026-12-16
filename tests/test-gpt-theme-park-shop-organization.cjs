@@ -12,7 +12,7 @@ const expected={
  },
  "umbrella_shop": {
   "definition": 1073639714,
-  "geometry": 525099053
+  "geometry": 1467874109
  },
  "balloon_shop": {
   "definition": 320687349,

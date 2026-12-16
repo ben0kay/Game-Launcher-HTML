@@ -25,8 +25,16 @@ const ParkModelDoors=(()=>{
   const [y,pitch,w,h,d,color]=rib;for(let i=0;i<count;i++)geo.box(x,y+i*pitch,ribZ,w,h,d,color);
  }
  // Open glazed leaves sit along the sides, not across the walking threshold.
- function openDouble(geo,x,y,z,{halfWidth=.76,leafWidth=.72,height=2.02,frame='#405b79',glass='#92c1cb',handle='#e8c76d'}={}){
+ function openDouble(geo,x,y,z,{halfWidth=.76,leafWidth=.72,height=2.02,frame='#405b79',glass='#92c1cb',handle='#e8c76d',foldBack=false}={}){
   for(const s of [-1,1]){
+   if(foldBack){
+    const X=x+s*(halfWidth+leafWidth/2),Z=z+.11;
+    geo.box(X,y,Z,leafWidth,height,.055,geo.surface(glass,'glass'));
+    for(const side of [-1,1])geo.box(X+side*(leafWidth/2-.027),y,Z,.055,height,.075,frame);
+    for(const Y of [y,y+height-.055])geo.box(X,Y,Z,leafWidth,.055,.075,frame);
+    geo.box(x+s*(halfWidth+.10),y+.98,Z+.045,.045,.12,.08,handle);
+    continue;
+   }
    const X=x+s*halfWidth,Z=z-leafWidth/2;
    geo.box(X,y,Z,.055,height,leafWidth,geo.surface(glass,'glass'));
    for(const end of [z,z-leafWidth])geo.box(X,y,end,.075,height,.055,frame);

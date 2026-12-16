@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.600';
+const CACHE = PREFIX + 'v0.5.601';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -271,10 +271,10 @@ const assets = new Set([
   'assets/models/decor.js?v=6',
   'assets/models/ground-mess.js?v=4',
   'assets/models/library/signage.js?v=10',
-  'assets/models/library/props.js?v=8',
+  'assets/models/library/props.js?v=9',
   'assets/models/library/railings.js?v=2',
   'assets/models/library/architecture/windows.js?v=1',
-  'assets/models/library/architecture/doors.js?v=2',
+  'assets/models/library/architecture/doors.js?v=3',
   'assets/models/library/architecture/shells.js?v=2',
   'assets/models/library/architecture/fixtures.js?v=2',
   'assets/buildings/attractions/sports/tennis-court/model.js?v=1',
@@ -286,8 +286,8 @@ const assets = new Set([
   'assets/models/shops/kiosks.js?v=6',
   'assets/buildings/shops/food/garden-restaurant/interior.js?v=1',
   'assets/buildings/shops/food/garden-restaurant/model.js?v=3',
-  'assets/buildings/shops/clothing/umbrella-shop/interior.js?v=1',
-  'assets/buildings/shops/clothing/umbrella-shop/model.js?v=2',
+  'assets/buildings/shops/clothing/umbrella-shop/interior.js?v=2',
+  'assets/buildings/shops/clothing/umbrella-shop/model.js?v=3',
   'assets/buildings/shops/gifts/balloon-shop/model.js?v=1',
   'assets/models/shops.js?v=21',
   'assets/buildings/facilities/medical/trauma-centre/model.js?v=1',

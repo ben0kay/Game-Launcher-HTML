@@ -240,41 +240,77 @@ const ParkModelProps=(()=>{
  function burgerServingArm(geo,{shirt='#fff0c9',skin='#d4a17e'}={}){
   attendantArm(geo,{shirt,skin,held:burgerTray});
  }
- // Compact reusable merchandise racks and showroom samples.
- function foldedUmbrella(geo,x,y,z,color){
-  geo.rod([x,y,z],[x,y+.46,z],.017,'#546575',4);
-  geo.cylinder(x,y+.055,z,.033,.059,.32,color,6);
-  geo.rod([x,y+.45,z],[x+.055,y+.45,z],.019,'#34495e',4);
-  geo.rod([x+.055,y+.45,z],[x+.055,y+.39,z],.019,'#34495e',4);
+ // Static retail merchandise, with separate stock rows for cached close-up detail.
+ function foldedUmbrella(geo,x,y,z,color,{compact=false}={}){
+  const handle='#34495e';
+  if(compact){
+   // Tapered sleeve, wrapped tie band and a short grip. Low-poly stock for dense racks.
+   geo.cylinder(x,y+.02,z,.022,.044,.265,color,5);
+   geo.cylinder(x,y+.16,z,.043,.043,.025,handle,4);
+   geo.box(x,y+.285,z,.065,.045,.065,handle);
+   return;
+  }
+  geo.rod([x,y,z],[x,y+.55,z],.013,'#546575',4);
+  geo.cylinder(x,y+.035,z,.022,.047,.38,color,6);
+  geo.cylinder(x,y+.25,z,.051,.051,.027,handle,6);
+  const pts=[[x,y+.46,z],[x+.025,y+.505,z],[x+.067,y+.508,z],[x+.095,y+.475,z],[x+.095,y+.435,z]];
+  for(let i=1;i<pts.length;i++)geo.rod(pts[i-1],pts[i],.017,handle,4);
  }
- function umbrellaRack(geo,[x,y,z],{width=.43,depth=.78,frame='#405b79',wood='#d4bc91',colors}){
-  for(const Y of [y,y+.57,y+1.14])geo.box(x,Y,z,width,.045,depth,wood);
-  for(const X of [-1,1])for(const Z of [-1,1])geo.box(x+X*(width/2-.025),y,z+Z*(depth/2-.025),.05,1.20,.05,frame);
-  for(let row=0;row<2;row++)for(let i=0;i<4;i++)foldedUmbrella(geo,x,y+.055+row*.57,z+(i-1.5)*.16,colors[(row*4+i)%colors.length]);
+ // Eight fabric panels and curved rib profile. Axis is +Y or cardinal +/-X.
+ function openUmbrella(geo,[x,y,z],{radius=.35,rise=.15,colors,side=0,ribs=true,shaft=.43}){
+  const P=(u,v,w)=>side?[x+side*v,y+u,z-side*w]:[x+u,y+v,z+w];
+  const apex=P(0,rise,0),metal='#758393',point=(i,r,h)=>P(Math.cos(i*Math.PI/4)*r,h,Math.sin(i*Math.PI/4)*r);
+  for(let i=0;i<8;i++){
+   const A=point(i,radius*.56,rise*.77),B=point(i+1,radius*.56,rise*.77),C=point(i,radius,0),D=point(i+1,radius,0),color=colors[i%colors.length];
+   geo.tri(apex,B,A,color);geo.tri(apex,A,B,color);
+   geo.tri(A,B,D,color);geo.tri(A,D,C,color);geo.tri(A,D,B,color);geo.tri(A,C,D,color);
+   if(ribs){geo.rod(P(0,rise-.012,0),point(i,radius*.56,rise*.77-.012),.007,metal,4);
+    geo.rod(point(i,radius*.56,rise*.77-.012),point(i,radius,-.012),.007,metal,4);}
+  }
+  geo.rod(P(0,-shaft,0),P(0,rise+.025,0),.013,metal,5);
+ }
+ function umbrellaRackStock(geo,[x,y,z],{colors,outerSide=1,extra=false}){
+  const count=extra?5:4,X=x+(extra?outerSide*.105:-outerSide*.085);
+  for(let row=0;row<3;row++)for(let i=0;i<count;i++)
+   foldedUmbrella(geo,X,y+.04+row*.46,z+(i-(count-1)/2)*(extra?.13:.16),colors[(row*3+i+(extra?2:0))%colors.length],{compact:true});
+ }
+ function umbrellaRack(geo,[x,y,z],{width=.43,depth=.78,frame='#405b79',wood='#d4bc91',colors,outerSide=1}){
+  for(const Y of [0,.46,.92,1.38]){
+   geo.box(x,y+Y,z,width,.04,depth,wood);
+   for(const s of [-1,1])geo.box(x+s*(width/2-.014),y+Y+.04,z,.028,.028,depth,frame);
+  }
+  for(const X of [-1,1])for(const Z of [-1,1])geo.box(x+X*(width/2-.025),y,z+Z*(depth/2-.025),.045,1.42,.045,frame);
+  umbrellaRackStock(geo,[x,y,z],{colors,outerSide});
+ }
+ function umbrellaStand(geo,[x,y,z],{colors,frame='#405b79'}){
+  geo.box(x,y,z,.52,.07,.29,frame);
+  geo.box(x,y+.07,z,.52,.13,.29,'#d4bc91');
+  for(const s of [-1,1])geo.box(x+s*.25,y+.20,z,.035,.52,.29,frame);
+  geo.box(x,y+.66,z-.11,.52,.035,.035,frame);
+  for(let i=0;i<4;i++)foldedUmbrella(geo,x+(i-1.5)*.122,y+.20,z,colors[i%colors.length]);
  }
  function umbrellaShowcase(geo,[x,y,z],{width=.58,depth=.72,frame='#405b79',outerSide=1,colors}){
-  geo.box(x,y,z,width,.14,depth,frame);
-  // Reflective rear/outer side glazing; aisle-facing side remains open.
-  const glass=geo.surface('#a6cbd4','glass');
-  geo.box(x,y+.14,z-depth/2+.02,width,.99,.035,glass);
+  const cream='#ded9cf',glass=geo.surface('#a6cbd4','glass');
+  geo.box(x,y,z,width,.24,depth,frame);
+  geo.box(x,y+.24,z,width,.035,depth,'#d4bc91');
+  geo.box(x-outerSide*(width/2-.008),y+.15,z,.015,.055,.27,'#e8c76d');
+  geo.box(x,y+.275,z-depth/2+.02,width,1.00,.035,glass);
+  // Reflective glass is opaque, so keep the aisle-facing and front faces open.
   for(const s of [-1,1]){
    const X=x+s*(width/2-.02);
-   if(outerSide===s)geo.box(X,y+.14,z,.035,.99,depth,glass);
-   for(const Z of [-1,1])geo.box(X,y+.14,z+Z*(depth/2-.025),.035,1.02,.035,frame);
+   if(outerSide===s)geo.box(X,y+.275,z,.035,1.00,depth,glass);
+   for(const Z of [-1,1])geo.box(X,y+.275,z+Z*(depth/2-.025),.035,1.01,.035,frame);
   }
-  geo.box(x,y+1.13,z,width,.035,depth,frame);
-  geo.cylinder(x,y+.14,z,.105,.12,.08,'#ded9cf',8);
-  geo.cylinder(x,y+.22,z,.085,.065,.34,'#ded9cf',8);
-  geo.sphere(x,y+.60,z,.075,.085,.065,'#ded9cf',8,4);
-  geo.rod([x,y+.40,z],[x+.08,y+.54,z],.033,'#ded9cf',5);
-  const apex=[x,y+1.02,z],rim=y+.90,r=.255;
-  geo.rod([x+.08,y+.43,z],apex,.016,'#647583',5);
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
-   const P=[x+r*Math.cos(a),rim,z+r*Math.sin(a)],Q=[x+r*Math.cos(b),rim,z+r*Math.sin(b)];
-   geo.tri(apex,Q,P,colors[i%colors.length]);geo.tri(apex,P,Q,colors[i%colors.length]);
-  }
+  geo.box(x,y+1.285,z,width,.035,depth,frame);
+  geo.box(x,y+1.26,z,.22,.025,.17,geo.surface('#fff1c1','emissive'));
+  geo.cylinder(x,y+.275,z,.112,.12,.06,cream,8);
+  for(const s of [-1,1])geo.rod([x+s*.038,y+.335,z],[x+s*.045,y+.54,z],.032,cream,5);
+  geo.cylinder(x,y+.52,z,.078,.095,.25,cream,8);
+  geo.sphere(x,y+.83,z,.071,.082,.065,cream,8,4);
+  geo.rod([x,y+.74,z],[x+.07,y+.60,z+.06],.03,cream,5);
+  geo.rod([x+.07,y+.60,z+.06],[x+.02,y+.76,z+.035],.026,cream,5);
+  openUmbrella(geo,[x,y+1.075,z],{radius:.255,rise:.14,colors,shaft:.36,ribs:false});
  }
- return {foldedUmbrella,umbrellaRack,umbrellaShowcase,attendantBodyBuilder,attendantUniform,attendantShoulder,attendantIdleArm,attendantServingPose,drinkServingArm,burgerFood,flatGriddle,condimentBottle,burgerTray,burgerServingArm,hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ return {foldedUmbrella,openUmbrella,umbrellaRackStock,umbrellaRack,umbrellaStand,umbrellaShowcase,attendantBodyBuilder,attendantUniform,attendantShoulder,attendantIdleArm,attendantServingPose,drinkServingArm,burgerFood,flatGriddle,condimentBottle,burgerTray,burgerServingArm,hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;
