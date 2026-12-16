@@ -323,6 +323,8 @@ const ParkVisitors=(()=>{
   const blockedDepartures=new Set();
   const EVACUATION_BATCH=12;
   const walking=Walking.create(center,M.TILE);
+  const outsideDestination={x:0,z:0};
+  let reuseWalkingRecords=true;
   let randomRoutes=true,profileCursor=0,routineHz=0;
   const routineMetrics={calls:0,flushes:0,deferred:0};
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
@@ -579,8 +581,13 @@ const ParkVisitors=(()=>{
    if(security?.stationary(g))return;
    if(g.screening)security.started(g);
    if(g.external&&g.externalIndex<g.external.length)destination=g.external[g.externalIndex];
-   else if(g.stage==='outside')destination={x:g.x,z:outsideZ(g)};
-   else if(g.target!==null&&g.target>=0)destination=walking.destination(g,net,spreadWalking(g));
+   else if(g.stage==='outside'){
+    if(reuseWalkingRecords&&!movementSession){
+     // Original movement consumes the point synchronously.
+     outsideDestination.x=g.x;outsideDestination.z=outsideZ(g);destination=outsideDestination;
+    }else destination={x:g.x,z:outsideZ(g)};
+   }
+   else if(g.target!==null&&g.target>=0)destination=walking.destination(g,net,spreadWalking(g),reuseWalkingRecords);
    else {if(movementSession)cadence.invalidate(g);return;}
    // Exterior bridge height is independent of public path walking cadence.
    const elevated=!!g.external&&(destination.y!==undefined||g.y>0);
@@ -601,7 +608,7 @@ const ParkVisitors=(()=>{
     if(g.screening)security.release(g);
     g.stage='wandering';g.inside=true;arrivals++;if(g.arrivalGroup){transport?.recordAdmission(g.arrivalGroup);delete g.arrivalGroup}onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
    if(g.departureReason&&g.stage==='wandering')g.stage='leaving';
-   walking.arrived(g);g.previous=g.node;g.node=g.target;g.target=null;
+   walking.arrived(g,reuseWalkingRecords);g.previous=g.node;g.node=g.target;g.target=null;
    if(admitting&&entertainment){
     g.entertainmentEntrance=g.node;
     if(entertainersActive)entertainment.observeDue(g,encounterMinute(),true,departureInterval(g,true,balance));
@@ -849,7 +856,10 @@ const ParkVisitors=(()=>{
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
   function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0,astraOptimization=true){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);if(entertainment&&park)entertainmentMinutes=park.minutes;
-   rides.setAstraOptimization?.(astraOptimization!==false);
+   const astraEnabled=astraOptimization!==false;
+   // Reuse lowered tail cost under Original needs. Keep the batched path.
+   reuseWalkingRecords=astraEnabled&&!requestedHz;
+   rides.setAstraOptimization?.(astraEnabled);
    activeMechanics=prof?.simulation??null;
    const interval=Math.min(dt,1.5);
    try{for(let left=interval;left>1e-6;){

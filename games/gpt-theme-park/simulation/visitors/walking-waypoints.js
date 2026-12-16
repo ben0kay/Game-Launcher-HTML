@@ -20,13 +20,21 @@ const ParkWalkingWaypoints=(()=>{
    p.z+=tileSize*(personal*signed(id^0x7acb1359)+variation*signed(tile^0x19f0c4a7));
    return p;
   }
-  function destination(g,net,spread=true){
+  function destination(g,net,spread=true,reuseRecord=false){
    const previous=cache.get(g);
    if(previous?.key===g.target&&previous.net===net&&previous.spread===spread)return previous.point;
    const value=point(g,g.target,net,spread);
-   cache.set(g,{key:g.target,net,spread,point:value});return value;
+   if(reuseRecord&&previous){
+    previous.key=g.target;previous.net=net;previous.spread=spread;previous.point=value;
+   }else cache.set(g,{key:g.target,net,spread,point:value});
+   return value;
   }
-  function arrived(g){cache.delete(g)}
+  function arrived(g,reuseRecord=false){
+   if(!reuseRecord){cache.delete(g);return;}
+   const previous=cache.get(g);
+   // Release the graph and point. Cadence may still hold the old point.
+   if(previous){previous.net=null;previous.point=null;}
+  }
   function preciseNodes(net,facilities){
    const nodes=new Set(net.roots);
    for(const f of facilities)for(const key of [f.entry,f.exit])if(Number.isInteger(key)&&net.paths.has(key))nodes.add(key);
