@@ -53,6 +53,8 @@ All five Flowers catalogue assets use `assets/buildings/scenery/flowers/<asset-s
 
 All five Shrubs catalogue assets use `assets/buildings/scenery/shrubs/<asset-slug>/definition.js` and `model.js`. Keep the `ParkShrubModels` facade and shared scenery palette; both hedge builders reuse the existing vegetation foliage-row helper. Existing growth, randomization and placement remain in their engines.
 
+All seven remaining scenery assets now use catalogue-aligned definition/model modules under `furniture/`, `lighting/`, `structures/` and `decor/`. The two benches share `assets/definitions/scenery-seating.js`; the picnic seat anchors stay local. Furniture geometry remains in the existing furniture library and both catalogue lamps reuse `assets/models/library/park-lamp.js` for their original common pole, with local head art. Preserve `ParkFurnitureModels`, `ParkDecorModels`, `parkBench` and the environment bench/lamp helpers. All 25 public scenery assets are migrated.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

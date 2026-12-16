@@ -1,6 +1,5 @@
 'use strict';
 const ParkSceneryDefinitions=(()=>{
- const T=typeof ParkAssetTemplates!=='undefined'?ParkAssetTemplates:require('./templates.js');
  const fountain=typeof ParkStoneFountainDefinition!=='undefined'?ParkStoneFountainDefinition:require('../buildings/scenery/water/stone-fountain/definition.js');
  const grand_fountain=typeof ParkGrandFountainDefinition!=='undefined'?ParkGrandFountainDefinition:require('../buildings/scenery/water/grand-fountain/definition.js');
  const lily_pond=typeof ParkLilyPondDefinition!=='undefined'?ParkLilyPondDefinition:require('../buildings/scenery/water/lily-pond/definition.js');
@@ -19,17 +18,17 @@ const ParkSceneryDefinitions=(()=>{
  const topiaryDefinition=typeof ParkTopiaryDefinition!=='undefined'?ParkTopiaryDefinition:require('../buildings/scenery/shrubs/topiary/definition.js');
  const ornamental_grassDefinition=typeof ParkOrnamentalGrassDefinition!=='undefined'?ParkOrnamentalGrassDefinition:require('../buildings/scenery/shrubs/ornamental-grass/definition.js');
  const hedge_rowDefinition=typeof ParkLongHedgeDefinition!=='undefined'?ParkLongHedgeDefinition:require('../buildings/scenery/shrubs/long-hedge/definition.js');
- const benchRest={diningPreference:1,slots:[
-  {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
- ]};
- const picnicRest={diningPreference:1.5,allSides:true,slots:[
-  {x:-.37,z:-.65,y:.30,heading:0},{x:.37,z:-.65,y:.30,heading:0},
-  {x:-.37,z:.65,y:.30,heading:Math.PI},{x:.37,z:.65,y:.30,heading:Math.PI}
- ]};
+ const benchDefinition=typeof ParkParkBenchDefinition!=='undefined'?ParkParkBenchDefinition:require('../buildings/scenery/furniture/park-bench/definition.js');
+ const iron_benchDefinition=typeof ParkOrnateBenchDefinition!=='undefined'?ParkOrnateBenchDefinition:require('../buildings/scenery/furniture/ornate-bench/definition.js');
+ const picnicDefinition=typeof ParkPicnicTableDefinition!=='undefined'?ParkPicnicTableDefinition:require('../buildings/scenery/furniture/picnic-table/definition.js');
+ const lanternDefinition=typeof ParkGardenLanternDefinition!=='undefined'?ParkGardenLanternDefinition:require('../buildings/scenery/lighting/garden-lantern/definition.js');
+ const tall_lampDefinition=typeof ParkTallParkLampDefinition!=='undefined'?ParkTallParkLampDefinition:require('../buildings/scenery/lighting/tall-park-lamp/definition.js');
+ const garden_gazeboDefinition=typeof ParkGardenGazeboDefinition!=='undefined'?ParkGardenGazeboDefinition:require('../buildings/scenery/structures/garden-gazebo/definition.js');
+ const statueDefinition=typeof ParkStarMonumentDefinition!=='undefined'?ParkStarMonumentDefinition:require('../buildings/scenery/decor/star-monument/definition.js');
  return {garden:[
   shadeTreeDefinition,
   flowerDefinition,
-  T.seating({id:'bench',description:"A simple park bench where visitors can sit and recover stamina.",catalogueOrder:15,capabilities:{model:'parkBench',maintenance:'condition',catalogueArt:'art-bench'},facing:true,name:'Park bench',cost:75,height:0.81,amenity:benchRest}),
+  benchDefinition,
   pineDefinition,
   birchDefinition,
   mapleDefinition,
@@ -41,16 +40,16 @@ const ParkSceneryDefinitions=(()=>{
   hedgeDefinition,
   topiaryDefinition,
   ornamental_grassDefinition,
-  T.seating({id:'iron_bench',description:"An ornate park bench offering visitors a place to sit and regain stamina.",catalogueOrder:16,capabilities:{maintenance:'condition'},facing:true,name:"Ornate bench",cost:110,height:0.85,amenity:benchRest}),
-  T.seating({id:'picnic',description:"A four-seat picnic table for resting and enjoying takeaway food and drinks.",catalogueOrder:17,name:"Picnic table",cost:145,height:0.85,amenity:picnicRest}),
+  iron_benchDefinition,
+  picnicDefinition,
  ],decor:[
-  T.scenery({id:'lantern',utilities:{electricityKw:0.04,schedule:'night'},description:"A compact decorative garden lantern for lining park paths.",catalogueOrder:20,catalogueGroup:'lighting',name:"Garden lantern",cost:85,height:2.7625,lights:[{height:2.34,radius:2.9375,strength:.30}]}),
-  T.scenery({id:'tall_lamp',utilities:{electricityKw:0.08,schedule:'night'},description:"A tall decorative park lamp for plazas and landscaped areas.",catalogueOrder:21,catalogueGroup:'lighting',name:"Tall park lamp",cost:160,height:4.98,lights:[{height:4.76,radius:5.55,strength:.32}]}),
+  lanternDefinition,
+  tall_lampDefinition,
   fountain,
-  T.scenery({id:'statue',sceneryInfluence:{radius:4,strength:0.4},description:"A golden star monument on a stone pedestal, ideal as a decorative landmark.",catalogueOrder:23,catalogueGroup:'decor',name:"Star monument",cost:190,height:2.4}),
+  statueDefinition,
   grand_fountain,
   flower_islandDefinition,
-  T.scenery({id:'garden_gazebo',sceneryInfluence:{radius:4,strength:0.4},description:"A covered ornamental garden pavilion with seating details.",catalogueOrder:19,catalogueGroup:'structures',name:"Garden gazebo",w:2,h:2,cost:480,height:3.62,tags:['seating', 'shelter']}),
+  garden_gazeboDefinition,
   hedge_rowDefinition,
   lily_pond,
  ]};
