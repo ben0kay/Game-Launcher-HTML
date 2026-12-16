@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-16-hospital-asset-roadmap","date":"2026-12-16","area":"GPT Theme Hospital","summary":"Added Major Plan 2 for modular prop and room assets, a reusable visual catalogue, performance and functional equipment foundations.","href":"arcade.html"},
   {"id":"2026-12-16-arcade-editor-settings","date":"2026-12-16","area":"Arcade","summary":"Updated experimental editor access configuration.","href":"arcade.html"},
   {"id":"2026-12-16-arcade-editor-access","date":"2026-12-16","area":"Arcade","summary":"Refined experimental project cards and their developer editor access workflow.","href":"arcade.html"},
   {"id":"2026-12-16-arcade-testing","date":"2026-12-16","area":"Arcade","summary":"Added a Testing shortcut in the GPT game collection.","href":"arcade.html"},

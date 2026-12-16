@@ -8585,10 +8585,78 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "hospital-asset-foundation",
+        "title": "Major Plan 2 — Hospital Asset Architecture & Reusable Catalogue",
+        "description": "Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. All phases planned.",
+        "phases": [
+          {
+            "id": "hosp-asset-01a",
+            "title": "HOSP-ASSET-01A — Shared registry and pilot asset folders",
+            "items": [
+              "Codex · Prerequisite: current construction prototype. Read root AGENTS.md, relevant standards, existing assets.js/model.js/scene.js/app.js and Theme Park's building-creation reuse rules; borrow principles, not its WebGL engine.",
+              "Extract one authoritative catalogue/registry and shared local-space primitive and furniture/medical/vegetation recipes. Maintain HospitalAssets.types, entries, orient and CommonJS compatibility through a thin facade. Preserve registration order, stable IDs, footprints, prices and room eligibility.",
+              "Pilot individual catalogue-aligned prop folders with definition.js and model.js for chair, doctor-desk and both bed variants; use shared chair/desk/bed recipes, not duplicate geometry. No empty speculative modules.",
+              "Create local AGENTS.md, README.md and docs/asset-creation.md with exact registration, model composition, validation, file ownership and authoring instructions. Reuse before adding new helpers; unique geometry stays local.",
+              "Acceptance: all 16 existing assets remain registered exactly once; pilot geometry matches baseline; browser script order and Node loader work; preserve existing build, preview, rotation and save versions 1–3. Run focused tests and core/check.cjs; report actual browser checks."
+            ]
+          },
+          {
+            "id": "hosp-asset-01b",
+            "title": "HOSP-ASSET-01B — Migrate remaining props and room definitions",
+            "items": [
+              "ChatGPT or Codex · Requires 01A. Move the remaining props into individual category/asset-ID folders and all five room definitions into individual room folders; use definition.js and model.js only where meaningful. Keep explicit category registration and the existing runtime facade.",
+              "Preserve all existing art, names, prices, dimensions, IDs, placement/door rules, contextual furnishing and catalogue order. Review old furnished-room recipes for live, demo or legacy usage; remove only proven unused data. Avoid room-specific renderer or placement branches.",
+              "Add reusable model helpers only for coherent existing shapes, not speculative components. Update the authoring guide and inventory with a complete new-prop example.",
+              "Acceptance: compare all 16 definitions and rendered part recipes with baseline, test room outline/doors, rotated props, collision, deletion, and old/new save round trips. No new gameplay."
+            ]
+          },
+          {
+            "id": "hosp-asset-02",
+            "title": "HOSP-ASSET-02 — Visual Prop and Room Asset Catalogue",
+            "items": [
+              "ChatGPT · Requires 01B. Add a compact developer-accessible in-game catalogue driven by the existing registry. Distinguish placeable props, room types and reusable visual components; do not maintain a second manually duplicated placeable list.",
+              "Show registered ID, name, category, footprint, cost, eligible rooms, model preview, part count and shared component references where available. Render previews using the existing Canvas 2D model renderer or its shared drawing helpers; cache on demand and bound memory.",
+              "Use search/filter and compact responsive layout. New registered content must appear automatically; no gameplay changes or invented triangle counts.",
+              "Acceptance: all current assets are discoverable, previews match placement and rotation, catalogue opens/closes on desktop/mobile, and repeated use does not grow retained preview resources."
+            ]
+          },
+          {
+            "id": "hosp-asset-03",
+            "title": "HOSP-ASSET-03 — Rendering and placement performance",
+            "items": [
+              "Codex · Requires 01B; can follow 02. Establish a small repeatable baseline with sparse and dense hospitals. Preserve existing dirty-state rendering and cached ground layer.",
+              "Measure redraw cost, then reuse immutable oriented parts and local shape outlines where useful; avoid per-redraw allocation and unnecessary offscreen prop work. Keep caches bounded and invalidate on relevant geometry/camera changes.",
+              "Measure placement, collision and corridor reachability; add a tile occupancy index or revision-based cached reachability only if justified. Update from construction/removal/load; authoritative saves remain unchanged.",
+              "Acceptance: compare before/after timings and visual parity; test pan/zoom, edits, doors, removal, save/load and cache invalidation. No claimed FPS improvement without measured evidence."
+            ]
+          },
+          {
+            "id": "hosp-asset-04",
+            "title": "HOSP-ASSET-04 — Functional props and room readiness",
+            "items": [
+              "Codex · Requires 01B and coordinate with Major Plan 1 hospital-03/04. Declare reusable interaction anchors, facing, equipment capabilities and slot capacity via validated asset metadata; use the existing rotated footprint and door model.",
+              "Define required equipment and optional furniture as data on rooms; separate construction from operational readiness. Use shared checks for placement, reachable interaction space and equipment availability. Do not add a separate patient, staff, queue or pathfinding engine in this phase.",
+              "Deliver a minimal working readiness/anchor example using reception desk, GP desk, bed and bathroom fixtures; generic seating may share the same slot contract. Do not claim patient simulation is implemented.",
+              "Acceptance: validate anchors and rotated access, missing/added/removed equipment, room closure and save compatibility. Document how future Major Plan 1 patient/staff phases consume these contracts."
+            ]
+          },
+          {
+            "id": "hosp-asset-05",
+            "title": "HOSP-ASSET-05 — Incremental content expansion",
+            "items": [
+              "ChatGPT · Requires 01B for purely decorative assets and 04 for functional equipment/rooms. Add small independent content packs (furniture and decoration, clinical equipment, sanitation, diagnostic and treatment room types) only when requested.",
+              "Compose from the shared library, introduce a reusable component with its first real consumer when needed, and register once. No asset-specific duplicate rendering, placement or simulation loops. Preserve human scale, footprints, catalogue categories and visual style.",
+              "Acceptance per pack: catalogue visibility, previews, placement/rotation/eligibility, access and save/load; validate functional requirements through shared contracts. Document new components and report real tests."
+            ]
+          }
+        ]
       }
     ],
     "platform": "gpt",
-    "sourcePath": "games/gpt-theme-hospital"
+    "sourcePath": "games/gpt-theme-hospital",
+    "roadmapPath": "games/gpt-theme-hospital/ROADMAP.md"
   },
   {
     "id": "deadgrid-gpt",
