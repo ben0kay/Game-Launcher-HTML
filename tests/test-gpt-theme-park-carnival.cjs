@@ -64,7 +64,7 @@ const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,get
  isContextLost:()=>false},{get:(obj,key)=>obj[key]??(()=>{})});
 const canvas={clientWidth:375,clientHeight:800,getContext:()=>gl,addEventListener(){}};
 const scene=vm.runInNewContext(require('./helpers/gpt-theme-park-scene.cjs')()+'\nParkScene;',
- {document:{getElementById:id=>id==='world'?canvas:{}},window:{devicePixelRatio:1},...require('./helpers/gpt-theme-park-scene.cjs').globals,ParkModel:M,ParkCoaster:Coaster,ParkCarnival:C});
+ {performance:require('node:perf_hooks').performance,document:{getElementById:id=>id==='world'?canvas:{}},window:{devicePixelRatio:1},...require('./helpers/gpt-theme-park-scene.cjs').globals,ParkModel:M,ParkCoaster:Coaster,ParkCarnival:C});
 const draw=(guests,carnivals,animate=true,minutes=600)=>scene.draw(false,0,1,park.builds,null,false,1,null,guests,animate,new Map(),null,minutes,[],[],false,carnivals);
 const idle=draw([],new Map());
 const idleUploads=uploads;

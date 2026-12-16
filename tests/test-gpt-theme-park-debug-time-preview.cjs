@@ -11,7 +11,9 @@ assert(!preview.select('invalid'));assert.equal(preview.minutes,0);
 assert(preview.select('midday'));assert.equal(preview.minutes,720);
 preview.reset();assert.equal(preview.minutes,null);
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8'),scene=fs.readFileSync(path.join(root,'rendering/scene.js'),'utf8');
-assert(app.includes('framePose,state,securityCameras,debug?.lightingMinutes??null]'));
+// Lighting preview remains a separate draw argument, followed by the Astra master flag.
+assert(app.includes('framePose,state,securityCameras,debug?.lightingMinutes??null,debug?.astraOptimization!==false]'));
+assert.match(scene,/securityCameras=null,lightingMinutes=null,astraOptimization=/);
 assert(scene.includes('lightingPass.apply(menu,menu?minutes:(lightingMinutes??minutes),graphics,'));
 assert(scene.includes('construction.update(builds,rides,carnivals,revision,minutes,placementMotion)'));
 console.log('Debug lighting preview presets, reset and clock isolation passed.');

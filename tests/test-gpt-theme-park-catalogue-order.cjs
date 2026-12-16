@@ -15,9 +15,10 @@ const source=app.slice(app.indexOf(' const sceneryThumbs='),app.indexOf(' functi
 const harness=new Function('M',`
  let category='rides';const nodes={};function node(tag){return {tag,children:[],dataset:{},attrs:{},addEventListener(k,f){this[k]=f},setAttribute(k,v){this.attrs[k]=v},append(...v){this.children.push(...v)},replaceChildren(){this.children=[]},focus(){}}}
  const $=id=>nodes[id]??(nodes[id]=node('div')),document={createElement:node,createElementNS:(_ns,t)=>node(t)};
+ const glowGroups=[];const catalogueGlow={group(category,key,button){glowGroups.push({category,key,button})}};
  const state=M.defaults(),researchView={assetHidden:()=>false},structureAt=()=>null,ParkBuildShortcuts={create:()=>({category:()=>null})},ParkLockedCards={create:()=>({hide(){},decorate(_row,art){return art}})},ParkAssetThumbnails={create:()=>({get:()=>null})},S={},store={getItem:()=>null},choose=()=>{},toast=()=>{},clearTool=()=>{},updateGhost=()=>{},syncViewport=()=>{},invalidate=()=>{};
  ${source}
- return {open(key){category=key;renderCategory()},tab(i){$('scenery-tabs').children[i].click()},ids:()=>$('catalogue').children.map(c=>c.children[0]?.dataset.build).filter(Boolean),cards:()=>$('catalogue').children,note:()=>$('category-note').textContent,active:()=>$('scenery-tabs').children.find(c=>c.attrs['aria-pressed']==='true')?.children[1].textContent};
+ return {open(key){category=key;glowGroups.length=0;renderCategory()},glowGroups:()=>glowGroups.map(({category,key})=>[category,key]),tab(i){$('scenery-tabs').children[i].click()},ids:()=>$('catalogue').children.map(c=>c.children[0]?.dataset.build).filter(Boolean),cards:()=>$('catalogue').children,note:()=>$('category-note').textContent,active:()=>$('scenery-tabs').children.find(c=>c.attrs['aria-pressed']==='true')?.children[1].textContent};
 `);
 
 const expectedGroups={
@@ -34,6 +35,7 @@ function verifyMenus(model){
   assert.deepEqual(menu.groups.map(group=>group.key),keys);
   assert.deepEqual(menu.ids,menu.groups.flatMap(group=>group.ids));
   h.open(category);
+  assert.deepEqual(h.glowGroups(),keys.map(key=>[category,key]));
   for(const [index,group] of menu.groups.entries()){
    h.tab(index);
    assert.equal(h.active(),group.title);

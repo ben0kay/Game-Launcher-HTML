@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+REG-02A — Regression maintenance: update four test files for the Astra scene argument, extracted calendar UI owners, catalogue glow harness and WebGL mock clock. Retain all existing behavior checks, add catalogue group registration coverage; no game mechanics changed. Baseline CI: 250 of 350 Theme Park test files passing, 100 failing (104 failures before the previous ten commits). Remaining legacy and potential gameplay failures require individual triage; full CI verification pending.
+
 Ride POV recovery (v0.5.604): shared perspective camera accepts the ride motion `right` vector and legacy `side` camera basis, rejects malformed vectors/non-finite positions, and falls back to upright orientation or retains the last valid position. The frame scheduler releases its running latch on render exceptions so Exit POV can invalidate and redraw. Focused actual-source camera and frame-loop regression checks; full CI and live ride acceptance pending. No simulation, ride motion, save or overhead-camera behavior changes.
 
 Documentation review: [Building creation standard](docs/building-creation.md) reconciled with UTIL-02A, IMP-05A–D and the three live retail interiors, ASTRA-PERF-02C, and completed catalogue-aligned source migration. Authoring/verification guidance only; existing phase statuses and gameplay unchanged.
