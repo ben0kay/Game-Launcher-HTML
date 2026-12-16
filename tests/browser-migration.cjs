@@ -32,10 +32,11 @@ const consumers=['index.html','news.html','news-local.html','news-space.html','e
    for(const width of [1440,390]){
     await p.setViewportSize({width,height:900});
     await visit('home/web-explorer/index.html',prefix);
-    assert.equal(await p.locator('.web-card').count(),1);
+    const curatedCount=require('../home/web-explorer/catalogue.js').length;
+    assert.equal(await p.locator('.web-card').count(),curatedCount);
     assert.equal(await p.locator('.web-card .web-link').first().getAttribute('href'),"https://osirisai.live/?layers=maritime,satellites,cctv,cctv_previews,live_news,earthquakes,global_incidents,day_night,cables,sdk_sea,sdk_air,sdk_naval,wind_controls,rain_controls");
     await p.locator('#web-edit').click();await p.locator('#web-name').fill('Browser fixture');await p.locator('#web-url').fill('https://example.com/?x=1#y');await p.locator('#web-save').click();
-    assert.equal(await p.locator('.web-card').count(),2);await p.locator('#web-search').fill('Browser fixture');assert.equal(await p.locator('.web-card').count(),1);
+    assert.equal(await p.locator('.web-card').count(),curatedCount+1);await p.locator('#web-search').fill('Browser fixture');assert.equal(await p.locator('.web-card').count(),1);
     await p.locator('.web-card-head button').click();await p.reload();await p.locator('#web-search').fill('Browser fixture');
     assert.equal(await p.locator('.web-card-head button').getAttribute('aria-pressed'),'true');
     await p.evaluate(()=>localStorage.removeItem('nexus-web-explorer-v1'));assert.deepEqual(errors,[],'Web Explorer page errors');

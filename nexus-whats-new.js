@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-15-web-explorer-discoveries","date":"2026-12-15","area":"Home","summary":"Added seven curated Web Explorer discoveries: ChronoGlobe, OldNYC, City Roads, Little World, Global Radio, Map of GitHub and ShadowBroker.","href":"home/web-explorer/index.html"},
   {"id":"2026-12-15-web-explorer","date":"2026-12-15","area":"Home","summary":"Added Web Explorer with a curated OSIRIS link, categories, search, GitHub source links, favourites and personal link editing.","href":"home/web-explorer/index.html"},
   {"id":"2026-12-15-entertainment-discovery-render","date":"2026-12-15","area":"Entertainment","summary":"Fixed blank Movies and TV Shows discovery results; restored shared poster and compact cards and added tab-switch regression coverage.","href":"entertainment.html"},
   {"id":"2026-12-14-frostwild-strike-recovery","date":"2026-12-14","area":"Arcade","summary":"Polished the skeleton strike recovery and sword clearance to return smoothly to the guard stance.","href":"games/frostwild-gpt/index.html"},

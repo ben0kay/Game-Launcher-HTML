@@ -1,11 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../home/web-explorer/model.js'),catalogue=require('../home/web-explorer/catalogue.js'),{app,quick}=require('../core/application-registry.cjs');
-const curated=catalogue.map(M.normalize);assert(curated.every(Boolean));assert.equal(curated[0].url,"https://osirisai.live/?layers=maritime,satellites,cctv,cctv_previews,live_news,earthquakes,global_incidents,day_night,cables,sdk_sea,sdk_air,sdk_naval,wind_controls,rain_controls");
+const curated=catalogue.map(M.normalize);assert(curated.every(Boolean));assert.equal(new Set(curated.map(x=>x.id)).size,curated.length);assert.equal(new Set(curated.map(x=>x.url)).size,curated.length);assert.equal(curated[0].url,"https://osirisai.live/?layers=maritime,satellites,cctv,cctv_previews,live_news,earthquakes,global_incidents,day_night,cables,sdk_sea,sdk_air,sdk_naval,wind_controls,rain_controls");
 assert.equal(app('web-explorer').file,'home/web-explorer/index.html');assert(quick().some(x=>x.id==='web-explorer'));
 assert.equal(M.safeURL('javascript:alert(1)'),'');assert.equal(M.safeURL('https://a:b@example.com/'),'');assert.equal(M.safeURL('https://github.com.evil.test/a/b',true),'');
 const local={id:'local-example',name:'Example',url:'https://example.com/?x=1#y',category:'utilities',tags:['Test']};
 const s=M.state({personal:[local,local,{...local,id:'osiris'}],favorites:['osiris','missing'],recent:['local-example','osiris']},curated);
-assert.equal(s.personal.length,1);assert.deepEqual(s.favorites,['osiris']);assert.equal(M.filter([...curated,...s.personal],'github','satellite',s)[0].id,'osiris');
+assert.equal(s.personal.length,1);assert.deepEqual(s.favorites,['osiris']);assert(M.filter([...curated,...s.personal],'github','satellite',s).some(x=>x.id==='osiris'));
 assert.deepEqual(M.filter([...curated,...s.personal],'recent','',s).map(x=>x.id),['local-example','osiris']);
 assert.equal(M.filter([...curated,...s.personal],'utilities','example',s)[0].url,local.url);
+for(const id of ["chronoglobe","oldnyc","city-roads","little-world","global-radio","map-of-github","shadowbroker-live-map"])assert(curated.some(x=>x.id===id&&x.source),id+' missing from curated catalogue');
 console.log('Web Explorer catalogue, safe URL validation, state, category, search and registry passed');
