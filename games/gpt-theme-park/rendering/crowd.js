@@ -7,7 +7,9 @@ const ParkCrowdRenderer=(()=>{
  const characterRadius=g=>Number.isFinite(g.scale)&&g.scale>0?2.5*Math.max(1,g.scale):Infinity;
  const inView=(g,test)=>!test||test(g.x,g.y??0,g.z,characterRadius(g));
  // A camera-level switch, not a fourth per-character template or queue.
- const overviewDetail=(pixels,previous=false)=>Number.isFinite(pixels)&&pixels>0&&pixels<=(previous?4.6:4);
+ // The compass reports 100 * minimum camera span / current span.
+ const overviewZoomThresholds=Object.freeze({enter:7.5,exit:8.5});
+ const overviewDetail=(zoomPercent,previous=false)=>Number.isFinite(zoomPercent)&&zoomPercent>0&&(previous?zoomPercent<overviewZoomThresholds.exit:zoomPercent<=overviewZoomThresholds.enter);
  // Estimated CSS-pixel body height, independent of device pixel ratio.
  const lodThresholds=Object.freeze({high:40,medium:16,hysteresis:.15});
  // Bound camera-driven changes, not first appearances or protected close-up poses.

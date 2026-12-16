@@ -1,6 +1,8 @@
-# GPT Theme Park — v0.5.576
+# GPT Theme Park — v0.5.577
 
-Camera HUD: compact zoom percentage above the compass (100% is closest camera span), with actual main-view 2D/3D crowd mode. Fixed cardinal labels and rotating needle; existing reset behavior, mobile dock avoidance and POV hiding retained. Uses the existing camera and crowd mode state, updates text only when changed, no new timer or visitor work. 2D entry remains 4 CSS px reference height, exit above 4.6 px, Character LOD enabled and overhead view. Focused camera and compass tests passed; browser verification pending.
+RED-CROWD zoom tuning (v0.5.577): replace the 4/4.6 CSS-pixel overview switch with the authoritative compass zoom percentage. Enter 2D at or below 7.5%; return to 3D at or above 8.5%; retain the previous mode between thresholds. Overhead only, Character LOD enabled, selected high-detail people and capture/POV exclusions retained. Existing billboard packing, 3D projected-size LOD, simulation and camera range unchanged. Focused boundary regression updated; live FPS and browser verification pending.
+
+Camera HUD: compact zoom percentage above the compass (100% is closest camera span), with actual main-view 2D/3D crowd mode. Fixed cardinal labels and rotating needle; existing reset behavior, mobile dock avoidance and POV hiding retained. Uses the existing camera and crowd mode state, updates text only when changed, no new timer or visitor work. At that release, 2D entry was 4 CSS px reference height, exit above 4.6 px (superseded by v0.5.577); Character LOD enabled and overhead view. Focused camera and compass tests passed; browser verification pending.
 
 Research window — v0.5.575: supersedes automatic tree fullscreen in v0.5.573. All three tabs share the normal bounded dialog size (90dvh desktop / 92dvh mobile); the existing maximize button remains available on every tab. Graph/list scrolling and independent design details retained. No research or save changes. Static source checks passed; live browser and CI pending.
 

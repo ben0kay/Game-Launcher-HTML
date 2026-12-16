@@ -549,7 +549,7 @@ const ParkScene=(()=>{
  gpuCrowd?.setBudget(ParkGpuCrowd.budgetFromMiB(graphics?.gpuAtlasBudgetMiB));
  const gpu=diag?.gpuCrowd!==false&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
  const height=capturing?size.h:canvas.clientHeight,pixelsPerUnit=height/(2*view.span);
- const ultra=!capturing&&!perspective&&diag?.characterLOD!==false&&ParkCrowdRenderer.overviewDetail(1.8*pixelsPerUnit,overviewCrowd);
+ const ultra=!capturing&&!perspective&&diag?.characterLOD!==false&&ParkCrowdRenderer.overviewDetail(getZoomPercent(),overviewCrowd);
  if(!capturing)overviewCrowd=ultra;
  if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
  if(gpu&&!ultra){
