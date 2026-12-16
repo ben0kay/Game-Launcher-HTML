@@ -556,16 +556,12 @@ const menus={
     [
       "planner"
     ],
-    [
-      "gps",
-      "GPS"
-    ],
-    ["utility-toolbox"],
+    ["utility-toolbox","Tools"],
     ["stock-market"],
     ["deals","Deals"],
-    ["techdesk"],
     ["web-explorer"]
   ],
+  "tools": [["utility-toolbox","Utility Toolbox"],["techdesk","TechDesk"],["gps","GPS"]],
   "techdesk": [["techdesk","Overview"],["techdesk-roadmap","Development roadmap"]],
   "serviceMonitor": [["service-monitor","Overview"],["service-monitor-roadmap","Development roadmap"]],
   "deals": [["deals","Overview"],["deals-roadmap","Development roadmap"]],

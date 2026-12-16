@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-15-tools-navigation","date":"2026-12-15","area":"Nexus","summary":"Consolidated Utility Toolbox, TechDesk and GPS into one Tools main tab, retaining their individual pages, roadmaps and shortcuts.","href":"utility-toolbox.html"},
   {"id":"2026-12-15-techdesk-codex","date":"2026-12-15","area":"TechDesk","summary":"Added the local Knowledge Codex with editable technical articles, categories, links, commands, related fixes, archive and JSON export.","href":"techdesk/index.html"},
   {"id":"2026-12-15-web-explorer-main-tab","date":"2026-12-15","area":"Web Explorer","summary":"Promoted Web Explorer to its own main navigation tab while retaining the Home shortcut, existing links and browser-local preferences.","href":"home/web-explorer/index.html"},
   {"id":"2026-12-15-techdesk-roadmap","date":"2026-12-15","area":"TechDesk","summary":"Added a dedicated TechDesk main tab, workspace landing page and 13-phase technical support development roadmap.","href":"techdesk/index.html"},
