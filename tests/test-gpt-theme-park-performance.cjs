@@ -99,3 +99,28 @@ console.log('SIM-PROF-02C: default off, temporary capture, live stop and boundar
  q.record({});q.cancel();q.record({});q.reset();assert.equal(cancelled,2);
 }
 console.log('PERF-GPU-01: GPU session owned only by recording; report, cancellation and reset integration passed.');
+
+{
+ const isolated={visitorSteps:3,visitorArrivals:8,visitorDepartures:2,visitorsAdded:8,visitorsRemoved:1,
+  crowdPopulationChanges:1,gpuPrunePasses:1,uploadBytes:4096,gpuInstanceUploadCalls:2,cpuFallbackInstances:6,
+  hudRefreshes:1,staticRebuilds:2,coasterArtRebuilds:1};
+ const samples=[{now:0,cpu:30,drawn:true,simulationRunning:true,...isolated},
+  {now:0,cpu:2,drawn:true},{now:5,cpu:35,drawn:false,simulationRunning:false},
+  ...Array.from({length:100},(_,i)=>({now:(i+1)*10+(i>=98?(i===98?40:100):0),cpu:1,drawn:true}))];
+ const r=P.summarize(samples,1100,true);
+ assert.equal(r.p95FrameMs,10);
+ assert.equal(r.p99FrameMs,50,'nearest rank excludes a single larger maximum, without interpolation');
+ assert.equal(r.maxFrameMs,70);
+ assert.equal(r.duplicateRenderSubmissions,1);
+ const [paused,active]=r.frameAttribution.slowestCpuFrames;
+ assert.equal(paused.drawn,false);assert.equal(paused.simulationRunning,false);assert.equal(paused.counters.visitorSteps,null);
+ for(const [key,value] of Object.entries(isolated))assert.equal(active.counters[key],value,key);
+ assert.equal(active.diagnostics,null);
+ assert.equal(P.summarize([{now:1,cpu:1,drawn:false}],1,true).p99FrameMs,null);
+ const Timer=require('../games/gpt-theme-park/rendering/gpu-timer.js');
+ const p=P.create({clock:()=>0,createGpuCapture:()=>Timer.create(null)});
+ p.record({});for(const now of [0,10000]){p.begin(now);p.finish({drawn:false});p.postFrame();}
+ assert.equal(p.report.gpuMs,null);assert.equal(p.report.gpuTiming.status,'unsupported');
+ assert.equal(p.report.p99FrameMs,null);
+}
+console.log('ASTRA-PERF-02A: P99 rank, duplicate and paused callbacks, missing counters and unsupported GPU passed.');

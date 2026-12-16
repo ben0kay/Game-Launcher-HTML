@@ -165,7 +165,7 @@ const ParkShops=(()=>{
   }
   return false;
  }
- function create(random=Math.random,demand=null,waste=null,onSanitation,getWeather=()=>null,onServiceCompleted) {
+ function create(random=Math.random,demand=null,waste=null,onSanitation,getWeather=()=>null,onServiceCompleted,getMechanics) {
   const canEnterCurrent=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather());
   const canApproach=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather(),false)&&M.priceVisitAllowed(g,shop.build);
   const toiletRequests=new Set();
@@ -183,9 +183,11 @@ const ParkShops=(()=>{
   const browseClaims=new Map();
   function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
   function browseRoom(shop){if(shop.def.pairedPlay&&Pair.busy(shop))return 0;return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
-  function browseOffer(g){const shop=nearest(g,indoorShops,shop=>browseRoom(shop)>0&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return shop?{pool:[shop]}:null}
+  function browseOffer(g){getMechanics?.()?.count('visitor.shop-candidates',indoorShops.length);const shop=nearest(g,indoorShops,shop=>browseRoom(shop)>0&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return shop?{pool:[shop]}:null}
   function attractionOffer(g,channel){
-   const pool=attractions.get(channel)?.filter(shop=>browseRoom(shop)>0&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
+   const candidates=attractions.get(channel);
+   if(candidates)getMechanics?.()?.count('visitor.shop-candidates',candidates.length);
+   const pool=candidates?.filter(shop=>browseRoom(shop)>0&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
    if(!pool?.length)return null;
    let appeal=0;for(const shop of pool)appeal=Math.max(appeal,attractionWeight(g,shop));
    return {pool,appeal};
@@ -241,12 +243,14 @@ const ParkShops=(()=>{
    return !!shop&&available(shop)&&eligible(g,shop.def)&&Number.isFinite(g.money)&&Merchandise.isWeatherItem(shop.def.merchandise)&&Merchandise.wantsPurchase(g,shop.def.merchandise,getWeather())&&!g.rainwearTripCancelled;
   }
   function weatherDestination(g,allowed=()=>true){
+   getMechanics?.()?.count('visitor.shop-candidates',weatherShops.length);
    return nearest(g,weatherShops,shop=>allowed(shop)&&weatherTripAvailable(g,shop)&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
   }
   // The same candidate/weight computation drives live selection and lab previews.
   function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null,allowed=()=>true){
    if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
+   getMechanics?.()?.count('visitor.shop-candidates',candidates.length);
    const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canApproach(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0)&&allowed(shop));
    if(need){const shop=nearest(g,choices);return shop?[{shop,weight:1,distance:proximity(g,shop)}]:[];}
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));

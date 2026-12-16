@@ -22,7 +22,7 @@ const ParkCarnival=(()=>{
   const phase=Math.max(0,game.time-player.heldAt)%2.4/1.2;
   return phase<=1?phase:2-phase;
  }
- function create(random=Math.random,staffCount=()=>0){
+ function create(random=Math.random,staffCount=()=>0,getMechanics){
   let games=new Map(),frontages=null,plazas,net;
   const requests=new Map();
   const available=g=>M.operationalAvailable(g.build,!!g.ready,true)&&staffCount(g.build)>=g.def.staffRequired;
@@ -93,6 +93,7 @@ const ParkCarnival=(()=>{
   }
   function candidatesFor(leader){
    if(!games.size||!leader.inside||leader.stage!=='wandering'||leader.carnivalCooldown>0)return [];
+   getMechanics?.()?.count('visitor.carnival-candidates',games.size);
    return [...games.values()].filter(g=>available(g)&&g.waiting.length<limit(g)&&qualifies(leader,g));
   }
   const appealFor=(leader,g)=>g.def.appeal.reduce((sum,tag)=>sum+Math.min(1,Math.max(0,leader.personality?.[tag]??(tag==='competitive'?leader.personality?.activity??0:0))),0)/Math.max(1,g.def.appeal.length);

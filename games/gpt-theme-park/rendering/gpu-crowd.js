@@ -104,12 +104,14 @@ const ParkGpuCrowd=(()=>{
    if(program){gl.deleteProgram(program);program=null}validated=false;
    instances=new Float32Array(0);scratch=new Float32Array(0);
   }
-  function prune(active){
+  function prune(active,mechanics){
+   let removed=0;
    for(const [n,g] of groups){
-    for(const [template,e] of g.entries)if(!active.has(e.id)||(typeof active.get==='function'&&active.get(e.id)!==e.guest)){e.page.free.push(e.slot);e.page.used--;g.entries.delete(template)}
+    for(const [template,e] of g.entries)if(!active.has(e.id)||(typeof active.get==='function'&&active.get(e.id)!==e.guest)){e.page.free.push(e.slot);e.page.used--;g.entries.delete(template);if(mechanics)removed++}
     for(let i=g.pages.length-1;i>=0;i--)if(!g.pages[i].used){releasePage(g.pages[i]);g.pages.splice(i,1)}
     if(!g.pages.length){buffers.releaseBuffer(g.index);groups.delete(n)}
    }
+   if(removed)mechanics.count('visitor.atlas-pruned',removed);
   }
   // A changed appearance retires only its obsolete templates, not the atlas
   // or population. Called before prepare(), so no live batch references the slot.
@@ -205,7 +207,7 @@ const ParkGpuCrowd=(()=>{
    accepted.clear();batches.length=0;candidates.clear();visibleTemplates.clear();frame++;compactionMoves=0;
    if(!initialize()){prof?.count('gpuUnavailable',1);return accepted}
    const pruneMark=prof?.mark();
-   if(populationChanged){prune(active);prof?.count('gpuPrunePasses',1)}
+   if(populationChanged){prune(active,prof?.simulation);prof?.count('gpuPrunePasses',1)}
    prof?.end('gpuPrune',pruneMark);
    const groupMark=prof?.mark();
    for(const group of groups.values())for(const page of group.pages){page.people.length=0;page.visible=0}

@@ -48,7 +48,7 @@ function record(enabled){
  assert(!perf.recording);return perf.report;
 }
 let report=record(false);assert(!Object.hasOwn(report,'simulationMechanics'));
-report=record(true);assert.equal(report.reportVersion,2);
+report=record(true);assert.equal(report.reportVersion,3);
 assert.equal(report.simulationMechanics.frames,3);
 assert.equal(report.simulationMechanics.metrics['staff.dispatch'].measuredTotalMs,1.5);
 assert.equal(report.simulationMechanics.metrics['staff.dispatch'].measuredMsPerFrame,.5);

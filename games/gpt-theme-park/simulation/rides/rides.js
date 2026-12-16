@@ -27,7 +27,7 @@ const ParkRides=(()=>{
   return {pts,length};
  }
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
- function create({random=Math.random,getQueueSettings=()=>Patience.balance,onCompleted=null,utilities=null,utilityMinute,getDeveloperTuning=()=>null}={}){
+ function create({random=Math.random,getQueueSettings=()=>Patience.balance,onCompleted=null,utilities=null,utilityMinute,getMechanics,getDeveloperTuning=()=>null}={}){
   let rides=new Map(),net=null,park=null;
   const editing=new WeakSet();
   const schedules=new WeakMap();
@@ -262,7 +262,10 @@ const ParkRides=(()=>{
   }
   const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<(r.slots??r.def.slots).length;
   const canApproach=(g,r)=>available(r)&&canRide(g,r,false)&&M.priceVisitAllowed(g,r.build)&&(!r.def.walkUp||hasWalkUpSpace(r));
-  const eligible=g=>[...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
+  function eligible(g){
+   getMechanics?.()?.count('visitor.ride-candidates',rides.size);
+   return [...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
+  }
   // Prepare only reachable, suitable rides. Channel appeal is independent of catalogue size.
   function recreationOffer(g){
    const pool=eligible(g).filter(r=>g.node===r.entryKey||r.route?.[g.node]>=0);let appeal=0;
@@ -392,15 +395,16 @@ const ParkRides=(()=>{
   }
   // Shared queue progression and boarding; indexed rides only restrict which seats are at the platform.
   function advanceQueue(r,dt){
-   const settings=getQueueSettings();let write=0;
+   const settings=getQueueSettings(),mechanics=getMechanics?.();let write=0,stationary=0;
    for(let i=0;i<r.queue.length;i++){
     const g=r.queue[i];
     if(g.departureReason==='securityExpulsion'||g.departureReason==='securityFamilyDeparture'||Patience.tick(g,dt,random,settings)){abandonQueue(r,g);continue}
     const limit=write===0?r.lane.length:Math.max(0,r.queue[write-1].queueS-QUEUE_SPACING);
-    const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought=(g.entertainmentFeedback&&Needs.entertainmentThought(g))||'queue';
+    const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;if(mechanics&&g.queueS===before)stationary++;Object.assign(g,sample(r.lane,g.queueS));g.thought=(g.entertainmentFeedback&&Needs.entertainmentThought(g))||'queue';
     r.queue[write++]=g;
    }
    r.queue.length=write;
+   if(stationary)mechanics.count('visitor.stationary-queue-samples',stationary);
   }
   function boardGuest(r,g,slot,fee,onPayment,carrier=null){
    Patience.clear(g);g.queueAbandoned=false;

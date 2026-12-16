@@ -4,6 +4,18 @@
 const ParkSimulationProfile=(()=>{
  const SAMPLE_STRIDE=32;
  const definitions=Object.freeze([
+  Object.freeze({id:'visitor.node-decisions',label:'Public node decisions',unit:'decisions',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.destination-decisions',label:'Activity destination searches',unit:'decisions',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.provider-candidates',label:'Activity providers tested after priority gate',unit:'candidates',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.recreation-candidates',label:'Recreation offer providers tested',unit:'candidates',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.ride-candidates',label:'Ride records checked for destination offers',unit:'candidates',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.shop-candidates',label:'Shop records checked for destination offers',unit:'candidates',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.carnival-candidates',label:'Carnival records checked for destination offers',unit:'candidates',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.stationary-queue-samples',label:'Ride lane samples at unchanged queue distance',unit:'samples',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.population-added',label:'Visitors added during simulation',unit:'people',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.population-removed',label:'Visitors removed during simulation',unit:'people',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.cache-reconciliations',label:'Crowd population cache reconciliations',unit:'events',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.atlas-pruned',label:'Atlas templates removed by population pruning',unit:'templates',kind:'counter',mode:'exact',group:'visitor'}),
   Object.freeze({"id":"visitor.scenery","label":"Scenery exposure check","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.cleanliness","label":"Cleanliness exposure and memory","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.weather","label":"Weather exposure","kind":"timing","mode":"sampled","group":"visitor"}),

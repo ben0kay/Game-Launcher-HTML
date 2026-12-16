@@ -34,9 +34,12 @@ const ParkRecreationPolicy=(()=>{
   const offerChannels=channels.filter(channel=>channel.offer);
   const observers=channels.filter(channel=>channel.afterDecision);
   const previews=channels.filter(channel=>channel.preview);
-  function offersFor(guest,shopBlocked){
+  function offersFor(guest,shopBlocked,mechanics){
    const offers={};
-   for(const channel of offerChannels)offers[channel.id]=!channel.eligible||channel.eligible(guest,shopBlocked)?channel.offer(guest):null;
+   for(const channel of offerChannels){
+    mechanics?.count('visitor.recreation-candidates');
+    offers[channel.id]=!channel.eligible||channel.eligible(guest,shopBlocked)?channel.offer(guest):null;
+   }
    return offers;
   }
   function afterDecision(guest,offers){

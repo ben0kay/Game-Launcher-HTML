@@ -37,10 +37,13 @@ const ParkActivityPlanner=(()=>{
    updates=[...providers.values()].filter(p=>p.tick).sort((a,b)=>(a.tickPriority??a.priority)-(b.tickPriority??b.priority));
    thoughtOrder=[...providers.values()].filter(p=>p.thought).sort((a,b)=>(a.thoughtPriority??a.priority)-(b.thoughtPriority??b.priority));
   }
-  function seek(guest,after=-Infinity){
+  function seek(guest,after=-Infinity,mechanics){
+   mechanics?.count('visitor.destination-decisions');
    for(const provider of decisions){
     if(guest.stage!=='wandering')return false;
-    if(provider.priority>after&&(!provider.eligible||provider.eligible(guest))&&provider.tryStart(guest))return true;
+    if(!(provider.priority>after))continue;
+    mechanics?.count('visitor.provider-candidates');
+    if((!provider.eligible||provider.eligible(guest))&&provider.tryStart(guest))return true;
    }
    return false;
   }

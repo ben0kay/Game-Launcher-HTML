@@ -213,11 +213,11 @@ const ParkVisitorActivities=(()=>{
   }
   const recreationPolicy=Recreation.create({rides,shops,carnival,guests,chooseNext,headToShop,random,recreationChannels,Model,Needs});
   // The same plan is sampled live and read by the Visitor Lab.
-  function decisionPlan(g,settings,curves){
+  function decisionPlan(g,settings,curves,mechanics){
    const services=g.shopCooldown<=0?shops.serviceChoices(g,false,true):[];
    const missing=g.shopCooldown<=0&&!services.length&&shops.wantsService(g)&&!Model.priceServiceRetryPending?.(g);
    const seat=rest.restOffer(g,true)?.best;
-   const offers=recreationPolicy.offersFor(g,missing),odds=recreationPolicy.distribution(g,offers,settings);
+   const offers=recreationPolicy.offersFor(g,missing,mechanics),odds=recreationPolicy.distribution(g,offers,settings);
    return {...Urgency.distribution(g,services,seat,odds,curves),offers,seat,missing};
   }
   function previewDecision(g,settings=getDecisions(),curves=getUrgency()){
@@ -240,7 +240,7 @@ const ParkVisitorActivities=(()=>{
   function startRecreation(g){
    if(g.recreationCooldown>0)return false;
    delete g.earlyService;
-   const settings=getDecisions(),plan=decisionPlan(g,settings,getUrgency()),offers=plan.offers;
+   const settings=getDecisions(),plan=decisionPlan(g,settings,getUrgency(),getMechanics()),offers=plan.offers;
    if(plan.missing){if(seekShop(g))return true}
    const chosen=Urgency.choose(plan,random);
    shops.audit(g,chosen?.shop);

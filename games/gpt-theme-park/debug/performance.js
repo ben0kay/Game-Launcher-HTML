@@ -22,7 +22,13 @@ const ParkPerformance=(()=>{
   subtract('visitors',['activities']);subtract('scene',['crowd','crowdUpload','gpuDraw','shadows','immersiveDetail']);
   subtract('crowd',['gpuPrepare']);subtract('gpuDraw',['gpuInstanceUpload']);return v;
  }
- function attribution(samples,exclusiveRows){
+ const rebuildKeys=['ride','queue','access','static','water','details','pathFx','coasterArt'];
+ const slowCounters=['visitorSteps','visitorUpdates','visitorArrivals','visitorDepartures','visitorsAdded','visitorsRemoved',
+  'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','uploadBytes','gpuTemplateUploadBytes',
+  'gpuInstanceUploadBytes','gpuInstanceUploadCalls','cpuInstances','cpuFallbackInstances','gpuFallbackDraws','gpuUnavailable',
+  'hudRefreshes','staticChunksRebuilt','staticChunksRemoved','staticProfileChunksRebuilt'];
+ const frameCounters=[...slowCounters,...rebuildKeys.map(key=>key+'Rebuilds')];
+ function attribution(samples,exclusiveRows,drawn){
   const round=v=>+v.toFixed(4),total=a=>a.reduce((s,v)=>s+v,0);
   const rows=samples.map((s,i)=>{const raw=exclusiveRows[i],negative=total(Object.values(raw).filter(v=>v<0).map(v=>-v)),times=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Math.max(0,v)])),residual=s.cpu-total(Object.values(times));return {s,times,residual,negative}});
   const metrics=Object.fromEntries([...keys,'other'].map(k=>{
@@ -30,11 +36,20 @@ const ParkPerformance=(()=>{
    return [k,{averageMs:round(total(values)/Math.max(1,values.length)),totalMs:round(total(values)),peakMs:round(sorted.at(-1)??0),p95Ms:round(sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0),calls:k==='other'?null:total(rows.map(r=>r.s.timingCalls?.[k]??0))}];
   }));
   const unknown=Object.create(null);for(const {s} of rows)for(const [k,n] of Object.entries(s.unknownTimings??{}))unknown[k]=(unknown[k]??0)+n;
-  const detail=r=>({callbackOffsetMs:round(r.s.now-(samples[0]?.now??0)),cpuMs:round(r.s.cpu),unattributedMs:round(Math.max(0,r.residual)),overAttributedMs:round(Math.max(0,-r.residual)),timingsMs:Object.fromEntries(Object.entries(r.times).map(([k,v])=>[k,round(v)]))});
-  const ordered=rows.filter(r=>r.s.drawn).sort((a,b)=>a.s.now-b.s.now),gaps=[];
-  for(let i=1;i<ordered.length;i++)if(ordered[i].s.now>ordered[i-1].s.now)gaps.push({r:ordered[i-1],interval:ordered[i].s.now-ordered[i-1].s.now});
+  function detail({s,times,residual}){
+   const metrics=s.simulationMechanics?.metrics;
+   const counters=Object.fromEntries(frameCounters.map(key=>[key,Number.isFinite(s[key])?s[key]:null]));
+   return {callbackOffsetMs:round(s.now-(samples[0]?.now??0)),cpuMs:round(s.cpu),drawn:!!s.drawn,
+    simulationRunning:s.simulationRunning??null,unattributedMs:round(Math.max(0,residual)),overAttributedMs:round(Math.max(0,-residual)),
+    postBoundaryMs:Number.isFinite(s.postBoundaryMs)?round(s.postBoundaryMs):null,counters,
+    diagnostics:metrics?Object.fromEntries(s.simulationMechanics.definitions.filter(d=>d.kind==='counter'&&d.mode==='exact')
+     .map(d=>[d.id,round(metrics[d.id]?.total??0)])):null,
+    timingsMs:Object.fromEntries(Object.entries(times).map(([k,v])=>[k,round(v)]))};
+  }
+  const bySample=new Map(rows.map(row=>[row.s,row])),gaps=[];
+  for(let i=1;i<drawn.length;i++)gaps.push({r:bySample.get(drawn[i-1]),interval:drawn[i].now-drawn[i-1].now});
   const tail=samples.filter(s=>Number.isFinite(s.postBoundaryMs)).map(s=>s.postBoundaryMs);
-  return {version:1,scope:'Measured callback CPU; exclusive child subtraction; post-boundary work is separate; rendered intervals are not CPU measurements.',metrics,unknownTimingCalls:unknown,negativeParentFrames:rows.filter(r=>r.negative>0.00001).length,negativeParentTotalMs:round(total(rows.map(r=>r.negative))),overAttributedFrames:rows.filter(r=>r.residual<-.00001).length,overAttributedTotalMs:round(total(rows.map(r=>Math.max(0,-r.residual)))),postBoundary:{measuredFrames:tail.length,averageMs:tail.length?round(total(tail)/tail.length):null,peakMs:tail.length?round(Math.max(...tail)):null},slowestCpuFrames:rows.slice().sort((a,b)=>b.s.cpu-a.s.cpu).slice(0,5).map(detail),longestRenderedIntervals:gaps.sort((a,b)=>b.interval-a.interval).slice(0,5).map(g=>({intervalMs:round(g.interval),precedingCallback:detail(g.r)}))};
+  return {version:2,scope:'Measured callback CPU; exclusive child subtraction; post-boundary work is separate; rendered intervals are not CPU measurements.',metrics,unknownTimingCalls:unknown,negativeParentFrames:rows.filter(r=>r.negative>0.00001).length,negativeParentTotalMs:round(total(rows.map(r=>r.negative))),overAttributedFrames:rows.filter(r=>r.residual<-.00001).length,overAttributedTotalMs:round(total(rows.map(r=>Math.max(0,-r.residual)))),postBoundary:{measuredFrames:tail.length,averageMs:tail.length?round(total(tail)/tail.length):null,peakMs:tail.length?round(Math.max(...tail)):null},slowestCpuFrames:rows.slice().sort((a,b)=>b.s.cpu-a.s.cpu).slice(0,5).map(detail),longestRenderedIntervals:gaps.sort((a,b)=>b.interval-a.interval).slice(0,5).map(g=>({intervalMs:round(g.interval),precedingCallback:detail(g.r)}))};
  }
  function summarize(samples,elapsed,includeAttribution=false){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
@@ -48,29 +63,30 @@ const ParkPerformance=(()=>{
   const values=Object.fromEntries(keys.map(k=>[k,avg(exclusiveRows,v=>Math.max(0,v[k]))]));
   const cpu=avg(samples,s=>s.cpu),other=n?exclusiveRows.reduce((total,v,i)=>total+Math.max(0,samples[i].cpu-Object.values(v).reduce((a,b)=>a+Math.max(0,b),0)),0)/n:0;
   const placementEvents=samples.flatMap(s=>s.placementEvents??[]);
-  const rebuilds=Object.fromEntries(['ride','queue','access','static','water','details','pathFx'].map(key=>[key,{count:sum(samples,s=>s[key+'Rebuilds']??0),totalMs:+sum(samples,s=>s[key+'RebuildMs']??0).toFixed(2),peakMs:+samples.reduce((max,s)=>Math.max(max,s[key+'RebuildMs']??0),0).toFixed(2)}]));
+  const rebuilds=Object.fromEntries(rebuildKeys.map(key=>[key,{count:sum(samples,s=>s[key+'Rebuilds']??0),totalMs:+sum(samples,s=>s[key+'RebuildMs']??0).toFixed(2),peakMs:+samples.reduce((max,s)=>Math.max(max,s[key+'RebuildMs']??0),0).toFixed(2)}]));
   const round=v=>+v.toFixed(2),latest=submissions.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
   const mechanics=Mechanics?.summarize(samples);
-  return {...(mechanics?{simulationMechanics:mechanics}:{}),...(includeAttribution?{frameAttribution:attribution(samples,exclusiveRows)}:{}),reportVersion:2,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
+  return {...(mechanics?{simulationMechanics:mechanics}:{}),...(includeAttribution?{frameAttribution:attribution(samples,exclusiveRows,drawn)}:{}),reportVersion:3,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
    minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
-   p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
+   p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,
+   p99FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.99)-1]):null,cpuMs:round(cpu),
    maxFrameMs:intervals.length?round(intervals.at(-1)):null,peakUploadMiB:round(samples.reduce((max,s)=>Math.max(max,s.uploadBytes??0),0)/1048576),
    placementEvents:placementEvents.map(e=>({kind:e.kind,ms:round(e.ms),stages:Object.fromEntries(Object.entries(e.stages).map(([k,v])=>[k,round(v)]))})),placementRebuilds:rebuilds,thoughtCandidatesPerFrame:round(avg(samples,s=>s.thoughtCandidates??0)),thoughtProjectionsPerFrame:round(avg(samples,s=>s.thoughtProjections??0)),thoughtVisible:latest?.thoughtVisible??0,thoughtActive:latest?.thoughtActive??0,staffStatusCandidatesPerFrame:round(avg(samples,s=>s.staffStatusCandidates??0)),staffStatusProjectionsPerFrame:round(avg(samples,s=>s.staffStatusProjections??0)),staffStatusVisible:latest?.staffStatusVisible??0,staticChunks:latest?.staticChunks??0,staticChunksRebuilt:sum(samples,s=>s.staticChunksRebuilt??0),staticChunksRemoved:sum(samples,s=>s.staticChunksRemoved??0),staticChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticChunksRebuilt??0),0),staticProfileChunksRebuilt:sum(samples,s=>s.staticProfileChunksRebuilt??0),staticProfileChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticProfileChunksRebuilt??0),0),staticProfileChunksPending:latest?.staticProfileChunksPending??0,
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
-   visitorBreakdownMs:Object.fromEntries(visitorBreakdownKeys.map(k=>[k,round(avg(samples,s=>s.times[k]??0))])),visitorSampledMs:sum(samples,s=>s.visitorSampledPeople??0)>0?Object.fromEntries(visitorSampleKeys.map(k=>[k,round(avg(samples,s=>s.times[k]??0))])):null,entertainmentQueries:sum(samples,s=>s.entertainmentQueries??0),entertainmentEncounters:sum(samples,s=>s.entertainmentEncounters??0),entertainmentCandidates:sum(samples,s=>s.entertainmentCandidates??0),entertainmentPeakQueriesPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentQueries??0),0),entertainmentPeakEncountersPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentEncounters??0),0),visitorSteps:sum(samples,s=>s.visitorSteps??0),visitorUpdates:sum(samples,s=>s.visitorUpdates??0),visitorSampledPeople:sum(samples,s=>s.visitorSampledPeople??0),visitorNeedsCalls:sum(samples,s=>s.visitorNeedsCalls??0),visitorNeedsFlushes:sum(samples,s=>s.visitorNeedsFlushes??0),visitorNeedsDeferred:sum(samples,s=>s.visitorNeedsDeferred??0),visitorCpuMsPerStep:round(sum(samples,s=>Math.max(0,(s.times.visitors??0)-(s.times.activities??0)))/Math.max(1,sum(samples,s=>s.visitorSteps??0))),
+   visitorBreakdownMs:Object.fromEntries(visitorBreakdownKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])),visitorSampledMs:sum(samples,s=>s.visitorSampledPeople??0)>0?Object.fromEntries(visitorSampleKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])):null,entertainmentQueries:sum(samples,s=>s.entertainmentQueries??0),entertainmentEncounters:sum(samples,s=>s.entertainmentEncounters??0),entertainmentCandidates:sum(samples,s=>s.entertainmentCandidates??0),entertainmentPeakQueriesPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentQueries??0),0),entertainmentPeakEncountersPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentEncounters??0),0),visitorSteps:sum(samples,s=>s.visitorSteps??0),visitorUpdates:sum(samples,s=>s.visitorUpdates??0),visitorSampledPeople:sum(samples,s=>s.visitorSampledPeople??0),visitorNeedsCalls:sum(samples,s=>s.visitorNeedsCalls??0),visitorNeedsFlushes:sum(samples,s=>s.visitorNeedsFlushes??0),visitorNeedsDeferred:sum(samples,s=>s.visitorNeedsDeferred??0),visitorCpuMsPerStep:round(sum(samples,s=>Math.max(0,(s.times?.visitors??0)-(s.times?.activities??0)))/Math.max(1,sum(samples,s=>s.visitorSteps??0))),
    visitorMovement:{
     selectedHz:latest?.movementSelectedHz??0,interpolation:!!latest?.movementInterpolation,
     effectiveHz:round(sum(samples,s=>s.movementEffectiveUpdates??0)/Math.max(.001,sum(samples,s=>s.movementEligibleTime??0))),
     updates:sum(samples,s=>s.movementUpdates??0),deferred:sum(samples,s=>s.movementDeferred??0),
     transitionFlushes:sum(samples,s=>s.movementFlushes??0),
-    estimatedCpuMsPerFrame:round(sum(samples,s=>s.times.walkingSample??0)/Math.max(1,sum(samples,s=>s.walkingTimingSamples??0))*avg(samples,s=>s.movementAttempts??0)),
-    estimatedInterpolationMsPerFrame:round(sum(samples,s=>s.times.interpolationSample??0)/Math.max(1,sum(samples,s=>s.interpolationTimingSamples??0))*avg(samples,s=>s.interpolationAttempts??0)),
-    cpuSampleMs:round(sum(samples,s=>s.times.walkingSample??0)),
+    estimatedCpuMsPerFrame:round(sum(samples,s=>s.times?.walkingSample??0)/Math.max(1,sum(samples,s=>s.walkingTimingSamples??0))*avg(samples,s=>s.movementAttempts??0)),
+    estimatedInterpolationMsPerFrame:round(sum(samples,s=>s.times?.interpolationSample??0)/Math.max(1,sum(samples,s=>s.interpolationTimingSamples??0))*avg(samples,s=>s.interpolationAttempts??0)),
+    cpuSampleMs:round(sum(samples,s=>s.times?.walkingSample??0)),
     cpuSamples:sum(samples,s=>s.walkingTimingSamples??0),
-    interpolationCpuSampleMs:round(sum(samples,s=>s.times.interpolationSample??0)),
+    interpolationCpuSampleMs:round(sum(samples,s=>s.times?.interpolationSample??0)),
     interpolationCpuSamples:sum(samples,s=>s.interpolationTimingSamples??0)
    },
-   crowdBreakdownMs:Object.fromEntries(breakdownKeys.map(k=>[k,round(avg(samples,s=>s.times[k]??0))])),crowdPopulationChanges:sum(samples,s=>s.crowdPopulationChanges??0),gpuPrunePasses:sum(samples,s=>s.gpuPrunePasses??0),
+   crowdBreakdownMs:Object.fromEntries(breakdownKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])),crowdPopulationChanges:sum(samples,s=>s.crowdPopulationChanges??0),gpuPrunePasses:sum(samples,s=>s.gpuPrunePasses??0),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
    lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,lodUltraPeople:latest?.lodUltraPeople??0,
    lodTransitions:sum(samples,s=>s.lodTransitions??0),lodMaxTransitionsPerFrame:samples.reduce((max,s)=>Math.max(max,s.lodTransitions??0),0),lodPending:latest?.lodPending??0,
