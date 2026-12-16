@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Middle mouse panning — v0.5.611: middle-button drag uses the existing camera pan gesture in all placement modes, superseding the old middle-drag rotation behavior. Left-button scenery painting and other construction gestures, wheel zoom, right-button orbit/cancel, keyboard R and touch rotation remain unchanged. No new settings, save or simulation work. Live browser and full CI verification pending.
+
 Construction shortcuts — v0.5.610: queue-based new buildings use the existing paid queue and public paving transactions to seed their rotated entrance and exit before one rebuild. Existing public exit paths remain intact; blocked or unaffordable starter tiles are skipped without rolling back the ride. The queue tool stays anchored at the entrance/tail for normal extension. The shared inspector's Build more action uses the existing discovered catalogue eligibility and build-tool selection; linked add-ons retain their parent workflow. No save fields or per-frame work. Full CI and live desktop/mobile checks pending.
 
 Building inspector header — v0.5.609: move the existing manual repair/critical approval, open/close and resume track controls to the shared header actions; replace visible footprint dimensions with the existing live ride activity. Section deactivation hides relocated controls on selection changes, and repair tooltips explain the unchanged eligibility guards. No simulation, finance, save or action changes. Live browser and full CI verification pending.

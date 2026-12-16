@@ -189,11 +189,6 @@
    rotate:()=>true,middleRotation:()=>selected,pinnedTouch:()=>!M.buildingTagIds?.(selected)?.includes('scenery')});
  function currentTool(){return inPark?placementTools.current():null}
  function placementActive(){return !!currentTool()}
- function activeRotationAsset(){
-  if(patrolDraft)return null;
-  const id=currentTool()?.middleRotation?.();
-  return M.wheelRotates(id)?id:null;
- }
  function startTileDrag(p){const start=tileAt(p);return start?{start}:null}
  function startLandDrag(p){
   const drag=startTileDrag(p);
@@ -1653,7 +1648,7 @@
  // Share the existing pointer gesture lifecycle, keeping structure hover unchanged.
  const worldHover={move:p=>{if(transportUI.move(p))assetHover.clear();else assetHover.move(p)},hold:()=>{transportUI.clearHover();assetHover.hold()},clear:()=>{transportUI.clearHover();assetHover.clear()}};
  ParkInput.connectPointer({
-  canvas,S,pointers,isInPark:()=>inPark,active,assetHover:worldHover,cameraChange,placementActive,activeRotationAsset,
+  canvas,S,pointers,isInPark:()=>inPark,active,assetHover:worldHover,cameraChange,placementActive,
   mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,isQueue,isPath,tileAt,
   undoPatrolPoint,cancelPlacement,equipRideAccess,extendQueueAt,build,
   input:{
@@ -2579,7 +2574,7 @@
  // Share the existing pointer gesture lifecycle, keeping structure hover unchanged.
  const worldHover={move:p=>{if(transportUI.move(p))assetHover.clear();else assetHover.move(p)},hold:()=>{transportUI.clearHover();assetHover.hold()},clear:()=>{transportUI.clearHover();assetHover.clear()}};
  ParkInput.connectPointer({
-  canvas,S,pointers,isInPark:()=>inPark,active,assetHover:worldHover,cameraChange,placementActive,activeRotationAsset,
+  canvas,S,pointers,isInPark:()=>inPark,active,assetHover:worldHover,cameraChange,placementActive,
   mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,isQueue,isPath,tileAt,
   undoPatrolPoint,cancelPlacement,equipRideAccess,extendQueueAt,build,
   input:{

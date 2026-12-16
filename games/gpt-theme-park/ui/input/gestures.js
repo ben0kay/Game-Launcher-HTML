@@ -2,7 +2,7 @@
 const ParkInput=(()=>{
  function point(e){return {x:e.clientX,y:e.clientY}}
  function connectPointer({canvas,S,pointers,input,isInPark,active,assetHover,cameraChange,placementActive,
-  activeRotationAsset,mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,
+  mobilePreview,startMobileDrag,currentTool,updateGhost,invalidate,rotateBuild,positionMobile,
   isQueue,isPath,tileAt,undoPatrolPoint,cancelPlacement,equipRideAccess,extendQueueAt,build}){
   let gesture=false,pinchDistance=0,touchLocked=false,lastClick=null;
   function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false;canvas.classList.remove('dragging')}
@@ -13,8 +13,8 @@ const ParkInput=(()=>{
   function placementWheel(e){
    if(!active())return;e.preventDefault();
    if(!e.deltaY)return;
-   // Wheel always zooms, even in placement mode. Keep a held rotation preview anchored.
-   if(![...pointers.values()].some(p=>p.middlePlacement))input.lastPointer=point(e);
+   // Wheel always zooms, even in placement mode. Hide the ghost during middle panning.
+   if(![...pointers.values()].some(p=>p.button===1))input.lastPointer=point(e);
    cameraChange(()=>S.zoom(Math.exp(Math.max(-300,Math.min(300,e.deltaY))*.0015)));
   }
   canvas.addEventListener('wheel',placementWheel,{passive:false});
@@ -29,12 +29,6 @@ const ParkInput=(()=>{
    pointers.set(e.pointerId,record);try{canvas.setPointerCapture(e.pointerId)}catch{}
     if(touch)input.touchSeen=true;else if(!touchLocked)input.mobileTile=null;
     if(pointers.size>1){gesture=true;touchLocked=true;if(input.pathDrag?.tool.directDrag)input.pathDrag.tool.dragCancel?.(input.pathDrag);input.pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);input.lastPointer=null;updateGhost();invalidate();return}
-    if(!touch&&e.button===1&&placementActive()){
-     // Reserve middle-drag for rotation throughout placement, including non-rotatable tools.
-     record.middlePlacement=true;record.turnX=p.x;
-     record.rotateAsset=activeRotationAsset();
-     input.lastPointer=p;updateGhost();invalidate();return;
-    }
     if(touch&&input.mobilePan&&placementActive()){gesture=true;input.lastPointer=null;updateGhost();invalidate();return}
     // Direct editor handles take precedence over pinned touch placement.
     if(!gesture&&e.button===0&&!input.patrolDraft){
@@ -58,17 +52,6 @@ const ParkInput=(()=>{
      const before=[...pointers.values()];pointers.set(e.pointerId,{...old,...p,moved:true});
      if(pointers.size===2){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchDistance>4&&d>4){S.zoom(pinchDistance/d);S.rotate(touchTwist(before,a))}pinchDistance=d;S.pan((a[0].x+a[1].x-before[0].x-before[1].x)/2,(a[0].y+a[1].y-before[0].y-before[1].y)/2)}
      input.lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return;
-    }
-    if(old?.middlePlacement){
-     // Deliberate horizontal movement: a full 144 CSS pixels per quarter turn,
-     // in either direction. Retain the remainder so small reversals cannot flip the preview.
-     const quarterTurnPixels=144,steps=Math.trunc((p.x-old.turnX)/quarterTurnPixels);
-     const record={...old,...p,moved:true,turnX:old.turnX+steps*quarterTurnPixels};
-     pointers.set(e.pointerId,record);
-     if(steps&&old.rotateAsset&&placementActive()&&old.rotateAsset===activeRotationAsset()){
-      rotateBuild(steps);
-     }
-     return;
     }
     if(old?.touch&&input.mobilePan&&placementActive()){pointers.set(e.pointerId,{...old,...p,moved:true});S.pan(p.x-old.x,p.y-old.y);input.lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return}
     if(old&&input.pathDrag?.tool.directDrag&&input.pathDrag.pointerId===e.pointerId){
@@ -98,7 +81,7 @@ const ParkInput=(()=>{
    const doubleClick=click&&lastClick&&e.timeStamp-lastClick.time>=0&&e.timeStamp-lastClick.time<=450&&Math.hypot(p.x-lastClick.x,p.y-lastClick.y)<=8;
    lastClick=click&&!doubleClick?{...p,time:e.timeStamp}:null;
     if(touchLocked){input.pathDrag=null;input.lastPointer=null;if(!pointers.size)resetPointerGesture();else if(pointers.size===2){const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}updateGhost();invalidate();return}
-    if(old.middlePlacement){if(!pointers.size)resetPointerGesture();input.lastPointer=!cancel&&active()?point(e):null;updateGhost();invalidate();return}
+    if(old.button===1&&!old.touch){if(!pointers.size)resetPointerGesture();input.lastPointer=!cancel&&active()?point(e):null;updateGhost();invalidate();return}
     if(input.pathDrag?.tool.directDrag&&input.pathDrag.pointerId===e.pointerId){const drag=input.pathDrag;input.pathDrag=null;if(cancel)drag.tool.dragCancel?.(drag);else drag.tool.dragCommit(point(e),old.touch,drag,old.moved);if(!pointers.size)resetPointerGesture();input.lastPointer=null;updateGhost();invalidate();return}
     if(old.touch&&(input.mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!input.mobilePan&&mobilePreview()){if(old.moved||Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>8)positionMobile(point(e),old.previewDrag);else if(currentTool()?.directDrag)currentTool().commit(point(e),true,tileAt(point(e)));}if(!pointers.size)resetPointerGesture();input.lastPointer=null;updateGhost();invalidate();return}
     const tool=currentTool();

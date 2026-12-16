@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.610
+# GPT Theme Park — v0.5.611
+
+Middle mouse panning — v0.5.611: middle-button drag uses the existing camera pan gesture in all placement modes, superseding the old middle-drag rotation behavior. Left-button scenery painting and other construction gestures, wheel zoom, right-button orbit/cancel, keyboard R and touch rotation remain unchanged. No new settings, save or simulation work. Live browser and full CI verification pending.
 
 Construction shortcuts — v0.5.610: queue-based new buildings use the existing paid queue and public paving transactions to seed their rotated entrance and exit before one rebuild. Existing public exit paths remain intact; blocked or unaffordable starter tiles are skipped without rolling back the ride. The queue tool stays anchored at the entrance/tail for normal extension. The shared inspector's Build more action uses the existing discovered catalogue eligibility and build-tool selection; linked add-ons retain their parent workflow. No save fields or per-frame work. Full CI and live desktop/mobile checks pending.
 
@@ -1028,7 +1030,7 @@ Connected ride queues have a small rounded teal arch with a cream header at the 
 
 CODEX-01 adds the shared Park Guide to the title menu and introduces a read-only Assets tab. `ui/codex/asset-codex.js` derives category and subgroup membership, name, tile footprint, base cost and catalogue icon from `ParkModel.catalogue` / `ParkModel.items`. Native expandable categories and the existing guide grid keep browsing compact; planned placeholders and save-only legacy definitions are not entries. `ui/codex/codex.css` owns codex styling. No new save state or simulation behavior. Descriptions, real model thumbnails, filtering and details are later phases. Browser/device verification outstanding.
 
-Desktop placement: hold MMB and drag horizontally for 90° turns (144 CSS pixels per step; small movements and reversals do not trigger a turn), with the preview anchored while dragging. Scroll always zooms. MMB no longer pans during any placement mode; left-drag still pans except for existing land/demolition selection. Right-drag orbits, stationary RMB cancels, and R/touch rotation remains available.
+Desktop placement: hold MMB and drag to pan in every placement mode, including scenery painting, land and demolition. Left-button tool gestures remain unchanged. Scroll zooms, right-drag orbits, stationary RMB cancels, and R/touch controls rotate buildings.
 
 Queue placement now continues from the last actual queue tile after each valid segment, including segments ending next to public paving. Select a blue entrance, free queue end or access warning once, then click/tap successive straight endpoints; invalid segments retain the start. Done or stationary RMB exits, while drag/pan/orbit/pinch gestures remain available. Public paths originally used independent two-click rectangles; PATH-CONTINUE-01 now extends them continuously.
 
@@ -1352,7 +1354,7 @@ All current placeable operational buildings now have construction metadata, cach
 
 ## v0.5.38 — Placement orientation
 
-Middle-button horizontal drag rotates directional or non-square assets by 90 degrees during placement, including moves. Scroll always zooms, and middle-button drag never pans in placement. R and the touch rotate button still work. A high-contrast yellow arrow on the front footprint edge reflects the actual snapped or manually rotated orientation, including invalid placements. Ride access arrows remain distinct. Explicit rotation locks shop frontage orientation until changing tool; automatic positional snapping still works. Future directional props declare `facing:true`. No save schema changes. Browser visual/device verification outstanding.
+Originally middle-button horizontal drag rotated directional or non-square assets during placement; v0.5.611 replaces that gesture with panning. R and the touch rotate button rotate buildings; scroll always zooms. A high-contrast yellow arrow on the front footprint edge reflects the actual snapped or manually rotated orientation, including invalid placements. Ride access arrows remain distinct. Explicit rotation locks shop frontage orientation until changing tool; automatic positional snapping still works. Future directional props declare `facing:true`. No save schema changes. Browser visual/device verification outstanding.
 
 ## v0.5.39 — Skyloop thrills
 
@@ -1414,7 +1416,7 @@ Path placement rolls start 35 ms after each grouped visual drop begins, instead 
 
 ## v0.5.53 — Bulldozer
 
-Bottom toolbar Remove opens the existing placement HUD. Single safe path tiles remove immediately; other objects and every drag rectangle require confirmation. Filled tile-aligned selection includes intersecting entire objects and both paving/scenery layers. Attached ride queues are included in the confirmation; isolated queue cuts must include the suffix to the free end. Pure model planning followed by final-network visitor/ride/facility safety checks and staff lounge checks makes deletion atomic. No refund, no save changes. Inspector trash uses the same confirmation. RMB click cancels, RMB drag orbits, MMB is reserved for placement rotation (no effect in demolition), and pinch gestures cancel selection. Browser verification outstanding.
+Bottom toolbar Remove opens the existing placement HUD. Single safe path tiles remove immediately; other objects and every drag rectangle require confirmation. Filled tile-aligned selection includes intersecting entire objects and both paving/scenery layers. Attached ride queues are included in the confirmation; isolated queue cuts must include the suffix to the free end. Pure model planning followed by final-network visitor/ride/facility safety checks and staff lounge checks makes deletion atomic. No refund, no save changes. Inspector trash uses the same confirmation. RMB click cancels, RMB drag orbits, MMB pans even in demolition, and pinch gestures cancel selection. Browser verification outstanding.
 
 ## v0.5.54 — Natural personalities
 
@@ -1541,7 +1543,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 
 ## v0.5.111 — VIS-08A camera and projection
 
-`rendering/camera.js` owns orthographic camera state, focus, navigation, picking, projection and the title/park projection uniforms. `rendering/scene.js` retains viewport resizing, WebGL resources and pass orchestration; app.js retains desktop/mobile gestures including the latest middle-drag placement rotation. The ParkScene facade and settings are unchanged. Major Plan 8 in Arcade Ideas and ROADMAP.md contains six independently copyable VIS-08 phases; manual Ideas completion remains device-local.
+`rendering/camera.js` owns orthographic camera state, focus, navigation, picking, projection and the title/park projection uniforms. `rendering/scene.js` retains viewport resizing, WebGL resources and pass orchestration; the shared ui/input/gestures.js owns desktop/mobile gestures including middle-drag panning. The ParkScene facade and settings are unchanged. Major Plan 8 in Arcade Ideas and ROADMAP.md contains six independently copyable VIS-08 phases; manual Ideas completion remains device-local.
 
 ## v0.5.113 — VIS-08B shader, lighting and shadow extraction
 
