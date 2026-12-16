@@ -19,6 +19,8 @@ Accepted demand misses also record a negative visitor experience through the sha
 
 An explicit early-service intent on a selected visitor trip allows admission above the urgency onset instead of the legacy threshold. All access, price, capacity and eligibility checks still apply; clear intent at admission or cancellation. Legacy direct admission and demand thresholds remain intact.
 
+ASTRA-PERF-03B: maintain ordered structural service candidates and per-need effect lists in shop synchronization, not per visitor. Do not cache live eligibility, prices, occupancy, reachability or demand outcomes. The existing Astra master switch governs reuse; OFF restores the original candidate path. Preserve provider order, first-nearest ties, family overrides, custom predicate behavior and Lab parity.
+
 Keep provider registration, routing and descriptor data out of the rendering loop. Store live bookings with the service engine. Keep durable settings on the existing building/save records.
 
 OPS-02: Staff Canteens serve up to 12 employees for hunger and thirst, and Staff Restrooms serve up to four employees for toilet relief. Connected lounges retain stamina recovery. All three use the `staff-only` audience, free reserved visits and the shared needs engine. `simulation/staff/welfare.js` owns temporary claims and break routing; the staff dispatcher resumes work after safe exit. Staff needs persist through existing save fields. Inspectors report need levels, destinations, access and capacity.
