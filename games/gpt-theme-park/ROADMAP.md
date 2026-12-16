@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Visitor entry preview — v0.5.619: Play as Visitor displays a CSS-animated cursor and glowing projected marker using the existing path/queue spawn validation. Invalid positions are red; right-click, Escape, selection exit and pointer leave clear the preview. Reduced-motion preference supported. No simulation, save or world-mesh changes. Live browser verification pending.
+
 ACCESS-01A — v0.5.617: shared access markers and best-effort starter plaza paving for new and relocated frontage buildings. Existing ride ports and queues remain separate; markers identify current frontage candidates rather than overriding live routing. Reuse compatible public paving, do not overwrite obstructed or incompatible tiles, and charge normal paving costs. ACCESS-01B remains planned: unify actual admission/egress and centered frontage selection without changing local queues, ride queue requirements or existing saves.
 
 Inspector detail polish — v0.5.616: reuse SVG symbols for ride metrics, condense optional attendant summaries, and move descriptor-generated operating controls into a shared Settings drawer. The Settings and Upgrades drawers share one lifecycle and positioning, are mutually exclusive and close on selection change. Stable controls, transactions and saves retained. Focused syntax and lifecycle checks; full browser verification pending.

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.618
+# GPT Theme Park — v0.5.619
+
+Visitor entry preview — v0.5.619: Play as Visitor displays a CSS-animated cursor and glowing projected marker using the existing path/queue spawn validation. Invalid positions are red; right-click, Escape, selection exit and pointer leave clear the preview. Reduced-motion preference supported. No simulation, save or world-mesh changes. Live browser verification pending.
 
 Visitor Brain Simulation — v0.5.618: Debug → Profiler offers Original and Optimized (5 Hz) under the Astra switch. `simulation/visitors/brain.js` owns transient deadlines and staggered needs in the existing visitor loop. Original movement cadence and the save format are preserved.
 

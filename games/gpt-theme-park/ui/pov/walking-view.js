@@ -13,6 +13,23 @@ const ParkWalkingPOV=(()=>{
   let target=null,camera=null,indoors=false,free=null,selecting=false,playing=false,playPosition=false,playRefresh=0;
   const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false,gamePointer=null;
   const lookTitle=lookButton.title;
+  // Presentation only: create one overlay on demand, reuse authoritative spawn validation.
+  let spawnPreview=null;
+  function hideSpawnPreview(){if(spawnPreview)spawnPreview.root.hidden=true;}
+  function paintSpawnPreview(event,point,position){
+   if(!selecting)return;
+   if(!spawnPreview){
+    const root=doc.createElement('div');root.className='visitor-spawn-preview';root.setAttribute('aria-hidden','true');
+    root.innerHTML='<span class="visitor-spawn-ring"></span><span class="visitor-spawn-cursor"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="3" fill="currentColor" stroke="none"/><path d="M12 10v9M6 14l6-4 6 4M12 19l-5 8M12 19l5 8"/></svg></span>';
+    screen.appendChild(root);spawnPreview={root,ring:root.firstElementChild,cursor:root.lastElementChild};
+   }
+   const {root,ring,cursor}=spawnPreview,ground=position||point;
+   const projected=ground&&scene.project?.(ground.x,(position?.y??.15)+.02,ground.z);
+   root.hidden=false;root.classList.toggle('invalid',!position);
+   cursor.style.left=event.clientX+'px';cursor.style.top=event.clientY+'px';
+   ring.hidden=!projected||!Number.isFinite(projected.x)||!Number.isFinite(projected.y);
+   if(!ring.hidden){ring.style.left=projected.x+'px';ring.style.top=projected.y+'px';}
+  }
 
   let lookInput=null,drag=null;
   function releaseDrag(){
@@ -86,7 +103,7 @@ const ParkWalkingPOV=(()=>{
     visitorPlay.stop();
     const returnTo=playButton;
     playing=false;playPosition=false;playRefresh=0;
-    free=null;selecting=false;keys.clear();held.clear();
+    free=null;selecting=false;hideSpawnPreview();keys.clear();held.clear();
     const pointer=freeDrag?.id;freeDrag=null;wasLocked=false;
     if(pointer!==undefined&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
     if(doc?.pointerLockElement===canvas)doc.exitPointerLock?.();
@@ -237,11 +254,21 @@ const ParkWalkingPOV=(()=>{
     exitButton.textContent='Cancel';lookButton.hidden=true;freeControls.hidden=true;hud.hidden=false;invalidate();
    }
    playButton.addEventListener('click',choosePath);
+   canvas.addEventListener('pointermove',event=>{
+    if(!selecting)return;
+    const point=scene.pick(event.clientX,event.clientY);
+    paintSpawnPreview(event,point,point&&paths().spawn(point.x,point.z));
+   });
+   canvas.addEventListener('pointerleave',hideSpawnPreview);
+   canvas.addEventListener('contextmenu',event=>{
+    if(selecting){event.preventDefault();event.stopImmediatePropagation();stop();}
+   },true);
+   doc.defaultView?.addEventListener('resize',hideSpawnPreview);
    canvas.addEventListener('click',event=>{
     if(!selecting){if(free&&event.pointerType!=='touch')requestLock();return;}
     event.preventDefault();const point=scene.pick(event.clientX,event.clientY),position=point&&paths().spawn(point.x,point.z);
-    if(!position){notify('Choose a public path or queue tile.');return;}
-    selecting=false;free=position;screen.classList.remove('free-pov-selecting');screen.classList.add('walking-pov','free-walking');
+    if(!position){paintSpawnPreview(event,point,null);notify('Choose a public path or queue tile.');return;}
+    hideSpawnPreview();selecting=false;free=position;screen.classList.remove('free-pov-selecting');screen.classList.add('walking-pov','free-walking');
     camera??=ParkPerspectiveCamera.create(canvas,land);setFreePose(free);
     visitorPlay?.beginWalking();
     if(playing){screen.classList.add('visitor-playing');visitorPlay.enter();refreshPlay();}
@@ -307,7 +334,7 @@ const ParkWalkingPOV=(()=>{
     e.preventDefault();e.stopImmediatePropagation();keys.add(k);invalidate();
    },true);
    doc.addEventListener('keyup',e=>{if(free)keys.delete(e.key.toLowerCase());},true);
-   const clearInput=()=>{keys.clear();held.clear();freeDrag=null;if(gamePointer!==null){visitorPlay.pointer('cancel');clearGamePointer();refreshPlay();invalidate();}};
+   const clearInput=()=>{hideSpawnPreview();keys.clear();held.clear();freeDrag=null;if(gamePointer!==null){visitorPlay.pointer('cancel');clearGamePointer();refreshPlay();invalidate();}};
    doc.defaultView?.addEventListener('blur',clearInput);doc.addEventListener('visibilitychange',()=>{if(doc.hidden){clearInput();if(playing&&visitorPlay.cancel())refreshPlay();}});
    for(const button of freeControls.querySelectorAll('[data-walk]')){
     button.addEventListener('pointerdown',e=>{if(!free||playing&&visitorPlay.position&&!visitorPlay.surface)return;e.preventDefault();held.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}invalidate();});

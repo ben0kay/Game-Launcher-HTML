@@ -73,3 +73,15 @@ body:has(#park-screen.free-walking) :is(#toast,#research-notice,#coaster-validat
  #park-screen.visitor-playing .visitor-play-balance {gap:8px;flex-wrap:wrap}
  #park-screen.visitor-playing #walking-pov-hud {width:min(440px,calc(100% - 24px));justify-content:center}
 }
+
+/* Player entry preview: CSS motion only, no world mesh or simulation object. */
+.visitor-spawn-preview{position:fixed;inset:0;z-index:7;pointer-events:none;color:#70e6ff}
+.visitor-spawn-preview[hidden],.visitor-spawn-ring[hidden]{display:none}
+.visitor-spawn-preview.invalid{color:#ff7272}
+.visitor-spawn-ring{position:fixed;width:42px;height:25px;transform:translate(-50%,-50%);border:2px solid currentColor;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent);box-shadow:0 0 14px currentColor,inset 0 0 9px currentColor}
+.visitor-spawn-ring::after{content:'';position:absolute;inset:-4px;border:1px solid currentColor;border-radius:50%;animation:visitor-spawn-pulse 1.25s ease-out infinite}
+.visitor-spawn-cursor{position:fixed;width:24px;height:30px;transform:translate(12px,-33px);filter:drop-shadow(0 1px 3px #142331)}
+.visitor-spawn-cursor svg{width:100%;height:100%;animation:visitor-spawn-bob .7s ease-in-out infinite alternate}
+@keyframes visitor-spawn-pulse{from{transform:scale(.8);opacity:1}to{transform:scale(1.7);opacity:0}}
+@keyframes visitor-spawn-bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.visitor-spawn-ring::after,.visitor-spawn-cursor svg{animation:none}}
