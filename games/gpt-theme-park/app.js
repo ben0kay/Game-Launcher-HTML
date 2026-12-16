@@ -1484,8 +1484,7 @@
  const desktopPlay=matchMedia('(hover: hover) and (pointer: fine)');
  const canPlay=()=>desktopPlay.matches&&!phone.matches;
  const playButton=$('play-as-visitor');
- const syncPlayButton=()=>{playButton.hidden=!canPlay()};
- desktopPlay.addEventListener('change',syncPlayButton);phone.addEventListener('change',syncPlayButton);syncPlayButton();
+ 
  const visitorPlay=ParkVisitorPlay.create({
   providers:[ParkWaterBlasterPlay.create({model:M,carnival:ParkCarnival,getSimulation:()=>visitors.carnival,
    isOpen:()=>gateAdmission.isOpen(),isRunning:()=>state.speed>0&&debug?.diagnostics?.simulation!==false,
@@ -1497,7 +1496,7 @@
    name:$('visitor-play-name'),instructions:$('visitor-play-instructions'),result:$('visitor-play-result'),progress:$('visitor-play-progress')})
  });
  const walkingPOV=typeof ParkWalkingPOV==='undefined'?null:ParkWalkingPOV.connect({
-  playButton,canPlay,visitorPlay,freeButton:$('free-pov'),freeControls:$('free-pov-controls'),
+  playButton,canPlay,visitorPlay,freeControls:$('free-pov-controls'),
   canFree:()=>inPark&&S.available&&!editMode()&&!eyedropper&&!patrolDraft&&!pointers.size&&!document.querySelector('dialog[open]'),
   prepareFree:()=>{setParkUpdates(false);S.cancelFocus?.();assetHover.clear();closeGuest();closeStaff();closeStructure();showInsight(null);},
   paths:()=>{

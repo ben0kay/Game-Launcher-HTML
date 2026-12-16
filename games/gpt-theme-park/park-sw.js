@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.588';
+const CACHE = PREFIX + 'v0.5.589';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -12,7 +12,7 @@ const assets = new Set([
   'ui/styles/style.css?v=27',
   'ui/placement/camera-link-overlay.css?v=3',
   'debug/visitor-lab.css?v=4',
-  'ui/pov/walking-view.css?v=7',
+  'ui/pov/walking-view.css?v=8',
   'ui/pov/cctv-panel.css?v=1',
   'ui/styles/navy.css?v=82',
   'ui/hud/insight-maximize.css?v=2',
@@ -361,12 +361,12 @@ const assets = new Set([
    'debug/debug.js?v=19',
    'ui/placement/cursor-hint.js?v=3',
   'ui/pov/free-walk.js?v=1',
-  'ui/pov/visitor-play.js?v=5',
+  'ui/pov/visitor-play.js?v=6',
   'assets/buildings/attractions/carnival/water-blaster-race/interactions.js?v=1',
   'ui/pov/water-blaster-play.js?v=3',
   'assets/buildings/attractions/carnival/test-your-strength/interactions.js?v=3',
   'assets/buildings/shops/food/garden-restaurant/interactions.js?v=3',
-  'ui/pov/walking-view.js?v=12',
+  'ui/pov/walking-view.js?v=13',
   'ui/pov/cctv-panel.js?v=1',
   'ui/placement/tool-registry.js?v=2',
   'ui/placement/build-shortcuts.js?v=1',
@@ -406,7 +406,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=266',
+  'app.js?v=267',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

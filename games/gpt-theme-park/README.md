@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.588
+# GPT Theme Park — v0.5.589
+
+IMP-05B (v0.5.589): One Play as a Visitor button on desktop and phone. Mouse-look captures on entry or click, Escape exits to management, and the center crosshair highlights valid interactions. Aim and press E to play; hold and release the left mouse button over the hammer without leaving mouse-look. Phone walking remains available; mini-games retain desktop input. Existing NPC/staff follow POV, building walking surfaces, payment, and saves are unchanged. Player interaction uses the existing projected authored target within 24 CSS pixels of the viewport center, subject to existing range and facing tests; no mesh raycast. Hammer hit testing uses the existing projected handle/head segment at the crosshair. Browser pointer-lock loss exits POV; mouse-look remains locked throughout the hammer game. Live browser/device and full CI verification pending.
 
 Roadmap planning only — [Major Plan 9: ASTRA Performance & Scalability](ROADMAP.md#major-plan-9--astra-performance--scalability) replaces active FOUND phases with ASTRA-PERF-02A–06. [Full independent audit](docs/ASTRA-PERF-01.md) includes headless benchmarks through 20,000 visitors, technical findings, validation protocol and copy-ready prompts. FOUND history and anchors retained; Original movement and visual thresholds unchanged. Arcade Ideas mirror regenerated. No gameplay, save or version changes; device verification pending.
 

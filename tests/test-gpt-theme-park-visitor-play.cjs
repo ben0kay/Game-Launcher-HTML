@@ -139,25 +139,28 @@ const Walking=require(root+'ui/pov/walking-view.js');
 const element=()=>Object.assign(new EventTarget(),{hidden:false,setAttribute(){},focus(){},querySelectorAll:()=>[]});
 const doc=Object.assign(new EventTarget(),{querySelector:()=>null});
 const canvas=Object.assign(element(),{ownerDocument:doc,getBoundingClientRect:()=>({width:800,height:600,left:0,top:0})});
-const freeButton=element(),playButton=element(),exitButton=element();
+const playButton=element(),exitButton=element();
 const classes=new Set();
 let desktop=false,camera,notice;
 const pov=Walking.connect({
  sources:{},exitButton,lookButton:element(),screen:{classList:{add:(...names)=>names.forEach(n=>classes.add(n)),remove:(...names)=>names.forEach(n=>classes.delete(n))}},
  hud:element(),name:element(),activity:element(),scene:{available:true,pick:()=>pose,setPerspective:value=>{camera=value}},
- canvas,land:M.LAND,allowed:()=>true,invalidate(){},notify:text=>{notice=text},onEnter(){},freeButton,freeControls:element(),
+ canvas,land:M.LAND,allowed:()=>true,invalidate(){},notify:text=>{notice=text},onEnter(){},freeControls:element(),
  paths:()=>({spawn:()=>({...pose}),canStand:()=>true}),canFree:()=>true,prepareFree(){},playButton,canPlay:()=>desktop,visitorPlay:play
 });
 const click=target=>target.dispatchEvent(new Event('click'));
 const key=(key,repeat=false)=>doc.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key,repeat}));
 play.reset();
-click(playButton);
-assert(!pov.selecting,'mobile cannot enter visitor play');
-click(freeButton);click(canvas);
-assert(pov.active&&!classes.has('visitor-playing'),'ordinary walking still works on mobile');
-assert(key('e'),'ordinary walking does not consume E');
+click(playButton);assert(pov.selecting,'same button on mobile');
+click(canvas);
+assert(pov.active&&classes.has('visitor-playing'),'mobile walks in unified mode');
+assert(key('e'),'mobile retains desktop-only interaction restriction');
+assert.match(view.instructions,/Mini-games on desktop/);
 key('Escape');
 desktop=true;
+const aimPoint=provider.nearby(pose)[0].point;
+pose.heading=Math.atan2(aimPoint.x-pose.x,aimPoint.z-pose.z);
+pose.pitch=Math.atan2(aimPoint.y-pose.y-ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}),Math.hypot(aimPoint.x-pose.x,aimPoint.z-pose.z));
 click(playButton);click(canvas);
 assert(pov.active&&classes.has('visitor-playing')&&camera);
 const focus={x:pose.x+Math.sin(pose.heading)*10,y:pose.y+ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'}),z:pose.z+Math.cos(pose.heading)*10};
@@ -179,11 +182,19 @@ assert.equal(view.progress,0,'keyboard repeat is ignored');
 key(' ');
 assert(view.progress>0);
 key('Escape');
-assert(pov.step(.1),'cancellation moves camera back');
-assert.equal(Math.round(camera.project(focus.x,focus.y,focus.z).x),400);
-assert(!view.progress);
-key('Escape');
-assert(!pov.active&&!camera&&!classes.has('visitor-playing'));
+assert(!pov.active&&!camera&&!classes.has('visitor-playing'),'one Escape exits even during a round');
+assert.equal(view,null);
+assert.equal(game.players.length,0,'active admission released');
+canvas.requestPointerLock=()=>{doc.pointerLockElement=canvas;doc.dispatchEvent(new Event('pointerlockchange'));};
+doc.exitPointerLock=()=>{doc.pointerLockElement=null;doc.dispatchEvent(new Event('pointerlockchange'));};
+click(playButton);click(canvas);
+assert.equal(doc.pointerLockElement,canvas,'desktop captures mouse on entry');
+doc.dispatchEvent(Object.assign(new Event('mousemove'),{movementX:100,movementY:0}));
+assert.notEqual(Math.round(camera.project(focus.x,focus.y,focus.z).x),400,'ordinary mouse movement looks around');
+doc.exitPointerLock();
+assert(!pov.active&&!camera,'browser-consumed Escape exits via pointer lock loss');
+click(playButton);click(canvas);key('Escape');
+assert(!pov.active&&!doc.pointerLockElement,'delivered Escape exits');
 assert.equal(notice,undefined);
 console.log('Visitor play keyboard and camera integration passed in the DOM fixture.');
 

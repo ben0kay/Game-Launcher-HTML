@@ -78,7 +78,7 @@ const ParkVisitorPlay=(()=>{
     p.pitch=Math.max(look.minPitch??-Math.PI*5/12,Math.min(look.maxPitch??Math.PI*5/12,p.pitch));
    }};
  }
- function aim(pose,candidates){
+ function aim(pose,candidates,hit){
   if(!finitePose(pose)||!Number.isFinite(pose.eyeHeight))return null;
   let closest=null,score=.86;
   const dx=Math.sin(pose.heading)*Math.cos(pose.pitch),dz=Math.cos(pose.heading)*Math.cos(pose.pitch),dy=Math.sin(pose.pitch);
@@ -89,7 +89,7 @@ const ParkVisitorPlay=(()=>{
    const distance=Math.hypot(x,y,z);
    if(distance<.1||distance>4)continue;
    const angle=(dx*x+dy*y+dz*z)/distance;
-   if(angle>score){closest=target;score=angle;}
+   if(angle>score&&(!hit||hit(point))){closest=target;score=angle;}
   }
   return closest;
  }
@@ -186,20 +186,20 @@ const ParkVisitorPlay=(()=>{
     for(const candidate of provider.nearby(pose))yield {provider,candidate};
    }
   }
-  function internal(pose){
-   return aim(pose,placement.targets)?.candidate;
+  function internal(pose,hit){
+   return aim(pose,placement.targets,hit)?.candidate;
   }
-  function interact(pose,canReturn=()=>true){
+  function interact(pose,canReturn=()=>true,hit){
    if(!enabled)return false;
    if(active){
     if(!placement?.surface)return false;
-    const point=internal(pose);
+    const point=internal(pose,hit);
     if(!point||(active.valid&&!active.valid()))return false;
     if(point.exit){cancel();message='';}
     else active.input(point.action);
     return true;
    }
-   const target=aim(pose,nearby(pose));
+   const target=aim(pose,nearby(pose),hit);
    if(!target)return false;
    const {provider,candidate}=target;
    const quote=provider.quote(candidate,wallet);
@@ -246,17 +246,18 @@ const ParkVisitorPlay=(()=>{
    lookOffset=wrap(current.heading-base.heading);lookPitch=current.pitch-base.pitch;
    return true;
   }
-  function update(pose){
+  function update(pose,interactive=true,hit){
    if(!enabled)return;
    if(placement?.mode!=='moving')step();
-   const target=active?null:aim(pose,nearby(pose));
-   const point=placement?.surface?internal({...current,eyeHeight:pose.eyeHeight}):null;
+   const target=active||!interactive?null:aim(pose,nearby(pose),hit);
+   const point=interactive&&placement?.surface?internal({...current,eyeHeight:pose.eyeHeight},hit):null;
    const details=active?.view()??target?.provider.quote(target.candidate,wallet);
    const view={money,tickets,message,name:details?.name??'',price:details?.price??null,
-    instructions:point?.instructions??details?.reason??details?.instructions??'WASD to walk · Look toward a playable attraction',progress:details?.progress??null};
+    instructions:point?.instructions??details?.reason??details?.instructions??(interactive?'Aim at an interaction · E to use · Esc to exit':'Walk and explore · Mini-games on desktop'),progress:details?.progress??null};
    if(!previousView||Object.keys(view).some(key=>view[key]!==previousView[key])){
     previousView=view;paint(view);
    }
+   return !!(point||target&&!details?.reason);
   }
   reset();
   return {enter(){enabled=true},beginWalking,endWalking,checkWalking,walkSurface,stop,reset,cancel,interact,update,input(action){return active&&(!active.valid||active.valid())?active.input(action):false},

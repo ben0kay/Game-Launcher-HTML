@@ -31,8 +31,8 @@ body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#gues
 
 #park-screen.free-pov-selecting canvas {cursor:crosshair}
 #park-screen.free-pov-selecting .bottom {visibility:hidden}
-#park-screen.free-walking .actions button:not(#free-pov),#park-screen.free-pov-selecting .actions button:not(#free-pov){visibility:hidden}
-#free-pov[aria-pressed="true"]{background:#a5d9ff;color:#132438}
+#park-screen.free-walking .actions button:not(#play-as-visitor),#park-screen.free-pov-selecting .actions button:not(#play-as-visitor){visibility:hidden}
+#play-as-visitor[aria-pressed="true"]{background:#a5d9ff;color:#132438}
 #walking-pov-activity[hidden],#walking-pov-look[hidden],.free-pov-controls[hidden]{display:none}
 .free-pov-controls{display:none;gap:4px;touch-action:none}
 .free-pov-controls button{min-width:42px;min-height:40px;touch-action:none;user-select:none}
@@ -60,3 +60,16 @@ body:has(#park-screen.free-walking) :is(#toast,#research-notice,#coaster-validat
 #visitor-play-progress {width:100%;accent-color:#6be1ce}
 #visitor-play-name:empty, #visitor-play-result:empty {display:none}
 #visitor-play-instructions {color:#c4d6e8}
+
+/* Center reticle matches the perspective camera's center ray; no input interception. */
+#park-screen.free-walking.visitor-playing::after {
+ content:"";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;z-index:9;pointer-events:none;color:#fff;
+ background:linear-gradient(currentColor,currentColor) center/2px 14px no-repeat,linear-gradient(currentColor,currentColor) center/14px 2px no-repeat;
+ filter:drop-shadow(0 0 2px #111) drop-shadow(0 0 1px #111);
+}
+#park-screen.free-walking.visitor-aim-ready::after {color:#63ffd0}
+@media (pointer:coarse){
+ #park-screen.visitor-playing #visitor-play-hud {min-width:0;flex:1 1 160px;padding:0;font-size:.85rem}
+ #park-screen.visitor-playing .visitor-play-balance {gap:8px;flex-wrap:wrap}
+ #park-screen.visitor-playing #walking-pov-hud {width:min(440px,calc(100% - 24px));justify-content:center}
+}

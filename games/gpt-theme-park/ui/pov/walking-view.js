@@ -8,10 +8,10 @@ const ParkWalkingPOV=(()=>{
    Number.isFinite(person.x)&&Number.isFinite(person.z)&&Number.isFinite(person.heading)&&Number.isFinite(person.scale);
  }
 
- function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false,freeButton,freeControls,paths,canFree,prepareFree,playButton,canPlay,visitorPlay}){
+ function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false,freeControls,paths,canFree,prepareFree,playButton,canPlay,visitorPlay}){
   if(!enabled||!scene.available)return null;
   let target=null,camera=null,indoors=false,free=null,selecting=false,playing=false,playPosition=false,playRefresh=0;
-  const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false,gamePointer=null,gameCursor=false;
+  const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false,gamePointer=null;
   const lookTitle=lookButton.title;
 
   let lookInput=null,drag=null;
@@ -82,16 +82,16 @@ const ParkWalkingPOV=(()=>{
 
   function stop(restoreFocus=true){
    if(free||selecting){
-    if(gameCursor){clearGamePointer();gameCursor=false;}
-    if(playing)visitorPlay.stop();else visitorPlay?.endWalking();
-    const returnTo=playing&&!playButton.hidden?playButton:freeButton;
+    clearGamePointer();
+    visitorPlay.stop();
+    const returnTo=playButton;
     playing=false;playPosition=false;playRefresh=0;
     free=null;selecting=false;keys.clear();held.clear();
     const pointer=freeDrag?.id;freeDrag=null;wasLocked=false;
     if(pointer!==undefined&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
     if(doc?.pointerLockElement===canvas)doc.exitPointerLock?.();
-    scene.setPerspective(null);screen.classList.remove('walking-pov','free-walking','free-pov-selecting','visitor-playing');
-    playButton?.setAttribute('aria-pressed','false');freeButton.setAttribute('aria-pressed','false');lookButton.setAttribute('aria-pressed','false');lookButton.textContent='Look around';lookButton.title=lookTitle;
+    scene.setPerspective(null);screen.classList.remove('walking-pov','free-walking','free-pov-selecting','visitor-playing','visitor-aim-ready');
+    playButton.setAttribute('aria-pressed','false');lookButton.setAttribute('aria-pressed','false');lookButton.textContent='Look around';lookButton.title=lookTitle;
     freeControls.hidden=true;lookButton.hidden=false;exitButton.textContent='Exit POV';activity.hidden=true;hud.hidden=true;
     if(restoreFocus)returnTo.focus({preventScroll:true});invalidate();return;
    }
@@ -119,9 +119,9 @@ const ParkWalkingPOV=(()=>{
     if(recovery==='invalid'){stop();notify('The building access is no longer available.');return true;}
     if(recovery==='returned'){keys.clear();held.clear();setFreePose(free);}
     if(playing){
-     if(!canPlay()){stop();return true;}
+     if(!canPlay()&&visitorPlay.position)visitorPlay.cancel();
      visitorPlay.step();
-     if(!visitorPlay.pointerMode&&gameCursor){clearGamePointer();gameCursor=false;lookButton.hidden=false;}
+     if(!visitorPlay.pointerMode&&gamePointer!==null)clearGamePointer();
      if(blocked&&gamePointer!==null){visitorPlay.pointer('cancel');clearGamePointer();}
      playRefresh-=dt;
      if(playRefresh<=0){refreshPlay();playRefresh=visitorPlay.pointerMode?1/30:.10;}
@@ -175,8 +175,8 @@ const ParkWalkingPOV=(()=>{
    if(camera.setLookYaw(camera.lookYaw+delta))invalidate();
   });
   function requestLock(){
-   if(!free||playing&&visitorPlay.pointerMode||!canvas.requestPointerLock||doc?.pointerLockElement===canvas)return;
-   try{const result=canvas.requestPointerLock();result?.catch?.(()=>{});}catch{}
+   if(!free||!canPlay()||!canvas.requestPointerLock||doc?.pointerLockElement===canvas)return;
+   try{const result=canvas.requestPointerLock();result?.catch?.(()=>{if(free)syncMouseLook();});}catch{syncMouseLook();}
   }
   const eyeHeight=ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'});
   const setFreePose=pose=>camera.freePose(pose,eyeHeight);
@@ -188,68 +188,76 @@ const ParkWalkingPOV=(()=>{
    return ParkFreeWalk.move(pose,moves,dt,surface);
   }
   const playPose=()=>({...((playing&&visitorPlay.position)||free),eyeHeight});
-  const refreshPlay=()=>visitorPlay.update(playPose());
+  function center(){const b=canvas.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};}
+  function crosshairHit(point){
+   const projected=camera.project(point.x,point.y,point.z),c=center();
+   return !!projected&&Math.hypot(projected.x-c.x,projected.y-c.y)<=24;
+  }
+  function hitsGame(){
+   if(!visitorPlay.pointerMode)return false;
+   const c=center();return ParkVisitorPlay.pointerHit(visitorPlay.pointerTarget(),camera.project,c.x,c.y);
+  }
+  function refreshPlay(){
+   const ready=visitorPlay.update(playPose(),canPlay(),crosshairHit);
+   const aimed=canPlay()&&(visitorPlay.pointerMode?hitsGame():ready);
+   if(aimed)screen.classList.add('visitor-aim-ready');else screen.classList.remove('visitor-aim-ready');
+  }
+  function syncMouseLook(){
+   const locked=doc.pointerLockElement===canvas;
+   lookButton.hidden=!canPlay();
+   lookButton.setAttribute('aria-pressed',String(locked));
+   lookButton.textContent=locked?'Mouse locked':'Click to look';
+   lookButton.title=locked?'Move mouse to look · Escape to exit':'Click here or the world to capture mouse · drag if unavailable';
+  }
   function clearGamePointer(){
    const pointer=gamePointer;gamePointer=null;
    if(pointer!==null&&canvas.hasPointerCapture?.(pointer))canvas.releasePointerCapture(pointer);
    if(canvas.style)canvas.style.cursor='';
   }
-  function unlockForGame(){
-   if(!playing||!visitorPlay.pointerMode)return;
-   gameCursor=true;lookButton.hidden=true;wasLocked=false;
-   if(doc.pointerLockElement===canvas)doc.exitPointerLock?.();
-  }
-  const hitsGame=(e)=>playing&&visitorPlay.pointerMode&&ParkVisitorPlay.pointerHit(visitorPlay.pointerTarget(),camera.project,e.clientX,e.clientY);
   function freeLook(dx,dy){
    if(!free)return;
    const position=playing&&visitorPlay.position;
    if(!(position?visitorPlay.look(dx,dy):ParkFreeWalk.look(free,dx,dy)))return;
-   setFreePose(position||free);invalidate();
+   setFreePose(position||free);refreshPlay();invalidate();
   }
-  if(freeButton){
-   function choosePath(asVisitor){
+  if(playButton){
+   function choosePath(){
     if(free||selecting){stop();return;}
-    if(asVisitor&&!canPlay())return;
+    
     if(!canFree()){notify('Finish or cancel the current tool before entering free POV.');return;}
     if(target)stop(false);
-    prepareFree();selecting=true;playing=asVisitor;screen.classList.add('free-pov-selecting');
-    (playing?playButton:freeButton).setAttribute('aria-pressed','true');name.textContent='Choose a walking path';
+    prepareFree();selecting=true;playing=true;screen.classList.add('free-pov-selecting');
+    playButton.setAttribute('aria-pressed','true');name.textContent='Choose a walking path';
     activity.textContent='Click a public path or queue tile · Escape to cancel';activity.hidden=false;
     exitButton.textContent='Cancel';lookButton.hidden=true;freeControls.hidden=true;hud.hidden=false;invalidate();
    }
-   freeButton.addEventListener('click',()=>choosePath(false));
-   playButton?.addEventListener('click',()=>choosePath(true));
+   playButton.addEventListener('click',choosePath);
    canvas.addEventListener('click',event=>{
-    if(!selecting)return;
-    if(playing&&(!canPlay()||event.pointerType==='touch')){stop();return;}
+    if(!selecting){if(free&&event.pointerType!=='touch')requestLock();return;}
     event.preventDefault();const point=scene.pick(event.clientX,event.clientY),position=point&&paths().spawn(point.x,point.z);
     if(!position){notify('Choose a public path or queue tile.');return;}
     selecting=false;free=position;screen.classList.remove('free-pov-selecting');screen.classList.add('walking-pov','free-walking');
     camera??=ParkPerspectiveCamera.create(canvas,land);setFreePose(free);
     visitorPlay?.beginWalking();
     if(playing){screen.classList.add('visitor-playing');visitorPlay.enter();refreshPlay();}
-    onEnter();scene.setPerspective(camera,null,'free-walking');name.textContent=playing?'Play as a Visitor':'Free POV';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
-    exitButton.textContent='Exit POV';lookButton.hidden=false;lookButton.textContent='Mouse look';lookButton.title='Lock mouse for full look, or drag the view';
+    onEnter();scene.setPerspective(camera,null,'free-walking');name.textContent='Play as a Visitor';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
+    exitButton.textContent='Exit POV';syncMouseLook();
     freeControls.hidden=false;exitButton.focus({preventScroll:true});requestLock();invalidate();
    });
    doc.addEventListener('pointerlockchange',()=>{
-    if(!free)return;
     const locked=doc.pointerLockElement===canvas;
-    lookButton.setAttribute('aria-pressed',String(locked));
-    if(locked&&playing&&visitorPlay.pointerMode){unlockForGame();return;}
-    if(wasLocked&&!locked){
-     if(!playing){stop();return;}
-     keys.clear();visitorPlay.cancel();refreshPlay();invalidate();
-    }
-    wasLocked=locked;
+    if(!free){if(locked)doc.exitPointerLock?.();return;}
+    // Browser Escape can arrive as pointer-lock loss without a key event.
+    if(wasLocked&&!locked){stop();return;}
+    wasLocked=locked;syncMouseLook();invalidate();
    });
+   doc.addEventListener('pointerlockerror',()=>{if(free)syncMouseLook();});
    doc.addEventListener('mousemove',e=>{if(free&&doc.pointerLockElement===canvas)freeLook(e.movementX,e.movementY);});
    canvas.addEventListener('pointerdown',e=>{
     if(!free||e.button!==0||freeDrag||gamePointer!==null)return;
-    if(playing&&visitorPlay.pointerMode&&hitsGame(e)&&visitorPlay.pointer('down',true)){
+    if(canPlay()&&visitorPlay.pointerMode&&hitsGame()&&visitorPlay.pointer('down',true)){
      e.preventDefault();e.stopImmediatePropagation();gamePointer=e.pointerId;
-     try{canvas.setPointerCapture(e.pointerId)}catch{}
-     if(canvas.style)canvas.style.cursor='grabbing';
+     if(doc.pointerLockElement!==canvas){try{canvas.setPointerCapture(e.pointerId)}catch{}}
      refreshPlay();invalidate();return;
     }
     if(doc.pointerLockElement===canvas)return;e.preventDefault();
@@ -258,7 +266,7 @@ const ParkWalkingPOV=(()=>{
    canvas.addEventListener('pointermove',e=>{
     if(gamePointer!==null)return;
     if(freeDrag?.id===e.pointerId&&free){freeLook(e.clientX-freeDrag.x,e.clientY-freeDrag.y);freeDrag.x=e.clientX;freeDrag.y=e.clientY;}
-    else if(free&&playing&&visitorPlay.pointerMode&&canvas.style)canvas.style.cursor=hitsGame(e)?'grab':'';
+    
    });
    for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
     if(gamePointer===e.pointerId){
@@ -273,14 +281,14 @@ const ParkWalkingPOV=(()=>{
     const k=e.key.toLowerCase();
     if(k==='escape'){
      e.preventDefault();e.stopImmediatePropagation();
-     if(!e.repeat){if(playing&&visitorPlay.cancel()){clearGamePointer();keys.clear();held.clear();refreshPlay();invalidate();}else stop();}
+     if(!e.repeat)stop();
      return;
     }
     if(free&&playing&&canPlay()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
      if(k==='e'||k===' '&&(visitorPlay.position||e.target?.tagName!=='BUTTON')){
       e.preventDefault();e.stopImmediatePropagation();
       if(e.repeat)return;
-      if(k==='e'&&visitorPlay.interact(playPose(),exit=>visitorPlay.walkSurface(paths(),free,false).canStand(exit.x,exit.z))){keys.clear();held.clear();if(visitorPlay.pointerMode&&visitorPlay.position){playPosition=true;setFreePose(visitorPlay.position);unlockForGame();}}
+      if(k==='e'&&visitorPlay.interact(playPose(),exit=>visitorPlay.walkSurface(paths(),free,false).canStand(exit.x,exit.z),crosshairHit)){keys.clear();held.clear();if(visitorPlay.pointerMode&&visitorPlay.position){playPosition=true;setFreePose(visitorPlay.position);}}
       if(k===' ')visitorPlay.input('primary');
       refreshPlay();invalidate();return;
      }
