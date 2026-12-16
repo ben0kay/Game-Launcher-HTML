@@ -130,7 +130,7 @@
 
 
 /* RES-09B — separate control overview and read-only, scrollable dependency graph. */
-#research-dialog{width:min(960px,calc(100vw - 24px))}
+#research-dialog{width:min(1440px,calc(100vw - 24px))}
 #research-dialog .research-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 #research-dialog .research-header h2{margin:0}
 #research-dialog .research-header button{min-width:36px;min-height:36px;border-radius:6px;background:var(--control);color:var(--ink);border:1px solid var(--border)}
@@ -459,3 +459,33 @@
  #research-dialog #research-detail[data-state=research] .research-detail-art{flex:0 0 auto;width:64px;height:64px}
  #research-dialog #research-detail[data-state=research] .research-detail-art>.icon{width:34px;height:34px}
 }
+
+/* RES-UI-04: an upward-growing technology atlas, with one shared research hub. */
+#research-dialog #research-tree-nodes>.research-tree-scroll{display:flex;flex-direction:column;background-color:#0d2032;background-image:radial-gradient(ellipse at 50% 100%,#244b5d80,transparent 65%),linear-gradient(#4f8cac12 1px,transparent 1px),linear-gradient(90deg,#4f8cac12 1px,transparent 1px),radial-gradient(#6ba8c34a .8px,transparent 1px);background-size:100% 100%,96px 96px,96px 96px,24px 24px}
+#research-dialog .research-tree-stage{flex:none;margin:auto auto 0}
+#research-dialog .research-tree-stage [data-field=rides]{--branch:#eda97e}
+#research-dialog .research-tree-stage [data-field=attractions]{--branch:#82dadd}
+#research-dialog .research-tree-stage [data-field=commercial]{--branch:#eac77f}
+#research-dialog .research-tree-stage [data-field=scenery]{--branch:#8ccea0}
+#research-dialog .research-tree-stage [data-field=facilities]{--branch:#91c8ed}
+#research-dialog .research-tree-stage [data-field=engineering]{--branch:#bcb0ed}
+#research-dialog .research-tree-lane{right:auto;z-index:1;height:34px;justify-content:center;align-items:center;gap:5px;padding:4px 6px;border:1px solid color-mix(in srgb,var(--branch,#91c8ed) 55%,#25415a);border-radius:17px;background:#193449;color:var(--branch,#a9cfe4);font-size:11px;text-align:center;line-height:1.1;box-shadow:0 0 12px #112b3c}
+#research-dialog .research-lane-icon{font-size:14px}
+#research-dialog .research-tree-hub{position:absolute;z-index:1;transform:translateX(-50%);display:flex;align-items:center;gap:9px;white-space:nowrap;padding:9px 18px;border:1px solid #75a9c7;border-radius:24px;background:linear-gradient(135deg,#30536a,#163346);box-shadow:0 0 22px #69c4e334;color:#d4f0ff;font-size:13px;pointer-events:none}
+#research-dialog .research-hub-emblem{font-size:21px;color:#9ee3f4;line-height:1}
+#research-dialog .research-tree-tier{width:25px;text-align:center;font-size:10px;letter-spacing:.08em;color:#7394aa}
+#research-dialog .research-root-route{fill:none;stroke:var(--branch,#8bb6cf);stroke-width:1.5;stroke-opacity:.34;stroke-linecap:round;stroke-dasharray:2 5}
+#research-dialog .research-edge{stroke:#74b7da;stroke-width:2.2;opacity:.78;filter:drop-shadow(0 0 3px #79bedc66)}
+#research-dialog .research-edge-blueprint{stroke:#e3bf74;stroke-dasharray:5 5;filter:drop-shadow(0 0 3px #e5b45c66)}
+#research-dialog .research-edge-active{stroke-width:3;opacity:1;stroke:#91e2c5;filter:drop-shadow(0 0 4px #76d7ba80)}
+#research-dialog .research-edge-blueprint.research-edge-active{stroke:#f0cb7d}
+#research-dialog .research-tree-node{border-radius:12px;box-shadow:0 4px 14px #07182799,inset 0 1px #90c4e01a;background:linear-gradient(160deg,#24455c,#14293d);border-top:2px solid var(--branch,#769db6)}
+#research-dialog .research-tree-node[data-kind=asset],#research-dialog .research-tree-node[data-kind=upgrade]{border-radius:12px;box-shadow:0 4px 14px #07182788}
+#research-dialog .research-tree-node[data-status=blocked]{opacity:.75}
+#research-dialog .research-tree-node[data-status=discovered]{box-shadow:0 0 15px #d8b36235}
+#research-dialog .research-tree-node[data-status=available]{box-shadow:0 0 14px #62c6a52e}
+#research-dialog .research-tree-node[data-status=researching]{box-shadow:0 0 18px #69cfe14a}
+#research-dialog .research-tree-node .research-node-art{background:radial-gradient(ellipse at 50% 65%,#31566e,#132b3e)}
+#research-dialog .research-list #research-tree-nodes>.research-tree-scroll{display:block;background-image:none}
+#research-dialog .research-list .research-tree-stage{margin:0}
+#research-dialog .research-list .research-tree-hub{display:none}

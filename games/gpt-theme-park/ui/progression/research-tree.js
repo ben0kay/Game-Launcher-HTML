@@ -3,7 +3,7 @@
 // Read-only layout and DOM presentation. Technology IDs are used internally;
 // unknown cards and connectors never publish an asset name, ID or thumbnail.
 const ParkResearchTree=(()=>{
- const cardW=132,cardH=126,colPitch=204,rowPitch=144,pad=18,top=32,laneHeader=34;
+ const cardW=132,cardH=126,colPitch=154,rowPitch=190,pad=44,top=28,fieldGap=34,rootSpace=166;
  const target=ref=>ref.slice(ref.indexOf(':')+1);
  const typeOf=row=>row.kind==='upgrade'?'upgrade':'asset';
  const matchesStatus=(row,status)=>!status||(status==='discovered'?row.discovered:status==='pending'?row.status==='discovered':true);
@@ -18,31 +18,57 @@ const ParkResearchTree=(()=>{
   const visible=rows.filter(r=>included.has(r.id)).sort((a,b)=>a.depth-b.depth);
   const positions=new Map(),depths=[...new Set(visible.map(r=>r.depth))].sort((a,b)=>a-b),lanes=[];
   const fieldOrder=[...new Set([...fields.map(f=>f.id),...visible.map(r=>r.field)])];
-  const width=pad*2+Math.max(0,...depths)*colPitch+cardW;
-  let y=top;
+  const maxDepth=Math.max(0,...depths),baseY=top+maxDepth*rowPitch;
+  const categoryY=baseY+cardH+28,hubY=categoryY+76;
+  let x=pad;
   for(const fieldId of fieldOrder){
    const members=visible.filter(r=>r.field===fieldId);
    if(!members.length)continue;
-   const counts=new Map();
+   const levels=new Map();
    for(const r of members){
-    const index=counts.get(r.depth)??0;counts.set(r.depth,index+1);
-    positions.set(r.id,{x:pad+r.depth*colPitch,y:y+laneHeader+index*rowPitch});
+    if(!levels.has(r.depth))levels.set(r.depth,[]);
+    levels.get(r.depth).push(r);
    }
-   const height=laneHeader+Math.max(1,...counts.values())*rowPitch+8;
-   lanes.push({id:fieldId,y,height});y+=height;
+   const width=cardW+(Math.max(...[...levels.values()].map(level=>level.length))-1)*colPitch;
+   const lane={id:fieldId,x,width,center:x+width/2,y:categoryY};
+   lanes.push(lane);
+   for(const [depth,level] of levels){
+    const span=cardW+(level.length-1)*colPitch;
+    level.forEach((r,i)=>positions.set(r.id,{x:x+(width-span)/2+i*colPitch,y:baseY-depth*rowPitch}));
+   }
+   x+=width+fieldGap;
   }
-  const links=[];
+  const width=Math.max(2*pad+cardW,x-fieldGap+pad),height=baseY+cardH+rootSpace;
+  const hub={x:width/2,y:hubY};
+  const routes=[],links=[],laneById=new Map(lanes.map(l=>[l.id,l]));
+  // Category branches are navigational decoration, never research prerequisites.
+  for(const lane of lanes){
+   routes.push({field:lane.id,d:'M '+hub.x+' '+hub.y+' C '+hub.x+' '+(categoryY+50)+' '+lane.center+' '+(categoryY+64)+' '+lane.center+' '+(categoryY+34)});
+   for(const row of visible)if(row.field===lane.id&&row.depth===0){
+    const pos=positions.get(row.id),cx=pos.x+cardW/2;
+    routes.push({field:lane.id,d:'M '+lane.center+' '+categoryY+' C '+lane.center+' '+(categoryY-14)+' '+cx+' '+(pos.y+cardH+14)+' '+cx+' '+(pos.y+cardH)});
+   }
+  }
   for(const r of visible){
    const to=positions.get(r.id);
    for(const ref of new Set(r.dependencies)){
     if(ref.startsWith('milestone:'))continue;
-    const from=positions.get(target(ref));if(!from)continue;
-    const x=from.x+cardW,y=from.y+cardH/2,ex=to.x,ey=to.y+cardH/2;
-    const bend=x+(ex-x)*.45;
-    links.push({kind:ref.startsWith('blueprint:')?'blueprint':'research',d:'M '+x+' '+y+' H '+bend+' V '+ey+' H '+ex});
+    const source=byId.get(target(ref)),from=positions.get(target(ref));if(!from)continue;
+    const sx=from.x+cardW/2,sy=from.y,ex=to.x+cardW/2,ey=to.y+cardH,mid=(sy+ey)/2;
+    const blueprint=ref.startsWith('blueprint:');
+    let d='M '+sx+' '+sy+' C '+sx+' '+mid+' '+ex+' '+mid+' '+ex+' '+ey;
+    // For a dependency spanning more than one rank, use an inter-field gutter
+    // instead of crossing the intervening cards.
+    if(source&&r.depth-source.depth>1){
+     const lane=laneById.get(source.field);
+     const gutter=ex>=sx?lane.x+lane.width+fieldGap/2:lane.x-fieldGap/2;
+     const low=sy-20,high=ey+20;
+     d='M '+sx+' '+sy+' Q '+sx+' '+low+' '+(sx+(gutter-sx)*.15)+' '+low+' H '+gutter+' V '+high+' H '+(ex+(gutter-ex)*.15)+' Q '+ex+' '+high+' '+ex+' '+ey;
+    }
+    links.push({kind:blueprint?'blueprint':'research',active:!!(blueprint?source?.acquired:source?.discovered),d});
    }
   }
-  return {visible,positions,links,depths,lanes,width,height:y+pad};
+  return {visible,positions,links,routes,depths,lanes,hub,width,height,baseY};
  }
  function render({root,rows,fields,filter='',kind='',status='',viewport,node,button,secretArt,fieldIcons,statusLabels,describe,onSelect,thumbnails}){
   const graph=layout(rows,filter,kind,status,fields),doc=root.ownerDocument??null;
@@ -51,25 +77,29 @@ const ParkResearchTree=(()=>{
   stage.style.width=graph.width+'px';stage.style.height=graph.height+'px';
   const fieldTitle=id=>fields.find(f=>f.id===id)?.title??'Research';
   for(const lane of graph.lanes){
-   const band=node('div',undefined,'research-tree-lane');band.style.top=lane.y+'px';band.style.height=lane.height+'px';
+   const band=node('div',undefined,'research-tree-lane');band.style.left=lane.x+'px';band.style.top=lane.y+'px';band.style.width=lane.width+'px';band.dataset.field=lane.id;
    band.append(node('span',fieldIcons[lane.id]??'✦','research-lane-icon'),node('strong',fieldTitle(lane.id)));stage.append(band);
   }
+  const hub=node('div',undefined,'research-tree-hub');hub.style.left=graph.hub.x+'px';hub.style.top=graph.hub.y+'px';
+  hub.append(node('span','✦','research-hub-emblem'),node('strong','Research & Development'));stage.append(hub);
   const ns='http://www.w3.org/2000/svg';
   if(doc?.createElementNS){
    const svg=doc.createElementNS(ns,'svg');
    svg.setAttribute('class','research-tree-links');svg.setAttribute('viewBox','0 0 '+graph.width+' '+graph.height);
    svg.setAttribute('width',String(graph.width));svg.setAttribute('height',String(graph.height));svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
-   for(const link of graph.links){const path=doc.createElementNS(ns,'path');path.setAttribute('d',link.d);path.setAttribute('class','research-edge research-edge-'+link.kind);svg.append(path);}
+   const addPath=(d,cls,field)=>{const path=doc.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('class',cls);if(field)path.setAttribute('data-field',field);svg.append(path);};
+   for(const route of graph.routes)addPath(route.d,'research-root-route',route.field);
+   for(const link of graph.links)addPath(link.d,'research-edge research-edge-'+link.kind+(link.active?' research-edge-active':''));
    stage.append(svg);
   }
   for(const depth of graph.depths){
-   const heading=node('div','Stage '+(depth+1),'research-tree-tier');
-   heading.style.left=(pad+depth*colPitch)+'px';stage.append(heading);
+   const heading=node('div',String(depth+1).padStart(2,'0'),'research-tree-tier');
+   heading.style.left='8px';heading.style.top=(graph.baseY-depth*rowPitch+cardH/2-9)+'px';stage.append(heading);
   }
   const stateIcons={blocked:'🔒',eligible:'·',researching:'◔',discovered:'✦','acquired-blocked':'✓',available:'✓','research-complete-blocked':'!'};
   for(const row of graph.visible){
    const pos=graph.positions.get(row.id),el=button('','research-node research-tree-node'+(row.discovered?'':' research-secret'),()=>onSelect(row));
-   el.style.left=pos.x+'px';el.style.top=pos.y+'px';el.dataset.status=row.status;el.dataset.kind=typeOf(row);
+   el.style.left=pos.x+'px';el.style.top=pos.y+'px';el.dataset.status=row.status;el.dataset.kind=typeOf(row);el.dataset.field=row.field;
    if((kind&&typeOf(row)!==kind)||(filter&&row.field!==filter)||!matchesStatus(row,status))el.dataset.prerequisiteContext='true';
    const art=node('span',undefined,'research-node-art');
    if(row.discovered)art.append(node('span',fieldIcons[row.field]??'✦'));else art.append(secretArt());
@@ -94,20 +124,28 @@ const ParkResearchTree=(()=>{
  }
  // Native scrolling and bounded CSS zoom; no simulation or animation loop.
  function createViewport(onZoom=()=>{}){
-  let zoom=1,x=0,y=0,list=false,scroll=null,stage=null,graph=null;
+  let zoom=1,x=0,y=0,list=false,scroll=null,stage=null,graph=null,home=true;
   const clamp=value=>Math.round(Math.max(.5,Math.min(2,value))*100)/100;
-  function restore(){if(!scroll||list)return;stage.style.zoom=String(zoom);scroll.scrollLeft=x;scroll.scrollTop=y;}
+  function restore(){
+   if(!scroll||list)return;
+   if(home&&graph&&scroll.clientWidth&&scroll.clientHeight){
+    zoom=clamp(Math.min(1,scroll.clientWidth/graph.width));
+    x=Math.max(0,(graph.width*zoom-scroll.clientWidth)/2);
+    y=Math.max(0,graph.height*zoom-scroll.clientHeight);home=false;onZoom(zoom);
+   }
+   stage.style.zoom=String(zoom);scroll.scrollLeft=x;scroll.scrollTop=y;
+  }
   function setZoom(value,cx,cy){
-   if(list)return;const next=clamp(value);if(next===zoom)return;const ratio=next/zoom;
+   if(list)return;const next=clamp(value);if(next===zoom)return;home=false;const ratio=next/zoom;
    if(scroll?.clientWidth){cx=cx??scroll.clientWidth/2;cy=cy??scroll.clientHeight/2;x=(scroll.scrollLeft+cx)*ratio-cx;y=(scroll.scrollTop+cy)*ratio-cy;}
    x=Math.max(0,x);y=Math.max(0,y);zoom=next;restore();onZoom(zoom);
   }
-  function reset(){zoom=1;x=y=0;restore();onZoom(zoom);}
+  function reset(){home=true;zoom=1;x=y=0;restore();onZoom(zoom);}
   function setList(value){list=!!value;if(stage)stage.style.zoom=list?'1':String(zoom);if(!list)restore();}
   function detach(){scroll=stage=graph=null;}
   function attach(el,canvas,layout){
    scroll=el;stage=canvas;graph=layout;stage.style.zoom=list?'1':String(zoom);
-   el.tabIndex=0;el.setAttribute('aria-label','Research tree graph. Drag to pan or use arrow keys to scroll.');restore();
+   el.tabIndex=0;el.setAttribute('aria-label','Research tree graph. Prerequisites run upwards. Drag to pan or use arrow keys to scroll.');restore();
    let drag=null,suppress=false;
    el.addEventListener?.('scroll',()=>{if(scroll===el&&!list&&el.clientWidth){x=el.scrollLeft;y=el.scrollTop;}});
    el.addEventListener?.('wheel',e=>{if(list||!e.deltaY)return;e.preventDefault();const rect=el.getBoundingClientRect();setZoom(zoom*(e.deltaY<0?1.1:1/1.1),e.clientX-rect.left-el.clientLeft,e.clientY-rect.top-el.clientTop);},{passive:false});
@@ -117,7 +155,7 @@ const ParkResearchTree=(()=>{
    for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave'])el.addEventListener?.(event,e=>{if(event==='pointerleave'&&drag?.moved)return;end(e);});
    el.addEventListener?.('click',e=>{if(suppress&&e.detail!==0){suppress=false;e.preventDefault();e.stopImmediatePropagation();}},true);
   }
-  function reveal(id){if(list||!graph||!scroll)return;const pos=graph.positions.get(id);if(!pos)return;x=Math.max(0,(pos.x+cardW/2)*zoom-(scroll.clientWidth||0)/2);y=Math.max(0,(pos.y+cardH/2)*zoom-(scroll.clientHeight||0)/2);restore();}
+  function reveal(id){if(list||!graph||!scroll)return;const pos=graph.positions.get(id);if(!pos)return;restore();home=false;x=Math.max(0,(pos.x+cardW/2)*zoom-(scroll.clientWidth||0)/2);y=Math.max(0,(pos.y+cardH/2)*zoom-(scroll.clientHeight||0)/2);restore();}
   onZoom(zoom);
   return {attach,detach,restore,reset,setList,reveal,zoomBy:direction=>setZoom(zoom*Math.pow(1.25,direction)),get zoom(){return zoom;}};
  }

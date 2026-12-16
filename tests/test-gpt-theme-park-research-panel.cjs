@@ -174,7 +174,7 @@ assert.equal(full.links.length,2);assert.equal(filtered.links.length,2,'cross-fi
 assert(filtered.visible.some(r=>r.id==='trim'));
 const liveTree=Tree.layout(live.rows,'rides');assert.equal(liveTree.links.length,2);assert(liveTree.links.every(l=>l.kind==='blueprint'));
 assert(liveTree.visible.every(r=>r.field==='rides'));
-assert(liveTree.links.every(l=>/^M [\d.]+ [\d.]+ H [\d.]+ V [\d.]+ H [\d.]+$/.test(l.d)));
+assert(liveTree.links.every(l=>/^M [\d.]+ [\d.]+ C [\d.]+ [\d.]+ [\d.]+ [\d.]+ [\d.]+ [\d.]+$/.test(l.d)));
 const upgradeTree=Tree.layout(live.rows,'','upgrade');
 assert(upgradeTree.visible.length>0);
 assert(upgradeTree.visible.every(r=>r.kind==='upgrade'),'current engineering chain stays in upgrade filter');
@@ -184,7 +184,22 @@ const mixed=Tree.layout([{id:'a',depth:0,field:'rides',dependencies:[]},{id:'u',
 assert.deepEqual(mixed.visible.map(r=>r.id),['a','u'],'cross-type prerequisites stay visible');
 assert.equal(full.visible.length,graph.snapshot(park).rows.length,'complete graph remains visible');
 assert.equal(full.lanes.length,2,'research grouped by field');
-assert(full.positions.get('trim').y>full.positions.get('wheel').y,'cross-field prerequisite occupies separate lane');
+assert(full.positions.get('trim').y<full.positions.get('wheel').y,'dependency grows upwards');
+assert(full.positions.get('trim').x>full.positions.get('wheel').x,'different fields occupy separate horizontal branches');
+assert(full.hub.y>full.lanes[0].y,'research hub is below categories');
+assert(full.routes.length>0,'decorative branches separate from prerequisites');
+const synthetic=Tree.layout([{id:'a',depth:0,field:'rides',dependencies:[],discovered:true},{id:'b',depth:1,field:'rides',dependencies:['research:a']},{id:'c',depth:2,field:'rides',dependencies:['research:b','research:a']}]);
+assert.equal(synthetic.links.length,3);
+assert(synthetic.links.some(l=>l.d.includes(' V ')),'long dependency uses a side gutter');
+assert(synthetic.links.some(l=>l.active),'satisfied research link is distinguished');
+const homeViewport=Tree.createViewport();
+const fakeScroll={clientWidth:220,clientHeight:180,scrollLeft:0,scrollTop:0,setAttribute(){}};
+const fakeStage={style:{}};
+homeViewport.attach(fakeScroll,fakeStage,synthetic);
+assert(fakeScroll.scrollTop>0,'initial view anchors to bottom');
+assert(homeViewport.zoom<=1);
+homeViewport.zoomBy(1);homeViewport.reset();
+assert(fakeScroll.scrollTop>0,'reset returns to root');
 assert(flatten(dialog.querySelector('#research-tree-nodes')).some(n=>n.dataset.researchId==='wheel'),'owned blueprint remains visible');
 dialog.querySelector('#research-pending-link').onclick();
 assert(flatten(dialog.querySelector('#research-tree-nodes')).some(n=>n.dataset.researchId==='wheel'),'pending shortcut keeps full graph');
@@ -222,4 +237,4 @@ assert(flatten(dialog.querySelector('#research-tree-nodes')).some(el=>el.dataset
 assert.equal(park.cash,0);
 notice.show('trim');assert.equal(noticeRoot.querySelector('#research-notice-fee').textContent,'Research complete · no blueprint required');
 notice.clear();
-console.log('RES-09B: unified tree, cross-field links, blueprint acquisition, complete field lanes, zoom bounds and list toggle.');
+console.log('RES-09B: unified tree, cross-field links, blueprint acquisition, bottom-up field branches, zoom bounds and list toggle.');
