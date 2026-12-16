@@ -508,6 +508,29 @@ const records=[
   "recent": true,
   "quickOrder": 8,
   "quickLabel": "Web Explorer"
+},
+{
+  "id": "techdesk",
+  "href": "techdesk/index.html",
+  "name": "TechDesk",
+  "icon": "⌘",
+  "category": "IT Support",
+  "description": "Personal technical knowledge, driver references and troubleshooting tools.",
+  "parent": "home",
+  "roadmap": "techdesk/roadmap.html",
+  "recent": true,
+  "roadmapOrder": 14
+},
+{
+  "id": "techdesk-roadmap",
+  "href": "techdesk/roadmap.html",
+  "name": "TechDesk Roadmap",
+  "icon": "⌘",
+  "category": "IT Support",
+  "description": "Technical support workstation development phases.",
+  "parent": "techdesk",
+  "roadmap": null,
+  "recent": true
 }
 ];
 // Group membership and intentional context-specific display labels.
@@ -539,8 +562,10 @@ const menus={
     ],
     ["utility-toolbox"],
     ["stock-market"],
-    ["deals","Deals"]
+    ["deals","Deals"],
+    ["techdesk"]
   ],
+  "techdesk": [["techdesk","Overview"],["techdesk-roadmap","Development roadmap"]],
   "serviceMonitor": [["service-monitor","Overview"],["service-monitor-roadmap","Development roadmap"]],
   "deals": [["deals","Overview"],["deals-roadmap","Development roadmap"]],
   "markets": [

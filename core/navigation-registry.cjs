@@ -6,6 +6,7 @@ function createNavigation({app,links,menus}=applications){
  const groups={
   main:{className:'portal-nav',label:'Main navigation',links:links('main')},
   serviceMonitor:{className:'portal-subnav',label:'Service Monitor sections',links:links('serviceMonitor')},
+  techdesk:{className:'portal-subnav',label:'TechDesk sections',links:links('techdesk')},
   deals:{className:'portal-subnav',label:'Deals & Savings sections',links:links('deals')},
   markets:{className:'portal-subnav',label:'Stock Market sections',links:links('markets')},
   utilities:{className:'portal-subnav',label:'Utility Toolbox sections',links:links('utilities')},
@@ -26,7 +27,7 @@ function createNavigation({app,links,menus}=applications){
   if(routes[file])throw Error('Duplicate route: '+file);
   routes[file]=[{group:'main',active:app(main).href,current:mainCurrent},...sections.map(([group,active,current='page'])=>({group,active:active===null?null:app(active).href,current}))];
  }
- for(const [file] of menus.main)if(!['arcade','news','recipes','entertainment','utility-toolbox','stock-market','deals'].includes(file))add(file,file);
+ for(const [file] of menus.main)if(!['arcade','news','recipes','entertainment','utility-toolbox','stock-market','deals','techdesk'].includes(file))add(file,file);
  add('core-roadmap','home',[],'true');
  add('dev','home',[],'true');
  add('recipes','recipes',[['recipes','recipe-catalog']]);
@@ -51,6 +52,8 @@ function createNavigation({app,links,menus}=applications){
  add('stock-market-roadmap','stock-market',[['markets','stock-market-roadmap']],'true');
  add('deals','deals',[['deals','deals']]);
  add('deals-roadmap','deals',[['deals','deals-roadmap']],'true');
+ add('techdesk','techdesk',[['techdesk','techdesk']]);
+ add('techdesk-roadmap','techdesk',[['techdesk','techdesk-roadmap']],'true');
  add('web-explorer','home',[],'true');
  add('service-monitor','home',[['serviceMonitor','service-monitor']],'true');
  add('service-monitor-roadmap','home',[['serviceMonitor','service-monitor-roadmap']],'true');

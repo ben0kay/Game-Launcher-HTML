@@ -10,7 +10,7 @@ const {browserSource}=require('./application-renderer.cjs');
 // packages are outside these roots. Registered aliases have their own contract.
 const portalDirectories=['home','arcade','toolbox','creation','recipes','kitchen','news',
  'entertainment','watchlist','life-planner','planner','gps','utility','utility-toolbox',
- 'stock-market','markets','deals','service-monitor','science','games/arcade','games/creation-studio','games/prompt-toolbox'];
+ 'stock-market','markets','deals','service-monitor','techdesk','science','games/arcade','games/creation-studio','games/prompt-toolbox'];
 function* htmlFiles(root,dir=''){
  const folder=path.join(root,dir);
  if(!fs.existsSync(folder))return;

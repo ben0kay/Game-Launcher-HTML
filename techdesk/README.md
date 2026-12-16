@@ -1,0 +1,3 @@
+# TechDesk
+
+Desktop-first personal IT support workspace. The landing page and [TECH-01–13 roadmap](roadmap.html) are registered; functional tools remain planned. Feature-owned code and assets belong here. Reuse Nexus shared navigation, themes, utilities and service status sources. Use stable IDs and versioned local records with backup/restore. No customer identifiers, credentials, confidential employer material or raw customer logs; public GitHub Pages and browser storage are not private vaults. No automatic command execution or external AI upload. See the roadmap for prerequisites and acceptance checks.

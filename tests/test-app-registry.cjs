@@ -20,5 +20,5 @@ vm.runInNewContext(history,{window:{NexusApps:runtime.NexusApps,addEventListener
 assert.equal(runtime.NexusApps.byLocation(location.href).id,'gps');
 assert.equal(runtime.NexusApps.byLocation('https://evil.example/Game-Launcher-HTML/gps.html'),null);
 const list=JSON.parse(store.get(key));assert.deepEqual(list.map(e=>e.path),['gps.html','creation-assets.html','arcade.html']);assert.equal(store.get('game-save'),'keep');assert(!store.get(key).includes('private'));const before=store.get(key);events.pageshow({persisted:false});assert.equal(store.get(key),before);
-const sw=read('kitchen-sw.js'),shell=JSON.parse(sw.match(/const shell=(\[[^\n]+\])\.map/)[1]);for(const f of ['core/applications.js?v=3','nexus-history.js?v=3'])assert(shell.indexOf(f)>=0&&shell.indexOf(f)<18);assert(sw.includes('bens-kitchen-offline-v19'));
+const sw=read('kitchen-sw.js'),shell=JSON.parse(sw.match(/const shell=(\[[^\n]+\])\.map/)[1]);for(const f of ['core/applications.js?v=3','nexus-history.js?v=3'])assert(shell.indexOf(f)>=0&&shell.indexOf(f)<18);assert(sw.includes('bens-kitchen-offline-v20'));
 console.log('Application IDs, metadata, hierarchy, generated nav/shortcuts/roadmaps, local history compatibility and offline assets verified');
