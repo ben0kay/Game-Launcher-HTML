@@ -104,6 +104,8 @@ const ParkUtilities=(()=>{
  function create({items,available,constructing=()=>false}){
   let owner=null,activity=new WeakSet(),base=bucket(),night=bucket(),dark=false,current;
   const consumers=new Map();
+  // End-of-slice events must not advance the meter ahead of park.minutes.
+  const pending=[],pendingActive=new Map();
   const profileFor=id=>items[id]?.utilities??ZERO;
   const minute=()=>owner?.minutes??720;
   function rateFor(b,p){
@@ -126,10 +128,27 @@ const ParkUtilities=(()=>{
    });
    return current;
   }
-  function bind(park){owner=park;meter(park);consumers.clear();activity=new WeakSet();base=bucket();night=bucket();publish(minute());}
+  function bind(park){owner=park;meter(park);consumers.clear();pending.length=0;pendingActive.clear();activity=new WeakSet();base=bucket();night=bucket();publish(minute());}
   function tick(at=minute()){
-   if(owner)advance(owner,base,night,at);
+   if(owner){
+    if(!valid(at)||at>owner.minutes||at<meter(owner).minute)throw new RangeError('Invalid utility clock');
+    let i=0;
+    while(i<pending.length&&pending[i].at<=at){
+     const event=pending[i++];
+     advance(owner,base,night,event.at);
+     if(event.amount)add(meter(owner),event.amount.electricityKwh,event.amount.waterLitres);
+     else applyActive(event.b,event.active,event.at);
+    }
+    if(i===pending.length){if(i){pending.length=0;pendingActive.clear();}}
+    else if(i)pending.splice(0,i);
+    advance(owner,base,night,at);
+   }
    if(dark!==isNight(at))publish(at);
+  }
+  function defer(event){
+   if(!valid(event.at)||event.at<meter(owner).minute||
+    pending.length&&event.at<pending[pending.length-1].at)throw new RangeError('Invalid utility event time');
+   pending.push(event);
   }
   function setTariff(id,value){if(!owner||!Object.hasOwn(resources,id)||!validTariff(value))return false;tick();owner.utilityMeter.resources[id].tariff=value;return true;}
   function billingSnapshot(){if(!owner)return null;const m=meter(owner);return {resources:Object.fromEntries(ids.map(id=>[id,{...m.resources[id]}]))};}
@@ -151,17 +170,23 @@ const ParkUtilities=(()=>{
    for(const b of consumers.keys())adjust(b,ZERO,rateFor(b,profileFor(b.id)));
    return publish(minute());
   }
-  function setActive(b,active,at=minute()){
-   if(!profileFor(b.id).active||activity.has(b)===active)return;
-   tick(at);
+  function applyActive(b,active,at){
    if(active)activity.add(b);else activity.delete(b);
    const old=consumers.get(b);
    if(old){adjust(b,old,rateFor(b,profileFor(b.id)));publish(at);}
+  }
+  function setActive(b,active,at=minute()){
+   if(!profileFor(b.id).active)return;
+   // Suppress repeated unchanged state on the existing ride tick.
+   if((pendingActive.get(b)??activity.has(b))===active)return;
+   if(owner&&at>owner.minutes){defer({b,active,at});pendingActive.set(b,active);return;}
+   tick(at);applyActive(b,active,at);
   }
   function record(b,event,at=minute()){
    if(event!=='perService'&&event!=='perDispatch')return;
    const amount=profileFor(b.id)[event];
    if(!owner||!amount||!consumers.has(b))return;
+   if(at>owner.minutes){defer({amount,at});return;}
    tick(at);add(meter(owner),amount.electricityKwh,amount.waterLitres);
   }
   publish(minute());

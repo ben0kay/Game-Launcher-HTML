@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.594-runtime.1.astra02a-docs';
+const CACHE = PREFIX + 'v0.5.594-runtime.2.util01e1';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -92,7 +92,7 @@ const assets = new Set([
   'simulation/waste/ground-mess.js?v=7',
   'simulation/waste/facility-state.js?v=1',
   'simulation/time-climate/calendar.js?v=2',
-  'simulation/utilities/manager.js?v=3',
+  'simulation/utilities/manager.js?v=4',
   'assets/registry.js?v=46',
   'assets/progression/milestones.js?v=1',
   'assets/progression/research.js?v=12',
@@ -420,7 +420,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=269',
+  'app.js?v=270',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

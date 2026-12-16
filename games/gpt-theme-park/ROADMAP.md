@@ -2207,16 +2207,16 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ### Idea 32 — Utilities, Energy & Infrastructure
 
-**Partial — demand, billing and activity foundation implemented; verification follow-up outstanding** · `gpt-park-extra-32`
+**Partial — demand, billing and activity foundation implemented; later infrastructure planned** · `gpt-park-extra-32`
 
 - Build upon the existing game rather than recreating it. Introduce metered electricity and water in small independently testable passes, initially with unlimited automatic municipal supply. Keep bills separate from wages, maintenance and guest prices; physical infrastructure is an optional later layer.
 - Reuse CORE-01 asset registry, CORE-03 facility providers, CORE-05 modular inspectors, shared operational state, park clock, finance, save migrations and the existing Utilities catalogue category. UTIL-01A–D were ChatGPT passes; UTIL-01E was a consolidated Codex foundation with ChatGPT documentation/review. Reserve Codex for UTIL-03 or other genuine cross-system complexity. Do not implement later phases automatically.
 
 #### UTIL-01 — Basic utility demand, metering & billing (ChatGPT)
 
-**Partial — UTIL-01A/B/C/D implemented; UTIL-01E foundation landed, correctness follow-up outstanding** · `util-01`
+**Implemented — UTIL-01A–E and clock correction; full integration/device verification pending** · `util-01`
 
-- UTIL-01A–D delivered; UTIL-01E activity foundation landed, with clock-ordering and regression verification follow-up outstanding. Legacy profiles remain static until migrated. No shortages or gameplay restrictions until UTIL-03.
+- UTIL-01A–D delivered; UTIL-01E activity foundation and UTIL-01E.1 clock correction implemented, full integration/device verification pending. Legacy profiles remain static until migrated. No shortages or gameplay restrictions until UTIL-03.
 
 ##### UTIL-01A — Shared utility manager & asset metadata (ChatGPT)
 
@@ -2250,9 +2250,9 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 
 ##### UTIL-01E — Activity-dependent consumption (Codex; ChatGPT review)
 
-**Implemented foundation — clock-ordering correction and verification pending** · `util-01e`
+**Implemented — UTIL-01E.1 clock correction; full integration/device verification pending** · `util-01e`
 
-- Implemented foundation in commit 1048ccd (Codex): validated idle/active/standby profiles, perService/perDispatch increments, night schedule, cached base/night aggregates and five pilot assets. Existing v1 meter and unlimited supply retained. Focused utilities, billing, Splash and startup tests passed in CI run 49703460690; full CI failed. Verification blocker: visitor events can advance the meter before the authoritative park clock, causing midnight finance rejection or backwards-time sampling from staff callbacks. Fix clock ownership/order and add actual frame-level midnight and retrofit tests before closing UTIL-01E. Intentional utility profile changes also require affected asset parity fixtures to be reconciled. Remaining catalogue balance and live FPS/device acceptance deferred.
+- Implemented foundation in commit 1048ccd (Codex): validated idle/active/standby profiles, perService/perDispatch increments, night schedule, cached base/night aggregates and five pilot assets. Existing v1 meter and unlimited supply retained. UTIL-01E.1 corrects clock ordering: defer only committed future-timestamped changes, replay chronologically after the authoritative clock advances, before further frame work; suppress unchanged ride states. Isolated actual manager/ledger/calendar checks passed for midnight settlement, same-frame refresh, exact quantities, no replay and save normalization. Added service/frame-order regression and retained restaurant nonutility/geometry parity checks. Full CI, live FPS/device acceptance and remaining catalogue balance pending.
 
 #### UTIL-02 — Consumption balancing & management presentation (ChatGPT)
 

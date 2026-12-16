@@ -24,7 +24,12 @@ function hashString(str){let h=2166136261;for(let i=0;i<str.length;i++)h=Math.im
 const fingerprint=a=>hashString(JSON.stringify({verts:a.verts.map(v=>Math.round(v*1e6)),ret:Array.isArray(a.ret)?a.ret.map(v=>Math.round(v*1e6)):a.ret}));
 for(const [id,expectedHash] of Object.entries(expected)){
  assert.equal(items[id],require(root+'assets/buildings/shops/'+folders[id]+'/definition.js'));
- assert.equal(hashString(JSON.stringify(items[id])),expectedHash.definition,id+' definition');
+ const definition=items[id];
+ if(id==='restaurant'){
+  assert.deepEqual(definition.utilities,{electricityKw:18,waterLitresPerHour:500,perService:{electricityKwh:.12,waterLitres:10}});
+  // Retain the historical definition fingerprint for all nonutility fields.
+  assert.equal(hashString(JSON.stringify({...definition,utilities:{electricityKw:18,waterLitresPerHour:500}})),expectedHash.definition,id+' nonutility definition');
+ }else assert.equal(hashString(JSON.stringify(definition)),expectedHash.definition,id+' definition');
  const checks=[];
  for(const [x,z] of [[7,11],[-3.25,14.5]])for(const level of [0,1,2])for(const smooth of [false,true])for(const part of [null,'site','station','track']){
   const verts=[],geo=G.create(()=>verts,10);geo.setModelProfile(D.profile(level,smooth));
