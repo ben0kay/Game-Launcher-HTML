@@ -1,6 +1,6 @@
 'use strict';
 const ParkCycloneDefinition=(()=>{
- return {id:'cyclone',utilities:{electricityKw:25},tier:1,attendantPost:{access:'exit',x:2.7,y:.12,z:3.3,facing:0,approach:[{x:2.8,y:0,z:3.92}]},maintenanceProfile:{profile:'ride'},name:'Cyclone',description:'A compact thrill ride with eight inward-facing seats on a colourful rotating ring that rises and tilts skyward.',cat:'rides',catalogueGroup:'thrill',catalogueOrder:4,w:4,h:4,height:6.1,cost:2400,
+ return {id:'cyclone',utilities:{electricityKw:25,idle:{electricityKw:5},active:{electricityKw:25},standby:{electricityKw:1}},tier:1,attendantPost:{access:'exit',x:2.7,y:.12,z:3.3,facing:0,approach:[{x:2.8,y:0,z:3.92}]},maintenanceProfile:{profile:'ride'},name:'Cyclone',description:'A compact thrill ride with eight inward-facing seats on a colourful rotating ring that rises and tilts skyward.',cat:'rides',catalogueGroup:'thrill',catalogueOrder:4,w:4,h:4,height:6.1,cost:2400,
    capabilities:{maintenance:'condition',catalogueArt:'art-cyclone'},maintenanceStats:{durability:55,resistance:55},
    construction:{profile:'assembly',geometry:'custom',style:'assembly',shell:4,finish:6,lift:1.5},
    ride:{motion:'tilt-spinner',appeal:['thrill'],price:4,duration:12,minAge:10,maxAge:64,dispatchDelay:8,

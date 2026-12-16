@@ -3,7 +3,7 @@ const ParkSteelViperDefinition=(()=>{
  const TrackProfiles=typeof ParkTrackProfiles!=='undefined'?ParkTrackProfiles:require('../../../../../simulation/tracks/profiles.js');
  const station=TrackProfiles.stationDesign;
  const steel=TrackProfiles.drafts.get('custom_steel_coaster');
- return {id:station.id,utilities:{electricityKw:100},tier:4,w:station.w,h:station.h,height:station.height,ports:station.ports,
+ return {id:station.id,utilities:{electricityKw:100,idle:{electricityKw:20},active:{electricityKw:100},standby:{electricityKw:4}},tier:4,w:station.w,h:station.h,height:station.height,ports:station.ports,
    settings:['trainCars','trainPassengers','fleetDispatch'],
    name:'Steel Viper',description:'A charcoal and lime coaster with a custom pillar circuit and one configurable train (12 seats by default). Runs after the circuit passes clearance checks and access is connected.',
    cat:'rides',catalogueGroup:'thrill',catalogueOrder:90,cost:6500,coasterProfile:'custom_steel_coaster',coasterStation:station,

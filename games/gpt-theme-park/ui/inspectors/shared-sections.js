@@ -44,7 +44,7 @@ const ParkInspectorShared=(()=>{
   }
   // Only the selected structure is queried; do not sample park totals here.
   const utilityRows=[['electricity','electricityKw','kW'],['water','waterLitresPerHour','L/h']];
-  const formatRate=(value,unit)=>value.toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit;
+  const formatRate=(value,unit)=>value.toLocaleString('en-US',{maximumFractionDigits:3})+' '+unit;
   const quantityKeys={electricity:'electricityKwh',water:'waterLitres'};
   const utilityVisible=(p,id,key)=>p?.[key]>0||p?.idle?.[key]>0||p?.active?.[key]>0||p?.standby?.[key]>0||
    p?.perService?.[quantityKeys[id]]>0||p?.perDispatch?.[quantityKeys[id]]>0;
@@ -59,7 +59,12 @@ const ParkInspectorShared=(()=>{
      if(!visible)continue;
      text(root+'-value',formatRate(current,unit));
      const base=$(root+'-baseline'),notes=[];
-     if(baseline&&current!==baseline)notes.push('Base '+formatRate(baseline,unit));
+     const profile=i.utilities;
+     const modes=[['Idle','idle'],['Running','active'],['Standby','standby']];
+     if(modes.some(([,mode])=>profile[mode])){
+      for(const [label,mode] of modes)if(profile[mode])notes.push(label+' '+formatRate(profile[mode][key],unit));
+     }else if(baseline&&current!==baseline)notes.push('Base '+formatRate(baseline,unit));
+     if(profile.schedule==='night')notes.push('Night only (21:00–05:30)');
      const quantityUnit=id==='electricity'?'kWh':'L';
      const perService=i.utilities.perService?.[quantityKeys[id]],perDispatch=i.utilities.perDispatch?.[quantityKeys[id]];
      if(perService)notes.push(formatRate(perService,quantityUnit)+' per service');

@@ -10716,7 +10716,23 @@ const GAMES = [
                 "id": "util-02",
                 "title": "UTIL-02 — Consumption balancing & management presentation (ChatGPT)",
                 "items": [
-                  "Requires UTIL-01. Tune existing asset profiles using actual in-game usage and the park economy; add missing asset profiles through the authoring recipe, improve compact inspector and finance summaries, and add optional utility cost visibility and efficiency comparisons. Reuse existing data, accounting and settings; no new simulation loops, supplier restrictions or network mechanics. Test registry coverage, totals and mobile inspector layout."
+                  "Requires UTIL-01. UTIL-02A expands activity profiles and the existing inspector utility card with provisional values; full economic tuning using actual park usage and the park economy is deferred to a later balance review. UTIL-02B remains planned for finance summaries and optional efficiency comparisons. Reuse existing data, accounting and settings; no new simulation loops, supplier restrictions or network mechanics."
+                ],
+                "subphases": [
+                  {
+                    "id": "util-02a",
+                    "title": "UTIL-02A — Catalogue activity profiles & inspector (ChatGPT)",
+                    "items": [
+                      "UTIL-02A — Implemented: all powered rides and shows (including saved variants) have idle/running/standby profiles; existing running baselines retained. Public toilets have 3/6/8 L per successful use, Burger and Lemonade Stands use per-service energy/water, Science Center uses a small service water increment, both lamps are night-only. Other fixed-load assets (including staff welfare/research, carnival, pumps and security) retain existing profiles; new activity hooks are outside this data-first pass. Passive objects remain neutral. Existing building utility card shows current rates, configured modes, night schedule and incremental units with three-decimal precision. Isolated manager/inspector checks passed; full CI, economic balance and live/mobile layout pending."
+                    ]
+                  },
+                  {
+                    "id": "util-02b",
+                    "title": "UTIL-02B — Utility management presentation (ChatGPT)",
+                    "items": [
+                      "UTIL-02B — Planned: refine Finance → Utilities summaries, recorded usage/cost presentation and optional efficiency comparisons; avoid new simulation loops and avoid presenting hypothetical estimates as actual bills."
+                    ]
+                  }
                 ]
               },
               {

@@ -31,7 +31,27 @@ utilities: {
 | Garden Restaurant | 18 kW / 500 L/h | 0.12 kWh and 10 L per completed service |
 | Tall park lamp | 0.08 kW during Night | none |
 
-Other profiles retain their base behavior; other lamps are not migrated yet. Passive assets remain neutral. Splash and fountain water represents makeup losses, not recirculation. Exterior map-owned transport infrastructure is not metered.
+These are the original pilots, retained in UTIL-02A. Passive assets remain neutral. Splash and fountain water represents makeup losses, not recirculation. Exterior map-owned transport infrastructure is not metered.
+
+## UTIL-02A provisional expanded profiles
+
+The existing authored definitions are the sole source of truth. Rates below are idle / running / standby kW; existing full operating ride ratings are retained.
+
+| Asset | Electricity kW |
+| --- | --- |
+| Mini Swing Roundabout | 0.6 / 3 / 0.15 |
+| Little Meadow Railway | 3 / 12 / 0.6 |
+| Ferris Wheel (legacy) | 4 / 20 / 1 (3.2 / 16 / 0.8) |
+| Cyclone | 5 / 25 / 1 |
+| Abyss Drop | 12 / 90 / 3 |
+| Kraken (legacy) | 10 / 55 / 2 (9 / 45 / 2) |
+| Skyloop | 15 / 75 / 3 |
+| Steel Viper | 20 / 100 / 4 |
+| Open-air Stage (legacy) | 1.5 / 12 / 0.4 (2 / 16 / 0.5) |
+
+Stages retain 20/25 L/h while idle or active and zero standby water. Public toilets draw their existing electricity and 3/6/8 L per successful use (outhouse/universal/premium); no continuous water. Lemonade Stand: 1.5 kW, 10 L/h, plus 0.015 kWh and 0.5 L per completed sale. Burger Stand: 3 kW, 20 L/h, plus 0.08 kWh and 2 L per sale. Space Science Center: 22 kW, 50 L/h, plus 1 L per completed visit. Garden lantern: 0.04 kW during Night only. Other existing fixed-load profiles (staff facilities/research, carnivals, security, gift shop, fountains, etc.) remain continuous while available. Staff-only services and carnival rounds do not yet use the public service hook; do not declare unsupported incremental profiles. Gate closure alone does not change idle loads; existing building availability and activity determine modes. No new asset or behavior registry.
+
+The existing building utility card shows live continuous draw, all configured modes, night-only schedule and event quantities (up to three decimal places). Event quantities are not instantaneous rates or dollar charges. Balance against real park usage later; do not introduce new simulation work simply to populate UI. Isolated checks used the actual manager and shared inspector; full catalogue/inspector CI and mobile/browser appearance remain pending.
 
 ## Runtime and UI
 
@@ -51,4 +71,4 @@ Codex implementation: [1048ccd](https://github.com/ben0kay/Nexus/commit/1048ccd1
 
 **UTIL-01E.1 correction:** the former clock-ordering blocker is addressed by deferring future committed events until the authoritative frame clock advances. Same-frame staff refreshes remain at the old clock; midnight settlements occur only when the finance ledger can legally accept their timestamps. Activity transitions and event quantities retain slice timestamps, and unchanged ride activity does not enqueue work. Actual manager/ledger/calendar isolated checks passed for midnight settlement, same-frame sampling, exact duration-weighted quantities, duplicate suppression and v1 normalization; an actual shop lifecycle plus app-order regression is added for CI. The restaurant parity fixture reconstructs only the original utility declaration for its historical fingerprint and separately asserts the new profile; geometry checks are unchanged. Full Node/CI, browser/mobile and representative large-park performance verification remain pending.
 
-Remaining work: complete integrated verification, reconcile any remaining affected regression fixtures without weakening nonutility parity, then UTIL-02 catalogue migration/balancing and presentation. UTIL-03–06 physical networks, supplier capacity, generation and storage remain planned. Keep stable resource IDs, shared engine and authoring contract.
+Remaining work: complete integrated verification, reconcile any remaining affected regression fixtures without weakening nonutility parity, then UTIL-02B finance presentation and measured economic balance. Additional staff/carnival activity hooks are deferred until separately justified. UTIL-03–06 physical networks, supplier capacity, generation and storage remain planned. Keep stable resource IDs, shared engine and authoring contract.
