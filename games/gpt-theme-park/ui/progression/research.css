@@ -378,15 +378,16 @@
 #research-dialog #research-detail .research-detail-art>.icon{width:76px;height:76px;stroke-width:1;filter:drop-shadow(0 0 8px #77d7fa44)}
 #research-dialog #research-detail .research-detail-line{display:flex;align-items:center;gap:8px;flex-direction:row-reverse;justify-content:flex-end;min-width:0}
 #research-dialog #research-detail .research-detail-cost{padding:8px 9px;background:#173146;border:1px solid #416880;border-radius:7px;color:#e6f2fb;font-weight:650;font-size:12px}
-#research-dialog #research-detail .research-detail-fee{border-color:#6399bd;background:#21435b}
 #research-dialog #research-detail .research-detail-status{color:#b8d3e6;font-size:11px}
 #research-dialog #research-detail .research-detail-owned{padding:8px;border:1px solid #548b77;background:#214639;border-radius:7px;color:#b8f2d1}
 #research-dialog #research-detail[data-state=owned] .research-detail-kicker,#research-dialog #research-detail .research-detail-owned .icon{color:#98e5bb}
-#research-dialog #research-detail .research-acquire{display:flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:9px;min-height:46px;box-shadow:inset 0 1px #ffffff22,0 3px 9px #071c2c50}
-#research-dialog #research-detail .research-acquire .icon{color:inherit;width:21px;height:21px}
+#research-dialog #research-detail .research-acquire{display:flex;flex-direction:column;justify-content:center;align-items:center;align-self:center;gap:6px;width:min(144px,100%);aspect-ratio:1;min-height:0;box-sizing:border-box;padding:10px;white-space:normal;box-shadow:inset 0 1px #ffffff22,0 3px 9px #071c2c50}
+#research-dialog #research-detail .research-acquire .icon{color:inherit;width:32px;height:32px}
+#research-dialog #research-detail .research-acquire-label{font-size:12px;line-height:1.15;text-align:center}
+#research-dialog #research-detail .research-acquire-price{font-size:23px;line-height:1.15;color:inherit;font-variant-numeric:tabular-nums}
 #research-dialog #research-detail .research-acquire:not(:disabled):hover{background:linear-gradient(135deg,#4c8170,#326351);border-color:#b4e6cb}
 #research-dialog #research-detail .research-acquire:not(:disabled):active{filter:brightness(.9)}
-#research-dialog #research-detail .research-detail-dismiss{min-height:34px;background:#203a50}
+#research-dialog #research-detail .research-detail-dismiss{align-self:center;width:auto;min-height:34px;background:transparent;border-color:transparent;box-shadow:none;color:#c3d9e8;text-decoration:underline;text-underline-offset:3px}
 #research-dialog #research-detail button:focus-visible{outline:2px solid #b1edff;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){
  #research-dialog #research-detail[data-motion=on]:not([hidden]){animation:research-dossier-enter .22s ease-out both}

@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Blueprint purchase simplification — v0.5.624: blueprint research details show one square icon-led acquisition button with its price, no duplicated acquisition row or building construction prices, and a quiet close link. Separate asset details and discovery-only engineering information retain their costs; affordability, requirements and one-time acquisition are unchanged. Browser verification pending.
+
 Research blueprint polish — v0.5.623: shared research detail renderer gains reusable SVG blueprint, construction and owned icons, technical-grid preview art, cost/status rows and responsive acquisition feedback. Existing thumbnail secrecy, acquisition guards, focus and transaction rules retained. Short motion-aware entry animation; no ongoing animation or simulation work. Focused source checks passed; browser verification pending.
 
 Visitor route cleanup — v0.5.622: Astra reuses graph-owned ordered reachable-neighbor lists and selects the same wandering hop without a second filtered array; public route selection reads registered provider route fields directly rather than allocating inspector label objects. Reduce repeated activity-profile lookups and routine deadline arithmetic. Graph replacement invalidates neighbor caches, Original non-Astra route selection remains available, and no scheduler or save fields are added. Focused isolated checks; full CI and live performance comparison pending.

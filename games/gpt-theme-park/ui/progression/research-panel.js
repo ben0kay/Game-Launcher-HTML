@@ -99,29 +99,29 @@ const ParkResearchPanel=(()=>{
    if(item)content.append(detailLine(item.w+' × '+item.h+' tiles · Construction '+money(item.cost),'i-construction-cost','research-detail-cost'));
    else {
     content.append(detailLine(statusLabels[row.status],owned?'i-research-owned':'i-research','research-detail-status'));
-    if(row.requiresBlueprint)content.append(detailLine('Blueprint acquisition '+money(row.acquisitionFee),'i-blueprint','research-detail-cost research-detail-fee'));
-    else content.append(detailLine('Research complete · no blueprint required.','i-research-owned','research-detail-status'));
-    if(Number.isFinite(row.installationCost))content.append(detailLine('Installation '+money(row.installationCost),'i-settings','research-detail-cost'));
-    for(const upgrade of row.upgrades??[])content.append(detailLine(upgrade.name+' · Installation '+money(upgrade.installationCost)+' · '+upgrade.duration+' game min','i-settings','research-detail-cost'));
-    for(const addon of row.addons??[]){
+    if(!row.requiresBlueprint)content.append(detailLine('Research complete · no blueprint required.','i-research-owned','research-detail-status'));
+    if(!blueprint&&Number.isFinite(row.installationCost))content.append(detailLine('Installation '+money(row.installationCost),'i-settings','research-detail-cost'));
+    if(!blueprint)for(const upgrade of row.upgrades??[])content.append(detailLine(upgrade.name+' · Installation '+money(upgrade.installationCost)+' · '+upgrade.duration+' game min','i-settings','research-detail-cost'));
+    if(!blueprint)for(const addon of row.addons??[]){
      const parents=addon.parents.map(id=>model.items[id]?.name??id).join(', ');
      content.append(detailLine(addon.name+' · '+addon.w+' × '+addon.h+' tiles · Construction '+money(addon.cost)+' · Compatible with '+parents,'i-construction-cost','research-detail-cost'));
     }
-    for(const assetId of row.assets){
+    if(!blueprint)for(const assetId of row.assets){
      const asset=model.items[assetId];
      if(!view.assetHidden(getPark(),assetId))content.append(detailLine(asset.name+' · Construction '+money(asset.cost),'i-construction-cost','research-detail-cost'));
     }
     if(row.requiresBlueprint&&row.status==='discovered'){
      const purchase=model.blueprintAvailability(getPark(),id);
-     const acquire=button('Acquire blueprint · '+money(purchase.fee),'research-link research-acquire',()=>{
+     const acquire=button(undefined,'research-link research-acquire',()=>{
       const result=model.acquireBlueprint(getPark(),id);
       if(result.ok)onChange(result);
       refresh();detail.focus({preventScroll:true});
      });
      acquire.disabled=!purchase.ok;
-     acquire.append(detailIcon('i-blueprint'));
+     acquire.setAttribute('aria-label','Acquire blueprint · '+money(purchase.fee));
+     acquire.append(detailIcon('i-blueprint'),node('span','Acquire blueprint','research-acquire-label'),node('strong',money(purchase.fee),'research-acquire-price'));
      content.append(acquire);
-     content.append(node('small',purchase.ok?'One-time payment per park. '+(row.kind==='upgrade'?'Installation costs are separate.':'Construction costs are separate.'):purchase.reason));
+     content.append(node('small',purchase.ok?'One-time payment per park.':purchase.reason));
      if(purchase.unmetRequirements)content.append(node('p','Purchase requires '+describe(purchase.unmetRequirements)),requirementLinks(purchase.unmetRequirements));
     }else if(row.acquired)content.append(detailLine('Blueprint owned · no repeat acquisition fee.','i-research-owned','research-detail-owned'));
     for(const lock of row.assetLocks)if(row.acquired||!row.requiresBlueprint&&row.discovered)content.append(node('small',(view.assetHidden(getPark(),lock.id)?'Unknown asset':model.items[lock.id].name)+' requires '+describe(lock.unmetRequirements)));
