@@ -163,4 +163,21 @@ for(const mode of ['original','optimized']){
  assert(g.thinkIn>0,'explicit immediate thought bypasses the routine gate');
 }
 
+{
+ const park=M.defaults();
+ assert(M.placePaths(park,'plaza',point(16,37),point(22,37)).ok);
+ const graph=V.graph(park.builds);
+ for(const node of graph.reachable){
+  const original=graph.neighbors(node).filter(n=>graph.distance[n]>=0);
+  assert.deepEqual(graph.reachableNeighbors(node),original);
+  assert.equal(graph.reachableNeighbors(node),graph.reachableNeighbors(node),'reuse graph-owned neighbor record');
+ }
+ const f=fixture({capacity:1}),[g]=f.parkGuests();
+ f.tick(.01);
+ g.thinkIn=100;
+ const before=g.visitTime;
+ for(let i=0;i<60;i++)f.tick(1/60);
+ near(g.visitTime,before+1);
+}
+
 console.log('Visitor brain: 5 Hz cadence, time weighting, event flushes, managed thoughts, purchases, recovery, closure, stable cleanup, pause, speed, live switches and saves.');

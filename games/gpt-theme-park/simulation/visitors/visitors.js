@@ -33,7 +33,15 @@ const ParkVisitors=(()=>{
   const paths=new Set(builds.filter(b=>model.publicPath(b.id)).map(model.tileKey)),roots=[];
   function neighbors(k){return model.adjacentKeys(k).filter(n=>paths.has(n))}
   for(const k of model.gateKeys)if(paths.has(k))roots.push(k);
-  return {paths,roots,...RouteChoice.build(model.KEY_COUNT,neighbors,roots),neighbors};
+  const routes=RouteChoice.build(model.KEY_COUNT,neighbors,roots),wanderCache=new Map();
+  // The graph is replaced on topology changes. Keep only the ordered
+  // reachable neighbors of nodes actually visited by wandering guests.
+  function reachableNeighbors(k){
+   let list=wanderCache.get(k);
+   if(!list){list=neighbors(k).filter(n=>routes.distance[n]>=0);wanderCache.set(k,list);}
+   return list;
+  }
+  return {paths,roots,...routes,neighbors,reachableNeighbors};
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
@@ -512,7 +520,7 @@ const ParkVisitors=(()=>{
   function publicRoute(g){
    if(g.stage==='leaving')return net.next;
    const active=activities.forStage(g.stage);
-   return active?.headingStage===g.stage?active.publicRoute?.(g):null;
+   return active?.headingStage===g.stage?active.publicRoute?.(g,reuseWalkingRecords):null;
   }
   function chooseNext(g){
    if(g.stage===Medical.stage||incidents?.held(g))return;
@@ -553,9 +561,18 @@ const ParkVisitors=(()=>{
    wander(g);
   }
   function wander(g){
-   const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
-   const preferred=options.filter(n=>n!==g.previous);
-   g.target=pick(preferred.length?preferred:options)??null;
+   const options=reuseWalkingRecords?net.reachableNeighbors(g.node):net.neighbors(g.node).filter(n=>net.distance[n]>=0);
+   if(reuseWalkingRecords){
+    // Identical ordered choices and one RNG draw, including an empty list.
+    // Exclude the previous node by index instead of allocating a second list.
+    const skip=options.length>1?options.indexOf(g.previous):-1;
+    const count=options.length-(skip>=0?1:0);
+    const index=Math.min(count-1,Math.floor(random()*count));
+    g.target=options[index+(skip>=0&&index>=skip?1:0)]??null;
+   }else{
+    const preferred=options.filter(n=>n!==g.previous);
+    g.target=pick(preferred.length?preferred:options)??null;
+   }
    // Tile zero is a valid node.
    if(g.target===null&&options.includes(0))g.target=0;
    if(g.target===null)g.turnWait=.5;
@@ -755,9 +772,10 @@ const ParkVisitors=(()=>{
     const detail=detailProf&&((processed&31)===sampleOffset)?detailProf:null;
     if(prof)processed++;
     let detailMark=detail?.mark();if(detail)sampled++;
+    const stage=g.stage;
     if(optimizedBrain){
      brain.enter(g);
-     if(g.stage==='gone')continue;
+     if(stage==='gone')continue;
     }else{
      if(g.cooldown!==0)g.cooldown=Math.max(0,g.cooldown-dt);
      if(g.rideDecisionCooldown>0)g.rideDecisionCooldown=Math.max(0,g.rideDecisionCooldown-dt);
@@ -766,8 +784,8 @@ const ParkVisitors=(()=>{
      if(g.shopCooldown!==0)g.shopCooldown=Math.max(0,g.shopCooldown-dt);
      if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);
     }
-    let activity=activities.forStage(g.stage);
-    const needsProfile=g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
+    let activity=activities.forStage(stage);
+    const needsProfile=g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
     const probe=mechanics?.sampleVisitor(processed-1)?mechanics:null;
     let probeMark;

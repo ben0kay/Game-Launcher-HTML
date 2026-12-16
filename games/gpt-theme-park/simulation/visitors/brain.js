@@ -97,7 +97,12 @@ const ParkVisitorBrain=(()=>{
    // visitors share the already computed needs deadline for routine decisions.
    if(profile===null)return true;
    const due=b.due<=now+epsilon;
-   if(due)b.due+=period*Math.max(1,Math.floor((now+epsilon-b.due)/period)+1);
+   if(due){
+    // Usually exactly one deadline elapsed. Only compute skipped periods
+    // after a long inactive interval or simulation slice.
+    const overdue=now+epsilon-b.due;
+    b.due+=overdue<period?period:period*(Math.floor(overdue/period)+1);
+   }
    if(force||due)settle(g,now,force||'scheduled',probe);
    else if(metrics)metrics.deferred++;
    return due||!!force||boundary;

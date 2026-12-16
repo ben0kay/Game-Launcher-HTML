@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.621
+# GPT Theme Park — v0.5.622
+
+Visitor route cleanup — v0.5.622: Astra reuses graph-owned ordered reachable-neighbor lists and selects the same wandering hop without a second filtered array; public route selection reads registered provider route fields directly rather than allocating inspector label objects. Reduce repeated activity-profile lookups and routine deadline arithmetic. Graph replacement invalidates neighbor caches, Original non-Astra route selection remains available, and no scheduler or save fields are added. Focused isolated checks; full CI and live performance comparison pending.
 
 Visitor brain cleanup — v0.5.621: Optimized mode reuses the existing 5 Hz cadence for routine thought and departure eligibility (up to one routine interval of ordinary timing variation), skips duplicate critical comparisons between needs integrations, avoids clean/dry dirt bookkeeping and shortens unchanged clean/dry environment cache checks. Critical duration, closure, explicit immediate thoughts and managed/no-needs stages retain their fast paths. Original and legacy numeric modes, movement and save contracts unchanged. No new scheduler or runtime module. Focused isolated checks; full CI and live CPU comparison pending.
 

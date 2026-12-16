@@ -9,6 +9,7 @@ const ParkVisitorActivities=(()=>{
  const nameOf=(record,items,fallback)=>record?items[record.build.id].name:fallback;
  const views={
   rest:{
+   publicRoute:(g,maps)=>maps.amenities?.get(g.restId)?.route,
    headingStage:'headingRest',managedStages:['resting','restApproach'],
    profiles:{headingRest:'walking',restApproach:'walking',resting:g=>g.diningMeal?'dining':'resting'},
    thoughtPriority:1,thought:()=>g=>g.stage==='headingRest'?'resting':null,
@@ -20,6 +21,7 @@ const ParkVisitorActivities=(()=>{
    }
   },
   carnival:{
+   publicRoute:(g,maps)=>maps.carnivals?.get(g.carnivalId)?.route,
    headingStage:'headingCarnival',managedStages:['carnivalWait','carnivalPlay','carnivalExit'],
    profiles:{headingCarnival:'walking',carnivalWait:'waiting',carnivalPlay:'carnivalPlay'},
    thoughtPriority:2,thought:()=>g=>{
@@ -35,6 +37,7 @@ const ParkVisitorActivities=(()=>{
    }
   },
   shops:{
+   publicRoute:(g,maps)=>maps.shops?.get(g.shopId)?.route,
    headingStage:'headingShop',managedStages:['shopLine','shopEntry','shopInside','shopExit'],
    profiles:{headingShop:'walking',shopLine:'waiting',shopExit:'shopExit',
     shopInside:g=>g.shopActivity==='dining'?'dining':g.shopActivity==='indoorAttraction'?'indoorAttraction':null},
@@ -60,6 +63,7 @@ const ParkVisitorActivities=(()=>{
    }
   },
   rides:{
+   publicRoute:(g,maps)=>maps.rides?.get(g.rideId)?.route,
    headingStage:'headingRide',managedStages:['queue','queueExit','riding'],
    profiles:{headingRide:'walking',queue:'waiting',riding:'riding'},
    thoughtPriority:4,thought:()=>g=>{
@@ -91,7 +95,7 @@ const ParkVisitorActivities=(()=>{
   for(const stage of [view.headingStage,...view.managedStages])byStage.set(stage,view);
  }
  function profileFor(guest){
-  const profile=byStage.get(guest.stage)?.profiles[guest.stage];
+  const stage=guest.stage,profile=byStage.get(stage)?.profiles[stage];
   return typeof profile==='function'?profile(guest):profile;
  }
  function legacyRoute(guest,context,maps,items){return byStage.get(guest.stage)?.route(guest,context,maps,items);}
@@ -323,10 +327,11 @@ const ParkVisitorActivities=(()=>{
     tickPriority:20,tick:(dt,open)=>rides.tick(dt,ridePayment,open)}
   ]){
    const view=views[provider.id];
-   activities.register({...provider,spreadPublicPath:true,headingStage:view.headingStage,managedStages:view.managedStages,needsProfile:profileFor,
+   activities.register({...provider,spreadPublicPath:true,headingStage:view.headingStage,managedStages:view.managedStages,
+    needsProfile:g=>{const profile=view.profiles[g.stage];return typeof profile==='function'?profile(g):profile;},
     thoughtPriority:view.thoughtPriority,thought:view.thought(facilities),
     route:(g,context)=>view.route(g,context,facilities,Model.items),
-    publicRoute:g=>view.route(g,{},facilities,Model.items).next});
+    publicRoute:(g,fast=false)=>fast?view.publicRoute(g,facilities):view.route(g,{},facilities,Model.items).next});
   }
   return {setRideOpen,previewDecision,recreationPolicy,tryUrgent,tryRecovery,tryWeatherPurchase};
  }
