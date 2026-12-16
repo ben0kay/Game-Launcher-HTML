@@ -150,9 +150,9 @@ const server=http.createServer((req,res)=>{
   await kitchen.evaluate(async()=>{(await navigator.serviceWorker.ready).update()});
   await kitchen.waitForFunction(async()=>{
    const keys=await caches.keys();
-   return keys.some(key=>key.endsWith('bens-kitchen-offline-v18'))&&!keys.some(key=>key.endsWith('bens-kitchen-offline-v15'));
+   return keys.some(key=>key.endsWith('bens-kitchen-offline-v19'))&&!keys.some(key=>key.endsWith('bens-kitchen-offline-v15'));
   });
-  console.log('Kitchen v18 worker activated');
+  console.log('Kitchen v19 worker activated');
   await kitchen.reload();
   await kitchen.waitForFunction(()=>typeof NexusApps?.byLocation==='function');
   const newLinks=await kitchenLinks(kitchen);
@@ -189,7 +189,7 @@ const server=http.createServer((req,res)=>{
   }
   assert.deepEqual(errors,[]);
   assert.deepEqual(misses,[]);
-  console.log('ORG-03 Chromium prefixes, file links, desktop/mobile, history, diagnostics and v15 → v18 Kitchen upgrade passed');
+  console.log('ORG-03 Chromium prefixes, file links, desktop/mobile, history, diagnostics and v15 → v19 Kitchen upgrade passed');
  }finally{
   await browser?.close();server.close();fixture.close();
  }

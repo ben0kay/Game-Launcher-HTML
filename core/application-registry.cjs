@@ -495,6 +495,19 @@ const records=[
   "parent": "service-monitor",
   "roadmap": null,
   "recent": true
+},
+{
+  "id": "web-explorer",
+  "href": "home/web-explorer/index.html",
+  "name": "Web Explorer",
+  "icon": "◎",
+  "category": "Nexus",
+  "description": "Curated websites, live maps and useful open-source projects.",
+  "parent": "home",
+  "roadmap": null,
+  "recent": true,
+  "quickOrder": 8,
+  "quickLabel": "Web Explorer"
 }
 ];
 // Group membership and intentional context-specific display labels.
