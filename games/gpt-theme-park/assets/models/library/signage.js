@@ -44,9 +44,16 @@ const ParkModelSignage=(()=>{
   "G":["111","100","101","101","111"],
   "$":["010","111","110","011","010"],
   ".":["000","000","000","000","010"],
-  "H":["101","101","111","101","101"]
+  "H":["101","101","111","101","101"],
+  "J":["001","001","001","101","111"],
+  "K":["101","101","110","101","101"],
+  "Q":["111","101","101","111","001"],
+  "V":["101","101","101","101","010"],
+  "X":["101","101","010","101","101"],
+  "Z":["111","001","010","100","111"]
  };
  const welfareAlphabet="ACEFNOSTWMIDPRYLUG",shopAlphabet="0123456789$.FRESHLMONAD";
+ const fullAlphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$.";
  function welfareText(geo,x,y,z,label,pixel,color='#f6edda'){
   const width=(label.length*4-1)*pixel;
   for(let i=0;i<label.length;i++){
@@ -146,6 +153,6 @@ const ParkModelSignage=(()=>{
   welfareText(geo,x,y+.235,z+.046,'DO NOT',.035,'#fff9ea');
   welfareText(geo,x,y+.040,z+.046,'CROSS',.035,'#fff9ea');
  }
- return {doNotCross,marqueeBulbs,segmentedMeter,wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
+ return {fullAlphabet,doNotCross,marqueeBulbs,segmentedMeter,wcLetters,welfareText,shopText,strokePaths,strokeSegments,framedPanel,mountedShopPanel,restroomPictograms,restroomPylon};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelSignage;

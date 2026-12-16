@@ -83,7 +83,7 @@ const ParkWalkingPOV=(()=>{
   function stop(restoreFocus=true){
    if(free||selecting){
     if(gameCursor){clearGamePointer();gameCursor=false;}
-    if(playing)visitorPlay.stop();
+    if(playing)visitorPlay.stop();else visitorPlay?.endWalking();
     const returnTo=playing&&!playButton.hidden?playButton:freeButton;
     playing=false;playPosition=false;playRefresh=0;
     free=null;selecting=false;keys.clear();held.clear();
@@ -115,6 +115,9 @@ const ParkWalkingPOV=(()=>{
   function step(dt,blocked=false){
    if(free){
     const surface=paths();
+    const recovery=visitorPlay?.checkWalking(surface,free);
+    if(recovery==='invalid'){stop();notify('The building access is no longer available.');return true;}
+    if(recovery==='returned'){keys.clear();held.clear();setFreePose(free);}
     if(playing){
      if(!canPlay()){stop();return true;}
      visitorPlay.step();
@@ -134,13 +137,16 @@ const ParkWalkingPOV=(()=>{
       return setFreePose(position)||visitorPlay.pointerMode;
      }
     }
-    if(!surface.canStand(free.x,free.z)){
+    const walkingSurface=visitorPlay?.walkSurface(surface,free,keys.size>0||held.size>0)??surface;
+    if(!walkingSurface.canStand(free.x,free.z)){
      const message=playPosition?'The return path is no longer available.':'The path under the camera is no longer available.';
      stop();notify(message);return true;
     }
     if(playPosition){playPosition=false;keys.clear();held.clear();return setFreePose(free);}
-    if(blocked){keys.clear();held.clear();return false;}
-    return move(free,dt,surface)&&setFreePose(free);
+    if(blocked){keys.clear();held.clear();return recovery==='returned';}
+    const moved=move(free,dt,walkingSurface);
+    if(moved)walkingSurface.finish?.();
+    return (moved&&setFreePose(free))||recovery==='returned';
    }
    if(!target)return false;
    const person=target.source.find(target.id);
@@ -220,6 +226,7 @@ const ParkWalkingPOV=(()=>{
     if(!position){notify('Choose a public path or queue tile.');return;}
     selecting=false;free=position;screen.classList.remove('free-pov-selecting');screen.classList.add('walking-pov','free-walking');
     camera??=ParkPerspectiveCamera.create(canvas,land);setFreePose(free);
+    visitorPlay?.beginWalking();
     if(playing){screen.classList.add('visitor-playing');visitorPlay.enter();refreshPlay();}
     onEnter();scene.setPerspective(camera,null,'free-walking');name.textContent=playing?'Play as a Visitor':'Free POV';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
     exitButton.textContent='Exit POV';lookButton.hidden=false;lookButton.textContent='Mouse look';lookButton.title='Lock mouse for full look, or drag the view';
@@ -273,7 +280,7 @@ const ParkWalkingPOV=(()=>{
      if(k==='e'||k===' '&&(visitorPlay.position||e.target?.tagName!=='BUTTON')){
       e.preventDefault();e.stopImmediatePropagation();
       if(e.repeat)return;
-      if(k==='e'&&visitorPlay.interact(playPose(),exit=>paths().canStand(exit.x,exit.z))){keys.clear();held.clear();if(visitorPlay.pointerMode&&visitorPlay.position){playPosition=true;setFreePose(visitorPlay.position);unlockForGame();}}
+      if(k==='e'&&visitorPlay.interact(playPose(),exit=>visitorPlay.walkSurface(paths(),free,false).canStand(exit.x,exit.z))){keys.clear();held.clear();if(visitorPlay.pointerMode&&visitorPlay.position){playPosition=true;setFreePose(visitorPlay.position);unlockForGame();}}
       if(k===' ')visitorPlay.input('primary');
       refreshPlay();invalidate();return;
      }

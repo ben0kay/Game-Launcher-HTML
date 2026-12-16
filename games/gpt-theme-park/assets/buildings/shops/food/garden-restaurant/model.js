@@ -81,7 +81,7 @@ const ParkGardenRestaurantModel=(()=>{
    for(const [i,word] of ['MEALS','DRINKS','SNACKS'].entries()){
     const X=x+(i-1)*1.85;
     box(X,1.88,z-5.60,1.70,.84,.07,'#fff1d3');
-    signs.shopText(geo,word,X,2.45,z-5.52,1.35,.18,teal);
+    signs.shopText(geo,word,X,2.45,z-5.52,1.35,.18,teal,signs.fullAlphabet);
     for(let k=0;k<3;k++)box(X,2.06+k*.095,z-5.55,1.10-k*.15,.035,.025,wood);
    }
    props.cashRegister(geo,[x+2.85,L.floor+.91,z+C.z],{dark:'#455957',cream:'#f0dfba'});

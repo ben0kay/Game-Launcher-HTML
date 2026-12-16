@@ -391,3 +391,42 @@ for(const [id,p] of Object.entries(Plant.indoorPlants)){
  for(let i=0;i<interiorVertices.length;i+=10)assert(interiorVertices[i+1]<=p.height+1e-6&&Math.hypot(interiorVertices[i],interiorVertices[i+2])<=p.radius+1e-6,'plant envelope '+id);
 }
 console.log('Garden Restaurant: four rotations, doorway, static employee mesh and reusable plant envelopes passed.');
+
+// IMP-05A: physical frontage crossing is separate from admission; four rotations.
+for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]]){
+ const f={x:10,z:20,dx,dz,edge:6};
+ const world=(x,z)=>({x:f.x+dz*x+dx*z,z:f.z-dx*x+dz*z});
+ const local=q=>({x:(q.x-f.x)*dz-(q.z-f.z)*dx,z:(q.x-f.x)*dx+(q.z-f.z)*dz});
+ let open=true,hasPath=true,starts=0;
+ const paving={canStand(x,z){const q=local({x,z});return hasPath&&q.z>=6.16&&q.z<=9&&Math.abs(q.x)<=1.8},height:()=>.15};
+ const sp=Play.space({mode:'walkable',frame:f,entry:{x:0,y:.215,z:5.35,heading:Math.PI},
+  bounds:{minX:-3,maxX:3,minZ:-3,maxZ:5.65},entrance:{halfWidth:.9},
+  obstacles:[{minX:1,maxX:2,minZ:0,maxZ:1}]});
+ const provider={id:'walking-test',nearby:()=>[{point:{...world(0,5),y:1.6}}],
+  walkable:()=>({space:sp,valid:()=>open}),walkTarget:c=>c,quote:()=>({name:'test'}),
+  start(){starts++;return null}};
+ const player=Play.create({providers:[provider],paint(){}});
+ player.beginWalking();player.enter();
+ const pos={...world(0,7),y:.15,heading:Math.atan2(-dx,-dz),pitch:0};
+ const step=(direction,n)=>{for(let i=0;i<n;i++){
+  const s=player.walkSurface(paving,pos);ParkFreeWalk.move(pos,new Set([direction]),.15,s);s.finish?.();
+ }};
+ assert(!player.interact({...pos,eyeHeight:1.6}),'no play from outside an opt-in building');
+ step('forward',15);
+ assert(local(pos).z<1,'continuous entry');
+ assert.equal(pos.y,.215);assert.equal(starts,0,'walking is free');
+ const obstacle=world(1.5,.5);
+ assert(!player.walkSurface(paving,pos).canStand(obstacle.x,obstacle.z),'furniture blocks movement');
+ step('back',15);assert(local(pos).z>6.16,'continuous exit');
+ step('forward',10);open=false;
+ assert.equal(player.checkWalking(paving,pos),'returned');
+ assert(paving.canStand(pos.x,pos.z));
+ open=true;step('forward',10);hasPath=false;
+ assert.equal(player.checkWalking(paving,pos),'invalid','removed exit ends POV');
+}
+const letters=require(root+'assets/models/library/signage.js');
+for(const char of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
+ let quads=0;letters.shopText({quad(){quads++}},char,0,0,0,1,1,'#ffffff',letters.fullAlphabet);
+ assert(quads>0,'full shop glyph '+char);
+}
+console.log('IMP-05A: continuous frontage, four rotations, safe returns and complete signage alphabet passed.');

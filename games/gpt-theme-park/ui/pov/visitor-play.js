@@ -14,7 +14,7 @@ const ParkVisitorPlay=(()=>{
   b.minX<b.maxX&&b.minZ<b.maxZ;
  function space(config){
   if(!record(config))return null;
-  const {mode,frame,entry,exit,look={},bounds,obstacles=[],points=[],seat}=config;
+  const {mode,frame,entry,exit,look={},bounds,obstacles=[],points=[],seat,entrance}=config;
   if(!['fixed','walkable','moving'].includes(mode)||!record(frame)||
    ![frame.x,frame.z,frame.dx,frame.dz].every(Number.isFinite)||!optionalFinite(frame.y)||
    !((Math.abs(frame.dx)===1&&frame.dz===0)||(Math.abs(frame.dz)===1&&frame.dx===0)))return null;
@@ -29,6 +29,11 @@ const ParkVisitorPlay=(()=>{
     (p.exit===true||(typeof p.action==='string'&&p.action.length>0))&&
     (p.instructions===undefined||typeof p.instructions==='string')))return null;
   if(mode==='walkable'&&!rectangle(bounds))return null;
+  // Bridge only an authored frontage opening, never the entire footprint.
+  if(entrance!==undefined&&(mode!=='walkable'||!record(entrance)||
+   !Number.isFinite(entrance.halfWidth)||entrance.halfWidth<=ParkFreeWalk.radius||
+   !Number.isFinite(frame.edge)||frame.edge<bounds.maxZ||frame.edge-bounds.maxZ>1||
+   -entrance.halfWidth<bounds.minX||entrance.halfWidth>bounds.maxX))return null;
   const heading=Math.atan2(frame.dx,frame.dz);
   const world=p=>({
    x:frame.x+frame.dz*p.x+frame.dx*p.z,y:(frame.y??0)+(p.y??0),
@@ -50,7 +55,16 @@ const ParkVisitorPlay=(()=>{
   if(!targets.every(target=>finitePose(target.candidate.point)))return null;
   const returnPoint=exit&&world(exit);
   if(exit&&!finitePose(returnPoint))return null;
-  return {mode,position,surface,targets,exit:returnPoint,
+  const portal=entrance?{
+   contains(x,z){
+    const dx=x-frame.x,dz=z-frame.z,u=dx*frame.dz-dz*frame.dx,v=dx*frame.dx+dz*frame.dz;
+    return Math.abs(u)<=entrance.halfWidth-ParkFreeWalk.radius&&
+     v>=bounds.maxZ-ParkFreeWalk.radius-.16&&v<=frame.edge+.45;
+   },
+   outside(x,z){const u=(x-frame.x)*frame.dz-(z-frame.z)*frame.dx;
+    return world({x:u,z:frame.edge+.35});}
+  }:null;
+  return {mode,position,surface,targets,portal,exit:returnPoint,
    sample(){
     const next=mode==='moving'?seat():null;
     if(!next||![next.x,next.y,next.z,next.heading].every(Number.isFinite))return null;
@@ -96,6 +110,49 @@ const ParkVisitorPlay=(()=>{
   }
   let money,tickets,active=null,enabled=false,message='',previousView=null;
   let placement=null,current=null,base=null,returnPose=null,lookOffset=0,lookPitch=0;
+  // Player walking is independent of activity admission and available in either POV.
+  let walking=false,region=null,lastPublic=null;
+  function beginWalking(){walking=true;region=null;lastPublic=null;}
+  function endWalking(){walking=false;region=null;lastPublic=null;}
+  function checkWalking(publicSurface,pose){
+   if(!region)return 'ok';
+   if(region.valid()&&lastPublic&&publicSurface.canStand(lastPublic.x,lastPublic.z))return 'ok';
+   cancel();region=null;
+   if(!lastPublic||!publicSurface.canStand(lastPublic.x,lastPublic.z))return 'invalid';
+   Object.assign(pose,lastPublic,{y:publicSurface.height(lastPublic.x,lastPublic.z)});
+   return 'returned';
+  }
+  function walkSurface(publicSurface,pose,discover=true){
+   if(!walking)return publicSurface;
+   const onPath=publicSurface.canStand(pose.x,pose.z);
+   if(!region&&!discover)return publicSurface;
+   if(onPath)lastPublic={...pose};
+   const choices=region?[region]:[];
+   if(!region&&onPath){
+    for(const provider of registry.values()){
+     if(!provider.walkable)continue;
+     for(const candidate of provider.nearby(pose)){
+      const area=provider.walkable(candidate);
+      if(area?.space?.portal&&area.valid())choices.push({...area,provider,candidate});
+     }
+    }
+   }
+   if(!choices.length)return publicSurface;
+   function bridge(area,x,z){
+    if(!area.space.portal.contains(x,z))return false;
+    const outside=area.space.portal.outside(x,z);
+    return publicSurface.canStand(outside.x,outside.z);
+   }
+   function at(x,z){return choices.find(a=>a.space.surface.canStand(x,z)||bridge(a,x,z));}
+   return {
+    canStand(x,z){return publicSurface.canStand(x,z)?!region||bridge(region,x,z):!!at(x,z);},
+    height(x,z){return publicSurface.canStand(x,z)?publicSurface.height(x,z):at(x,z)?.space.surface.height(x,z)??pose.y;},
+    finish(){
+     if(publicSurface.canStand(pose.x,pose.z)){lastPublic={...pose};region=null;}
+     else region=at(pose.x,pose.z)??region;
+    }
+   };
+  }
   const wallet={get money(){return money},spend(cost){
    if(!Number.isFinite(cost)||cost<0||cost>money)return false;
    money=Math.round((money-cost)*100)/100;
@@ -105,7 +162,7 @@ const ParkVisitorPlay=(()=>{
    stop();money=startingMoney;tickets=0;
   }
   function stop(){
-   cancel();returnPose=null;enabled=false;message='';previousView=null;paint(null);
+   cancel();endWalking();returnPose=null;enabled=false;message='';previousView=null;paint(null);
   }
   function end(){
    returnPose=placement?.exit??null;
@@ -117,7 +174,15 @@ const ParkVisitorPlay=(()=>{
    return true;
   }
   function* nearby(pose){
+   if(walking&&region){
+    if(region.valid()){
+     const candidate=region.provider.walkTarget?.(region.candidate);
+     if(candidate)yield {provider:region.provider,candidate};
+    }
+    return;
+   }
    for(const provider of registry.values()){
+    if(walking&&provider.walkable)continue;
     for(const candidate of provider.nearby(pose))yield {provider,candidate};
    }
   }
@@ -139,6 +204,9 @@ const ParkVisitorPlay=(()=>{
    const {provider,candidate}=target;
    const quote=provider.quote(candidate,wallet);
    if(quote.reason)return false;
+   if(walking&&region&&provider.walkAction){
+    message=provider.walkAction(candidate,wallet)??'';return true;
+   }
    const next=provider.space?.(candidate);
    if(provider.space&&!next){message='This interaction is unavailable';return false;}
    if(!canReturn(next?.exit??pose))return false;
@@ -191,7 +259,7 @@ const ParkVisitorPlay=(()=>{
    }
   }
   reset();
-  return {enter(){enabled=true},stop,reset,cancel,interact,update,input(action){return active&&(!active.valid||active.valid())?active.input(action):false},
+  return {enter(){enabled=true},beginWalking,endWalking,checkWalking,walkSurface,stop,reset,cancel,interact,update,input(action){return active&&(!active.valid||active.valid())?active.input(action):false},
    pointer(action,hit=false){return active&&(!active.valid||active.valid())?active.pointer?.(action,hit)??false:false},
    pointerTarget(){return active?.pointerTarget?.()??null},get pointerMode(){return typeof active?.pointer==='function'},
    step,look,get moving(){return placement?.mode==='moving'},get surface(){return placement?.surface??null},get position(){return current},

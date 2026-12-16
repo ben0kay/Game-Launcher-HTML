@@ -33,11 +33,23 @@ const ParkGardenRestaurantPlay=(()=>{
     (shop.access?.entry===node||shop.access?.exit===node)&&model.operationalAvailable(shop.build,!!shop.access);
   }
   function quote(candidate){
-   return {name,price:null,reason:available(candidate)?null:'Restaurant unavailable',instructions:'E to enter restaurant · Free'};
+   return {name,price:candidate.inside?(model.guestPrice(candidate.shop.build)??candidate.shop.def.price):null,
+    reason:available(candidate)?null:'Restaurant unavailable',instructions:candidate.inside?'E to see meal price':'E to enter restaurant · Free'};
   }
   function space({shop}){
    return Play.space({mode:'walkable',frame:shop.front,entry:L.entry,bounds:L.bounds,
     obstacles:L.obstacles(shop.def.tables),points:L.points});
+  }
+  function walkable(candidate){
+   if(!available(candidate))return null;
+   const {shop}=candidate,{x,z,rot}=shop.build;
+   const space=Play.space({mode:'walkable',frame:shop.front,entry:L.entry,bounds:L.bounds,
+    obstacles:L.obstacles(shop.def.tables),entrance:{halfWidth:.90}});
+   return {space,valid:()=>available(candidate)&&shop.build.x===x&&shop.build.z===z&&shop.build.rot===rot};
+  }
+  function walkTarget(candidate){
+   const f=candidate.shop.front,p=L.points[0].anchor;
+   return {...candidate,inside:true,point:{x:f.x+f.dz*p.x+f.dx*p.z,z:f.z-f.dx*p.x+f.dz*p.z,y:(f.y??0)+p.y}};
   }
   function start(candidate){
    if(!available(candidate))return null;
@@ -51,7 +63,7 @@ const ParkGardenRestaurantPlay=(()=>{
     result:()=>null,cancel(){}
    };
   }
-  return {id,nearby,quote,space,start};
+  return {id,nearby,quote,space,start,walkable,walkTarget,walkAction:()=> 'Meal price shown above'};
  }
  return {create};
 })();

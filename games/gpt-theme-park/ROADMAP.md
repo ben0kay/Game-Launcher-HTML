@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+IMP-05A (v0.5.588): optional continuous building access extends the existing POV surface and registered NPC frontage index. Garden Restaurant and Test Your Strength opt in; shared player collision bridges only an authored opening to connected paving. Existing fixed attraction payment/session remains separate from walking; restaurant counter shows the existing meal price without purchase. Return to the prior public position on invalidation, or leave POV if paving is gone. Full A–Z shop signage is opt-in via `fullAlphabet` to preserve legacy art. No NPC navigation, simulation or save changes. Focused isolated movement and glyph checks passed; live browser/device and full CI verification pending.
+
 RED-CROWD zoom tuning (v0.5.584): enter 2D overview at or below 4.5%, return to 3D at or above 5.5%. Preserves one percentage point of hysteresis and all existing LOD exclusions. No simulation or camera changes. Focused threshold checks passed; full CI and browser verification pending.
 
 RED-CROWD zoom tuning (v0.5.577): replace the 4/4.6 CSS-pixel overview switch with the authoritative compass zoom percentage. Enter 2D at or below 7.5%; return to 3D at or above 8.5%; retain the previous mode between thresholds. Overhead only, Character LOD enabled, selected high-detail people and capture/POV exclusions retained. Existing billboard packing, 3D projected-size LOD, simulation and camera range unchanged. Focused boundary regression updated; live FPS and browser verification pending.

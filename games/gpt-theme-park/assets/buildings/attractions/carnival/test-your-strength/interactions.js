@@ -19,6 +19,22 @@ const ParkStrengthTesterPlay=(()=>{
    return {name,price,reason:status==='busy'?'Attraction busy':status?'Attraction unavailable':
     !isRunning()?'Resume the simulation from park view':wallet.money<price?'Wallet balance too low':null,instructions:'E to play'};
   }
+  function walkable(candidate){
+   const {game,node}=candidate,sim=getSimulation(),{x,z,rot}=game.build;
+   const valid=()=>getSimulation()===sim&&isOpen()&&sim.available(game)&&
+    sim.frontageAt(node)?.includes(game)&&game.build.x===x&&game.build.z===z&&game.build.rot===rot;
+   if(!valid())return null;
+   // Existing 2x5 fenced platform. The public opening faces +Z.
+   const space=Play.space({mode:'walkable',frame:game.front,entry:{x:0,y:.20,z:4.35,heading:Math.PI},
+    bounds:{minX:-1.74,maxX:1.74,minZ:-1.85,maxZ:4.65},entrance:{halfWidth:1.39},
+    obstacles:[{minX:-.65,maxX:.65,minZ:-.96,maxZ:.10},
+     {minX:-.25,maxX:.25,minZ:.10,maxZ:1.04}]});
+   return {space,valid};
+  }
+  function walkTarget(candidate){
+   const f=candidate.game.front;
+   return {...candidate,point:{...carnival.local(f,0,.72),y:1.65}};
+  }
   function space({game}){
    return Play.space({mode:'fixed',frame:game.front,entry:{x:0,y:.20,z:2.25,heading:Math.PI,pitch:-.24},
     look:{yaw:Math.PI/2,minPitch:-Math.PI/3,maxPitch:Math.PI/3}});
@@ -54,7 +70,7 @@ const ParkStrengthTesterPlay=(()=>{
     cancel:()=>sim.leaveWalkUp(game,player)
    };
   }
-  return {id,nearby,quote,space,start};
+  return {id,nearby,quote,space,start,walkable,walkTarget};
  }
  return {create};
 })();

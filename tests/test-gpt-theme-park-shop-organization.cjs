@@ -8,7 +8,7 @@ const items=Object.fromEntries(Object.values(definitions).flat().map(a=>[a.id,a]
 const expected={
  "restaurant": {
   "definition": 4140262654,
-  "geometry": 2967469037
+  "geometry": 2012904345
  },
  "umbrella_shop": {
   "definition": 1073639714,
