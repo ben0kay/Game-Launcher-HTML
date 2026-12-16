@@ -1,5 +1,6 @@
 'use strict';
 const ParkConstructionRenderer=(()=>{
+ const scaffolds=typeof ParkConstructionScaffolds!=='undefined'?ParkConstructionScaffolds:require('../assets/models/library/construction-scaffolds.js');
  function create(geo,ParkModel,{object,upload,replace,releaseMesh,progress}){
  const {box,rod,vertexCount}=geo;
  const constructionMeshes=new Map(),hoardingMeshes=new Map(),scaffoldHeights=new WeakMap();
@@ -228,30 +229,6 @@ const ParkConstructionRenderer=(()=>{
   // Above grass (.045), below authored site floors and most footing geometry.
   box(s.x,.025,s.z,s.w-.18,.041,s.d-.18,'#bcb19a');
  }
- function genericScaffold(s){
-  const x0=s.x-s.w/2+.38,x1=s.x+s.w/2-.38,z0=s.z-s.d/2+.38,z1=s.z+s.d/2-.38;
-  const tiers=Math.min(4,Math.max(1,Math.ceil(s.height/2.7))),steel='#9b8764',brace='#b8a17a',deck='#87765a';
-  const sides=[[[x0,z0],[x1,z0]],[[x1,z0],[x1,z1]],[[x1,z1],[x0,z1]],[[x0,z1],[x0,z0]]];
-  for(const [a,b] of sides){
-   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),bays=Math.min(6,Math.max(1,Math.ceil(length/2.8)));
-   const at=(i,y)=>[a[0]+dx*i/bays,y,a[1]+dz*i/bays];
-   for(let i=0;i<bays;i++){
-    const p=at(i,.13);
-    box(p[0],.13,p[2],.13,s.height,.13,steel);
-    for(let t=0;t<tiers;t++){
-     const lo=.16+t*s.height/tiers,hi=.13+(t+1)*s.height/tiers;
-     rod(at(i,hi),at(i+1,hi),.045,steel,4);
-     rod(at(i,lo),at(i+1,hi),.033,brace,4);
-     rod(at(i,hi),at(i+1,lo),.033,brace,4);
-    }
-   }
-   // Narrow work platforms along the perimeter, inside the temporary walls.
-   for(let t=1;t<=tiers;t++){
-    const y=.13+t*s.height/tiers-.08;
-    box((a[0]+b[0])/2,y,(a[1]+b[1])/2,dx?length:.22,.08,dz?length:.22,deck);
-   }
-  }
- }
  const verticalPose=y=>({x:0,y,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
  const smooth=t=>t*t*(3-2*t);
  function drawGeneric(mesh,parts,stage,selection,placementMotion,lift,scaffoldHeight){
@@ -272,7 +249,7 @@ const ParkConstructionRenderer=(()=>{
    // The foundation stays at ground level throughout construction, including
    // wall-rise and finishing. It is never part of a sinking mesh.
    if(config?.geometry==='generic'){
-    parts={station:upload(()=>object(b,paving)),foundation:upload(()=>footprintPad(site)),scaffold:upload(()=>genericScaffold(site))};
+    parts={station:upload(()=>object(b,paving)),foundation:upload(()=>footprintPad(site)),scaffold:upload(()=>scaffolds.perimeter(geo,site))};
     scaffoldHeights.set(parts.scaffold,site.height+.15);
    }else{
     parts={station:upload(()=>object(b,paving,null,'station')),foundation:upload(()=>footprintPad(site))};

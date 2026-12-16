@@ -1,5 +1,6 @@
 'use strict';
 const ParkSkyloopLocalModel=(()=>{
+ const scaffolds=typeof ParkConstructionScaffolds!=='undefined'?ParkConstructionScaffolds:require('../../../../models/library/construction-scaffolds.js');
  const windows=typeof ParkModelWindows!=='undefined'?ParkModelWindows:require('../../../../models/library/architecture/windows.js');
  const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('../../../../models/library/vegetation.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../../../../models/library/railings.js');
@@ -10,22 +11,9 @@ const ParkSkyloopLocalModel=(()=>{
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
  // Skyloop visuals only: the authored track is local; operational transforms stay in the shared ride/track engines.
  function coasterSite(x,z){
-  const steel='#cc8e38',deck='#ead194';
   box(x,.05,z+10,22,.12,3.8,'#a59b84');
-  for(const X of [-10.9,-5.45,0,5.45,10.9]){
-   for(const Z of [8.25,11.65]){
-    box(x+X,.03,z+Z,.43,.13,.43,'#555966');
-    rod([x+X,.16,z+Z],[x+X,5.55,z+Z],.071,steel,5);
-   }
-   for(const h of [1.65,3.35,5.05])rod([x+X,h,z+8.25],[x+X,h,z+11.9],.057,steel,5);
-  }
-  for(const Z of [8.25,11.65])for(let i=0;i<4;i++){
-   const X=x-10.9+i*5.45;
-   for(const h of [1.65,3.35,5.05])rod([X,h,z+Z],[X+5.45,h,z+Z],.055,steel,5);
-   for(const h of [.20,1.85,3.50])rod([X,h,z+Z],[X+5.45,h+1.45,z+Z],.045,'#a86b3a',5);
-   box(X+2.73,3.25,z+Z,5.2,.11,.56,deck);
-  }
-  for(const [X,Z] of [[-9,6.9],[-7.6,6.9],[8.6,6.9]]){box(x+X,.045,z+Z,1.05,.28,.73,'#b18e59');box(x+X,.33,z+Z,.93,.14,.65,'#e4b96f')}
+  scaffolds.linear(geo,x,z,{posts:[-10.9,-5.45,0,5.45,10.9],rows:[8.25,11.65],tieEnd:11.9,baySpan:5.45,deckOffset:2.73,deckLength:5.2});
+  for(const [X,Z] of [[-9,6.9],[-7.6,6.9],[8.6,6.9]])scaffolds.materialStack(geo,x+X,z+Z);
  }
  function coaster(x,z,part){
   if(part==='site'){coasterSite(x,z);return}

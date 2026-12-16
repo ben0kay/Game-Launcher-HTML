@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.606.astra03a.util02b.reg02a.astra03b.reg02b.reg02c.reg02d';
+const CACHE = PREFIX + 'v0.5.607.astra03a.util02b.reg02a.astra03b.reg02b.reg02c.reg02d.baf02a';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -75,6 +75,7 @@ const assets = new Set([
   'assets/buildings/rides/thrill/kraken/definition.js?v=2',
   'assets/models/library/layout.js?v=1',
   'assets/models/library/lighting-fixtures.js?v=1',
+  'assets/models/library/construction-scaffolds.js?v=1',
   'assets/buildings/rides/thrill/skyloop/layout.js?v=1',
   'assets/buildings/rides/thrill/skyloop/definition.js?v=3',
   'assets/buildings/rides/thrill/splash-ride/definition.js?v=1',
@@ -341,7 +342,7 @@ const assets = new Set([
   'assets/models/rides/drop-tower.js?v=2',
   'assets/buildings/rides/gentle/ferris-wheel/model.js?v=1',
   'assets/models/rides/ferris.js?v=4',
-  'assets/buildings/rides/thrill/skyloop/model.js?v=2',
+  'assets/buildings/rides/thrill/skyloop/model.js?v=3',
   'assets/models/rides/coaster.js?v=13',
   'assets/buildings/rides/children/little-meadow-railway/model.js?v=1',
   'assets/models/rides/miniature-railway.js?v=5',
@@ -388,7 +389,7 @@ const assets = new Set([
   'rendering/placed-models.js?v=5',
   'rendering/overlays.js?v=10',
   'rendering/preview.js?v=7',
-  'rendering/construction.js?v=8',
+  'rendering/construction.js?v=9',
   'rendering/ground-lights.js?v=1',
   'assets/buildings/rides/thrill/steel-viper/train-model.js?v=1',
   'assets/models/rides/custom-coaster-train.js?v=2',

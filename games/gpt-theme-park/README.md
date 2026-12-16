@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.606
+# GPT Theme Park — v0.5.607
+
+BAF-02A — Shared construction scaffolding: reusable perimeter/partial/narrow-tall scaffold emitter, paired linear station scaffold and material stack in the visual library. Generic renderer and Skyloop consume it; 76 isolated ordered primitive command comparisons matched. Existing timing, foundation and cache lifecycle unchanged. Full Node/CI and live visual verification pending.
 
 Building inbound staff routes — v0.5.606: the existing person route SVG now combines routes of staff approaching/entering a selected building, including registered jobs, local sanitation/waste targets and welfare visits. Selection-scoped roster refresh at most every 500 ms, with live destination revalidation on paint. Individual person selection retains priority; no new pathfinding, dispatch behavior, saved data or background scans. Focused route and overlay regressions passed in isolated harness; live browser and full CI pending.
 
