@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+UI — v0.5.634: Main-menu Load opens a scrollable, keyboard-selectable saved-park browser with park name, in-game date, guest count and saved rating (0–10 stars). Optional slot metadata records the live rating on manual save without changing the park schema or legacy keys. Older saves remain loadable and show unavailable rating until resaved; an empty browser offers Back. Existing map selection and load lifecycle are reused. Browser verification pending.
+
 HUD-01D — v0.5.633: shared transient park action notifications anchor beneath the actual stats bar, with a compact rounded navy bubble, bounded width and pointer-transparent styling. Portrait phones also clear the clock. Reuse the existing HUD layout and resize observer; only measure when a notification is visible. Existing three-second replacement timing, title-screen fallback and separate research discovery notices remain unchanged. No per-frame work, gameplay or save changes. Browser verification pending.
 
 RES-UI-03 — v0.5.632: non-blueprint research details use a compact icon/preview, effect and registry-derived application guidance, with plain cost/time text and no duplicate status or technology name. Retrofits use eligible building Upgrades → Install upgrade; physical add-ons use Place add-on. Existing unmet requirement links, research secrecy and blueprint purchase flow retained. No simulation or save changes. Browser verification pending.
