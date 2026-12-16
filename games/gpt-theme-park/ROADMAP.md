@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Startup recovery — v0.5.612: remove the duplicated app.js suffix inserted inside the starter-paving price string in v0.5.610. Preserve the intended paid access seeding, Build more inspector registration and v0.5.611 middle panning. App syntax, unique startup/controller functions, literal app DOM IDs and HTML/precache references checked in isolation. Browser/full CI pending.
+
 Middle mouse panning — v0.5.611: middle-button drag uses the existing camera pan gesture in all placement modes, superseding the old middle-drag rotation behavior. Left-button scenery painting and other construction gestures, wheel zoom, right-button orbit/cancel, keyboard R and touch rotation remain unchanged. No new settings, save or simulation work. Live browser and full CI verification pending.
 
 Construction shortcuts — v0.5.610: queue-based new buildings use the existing paid queue and public paving transactions to seed their rotated entrance and exit before one rebuild. Existing public exit paths remain intact; blocked or unaffordable starter tiles are skipped without rolling back the ride. The queue tool stays anchored at the entrance/tail for normal extension. The shared inspector's Build more action uses the existing discovered catalogue eligibility and build-tool selection; linked add-ons retain their parent workflow. No save fields or per-frame work. Full CI and live desktop/mobile checks pending.

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.611
+# GPT Theme Park — v0.5.612
+
+Startup recovery — v0.5.612: remove the duplicated app.js suffix inserted inside the starter-paving price string in v0.5.610. Preserve the intended paid access seeding, Build more inspector registration and v0.5.611 middle panning. App syntax, unique startup/controller functions, literal app DOM IDs and HTML/precache references checked in isolation. Browser/full CI pending.
 
 Middle mouse panning — v0.5.611: middle-button drag uses the existing camera pan gesture in all placement modes, superseding the old middle-drag rotation behavior. Left-button scenery painting and other construction gestures, wheel zoom, right-button orbit/cancel, keyboard R and touch rotation remain unchanged. No new settings, save or simulation work. Live browser and full CI verification pending.
 
