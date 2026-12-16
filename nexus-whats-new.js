@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-16-techdesk-roadmap-alignment","date":"2026-12-16","area":"TechDesk","summary":"Reconciled the completed hierarchical knowledge workspace with the roadmap and clarified the next search, device model, command and backup foundations.","href":"techdesk/roadmap.html"},
   {"id":"2026-12-16-techdesk-category-icons","date":"2026-12-16","area":"TechDesk","summary":"Polished the knowledge workspace with square sticky icon tiles, matching sidebar icons and clearer nested-category indentation, including compact phone sizing.","href":"techdesk/index.html"},
   {"id":"2026-12-16-techdesk-hierarchy","date":"2026-12-16","area":"TechDesk","summary":"Added sticky knowledge categories, editable nested topics, compact issue/fix/reference tables and footer-only primary roadmap access; existing articles and browser storage preserved.","href":"techdesk/index.html"},
   {"id":"2026-12-15-web-explorer-real-world","date":"2026-12-15","area":"Web Explorer","summary":"Added eight real-world observation websites, including public webcams, NASA imagery, Ontario energy and traffic, trains and ocean exploration; tightened mobile cards.","href":"home/web-explorer/index.html"},
