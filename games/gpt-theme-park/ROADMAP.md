@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Resource Monitor — v0.5.638: implemented as an independent diagnostic extension to ASTRA-PERF-02A/04C, not a new runtime optimization or completion of 04C. See [README](README.md) for controls, resource coverage, report semantics and verification. Use a fresh-load baseline and repeat matched stationary/pan and long-session captures before changing cache lifecycles. Focused CI passed; full CI and device validation outstanding.
+
 Camera HUD — v0.5.637: compass and zoom readout reserve space for visible bottom navigation/status controls, not the encompassing footer whose height changes with inspectors or catalogue panels. Active placement HUD clearance remains intact. Existing compass reset, zoom and 2D/3D indicator retained. No new per-frame work. Browser verification pending.
 
 UI — v0.5.636: the saved park browser uses a responsive square-card grid (four columns above 820 px, three at medium widths and two at 600 px or below). Map names, park date, guest count and rating remain visible; long content can expand a card instead of clipping. Native radio selection, keyboard navigation, existing load/save behavior and compatibility are unchanged. Browser verification pending.

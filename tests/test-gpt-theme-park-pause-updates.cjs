@@ -29,5 +29,5 @@ closeHandlers.click();assert(panel.hidden&&button.focused);assert.equal(attrs['a
 handlers.click();api.openPauseMenu();assert(dialog.open&&panel.hidden);assert.equal(invalidations,1);
 assert.match(app,/escape\(\)\{if\(insightMaximize\.active\)insightMaximize\.restore\(\);else if\(!\$\('park-updates'\)\.hidden\)setParkUpdates\(false,true\)/);
 assert.match(app,/function showTitle\(\)\{[^\n]*setParkUpdates\(false\)/);
-assert.match(app,/function showPark\(s,name=null\)\{\s*setParkUpdates\(false\)/);
+assert.match(app,/function showPark\(s,name=null(?:,source='new-park')?\)\{\s*setParkUpdates\(false\)/);
 console.log('Toolbar What’s New: single source, nonmodal toggle, focus, scroll retention, pause reset, responsive rules and cache URLs passed.');
