@@ -1,7 +1,7 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../home/web-explorer/model.js'),catalogue=require('../home/web-explorer/catalogue.js'),{app,quick}=require('../core/application-registry.cjs');
+const assert=require('node:assert/strict'),M=require('../home/web-explorer/model.js'),catalogue=require('../home/web-explorer/catalogue.js'),{app,quick,links}=require('../core/application-registry.cjs'),{routes}=require('../core/navigation-registry.cjs');
 const curated=catalogue.map(M.normalize);assert(curated.every(Boolean));assert.equal(new Set(curated.map(x=>x.id)).size,curated.length);assert.equal(new Set(curated.map(x=>x.url)).size,curated.length);assert.equal(curated[0].url,"https://osirisai.live/?layers=maritime,satellites,cctv,cctv_previews,live_news,earthquakes,global_incidents,day_night,cables,sdk_sea,sdk_air,sdk_naval,wind_controls,rain_controls");
-assert.equal(app('web-explorer').file,'home/web-explorer/index.html');assert(quick().some(x=>x.id==='web-explorer'));
+assert.equal(app('web-explorer').file,'home/web-explorer/index.html');assert(quick().some(x=>x.id==='web-explorer'));assert(links('main').some(([href,label])=>href===app('web-explorer').file&&label==='Web Explorer'));assert.equal(routes[app('web-explorer').file][0].active,app('web-explorer').file);assert.equal(routes[app('web-explorer').file][0].current,'page');
 assert.equal(M.safeURL('javascript:alert(1)'),'');assert.equal(M.safeURL('https://a:b@example.com/'),'');assert.equal(M.safeURL('https://github.com.evil.test/a/b',true),'');
 const local={id:'local-example',name:'Example',url:'https://example.com/?x=1#y',category:'utilities',tags:['Test']};
 const s=M.state({personal:[local,local,{...local,id:'osiris'}],favorites:['osiris','missing'],recent:['local-example','osiris']},curated);

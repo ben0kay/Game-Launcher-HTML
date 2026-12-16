@@ -563,7 +563,8 @@ const menus={
     ["utility-toolbox"],
     ["stock-market"],
     ["deals","Deals"],
-    ["techdesk"]
+    ["techdesk"],
+    ["web-explorer"]
   ],
   "techdesk": [["techdesk","Overview"],["techdesk-roadmap","Development roadmap"]],
   "serviceMonitor": [["service-monitor","Overview"],["service-monitor-roadmap","Development roadmap"]],

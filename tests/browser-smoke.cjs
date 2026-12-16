@@ -210,7 +210,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  await visit('dev-options.html');await tab('#dev-tab-performance','#performance-panel');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile Dev Options overflow');await clean('Phone Dev Options');
  await context.close();
  // A separate no-JS profile confirms that portal links are real static HTML.
- const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900}});const staticPage=await staticContext.newPage();await staticPage.goto(origin+'/index.html');assert.equal(await staticPage.locator('.launch a').count(),7);assert.equal(await staticPage.locator('.portal-nav a').count(),7);await staticContext.close();
+ const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900}});const staticPage=await staticContext.newPage();await staticPage.goto(origin+'/index.html');const registry=require('../core/application-registry.cjs');assert.equal(await staticPage.locator('.launch a').count(),registry.quick().length);assert.equal(await staticPage.locator('.portal-nav a').count(),registry.links('main').length);assert.equal(await staticPage.locator('.portal-nav a').filter({hasText:'Web Explorer'}).count(),1);await staticContext.close();
  console.log('Browser smoke suite passed: local Chromium only; external feeds, live Pages deployment, GPS permissions and native engines are not covered.');
  }finally{if(browser)await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

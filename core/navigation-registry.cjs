@@ -54,7 +54,6 @@ function createNavigation({app,links,menus}=applications){
  add('deals-roadmap','deals',[['deals','deals-roadmap']],'true');
  add('techdesk','techdesk',[['techdesk','techdesk']]);
  add('techdesk-roadmap','techdesk',[['techdesk','techdesk-roadmap']],'true');
- add('web-explorer','home',[],'true');
  add('service-monitor','home',[['serviceMonitor','service-monitor']],'true');
  add('service-monitor-roadmap','home',[['serviceMonitor','service-monitor-roadmap']],'true');
  const brand={name:"BEN'S NEXUS",home:app('home').file,icon:'nexus-icon.svg',width:34,height:34};
