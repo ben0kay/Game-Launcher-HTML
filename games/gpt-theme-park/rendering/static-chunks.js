@@ -90,6 +90,24 @@ const ParkStaticChunks=(()=>{
   }
   return {sync,step,draw,clear,get size(){return chunks.size},get pending(){return pending.size}};
  }
- return {SIZE,PROFILE_LIMIT,create};
+ // Ordered animation dispatch candidates, independent of static mesh ownership.
+ // Placement/replacement/construction start already publish a scene revision.
+ // Completion may also change live eligibility: never cache the draw decision.
+ function createAnimationCandidates({constructing,hasMotion}){
+  let source=null,revision=null,layout=null,length=-1,candidates=null;
+  function clear(){source=revision=layout=candidates=null;length=-1}
+  function select(builds,nextRevision,nextLayout,enabled=true,capture=null){
+   if(!enabled){if(source!==null)clear();return builds}
+   if(source!==builds||revision!==nextRevision||layout!==nextLayout||length!==builds.length){
+    const next=[];
+    for(const b of builds)if(constructing(b)||hasMotion(b))next.push(b);
+    source=builds;revision=nextRevision;layout=nextLayout;length=builds.length;candidates=next;
+    capture?.count('animationCandidateSyncChecks',length);
+   }
+   return candidates;
+  }
+  return {select,clear};
+ }
+ return {SIZE,PROFILE_LIMIT,create,createAnimationCandidates};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaticChunks;

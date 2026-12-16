@@ -2805,7 +2805,9 @@ Debug → Profiler → Diagnostic switches → **Astra Optimization** (default o
 
 ### ASTRA-PERF-02C — Ordered building animation candidates (ChatGPT)
 
-**Planned** · `astra-perf-02c`
+**Implemented — ordered animation dispatch candidates via master Astra switch; focused regression added, CI/device validation pending.** · `astra-perf-02c`
+
+A scene-local candidate index (rendering/static-chunks.js, separate from static mesh ownership) refreshes during scene synchronization on build array identity/length, scene revision or layout revision; no additional full-building scan on stable draws. It conservatively retains every constructing record and every record with a registered motion provider, in original order. Current construction state, operational eligibility, activity, highlights, POV outlines, diagnostic ride toggle and cosmetic visibility remain evaluated by the unchanged draw body. The same master flag reaches the main scene and CCTV capture even with the profiler closed or desktop diagnostics unavailable; off uses the original full list and clears the transient index. Menu/context loss clears it. Selection, water, static meshes, upgrades, growth, shadow and barrier passes retain their existing paths. Construction starts are published through scene rebuilds; completed candidates are harmless until refresh. Capture-only totals and slow rows expose animationDispatchChecks, animationDispatchSkipped and animationCandidateSyncChecks (including the one-time synchronization work); no separate toggle or new clocks. Focused 325/2,000/5,000-record ordered-dispatch regression, invalidation and source wiring checks added. Full WebGL output, separate pass timings and paired browser/device CPU measurements remain outstanding; no FPS claim.
 
 - Prerequisites: 02A; existing scene synchronization. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A08).
 - In rendering/scene.js and static-chunks.js, build an ordered list of construction and motion candidates during existing synchronization. Read current activity, highlights and eligibility at draw time. Avoid per-draw passive scenery and paving checks.
