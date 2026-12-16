@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.594-runtime.2.util01e1.astra02b';
+const CACHE = PREFIX + 'v0.5.595-runtime.2.util01e1.astra02b';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -83,7 +83,10 @@ const assets = new Set([
   'assets/buildings/shops/clothing/umbrella-shop/definition.js?v=1',
   'assets/buildings/shops/gifts/balloon-shop/definition.js?v=1',
   'assets/definitions/shops.js?v=4',
-  'assets/definitions/scenery.js?v=2',
+  'assets/buildings/scenery/water/stone-fountain/definition.js?v=1',
+  'assets/buildings/scenery/water/grand-fountain/definition.js?v=1',
+  'assets/buildings/scenery/water/lily-pond/definition.js?v=1',
+  'assets/definitions/scenery.js?v=3',
   'assets/definitions.js?v=82',
   'assets/models/upgrade-visuals.js?v=3',
   'simulation/maintenance/condition.js?v=7',
@@ -231,7 +234,10 @@ const assets = new Set([
   'assets/models/library/furniture.js?v=2',
   'assets/models/furniture.js?v=3',
   'assets/buildings/facilities/waste/park-bin/model.js?v=1',
-  'assets/models/decor.js?v=5',
+  'assets/buildings/scenery/water/stone-fountain/model.js?v=1',
+  'assets/buildings/scenery/water/grand-fountain/model.js?v=1',
+  'assets/buildings/scenery/water/lily-pond/model.js?v=1',
+  'assets/models/decor.js?v=6',
   'assets/models/ground-mess.js?v=4',
   'assets/models/library/signage.js?v=10',
   'assets/models/library/props.js?v=7',

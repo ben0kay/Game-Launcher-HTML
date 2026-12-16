@@ -1,6 +1,9 @@
 'use strict';
 const ParkSceneryDefinitions=(()=>{
  const T=typeof ParkAssetTemplates!=='undefined'?ParkAssetTemplates:require('./templates.js');
+ const fountain=typeof ParkStoneFountainDefinition!=='undefined'?ParkStoneFountainDefinition:require('../buildings/scenery/water/stone-fountain/definition.js');
+ const grand_fountain=typeof ParkGrandFountainDefinition!=='undefined'?ParkGrandFountainDefinition:require('../buildings/scenery/water/grand-fountain/definition.js');
+ const lily_pond=typeof ParkLilyPondDefinition!=='undefined'?ParkLilyPondDefinition:require('../buildings/scenery/water/lily-pond/definition.js');
  const benchRest={diningPreference:1,slots:[
   {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
  ]};
@@ -28,13 +31,13 @@ const ParkSceneryDefinitions=(()=>{
  ],decor:[
   T.scenery({id:'lantern',utilities:{electricityKw:0.04},description:"A compact decorative garden lantern for lining park paths.",catalogueOrder:20,catalogueGroup:'lighting',name:"Garden lantern",cost:85,height:2.7625,lights:[{height:2.34,radius:2.9375,strength:.30}]}),
   T.scenery({id:'tall_lamp',utilities:{electricityKw:0.08,schedule:'night'},description:"A tall decorative park lamp for plazas and landscaped areas.",catalogueOrder:21,catalogueGroup:'lighting',name:"Tall park lamp",cost:160,height:4.98,lights:[{height:4.76,radius:5.55,strength:.32}]}),
-  T.scenery({id:'fountain',utilities:{electricityKw:0.5,waterLitresPerHour:20},sceneryInfluence:{radius:5,strength:0.55},description:"A small ornamental stone fountain for garden accents.",catalogueOrder:22,catalogueGroup:'water',name:"Stone fountain",cost:240,height:1.55}),
+  fountain,
   T.scenery({id:'statue',sceneryInfluence:{radius:4,strength:0.4},description:"A golden star monument on a stone pedestal, ideal as a decorative landmark.",catalogueOrder:23,catalogueGroup:'decor',name:"Star monument",cost:190,height:2.4}),
-  T.scenery({id:'grand_fountain',unlockRequirements:'blueprint:unlock_grand_fountain',utilities:{electricityKw:1.5,waterLitresPerHour:60},sceneryInfluence:{radius:6,strength:0.8},description:"A large ornamental fountain with cascading water details for prominent plazas.",catalogueOrder:24,catalogueGroup:'water',name:"Grand fountain",w:2,h:2,cost:620,height:2.8}),
+  grand_fountain,
   T.scenery({id:'flower_island',sceneryInfluence:{radius:3,strength:0.3},tags:['nature'],description:"A generous two-tile-wide floral arrangement for colourful garden centrepieces.",catalogueOrder:9,catalogueGroup:'flowers',name:"Flower island",w:2,h:2,cost:210,height:1.18}),
   T.scenery({id:'garden_gazebo',sceneryInfluence:{radius:4,strength:0.4},description:"A covered ornamental garden pavilion with seating details.",catalogueOrder:19,catalogueGroup:'structures',name:"Garden gazebo",w:2,h:2,cost:480,height:3.62,tags:['seating', 'shelter']}),
   T.scenery({id:'hedge_row',sceneryInfluence:{radius:3,strength:0.25},tags:['nature'],description:"An extended trimmed hedge for creating longer landscaped borders.",catalogueOrder:14,catalogueGroup:'shrubs',name:"Long hedge",w:2,h:1,cost:110,height:1.1}),
-  T.scenery({id:'lily_pond',sceneryInfluence:{radius:5,strength:0.55},description:"A decorative stone-edged pond with lily pads and aquatic plants.",catalogueOrder:25,catalogueGroup:'water',name:"Lily pond",w:3,h:2,cost:540,height:1}),
+  lily_pond,
  ]};
 })();
 if(typeof module!=='undefined')module.exports=ParkSceneryDefinitions;

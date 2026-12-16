@@ -45,6 +45,8 @@ Splash Ride owns `definition.js` and `model.js` under `assets/buildings/rides/th
 
 Steel Viper owns `definition.js`, `model.js` (station) and `train-model.js` (car art) under `assets/buildings/rides/thrill/steel-viper/`. Keep `ParkCustomCoasterStation` and `ParkSteelViperCar` compatibility facades and load the local train art before its facade and the station model. Shared track profiles, procedural section art, clearance, circuit compilation, fleet operation and rider poses stay with their existing owners. All ten public rides now follow the catalogue-aligned layout.
 
+Water scenery uses `assets/buildings/scenery/water/<asset-slug>/definition.js` and `model.js`. The Stone Fountain, Grand Fountain and Lily Pond builders receive the existing decor geometry and scenery palette; the Lily Pond uses shared vegetation. Keep `ParkDecorModels` as the dispatch facade, keep definition registration in its original order, and preserve unlock, utility and placement data.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

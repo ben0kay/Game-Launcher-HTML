@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.594
+# GPT Theme Park — v0.5.595
+
+ORG-ASSET-03H (Water scenery) — v0.5.595: Stone Fountain (`fountain`), Grand Fountain (`grand_fountain`) and Lily Pond (`lily_pond`) now own their definitions and model builders under `assets/buildings/scenery/water/`. Original garden/decor definition order and decor model facade retained. Shared geometry, scenery placement, vegetation, utility metadata, unlocks and save IDs unchanged. Source extraction and loader/cache checks completed; Node/CI and live browser verification pending. Other scenery remains.
 
 ASTRA-PERF-02B — Shared stationary queue pose optimization and one master Astra Optimization switch (Debug → Profiler, default on). Off restores original sampling; 02A recording and existing non-Astra toggles remain independent. Weak occupant cache validates lane, distance and x/z/heading; resets on toggle, entry/exit, boarding, abandonment or closure; invalid samples rebuilt. All patience, spacing, feedback, boarding and evacuation retained. Detailed mechanics reports actual unchanged samples and avoided samples separately. Added paired straight/winding queue, switch, lane and pose invalidation, boarding/exit regression; CI and browser/device validation pending. No save or FPS claims. Next: 02C.
 
