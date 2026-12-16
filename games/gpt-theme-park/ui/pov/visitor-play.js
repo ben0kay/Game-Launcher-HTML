@@ -89,11 +89,31 @@ const ParkVisitorPlay=(()=>{
    const distance=Math.hypot(x,y,z);
    if(distance<.1||distance>4)continue;
    const angle=(dx*x+dy*y+dz*z)/distance;
-   if(angle>score&&(!hit||hit(point))){closest=target;score=angle;}
+   const shape=target.candidate.hitShape;
+   if((shape&&hit?hit(point,shape):angle>score&&(!hit||hit(point)))&&(!closest||angle>score)){
+    closest=target;score=angle;
+   }
   }
   return closest;
  }
- // CSS-pixel projection of an authored handle/head segment; no scene raycast.
+ // Bounded world-space ray vs authored capsules (not a scene/mesh raycast).
+ function rayHit(pose,shape){
+  if(!finitePose(pose)||!Number.isFinite(pose.eyeHeight)||!Array.isArray(shape?.segments))return false;
+  const d=[Math.sin(pose.heading)*Math.cos(pose.pitch),Math.sin(pose.pitch),Math.cos(pose.heading)*Math.cos(pose.pitch)];
+  const o=[pose.x,pose.y+pose.eyeHeight,pose.z],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  for(const {a,b,radius} of shape.segments){
+   if(!Number.isFinite(radius)||radius<=0||![a.x,a.y,a.z,b.x,b.y,b.z].every(Number.isFinite))continue;
+   const q=[a.x-o[0],a.y-o[1],a.z-o[2]],e=[b.x-a.x,b.y-a.y,b.z-a.z];
+   const ee=dot(e,e),de=dot(d,e),dq=dot(d,q),eq=dot(e,q),den=ee-de*de;
+   let u=den>1e-8?Math.max(0,Math.min(1,(de*dq-eq)/den)):0;
+   const t=Math.max(0,Math.min(4,dq+de*u));
+   if(ee>1e-8)u=Math.max(0,Math.min(1,(de*t-eq)/ee));
+   const along=Math.max(0,Math.min(4,dq+de*u));
+   if(along>.05&&Math.hypot(q[0]+e[0]*u-d[0]*along,q[1]+e[1]*u-d[1]*along,q[2]+e[2]*u-d[2]*along)<=radius)return true;
+  }
+  return false;
+ }
+ // CSS-pixel projection of a legacy authored handle/head segment; no scene raycast.
  function pointerHit(target,project,x,y){
   if(!target||!Number.isFinite(x)||!Number.isFinite(y))return false;
   const a=project(target.a.x,target.a.y,target.a.z),b=project(target.b.x,target.b.y,target.b.z);
@@ -108,7 +128,7 @@ const ParkVisitorPlay=(()=>{
    if(registry.has(provider.id))throw new Error('Duplicate immersive interaction provider: '+provider.id);
    registry.set(provider.id,provider);
   }
-  let money,tickets,active=null,enabled=false,message='',previousView=null;
+  let money,tickets,active=null,enabled=false,message='',previousView=null,highlight=null;
   let placement=null,current=null,base=null,returnPose=null,lookOffset=0,lookPitch=0;
   // Player walking is independent of activity admission and available in either POV.
   let walking=false,region=null,lastPublic=null;
@@ -162,7 +182,7 @@ const ParkVisitorPlay=(()=>{
    stop();money=startingMoney;tickets=0;
   }
   function stop(){
-   cancel();endWalking();returnPose=null;enabled=false;message='';previousView=null;paint(null);
+   cancel();endWalking();returnPose=null;enabled=false;message='';previousView=null;highlight=null;paint(null);
   }
   function end(){
    returnPose=placement?.exit??null;
@@ -189,10 +209,10 @@ const ParkVisitorPlay=(()=>{
   function internal(pose,hit){
    return aim(pose,placement.targets,hit)?.candidate;
   }
-  function interact(pose,canReturn=()=>true,hit){
+  function interact(pose,canReturn=()=>true,hit,directPointer=false){
    if(!enabled)return false;
    if(active){
-    if(!placement?.surface)return false;
+    if(directPointer||!placement?.surface)return false;
     const point=internal(pose,hit);
     if(!point||(active.valid&&!active.valid()))return false;
     if(point.exit){cancel();message='';}
@@ -202,12 +222,13 @@ const ParkVisitorPlay=(()=>{
    const target=aim(pose,nearby(pose),hit);
    if(!target)return false;
    const {provider,candidate}=target;
+   if(directPointer&&!candidate.directPointer)return false;
    const quote=provider.quote(candidate,wallet);
    if(quote.reason)return false;
    if(walking&&region&&provider.walkAction){
     message=provider.walkAction(candidate,wallet)??'';return true;
    }
-   const next=provider.space?.(candidate);
+   const next=provider.space?.(candidate,pose);
    if(provider.space&&!next){message='This interaction is unavailable';return false;}
    if(!canReturn(next?.exit??pose))return false;
    const start=next?.mode==='moving'?next.sample():next?.position;
@@ -218,6 +239,7 @@ const ParkVisitorPlay=(()=>{
     current=start?{...start}:active.position??null;
     if(placement)placement.limit(current,base);
     lookOffset=0;lookPitch=0;
+    if(directPointer)active.pointer?.('down',true);
    }
    return !!active;
   }
@@ -257,12 +279,13 @@ const ParkVisitorPlay=(()=>{
    if(!previousView||Object.keys(view).some(key=>view[key]!==previousView[key])){
     previousView=view;paint(view);
    }
+   highlight=target&&!details?.reason?target.candidate.highlight??null:null;
    return !!(point||target&&!details?.reason);
   }
   reset();
   return {enter(){enabled=true},beginWalking,endWalking,checkWalking,walkSurface,stop,reset,cancel,interact,update,input(action){return active&&(!active.valid||active.valid())?active.input(action):false},
    pointer(action,hit=false){return active&&(!active.valid||active.valid())?active.pointer?.(action,hit)??false:false},
-   pointerTarget(){return active?.pointerTarget?.()??null},get pointerMode(){return typeof active?.pointer==='function'},
+   pointerTarget(){return active?.pointerTarget?.()??null},get highlight(){return highlight},get pointerMode(){return typeof active?.pointer==='function'},
    step,look,get moving(){return placement?.mode==='moving'},get surface(){return placement?.surface??null},get position(){return current},
    takeReturn(){const pose=returnPose;returnPose=null;return pose}};
  }
@@ -281,6 +304,6 @@ const ParkVisitorPlay=(()=>{
    if(!progress.hidden&&progress.value!==view.progress)progress.value=view.progress;
   };
  }
- return {create,hud,space,pointerHit};
+ return {create,hud,space,pointerHit,rayHit};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorPlay;

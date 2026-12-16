@@ -17,7 +17,7 @@ const ParkStrengthTesterPlay=(()=>{
   function quote({game,node},wallet){
    const price=carnival.price(game),status=getSimulation().walkUpStatus(game,node,isOpen());
    return {name,price,reason:status==='busy'?'Attraction busy':status?'Attraction unavailable':
-    !isRunning()?'Resume the simulation from park view':wallet.money<price?'Wallet balance too low':null,instructions:'E to play'};
+    !isRunning()?'Resume the simulation from park view':wallet.money<price?'Wallet balance too low':null,instructions:'Hold left mouse to play · E to start'};
   }
   function walkable(candidate){
    const {game,node}=candidate,sim=getSimulation(),{x,z,rot}=game.build;
@@ -31,12 +31,23 @@ const ParkStrengthTesterPlay=(()=>{
      {minX:-.25,maxX:.25,minZ:.10,maxZ:1.04}]});
    return {space,valid};
   }
-  function walkTarget(candidate){
-   const f=candidate.game.front;
-   return {...candidate,point:{...carnival.local(f,0,.72),y:1.65}};
+  // The same grip, strike head and side dimensions as the cached mallet mesh.
+  function hammerTarget(game){
+   const f=game.front,{grip,strike}=carnival.strengthHammer;
+   const at=(x,z,y)=>({...carnival.local(f,x,z),y});
+   const a=at(grip.x,grip.z,grip.y),b=at(strike.x,strike.z,strike.top+.20);
+   return {a,b,segments:[{a,b,radius:.115},
+    {a:at(strike.x-.29,strike.z,strike.top+.20),b:at(strike.x+.29,strike.z,strike.top+.20),radius:.24}],
+    highlight:{build:game.build,part:'hammer'}};
   }
-  function space({game}){
-   return Play.space({mode:'fixed',frame:game.front,entry:{x:0,y:.20,z:2.25,heading:Math.PI,pitch:-.24},
+  function walkTarget(candidate){
+   const hitShape=hammerTarget(candidate.game);
+   return {...candidate,point:hitShape.b,hitShape,highlight:hitShape.highlight,directPointer:true};
+  }
+  function space({game,hitShape},pose){
+   const f=game.front;
+   const entry=hitShape&&pose?{x:(pose.x-f.x)*f.dz-(pose.z-f.z)*f.dx,z:(pose.x-f.x)*f.dx+(pose.z-f.z)*f.dz,y:pose.y-(f.y??0),heading:pose.heading-Math.atan2(f.dx,f.dz),pitch:pose.pitch}:{x:0,y:.20,z:2.25,heading:Math.PI,pitch:-.24};
+   return Play.space({mode:'fixed',frame:f,entry,
     look:{yaw:Math.PI/2,minPitch:-Math.PI/3,maxPitch:Math.PI/3}});
   }
   function start(candidate,wallet){
@@ -51,9 +62,7 @@ const ParkStrengthTesterPlay=(()=>{
     input:()=>false,
     pointerTarget(){
      if(player.heldAt!==null||player.strikeAt!==null||!valid())return null;
-     const {grip,strike}=carnival.strengthHammer;
-     return {a:{...carnival.local(game.front,grip.x,grip.z),y:grip.y},
-      b:{...carnival.local(game.front,strike.x,strike.z),y:strike.top+.20}};
+     return hammerTarget(game);
     },
     pointer(action,hit){
      if(!valid()||(action==='down'&&!hit))return false;

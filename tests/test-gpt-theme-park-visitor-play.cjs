@@ -441,3 +441,17 @@ for(const char of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
  assert(quads>0,'full shop glyph '+char);
 }
 console.log('IMP-05A: continuous frontage, four rotations, safe returns and complete signage alphabet passed.');
+
+// IMP-05C: bounded capsule aim follows the actual mallet, not an invisible point.
+for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]]){
+ const f={x:10,z:20,dx,dz},game={front:f,build:{id:'carnival_strength_tester'}};
+ const candidate=strengthProvider.walkTarget({game,node:1}),shape=candidate.hitShape;
+ const q=C.local(f,0,2.25);
+ for(const point of [shape.a,shape.b,shape.segments[1].a,shape.segments[1].b]){
+  const pose={...q,y:.20,eyeHeight:1.6,heading:Math.atan2(point.x-q.x,point.z-q.z),pitch:Math.atan2(point.y-1.8,Math.hypot(point.x-q.x,point.z-q.z))};
+  assert(Play.rayHit(pose,shape),'actual hammer aim');
+  assert(!Play.rayHit({...pose,heading:pose.heading+Math.PI},shape),'backward aim rejected');
+ }
+ assert.equal(candidate.highlight.build,game.build);
+ assert(candidate.directPointer);
+}

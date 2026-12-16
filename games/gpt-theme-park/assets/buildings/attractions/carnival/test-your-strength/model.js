@@ -23,7 +23,7 @@ const ParkTestYourStrengthModel=(()=>{
  let hammerUpload,hammerMesh;
  const hammerMotion={source:'carnival',cosmetic:true,
   prepare(upload){hammerUpload=upload;hammerMesh=null;},
-  draw(mesh,b,game,tint,_instance,animate,visible){
+  draw(mesh,b,game,tint,_instance,animate,visible,outline){
    if(!hammerUpload)return;
    const front=game?.front??ParkModel.shopFront(b);
    if(visible&&!visible(front.x,1.5,front.z,2.1))return;
@@ -37,7 +37,9 @@ const ParkTestYourStrengthModel=(()=>{
     }else if(player.heldAt!==null)angle=raised;
    }
    hammerMesh??=hammerUpload(malletTemplate);
-   mesh(hammerMesh,0,-1,0,undefined,tint,hammerPose(front,angle));
+   const pose=hammerPose(front,angle);
+   outline?.('hammer',hammerMesh,pose);
+   mesh(hammerMesh,0,-1,0,undefined,tint,pose);
   }};
  function strengthTester(x,z,showHammer){
   const plum='#793751',red='#df594d',cream='#fff0cb',gold='#efb847',teal='#45a99e',steel='#c1c6c6';

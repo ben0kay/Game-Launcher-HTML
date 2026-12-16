@@ -90,7 +90,7 @@ const ParkWalkingPOV=(()=>{
     const pointer=freeDrag?.id;freeDrag=null;wasLocked=false;
     if(pointer!==undefined&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
     if(doc?.pointerLockElement===canvas)doc.exitPointerLock?.();
-    scene.setPerspective(null);screen.classList.remove('walking-pov','free-walking','free-pov-selecting','visitor-playing','visitor-aim-ready');
+    scene.setInteractionHighlight?.(null);scene.setPerspective(null);screen.classList.remove('walking-pov','free-walking','free-pov-selecting','visitor-playing','visitor-aim-ready');
     playButton.setAttribute('aria-pressed','false');lookButton.setAttribute('aria-pressed','false');lookButton.textContent='Look around';lookButton.title=lookTitle;
     freeControls.hidden=true;lookButton.hidden=false;exitButton.textContent='Exit POV';activity.hidden=true;hud.hidden=true;
     if(restoreFocus)returnTo.focus({preventScroll:true});invalidate();return;
@@ -189,18 +189,22 @@ const ParkWalkingPOV=(()=>{
   }
   const playPose=()=>({...((playing&&visitorPlay.position)||free),eyeHeight});
   function center(){const b=canvas.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};}
-  function crosshairHit(point){
+  function crosshairHit(point,shape){
+   if(shape)return ParkVisitorPlay.rayHit(playPose(),shape);
    const projected=camera.project(point.x,point.y,point.z),c=center();
    return !!projected&&Math.hypot(projected.x-c.x,projected.y-c.y)<=24;
   }
   function hitsGame(){
    if(!visitorPlay.pointerMode)return false;
-   const c=center();return ParkVisitorPlay.pointerHit(visitorPlay.pointerTarget(),camera.project,c.x,c.y);
+   const target=visitorPlay.pointerTarget();
+   if(target?.segments)return ParkVisitorPlay.rayHit(playPose(),target);
+   const c=center();return ParkVisitorPlay.pointerHit(target,camera.project,c.x,c.y);
   }
   function refreshPlay(){
    const ready=visitorPlay.update(playPose(),canPlay(),crosshairHit);
    const aimed=canPlay()&&(visitorPlay.pointerMode?hitsGame():ready);
    if(aimed)screen.classList.add('visitor-aim-ready');else screen.classList.remove('visitor-aim-ready');
+   scene.setInteractionHighlight?.(aimed?(visitorPlay.pointerMode?visitorPlay.pointerTarget()?.highlight:visitorPlay.highlight):null);
   }
   function syncMouseLook(){
    const locked=doc.pointerLockElement===canvas;
@@ -242,20 +246,24 @@ const ParkWalkingPOV=(()=>{
     if(playing){screen.classList.add('visitor-playing');visitorPlay.enter();refreshPlay();}
     onEnter();scene.setPerspective(camera,null,'free-walking');name.textContent='Play as a Visitor';activity.textContent='Arrow keys / WASD · Mouse look · Esc to exit';
     exitButton.textContent='Exit POV';syncMouseLook();
-    freeControls.hidden=false;exitButton.focus({preventScroll:true});requestLock();invalidate();
+    freeControls.hidden=false;
+    if(canPlay()){canvas.tabIndex=-1;canvas.focus?.({preventScroll:true});}else exitButton.focus({preventScroll:true});
+    requestLock();invalidate();
    });
    doc.addEventListener('pointerlockchange',()=>{
     const locked=doc.pointerLockElement===canvas;
     if(!free){if(locked)doc.exitPointerLock?.();return;}
     // Browser Escape can arrive as pointer-lock loss without a key event.
     if(wasLocked&&!locked){stop();return;}
-    wasLocked=locked;syncMouseLook();invalidate();
+    wasLocked=locked;if(locked){canvas.tabIndex=-1;canvas.focus?.({preventScroll:true});}syncMouseLook();invalidate();
    });
    doc.addEventListener('pointerlockerror',()=>{if(free)syncMouseLook();});
    doc.addEventListener('mousemove',e=>{if(free&&doc.pointerLockElement===canvas)freeLook(e.movementX,e.movementY);});
    canvas.addEventListener('pointerdown',e=>{
     if(!free||e.button!==0||freeDrag||gamePointer!==null)return;
-    if(canPlay()&&visitorPlay.pointerMode&&hitsGame()&&visitorPlay.pointer('down',true)){
+    const direct=canPlay()&&!visitorPlay.position&&visitorPlay.interact(playPose(),exit=>visitorPlay.walkSurface(paths(),free,false).canStand(exit.x,exit.z),crosshairHit,true);
+    if(direct||(canPlay()&&visitorPlay.pointerMode&&hitsGame()&&visitorPlay.pointer('down',true))){
+     if(direct){keys.clear();held.clear();playPosition=true;if(visitorPlay.position)setFreePose(visitorPlay.position);}
      e.preventDefault();e.stopImmediatePropagation();gamePointer=e.pointerId;
      if(doc.pointerLockElement!==canvas){try{canvas.setPointerCapture(e.pointerId)}catch{}}
      refreshPlay();invalidate();return;
