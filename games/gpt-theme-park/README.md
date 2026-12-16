@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.573
+# GPT Theme Park — v0.5.574
+
+IMP-04 — Water Blaster Race uses a shared fixed station with mouse look. An automated walkable fixture covers the raised and rotated floor, obstacle, counter and exit. A moving fixture follows actual Ferris Wheel seat poses with an upright camera. See the [building-local authoring recipe](docs/building-creation.md#building-local-visitor-interactions). Public ride boarding and live device acceptance remain pending.
 
 Research workspace — v0.5.573: full-viewport tree with a single graph/list scrolling region and independent design-detail overlay; no Done footer. Research Centre shortcut is above the ordinary condition details; compact staffing distinguishes scientists physically at posts from assigned scientists. Existing research eligibility, secrecy, blueprint transactions, pan/zoom and saved state retained. Focused regression added; full Node and browser verification pending.
 

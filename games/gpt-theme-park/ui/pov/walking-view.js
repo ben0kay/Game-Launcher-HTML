@@ -10,7 +10,7 @@ const ParkWalkingPOV=(()=>{
 
  function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false,freeButton,freeControls,paths,canFree,prepareFree,playButton,canPlay,visitorPlay}){
   if(!enabled||!scene.available)return null;
-  let target=null,camera=null,indoors=false,free=null,selecting=false,playing=false,playPosition=null,playRefresh=0;
+  let target=null,camera=null,indoors=false,free=null,selecting=false,playing=false,playPosition=false,playRefresh=0;
   const doc=canvas.ownerDocument,keys=new Set(),held=new Map();let freeDrag=null,wasLocked=false;
   const lookTitle=lookButton.title;
 
@@ -84,7 +84,7 @@ const ParkWalkingPOV=(()=>{
    if(free||selecting){
     if(playing)visitorPlay.stop();
     const returnTo=playing&&!playButton.hidden?playButton:freeButton;
-    playing=false;playPosition=null;playRefresh=0;
+    playing=false;playPosition=false;playRefresh=0;
     free=null;selecting=false;keys.clear();held.clear();
     const pointer=freeDrag?.id;freeDrag=null;wasLocked=false;
     if(pointer!==undefined&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
@@ -113,22 +113,31 @@ const ParkWalkingPOV=(()=>{
 
   function step(dt,blocked=false){
    if(free){
-    if(blocked){keys.clear();held.clear();return false;}
-    const surface=paths();if(!surface.canStand(free.x,free.z)){stop();notify('The path under the camera is no longer available.');return true;}
+    const surface=paths();
     if(playing){
      if(!canPlay()){stop();return true;}
+     visitorPlay.step();
      playRefresh-=dt;
      if(playRefresh<=0){refreshPlay();playRefresh=.10;}
-     const seat=visitorPlay.position;
-     if(seat||playPosition){
-      const changed=seat!==playPosition;
-      playPosition=seat;
-      return changed&&setFreePose(seat??free);
+     const exit=visitorPlay.takeReturn();
+     if(exit&&surface.canStand(exit.x,exit.z)){
+      free={...exit,y:surface.height(exit.x,exit.z)};playPosition=true;
+     }
+     const position=visitorPlay.position;
+     if(position){
+      playPosition=true;
+      if(blocked){keys.clear();held.clear();}
+      else if(visitorPlay.surface)move(position,dt,visitorPlay.surface);
+      return setFreePose(position);
      }
     }
-    if(!keys.size&&!held.size)return false;
-    const moves=new Set();for(const key of keys)moves.add(ParkFreeWalk.axes[key]);for(const direction of held.values())moves.add(direction);
-    return ParkFreeWalk.move(free,moves,dt,surface)&&setFreePose(free);
+    if(!surface.canStand(free.x,free.z)){
+     const message=playPosition?'The return path is no longer available.':'The path under the camera is no longer available.';
+     stop();notify(message);return true;
+    }
+    if(playPosition){playPosition=false;keys.clear();held.clear();return setFreePose(free);}
+    if(blocked){keys.clear();held.clear();return false;}
+    return move(free,dt,surface)&&setFreePose(free);
    }
    if(!target)return false;
    const person=target.source.find(target.id);
@@ -162,11 +171,20 @@ const ParkWalkingPOV=(()=>{
   }
   const eyeHeight=ParkCharacterBody.eyeHeight({scale:1,stage:'wandering'});
   const setFreePose=pose=>camera.freePose(pose,eyeHeight);
-  const playPose=()=>({...free,eyeHeight});
+  function move(pose,dt,surface){
+   if(!keys.size&&!held.size)return false;
+   const moves=new Set();
+   for(const key of keys)moves.add(ParkFreeWalk.axes[key]);
+   for(const direction of held.values())moves.add(direction);
+   return ParkFreeWalk.move(pose,moves,dt,surface);
+  }
+  const playPose=()=>({...((playing&&visitorPlay.position)||free),eyeHeight});
   const refreshPlay=()=>visitorPlay.update(playPose());
   function freeLook(dx,dy){
-   if(!free||playing&&visitorPlay.position||!ParkFreeWalk.look(free,dx,dy))return;
-   setFreePose(free);invalidate();
+   if(!free)return;
+   const position=playing&&visitorPlay.position;
+   if(!(position?visitorPlay.look(dx,dy):ParkFreeWalk.look(free,dx,dy)))return;
+   setFreePose(position||free);invalidate();
   }
   if(freeButton){
    function choosePath(asVisitor){
@@ -216,18 +234,18 @@ const ParkWalkingPOV=(()=>{
     const k=e.key.toLowerCase();
     if(k==='escape'){
      e.preventDefault();e.stopImmediatePropagation();
-     if(!e.repeat){if(playing&&visitorPlay.cancel()){refreshPlay();invalidate();}else stop();}
+     if(!e.repeat){if(playing&&visitorPlay.cancel()){keys.clear();held.clear();refreshPlay();invalidate();}else stop();}
      return;
     }
     if(free&&playing&&canPlay()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
      if(k==='e'||k===' '&&(visitorPlay.position||e.target?.tagName!=='BUTTON')){
       e.preventDefault();e.stopImmediatePropagation();
       if(e.repeat)return;
-      if(k==='e'&&visitorPlay.interact(playPose())){keys.clear();held.clear();}
+      if(k==='e'&&visitorPlay.interact(playPose(),exit=>paths().canStand(exit.x,exit.z))){keys.clear();held.clear();}
       if(k===' ')visitorPlay.input('primary');
       refreshPlay();invalidate();return;
      }
-     if(visitorPlay.position)return;
+     if(visitorPlay.position&&!visitorPlay.surface)return;
     }
     const direction=ParkFreeWalk.axes[k];if(!free||!direction||e.ctrlKey||e.metaKey||e.altKey)return;
     e.preventDefault();e.stopImmediatePropagation();keys.add(k);invalidate();
@@ -236,14 +254,14 @@ const ParkWalkingPOV=(()=>{
    const clearInput=()=>{keys.clear();held.clear();freeDrag=null;};
    doc.defaultView?.addEventListener('blur',clearInput);doc.addEventListener('visibilitychange',()=>{if(doc.hidden){clearInput();if(playing&&visitorPlay.cancel())refreshPlay();}});
    for(const button of freeControls.querySelectorAll('[data-walk]')){
-    button.addEventListener('pointerdown',e=>{if(!free)return;e.preventDefault();held.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}invalidate();});
+    button.addEventListener('pointerdown',e=>{if(!free||playing&&visitorPlay.position&&!visitorPlay.surface)return;e.preventDefault();held.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}invalidate();});
     for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,e=>held.delete(e.pointerId));
    }
   }
   return {
    get active(){return !!target||!!free},
    get selecting(){return selecting},
-   get turning(){return !!free?(keys.size>0||held.size>0):!!target&&!indoors&&camera.turning},
+   get turning(){return !!free?(keys.size>0||held.size>0||(playing&&visitorPlay.moving)):!!target&&!indoors&&camera.turning},
    paint(kind,person){sources[kind].button.hidden=!publicPose(person)},
    stop,step
   };

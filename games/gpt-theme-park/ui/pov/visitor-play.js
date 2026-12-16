@@ -2,6 +2,60 @@
 
 const ParkVisitorPlay=(()=>{
  const startingMoney=50;
+ const wrap=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
+ const finitePose=p=>p&&[p.x,p.y,p.z,p.heading,p.pitch].every(Number.isFinite);
+
+ // Frames use the footprint center and the building's outward +Z direction.
+ function space({mode,frame,entry,exit,look={},bounds,obstacles=[],points=[],seat}){
+  if(!['fixed','walkable','moving'].includes(mode))return null;
+  if(mode==='walkable'&&!bounds)return null;
+  const heading=Math.atan2(frame.dx,frame.dz);
+  const world=p=>({
+   x:frame.x+frame.dz*p.x+frame.dx*p.z,y:(frame.y??0)+(p.y??0),
+   z:frame.z-frame.dx*p.x+frame.dz*p.z,heading:wrap(heading+(p.heading??0)),pitch:p.pitch??0
+  });
+  const position=entry&&world(entry);
+  if(mode==='moving'?typeof seat!=='function':!finitePose(position))return null;
+  const surface=mode==='walkable'?{
+   canStand(x,z){
+    const dx=x-frame.x,dz=z-frame.z;
+    const localX=dx*frame.dz-dz*frame.dx,localZ=dx*frame.dx+dz*frame.dz,r=ParkFreeWalk.radius;
+    return localX>=bounds.minX+r&&localX<=bounds.maxX-r&&localZ>=bounds.minZ+r&&localZ<=bounds.maxZ-r&&
+     !obstacles.some(b=>localX>b.minX-r&&localX<b.maxX+r&&localZ>b.minZ-r&&localZ<b.maxZ+r);
+   },
+   height:()=>position.y
+  }:null;
+  if(surface&&!surface.canStand(position.x,position.z))return null;
+  const targets=points.map(point=>({candidate:{...point,point:world(point.anchor)}}));
+  const returnPoint=exit&&world(exit);
+  if(exit&&!finitePose(returnPoint))return null;
+  return {mode,position,surface,targets,exit:returnPoint,
+   sample(){
+    const next=seat();
+    if(!next)return null;
+    const pose={x:next.x,y:next.y,z:next.z,heading:wrap(next.heading+(entry?.heading??0)),pitch:entry?.pitch??0};
+    return finitePose(pose)?pose:null;
+   },
+   limit(p,base){
+    const center=base.heading;
+    const yaw=wrap(p.heading-center);
+    p.heading=wrap(center+Math.max(-(look.yaw??Math.PI),Math.min(look.yaw??Math.PI,yaw)));
+    p.pitch=Math.max(look.minPitch??-Math.PI*5/12,Math.min(look.maxPitch??Math.PI*5/12,p.pitch));
+   }};
+ }
+ function aim(pose,candidates){
+  let closest=null,score=.86;
+  const dx=Math.sin(pose.heading)*Math.cos(pose.pitch),dz=Math.cos(pose.heading)*Math.cos(pose.pitch),dy=Math.sin(pose.pitch);
+  for(const target of candidates){
+   const {point}=target.candidate;
+   const x=point.x-pose.x,z=point.z-pose.z,y=point.y-pose.y-pose.eyeHeight;
+   const distance=Math.hypot(x,y,z);
+   if(distance<.1||distance>4)continue;
+   const angle=(dx*x+dy*y+dz*z)/distance;
+   if(angle>score){closest=target;score=angle;}
+  }
+  return closest;
+ }
  function create({providers,paint}){
   const registry=new Map();
   for(const provider of providers){
@@ -9,6 +63,7 @@ const ParkVisitorPlay=(()=>{
    registry.set(provider.id,provider);
   }
   let money,tickets,active=null,enabled=false,message='',previousView=null;
+  let placement=null,current=null,base=null,returnPose=null,lookOffset=0,lookPitch=0;
   const wallet={get money(){return money},spend(cost){
    if(!Number.isFinite(cost)||cost<0||cost>money)return false;
    money=Math.round((money-cost)*100)/100;
@@ -18,60 +73,94 @@ const ParkVisitorPlay=(()=>{
    stop();money=startingMoney;tickets=0;
   }
   function stop(){
-   cancel();enabled=false;message='';previousView=null;paint(null);
+   cancel();returnPose=null;enabled=false;message='';previousView=null;paint(null);
+  }
+  function end(){
+   returnPose=placement?.exit??null;
+   active=null;placement=null;current=null;base=null;
   }
   function cancel(){
    if(!active)return false;
-   if(!settle()){active.cancel();active=null;message='Round cancelled';}
+   if(!settle()){active.cancel();end();message='Round cancelled';}
    return true;
   }
-  function offer(pose){
-   let closest=null,score=.86;
-   const dx=Math.sin(pose.heading)*Math.cos(pose.pitch),dz=Math.cos(pose.heading)*Math.cos(pose.pitch),dy=Math.sin(pose.pitch);
+  function* nearby(pose){
    for(const provider of registry.values()){
-    for(const candidate of provider.nearby(pose)){
-     const x=candidate.point.x-pose.x,z=candidate.point.z-pose.z,y=candidate.point.y-pose.y-pose.eyeHeight;
-     const distance=Math.hypot(x,y,z);
-     if(distance<.1||distance>4)continue;
-     const angle=(dx*x+dy*y+dz*z)/distance;
-     if(angle<=score)continue;
-     closest={provider,candidate};score=angle;
-    }
+    for(const candidate of provider.nearby(pose))yield {provider,candidate};
    }
-   return closest;
   }
-  function interact(pose){
-   if(!enabled||active)return false;
-   const target=offer(pose);
+  function internal(pose){
+   return aim(pose,placement.targets)?.candidate;
+  }
+  function interact(pose,canReturn=()=>true){
+   if(!enabled)return false;
+   if(active){
+    if(!placement?.surface)return false;
+    const point=internal(pose);
+    if(!point||(active.valid&&!active.valid()))return false;
+    if(point.exit){cancel();message='';}
+    else active.input(point.action);
+    return true;
+   }
+   const target=aim(pose,nearby(pose));
    if(!target)return false;
    const {provider,candidate}=target;
    const quote=provider.quote(candidate,wallet);
    if(quote.reason)return false;
+   const next=provider.space?.(candidate);
+   if((provider.space&&!next)||!canReturn(next?.exit??pose))return false;
+   const start=next?.mode==='moving'?next.sample():next?.position;
+   if(next&&!start)return false;
    active=provider.start(candidate,wallet);
-   if(active)message='';
+   if(active){
+    message='';placement=next??null;base=start??null;
+    current=start?{...start}:active.position??null;
+    if(placement)placement.limit(current,base);
+    lookOffset=0;lookPitch=0;
+   }
    return !!active;
   }
   function settle(){
    const result=active?.result();
    if(!result)return false;
    tickets+=result.tickets??0;
-   message=result.message;active=null;
+   message=result.message;end();
+   return true;
+  }
+  function step(){
+   if(!active)return;
+   if(active.valid&&!active.valid()){
+    active.cancel();end();message='This building is unavailable';return;
+   }
+   settle();
+   if(placement?.mode!=='moving')return;
+   base=placement.sample();
+   if(!base){active.cancel();end();message='This position is unavailable';return;}
+   Object.assign(current,base,{heading:base.heading+lookOffset,pitch:base.pitch+lookPitch});
+   placement.limit(current,base);
+  }
+  function look(dx,dy){
+   if(!placement||!ParkFreeWalk.look(current,dx,dy))return false;
+   placement.limit(current,base);
+   lookOffset=wrap(current.heading-base.heading);lookPitch=current.pitch-base.pitch;
    return true;
   }
   function update(pose){
    if(!enabled)return;
-   settle();
-   const target=active?null:offer(pose);
+   if(placement?.mode!=='moving')step();
+   const target=active?null:aim(pose,nearby(pose));
+   const point=placement?.surface?internal({...current,eyeHeight:pose.eyeHeight}):null;
    const details=active?.view()??target?.provider.quote(target.candidate,wallet);
    const view={money,tickets,message,name:details?.name??'',price:details?.price??null,
-    instructions:details?.reason??details?.instructions??'WASD to walk · Look toward a playable attraction',progress:details?.progress??null};
+    instructions:point?.instructions??details?.reason??details?.instructions??'WASD to walk · Look toward a playable attraction',progress:details?.progress??null};
    if(!previousView||Object.keys(view).some(key=>view[key]!==previousView[key])){
     previousView=view;paint(view);
    }
   }
   reset();
-  return {enter(){enabled=true},stop,reset,cancel,interact,update,input(action){return active?.input(action)??false},
-   get position(){return active?.position??null}};
+  return {enter(){enabled=true},stop,reset,cancel,interact,update,input(action){return active&&(!active.valid||active.valid())?active.input(action):false},
+   step,look,get moving(){return placement?.mode==='moving'},get surface(){return placement?.surface??null},get position(){return current},
+   takeReturn(){const pose=returnPose;returnPose=null;return pose}};
  }
  function hud({root,wallet,tickets,name,instructions,result,progress}){
   const money=new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'});
@@ -88,6 +177,6 @@ const ParkVisitorPlay=(()=>{
    if(!progress.hidden&&progress.value!==view.progress)progress.value=view.progress;
   };
  }
- return {create,hud};
+ return {create,hud,space};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorPlay;

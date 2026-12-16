@@ -54,7 +54,7 @@ game.players=[];
 assert(play.interact(pose));
 assert.equal(game.players.length,1);
 assert(play.position);
-assert.equal(play.position.heading,pose.heading);
+assert(Math.cos(play.position.heading-pose.heading)>.999);
 assert(sim.protects(build));
 assert(!play.interact(pose));
 assert.equal(payments,fee);
@@ -165,6 +165,14 @@ assert.equal(Math.round(camera.project(focus.x,focus.y,focus.z).x),400);
 assert(!key('e'),'desktop E is consumed');
 assert(pov.step(.1),'camera moves to the authored position');
 assert.notEqual(Math.round(camera.project(focus.x,focus.y,focus.z).x),400);
+const anchor={...play.position};
+key('w');
+pov.step(.1);
+assert.deepEqual(play.position,anchor,'fixed station blocks walking');
+const drag=(type,clientX)=>canvas.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:1,button:0,clientX,clientY:100}));
+drag('pointerdown',100);drag('pointermove',200);drag('pointerup',200);
+assert.notEqual(play.position.heading,anchor.heading,'fixed station allows mouse look');
+assert.equal(play.position.x,anchor.x);
 tick(.1);
 key(' ',true);
 assert.equal(view.progress,0,'keyboard repeat is ignored');
@@ -178,3 +186,62 @@ key('Escape');
 assert(!pov.active&&!camera&&!classes.has('visitor-playing'));
 assert.equal(notice,undefined);
 console.log('Visitor play keyboard and camera integration passed in the DOM fixture.');
+
+
+// Minimal authored interior fixture with a raised, rotated floor and a counter.
+const frame={x:10,z:20,y:2,dx:-1,dz:0};
+const source={x:6,y:2,z:20,heading:Math.PI/2,pitch:0,eyeHeight:1.6};
+let valid=true,starts=0,uses=0,cancels=0;
+const inside=Play.space({mode:'walkable',frame,entry:{x:0,z:2,heading:Math.PI},
+ exit:{x:0,z:4},bounds:{minX:-2,maxX:2,minZ:-3,maxZ:3},
+ obstacles:[{minX:-.5,maxX:.5,minZ:-1,maxZ:0}],
+ points:[{anchor:{x:0,y:1.6,z:0},action:'counter',instructions:'E to use counter'},
+  {anchor:{x:0,y:1.6,z:2.8},exit:true,instructions:'E to leave'}]});
+const fixture={id:'fixture',nearby:()=>[{point:{x:7,y:3.6,z:20}}],quote:()=>({name:'Fixture'}),
+ space:()=>inside,start:()=>{starts++;return {valid:()=>valid,result:()=>null,view:()=>({name:'Fixture'}),
+ input:action=>{if(action==='counter')uses++;},cancel:()=>{cancels++;}}}};
+const interior=Play.create({providers:[fixture],paint:v=>{view=v}});
+interior.enter();
+assert(!interior.interact(source,()=>false));
+assert.equal(starts,0,'invalid return blocks entry before provider can charge');
+assert(interior.interact(source));
+assert.equal(interior.position.y,2);
+assert.equal(interior.position.x,8);
+assert.equal(interior.surface.canStand(10.5,20),false,'rotated obstacle');
+assert.equal(interior.surface.canStand(10,22),false,'floor edge includes walker clearance');
+for(let i=0;i<12;i++)ParkFreeWalk.move(interior.position,new Set(['forward']),.15,interior.surface);
+assert(interior.position.x>9&&interior.position.x<10);
+const eyes=()=>({...interior.position,eyeHeight:1.6});
+interior.update(eyes());
+assert.equal(view.instructions,'E to use counter');
+assert(interior.interact(eyes()));
+assert.equal(uses,1);
+interior.look(Math.PI/.0027,0);
+assert(interior.interact(eyes()),'authored exit is usable from inside');
+assert.equal(interior.takeReturn().x,6);
+assert(interior.interact(source));
+valid=false;
+interior.step();
+assert.equal(interior.position,null);
+assert.equal(cancels,2);
+
+// Read the actual ride seat transform without injecting a visitor into a ride.
+const Motion=require(root+'simulation/rides/motion.js');
+const ride={build:{id:'ferris_wheel',x:10,z:16,rot:1},def:M.items.ferris_wheel.ride,phase:'running',time:5};
+let attach=true;
+const seat=()=>attach?Motion.seat(ride,0):null;
+const moving=Play.create({providers:[{...fixture,space:()=>Play.space({mode:'moving',frame,seat}),
+ start:()=>({result:()=>null,view:()=>({name:'Seat'}),cancel(){}})}],paint(){}});
+moving.enter();
+assert(moving.interact(source));
+assert.equal(moving.position.y,seat().y);
+ride.time+=3;
+moving.step();
+assert.equal(moving.position.x,seat().x);
+assert.equal(moving.position.y,seat().y);
+assert.equal(moving.position.z,seat().z);
+assert.equal(moving.surface,null);
+attach=false;
+moving.step();
+assert.equal(moving.position,null);
+console.log('IMP-04: fixed look, rotated walkable fixture, counter/exit, invalidation and live ride seat pose passed.');

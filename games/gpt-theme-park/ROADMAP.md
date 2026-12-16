@@ -3316,7 +3316,7 @@ Future indoor exhibitions and experiences are asset/model additions through the 
 
 ## Major Plan 12 — Immersive POV & Playable Park Experience
 
-**Partial — core foundations delivered; Phase 4 and expansion planned** · `gpt-park-immersive-pov`
+**Partial — core foundations delivered; expansion planned** · `gpt-park-immersive-pov`
 
 One plan for managing the park from above and experiencing the same live world from within. IPD and WILD-17 are merged; preserve all historical IDs and completed work. POV-06, ride POV, WILD-05, ORG-ASSET and VAL remain referenced, separate foundations.
 
@@ -3342,7 +3342,9 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### Phase 4 — Advanced immersive foundations (Codex)
 
-**Planned** · `imp-04`
+**Foundation and scoped pilots implemented in v0.5.571; live acceptance pending** · `imp-04`
+
+- Water Blaster Race uses a fixed station with bounded look. The automated walkable fixture covers the counter and exit. The moving fixture follows actual Ferris Wheel seat poses with an upright camera. Ride boarding and detailed interiors remain expansion work.
 
 - 4A — Extend existing interaction sessions and local anchors. Optional independent fixed, walkable and moving modes; authored local position, rotation/elevation, look limits, entry/exit/return anchors and eligibility. Press E to enter, Escape/Done to return. Fixed mode snaps to a position, disables translation, permits look/input; no interior needed. Buildings can offer multiple interaction points, including inside walkable areas. One active session, safe cancellation, closure/removal/move handling and validated public return; no failed-entry charges/rewards.
 - 4B — Walkable areas: building owns optional local floor polygon/grid, simple walls/obstacle bounds, entrance/exit and counter anchors. Garden Restaurant example: enter, walk among tables to the counter, look around and leave; kitchen/staff-only zones blocked. E-based entry acceptable initially; seamless doors later. Bounded local collision for one active player only, reuse existing transforms and movement, no physics engine or NPC routing changes. No runtime cost outside active player session.

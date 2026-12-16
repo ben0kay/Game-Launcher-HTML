@@ -460,7 +460,15 @@ Give future windows, doors and furniture fixed dimensions in world units. Repeat
 
 ### Immersive POV detail
 
-Planning reference: [Major Plan 12](../ROADMAP.md#major-plan-12--immersive-pov--playable-park-experience) consolidates IPD and WILD-17. Phase 4 is planned, not a current API. Fixed interaction positions, optional walkable local areas and moving ride anchors are independent capabilities; co-locate unique declarations only as needed. Preserve existing provider/visual contracts until implementation.
+### Building-local visitor interactions
+
+Register the building's provider with the existing Play as a Visitor setup. Offer eligible candidates through the existing frontage or ride access index. Each candidate can choose its own `space(candidate)`, so one building can expose multiple interaction modes. Keep dimensions and unique anchors with the building's provider. Use `ParkVisitorPlay.space(...)` with a frame `{x,z,y,dx,dz}` at the footprint center. Take `dx,dz` from the building's cardinal outward direction, use `y` for base elevation, and author X/Y/Z in world units relative to that frame, with +Z toward the frontage. Angles are radians.
+
+- Use `mode:'fixed'`, an `entry:{x,y,z,heading,pitch}`, and optional `look:{yaw,minPitch,maxPitch}`. Reuse the existing simulation admission and session controls. Water Blaster Race is the live example.
+- Use `mode:'walkable'` with an entry, rectangular `bounds:{minX,maxX,minZ,maxZ}` and optional rectangular `obstacles`. Add `points` with local `anchor` and `instructions`, plus either an `action` passed to the session's `input` or `exit:true`. Mark internal prompts near player eye level. Keep the floor and obstacles aligned with the building's visible art at every quality tier.
+- Use `mode:'moving'` with `seat:()=>ParkRideMotion.seat(ride,slot,carrier)` for a currently valid attachment. The camera follows world XYZ and heading with an upright horizon. Return null when the pose is unavailable. The provider owns admission, slot reservation and egress. IMP-04 leaves public boarding to the ride integration phase.
+
+Supply an optional local `exit` on public paving. Entry validates the return before `start`; without an authored exit the original path position is used. The walking controller revalidates the exit, falls back to the original position and ends POV if neither remains usable. In `valid()` or `result()`, recheck the original building identity, position, rotation and operation, and release any reservation in `cancel()`. Keep gameplay and payment in the existing provider/session. See the visitor-play regression fixture for a minimal counter and an actual moving seat sample.
 
 **Mandatory immersive reuse gate (all new or modified POV assets).** Before authoring an immersive employee, prop, held object or effect, inspect the existing registered immersive descriptors and shared model library. Reuse actual cached geometry wherever the shape is identical; sharing a helper alone does not guarantee shared GPU buffers.
 

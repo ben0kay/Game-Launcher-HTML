@@ -1,6 +1,7 @@
 'use strict';
 
 const ParkWaterBlasterPlay=(()=>{
+ const Play=typeof ParkVisitorPlay!=='undefined'?ParkVisitorPlay:require('./visitor-play.js');
  const id='carnival_water_blaster';
  const station={slot:1,z:.76,y:.15,pitch:-.11};
  const shotsToFill=12;
@@ -29,19 +30,17 @@ const ParkWaterBlasterPlay=(()=>{
    if(quote(candidate,wallet).reason)return null;
    const player=sim.startWalkUp(game,node,isOpen(),wallet,pay,station.slot);
    if(!player)return null;
-   const {front}=game;
-   const position={...carnival.local(front,carnival.stationX(game.width,game.def.capacity,player.slot),station.z),
-    y:station.y,heading:Math.atan2(-front.dx,-front.dz),pitch:station.pitch};
+   const {x,z,rot}=game.build;
    let shots=0;
    return {
-    position,
     input(action){
      if(action!=='primary'||!sim.playWalkUp(game,player,(shots+1)/shotsToFill))return false;
      shots++;return true;
     },
     view:()=>({name,instructions:game.time>0?'Tap Space to fill the meter · Esc to leave':'Get ready · Esc to leave',progress:player.progress}),
     result(){
-     if(!player.result&&(!isOpen()||!sim.available(game)))sim.leaveWalkUp(game,player,'unavailable');
+     if(!player.result&&(!isOpen()||!sim.available(game)||!sim.frontageAt(node)?.includes(game)||
+      game.build.x!==x||game.build.z!==z||game.build.rot!==rot))sim.leaveWalkUp(game,player,'unavailable');
      if(player.result==='won')return {message:'Target filled · 1 golden ticket earned',tickets:1};
      if(player.result==='finished')return {message:'Time’s up'};
      if(player.result)return {message:'The booth closed'};
@@ -50,7 +49,13 @@ const ParkWaterBlasterPlay=(()=>{
     cancel:()=>sim.leaveWalkUp(game,player)
    };
   }
-  return {id,nearby,quote,start};
+  function space({game}){
+   return Play.space({mode:'fixed',frame:game.front,
+    entry:{x:carnival.stationX(game.width,game.def.capacity,station.slot),z:station.z,
+     y:station.y,heading:Math.PI,pitch:station.pitch},
+    look:{yaw:Math.PI/3,minPitch:-Math.PI/4,maxPitch:Math.PI/4}});
+  }
+  return {id,nearby,quote,start,space};
  }
  return {create};
 })();
