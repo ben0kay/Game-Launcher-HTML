@@ -381,6 +381,7 @@ const ParkResearchPanel=(()=>{
   const blocked=()=>doc.hidden||!!doc.querySelector('dialog[open],#research-notice:not([hidden])');
   const mainKey=category=>JSON.stringify([category]);
   const groupKey=(category,key)=>JSON.stringify([category,key]);
+  const assetKey=(category,id)=>JSON.stringify([category,'asset',id]);
   function stopWatching(){
    if(pending.size||!watching)return;
    watching=false;intersections.disconnect();overlays.disconnect();
@@ -449,20 +450,26 @@ const ParkResearchPanel=(()=>{
     const button=root.querySelector('[data-cat="'+key+'"]');
     if(!button)continue;
     const matches=(entry.groups??[]).filter(g=>g.ids.some(revealed));
-    if(!matches.length&&!(entry.ids??[]).some(revealed))continue;
+    const assets=new Set([...(entry.ids??[]),...matches.flatMap(g=>g.ids)].filter(revealed));
+    if(!assets.size)continue;
     queue(mainKey(key),button);
     for(const g of matches)queue(groupKey(key,g.key));
+    for(const id of assets)queue(assetKey(key,id));
    }
   }
   function group(category,key,button){
    const record=pending.get(groupKey(category,key));
    if(record)attach(record,button);
   }
+  function asset(category,id,button){
+   const record=pending.get(assetKey(category,id));
+   if(record)attach(record,button);
+  }
   function reset(){
    for(const record of pending.values())detach(record);
    pending.clear();stopWatching();
   }
-  return {notify,group,reset};
+  return {notify,group,asset,reset};
  }
  return {create,createNotice,createUnread,createCatalogueGlow};
 })();

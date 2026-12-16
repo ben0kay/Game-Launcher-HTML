@@ -611,6 +611,7 @@
    }
    row.dataset.build=id;row.setAttribute('aria-pressed','false');
    row.addEventListener('click',()=>choose(id));
+   catalogueGlow.asset(category,id,row);
   }else {row.disabled=true;row.title=name+' · '+subtitle;}
   row.append(art,text);
   if(!id||!M.canFavorite(id))return row;

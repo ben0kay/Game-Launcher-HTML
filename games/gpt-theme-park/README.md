@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.627
+# GPT Theme Park — v0.5.628
+
+Catalogue asset highlights — v0.5.628: extend the existing discovery glow to individual public asset cards using the same visibility-aware three gold pulses (or steady reduced-motion tint). Independent pending asset records wait until the matching canonical category card is visible, resume after rebuilds and scrolling, and reset with park lifecycle. No purchase replay, new polling, save data or simulation changes. Browser verification pending.
 
 Focused Astra profiler — v0.5.627: Debug → Profiler → Recording scope offers Full (default), Visitor logic, Crowd rendering and combined. Focused captures pass only the selected sinks, skip unrelated timing calls, automatically enable rotating 1-in-32 visitor detail and exact decision counters when selected, retain exact forced needs counts and sampled routine integration by cause; externally triggered flushes are counted but not individually timed. Crowd breakdown adds reconciliation, CPU mesh submission and GPU instance packing; breakdown rows may nest and must not be summed. GPU queries are omitted in visitor-only capture and whole-scene in crowd/full. Unmeasured categories are omitted (UI dash); other includes unmeasured callback work. Full mode remains comparable at the top-level. No gameplay or save changes. Focused synthetic checks; browser and overhead validation pending.
 
