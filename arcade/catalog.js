@@ -11147,116 +11147,109 @@ const GAMES = [
         ]
       },
       {
-        "id": "gpt-park-foundational-performance",
-        "title": "Major Plan 9 — Foundational Performance & Engine Simplification",
-        "description": "Replace avoidable work at its source before adding optimization layers. Five ordered passes target atlas allocation, crowd preparation, contact shadows, visitor simulation and genuinely shared geometry. Aim toward 5,000 visitors at 60 FPS on desktop without sacrificing appearance, gameplay or mobile compatibility; measure rather than promise.",
-        "preamble": "Build upon the existing GPT Theme Park. Read the current implementation and previous PERF benchmark history first. Prefer removing redundant work, simplifying existing algorithms and reusing foundations over adding caches, schedulers, migration layers or parallel systems. Preserve gameplay, deterministic decisions, stable IDs, saves, character variety, poses, accessibility, lighting, close-up detail, desktop/mobile and offline behavior. Keep files organized by responsibility and preserve CPU fallback and appropriate device memory limits. Implement only the selected phase. Use existing diagnostics and controlled warmed A/B captures at matching population, park, camera, viewport, graphics and speed. Measure CPU costs, frame intervals, uploads, memory and draw calls; do not confuse CPU submission with GPU execution. Keep reversible experimental comparisons until validated; remove redundant paths only when evidence supports removal. Update relevant docs, tests and offline versions, report actual checks and unresolved verification.",
+        "id": "gpt-park-astra-performance",
+        "title": "Major Plan 9 — ASTRA Performance & Scalability",
+        "description": "Astra’s independent audit supersedes FOUND as the active performance plan. Preserve Original movement and existing simulation/visual quality; eliminate redundant work and measure each independently reversible phase.",
+        "preamble": "Build upon the existing game rather than recreating it. Read latest main, root/local AGENTS.md, lessons learned.md, relevant runtime/delivery standards, and games/gpt-theme-park/docs/ASTRA-PERF-01.md. Keep Original movement, current 2D thresholds, optional needs modes, spatial indexes, GPU crowd system, saves, provider ownership, deterministic RNG, mobile fallback and simulation semantics. Implement only the selected phase. Use matched warmed A/B tests; distinguish CPU callback, GPU execution and presented FPS. No new persisted state, release dependency or permanent per-frame diagnostics. Reject gameplay divergence or regressions; report actual checks and limitations.",
         "phases": [
           {
-            "id": "found-01",
-            "title": "FOUND-01 — Correct atlas allocation at the source",
+            "id": "astra-perf-02a",
+            "title": "ASTRA-PERF-02A — Capture attribution & profiler accuracy (Codex)",
             "items": [
-              "Inspect rendering/gpu-crowd.js and the latest atlas counters. Replace small-page allocation driven only by newly missing templates with demand-aware progressive capacity per compatible geometry group (for example 8/16/32/64/128), bounded by the selected page capacity, actual texture dimensions and total memory budget. Avoid over-reserving rare groups; retain existing exact templates and single instance upload.",
-              "Prefer straightforward allocation and reuse rather than adding full-page migration or merging. Reassess existing sparse-page compaction and remove it if controlled arrival/departure/zoom tests show it is redundant; keep it only if evidence justifies the cost. Avoid a second atlas or per-visitor renderer.",
-              "Test gradual arrivals as well as batch arrivals, departures, LOD changes, fallback, allocation failures, reset/context loss and mobile limits. Compare warmed 5,000-visitor captures at 256 MiB with fixed camera; measure actual page capacity distribution, groups, occupancy, GPU/CPU instances, draw calls, upload calls, memory and frame times."
+              "Prerequisites: Existing SIM-PROF; ASTRA-PERF-01. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A11, A01).",
+              "Extend debug/performance.js with nearest-rank P99 drawn intervals and existing per-callback visitor steps, population changes, atlas prune/upload, fallback, HUD and rebuild data on slow rows. Preserve exclusive nesting, sample labels, postFrame boundaries and unsupported GPU behavior.",
+              "No new population scans, always-on timers or gameplay changes. Optional capture-only counters for node decisions, provider candidates and unchanged queue samples at existing call sites. Compare off/basic/detailed and Chrome traces with identical seeds; isolate thought subscription using matched controls. Do not scale raw sampled timings into exclusive costs.",
+              "Test duplicate timestamps, paused callbacks, missing counters, profiling off, RNG parity and paired overhead; no extra work outside capture beyond existing guards."
             ]
           },
           {
-            "id": "found-02",
-            "title": "FOUND-02 — Simplify shared crowd preparation",
+            "id": "astra-perf-02b",
+            "title": "ASTRA-PERF-02B — Stationary queue pose optimization (ChatGPT)",
             "items": [
-              "Inspect rendering/crowd.js, rendering/gpu-crowd.js and assets/models/characters/templates.js. Profile the existing shared crowd work separately from actual CPU fallback geometry; the 4.82 ms crowd metric includes visibility, active IDs, LOD, template lookup and fallback filtering, not just mesh packing.",
-              "Eliminate redundant population traversals, repeated template/entry lookups, needless allocations and unconditional statistics where safe. Reuse existing visibility/LOD and lifecycle data; tie pruning to actual population/object identity changes where reliable. Do not add a parallel cache or scheduler merely to hide duplicate work.",
-              "Preserve conservative culling, protected detail, hysteresis and transition budget, active/offscreen template lifetime, CPU/GPU parity, simulation independence, draw order and paused/reset behavior. Verify departures, ID reuse, seated/riding guests, staff, mobility aids and failed GPU draws. Measure individual stages with existing profiler and compare warmed captures."
+              "Prerequisites: 02A; existing ride queue ownership. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A03).",
+              "Extend simulation/rides/rides.js advanceQueue. Skip geometry sampling only for unchanged queue distance with a known valid pose on the same lane. Invalidate on entry, lane replacement, redirect or external pose reassignment. Consider segment cursor only if moving lanes still dominate.",
+              "Preserve patience rolls, feedback, order, admission, spacing, boarding, evacuation, accessibility and Original movement.",
+              "Compare seeded straight and winding full queues step by step: position, heading, wait, RNG, accessible seats, forced exits, abandonment and dispatch. Report eliminated samples and callback tails."
             ]
           },
           {
-            "id": "found-03",
-            "title": "FOUND-03 — Reuse visitor contact-shadow geometry",
+            "id": "astra-perf-02c",
+            "title": "ASTRA-PERF-02C — Ordered building animation candidates (ChatGPT)",
             "items": [
-              "Inspect rendering/shadows.js, scene.js and shared mesh-buffer/shader contracts. Separate guest contact-shadow work from static contact and sun shadows. Verify the repeated six-vertex patch generation, packing and upload cost before changing it.",
-              "Replace repeated guest patch geometry with a reusable quad and compact instance position/size/weight data using the existing instancing and buffer foundations where supported. Preserve exact patch coordinates, stencil/blend/depth ordering, contact strength, sun-pass exclusion and eligibility. Retain a compatible fallback; do not introduce a new shadow engine or change visual quality.",
-              "Test visible/hidden/riding/seated/elevated characters, staff, lighting, quality presets, camera edges, desktop/mobile and unsupported GL. Compare shadow CPU time, uploaded bytes, draw calls and screenshots; the existing 4.12 ms includes other shadow work and is not a guaranteed saving."
+              "Prerequisites: 02A; existing scene synchronization. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A08).",
+              "In rendering/scene.js and static-chunks.js, build an ordered list of construction and motion candidates during existing synchronization. Read current activity, highlights and eligibility at draw time. Avoid per-draw passive scenery and paving checks.",
+              "Profile selection, path effects, carnival animation and shadows separately. Consider conservative whole-object bounds only if chunk submission matters; preserve cached geometry, water and sun shadows.",
+              "Compare 325/2,000/5,000 records with matched motion counts; verify completion without placement, upgrades, CCTV, previews, linked selection, water, shadows and day/night; fewer checks at 2,000 builds and identical output."
             ]
           },
           {
-            "id": "found-04",
-            "title": "FOUND-04 — Reduce unnecessary visitor simulation work",
+            "id": "astra-perf-03a",
+            "title": "ASTRA-PERF-03A — Visitor bookkeeping & allocations (Codex)",
             "items": [
-              "Inspect simulation/visitors/visitors.js, shared needs, activity/provider, routing and movement foundations. Measure real 5,000-guest work, including substeps, activity lookups, cooldown updates, departure checks, repeated array filtering/allocation and transport group checks; avoid optimizing speculative hotspots.",
-              "Simplify redundant operations in existing loops, reuse resolved activity data when valid and avoid unnecessary allocations/whole-population scans. Preserve tick semantics, RNG call order, decision timing, provider ownership, needs, pathing, queues, spending, departures and staff interactions. Do not add multithreading, new AI scheduling or caches without evidence.",
-              "Use seeded behavior and lifecycle regressions plus identical-population simulation-only and full-render captures at matching speed and conditions. Compare CPU per simulation step as well as per frame; distinguish simulation substep workload from rendering FPS. No balance or gameplay changes."
-            ],
-            "subphases": [
-              {
-                "id": "found-04a",
-                "title": "FOUND-04A — Visitor simulation profiling",
-                "items": [
-                  "Measure arrival/transport, activity ticks, visitor loop and cleanup separately; report simulation substeps and visitor updates per capture. Sample individual visitor cooldown, needs, departure, movement/decision and thought costs using the existing profiler, without changing update order or RNG. Distinguish sampled CPU timings from full-frame timings and keep profiling inactive outside diagnostics."
-                ]
-              },
-              {
-                "id": "found-04b",
-                "title": "FOUND-04B — Remove redundant visitor processing",
-                "items": [
-                  "Skip zero cooldown writes, avoid allocating a replacement population array when nobody leaves, reduce repeated transport membership scans, and replace temporary need lists with direct comparisons. Preserve existing activity order, tie-breaking, RNG, provider ownership, path movement and departure semantics."
-                ]
-              },
-              {
-                "id": "found-04c",
-                "title": "FOUND-04C — Simplify shared needs calculations",
-                "items": [
-                  "Reuse immutable balance constants and the current personality/profile values; avoid calculations whose result is already known, without caching mutable visitor tuning or changing arithmetic, rates, elapsed time, service events or shared staff needs. Verify exact seeded needs and visitor lifecycle parity."
-                ]
-              },
-              {
-                "id": "found-04c-1",
-                "title": "FOUND-04C.1 — Isolate profiler overhead and refine transport checks",
-                "items": [
-                  "Keep coarse visitor timings and update counts in all captures; make rotating detailed per-visitor timing an explicit default-off debug switch. Avoid clock calls for individual visitors when disabled. Compare identical warmed captures with detailed profiling off and on before changing brain frequency.",
-                  "Keep transport membership checks tick-local. Use the original short-circuit search for a single query and build a membership snapshot only if another query is needed; invalidate on unload. Preserve seeded visitor state, provider ordering and RNG.",
-                  "Move the existing GPU character atlas budget to persistent device-local Graphics settings, default 256 MiB on all devices. Preserve allowed budget choices, validation, actual allocation limits, CPU fallback and existing atlas reuse/shrink behavior. Graphics presets must not overwrite the independent budget; Reset Settings restores 256 MiB. Keep page capacity in Debug. No staggered brain updates in this phase."
-                ]
-              },
-              {
-                "id": "found-04d",
-                "title": "FOUND-04D — Experimental staggered brain updates",
-                "items": [
-                  "D.1 / D.1B — Owner-approved experimental Debug selector: Original (every simulation step, default), 20 Hz, 10 Hz and 5 Hz for every existing visitor needs profile. Stagger by stable visitor ID and simulation elapsed time. Preserve full-rate movement, staff, service/ride effects, thought and departure timers, and decision rules. Flush accrued needs using their previous profile before profile changes, decisions, thoughts, due departure checks, shared needs events, removal and mode changes; use weighted scenery exposure. Preserve null profiles and immediate critical needs and closure behavior. Report actual needs calls, flushes and deferred updates.",
-                  "D.2 — Defer any routine destination reconsideration throttling until D.1 device captures and gameplay checks justify it; preserve immediate critical events, queue/admission/boarding/service transitions and existing provider ownership. No permanent frequency change until FOUND-04E validation."
-                ]
-              },
-              {
-                "id": "found-04e",
-                "title": "FOUND-04E — Controlled behavior and performance validation",
-                "items": [
-                  "Compare seeded behavior, queue waits, service choice, satisfaction, spending, departures, staff interactions and closure safety across speeds and desktop/mobile. Measure 2,000 and 5,000 visitors with matching park/camera/settings, simulation-only and full rendering; report CPU per step and per frame. Keep or reject experimental staggering based on actual results.",
-                  "LITTER-06 handoff: include a matched warmed park with active takeaway waste, overlapping litter/full-bin influence, working janitors, recycling delivery and toilet sanitation at 1,000 visitors first, then 2,000–5,000 as stretch cases. Measure actual desktop/mobile CPU/frame and FPS using existing profiler tools; compare against the same clean-park scenario and unchanged needs mode. Record exposure/needs, waste scan/route work and device limitations; do not add another litter development phase."
-                ]
-              },
-              {
-                "id": "found-04f",
-                "title": "FOUND-04F — Configurable visitor movement frequency & interpolation",
-                "items": [
-                  "Implemented experiment in v0.5.368 · device validation pending",
-                  "Codex owner — single-pass implementation/verification handoff. Read latest main, root/local AGENTS.md, lessons learned.md, this phase and docs/visitor-walking-frequency.md. The experimental implementation already landed in v0.5.368; audit and reuse it, fix only proven gaps, and complete the remaining verification. Do not recreate the feature or begin FOUND-05.",
-                  "1 — Debug controls: retain Debug → Profiler Visitor Movement Frequency: Original (existing frame-driven steps, default) / 30 / 20 / 15 Hz and independent Movement Interpolation On/Off (enabled by default for reduced modes). Verify live switches and Restore Defaults without restarting. Keep the existing visitor needs frequency selector independent. Do not reduce main simulation or render frequency, visitor thinking/decisions, needs, staff, transport, gate/security/departure or managed queue/service/ride motion.",
-                  "2 — Movement scheduling: audit simulation/visitors/visitors.js, walking-frequency.js, shared ParkMovement helpers, stage transitions and frame-loop. Accumulate eligible public walking in simulation seconds and preserve distance, stamina-dependent pace, route and elapsed time; stagger by stable visitor ID without extra RNG, per-guest allocation, duplicate movement engine or additional population traversal. Bound catch-up work, distinguish target from effective cadence, and do not silently lose valid elapsed time. Reconcile at waypoint arrivals, reroutes, path edits, gate admission/payment, facility/queue entry, boarding and departure; preserve immediate critical transitions, valid targets and existing provider ownership. Never replay walking through removed paths or stale reservations; document any bounded timing or seeded-behavior differences.",
-                  "3 — Visual interpolation: retain one shared bounded render-only presentation pose for positions, headings and walking animation, consumed by CPU/GPU crowd preparation, contact shadows, held items, selection/picking, markers and thought bubbles. Authoritative coordinates drive gameplay and template identity. No interpolation across teleports, boarding/unboarding, new/removed guests or route discontinuities. Reset/reconcile on pause/resume, frequency/speed changes, hidden-tab recovery, network edits and load/reset. Preserve the exact Original path apart from live-switch reconciliation; no save fields, forced 30 FPS cap, extra per-frame geometry rebuilds or GPU upload passes.",
-                  "4 — Profiler: verify selected/effective movement cadence, actual/deferred walking calls, immediate boundary flushes, accumulated eligible time, movement CPU and interpolation CPU in the existing copyable report. Keep timing/counters lightweight and capture-scoped. Report sampled estimates accurately; do not assume fewer calls guarantee net CPU or FPS improvement.",
-                  "5 — Verification: run node tests/test-gpt-theme-park-walking-frequency.cjs --scale and focused lifecycle, movement, CPU/GPU, startup and save regressions. Check walking speed/distance, corners, admissions, queue and ride transitions, closure/exit, demolition/rerouting, pause, acceleration, low FPS, live switches, hidden-tab recovery, Original parity and backward saves. Use FOUND-04E warmed matched 1,000/2,000/5,000-visitor cases, Original vs 30 Hz first, then 20/15 Hz and interpolation on/off; hold park, camera, viewport, speed, needs mode and graphics constant. Record actual FPS, p95 frame interval, CPU/frame and movement/interpolation cost, desktop/mobile visual continuity where accessible. Distinguish headless workloads from device captures; do not claim FPS gains or unperformed checks.",
-                  "6 — Delivery: preserve modular shared contracts, performance and existing game behaviour. Document any verified fixes and reusable hooks in README, AGENTS.md and the walking experiment guide; keep roadmap and Arcade Ideas aligned, add one in-game release note, run focused checks and node core/check.cjs, verify CI and push to main without force. Keep Original default until real performance and visual evidence supports a change. Leave device validation pending if inaccessible; do not begin FOUND-05."
-                ]
-              }
+              "Prerequisites: 02A; existing visitor factory and walking-frequency harness. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A01).",
+              "Compare identical seeded visitors with no subscriber, no-op onThoughtChange and normal change listener. Profile allocations around checkDeparture and move with instrumentation off; verify attribution before changing code.",
+              "Only if confirmed, test shared accessor pair or prototype preserving direct provider writes, own-field enumeration, backing value, change ordering, save compatibility and removal. Independently test skipping redundant clean/dry snapshots and inactive timer writes only with proven invariants. Keep tile-entry exposure, critical timing, Original movement, time and needs semantics; no broad state skip.",
+              "Report matched allocations and CPU, failed hypotheses, seeded state and notifications. Accept only better mixed-park P95 without shifting cost."
             ]
           },
           {
-            "id": "found-05",
-            "title": "FOUND-05 — Evaluate genuinely shared character geometry",
+            "id": "astra-perf-03b",
+            "title": "ASTRA-PERF-03B — Destination selection & candidate lists (Codex)",
             "items": [
-              "Audit per-visitor baked mesh templates in assets/models/characters/templates.js and body, hair, clothing, staff and equipment builders. Quantify unique geometry families, duplicated geometry/colour data and potential savings after FOUND-01–04.",
-              "Prototype shared compatible geometry with per-instance appearance parameters for colours, scale and proportions where exact or acceptable verified parity is achievable. Reuse current builders, shader/material contract and buffer lifecycle; preserve individual hairstyles, clothing, body shapes, close-up detail, mobility aids, seated/ride poses and staff uniforms. Do not quantize appearances or pad geometry blindly.",
-              "Compare memory, template generation, batch count, GPU/CPU time and screenshots against the existing exact-template path. Proceed with replacement only if measured gains justify architectural complexity; otherwise retain the simpler existing renderer and document findings. Keep WebGL/mobile fallback and save compatibility."
+              "Prerequisites: 02A; 03A baseline; existing provider registry. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A04).",
+              "Maintain ordered service candidate lists during existing sync, indexed by static effects where useful. In built-in-activities.js, shops.js, amenities.js, rides.js and urgency.js, fuse equivalent filters and reuse a no-seat result within the same decision only if eligibility and retry semantics match.",
+              "Keep live price, inventory, capacity, reservations, weather, family overrides, nearest ties, weighted rides, demand accounting, RNG and channel order. No globally cached final eligibility or nearest-only shortcuts. Measure calls and candidate counts before adding an index.",
+              "Compare Visitor Lab and live seeded plans, RNG, demand misses and destinations with 1/16/64/128 providers and blocked paths."
+            ]
+          },
+          {
+            "id": "astra-perf-04a",
+            "title": "ASTRA-PERF-04A — Pathfinding rebuild spikes (Codex)",
+            "items": [
+              "Prerequisites: 02A; may move immediately after 02A for edit stalls. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A02).",
+              "Reuse visitors.js graph and route-choice.js. Cache ordered adjacency once per graph identity after auditing consumers for mutation. Initially retain traversal per distinct root and measure duplicate roots separately. Do not persist caches or retain obsolete graphs.",
+              "Keep canonical next hops, sparse equal choices, previous-map reuse, precise waypoints, gate order, providers and synchronous safety. No cross-park cache or publishing invalid routes.",
+              "Compare complete distance, next, reachability and equal choices for 1/16/64/128 destinations on fresh and retained graphs, append, split, disconnect, reopen, demolish and load. Report cold sync P95 and retained bytes."
+            ]
+          },
+          {
+            "id": "astra-perf-04b",
+            "title": "ASTRA-PERF-04B — Population changes & cache reconciliation (Codex)",
+            "items": [
+              "Prerequisites: 02A; existing visitor/staff lifecycle. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A05).",
+              "Start with app.js worldPeople. Eliminate repeated concatenation on unchanged staffed draws without new membership sweeps. Preserve visitor-first order, same-ID replacement, hidden people, picking, CCTV, save reload and removal. Keep renderer fallback reconciliation.",
+              "Independently audit every writer of gone before conditional cleanup; retain final sweep if coverage is incomplete. Later feed exact add/remove changes into existing caches with fallback on reset/ownership change. Measure before changing atlas pruning.",
+              "Test no-staff, hire/fire, expulsion, medical removal, families, simultaneous replacement, CCTV and load. Report churn P99, allocations, prune passes, bytes and retaining paths; no stale identities."
+            ]
+          },
+          {
+            "id": "astra-perf-04c",
+            "title": "ASTRA-PERF-04C — Crowd rendering & camera transition spikes (Codex)",
+            "items": [
+              "Prerequisites: 02A; 04B baseline where applicable. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A07).",
+              "Instrument rendering/crowd.js, characters/templates.js and gpu-crowd.js for template misses, new appearances, partial/singleton pages, eviction, compaction, group churn, upload and CPU fallback. Correlate slow callbacks.",
+              "Run warm hold, dense pan into unseen arrivals, overview return and park swaps. Reuse candidate arrays by group only if allocation evidence justifies it. Prefer lifecycle retirement over atlas flushing at every zoom; verify retained CPU references separately from texture bytes; no assumed leak.",
+              "Lower zoom P99 without missing bodies, selection changes or fallback regression; report matched CPU/GPU, upload and retention metrics."
+            ]
+          },
+          {
+            "id": "astra-perf-05",
+            "title": "ASTRA-PERF-05 — Overview rendering & periodic work (Codex)",
+            "items": [
+              "Prerequisites: 02A; 04C when relevant. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A06, A09).",
+              "Measure actual offscreen marker share before projected-extent culling; protect minimum size, pose and selected guests. Cache decoded RGB only if supported by sampling. If upload-bound, trial shared instanced quad with compact position/scale/colour and existing fallback. Keep 4.5%/5.5% hysteresis and simulation.",
+              "Trace periodic tasks for 60 seconds including panels, maintenance, incidents, rollover and construction. Offset only independent cosmetic/UI refresh if coincidence is confirmed; preserve economic timestamps, approval, completion, dispatch, pricing and safety.",
+              "Compare CPU, valid GPU, bytes, image edges, rotation, 4.4/5.0/5.6% transitions, staff, selected guests, merchandise, mobile and unsupported WebGL; preserve simulation hashes."
+            ]
+          },
+          {
+            "id": "astra-perf-06",
+            "title": "ASTRA-PERF-06 — Experimental large-population architecture (Codex)",
+            "items": [
+              "Prerequisites: Earlier phases measured; 10,000+ still fails. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings Long-term experiment).",
+              "Prototype compact numeric storage for one proven hot field group or off-thread immutable routing only if measurements justify it. Preserve renderer, activity ownership, simulation and RNG.",
+              "Routing experiment: versioned graph snapshots, typed results, stale revision rejection and synchronous fallback; include serialization, transfer, sync, duplication and wait costs. Do not move mutable visitor loop to worker or rewrite engine.",
+              "Accept only net main-thread savings with seeded, save and mobile parity; retain simpler path if inconclusive. No release dependency or permanent experimental diagnostics."
             ]
           }
         ]

@@ -2731,7 +2731,115 @@ Queue/access shortcut polish (v0.5.381): double-click an existing queue's public
 
 Desktop placement controls (v0.5.110): wheel always zooms, middle-button horizontal drag rotates the preview in 90° steps using the existing orientation capability, and MMB does not pan during placement. Left-drag pan, right-drag orbit, existing selection gestures and mobile controls remain intact.
 
-## Major Plan 9 — Foundational Performance & Engine Simplification
+<a id="major-plan-9--foundational-performance--engine-simplification"></a>
+
+## Major Plan 9 — ASTRA Performance & Scalability
+
+**ASTRA-PERF-01 — completed read-only audit, 15 December 2026.** [Full independent audit: benchmarks, source locations, risks, validation protocol and original Codex prompts](docs/ASTRA-PERF-01.md). Replaces FOUND as the active plan; earlier implementation history remains below. No gameplay or FPS claim from this planning change.
+
+Astra’s independent audit supersedes FOUND as the active performance plan. Preserve Original movement and existing simulation/visual quality; eliminate redundant work and measure each independently reversible phase.
+
+Build upon the existing game rather than recreating it. Read latest main, root/local AGENTS.md, lessons learned.md, relevant runtime/delivery standards, and games/gpt-theme-park/docs/ASTRA-PERF-01.md. Keep Original movement, current 2D thresholds, optional needs modes, spatial indexes, GPU crowd system, saves, provider ownership, deterministic RNG, mobile fallback and simulation semantics. Implement only the selected phase. Use matched warmed A/B tests; distinguish CPU callback, GPU execution and presented FPS. No new persisted state, release dependency or permanent per-frame diagnostics. Reject gameplay divergence or regressions; report actual checks and limitations.
+
+### Shared validation and ordering
+
+- Begin 02A, 02B, 02C. For crowded parks prioritize 03A/04B according to traces; for edit stalls move 04A immediately after 02A. Otherwise follow Astra's order. Each phase independently testable and reversible.
+- Follow section 5 of the audit: immutable small/large mixed saves, 1,000/2,000/5,000 guests plus disposable 10,000/20,000 harness runs; matched cameras at 25%, 5.6%, 4.4% and both directions at 5%; Original movement, fixed needs mode, active/paused, churn, path edits, zoom, CCTV and POV. Warm 60 seconds; at least five paired AB/BA trials for important comparisons; separate detailed capture and browser trace. Actual desktop/phone where available; no headless-to-device FPS claim.
+- Record CPU/frame and per-step, P50/P95/P99/max intervals, missed refreshes, GPU validity, population/stage counts, uploads, memory, allocations and parity. Preserve queue order, needs, decisions, RNG, routes, economy, incidents, saves and presentation. Include outstanding PERF/FOUND and LITTER-06 validation as relevant; no parallel engine/profiler.
+
+### ASTRA-PERF-02A — Capture attribution & profiler accuracy (Codex)
+
+**Planned** · `astra-perf-02a`
+
+- Prerequisites: Existing SIM-PROF; ASTRA-PERF-01. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A11, A01).
+- Extend debug/performance.js with nearest-rank P99 drawn intervals and existing per-callback visitor steps, population changes, atlas prune/upload, fallback, HUD and rebuild data on slow rows. Preserve exclusive nesting, sample labels, postFrame boundaries and unsupported GPU behavior.
+- No new population scans, always-on timers or gameplay changes. Optional capture-only counters for node decisions, provider candidates and unchanged queue samples at existing call sites. Compare off/basic/detailed and Chrome traces with identical seeds; isolate thought subscription using matched controls. Do not scale raw sampled timings into exclusive costs.
+- Test duplicate timestamps, paused callbacks, missing counters, profiling off, RNG parity and paired overhead; no extra work outside capture beyond existing guards.
+
+### ASTRA-PERF-02B — Stationary queue pose optimization (ChatGPT)
+
+**Planned** · `astra-perf-02b`
+
+- Prerequisites: 02A; existing ride queue ownership. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A03).
+- Extend simulation/rides/rides.js advanceQueue. Skip geometry sampling only for unchanged queue distance with a known valid pose on the same lane. Invalidate on entry, lane replacement, redirect or external pose reassignment. Consider segment cursor only if moving lanes still dominate.
+- Preserve patience rolls, feedback, order, admission, spacing, boarding, evacuation, accessibility and Original movement.
+- Compare seeded straight and winding full queues step by step: position, heading, wait, RNG, accessible seats, forced exits, abandonment and dispatch. Report eliminated samples and callback tails.
+
+### ASTRA-PERF-02C — Ordered building animation candidates (ChatGPT)
+
+**Planned** · `astra-perf-02c`
+
+- Prerequisites: 02A; existing scene synchronization. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A08).
+- In rendering/scene.js and static-chunks.js, build an ordered list of construction and motion candidates during existing synchronization. Read current activity, highlights and eligibility at draw time. Avoid per-draw passive scenery and paving checks.
+- Profile selection, path effects, carnival animation and shadows separately. Consider conservative whole-object bounds only if chunk submission matters; preserve cached geometry, water and sun shadows.
+- Compare 325/2,000/5,000 records with matched motion counts; verify completion without placement, upgrades, CCTV, previews, linked selection, water, shadows and day/night; fewer checks at 2,000 builds and identical output.
+
+### ASTRA-PERF-03A — Visitor bookkeeping & allocations (Codex)
+
+**Planned** · `astra-perf-03a`
+
+- Prerequisites: 02A; existing visitor factory and walking-frequency harness. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A01).
+- Compare identical seeded visitors with no subscriber, no-op onThoughtChange and normal change listener. Profile allocations around checkDeparture and move with instrumentation off; verify attribution before changing code.
+- Only if confirmed, test shared accessor pair or prototype preserving direct provider writes, own-field enumeration, backing value, change ordering, save compatibility and removal. Independently test skipping redundant clean/dry snapshots and inactive timer writes only with proven invariants. Keep tile-entry exposure, critical timing, Original movement, time and needs semantics; no broad state skip.
+- Report matched allocations and CPU, failed hypotheses, seeded state and notifications. Accept only better mixed-park P95 without shifting cost.
+
+### ASTRA-PERF-03B — Destination selection & candidate lists (Codex)
+
+**Planned** · `astra-perf-03b`
+
+- Prerequisites: 02A; 03A baseline; existing provider registry. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A04).
+- Maintain ordered service candidate lists during existing sync, indexed by static effects where useful. In built-in-activities.js, shops.js, amenities.js, rides.js and urgency.js, fuse equivalent filters and reuse a no-seat result within the same decision only if eligibility and retry semantics match.
+- Keep live price, inventory, capacity, reservations, weather, family overrides, nearest ties, weighted rides, demand accounting, RNG and channel order. No globally cached final eligibility or nearest-only shortcuts. Measure calls and candidate counts before adding an index.
+- Compare Visitor Lab and live seeded plans, RNG, demand misses and destinations with 1/16/64/128 providers and blocked paths.
+
+### ASTRA-PERF-04A — Pathfinding rebuild spikes (Codex)
+
+**Planned** · `astra-perf-04a`
+
+- Prerequisites: 02A; may move immediately after 02A for edit stalls. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A02).
+- Reuse visitors.js graph and route-choice.js. Cache ordered adjacency once per graph identity after auditing consumers for mutation. Initially retain traversal per distinct root and measure duplicate roots separately. Do not persist caches or retain obsolete graphs.
+- Keep canonical next hops, sparse equal choices, previous-map reuse, precise waypoints, gate order, providers and synchronous safety. No cross-park cache or publishing invalid routes.
+- Compare complete distance, next, reachability and equal choices for 1/16/64/128 destinations on fresh and retained graphs, append, split, disconnect, reopen, demolish and load. Report cold sync P95 and retained bytes.
+
+### ASTRA-PERF-04B — Population changes & cache reconciliation (Codex)
+
+**Planned** · `astra-perf-04b`
+
+- Prerequisites: 02A; existing visitor/staff lifecycle. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A05).
+- Start with app.js worldPeople. Eliminate repeated concatenation on unchanged staffed draws without new membership sweeps. Preserve visitor-first order, same-ID replacement, hidden people, picking, CCTV, save reload and removal. Keep renderer fallback reconciliation.
+- Independently audit every writer of gone before conditional cleanup; retain final sweep if coverage is incomplete. Later feed exact add/remove changes into existing caches with fallback on reset/ownership change. Measure before changing atlas pruning.
+- Test no-staff, hire/fire, expulsion, medical removal, families, simultaneous replacement, CCTV and load. Report churn P99, allocations, prune passes, bytes and retaining paths; no stale identities.
+
+### ASTRA-PERF-04C — Crowd rendering & camera transition spikes (Codex)
+
+**Planned** · `astra-perf-04c`
+
+- Prerequisites: 02A; 04B baseline where applicable. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A07).
+- Instrument rendering/crowd.js, characters/templates.js and gpu-crowd.js for template misses, new appearances, partial/singleton pages, eviction, compaction, group churn, upload and CPU fallback. Correlate slow callbacks.
+- Run warm hold, dense pan into unseen arrivals, overview return and park swaps. Reuse candidate arrays by group only if allocation evidence justifies it. Prefer lifecycle retirement over atlas flushing at every zoom; verify retained CPU references separately from texture bytes; no assumed leak.
+- Lower zoom P99 without missing bodies, selection changes or fallback regression; report matched CPU/GPU, upload and retention metrics.
+
+### ASTRA-PERF-05 — Overview rendering & periodic work (Codex)
+
+**Planned** · `astra-perf-05`
+
+- Prerequisites: 02A; 04C when relevant. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A06, A09).
+- Measure actual offscreen marker share before projected-extent culling; protect minimum size, pose and selected guests. Cache decoded RGB only if supported by sampling. If upload-bound, trial shared instanced quad with compact position/scale/colour and existing fallback. Keep 4.5%/5.5% hysteresis and simulation.
+- Trace periodic tasks for 60 seconds including panels, maintenance, incidents, rollover and construction. Offset only independent cosmetic/UI refresh if coincidence is confirmed; preserve economic timestamps, approval, completion, dispatch, pricing and safety.
+- Compare CPU, valid GPU, bytes, image edges, rotation, 4.4/5.0/5.6% transitions, staff, selected guests, merchandise, mobile and unsupported WebGL; preserve simulation hashes.
+
+### ASTRA-PERF-06 — Experimental large-population architecture (Codex)
+
+**Planned** · `astra-perf-06`
+
+- Prerequisites: Earlier phases measured; 10,000+ still fails. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings Long-term experiment).
+- Prototype compact numeric storage for one proven hot field group or off-thread immutable routing only if measurements justify it. Preserve renderer, activity ownership, simulation and RNG.
+- Routing experiment: versioned graph snapshots, typed results, stale revision rejection and synchronous fallback; include serialization, transfer, sync, duplication and wait costs. Do not move mutable visitor loop to worker or rewrite engine.
+- Accept only net main-thread savings with seeded, save and mobile parity; retain simpler path if inconclusive. No release dependency or permanent experimental diagnostics.
+
+## Historical performance plan — FOUND (superseded by ASTRA-PERF)
+
+Former Major Plan 9 retained for implementation history, benchmark evidence and stable phase anchors/cross-references. Remaining FOUND proposals are no longer active assignments. FOUND-04E validation transfers to the ASTRA validation protocol; FOUND-04D.2, FOUND-03 and FOUND-05 are deferred unless evidence and owner approval justify revival. Existing implemented work and experiments remain intact.
 
 Replace avoidable work at its source before adding optimization layers. Five ordered passes target atlas allocation, crowd preparation, contact shadows, visitor simulation and genuinely shared geometry. Aim toward 5,000 visitors at 60 FPS on desktop without sacrificing appearance, gameplay or mobile compatibility; measure rather than promise.
 
