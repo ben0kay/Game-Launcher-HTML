@@ -18,7 +18,7 @@ const points=[{x:-2,y:1,z:-3},{x:2,y:2,z:-3},{x:2,y:3,z:3},{x:-2,y:1,z:3}];
 const circuit=T.createCircuit({points,width:8,depth:10});
 const placement=T.placementTimeline(circuit.samples,{groups:3,stagger:.25,duration:1.4});
 const presets=Presets.create({skyloop:C,mini_train:{...circuit,placement}});
-const future={id:'mini_train',cat:'rides',w:4,h:5,catalogueOrder:9,catalogueGroup:'scenic',construction:{profile:'track',trackPreset:'mini_train',finish:8}};
+const future={id:'mini_train',name:'Synthetic miniature train',description:'Track construction timeline fixture.',cost:100,height:4,cat:'rides',w:4,h:5,catalogueOrder:9,catalogueGroup:'scenic',construction:{profile:'track',trackPreset:'mini_train',finish:8}};
 const asset=Registry.create([future]).items.mini_train,cfg=asset.construction;
 presets.validate({mini_train:asset});
 assert.equal(presets.timelineFor(cfg),placement);

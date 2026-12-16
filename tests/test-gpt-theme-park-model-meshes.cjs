@@ -6,7 +6,7 @@ const capture=createModelCapture(M);
 // v0.5.520: preserve historical WC hashes and isolate the approved sign
 // change in a test-only CPU probe. Actual current art is checked separately.
 const fs=require('node:fs'),path=require('node:path');
-const facilityPath='assets/models/facilities.js';
+const facilityPath='assets/buildings/facilities/hygiene/outhouse/model.js';
 let oldFacility=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park',facilityPath),'utf8');
 const historicalSigns=[
  ["signage.restroomPictograms(geo,x,1.681,z+.766,0,1,{offset:0,scale:.20,spacing:.60,color:'#4c513e',divider:'#92794d'});", "signage.wcLetters(geo,x,1.73,z+.766,{scale:.40,radius:.023*.40,color:'#4c513e'});"]

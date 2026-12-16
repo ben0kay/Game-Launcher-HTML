@@ -19,5 +19,5 @@ const line={points:[{x:0,z:0,y:0,s:0},{x:2,z:0,y:1,s:2},{x:4,z:0,y:2,s:4}],lengt
 const result=api.flow(line);assert.equal(result.distances.length,result.verts.length/10);
 assert.deepEqual(Array.from(result.distances),[0,2,2,0,2,0,2,4,4,2,4,2]);
 assert(result.verts.every(Number.isFinite));assert(Math.abs(result.verts[11]-1.271)<1e-7);
-assert(require('../games/gpt-theme-park/rendering/shaders.js').create(null,ParkGeometry.materials).fragment.includes('vWaterDistance-uWaterTime'));assert(source.includes('waterKey!==revision'));
+assert(require('../games/gpt-theme-park/rendering/shaders.js').create(null,ParkGeometry.materials).fragment.includes('vWaterDistance-uWaterTime'));assert(source.includes('waterRevision=changes?.water??revision'));assert(source.includes('waterKey!==waterRevision'));assert(source.includes('waterKey=waterRevision'));
 console.log('Water visuals: finite in-footprint models, staged parity, sign heights, directional route distances and raised water surface passed.');

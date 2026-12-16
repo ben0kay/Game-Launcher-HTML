@@ -6,7 +6,7 @@ const ids=[...html.matchAll(/<symbol id="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length,'unique sprite IDs');
 const symbols=new Set(ids),nav=html.match(/<nav class="bottom-tools"[\s\S]*?<\/nav>/)[0];
 const refs=[...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
-assert.equal(refs.length,10);
+assert.deepEqual(refs,['build-paths','build-rides','build-attractions','build-shops','build-scenery','build-facilities','build-manage','build-favorites','build-view']);
 assert(refs.every(id=>id.startsWith('build-')&&symbols.has(id)));
 assert.equal(new Set(refs).size,refs.length);
 for(const id of M.catalogue.rides.ids){

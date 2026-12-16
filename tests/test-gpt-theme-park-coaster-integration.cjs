@@ -14,7 +14,7 @@ function load(p,bindings){
 }
 const base=P.drafts.get('custom_steel_coaster'),design=P.stationDesign;
 const variant={...base,id:'coaster_test_two',train:{...base.train,cars:2},slots:base.slots.filter(s=>s.car<2),trainMotion:{...base.trainMotion,flat:3,downhill:5},cost:80,supportCost:50,limits:{...base.limits,maxPillars:64}};
-const asset={...Definitions.find(i=>i.id===design.id),id:'coaster_test_station',name:'Test Coaster',cost:4500,coasterProfile:variant.id,coasterStation:{...design,id:'coaster_test_station'},settings:[],ride:{kind:'coaster',motion:'pillar-coaster',appeal:['thrill'],price:7,slots:variant.slots}};
+const asset={...Definitions.find(i=>i.id===design.id),id:'coaster_test_station',name:'Test Coaster',catalogueOrder:Math.max(...Definitions.filter(i=>Number.isInteger(i.catalogueOrder)).map(i=>i.catalogueOrder))+1,cost:4500,coasterProfile:variant.id,coasterStation:{...design,id:'coaster_test_station'},settings:[],ride:{kind:'coaster',motion:'pillar-coaster',appeal:['thrill'],price:7,slots:variant.slots}};
 const M=M0.createForMap(undefined,{additionalAssets:[asset],constructionProfiles:P.create([base,variant])});
 const Motion=load('simulation/rides/motion.js',{ParkModel:M});
 const Rides=load('simulation/rides/rides.js',{ParkModel:M,ParkRideMotion:Motion});

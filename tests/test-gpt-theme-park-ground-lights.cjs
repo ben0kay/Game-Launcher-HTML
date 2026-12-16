@@ -69,7 +69,7 @@ console.log('Ground light daylight skip, culling, batching, reuse, removal and G
  // Shared authored source validation, legacy migration and per-source transforms.
  {
   const Registry=require('../games/gpt-theme-park/assets/registry.js');
-  const raw={id:'light_fixture',cat:'scenery',w:4,h:2,capabilities:{placement:'scenery'}};
+  const raw={id:'light_fixture',name:'Synthetic light fixture',cost:0,height:4,cat:'scenery',w:4,h:2,capabilities:{placement:'scenery'}};
   const create=lights=>Registry.create([{...raw,lights}]).items.light_fixture;
   const fixture=create([{x:-1,z:2,height:3,spread:1.5,color:'#Ab12EF'},{x:1,z:-2,radius:2,strength:.4}]);
   assert.equal(fixture.lights[0].color,'#ab12ef');assert.equal(fixture.lights[0].strength,.30);
