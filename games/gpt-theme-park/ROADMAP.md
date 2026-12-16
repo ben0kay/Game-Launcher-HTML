@@ -2751,6 +2751,8 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### Shared validation and ordering
 
+**Master A/B contract:** all ASTRA-PERF runtime optimizations must use the single existing `astraOptimization` profiler flag (default on); off restores their prior behavior. Keep 02A capture/diagnostic machinery independent so both modes are measurable. Use existing flag state and shared simulation/render plumbing, not per-phase controls or persistent save state.
+
 - Begin 02A, 02B, 02C. For crowded parks prioritize 03A/04B according to traces; for edit stalls move 04A immediately after 02A. Otherwise follow Astra's order. Each phase independently testable and reversible.
 - Follow section 5 of the audit: immutable small/large mixed saves, 1,000/2,000/5,000 guests plus disposable 10,000/20,000 harness runs; matched cameras at 25%, 5.6%, 4.4% and both directions at 5%; Original movement, fixed needs mode, active/paused, churn, path edits, zoom, CCTV and POV. Warm 60 seconds; at least five paired AB/BA trials for important comparisons; separate detailed capture and browser trace. Actual desktop/phone where available; no headless-to-device FPS claim.
 - Record CPU/frame and per-step, P50/P95/P99/max intervals, missed refreshes, GPU validity, population/stage counts, uploads, memory, allocations and parity. Preserve queue order, needs, decisions, RNG, routes, economy, incidents, saves and presentation. Include outstanding PERF/FOUND and LITTER-06 validation as relevant; no parallel engine/profiler.
@@ -2770,7 +2772,9 @@ Verification: [Codex commit](https://github.com/ben0kay/Nexus/commit/c63eb833a8d
 
 ### ASTRA-PERF-02B — Stationary queue pose optimization (ChatGPT)
 
-**Planned** · `astra-perf-02b`
+**Implemented — master switch and shared stationary queue pose reuse; focused regression added, CI/device validation pending.** · `astra-perf-02b`
+
+Debug → Profiler → Diagnostic switches → **Astra Optimization** (default on) selects all implemented ASTRA-PERF runtime optimizations together, independent of recording/live profiling. Off uses original lane sampling; toggles safely discard/recreate the transient weak cache at the next visitor tick. No per-phase switches. The existing debug reset restores on; no save fields or persistent state. Existing non-Astra optimizations, movement frequency and 02A diagnostics are independent. Future ASTRA-PERF changes must respect this same flag; no new global or per-phase settings. Capture start/end diagnostics and slow rows include the master state. Counts `visitor.stationary-queue-samples` (actual stationary samples) and `visitor.stationary-queue-skipped` (avoided); sum is total stationary opportunities. Cache keyed by occupant, validated against lane identity, distance and exact authoritative x/z/heading; reentry, boarding, abandonment and closure invalidate it, lane replacement or external pose changes force resampling. Patience, feedback, movement, admission, boarding and evacuation remain on their existing path. No FPS claim.
 
 - Prerequisites: 02A; existing ride queue ownership. Read games/gpt-theme-park/docs/ASTRA-PERF-01.md (findings A03).
 - Extend simulation/rides/rides.js advanceQueue. Skip geometry sampling only for unchanged queue distance with a known valid pose on the same lane. Invalidate on entry, lane replacement, redirect or external pose reassignment. Consider segment cursor only if moving lanes still dominate.

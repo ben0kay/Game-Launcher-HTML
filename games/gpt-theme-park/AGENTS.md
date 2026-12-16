@@ -30,6 +30,10 @@ Keep stable IDs, save compatibility, construction/closure safety and independent
 
 For dedicated documentation or testing work, use the platform-neutral [agent directory](agents/README.md) and its [documentation](agents/documentation.md) or [testing](agents/testing.md) role. These files supplement this guide; they do not grant write or execution permission. Keep role instructions reusable across AI providers, audit-only by default and scoped to the assigned task.
 
+## ASTRA-PERF master optimization switch
+
+Every ASTRA-PERF runtime optimization must honor the existing Debug → Profiler → **Astra Optimization** flag, default on, without adding individual phase toggles. Off must retain the pre-ASTRA behavior; use the existing app-frame flag, visitor tick argument and appropriate shared engine boundary (02B: rides.setAstraOptimization). Pass the same flag through existing scene diagnostics for rendering work, including when live profiling is off; if a future consumer runs outside the frame, expose the existing current flag through its owning boundary rather than creating another preference. Preserve prior non-ASTRA optimization settings and all gameplay/saves. Keep 02A instrumentation/Record 10s independent; reports record start/end switch state and slow-frame state. Invalidate transient caches safely on switch/lifecycle boundaries and test paired on/off and live switching. Do not introduce a new permanent scan or save field.
+
 ## Foundation-first planning
 
 Follow the root [Codex and ChatGPT planning standard](../../AGENTS.md#foundation-first-development-plans--codex-and-chatgpt). Prefer one working shared engine/registry/hook pass for Codex and subsequent isolated asset/model, content, UI and balance passes for ChatGPT. Include a proven existing-asset pilot, authoring contract and focused tests in the foundation. Keep new assets and decorative meshes out of the architectural pass unless required to prove it. Use additional Codex work only where genuine cross-system complexity remains; preserve existing gameplay and phase IDs.

@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.594-runtime.2.util01e1';
+const CACHE = PREFIX + 'v0.5.594-runtime.2.util01e1.astra02b';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -177,7 +177,7 @@ const assets = new Set([
   'simulation/visitors/queue-patience.js?v=7',
   'simulation/rides/motion.js?v=12',
   'simulation/rides/fleet.js?v=2',
-  'simulation/rides/rides.js?v=75',
+  'simulation/rides/rides.js?v=76',
   'simulation/transport/arrival-demand.js?v=5',
   'simulation/transport/parking-operations.js?v=1',
   'simulation/transport/transport.js?v=24',
@@ -208,7 +208,7 @@ const assets = new Set([
   'simulation/medical/advanced-response.js?v=5',
   'simulation/medical/metrics.js?v=1',
   'simulation/medical/incidents.js?v=9',
-  'simulation/visitors/visitors.js?v=129',
+  'simulation/visitors/visitors.js?v=130',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=6',
   'simulation/staff/job-registry.js?v=5',
@@ -369,10 +369,10 @@ const assets = new Set([
   'ui/progression/research-panel.js?v=20',
   'ui/inspectors/asset-hover.js?v=3',
   'ui/transport/infrastructure-panel.js?v=3',
-   'debug/simulation-profile.js?v=3', 'debug/performance.js?v=33',
+   'debug/simulation-profile.js?v=4', 'debug/performance.js?v=34',
    'debug/visitor-population.js?v=4',
    'debug/visitor-lab.js?v=9',
-   'debug/debug.js?v=19',
+   'debug/debug.js?v=20',
    'ui/placement/cursor-hint.js?v=3',
   'ui/pov/free-walk.js?v=1',
   'ui/pov/visitor-play.js?v=7',
@@ -420,7 +420,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=270',
+  'app.js?v=271',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

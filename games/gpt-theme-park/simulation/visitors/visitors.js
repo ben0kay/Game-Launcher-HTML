@@ -848,7 +848,8 @@ const ParkVisitors=(()=>{
    }
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
-  function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);if(entertainment&&park)entertainmentMinutes=park.minutes;
+  function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0,astraOptimization=true){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);if(entertainment&&park)entertainmentMinutes=park.minutes;
+   rides.setAstraOptimization?.(astraOptimization!==false);
    activeMechanics=prof?.simulation??null;
    const interval=Math.min(dt,1.5);
    try{for(let left=interval;left>1e-6;){

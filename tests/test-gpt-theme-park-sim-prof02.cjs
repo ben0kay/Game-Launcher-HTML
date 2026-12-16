@@ -90,8 +90,9 @@ for(const listener of listeners)for(const mode of modes){
  assert.equal(counters.visitorSteps,1);
  if(mode==='detailed'){
   const metrics=report.simulationMechanics.metrics;
-  for(const id of ['node-decisions','destination-decisions','provider-candidates','recreation-candidates','ride-candidates','stationary-queue-samples'])
+  for(const id of ['node-decisions','destination-decisions','provider-candidates','recreation-candidates','ride-candidates'])
    assert(metrics['visitor.'+id].total>0,id);
+  assert(metrics['visitor.stationary-queue-samples'].total+metrics['visitor.stationary-queue-skipped'].total>0,'stationary queue opportunities');
  }else assert(!report.simulationMechanics);
 }
 console.log('ASTRA-PERF-02A: seeded full guest state and RNG match across all recorder and thought listener modes.');

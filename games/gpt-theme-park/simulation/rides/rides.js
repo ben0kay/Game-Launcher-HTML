@@ -31,6 +31,12 @@ const ParkRides=(()=>{
   let rides=new Map(),net=null,park=null;
   const editing=new WeakSet();
   const schedules=new WeakMap();
+  // ASTRA-PERF-02B: transient, occupant-keyed stationary poses. Lane objects
+  // are replaced by sync; exact coordinates also detect external pose writes.
+  let queuePoses=new WeakMap();
+  function setAstraOptimization(enabled){
+   if(enabled!==!!queuePoses)queuePoses=enabled?new WeakMap():null;
+  }
   function fleetPlan(r,overrideId,overrideValue){
    const profile=r.def.fleet;
    const setting=(id,key)=>(id===overrideId?overrideValue:r.build.configuration?.[id])??profile[key];
@@ -319,6 +325,7 @@ const ParkRides=(()=>{
    }
    g.rideValueTolerance=tolerance;
    if(walkUp){boardGuest(r,g,slot,fee,onPayment);r.sinceBoarding=0;return true;}
+   queuePoses?.delete(g);
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=fee;g.y=0;Patience.enter(g,r.def,getQueueSettings(),r.attendantState?.read().queueToleranceMultiplier??1,tierFor(r).queuePatienceMultiplier*(getDeveloperTuning()?.rideQueuePatience??1));Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
@@ -327,6 +334,7 @@ const ParkRides=(()=>{
    onCompleted?.(g,r);
   }
   function leaveWithoutRide(g,node,thought='rideClosed'){
+   queuePoses?.delete(g);
    delete g.rideUnloading;
    Patience.clear(g);delete g.rideCarrier;delete g.rideFare;delete g.rideValueTolerance;delete g.quotedPrice;
    Object.assign(g,center(M.tilePosition(node)),{y:0,node,target:null,previous:-1,stage:'wandering',
@@ -365,6 +373,7 @@ const ParkRides=(()=>{
    r.exiting.length=write;
   }
   function abandonQueue(r,g){
+   queuePoses?.delete(g);
    g.stage='queueExit';g.queueAbandoned=!g.departureReason;g.thought=g.departureReason?'leaving':'unhappy';
    Patience.clear(g);
    if(!g.departureReason)Needs.applyEvent(g,Needs.events.rideQueueAbandoned,{kind:'queueAbandoned',subject:M.items[r.build.id]?.name});
@@ -376,6 +385,7 @@ const ParkRides=(()=>{
    const distance=Math.max(.01,Math.hypot(exit.x-start.x,exit.z-start.z));
    for(let i=r.queue.length-1;i>=0;i--){
     const g=r.queue[i],ahead=r.queue[i+1];
+    queuePoses?.delete(g);
     const limit=ahead?Math.max(-distance,ahead.queueS+QUEUE_SPACING):-distance;
     const before=g.queueS;
     g.queueS=Math.min(before,Math.max(limit,before-Needs.walkingPace(g)*dt));
@@ -395,18 +405,36 @@ const ParkRides=(()=>{
   }
   // Shared queue progression and boarding; indexed rides only restrict which seats are at the platform.
   function advanceQueue(r,dt){
-   const settings=getQueueSettings(),mechanics=getMechanics?.();let write=0,stationary=0;
+   const settings=getQueueSettings(),mechanics=getMechanics?.(),poses=queuePoses,lane=r.lane;
+   let write=0,stationary=0,skipped=0;
    for(let i=0;i<r.queue.length;i++){
     const g=r.queue[i];
     if(g.departureReason==='securityExpulsion'||g.departureReason==='securityFamilyDeparture'||Patience.tick(g,dt,random,settings)){abandonQueue(r,g);continue}
     const limit=write===0?r.lane.length:Math.max(0,r.queue[write-1].queueS-QUEUE_SPACING);
-    const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;if(mechanics&&g.queueS===before)stationary++;Object.assign(g,sample(r.lane,g.queueS));g.thought=(g.entertainmentFeedback&&Needs.entertainmentThought(g))||'queue';
+    const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;
+    const unchanged=g.queueS===before;
+    // Never cache a moving sample or an exit pose. Only reuse a pose actually
+    // sampled for this occupant, lane and scalar distance. Do not skip any
+    // patience, walk, feedback, ordering or boarding work.
+    const cached=poses&&unchanged&&g.stage==='queue'?poses.get(g):null;
+    if(cached&&cached.lane===lane&&Object.is(cached.distance,g.queueS)&&
+     Object.is(cached.x,g.x)&&Object.is(cached.z,g.z)&&Object.is(cached.heading,g.heading)){
+     if(mechanics)skipped++;
+    }else{
+     const pose=sample(lane,g.queueS);
+     Object.assign(g,pose);
+     if(poses&&unchanged&&g.stage==='queue')poses.set(g,{lane,distance:g.queueS,...pose});
+     if(mechanics&&unchanged)stationary++;
+    }
+    g.thought=(g.entertainmentFeedback&&Needs.entertainmentThought(g))||'queue';
     r.queue[write++]=g;
    }
    r.queue.length=write;
    if(stationary)mechanics.count('visitor.stationary-queue-samples',stationary);
+   if(skipped)mechanics.count('visitor.stationary-queue-skipped',skipped);
   }
   function boardGuest(r,g,slot,fee,onPayment,carrier=null){
+   queuePoses?.delete(g);
    Patience.clear(g);g.queueAbandoned=false;
    g.money=M.roundGuestMoney(g.money-fee);g.rideFare=fee;onPayment(fee);r.revenue=M.roundGuestMoney(r.revenue+fee);
    Object.assign(g,{stage:'riding',rideId:r.id,node:null,target:null,seat:slot,accessibleSeat:!!(r.slots??r.def.slots)[slot].accessible,thought:'riding'});
@@ -624,7 +652,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,configurationIssue,refreshFleet,effectiveFleetSetting,editBlocked,beginTrackEdit,endTrackEdit,coasterEditing,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,setAstraOptimization,configurationIssue,refreshFleet,effectiveFleetSetting,editBlocked,beginTrackEdit,endTrackEdit,coasterEditing,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();

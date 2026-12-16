@@ -318,7 +318,7 @@ const ParkDebug=(()=>{
    else if(!sim.network.roots.length)paintSpawn('Connect a path to the gate');
    else if(sim.guests.length>=spawner.ceiling)paintSpawn('Waiting for room');
   }
-  return {reset,tick,get lightingMinutes(){return enabled()?timePreview.minutes:null},profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get configuration(){return perf?.getConfig()}};
+  return {reset,tick,get lightingMinutes(){return enabled()?timePreview.minutes:null},profiler:perf?.profiler,get diagnostics(){return enabled()?perf?.flags:null},get astraOptimization(){return perf?.flags.astraOptimization!==false},get configuration(){return perf?.getConfig()}};
  }
  return {CASH,TOTAL,BATCH,INTERVAL,CEILING,SPAWN_OPTIONS,SPAWN_PACES,MAX_PEOPLE,CHEAT_CATEGORIES,TIME_PRESETS,breakRandomRide,grantAll,createSpawner,createTimePreview,createSessionClock,connect};
 })();
