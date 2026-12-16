@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-16-web-explorer-godsview-ai","date":"2026-12-16","area":"Web Explorer","summary":"Added GodsView AI to Live Maps for publicly published cameras and real-world global monitoring.","href":"home/web-explorer/index.html"},
   {"id":"2026-12-16-techdesk-printer-brands","date":"2026-12-16","area":"TechDesk","summary":"Expanded printer manufacturer categories and official support links to 13 brands, with general printer troubleshooting grouped separately below manufacturers.","href":"techdesk/index.html"},
   {"id":"2026-12-16-techdesk-boot-signin","date":"2026-12-16","area":"TechDesk","summary":"Expanded Windows Boot Simulator with power-on, Windows 11-style lock and sign-in screens, original scenic wallpaper and simulated pre-login network, accessibility and power controls.","href":"techdesk/index.html"},
   {"id":"2026-12-16-techdesk-compact-workspace","date":"2026-12-16","area":"TechDesk","summary":"Consolidated the TechDesk and Codex headers, kept one New Article action, and removed duplicate parent category buttons from the sidebar while retaining sticky navigation.","href":"techdesk/index.html"},

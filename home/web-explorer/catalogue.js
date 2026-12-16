@@ -214,6 +214,19 @@
       "Globe",
       "Live map"
     ]
+  },
+  {
+    "id": "godsview-ai",
+    "name": "GodsView AI",
+    "url": "https://godsviewai.com/",
+    "category": "live-maps",
+    "description": "Explore a global map of publicly published cameras, including GTA traffic cameras, alongside aircraft, ships, satellites and weather.",
+    "tags": [
+      "Public cameras",
+      "Live map",
+      "Ontario",
+      "Traffic"
+    ]
   }
 ];
 if(typeof module==='object'&&module.exports)module.exports=data;else root.WebExplorerCatalogue=data;
