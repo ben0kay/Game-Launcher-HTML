@@ -1,5 +1,9 @@
 # GPT Theme Park — flexible development roadmap
 
+ACCESS-01C — v0.5.639: explicit queue-free public access foundation: validated immutable local exterior tile pairs, shared or separate markers, cardinal rotation, paid plaza seeding and connectivity resolution. Existing walk-up rides show a shared marker and receive best-effort public paving on placement/relocation; dedicated queue ports remain unchanged. Explicit layouts are restricted to non-catalogue service/carnival fixtures and legacy providers refuse admission until ACCESS-01D supplies independent doorway/egress motion. Corrected the ACCESS-01B routing fixture away from the exclusive map edge. No save fields or new per-tick work. CI/browser verification pending.
+
+ACCESS-01D (planned): integrate explicit entry/exit and internal movement into shops, carnival and queue-free rides, preserving occupied exits. ACCESS-01E (planned): audit specialized facilities and migrate compatible existing providers without visual/layout changes. ACCESS-01F (planned): integrated rotation, relocation, save and browser verification; release authoring examples for public explicit layouts.
+
 Resource Monitor — v0.5.638: implemented as an independent diagnostic extension to ASTRA-PERF-02A/04C, not a new runtime optimization or completion of 04C. See [README](README.md) for controls, resource coverage, report semantics and verification. Use a fresh-load baseline and repeat matched stationary/pan and long-session captures before changing cache lifecycles. Focused CI passed; full CI and device validation outstanding.
 
 Camera HUD — v0.5.637: compass and zoom readout reserve space for visible bottom navigation/status controls, not the encompassing footer whose height changes with inspectors or catalogue panels. Active placement HUD clearance remains intact. Existing compass reset, zoom and 2D/3D indicator retained. No new per-frame work. Browser verification pending.

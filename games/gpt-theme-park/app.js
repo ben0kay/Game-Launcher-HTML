@@ -834,7 +834,7 @@
   else if(scenerySeed!==null)M.setSceneryVariation(r.build,M.sceneryVariation(selected,scenerySeed,r.build.x,r.build.z));
   growthFX.add(r.build,item,performance.now(),settings.pathMotion);
   const access=!parent&&item.ports?.some(p=>p.role==='entrance')?placementStage('commit',()=>seedRideAccess(r.build)):null;
-  const frontage=!parent&&!access&&M.usesFrontage(r.build.id)?placementStage('commit',()=>M.seedFrontageAccess(state,r.build)):null;
+  const frontage=!parent&&!access&&(M.usesFrontage(r.build.id)||item.ride?.walkUp)?placementStage('commit',()=>M.seedFrontageAccess(state,r.build)):null;
   if(frontage?.tiles.length)pathFX.add(frontage.tiles,performance.now(),settings.pathMotion);
   // One network/scene synchronization for the building and any successfully paved tiles.
   rebuild(access?.tiles.length||frontage?.tiles.length?'full':ParkPlacementChanges.building(item));
@@ -1401,7 +1401,7 @@
   clearTool();rebuild();
   if(i.track){beginTrack(b);toast(i.name+' moved · Draw a new circuit and queue');return}
   selectStructure(b);
-  toast(i.name+' moved'+(i.ride?' · Build a new queue':'')+(frontage.cost?' · Starter paving $'+frontage.cost.toLocaleString('en-US'):'')+(frontage.blocked.length?' · Some access paving could not be placed':''));
+  toast(i.name+' moved'+(i.ride&&!i.ride.walkUp?' · Build a new queue':'')+(frontage.cost?' · Starter paving $'+frontage.cost.toLocaleString('en-US'):'')+(frontage.blocked.length?' · Some access paving could not be placed':''));
  }
  function trashStructure(){if(selectedStructure)requestDemolition([selectedStructure],false)}
  const cctvPanel=ParkCCTVPanel.create({$,scene:S,canvas,land:M.LAND,getRuntime:()=>({builds:state.builds,cameras:securityCameras,minutes:state.minutes}),invalidate});

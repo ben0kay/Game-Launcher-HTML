@@ -124,7 +124,7 @@ const ParkAssetRegistry=(()=>{
  };
  const definitionKeys=new Set([
   'id','name','description','cat','w','h','height','cost','catalogueCategory','catalogueGroup','catalogueOrder','tier','tags',
-  'capabilities','facing','ports','placementEffect','clearancePadding','construction','utilities','sceneryInfluence',
+  'capabilities','facing','ports','access','placementEffect','clearancePadding','construction','utilities','sceneryInfluence',
   'lights','groundLight','visualAttachments','upgradeMaterialGroups','maintenanceProfile','maintenanceStats','conditionProfile',
   'service','ride','carnival','amenity','track','coasterProfile','coasterStation','attendantPost','settings','unlockRequirements',
   'staffRest','staffWelfare','recruitment','researchPosts','mechanicBase','medicalFacility','securityOffice','securityCamera',
@@ -137,6 +137,23 @@ const ParkAssetRegistry=(()=>{
  ]);
  const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
  const nonnegative=value=>Number.isFinite(value)&&value>=0;
+ // Public-path sockets are independent of dedicated queue ports. Until the
+ // provider migration, explicit layouts are an authoring/test contract only.
+ function resolvePublicAccess(item){
+  const a=item.access;if(a===undefined)return;
+  const invalid=()=>{throw new Error('Invalid public access for '+item.id)};
+  if(!record(a)||Object.keys(a).some(k=>!['queue','entrance','exit'].includes(k))||a.queue!==false||
+     !item.capabilities?.access||item.ports||item.ride||item.track||item.coasterProfile||
+     !(item.service||item.carnival)||item.catalogueOrder!==undefined)invalid();
+  const socket=p=>{
+   if(!record(p)||Object.keys(p).some(k=>!['x','z'].includes(k))||![p.x,p.z].every(Number.isSafeInteger))invalid();
+   const {x,z}=p,{w,h}=item;
+   if(x>=0&&x<w&&(z===-1||z===h))return Object.freeze({x,z,dx:0,dz:z===-1?-1:1});
+   if(z>=0&&z<h&&(x===-1||x===w))return Object.freeze({x,z,dx:x===-1?-1:1,dz:0});
+   invalid();
+  };
+  return Object.freeze({queue:false,entrance:socket(a.entrance),exit:socket(a.exit)});
+ }
  function validateService(item,capabilities){
   const s=item.service;
   if(s===undefined)return;
@@ -304,6 +321,7 @@ const ParkAssetRegistry=(()=>{
    tierProfile(item); // Validate metadata once; no per-instance tier state.
    const utilities=Utilities.resolveProfile(item);
    if(![w,h].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('Invalid footprint for '+id);
+   const publicAccess=resolvePublicAccess(item);
    if((item.description!==undefined||catalogueOrder!==undefined)&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
    if((item.height!==undefined||capabilities.placement!=='landPurchase')&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
    if(!assetCategories.has(cat))throw new Error('Unknown category for '+id+': '+cat);
@@ -386,6 +404,7 @@ const ParkAssetRegistry=(()=>{
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};
+   if(publicAccess!==undefined)items[id]={...items[id],access:publicAccess};
    if(utilities!==undefined)items[id]={...items[id],utilities};
    if(item.medicalFacility)items[id]={...items[id],medicalFacility:Object.freeze({...item.medicalFacility,severities:Object.freeze([...item.medicalFacility.severities]),door:Object.freeze({...item.medicalFacility.door}),beds:Object.freeze(item.medicalFacility.beds.map(a=>Object.freeze({...a}))),standby:Object.freeze(item.medicalFacility.standby.map(a=>Object.freeze({...a})))})};
    if(item.securityOffice)items[id]={...items[id],securityOffice:Object.freeze({...item.securityOffice})};

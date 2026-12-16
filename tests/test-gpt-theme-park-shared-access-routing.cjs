@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),S=require('../games/gpt-theme-park/simulation/facilities/shops.js'),C=require('../games/gpt-theme-park/simulation/facilities/carnival.js');
 for(const id of ['burger','lemonade','balloon_shop','carnival_strength_tester','carnival_water_blaster']){
  for(let rot=0;rot<4;rot++){
-  const b={id,x:16,z:35,rot},tiles=M.sharedFrontageTiles(b),keys=tiles.map(M.tileKey),distance=new Int32Array(M.KEY_COUNT).fill(-1);
+  const b={id,x:16,z:30,rot},tiles=M.sharedFrontageTiles(b),keys=tiles.map(M.tileKey),distance=new Int32Array(M.KEY_COUNT).fill(-1);
   assert(keys.length>=2,id);
   for(const key of keys)distance[key]=0;
   const net={distance};
