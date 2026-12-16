@@ -16,27 +16,8 @@ const ParkSkyloopTrack=(()=>{
  bez([-10,1.9,5],[-10,1.5,7.5],[-9,1.25,8.5],start,16);
  points.pop(); // Closed implicitly by wrapping indices.
  const circuit=T.createCircuit({points,station:8.6,carSpacing:2.65,cars:3,width:24,depth:24,speeds:{uphill:2.6,downhill:9.3,flat:6.2}});
- // Authored perimeter panels in local footprint coordinates. Gaps derive from the
- // same unrotated access ports as the station; the renderer rotates the whole assembly.
- function fencePanels(ports){
-  const edge=11.90,panels=[];
-  function side(axis,fixed,openings){
-   const gaps=openings.sort((a,b)=>a[0]-b[0]),runs=[];
-   let from=-edge;
-   for(const [a,b] of gaps){if(a>from)runs.push([from,a]);from=Math.max(from,b)}
-   if(from<edge)runs.push([from,edge]);
-   for(const [a,b] of runs){
-    const n=Math.ceil((b-a)/2.4);
-    for(let i=0;i<n;i++){
-     const p=a+(b-a)*i/n,q=a+(b-a)*(i+1)/n;
-     panels.push(axis==='x'?{a:[p,fixed],b:[q,fixed]}:{a:[fixed,p],b:[fixed,q]});
-    }
-   }
-  }
-  const gaps=(dx,dz)=>ports.filter(p=>p.dx===dx&&p.dz===dz).map(p=>{const mid=((dx?p.z:p.x)+.5)*2-12;return [Math.max(-edge,mid-1.18),Math.min(edge,mid+1.18)]});
-  side('x',-edge,gaps(0,-1));side('z',edge,gaps(1,0));side('x',edge,gaps(0,1));side('z',-edge,gaps(-1,0));
-  return panels;
- }
+ const L=typeof ParkSkyloopLayout!=='undefined'?ParkSkyloopLayout:require('./layout.js');
+ const fencePanels=L.fencePanels;
  return {...circuit,fencePanels,placement:T.placementTimeline(circuit.samples),loopCount:1,footprint:24};
 })();
 if(typeof module!=='undefined')module.exports=ParkSkyloopTrack;

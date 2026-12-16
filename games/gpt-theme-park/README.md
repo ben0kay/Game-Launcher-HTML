@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.604
+# GPT Theme Park — v0.5.605
+
+BAF-01 — v0.5.605: shared pure layout spans/perimeters with port openings and alternating fixture selection, named fence-cap/garden-lantern/tall-park-lamp fixture styles, source generation and emissive-cap material helpers. Skyloop layout is authoritative for ports, fence panels and all 20 cyan sources; both lamp models and definitions use named fixture styles. All three raw definitions and the original panel sequence matched exactly; six lamp geometry-command comparisons matched. No new renderer, tick, utility demand or save field. Focused Node/CI and live visual verification pending.
 
 UTIL-02B — Finance → Utilities now presents metered electricity/water history and actual accrued charges versus ledger payments, selected-period and lifetime paid totals, total outstanding, a 24-hour current-tariff rate estimate and the existing editable scenario. A bounded optional v1 meter history retains 365 park days including today; old saves start tracking new history without fabricated data or lost liabilities. Current category loads and top-five consumers are read from cached rates only on the visible Utilities tab. No new timers/scans of visitors, tariff/profile changes or physical infrastructure. Actual finance-panel regression and focused manager/history assertions passed in isolated JavaScript; full CI, browser/mobile and measured balance pending. See [utilities](docs/utilities.md) and [finance](docs/finance.md).
 

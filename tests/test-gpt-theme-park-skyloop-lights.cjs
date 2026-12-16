@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'../games/gpt-theme-park');
 const M=require(path.join(dir,'model.js')),C=require(path.join(dir,'assets/tracks/coaster.js')),G=require(path.join(dir,'assets/models/geometry.js')),L=require(path.join(dir,'rendering/ground-lights.js'));
-const Models=new Function(fs.readFileSync(path.join(dir,'assets/models/rides/coaster.js'),'utf8')+'\nreturn ParkCoasterModels')();
+const Models=require(path.join(dir,'assets/models/rides/coaster.js'));
 const item=M.items.coaster,lights=item.lights,key=(x,z)=>x.toFixed(4)+':'+z.toFixed(4);
 const posts=new Set(C.fencePanels(item.ports).flatMap(p=>[key(...p.a),key(...p.b)]));
 assert.equal(lights.length,20);assert.equal(new Set(lights.map(l=>key(l.x,l.z))).size,20);

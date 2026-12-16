@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'../games/gpt-theme-park'),get=p=>require(path.join(dir,p)),read=p=>fs.readFileSync(path.join(dir,p),'utf8');
+const L=get('assets/models/library/layout.js'),F=get('assets/models/library/lighting-fixtures.js'),S=get('assets/buildings/rides/thrill/skyloop/layout.js');
+const def=get('assets/buildings/rides/thrill/skyloop/definition.js'),track=get('assets/buildings/rides/thrill/skyloop/track.js');
+const legacy=[{"x":-11.9,"z":-11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-7.14,"z":-11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-2.38,"z":-11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":2.38,"z":-11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":7.14,"z":-11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":11.9,"z":-11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-11.9,"z":-7.14,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-11.9,"z":-2.38,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-11.9,"z":2.38,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-11.9,"z":7.14,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-11.9,"z":11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":11.9,"z":-7.14,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":11.9,"z":-2.38,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":11.9,"z":2.38,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":11.9,"z":7.14,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":11.9,"z":11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-5.82,"z":11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":-1.164,"z":11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":3.492,"z":11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"},{"x":5.82,"z":11.9,"height":1.22,"radius":2.4,"strength":0.24,"color":"#8beaff"}];
+assert.deepEqual(def.lights,legacy);
+assert.deepEqual(S.lights(),legacy);
+assert.deepEqual(S.ports,def.ports);
+assert.deepEqual(S.fencePanels(),track.fencePanels(def.ports));
+const posts=new Set(S.fencePanels().flatMap(p=>[F.key(...p.a),F.key(...p.b)]));
+assert(legacy.every(l=>posts.has(F.key(l.x,l.z))));
+assert.deepEqual(L.span([0,0],[6,0],2),[[0,0],[2,0],[4,0],[6,0]]);
+assert.deepEqual(L.every([0,1,2,3,4,5],2,{includeLast:true}),[0,2,4,5]);
+assert.throws(()=>L.span([0,0],[100,0],.01));
+assert.throws(()=>F.style('not-registered'));
+assert.throws(()=>F.sources('fenceCap',[[Infinity,0]]));
+assert.equal(F.sources('fenceCap',[[1,2],[1,2]]).length,1);
+const rect=L.perimeter({width:12,depth:8,spacing:2,ports:[{x:2,z:4,dx:0,dz:1}]});
+assert.equal(rect.sides.front.length,2);
+assert(rect.sides.front.every(run=>run.every(([x,z])=>Math.abs(x+1)>=1.18-1e-8&&z===3.9)));
+for(const [id,p] of [['gardenLantern','assets/buildings/scenery/lighting/garden-lantern/definition.js'],['tallParkLamp','assets/buildings/scenery/lighting/tall-park-lamp/definition.js']])assert.deepEqual(get(p).lights,[F.source(id)]);
+const urls=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),names=urls.map(s=>s.split('?')[0]),worker=read('park-sw.js');
+for(const file of ['assets/models/library/layout.js','assets/models/library/lighting-fixtures.js','assets/buildings/rides/thrill/skyloop/layout.js',"assets/buildings/rides/thrill/skyloop/definition.js","assets/buildings/rides/thrill/skyloop/track.js","assets/buildings/rides/thrill/skyloop/model.js","assets/buildings/scenery/lighting/garden-lantern/definition.js","assets/buildings/scenery/lighting/tall-park-lamp/definition.js","assets/buildings/scenery/lighting/garden-lantern/model.js","assets/buildings/scenery/lighting/tall-park-lamp/model.js"]){const i=names.indexOf(file);assert(i>=0&&worker.includes("'"+urls[i]+"'"),file);}
+for(const file of ['assets/models/library/layout.js','assets/models/library/lighting-fixtures.js','assets/buildings/rides/thrill/skyloop/layout.js'])assert(names.indexOf(file)<names.indexOf('assets/buildings/rides/thrill/skyloop/definition.js'));
+assert(names.indexOf('assets/buildings/rides/thrill/skyloop/layout.js')<names.indexOf('assets/buildings/rides/thrill/skyloop/track.js'));
+console.log('BAF-01 shared layout, preserved 20 fixture locations, lamp styles and loader/cache coverage passed.');

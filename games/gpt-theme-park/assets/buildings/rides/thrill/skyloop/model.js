@@ -4,6 +4,7 @@ const ParkSkyloopLocalModel=(()=>{
  const vegetation=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('../../../../models/library/vegetation.js');
  const railings=typeof ParkModelRailings!=='undefined'?ParkModelRailings:require('../../../../models/library/railings.js');
  const signage=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../../../../models/library/signage.js');
+ const fixtures=typeof ParkLightingFixtures!=='undefined'?ParkLightingFixtures:require('../../../../models/library/lighting-fixtures.js');
  function create(geo,ParkModel,ParkCoaster,ParkRides){
  const {box,rod,sphere,cylinder,quad,tri,roof,disk,vertexCount,appendPose}=geo;
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
@@ -98,15 +99,15 @@ const ParkSkyloopLocalModel=(()=>{
   // track segments; static objects, thumbnails and rotated rides share the geometry.
   const item=ParkModel.items.coaster;
   const fence=ParkCoaster.fencePanels(item.ports),posts=new Set();
-  const lightKey=(X,Z)=>X.toFixed(4)+':'+Z.toFixed(4);
+  const lightKey=fixtures.key;
   // The catalogue is also the source of the visible fixture positions and colours.
-  const lamps=new Map((item.lights??[]).map(light=>[lightKey(light.x,light.z),light.color]));
+  const lamps=fixtures.colorIndex(item.lights);
   for(const [i,panel] of fence.entries()){
    const start=vertexCount(),[ax,az]=panel.a,[bx,bz]=panel.b,dx=bx-ax,dz=bz-az;
    const A=[x+ax,z+az],B=[x+bx,z+bz],metal='#31556b',cap='#e1ab52';
    for(const P of [A,B]){
     const key=P.map(v=>v.toFixed(4)).join(':');if(posts.has(key))continue;posts.add(key);
-    const color=lamps.get(lightKey(P[0]-x,P[1]-z));railings.cappedPost(geo,P[0],P[1],{metal,cap:color?geo.surface(color,'emissive'):cap});
+    const color=lamps.get(lightKey(P[0]-x,P[1]-z));railings.cappedPost(geo,P[0],P[1],{metal,cap:fixtures.capMaterial(geo,color,cap)});
    }
    railings.boxRailPanel(geo,A,B,dx,dz,metal);
    assignDelay(start,.12+2.38*i/Math.max(1,fence.length-1));

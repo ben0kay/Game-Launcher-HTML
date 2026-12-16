@@ -3486,6 +3486,15 @@ Future indoor exhibitions and experiences are asset/model additions through the 
 
 **Implemented v0.5.564 — focused regression coverage; full CI/live verification pending.** Generate one category button and grouped controls per distinct developer registry group. Staff and Visitors retain independent 0–3× rates and category/all reset; prior staff preferences migrate by stable IDs. Visitor tuning affects continuous needs in the same shared integrator, including original and staggered profiles; pending elapsed time retains its former tuning snapshot until flushed. No new visitor scan or scheduler. Future categories use the same registry and explicitly connect their controls to the appropriate engine.
 
+### BAF-01–04 — Building Authoring Foundations
+
+Build upon the existing game rather than recreating it. Extend the visual asset library and authoring tooling, not the simulation/renderer. Preserve existing gameplay and model parity in migrations. Each reusable addition has a real registered consumer and focused tests.
+
+- **BAF-01 — Shared lighting fixtures and layout recipes (implemented, integrated verification pending; Codex/ChatGPT):** BAF-01 — v0.5.605: shared pure layout spans/perimeters with port openings and alternating fixture selection, named fence-cap/garden-lantern/tall-park-lamp fixture styles, source generation and emissive-cap material helpers. Skyloop layout is authoritative for ports, fence panels and all 20 cyan sources; both lamp models and definitions use named fixture styles. All three raw definitions and the original panel sequence matched exactly; six lamp geometry-command comparisons matched. No new renderer, tick, utility demand or save field. Focused Node/CI and live visual verification pending.
+- **BAF-02 — Architectural styles and material palettes (planned; ChatGPT):** extend existing architecture, material and geometry modules with reusable human-scale roof, canopy, column, storefront and theme presets when real assets require them; no forced uniform aesthetic.
+- **BAF-03 — Interior layout and mechanical animations (planned; Codex foundation, ChatGPT consumers):** reuse the walkable-shop contract, shared layout/collision, cached prop meshes and existing motion hooks. Establish reusable fixture footprints and rigid poses only where needed.
+- **BAF-04 — Asset authoring automation (planned; Codex):** development-only scaffolding, registration/script/precache updates and focused validation; preserve stable IDs, current catalogue and loader. Split the mandatory authoring workflow from specialist reference reading where useful.
+
 ## Major Plan 12 — Immersive POV & Playable Park Experience
 
 **Partial — core foundations delivered; expansion planned** · `gpt-park-immersive-pov`
