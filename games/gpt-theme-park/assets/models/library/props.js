@@ -311,6 +311,53 @@ const ParkModelProps=(()=>{
   geo.rod([x+.07,y+.60,z+.06],[x+.02,y+.76,z+.035],.026,cream,5);
   openUmbrella(geo,[x,y+1.075,z],{radius:.255,rise:.14,colors,shaft:.36,ribs:false});
  }
- return {foldedUmbrella,openUmbrella,umbrellaRackStock,umbrellaRack,umbrellaStand,umbrellaShowcase,attendantBodyBuilder,attendantUniform,attendantShoulder,attendantIdleArm,attendantServingPose,drinkServingArm,burgerFood,flatGriddle,condimentBottle,burgerTray,burgerServingArm,hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
+ // Reusable static balloon retail props. Foil shapes face the aisle; strings join a real tether.
+ function displayBalloon(geo,[x,y,z],{color,shape='round',size=.135,side=0,tether=null}){
+  const P=(u,v,w)=>side?[x+side*w,y+v,z-side*u]:[x+u,y+v,z+w];
+  const finish=geo.surface(color,shape==='round'?'plastic':'polishedMetal');
+  let bottom=y-size*1.24;
+  if(shape==='round'){
+   geo.sphere(x,y,z,size,size*1.24,size*.88,finish,8,5);
+  }else{
+   const outline=[];
+   if(shape==='star'){
+    for(let i=0;i<10;i++){const a=Math.PI/2-i*Math.PI/5,r=size*(i%2?.49:1);outline.push([Math.cos(a)*r,Math.sin(a)*r]);}
+   }else{
+    // Inflated heart silhouette: lobes, center dip and tapered point.
+    for(const [u,v] of [[0,.47],[-.46,.88],[-.83,.80],[-1,.40],[-.86,-.05],[-.55,-.48],[0,-1],[.55,-.48],[.86,-.05],[1,.40],[.83,.80],[.46,.88]])outline.push([u*size,v*size]);
+   }
+   bottom=y+Math.min(...outline.map(p=>p[1]));
+   for(let i=0;i<outline.length;i++){
+    const A=P(...outline[i],0),B=P(...outline[(i+1)%outline.length],0);
+    geo.tri(P(0,0,size*.31),A,B,finish);geo.tri(P(0,0,-size*.31),B,A,finish);
+   }
+  }
+  geo.cylinder(x,bottom-.027,z,.025,.012,.03,finish,5);
+  if(tether)geo.rod([x,bottom-.027,z],tether,.0045,'#d8c6a8',4);
+ }
+ function balloonDisplayRack(geo,[x,y,z],{width=.48,depth=.66,frame='#795d9d',wood='#f0d3a6'}={}){
+  geo.box(x,y,z,width,.13,depth,frame);
+  geo.box(x,y+.13,z,width,.035,depth,wood);
+  geo.box(x,y+.165,z,.065,.60,.065,frame);
+  geo.box(x,y+.765,z,width,.045,depth*.8,wood);
+  geo.box(x,y+.81,z,.10,.075,.12,frame);
+ }
+ function balloonBouquet(geo,[x,y,z],{colors,side=1,extra=false}){
+  // Two staggered groups fit a slim display pedestal. No physical balloon simulation.
+  const entries=extra?[[.09,1.52,-.15,'heart'],[-.06,1.75,.12,'star'],[.08,1.12,.17,'round']]:
+   [[-.065,1.18,-.16,'round'],[.065,1.41,.14,'round'],[-.06,1.68,-.05,'round']];
+  for(const [i,[dx,dy,dz,shape]] of entries.entries())
+   displayBalloon(geo,[x+side*dx,y+dy,z+dz],{color:colors[(i+(extra?3:0))%colors.length],shape,size:shape==='round'?.125:.15,side:-side,tether:[x,y+.885,z]});
+ }
+ function heliumFillingStation(geo,[x,y,z],{tank='#4ca9ad',frame='#795d9d'}={}){
+  geo.cylinder(x,y,z,.12,.13,.055,frame,8);
+  geo.cylinder(x,y+.055,z,.112,.112,.61,geo.surface(tank,'paintedMetal'),10);
+  geo.sphere(x,y+.66,z,.112,.105,.112,tank,8,4);
+  geo.box(x,y+.73,z,.09,.09,.09,frame);
+  geo.rod([x-.08,y+.82,z],[x+.08,y+.82,z],.025,'#d7b270',6);
+  geo.rod([x+.055,y+.77,z],[x+.20,y+.77,z],.022,frame,6);
+  geo.rod([x+.20,y+.77,z],[x+.20,y+.68,z+.05],.018,frame,5);
+ }
+ return {displayBalloon,balloonDisplayRack,balloonBouquet,heliumFillingStation,foldedUmbrella,openUmbrella,umbrellaRackStock,umbrellaRack,umbrellaStand,umbrellaShowcase,attendantBodyBuilder,attendantUniform,attendantShoulder,attendantIdleArm,attendantServingPose,drinkServingArm,burgerFood,flatGriddle,condimentBottle,burgerTray,burgerServingArm,hangingTeddy,ticketDispenser,boothAttendant,waterBlasterFittings,drainTray,trafficCone,mallet,drinkDispenser,cupStack,strawHolder,cashRegister,wallShelves,fruitCrate,sleevedCup,labelledBottle};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelProps;

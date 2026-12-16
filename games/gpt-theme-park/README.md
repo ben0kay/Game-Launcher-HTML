@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.600
+# GPT Theme Park — v0.5.602
+
+IMP — v0.5.602: Balloon Gift Shop reuses continuous walkable retail access, shared cashier, fold-back doors, signage and cached static immersive meshes. Four floor displays with 24 tied balloons (12 base, 12 extra), six rear balloons and seven ceiling garland balloons (37 interior total), foil hearts/stars, helium station, gift counter and unchanged rooftop silhouette. Local layout defines collisions and read-only live price. Stable definition, visitor merchandise transactions, capacity, prices, construction stages and saves remain unchanged. Isolated 48 geometry captures and construction delay counts passed; all eight immersive layers within 3,000 vertices. Full CI/browser pending.
 
 ASTRA-PERF-02C — Ordered building animation dispatch via the existing master Astra Optimization switch. The scene-local candidate index refreshes on published scene/layout changes or array replacement, retaining construction and registered motion providers in original order. Live draw eligibility, CCTV, selection, water, static geometry, upgrades and shadows keep existing paths. Off restores full dispatch. Capture reports include checks, skipped checks and synchronization work. Focused regression added; full CI and browser/device validation pending. No FPS claim. Next: 03A.
 

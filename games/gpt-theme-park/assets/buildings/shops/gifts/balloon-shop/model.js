@@ -1,5 +1,11 @@
 'use strict';
 const ParkBalloonShopModel=(()=>{
+ const L=typeof ParkBalloonShopInterior!=='undefined'?ParkBalloonShopInterior:require('./interior.js');
+ const props=typeof ParkModelProps!=='undefined'?ParkModelProps:require('../../../../models/library/props.js');
+ const doors=typeof ParkModelDoors!=='undefined'?ParkModelDoors:require('../../../../models/library/architecture/doors.js');
+ const signs=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../../../../models/library/signage.js');
+ const palette=Object.freeze(['#e87d9e','#64bfd0','#f1c75c','#a68ad9','#72bd8d','#ed9068','#e97b78','#6b9fe0']);
+ const colorSets=Object.freeze(L.racks.map((_,i)=>Object.freeze(palette.map((_,j)=>palette[(i*2+j)%palette.length]))));
  function create(geo,ParkModel){
   const {box,cylinder,sphere,rod,roof,vertexCount}=geo;
  function balloonShop(x,z,part){
@@ -32,11 +38,29 @@ const ParkBalloonShopModel=(()=>{
     box(x+side*1.14,1.86,z+1.49,.92,.51,.18,cream);
    }
    box(x,2.29,z+1.49,3.25,.22,.24,plum);
-   box(x,.21,z-1.09,2.66,.72,.48,'#a67566');
-   for(const X of [-.94,0,.94]){
-    box(x+X,.94,z-1.13,.43,.38,.33,'#efb36b');
-    box(x+X,.94,z-1.13,.075,.40,.35,pink);
-    box(x+X,1.10,z-1.13,.44,.065,.35,pink);
+   // Keep construction shell/station work separate from roof/track geometry.
+   const C=L.counter;
+   for(let iz=0;iz<6;iz++)for(let ix=0;ix<6;ix++){
+    const X=x+(ix-2.5)*.47,Z=z+(iz-2.5)*.48,Y=L.floor+.001;
+    geo.quad([X-.23,Y,Z-.235],[X-.23,Y,Z+.235],[X+.23,Y,Z+.235],[X+.23,Y,Z-.235],(ix+iz)%2?'#f3dfc4':'#e7cdb4');
+   }
+   box(x,L.floor+.003,z+1.31,1.12,.015,.33,'#795d9d');
+   doors.openDouble(geo,x,L.floor,z+1.49,{halfWidth:.65,leafWidth:.60,height:2.02,frame:plum,foldBack:true});
+   box(x+C.x,L.floor,z+C.z,C.width,.80,C.depth-.04,plum);
+   box(x+C.x,L.floor+.80,z+C.z,C.width+.02,.065,C.depth,'#e9bc91');
+   for(const X of [-.83,0,.83])box(x+X,L.floor+.13,z+C.z+C.depth/2,.73,.49,.028,pink);
+   signs.shopText(geo,'GIFTS',x,L.floor+.31,z+C.z+C.depth/2+.02,.65,.14,cream,signs.fullAlphabet);
+   props.cashRegister(geo,[x+.50,L.floor+.865,z+C.z],{dark:plum,cream});
+   box(x-.56,L.floor+.865,z+C.z,.38,.055,.22,cream);
+   box(x,1.98,z-1.355,1.13,.29,.06,plum);
+   signs.shopText(geo,'BALLOONS',x,2.06,z-1.32,1.0,.12,cream,signs.fullAlphabet);
+   for(const Z of [-.58,.72]){
+    box(x,2.36,z+Z,.63,.055,.23,plum);
+    box(x,2.345,z+Z,.54,.026,.17,geo.surface('#fff0cb','emissive'));
+   }
+   for(const [i,R] of L.racks.entries()){
+    props.balloonDisplayRack(geo,[x+R.x,L.floor,z+R.z],{width:R.width,depth:R.depth,frame:plum});
+    props.balloonBouquet(geo,[x+R.x,L.floor,z+R.z],{side:Math.sign(R.x),colors:colorSets[i]});
    }
   }
   if(part!=='station'){
@@ -47,10 +71,11 @@ const ParkBalloonShopModel=(()=>{
    for(let i=0;i<8;i++)box(x-1.40+i*.40,2.16,z+1.67,.39,.13,.51,i%2?cream:pink);
    box(x,2.58,z+1.67,2.30,.70,.20,plum);
    box(x,2.65,z+1.79,2.12,.54,.06,'#f7d9a9');
-   for(const [X,Y,col] of [[-.34,2.99,pink],[0,3.05,teal],[.34,2.98,'#efb85d']]){
-    sphere(x+X,Y,z+1.85,.14,.18,.065,col,8,5);
-    rod([x+X,Y-.18,z+1.86],[x,2.72,z+1.86],.014,plum,4);
+   for(const [X,Y,col] of [[-.78,3.00,pink],[-.54,3.06,teal],[-.30,3.00,'#efb85d']]){
+    sphere(x+X,Y,z+1.85,.10,.13,.065,col,8,5);
+    rod([x+X,Y-.13,z+1.86],[x-.54,2.73,z+1.86],.012,plum,4);
    }
+   signs.shopText(geo,'BALLOONS',x+.36,2.86,z+1.825,1.14,.18,plum,signs.fullAlphabet);
    mark(start,.08);
    start=vertexCount();
    // Fixed roof decorations, not visitor-held items.
@@ -63,7 +88,25 @@ const ParkBalloonShopModel=(()=>{
   }
   return delays;
  }
-  return {build:({x,z,part})=>balloonShop(x,z,part)};
+  const immersive={bounds:{height:1.2,radius:2.7},attachments:[
+   {build:props.attendantBodyBuilder(geo),sharedMesh:true,anchor:L.worker,rest:true},
+   {build:()=>{props.attendantUniform(geo,{vest:'#795d9d',cap:'#d97697'});props.attendantIdleArm(geo)},anchor:L.worker,rest:true},
+   ...L.racks.map((R,i)=>({build:()=>props.balloonBouquet(geo,[0,0,0],{side:Math.sign(R.x),colors:colorSets[i],extra:true}),anchor:{x:R.x,y:L.floor,z:R.z},rest:true})),
+   {build:()=>{
+    props.heliumFillingStation(geo,[-1.12,L.floor,-1.10],{tank:'#4ca9ad'});
+    for(const [i,X] of [-1.18,-.91,-.66].entries())props.displayBalloon(geo,[X,1.56+(i%2)*.25,-1.16],{color:palette[i+2],shape:i===1?'star':'round',size:.12,tether:[-.94,1.05,-1.16]});
+    for(const [i,X] of [.72,1.01,1.22].entries())props.displayBalloon(geo,[X,1.52+(i%2)*.27,-1.14],{color:palette[i+5],shape:i===1?'heart':'round',size:.12,tether:[.98,.85,-1.14]});
+    box(1.01,L.floor,-1.14,.52,.58,.30,'#c88ba2');
+    box(1.01,L.floor+.58,-1.14,.54,.045,.32,'#f2d8ae');
+   },rest:true},
+   {build:()=>{
+    // Party garland hangs above the head rather than occupying the walking floor.
+    for(const [i,X] of [-.90,-.60,-.30,0,.30,.60,.90].entries()){
+     props.displayBalloon(geo,[X,2.17+(i%2)*.045,-.25],{color:palette[i],size:.10,shape:i===3?'star':'round',tether:[X,2.34,-.25]});
+    }
+   },rest:true}
+  ]};
+  return {build:({x,z,part})=>balloonShop(x,z,part),immersive};
  }
  return {create};
 })();
