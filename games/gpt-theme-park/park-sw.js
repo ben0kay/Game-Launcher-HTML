@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.629.profiler-verification';
+const CACHE = PREFIX + 'v0.5.630.desktop-build-hud';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -16,7 +16,7 @@ const assets = new Set([
   'ui/pov/cctv-panel.css?v=1',
   'ui/styles/navy.css?v=87',
   'ui/hud/insight-maximize.css?v=2',
-  'ui/placement/build-shortcuts.css?v=2',
+  'ui/placement/build-shortcuts.css?v=3',
   'ui/hud/guest-insights.css?v=1',
   'ui/hud/camera-compass.css?v=2',
   'ui/hud/security-panel.css?v=1',

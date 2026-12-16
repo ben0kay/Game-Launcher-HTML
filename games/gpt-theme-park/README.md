@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.629
+# GPT Theme Park — v0.5.630
+
+HUD-01A — v0.5.630: mouse-capable desktop normal play centres the building categories and Favorites above a thin full-width bottom helper strip, with a separate right-aligned four-tool shortcut dock. At narrower desktop widths the shortcut dock moves onto its own row to avoid clipping. Hide redundant normal-play desktop camera buttons and hide camera rotation/zoom/presets in mouse placement; retain contextual Done, Rotate and other construction controls, touch layouts, IDs and handlers. CSS-only layout change; no gameplay, save or simulation changes. Browser verification pending. HUD-01B (visual styling) and HUD-01C (further contextual polish) remain planned.
 
 Focused profiler verification — v0.5.629: focused crowd attribution includes CPU mesh submission and GPU-failure CPU recovery as independent categories (full-mode categories retain their historical scene accounting). Live summaries no longer repeatedly aggregate detailed mechanics; final capture still contains all samples. Visitor-only GPU omission is labeled, live report scope follows actual samples, and scope-specific rows reset safely. v0.5.627 focused-profiler and existing profiler timing/seeded parity checks passed in CI; clean browser title/New Park passed, broader regression count remained 85 versus parent and the repair-dialog smoke failure remains. New focused synthetic tests; full browser and device-overhead validation pending. No gameplay or save changes.
 
