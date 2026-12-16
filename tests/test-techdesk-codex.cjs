@@ -2,10 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const M=require('../techdesk/codex-model.js'),S=require('../techdesk/storage.js'),now='2026-12-15T21:00:00.000Z',later='2026-12-16T01:00:00.000Z';
 const start=M.initial(),example=start.articles[0];assert.equal(example.status,'untested');assert.equal(start.categories.length,10);
+assert.deepEqual(M.sortedCategories(start).map(c=>c.name),['Android','Email','Hardware','iPhone','macOS','Networking','Printers & scanners','Security','Software & cloud','Windows']);
 let state=M.saveCategory(start,'custom','Custom');
 state=M.upsert(state,{...example,title:'Test reference',categoryId:'custom',status:'tested',kind:'reference',links:['https://example.com/support'],relatedIds:[example.id]},'article-test',now);
 assert.equal(M.filter(state,{query:'test reference',categoryId:'custom',status:'tested'})[0].id,'article-test');
-state=M.saveCategory(state,'custom','Renamed');assert.equal(state.articles.find(a=>a.id==='article-test').categoryId,'custom');
+state=M.saveCategory(state,'custom','Renamed');assert.equal(M.sortedCategories(state).findIndex(c=>c.id==='custom'),7);assert.equal(state.articles.find(a=>a.id==='article-test').categoryId,'custom');
 state=M.upsert(state,{...state.articles.find(a=>a.id==='article-test'),title:'Edited'},'article-test',later);
 assert.equal(state.articles.find(a=>a.id==='article-test').createdAt,now);
 state=M.archive(state,'article-test',true,later);assert.equal(M.filter(state,{archived:true})[0].id,'article-test');assert.equal(M.filter(state).length,1);
@@ -16,5 +17,5 @@ const data=new Map([['unrelated','keep']]),storage={getItem:k=>data.get(k)??null
 const a=S.open(storage),stale=S.open(storage);assert.equal(data.has(S.KEY),false);a.save(state);assert.deepEqual(S.open(storage).state,state);assert.equal(data.get('unrelated'),'keep');assert.throws(()=>stale.save(start),/another tab/);assert.deepEqual(JSON.parse(a.export()),state);
 const before=data.get(S.KEY),quota=S.open({getItem:storage.getItem,setItem(){throw Error('quota')}});assert.throws(()=>quota.save(start),/quota/);assert.equal(data.get(S.KEY),before);assert.deepEqual(quota.state,state);
 data.set(S.KEY,'{"version":999}');assert.throws(()=>S.open(storage));assert.equal(data.get(S.KEY),'{"version":999}');
-const html=fs.readFileSync(path.join(__dirname,'../techdesk/index.html'),'utf8');assert(html.indexOf('codex-model.js?v=1')<html.indexOf('storage.js?v=1'));assert(html.indexOf('storage.js?v=1')<html.indexOf('codex-ui.js?v=1'));assert(html.includes('id="codex-form"')&&html.includes('id="codex-layout"'));
+const html=fs.readFileSync(path.join(__dirname,'../techdesk/index.html'),'utf8');assert(html.indexOf('codex-model.js?v=2')<html.indexOf('storage.js?v=1'));assert(html.indexOf('storage.js?v=1')<html.indexOf('codex-ui.js?v=2'));assert(html.includes('id="codex-form"')&&html.includes('id="codex-layout"'));
 console.log('TechDesk model, editing, categories, archive/restore, links, screenshots, storage, stale writes, quota and script order verified');

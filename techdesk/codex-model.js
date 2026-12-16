@@ -36,5 +36,6 @@
  function archive(v,key,archived,now){if(!v.articles.some(a=>a.id===key))fail('Article not found');return validate({...v,articles:v.articles.map(a=>a.id===key?{...a,archived,updatedAt:now}:a)})}
  function saveCategory(v,key,name){const c=category({id:key,name}),exists=v.categories.some(x=>x.id===key);return validate({...v,categories:exists?v.categories.map(x=>x.id===key?c:x):[...v.categories,c]})}
  function filter(v,{categoryId='',query='',status='',kind='',archived=false}={}){const q=query.trim().toLowerCase();return v.articles.filter(a=>a.archived===archived&&(!categoryId||a.categoryId===categoryId)&&(!status||a.status===status)&&(!kind||a.kind===kind)&&(!q||[a.title,...a.tags,...fields.map(f=>a[f])].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.title.localeCompare(b.title))}
- return Object.freeze({VERSION:1,fields,statuses,kinds,validate,initial,upsert,archive,saveCategory,filter,safeLink,screenshot});
+ function sortedCategories(v){return [...v.categories].sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||a.id.localeCompare(b.id))}
+ return Object.freeze({VERSION:1,fields,statuses,kinds,validate,initial,upsert,archive,saveCategory,filter,sortedCategories,safeLink,screenshot});
 });

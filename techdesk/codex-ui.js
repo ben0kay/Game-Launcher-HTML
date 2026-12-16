@@ -9,7 +9,7 @@
  function notice(text,error=false){message.textContent=text;message.dataset.error=String(error)}
  function catName(id){return state.categories.find(c=>c.id===id)?.name??'Unknown'}
  function opt(select,value,label){const o=e('option',label);o.value=value;select.append(o)}
- function fill(select,empty){const old=select.value;select.replaceChildren();if(empty!==undefined)opt(select,'',empty);for(const c of state.categories)opt(select,c.id,c.name);if([...select.options].some(o=>o.value===old))select.value=old}
+ function fill(select,empty){const old=select.value;select.replaceChildren();if(empty!==undefined)opt(select,'',empty);for(const c of M.sortedCategories(state))opt(select,c.id,c.name);if([...select.options].some(o=>o.value===old))select.value=old}
  function refreshCategories(){fill($('codex-category'),'All categories');fill($('codex-category-edit'),'New category');fill(f.categoryId)}
  function persist(next){try{state=store.save(next);return true}catch(err){notice('Not saved: '+err.message,true);return false}}
  function leave(){if(busy||editing!==null&&dirty&&!window.confirm('Discard unsaved changes?'))return false;editing=null;dirty=false;form.hidden=true;view.hidden=false;return true}
