@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.631
+# GPT Theme Park — v0.5.632
+
+RES-UI-03 — v0.5.632: non-blueprint research details use a compact icon/preview, effect and registry-derived application guidance, with plain cost/time text and no duplicate status or technology name. Retrofits use eligible building Upgrades → Install upgrade; physical add-ons use Place add-on. Existing unmet requirement links, research secrecy and blueprint purchase flow retained. No simulation or save changes. Browser verification pending.
 
 Retained GPU batch membership — v0.5.631: ASTRA-04C.1 retains ordered visible GPU batch/page/slot membership when the same people, templates and pose eligibility are submitted. Replaces grouping and assignment on stable frames with a single comparison; changed frames rebuild using the original path (not yet per-character event-driven membership). Population/appearance retirement, atlas settings, renderer clear, capture views, unsupported poses and bounded compaction preserve their existing invalidation or fallback. Failed allocations retry. Master Astra OFF restores the original path. Character templates, simulation, draw frequency, GPU instance packing, visibility and LOD unchanged. Focused reports include gpuBatchReuseFrames, gpuBatchRebuildFrames and gpuBatchReusedInstances. Actual device savings pending.
 

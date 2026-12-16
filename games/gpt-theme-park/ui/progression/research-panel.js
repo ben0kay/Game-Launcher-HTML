@@ -10,6 +10,21 @@ const ParkResearchPanel=(()=>{
  const tabIds=['overview','tree','milestones'];
  const money=value=>Number.isFinite(value)?'$'+value.toLocaleString('en-US'):'To be set';
 
+ // Describe application from the existing research view's registered consumers.
+ function researchUsage(row){
+  const sections=[],upgrades=row.upgrades??[],addons=row.addons??[];
+  if(upgrades.length||Number.isFinite(row.installationCost)){
+   const prices=upgrades.length?upgrades.map(u=>money(u.installationCost)+' · '+u.duration+' game min'):[money(row.installationCost)];
+   sections.push({label:'How to install',text:'Open an eligible building’s Upgrades panel and select Install upgrade.',costs:[...new Set(prices)]});
+  }
+  if(addons.length){
+   sections.push({label:'How to build',text:'Open an eligible building’s Upgrades panel and select Place add-on.',costs:[...new Set(addons.map(a=>money(a.cost)+' construction'))]});
+  }
+  if(row.assets?.length)sections.push({label:'How to use',text:'Build the unlocked design from the build catalogue.',costs:[]});
+  if(!sections.length)sections.push({label:'How it works',text:'No separate installation is required.',costs:[]});
+  return sections;
+ }
+
  function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding,onOpen=()=>{},motion=()=>true}){
   const doc=dialog.ownerDocument,find=id=>dialog.querySelector('#research-'+id);
   const body=find('body'),detail=find('detail'),field=find('field'),layout=find('layout');
@@ -95,20 +110,15 @@ const ParkResearchPanel=(()=>{
    content.append(heading,node('strong',item?.name??row.title));
    const desc=item?.description??row.description;
    if(desc)content.append(node('p',desc));
-   const requirements=item?model.assetAvailability(getPark(),id).unmetRequirements:row.unmetRequirements??row.prerequisites;
+   const requirements=item?model.assetAvailability(getPark(),id).unmetRequirements:blueprint?row.unmetRequirements??row.prerequisites:row.unmetRequirements;
    if(item)content.append(detailLine(item.w+' × '+item.h+' tiles · Construction '+money(item.cost),'i-construction-cost','research-detail-cost'));
    else {
-    content.append(detailLine(statusLabels[row.status],owned?'i-research-owned':'i-research','research-detail-status'));
-    if(!row.requiresBlueprint)content.append(detailLine('Research complete · no blueprint required.','i-research-owned','research-detail-status'));
-    if(!blueprint&&Number.isFinite(row.installationCost))content.append(detailLine('Installation '+money(row.installationCost),'i-settings','research-detail-cost'));
-    if(!blueprint)for(const upgrade of row.upgrades??[])content.append(detailLine(upgrade.name+' · Installation '+money(upgrade.installationCost)+' · '+upgrade.duration+' game min','i-settings','research-detail-cost'));
-    if(!blueprint)for(const addon of row.addons??[]){
-     const parents=addon.parents.map(id=>model.items[id]?.name??id).join(', ');
-     content.append(detailLine(addon.name+' · '+addon.w+' × '+addon.h+' tiles · Construction '+money(addon.cost)+' · Compatible with '+parents,'i-construction-cost','research-detail-cost'));
-    }
-    if(!blueprint)for(const assetId of row.assets){
-     const asset=model.items[assetId];
-     if(!view.assetHidden(getPark(),assetId))content.append(detailLine(asset.name+' · Construction '+money(asset.cost),'i-construction-cost','research-detail-cost'));
+    if(blueprint)content.append(detailLine(statusLabels[row.status],owned?'i-research-owned':'i-research','research-detail-status'));
+    else for(const section of researchUsage(row)){
+     const usage=node('div',undefined,'research-usage');
+     usage.append(node('strong',section.label),node('p',section.text));
+     for(const cost of section.costs)usage.append(node('small',cost,'research-usage-cost'));
+     content.append(usage);
     }
     if(row.requiresBlueprint&&row.status==='discovered'){
      const purchase=model.blueprintAvailability(getPark(),id);
@@ -132,7 +142,7 @@ const ParkResearchPanel=(()=>{
    const previewId=item?.id??row?.previewAssetId??row?.assets[0];
    const src=previewId&&thumbnails.get(previewId);
    content.append(button('Close details','research-link research-detail-dismiss',closeDetails));
-   detail.append(content,detailArt(src,blueprint?'i-blueprint':'i-research'));
+   detail.append(content,detailArt(src,blueprint?'i-blueprint':!item&&!blueprint&&(row.kind==='upgrade'||row.upgrades?.length)?'i-settings':'i-research'));
   }
   let rowsForDetails=[],fieldTitles=new Map();
   function refresh(){
@@ -471,7 +481,7 @@ const ParkResearchPanel=(()=>{
   }
   return {notify,group,asset,reset};
  }
- return {create,createNotice,createUnread,createCatalogueGlow};
+ return {create,createNotice,createUnread,createCatalogueGlow,researchUsage};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkResearchPanel;

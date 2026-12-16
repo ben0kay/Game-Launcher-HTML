@@ -444,3 +444,18 @@
 #research-dialog .research-list .research-tree-node strong{display:block;font-size:13px}
 #research-dialog .research-list .research-tree-node small{display:block}
 @media(max-width:600px){#research-dialog .research-tree-tools{gap:4px}#research-dialog .research-tree-actions{margin-left:auto}#research-dialog .research-tree-tools .research-tree-key{gap:6px}}
+
+/* RES-UI-03: research-only discoveries are instructions, not purchase dossiers. */
+#research-dialog #research-detail[data-state=research]{width:min(480px,100%);align-items:flex-start;gap:15px}
+#research-dialog #research-detail[data-state=research] .research-detail-art{flex:0 0 82px;width:82px;height:82px;min-height:0;align-self:flex-start;box-sizing:border-box;background:radial-gradient(circle at 50% 35%,#365b6e,#192e40);border:1px solid #526f84;border-radius:14px}
+#research-dialog #research-detail[data-state=research] .research-detail-art>.icon{width:43px;height:43px;filter:none;stroke-width:1.5}
+#research-dialog #research-detail[data-state=research] .research-detail-art img{width:100%;height:100%;object-fit:contain;filter:none}
+#research-dialog #research-detail .research-usage{display:grid;gap:3px;margin-top:4px;padding-top:8px;border-top:1px solid #55748766}
+#research-dialog #research-detail .research-usage>strong{font-size:12px;color:#b9e1f1}
+#research-dialog #research-detail .research-usage>p{font-size:12px;color:#d5e5ee}
+#research-dialog #research-detail .research-usage-cost{font-size:12px;color:#f1d49b;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ #research-dialog #research-detail[data-state=research]{gap:10px;flex-direction:column}
+ #research-dialog #research-detail[data-state=research] .research-detail-art{flex:0 0 auto;width:64px;height:64px}
+ #research-dialog #research-detail[data-state=research] .research-detail-art>.icon{width:34px;height:34px}
+}
