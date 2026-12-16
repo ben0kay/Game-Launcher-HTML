@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-15-web-explorer-real-world","date":"2026-12-15","area":"Web Explorer","summary":"Added eight real-world observation websites, including public webcams, NASA imagery, Ontario energy and traffic, trains and ocean exploration; tightened mobile cards.","href":"home/web-explorer/index.html"},
   {"id":"2026-12-15-techdesk-category-order","date":"2026-12-15","area":"TechDesk","summary":"Alphabetized workspace modules and category selectors; clarified reusable subsections, individual model references and general quick-command plans.","href":"techdesk/index.html"},
   {"id":"2026-12-15-tools-navigation","date":"2026-12-15","area":"Nexus","summary":"Consolidated Utility Toolbox, TechDesk and GPS into one Tools main tab, retaining their individual pages, roadmaps and shortcuts.","href":"utility-toolbox.html"},
   {"id":"2026-12-15-techdesk-codex","date":"2026-12-15","area":"TechDesk","summary":"Added the local Knowledge Codex with editable technical articles, categories, links, commands, related fixes, archive and JSON export.","href":"techdesk/index.html"},

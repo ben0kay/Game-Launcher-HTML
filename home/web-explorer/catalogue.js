@@ -110,6 +110,110 @@
       "Ships",
       "Satellites"
     ]
+  },
+  {
+    "id": "nasa-worldview",
+    "name": "NASA Worldview",
+    "url": "https://worldview.earthdata.nasa.gov/",
+    "source": "https://github.com/nasa-gibs/worldview",
+    "category": "science",
+    "description": "Explore real satellite imagery of Earth, including weather, wildfire smoke and environmental changes over time.",
+    "tags": [
+      "NASA",
+      "Satellite imagery",
+      "Earth",
+      "Open source"
+    ]
+  },
+  {
+    "id": "gridwatch-ontario",
+    "name": "Gridwatch Ontario",
+    "url": "https://gridwatch.ca/",
+    "category": "websites",
+    "description": "Monitor Ontario electricity demand, generation by fuel and power plant, and grid emissions.",
+    "tags": [
+      "Ontario",
+      "Canada",
+      "Energy",
+      "Live data"
+    ]
+  },
+  {
+    "id": "amtraker",
+    "name": "Amtraker",
+    "url": "https://amtraker.com/",
+    "category": "live-maps",
+    "description": "Track actual passenger train locations and reported service progress across North America.",
+    "tags": [
+      "Trains",
+      "Rail",
+      "Transport",
+      "Live map"
+    ]
+  },
+  {
+    "id": "ontario-511",
+    "name": "Ontario 511",
+    "url": "https://511on.ca/?SelectedLayers=Cameras",
+    "category": "live-maps",
+    "description": "Official Ontario highway cameras, road conditions, construction and traffic incident information.",
+    "tags": [
+      "Ontario",
+      "Canada",
+      "Public cameras",
+      "Traffic"
+    ]
+  },
+  {
+    "id": "iss-live-cameras",
+    "name": "ISS Live Cameras",
+    "url": "https://www.nasa.gov/live/?channel=iss",
+    "category": "science",
+    "description": "NASA's live station views from orbit; feeds may be interrupted by communications or operations.",
+    "tags": [
+      "NASA",
+      "Space",
+      "ISS",
+      "Public cameras"
+    ]
+  },
+  {
+    "id": "noaa-ocean-exploration",
+    "name": "NOAA Ocean Exploration",
+    "url": "https://oceanexplorer.noaa.gov/livestreams/",
+    "category": "science",
+    "description": "Watch deep-sea exploration and remotely operated vehicle footage during active scientific expeditions.",
+    "tags": [
+      "NOAA",
+      "Ocean",
+      "Science",
+      "Live streams"
+    ]
+  },
+  {
+    "id": "explore-org",
+    "name": "Explore.org",
+    "url": "https://explore.org/livecams/currently-live",
+    "category": "websites",
+    "description": "Public live nature and wildlife webcams from around the world.",
+    "tags": [
+      "Wildlife",
+      "Nature",
+      "Public cameras",
+      "Live streams"
+    ]
+  },
+  {
+    "id": "camsphere",
+    "name": "CamSphere",
+    "url": "https://camsphere.live/",
+    "category": "live-maps",
+    "description": "Browse public webcams of cities, landscapes, harbours and other locations on an interactive globe.",
+    "tags": [
+      "Public cameras",
+      "Globe",
+      "Live map"
+    ]
   }
 ];
 if(typeof module==='object'&&module.exports)module.exports=data;else root.WebExplorerCatalogue=data;

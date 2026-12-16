@@ -9,4 +9,6 @@ assert.equal(s.personal.length,1);assert.deepEqual(s.favorites,['osiris']);asser
 assert.deepEqual(M.filter([...curated,...s.personal],'recent','',s).map(x=>x.id),['local-example','osiris']);
 assert.equal(M.filter([...curated,...s.personal],'utilities','example',s)[0].url,local.url);
 for(const id of ["chronoglobe","oldnyc","city-roads","little-world","global-radio","map-of-github","shadowbroker-live-map"])assert(curated.some(x=>x.id===id&&x.source),id+' missing from curated catalogue');
+for(const id of ["nasa-worldview","gridwatch-ontario","amtraker","ontario-511","iss-live-cameras","noaa-ocean-exploration","explore-org","camsphere"])assert(curated.some(x=>x.id===id),id+' missing from curated catalogue');
+assert(M.filter(curated,'live-maps','Ontario',s).some(x=>x.id==='ontario-511'));assert(M.filter(curated,'science','ocean',s).some(x=>x.id==='noaa-ocean-exploration'));assert(M.filter(curated,'github','worldview',s).some(x=>x.id==='nasa-worldview'));
 console.log('Web Explorer catalogue, safe URL validation, state, category, search and registry passed');

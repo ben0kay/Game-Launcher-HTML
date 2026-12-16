@@ -50,7 +50,7 @@ GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/R
 | `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
 | `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, dungeon, texture, planet, asset and unit simulation workshops, future tool pages and dedicated roadmaps. |
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
-| `home/web-explorer/` | Web Explorer — main navigation tab and retained homepage shortcut, curated links, category/search filters, GitHub sources, browser-local personal links, favourites, recent visits and compact display. |
+| `home/web-explorer/` | Web Explorer — main navigation tab and retained homepage shortcut, curated links, category/search filters, GitHub sources, browser-local personal links, favourites, recent visits and compact display; curated real-world cameras, rail tracking, satellite imagery, ocean exploration and Ontario grid/traffic data, with tighter two-column phone cards. |
 | `entertainment.html`, `entertainment/`, `entertainment-roadmap.html` | Entertainment Hub, shared roadmap and planned movie/TV discovery; existing `watchlist.html` remains the personal list. |
 | `utility-toolbox.html`, `utility/`, `utility-toolbox-roadmap.html` | Utility Toolbox launcher, catalogue, local preferences, module loader, tool workspace and roadmap. |
 | `stock-market.html`, `markets/`, `stock-market-roadmap.html` | Market hub preview and development roadmap. |

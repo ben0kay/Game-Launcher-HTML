@@ -12,3 +12,23 @@ body{margin:0;background:var(--nexus-color-bg);color:var(--nexus-color-text);fon
 .web-card-head{flex-wrap:nowrap;align-items:flex-start}.web-copy{flex:1;min-width:0}.web-card h2{font-size:15px;line-height:1.25;margin:0}.web-domain,.web-description{font-size:12px;margin:0}.web-icon{display:grid;place-items:center;background:var(--nexus-color-bg);border:1px solid var(--nexus-color-border);color:var(--nexus-color-accent);border-radius:8px;width:28px;height:28px;flex:none;font-weight:bold}.web-card-head button{padding:3px 6px;flex:none}.web-tags{display:flex;flex-wrap:wrap;gap:4px}.web-tags span{font-size:11px;padding:2px 5px;border:1px solid var(--nexus-color-border);border-radius:6px;color:var(--nexus-color-muted)}
 .web-card .web-actions{margin-top:auto}.web-link{color:var(--nexus-color-accent)}.web-compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(120px,15%)),1fr))}.web-compact .web-description,.web-compact .web-tags{display:none}.web-compact .web-card{padding:8px}.web-compact .web-icon{display:none}
 .web-editor{border:1px solid var(--nexus-color-border);background:var(--nexus-color-panel);padding:12px;border-radius:var(--nexus-radius-12);margin-top:12px}.web-editor[hidden]{display:none}.web-editor h2{font-size:16px;margin:0}.web-editor form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}.web-editor form .web-actions{align-self:end}.web-footer{border-top:1px solid var(--nexus-color-border);margin-top:24px;padding-top:12px;font-size:12px}.web-footer a,.web-shell noscript a{color:var(--nexus-color-accent)}.web-empty{grid-column:1/-1;color:var(--nexus-color-muted)}
+
+/* Feature-local phone density: keep full card actions, two readable columns. */
+@media(max-width:640px){
+ .web-shell{padding:12px 8px;min-width:0}
+ .web-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .web-card{padding:7px;gap:5px;border-radius:var(--nexus-radius-8)}
+ .web-card-head{gap:5px}
+ .web-card h2{font-size:13px;line-height:1.25}
+ .web-icon{display:none}
+ .web-domain,.web-description{font-size:11px;line-height:1.35}
+ .web-tags{display:none}
+ .web-card .web-actions{gap:4px}
+ .web-card .web-actions a,.web-card .web-actions button{font-size:11px;padding:5px 7px;min-height:32px}
+ .web-card-head button{padding:3px 6px;min-height:30px}
+ .web-compact .web-card{padding:6px}
+ .web-compact .web-card h2{font-size:12px}
+}
+@media(min-width:420px) and (max-width:640px){
+ .web-compact{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
