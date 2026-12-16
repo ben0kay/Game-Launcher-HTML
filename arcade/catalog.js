@@ -10657,14 +10657,14 @@ const GAMES = [
             "title": "Idea 32 — Utilities, Energy & Infrastructure",
             "items": [
               "Build upon the existing game rather than recreating it. Introduce metered electricity and water in small independently testable passes, initially with unlimited automatic municipal supply. Keep bills separate from wages, maintenance and guest prices; physical infrastructure is an optional later layer.",
-              "Reuse CORE-01 asset registry, CORE-03 facility providers, CORE-05 modular inspectors, shared operational state, park clock, finance, save migrations and the existing Utilities catalogue category. UTIL-01A–E are regular ChatGPT assignments; reserve Codex for UTIL-03 or other genuine cross-system complexity. Do not implement later phases automatically."
+              "Reuse CORE-01 asset registry, CORE-03 facility providers, CORE-05 modular inspectors, shared operational state, park clock, finance, save migrations and the existing Utilities catalogue category. UTIL-01A–D were ChatGPT passes; UTIL-01E was a consolidated Codex foundation with ChatGPT documentation/review. Reserve Codex for UTIL-03 or other genuine cross-system complexity. Do not implement later phases automatically."
             ],
             "subphases": [
               {
                 "id": "util-01",
                 "title": "UTIL-01 — Basic utility demand, metering & billing (ChatGPT)",
                 "items": [
-                  "Split the former consolidated UTIL-01 into five ordered, isolated subphases. Preserve the stable parent ID. Initially demand is a static baseline for completed, open and non-down buildings; actual activity, occupancy, metering, bills and physical networks are separate work. No shortages or gameplay restrictions until UTIL-03."
+                  "UTIL-01A–D delivered; UTIL-01E activity foundation landed, with clock-ordering and regression verification follow-up outstanding. Legacy profiles remain static until migrated. No shortages or gameplay restrictions until UTIL-03."
                 ],
                 "subphases": [
                   {
@@ -10703,9 +10703,9 @@ const GAMES = [
                   },
                   {
                     "id": "util-01e",
-                    "title": "UTIL-01E — Activity-dependent consumption (ChatGPT)",
+                    "title": "UTIL-01E — Activity-dependent consumption (Codex; ChatGPT review)",
                     "items": [
-                      "Requires UTIL-01A and UTIL-01D. Extend validated profiles with idle, active, standby and optional incremental per-service/dispatch demand using existing operation and committed event hooks; never scan visitors. Distinguish fixed loads from incremental events, treat Splash water as makeup losses, preserve necessary load while occupied rides safely drain, and use duration-weighted meters without double counting. Supply remains unlimited. Document hooks, test state/usage transitions and representative large-park overhead."
+                      "Implemented foundation in commit 1048ccd (Codex): validated idle/active/standby profiles, perService/perDispatch increments, night schedule, cached base/night aggregates and five pilot assets. Existing v1 meter and unlimited supply retained. Focused utilities, billing, Splash and startup tests passed in CI run 49703460690; full CI failed. Verification blocker: visitor events can advance the meter before the authoritative park clock, causing midnight finance rejection or backwards-time sampling from staff callbacks. Fix clock ownership/order and add actual frame-level midnight and retrofit tests before closing UTIL-01E. Intentional utility profile changes also require affected asset parity fixtures to be reconciled. Remaining catalogue balance and live FPS/device acceptance deferred."
                     ]
                   }
                 ]

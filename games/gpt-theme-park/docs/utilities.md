@@ -1,13 +1,54 @@
-# Utility demand — UTIL-01A/B/C/D
+# Utility demand — UTIL-01A/B/C/D/E
 
-The two stable resource IDs are `electricity` and `water`. Declare optional `utilities: {electricityKw: 18, waterLitresPerHour: 500}` in the existing asset definition. Either field may be omitted (zero); absent profiles are neutral. Values must be finite and nonnegative; unknown fields are rejected. Asset registry compilation copies and freezes the normalized declaration. No building-specific conditionals.
+The two stable resource IDs are `electricity` and `water`. The optional asset declaration is compiled and frozen by the existing registry. `simulation/utilities/manager.js` owns validation, cached demand, metering and settlement. Physical supply is still unlimited.
 
-`simulation/utilities/manager.js` owns the lightweight runtime and validation. Each ParkModel instance exposes `utilities.resources`, `profileFor(assetId)` (baseline rate), `demandFor(building)` (current baseline rate under existing construction/down rules), `sync(builds)` (refresh membership and return a snapshot), `sample()` (refresh rates for cached consumers), and `snapshot()` (last immutable park totals). Snapshots include electricityKw, waterLitresPerHour, consumers and activeConsumers. All rates are instantaneous demand, not energy/volume or money. The app uses existing rebuild and statistics refresh points; direct model/tool callers must sync after membership changes and sample after state changes before reading cached totals. No independent timer or graph; the separate durable aggregate meter is described below. OPS-08C reads the cached demand in its existing Finance Utilities tab. No per-guest scans. Map replacement re-syncs membership.
+## Authoring profiles
 
-Completed open and non-down buildings draw their configured baseline regardless of park gate, path connection, ride readiness, occupancy or dispatch. Down and construction states draw zero. This deliberately simple rule is replaced by activity-aware consumption only in UTIL-01E. Utility availability does not alter gameplay yet; virtual supply is unlimited. UTIL-01B adds 33 profiles, bringing coverage to 37 powered or water-using definitions including legacy variants. The original carousel, restroom, restaurant and Splash rates are unchanged. All rates are provisional gameplay baselines. Unpowered tennis and maze, paths, vegetation, bins, seating, decorative pond and other passive objects have no profile and draw zero. Small and grand fountains use pump electricity and makeup water; the Splash baseline is also makeup water, not recirculation volume. Lamps draw a fixed small baseline for now; no night-only scheduling until activity-dependent consumption. Map-owned transport infrastructure is outside the ordinary placeable registry and not metered by this phase.
+Legacy declarations such as `utilities: {electricityKw: 18, waterLitresPerHour: 500}` remain valid. Absent profiles are neutral. All rates/quantities must be finite and nonnegative; unknown fields and schedules are rejected. Nested records are frozen. Example:
 
-UTIL-01C: the existing shared inspector displays current demand and the baseline when different, with zero-baseline resources hidden. It uses the selected building only and the existing inspector paint cadence. The utility card is inside the same fixed-width preview column; no new global panel. Finance → Utilities remains the park-wide view.
+```js
+utilities: {
+  electricityKw: 8,
+  idle: {electricityKw: 1},
+  active: {electricityKw: 8},
+  standby: {electricityKw: 0.2},
+  perDispatch: {electricityKwh: 0.05}
+}
+```
 
-UTIL-01D: `bind(park)` attaches the saved aggregate meter (or initializes at the existing park minute); `tick()` advances cached demand using authoritative time, including midnight splits, and `billingSnapshot()` is read-only. `setTariff(resourceId, dollars)` applies a validated rate prospectively; water is priced per 1,000 L. The finance forecast remains independent. `sample()` and `sync()` integrate before replacing the cached rate. Automatic state changes are observed at the existing park-minute boundary (sub-minute changes are approximated); placement and existing explicit refreshes update immediately. The saved `utilityMeter` stores a version, exact last metered minute, cumulative/today quantities, tariffs and outstanding dollars. Midnight pays affordable whole cents through `ParkFinance.tryExpense` in electricity/water order, retains fractions and arrears, and resets today's usage. No offline accrual, debt on legacy saves or supply restrictions.
+- Base, idle, active and standby records accept `electricityKw` and `waterLitresPerHour`; omitted resource fields in a record mean zero (not inherited).
+- Construction overrides all states with zero demand. An explicitly active ride keeps its active draw during closure/drain; otherwise unavailable buildings use standby or zero. Available buildings use idle or the base profile. Activity is transient, not an additional save field.
+- `perService` and `perDispatch` accept `electricityKwh` and `waterLitres`, incremental quantities beyond continuous rates. Only declare genuinely additional consumption. `schedule: 'night'` gates continuous draw to 21:00–05:30 park time; it follows the fixed Night phase, not gradual visual glow.
+- No asset-ID branches or guest scans. New activity types must use committed lifecycle hooks, not quotes, queue entry or visual animation.
 
-Future phases: active/idle/standby and usage-based metering (01E). Keep resource IDs, authoring contract and shared engine; do not create per-building utility logic or simulate network physics. Physical networks and suppliers are later phases.
+## UTIL-01E pilots (provisional gameplay values)
+
+| Asset | Continuous rate | Additional quantity |
+| --- | --- | --- |
+| Merry-go-round | idle 1 / active 8 / standby 0.2 kW | 0.05 kWh per dispatch |
+| Splash Ride | idle 8 kW / 100 L/h; active 45 kW / 800 L/h; standby 2 kW / 25 L/h | 12 L makeup water per dispatch |
+| Universal toilet | 1.5 kW; no continuous water | 6 L per completed service |
+| Garden Restaurant | 18 kW / 500 L/h | 0.12 kWh and 10 L per completed service |
+| Tall park lamp | 0.08 kW during Night | none |
+
+Other profiles retain their base behavior; other lamps are not migrated yet. Passive assets remain neutral. Splash and fountain water represents makeup losses, not recirculation. Exterior map-owned transport infrastructure is not metered.
+
+## Runtime and UI
+
+`ParkModel.utilities` exposes `resources`, `profileFor(assetId)`, `demandFor(building)`, `sync(builds)`, `sample()`, `snapshot()`, `bind(park)`, `tick(at)`, `setTariff(resourceId, dollars)`, `billingSnapshot()`, `setActive(building, boolean, at)` and `record(building, event, at)`. Event names are `perService` and `perDispatch`. Only registered placed building identities are billed for events. The caller owns exactly-once event delivery. Rides invoke dispatch after launch and update active state through their existing tick; shops invoke the shared callback only after successful service completion. The visitor controller supplies end-of-slice park timestamps.
+
+Membership is refreshed at existing rebuild points, and existing minute/statistics sampling reconciles operational changes. Separate ordinary/night aggregate buckets allow constant-time activity updates and analytical night integration without rescanning consumers at dawn/dusk. No independent timer or per-guest scan; the existing ride loop has a small extra flag check and the visitor slice computes a timestamp. Actual large-park CPU overhead is unmeasured.
+
+Snapshots expose instantaneous kW, L/h, consumers and activeConsumers (nonzero continuous draw, not necessarily occupied buildings). The selected-building inspector includes event-only resources and per-service/dispatch notes; Finance → Utilities reads park totals and actual aggregate meter usage. Forecast is still a hypothetical rate-based estimate, not a prediction of event charges or varying schedules.
+
+## Metering and settlement
+
+The saved v1 `utilityMeter` retains the exact metered minute, cumulative/today quantities, tariffs and outstanding amounts. Default tariffs: $0.15/kWh and $2/1,000 L. Time-weighted continuous draw is integrated before rate changes; incremental quantities are added once at the committed event. Midnight settles affordable whole cents through ParkFinance, electricity then water; fractions and arrears carry forward. Legacy saves start at their saved clock without debt; no offline accrual or shortages. Static operational changes still use the existing coarse sampling boundaries.
+
+## Review status and required correction
+
+Codex implementation: [1048ccd](https://github.com/ben0kay/Nexus/commit/1048ccd1fe4a255d54b36992fd8152244d6f5f18). In [CI run 49703460690](https://github.com/ben0kay/Nexus/actions/runs/49703460690), utilities, utility-billing, Splash and startup tests passed, including failed service exclusion, retained drain load, event totals, v1 reload and a 2,001-consumer no-rescan fixture. Overall CI failed; existing asset organization fingerprints include intentionally changed definitions and need targeted reconciliation (retain nonutility/geometry parity).
+
+**Open correctness blocker:** app.js runs visitor and staff ticks before advancing state.minutes. A service/dispatch/active-state event can advance the utility meter to a future slice timestamp. If that crosses midnight and a payable balance exists, ParkFinance rejects a transaction later than park.minutes. Even without midnight, a later same-frame retrofit callback can call refreshOperatingStatistics/sample at the earlier clock and throw a backwards-meter exception. Existing direct manager tests advance park.minutes first or avoid these callbacks. Establish one authoritative chronological boundary or queue committed utility events until the frame clock is advanced; ensure finance transactions remain ordered, no double charges, no backward-time sampling, safe save snapshots, and preserve existing simulation cadence. Add app-level tests spanning midnight with a real service/dispatch and a same-frame staff retrofit refresh. Do not hide the exception by clamping timestamps without preserving accounting. Live browser/mobile and representative large-park performance verification remain pending.
+
+Remaining work: correct and verify this boundary, update affected regression fixtures, then UTIL-02 catalogue migration/balancing and presentation. UTIL-03–06 physical networks, supplier capacity, generation and storage remain planned. Keep stable resource IDs, shared engine and authoring contract.
