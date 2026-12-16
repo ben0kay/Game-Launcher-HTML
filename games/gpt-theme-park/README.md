@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.572
+# GPT Theme Park — v0.5.573
+
+Research workspace — v0.5.573: full-viewport tree with a single graph/list scrolling region and independent design-detail overlay; no Done footer. Research Centre shortcut is above the ordinary condition details; compact staffing distinguishes scientists physically at posts from assigned scientists. Existing research eligibility, secrecy, blueprint transactions, pan/zoom and saved state retained. Focused regression added; full Node and browser verification pending.
 
 Cash HUD — v0.5.572: top cash balance and animated gain/loss display use whole dollars, truncating cents toward zero. Feedback follows changes to the displayed balance; sub-dollar changes that do not change that balance do not trigger animation. Actual cash, ledger, prices and saves retain cent precision. Focused regression passed in isolated harness; browser CI pending.
 

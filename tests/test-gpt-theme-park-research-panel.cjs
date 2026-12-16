@@ -90,6 +90,13 @@ const wheel=tree.children[0].children[0].children.find(el=>el.dataset.researchId
 wheel.onclick();assert.equal(activeTab,1,'tree card opens read-only inspection');
 assert.equal(park.progression.researchField,'rides','inspecting a node changes no research target');
 const detail=dialog.querySelector('#research-detail');
+const overlay=dialog.querySelector('#research-detail-overlay');
+assert.equal(overlay.hidden,false,'card details overlay is visible');
+assert.equal(dialog.querySelector('#research-body').inert,true,'tree is inert while details open');
+dialog.querySelector('#research-detail-close').onclick();
+assert.equal(overlay.hidden,true,'closing details does not close research window');
+assert.equal(dialog.querySelector('#research-body').inert,false,'tree interaction restored');
+assert(dialog.open);wheel.onclick();
 assert(detail.children[0].children.some(el=>el.textContent==='Blueprint acquisition $350'));
 assert(detail.children[0].children.some(el=>el.textContent==='Tree · Construction $350'));
 assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);assert.equal(activeTab,1,'purchase is available directly in tree details');
