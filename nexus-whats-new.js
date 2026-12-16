@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-16-techdesk-compact-workspace","date":"2026-12-16","area":"TechDesk","summary":"Consolidated the TechDesk and Codex headers, kept one New Article action, and removed duplicate parent category buttons from the sidebar while retaining sticky navigation.","href":"techdesk/index.html"},
   {"id":"2026-12-16-techdesk-boot-simulator-name","date":"2026-12-16","area":"TechDesk","summary":"Renamed Windows Boot Simulator and clarified its broader startup and pre-login support scope; existing recovery workflows are unchanged.","href":"techdesk/index.html"},
   {"id":"2026-12-16-techdesk-recovery-simulator","date":"2026-12-16","area":"TechDesk","summary":"Added a clickable Windows Recovery Simulator beside Knowledge Codex, including the desktop power menu, Automatic Repair, all six common Advanced options and simulated recovery workflows.","href":"techdesk/index.html"},
   {"id":"2026-12-16-techdesk-windows-visual-guide","date":"2026-12-16","area":"TechDesk","summary":"Added a reusable visual phone-support walkthrough for Windows reset, with four recovery entry methods, illustrated steps, consent and backup checklist, and Microsoft references.","href":"techdesk/index.html"},

@@ -19,10 +19,9 @@
   const bar=$('codex-main-categories'),tree=$('codex-tree'),root=M.categoryPath(state,categoryId)[0]?.id??'';
   const make=(c,group,active)=>{const b=btn(c.name,()=>{categoryId=c.id;if(editing===null&&selected&&categoryId&&!M.descendants(state,categoryId).has(state.articles.find(a=>a.id===selected)?.categoryId)){selected=null;renderView()}renderNavigation(c.id,group);renderList()});b.dataset.categoryId=c.id;b.setAttribute('aria-pressed',String(active));b.className='codex-category-button';b.title=c.name;b.replaceChildren(I.create(document,c.id,M.categoryPath(state,c.id)),e('span',c.name,'codex-category-label'));return b};
   bar.replaceChildren(make({id:'',name:'All'},'main',!root),...M.children(state).map(c=>make(c,'main',c.id===root)));
-  tree.replaceChildren();const rows=root?M.categoryTree(state,root):M.children(state).map(c=>({...c,depth:0}));
-  if(root){const c=state.categories.find(c=>c.id===root);tree.append(make({id:root,name:'All '+c.name},'tree',categoryId===root))}
-  for(const c of rows){const b=make(c,'tree',categoryId===c.id);b.style.setProperty('--codex-depth',String(Math.min((c.depth??0)+(root?1:0),5)));tree.append(b)}
-  if(!rows.length)tree.append(e('p','No subcategories yet.'));
+  tree.replaceChildren();const rows=root?M.categoryTree(state,root):[];
+  for(const c of rows){const b=make(c,'tree',categoryId===c.id);b.style.setProperty('--codex-depth',String(Math.min(c.depth??0,5)));tree.append(b)}
+  if(!rows.length)tree.append(e('p',root?'No subcategories yet.':'Choose a main category above to browse its subcategories.','codex-tree-hint'));
   if(focusId!==null){const panel=focusGroup==='main'?bar:tree;[...panel.querySelectorAll('button')].find(b=>b.dataset.categoryId===focusId)?.focus({preventScroll:true})}
  }
  function persist(next){try{state=store.save(next);return true}catch(err){notice('Not saved: '+err.message,true);return false}}
@@ -35,8 +34,7 @@
  }
  function renderList(){
   const name=categoryId?catName(categoryId):'';
-  for(const id of ['codex-new','codex-new-context']){$(id).title=name?'New article in '+name:'New article — choose a category';}
-  $('codex-new-context').textContent=categoryId?'＋ New article here':'＋ New article';
+  $('codex-new').title=name?'New article in '+name:'New article — choose a category';
   renderResources();
   guidePanel.update(state,categoryId,$('codex-query').value,$('codex-archived').checked);
   const matches=M.filter(state,{query:$('codex-query').value,categoryId,status:$('codex-status').value,kind:$('codex-kind').value,archived:$('codex-archived').checked});
@@ -80,11 +78,11 @@
    const id=editing;if(!persist(M.upsert(state,input,id,now())))return;selected=id;editing=null;dirty=false;form.hidden=true;view.hidden=false;const saved=state.articles.find(a=>a.id===id);resetFilters(saved.archived);categoryId=saved.categoryId;renderNavigation();renderList();renderView();notice('Article saved in this browser.');
   }catch(err){notice(err.message,true)}finally{busy=false;submit.disabled=false}
  });
- $('codex-cancel').addEventListener('click',()=>{if(leave())renderView()});$('codex-new').addEventListener('click',()=>startEditor(null));$('codex-new-context').addEventListener('click',()=>startEditor(null));
+ $('codex-cancel').addEventListener('click',()=>{if(leave())renderView()});$('codex-new').addEventListener('click',()=>startEditor(null));
  $('codex-export').addEventListener('click',()=>{try{const url=URL.createObjectURL(new Blob([store.export()],{type:'application/json'})),a=e('a');a.href=url;a.download='techdesk-codex-'+now().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Export requested. Keep the file secure.')}catch(err){notice('Export failed: '+err.message,true)}});
  for(const id of ['codex-query','codex-status','codex-kind','codex-archived'])$(id).addEventListener(id==='codex-query'?'input':'change',renderList);
  $('codex-category-edit').addEventListener('change',syncCategoryEditor);
  catForm.addEventListener('submit',ev=>{ev.preventDefault();if(busy)return;try{const id=$('codex-category-edit').value||uuid('category');if(!persist(M.saveCategory(state,id,catForm.elements.name.value,catForm.elements.parentId.value)))return;refreshCategories();$('codex-category-edit').value=id;syncCategoryEditor();renderList();if(editing===null)renderView();notice('Category saved.')}catch(err){notice(err.message,true)}});
  window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue=''}});window.addEventListener('storage',ev=>{if(ev.key===S.KEY)notice('Library changed in another tab. Reload before saving.',true)});
- try{store=S.open(window.localStorage);state=store.state;refreshCategories();selected=state.articles.find(a=>!a.archived)?.id??null;renderList();renderView();$('codex-layout').hidden=false;$('codex-new').disabled=false;$('codex-new-context').disabled=false;$('codex-export').disabled=false;notice('Local library ready · export regular backups.')}catch(err){notice('Unable to open local TechDesk data: '+err.message+'. Existing data has not been overwritten.',true)}
+ try{store=S.open(window.localStorage);state=store.state;refreshCategories();selected=state.articles.find(a=>!a.archived)?.id??null;renderList();renderView();$('codex-layout').hidden=false;$('codex-new').disabled=false;$('codex-export').disabled=false;notice('Local library ready · export regular backups.')}catch(err){notice('Unable to open local TechDesk data: '+err.message+'. Existing data has not been overwritten.',true)}
 })();
