@@ -6,6 +6,7 @@
  const labels={symptoms:'Issue / symptoms',causes:'Possible causes',steps:'Fix / troubleshooting steps',alternatives:'Alternative solutions',observations:'Personal observations',commands:'Commands (reference only)'},status={untested:'Untested',tested:'Personally tested',review:'Needs review'},kind={fix:'Fix','known-issue':'Known issue',reference:'Reference'};
  const e=(tag,text,cls)=>U.element(tag,text,cls),btn=(text,action)=>U.button(text,action),now=()=>new Date().toISOString(),uuid=p=>p+'-'+(globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
  let store,state,selected=null,editing=null,dirty=false,busy=false,categoryId='';
+ const guidePanel=globalThis.TechDeskGuideUI.connect($('codex-visual-guides'),{model:M,guides:globalThis.TechDeskGuides,ui:U,icons:I,document});
  const header=document.querySelector('.portal-header'),shell=document.querySelector('.tech-shell');
  const updateHeader=()=>shell.style.setProperty('--tech-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');updateHeader();if(window.ResizeObserver)new ResizeObserver(updateHeader).observe(header);else window.addEventListener('resize',updateHeader,{passive:true});
  function notice(text,error=false){message.textContent=text;message.dataset.error=String(error)}
@@ -37,6 +38,7 @@
   for(const id of ['codex-new','codex-new-context']){$(id).title=name?'New article in '+name:'New article — choose a category';}
   $('codex-new-context').textContent=categoryId?'＋ New article here':'＋ New article';
   renderResources();
+  guidePanel.update(state,categoryId,$('codex-query').value,$('codex-archived').checked);
   const matches=M.filter(state,{query:$('codex-query').value,categoryId,status:$('codex-status').value,kind:$('codex-kind').value,archived:$('codex-archived').checked});
   list.replaceChildren();$('codex-results-heading').textContent=(categoryId?catName(categoryId):'All issues')+' · '+matches.length;
   if(!matches.length){list.append(e('p','No matching articles. Add a new article to build this section.'));return}
