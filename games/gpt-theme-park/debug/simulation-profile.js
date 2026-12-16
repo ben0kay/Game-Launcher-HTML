@@ -5,6 +5,7 @@ const ParkSimulationProfile=(()=>{
  const SAMPLE_STRIDE=32;
  const definitions=Object.freeze([
   Object.freeze({id:'visitor.node-decisions',label:'Public node decisions',unit:'decisions',kind:'counter',mode:'exact',group:'visitor'}),
+  Object.freeze({id:'visitor.straight-ride-waypoints-skipped',label:'Straight ride waypoints using direct continuation',unit:'waypoints',kind:'counter',mode:'exact',group:'visitor'}),
   Object.freeze({id:'visitor.destination-decisions',label:'Activity destination searches',unit:'decisions',kind:'counter',mode:'exact',group:'visitor'}),
   Object.freeze({id:'visitor.provider-candidates',label:'Activity providers tested after priority gate',unit:'candidates',kind:'counter',mode:'exact',group:'visitor'}),
   Object.freeze({id:'visitor.recreation-candidates',label:'Recreation offer providers tested',unit:'candidates',kind:'counter',mode:'exact',group:'visitor'}),

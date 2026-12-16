@@ -339,7 +339,7 @@ const ParkVisitors=(()=>{
   const EVACUATION_BATCH=12;
   const walking=Walking.create(center,M.TILE);
   const outsideDestination={x:0,z:0};
-  let reuseWalkingRecords=true;
+  let reuseWalkingRecords=true,extendedRideWaypoints=false;
   let randomRoutes=true,profileCursor=0,routineHz=0;
   let optimizedBrain=false,terminalGuests=false;
   const brain=Brain.create(Needs,Calendar,()=>{terminalGuests=true;});
@@ -523,6 +523,26 @@ const ParkVisitors=(()=>{
    const active=activities.forStage(g.stage);
    return active?.headingStage===g.stage?active.publicRoute?.(g,reuseWalkingRecords):null;
   }
+  // Experimental decision checkpoints only: retain every physical tile arrival,
+  // live ride eligibility and the same deterministic shortest-route choice.
+  function continueStraightRide(g){
+   if(g.stage!=='headingRide'||!g.inside||g.departureReason||g.waste||g.rainwearPending||g.rainwearTrip||
+    g.external||g.screening||pendingMedical?.guest===g||incidents?.held(g)||!parkOpen()||
+    g.previous==null||g.node==null||net.distance[g.node]===0||net.preciseWaypoints?.has(g.node))return false;
+   const threshold=Math.min(85,balance.criticalThreshold-2);
+   if(g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold)return false;
+   const ride=rides.rides.get(g.rideId),route=ride?.route;
+   if(!route||g.node===ride.entryKey||!(route[g.node]>=0))return false;
+   const next=RouteChoice.choose(route,g.node,g.id,randomRoutes);
+   if(!(next>=0)||!net.paths.has(next))return false;
+   const a=M.tilePosition(g.previous),b=M.tilePosition(g.node),c=M.tilePosition(next);
+   const dx=b.x-a.x,dz=b.z-a.z;
+   if(Math.abs(dx)+Math.abs(dz)!==1||c.x-b.x!==dx||c.z-b.z!==dz||(dx?b.x:b.z)%5===0)return false;
+   if(!rides.canApproach(g,ride))return false;
+   g.target=next;
+   activeMechanics?.count('visitor.straight-ride-waypoints-skipped');
+   return true;
+  }
   function chooseNext(g){
    if(g.stage===Medical.stage||incidents?.held(g))return;
    const decisionMark=activeMechanics?.mark();
@@ -648,7 +668,7 @@ const ParkVisitors=(()=>{
     g.entertainmentEntrance=g.node;
     if(entertainersActive)entertainment.observeDue(g,encounterMinute(),true,departureInterval(g,true,balance));
    }
-   chooseNext(g);
+   if(!extendedRideWaypoints||!continueStraightRide(g))chooseNext(g);
   }
   function recordDeparture(g){
    sickness.cancel(g);
@@ -1004,10 +1024,11 @@ const ParkVisitors=(()=>{
    }
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
-  function tick(dt,prof,varyRoutes=true,detailed=false,brainMode=0,movementHz=0,astraOptimization=true){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;
+  function tick(dt,prof,varyRoutes=true,detailed=false,brainMode=0,movementHz=0,astraOptimization=true,straightRideWaypoints=false){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;
    const requestedHz=Balance.routineNeedsHz(brainMode);
    if(entertainment&&park)entertainmentMinutes=park.minutes;
    const astraEnabled=astraOptimization!==false;
+   extendedRideWaypoints=astraEnabled&&straightRideWaypoints===true;
    const requestedBrain=astraEnabled&&brainMode==='optimized';
    // The optimized brain owns timestamps independently of waypoint records.
    // Numeric frequencies remain available to existing simulation-only callers.

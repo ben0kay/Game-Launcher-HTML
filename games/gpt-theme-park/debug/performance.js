@@ -14,12 +14,12 @@ const ParkPerformance=(()=>{
  const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample'];
  const visitorSampleKeys=['visitorTimers','visitorNeeds','visitorDeparture','visitorMove','visitorThought'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',crowdCpuDraw:'CPU crowd mesh submission',crowdFallbackDraw:'GPU failure: CPU recovery pass',overlays:'Other overlays',...frameLabels,other:'Unattributed frame work'};
- const flagLabels={astraOptimization:'Astra Optimization',simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',simulationMechanicsProfiling:'Detailed simulation mechanics (10s capture only)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
+ const flagLabels={astraOptimization:'Astra Optimization',simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',simulationMechanicsProfiling:'Detailed simulation mechanics (10s capture only)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes',straightRideWaypoints:'Extended ride decision waypoints (experimental)'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const Brain=typeof ParkVisitorBrain!=='undefined'?ParkVisitorBrain:require('../simulation/visitors/brain.js');
  const needsCauses=Brain.flushCauses;
  const MovementFrequency=typeof ParkWalkingFrequency!=='undefined'?ParkWalkingFrequency:require('../simulation/visitors/walking-frequency.js');
- const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorBrainMode:'original',visitorMovementHz:0,movementInterpolation:true});
+ const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'&&k!=='straightRideWaypoints'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorBrainMode:'original',visitorMovementHz:0,movementInterpolation:true});
  const empty=()=>Object.fromEntries([...keys,...breakdownKeys,...visitorBreakdownKeys,...visitorSampleKeys].map(k=>[k,0]));
  // Nested timings are made exclusive per callback, not by subtracting rounded report averages.
  function exclusive(times,scope='full'){
@@ -227,6 +227,7 @@ const ParkPerformance=(()=>{
   for(const [key,label] of Object.entries(flagLabels)){
    const row=el('label'),check=el('input');check.type='checkbox';check.checked=flags[key];checks[key]=check;
    if(key==='astraOptimization'){row.style.gridColumn='1/-1';check.title='Master A/B switch for all implemented ASTRA-PERF runtime optimizations. Off restores their original behavior; profiler diagnostics remain available.';}
+   if(key==='straightRideWaypoints')check.title='Experimental, default off. With Astra on, continue straight towards a ride between five-tile decision checkpoints. Physical tile arrivals and live ride eligibility remain unchanged.';
    if(key==='simulationMechanicsProfiling'){check.disabled=!Mechanics;check.title='Temporary diagnostic capture: sampled visitor and exact staff scopes, no gameplay changes. Applies at the next Record 10s.';}
    check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;if(key==='astraOptimization')displayBrain();invalidate()});row.append(check,el('span',label));toggles.append(row);
   }
@@ -237,6 +238,7 @@ const ParkPerformance=(()=>{
    const option=el('option',label);option.value=value;needsSelect.append(option);
   }
   function displayBrain(){
+   if(checks.straightRideWaypoints)checks.straightRideWaypoints.disabled=!flags.astraOptimization;
    needsSelect.disabled=!flags.astraOptimization;
    needsSelect.value=flags.astraOptimization?flags.visitorBrainMode:'original';
   }

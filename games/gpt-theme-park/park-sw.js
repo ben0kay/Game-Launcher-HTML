@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.639.public-access-foundation';
+const CACHE = PREFIX + 'v0.5.640.ride-waypoint-experiment';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -239,7 +239,7 @@ const assets = new Set([
   'simulation/medical/metrics.js?v=1',
   'simulation/medical/incidents.js?v=9',
   'simulation/visitors/brain.js?v=4',
-  'simulation/visitors/visitors.js?v=137',
+  'simulation/visitors/visitors.js?v=138',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=6',
   'simulation/staff/job-registry.js?v=5',
@@ -429,7 +429,7 @@ const assets = new Set([
   'ui/progression/research-panel.js?v=25',
   'ui/inspectors/asset-hover.js?v=3',
   'ui/transport/infrastructure-panel.js?v=3',
-   'debug/simulation-profile.js?v=6', 'debug/resource-monitor.js?v=1', 'debug/performance.js?v=40',
+   'debug/simulation-profile.js?v=7', 'debug/resource-monitor.js?v=1', 'debug/performance.js?v=41',
    'debug/visitor-population.js?v=4',
    'debug/visitor-lab.js?v=9',
    'debug/debug.js?v=21',
@@ -482,7 +482,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=287',
+  'app.js?v=288',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',
