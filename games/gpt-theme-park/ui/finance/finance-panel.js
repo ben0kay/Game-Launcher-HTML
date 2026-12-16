@@ -3,7 +3,7 @@
 const ParkFinancePanel=(()=>{
  const View=typeof ParkFinanceView!=='undefined'?ParkFinanceView:require('./finance-view.js');
  const tabs=['overview','income','expenses','utilities'];
- function create({$,doc,getPark,getDemand=()=>null,getBilling=()=>null}){
+ function create({$,doc,getPark,getDemand=()=>null,getBilling=()=>null,getBreakdown=()=>null}){
   const root=$('finance-window'),tabButtons=[...$('finance-tabs').querySelectorAll('button')],periodButtons=[...$('finance-periods').querySelectorAll('button')];
   const scopeButtons=[...$('finance-chart-mode').querySelectorAll('button')];
   let tab='overview',period='week',scope='all',owner=null,lastKey='',lastRender='',report=null,assumptions={...View.forecastDefaults};
@@ -71,11 +71,67 @@ const ParkFinancePanel=(()=>{
    }
    set('finance-category-heading',(scope==='all'?'':'Operating ')+(tab==='income'?'income breakdown':'expenditure breakdown'));root.replaceChildren(...nodes);
   }
-  function drawUtilities(data,demand,billing){
+  const quantity=(value,unit)=>value===null?'—':value.toLocaleString('en-US',{maximumFractionDigits:3})+' '+unit;
+  const groupLabels={rides:'Rides',shops:'Shops',facilities:'Facilities',attractions:'Attractions',scenery:'Scenery',staff:'Staff facilities',play:'Play',carnival:'Carnival',other:'Other'};
+  function drawUtilityHistory(data,park){
+   const rows=View.utilityHistory(park,data),root=$('finance-utility-history');
+   const metrics=[{title:'Electricity consumed',keys:['electricity'],unit:'kWh'},{title:'Water consumed',keys:['water'],unit:'L'},{title:'Utility charges vs payments',keys:['accrued','paid'],unit:'$'}];
+   const labels={electricity:'Electricity',water:'Water',accrued:'Accrued charges',paid:'Paid expenses'};
+   const cards=metrics.map(({title,keys,unit})=>{
+    const card=el('div','finance-utility-card'),plot=el('div','finance-utility-history-bars'),scroll=el('div','finance-utility-history-scroll');
+    const axis=View.axisMax(Math.max(0,...rows.flatMap(r=>keys.map(k=>r[k]??0))));
+    const format=v=>v===null?'Not tracked':unit==='$'?View.money(v):quantity(v,unit);
+    const scale=el('div','finance-line');scale.append(el('small','','Scale: '+format(axis)),el('small','','Total: '+keys.map(k=>labels[k]+' '+(rows.some(r=>r[k]!==null)?format(rows.reduce((n,r)=>n+(r[k]??0),0)):'Not tracked')).join(' · ')));
+    plot.style.setProperty('--finance-columns',String(Math.max(1,rows.length)));
+    plot.classList.toggle('finance-many-bars',rows.length>8);
+    for(const row of rows){
+     const column=el('div','finance-bar-column'),pair=el('div','finance-bar-pair');
+     column.title=row.range+(row.partial?' · Partial meter coverage':'')+' · '+keys.map(k=>labels[k]+': '+format(row[k])).join(' · ');
+     for(const key of keys){
+      const v=row[key],bar=el('span','finance-bar finance-utility-'+key+(v===null?' finance-utility-missing':''));
+      bar.style.height=v===null?'100%':(100*v/axis)+'%';bar.title=column.title;pair.append(bar);
+     }
+     column.append(pair,el('span','finance-x-label',row.label+(row.partial?'*':'')));plot.append(column);
+    }
+    scroll.append(plot);const legend=el('div','finance-legend');for(const key of keys)legend.append(el('span','finance-utility-key-'+key,labels[key]));
+    const detail=el('details','finance-utility-data'),table=el('table','finance-utility-table'),head=el('tr','');
+    for(const label of ['Period',...keys.map(k=>labels[k])]){const th=el('th','',label);th.scope='col';head.append(th)}table.append(head);
+    for(const row of rows){const tr=el('tr','');tr.append(el('td','',row.range+(row.partial?' *':'')),...keys.map(k=>el('td','',format(row[k]))));table.append(tr)}
+    detail.append(el('summary','','Exact values'),table);card.append(el('h3','',title),scale,scroll,legend,detail);return card;
+   });
+   const opened=[...root.children].map(n=>n.querySelector?.('details')?.open===true);
+   cards.forEach((n,i)=>{const detail=n.querySelector?.('details');if(detail)detail.open=opened[i]??false});
+   root.replaceChildren(...cards);
+   set('finance-utility-history-note',park.utilityMeter?.history?'Meter tracking began '+View.date(Math.floor(park.utilityMeter.history.since/1440)+1)+'. * Partial coverage (including today); hatched bars mean not tracked. Charges accrue at the tariff in force; paid expenses follow the finance ledger and can include arrears.':'Historical meter usage is not available yet. Paid expenses are from the existing ledger.');
+  }
+  function drawUtilityBreakdown(breakdown,demand,billing){
+   const root=$('finance-utility-breakdown'),nodes=[];
+   if(breakdown)for(const [id,key,unit] of [['electricity','electricityKw','kW'],['water','waterLitresPerHour','L/h']]){
+    const card=el('div','finance-utility-card'),total=demand?.[key]??0,rate=billing?.resources?.[id]?.tariff;
+    const groups=breakdown.categories.filter(g=>g[key]>0).sort((a,b)=>b[key]-a[key]||a.id.localeCompare(b.id));
+    const line=(name,value)=>{const r=el('div','finance-line');r.append(el('span','',name),el('b','',value));return r};
+    card.append(el('h3','',id==='electricity'?'Electricity by category':'Water by category'));
+    for(const g of groups){
+     const row=el('div','finance-category'),track=el('div','finance-category-track'),bar=el('span','finance-utility-'+id);
+     const share=total>0?Math.min(100,100*g[key]/total):0;
+     row.append(line(groupLabels[g.id]??g.id,quantity(g[key],unit)+' · '+share.toFixed(1)+'%'));
+     if(Number.isFinite(rate))row.append(el('small','',View.money(g[key]*rate/(id==='water'?1000:1))+'/h at current tariff'));
+     bar.style.width=share+'%';track.append(bar);row.append(track);card.append(row);
+    }
+    if(!groups.length)card.append(el('p','','No current continuous draw.'));
+    card.append(el('h4','finance-category-group','Top 5 current consumers'));
+    for(const b of breakdown.top[id])card.append(line(b.name+(Number.isFinite(b.x)&&Number.isFinite(b.z)?' ('+b.x+', '+b.z+')':''),quantity(b.rate,unit)));
+    if(!breakdown.top[id].length)card.append(el('p','','None at present.'));
+    nodes.push(card);
+   }
+   root.replaceChildren(...nodes);
+   $('finance-utility-breakdown-section').hidden=!breakdown;
+  }
+  function drawUtilities(data,demand,billing,park,breakdown){
    const rows=View.utilityRows(data,demand,billing),nodes=rows.map(row=>{
     const card=el('div','finance-utility-card'),header=el('h3','',row.label),rate=el('strong','finance-utility-rate',row.rate===null?'—':row.rate.toLocaleString('en-US',{maximumFractionDigits:2})+' '+row.unit);
     const line=(label,value)=>{const r=el('div','finance-line');r.append(el('span','',label),el('b','',value));return r};
-    card.append(header,el('small','','Current baseline demand'),rate,line('Paid in selected period',View.money(row.paid)),
+    card.append(header,el('small','','Current continuous draw'),rate,line('Paid in selected period',View.money(row.paid)),line('Lifetime paid',View.money(row.lifetimePaid)),
      line('Outstanding bill',row.owed===null?'Not available':View.money(row.owed)),
      line('Consumed today',row.today===null?'Not available':row.today.toLocaleString('en-US',{maximumFractionDigits:2})+' '+row.consumedUnit),
      line('Actual tariff',row.tariff===null?'Not available':View.money(row.tariff)+(row.id==='water'?' / 1,000 L':' / kWh')),
@@ -83,9 +139,13 @@ const ParkFinancePanel=(()=>{
     return card;
    });
    $('finance-utility-rows').replaceChildren(...nodes);
-   set('finance-utility-status',demand?demand.activeConsumers+' active / '+demand.consumers+' profiled buildings': 'Utility demand is not available in this park.');
+   set('finance-utility-status',demand?demand.activeConsumers+' drawing utilities / '+demand.consumers+' profiled buildings': 'Utility demand is not available in this park.');
    set('finance-billing-status',billing?'Daily settlement at midnight. Unpaid balances carry forward; outstanding amounts are separate from paid expenses.':'Metering and billing are not active yet. No new bills are created by this dashboard.');
    set('finance-utility-total',View.money(rows.reduce((n,r)=>n+Math.round(r.paid*100),0)/100));
+   set('finance-utility-owed',rows.every(r=>r.owed!==null)?View.money(rows.reduce((n,r)=>n+r.owed,0)):'Not available');
+   const actual=rows.every(r=>r.tariff!==null)?View.forecast(demand,{hours:24,electricityTariff:rows[0].tariff,waterTariff:rows[1].tariff}):null;
+   set('finance-utility-current-estimate',actual?View.money(actual.total)+'/day':'Not available');
+   drawUtilityHistory(data,park);drawUtilityBreakdown(breakdown,demand,billing);
    const estimate=View.forecast(demand,assumptions);
    set('finance-forecast-total',estimate?View.money(estimate.total)+'/day':'Not available');
    set('finance-forecast-split',estimate?assumptions.hours+' h/day · Electricity '+View.money(estimate.electricity)+' · Water '+View.money(estimate.water):'Demand data is needed for an estimate.');
@@ -99,7 +159,8 @@ const ParkFinancePanel=(()=>{
    $('finance-no-history').hidden=!!report;
    $('finance-content').hidden=!report;if(!report)return;
    const demand=tab==='utilities'?getDemand():null,billing=tab==='utilities'?getBilling():null;
-   const renderKey=tab+'|'+scope+'|'+key+'|'+JSON.stringify([demand,billing,assumptions]);
+   const breakdown=tab==='utilities'?getBreakdown():null;
+   const renderKey=tab+'|'+scope+'|'+key+'|'+JSON.stringify([demand,billing,breakdown,assumptions]);
    if(renderKey===lastRender)return;lastRender=renderKey;
    metric('finance-cash',report.cash);metric('finance-net',report.net,true);metric('finance-income',report.income);metric('finance-expenses',report.expenses);
    metric('finance-profit',report.operatingProfit,true);metric('finance-capital',report.capitalSpend);
@@ -109,7 +170,7 @@ const ParkFinancePanel=(()=>{
    $('finance-comparison-values').hidden=!cmp.available;
    set('finance-comparison-note',cmp.available?'Last '+cmp.count+' complete day(s) ('+View.date(cmp.recentStart)+' – '+View.date(cmp.recentEnd)+') vs previous '+cmp.count+' ('+View.date(cmp.previousStart)+' – '+View.date(cmp.previousEnd)+'). Excludes today.':cmp.reason);
    if(cmp.available){metric('finance-compare-income',cmp.income,true);metric('finance-compare-expenses',cmp.expenses,true);$('finance-compare-expenses').dataset.sign=cmp.expenses>0?'negative':cmp.expenses<0?'positive':'neutral';metric('finance-compare-profit',cmp.operatingProfit,true)}
-   if(tab==='utilities')drawUtilities(report,demand,billing);
+   if(tab==='utilities')drawUtilities(report,demand,billing,park,breakdown);
    else{drawChart(report);drawCategories(report)}
   }
   reset();

@@ -253,7 +253,7 @@
  let insight=null;
  const insightNames=['facility','happiness','staff','cleanliness','security','finance','parkmap'];
  const insightMaximize=ParkInsightMaximize.create({$,doc:document,rail:document.querySelector('.park-insights'),names:insightNames,onChange:invalidate});
- const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.()});
+ const financePanel=ParkFinancePanel.create({$,doc:document,getPark:()=>inPark?state:null,getDemand:()=>M.utilities?.snapshot?.(),getBilling:()=>M.utilities?.billingSnapshot?.(),getBreakdown:()=>M.utilities?.demandBreakdown?.()});
  const securityPanel=ParkSecurityPanel.create({$,getData:()=>inPark?{workers:crew.workers,builds:state.builds,items:M.items,incidents:visitors.securityIncidents,offices:securityOffices,cameras:securityCameras,open:gateAdmission?.isOpen()===true}:null,onLocate:id=>{const worker=crew.workers.find(w=>w.id===id);if(worker)locateStaff(worker,true);}});
  const parkMap=ParkMapPanel.create({$,M,presets:ParkTrackPresets,getPark:()=>inPark?state:null,onLocate:b=>{if(!state.builds.includes(b))return;const f=M.footprint(b.id,b.x,b.z,b.rot);showInsight(null);closeGuest();closeStaff();selectStructure(b);if(f)S.focusAt((f.x+f.w/2)*M.TILE,(f.z+f.h/2)*M.TILE,settings.motion&&!reduced);invalidate();}});
  const guardCoverage={bands:null,tile:M.TILE,points:[]},guardPointPool=[],guardSample={};

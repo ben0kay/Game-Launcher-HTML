@@ -134,3 +134,21 @@ assert(midnight.cash<99.99,'payable midnight charges settle after the clock adva
 const settled=JSON.stringify(midnight.utilityMeter),cash=midnight.cash;activity.tick();activity.sample();assert.equal(JSON.stringify(midnight.utilityMeter),settled);assert.equal(midnight.cash,cash);
 assert(U.normalize(midnight.utilityMeter,midnight.minutes));
 console.log('UTIL-01E.1: dispatch and real toilet service across midnight, same-frame refresh, exact quantities, settlement and no replay passed.');
+
+// UTIL-02B: actual accrued charges, daily history retention and legacy start boundary.
+const historical=make(1380,0),meteredRide={id:'r',x:5,z:7},meteredLamp={id:'lamp',x:8,z:9};
+let availabilityChecks=0;
+const historicalManager=U.create({items:{r:{cat:'rides',name:'Example ride',utilities:U.resolveProfile({id:'r',utilities:{electricityKw:60,waterLitresPerHour:1000,perService:{waterLitres:10}}})},lamp:{cat:'scenery',name:'Example lamp',utilities:U.resolveProfile({id:'lamp',utilities:{electricityKw:1,schedule:'night'}})}},available:()=>{availabilityChecks++;return true}});
+historicalManager.bind(historical);historicalManager.sync([meteredRide,meteredLamp]);
+historical.minutes=1410;historicalManager.tick();historicalManager.setTariff('electricity',.25);
+historical.minutes=1440;historicalManager.tick();historicalManager.record(meteredRide,'perService');
+const hist=historical.utilityMeter.history;
+assert.equal(hist.since,1380);near(hist.days[0][1],61);near(hist.days[0][2],1000);near(hist.days[0][3],12.2);near(hist.days[0][4],2);near(hist.today[1],10);near(hist.today[3],.02);near(historical.cash,0);
+assert.equal(F.snapshot(historical).expenses,0,'accrual is not payment');
+availabilityChecks=0;const breakdown=historicalManager.demandBreakdown();assert.strictEqual(historicalManager.demandBreakdown(),breakdown);assert.equal(availabilityChecks,0);assert.equal(breakdown.top.electricity[0].rate,60);near(breakdown.categories.reduce((n,r)=>n+r.electricityKw,0),historicalManager.snapshot().electricityKw);
+const historyCopy=structuredClone(historical.utilityMeter);assert.deepEqual(U.normalize(historyCopy,historical.minutes),historyCopy);
+const legacyHistory=structuredClone(historyCopy);delete legacyHistory.history;const historyLegacyPark={minutes:historical.minutes,cash:0,utilityMeter:U.normalize(legacyHistory,historical.minutes)};
+historicalManager.bind(historyLegacyPark);assert.equal(historyLegacyPark.utilityMeter.history.since,historyLegacyPark.minutes);assert.deepEqual(historyLegacyPark.utilityMeter.history.today,[0,0,0,0]);assert.deepEqual(historyLegacyPark.utilityMeter.resources,historyCopy.resources);
+historicalManager.sync([meteredRide,meteredLamp]);historyLegacyPark.minutes+=400*1440;historicalManager.tick();assert.equal(historyLegacyPark.utilityMeter.history.days.length,364);assert(U.normalize(historyLegacyPark.utilityMeter,historyLegacyPark.minutes));
+const malformed=structuredClone(historyLegacyPark.utilityMeter);malformed.history.days[0][0]++;assert.equal(U.normalize(malformed,historyLegacyPark.minutes),null);
+console.log('UTIL-02B: actual tariff history, accrued/unpaid distinction, cached load ranking, legacy preservation and bounded history passed.');

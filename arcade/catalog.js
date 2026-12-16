@@ -10716,7 +10716,7 @@ const GAMES = [
                 "id": "util-02",
                 "title": "UTIL-02 — Consumption balancing & management presentation (ChatGPT)",
                 "items": [
-                  "Requires UTIL-01. UTIL-02A expands activity profiles and the existing inspector utility card with provisional values; full economic tuning using actual park usage and the park economy is deferred to a later balance review. UTIL-02B remains planned for finance summaries and optional efficiency comparisons. Reuse existing data, accounting and settings; no new simulation loops, supplier restrictions or network mechanics."
+                  "Requires UTIL-01. UTIL-02A expands activity profiles and the existing inspector utility card with provisional values; UTIL-02B expands Finance → Utilities with bounded metered history, actual accrued versus paid costs, current load comparisons and rate-based estimates. Full economic tuning using actual park usage and the park economy is deferred to a later balance review. Reuse existing data, accounting and settings; no new simulation loops, supplier restrictions or network mechanics."
                 ],
                 "subphases": [
                   {
@@ -10730,7 +10730,7 @@ const GAMES = [
                     "id": "util-02b",
                     "title": "UTIL-02B — Utility management presentation (ChatGPT)",
                     "items": [
-                      "UTIL-02B — Planned: refine Finance → Utilities summaries, recorded usage/cost presentation and optional efficiency comparisons; avoid new simulation loops and avoid presenting hypothetical estimates as actual bills."
+                      "UTIL-02B — Implemented: existing Finance → Utilities displays actual metered electricity/water and accrued versus paid utility costs in selected day/week/month/year bins with exact-value tables and explicit partial/untracked coverage. The optional v1 meter history retains 365 park days including today; old saves begin new history at their saved meter clock without losing balances or inventing data. Current category loads, estimated hourly costs and top five consumers per resource use cached rates only when the tab is visible; they are not historical building-level costs. Total owed, lifetime/period paid and 24-hour current-tariff estimate are separated from the editable hypothetical scenario. No new simulation loop, timer, tariff/profile change or supply restriction. Actual finance-panel regression and focused manager/history assertions passed in an isolated JavaScript harness; full CI, live browser/mobile and measured economic/performance balance pending."
                     ]
                   }
                 ]

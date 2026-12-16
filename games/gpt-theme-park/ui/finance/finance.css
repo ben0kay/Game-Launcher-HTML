@@ -100,3 +100,24 @@
  #finance-window.insight-maximized :is(#finance-axis,.finance-x-label){font-size:10px}
 }
 @media(max-height:460px){#finance-window.insight-maximized .finance-sticky{position:static}}
+
+/* UTIL-02B: recorded utility charts and current load comparisons. */
+.finance-utility-summary{display:grid;gap:5px;margin:6px 0}
+.finance-utility-history-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.finance-utility-history-bars{display:grid;grid-template-columns:repeat(var(--finance-columns,1),minmax(0,1fr));gap:3px;min-width:0}
+.finance-utility-history-bars.finance-many-bars{min-width:290px}
+.finance-utility-history-bars .finance-bar-pair{height:72px}
+.finance-utility-electricity,.finance-utility-key-electricity::before{background:#e5be68}
+.finance-utility-water,.finance-utility-key-water::before{background:#68b8e8}
+.finance-utility-accrued,.finance-utility-key-accrued::before{background:#e5a66c}
+.finance-utility-paid,.finance-utility-key-paid::before{background:#82c9a1}
+.finance-utility-missing{background:repeating-linear-gradient(135deg,#40536a 0 2px,transparent 2px 6px)}
+.finance-utility-data{min-width:0;overflow-x:auto}
+.finance-utility-table{border-collapse:collapse;width:100%;font-size:10px}
+.finance-utility-table th,.finance-utility-table td{padding:4px;border-bottom:1px solid #405b72;text-align:right}
+.finance-utility-table th:first-child,.finance-utility-table td:first-child{text-align:left}
+#finance-window .finance-utility-card .finance-line>small{overflow-wrap:anywhere;min-width:0}
+#finance-window.insight-maximized :is(#finance-utility-history,#finance-utility-breakdown){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#finance-window.insight-maximized #finance-utility-history>.finance-utility-card:last-child{grid-column:1/-1}
+#finance-window.insight-maximized .finance-utility-history-bars .finance-bar-pair{height:140px}
+@media(max-width:760px){#finance-window.insight-maximized :is(#finance-utility-history,#finance-utility-breakdown){grid-template-columns:1fr;gap:6px}}

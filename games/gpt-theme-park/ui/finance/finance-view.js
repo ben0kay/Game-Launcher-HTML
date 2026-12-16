@@ -78,15 +78,32 @@ const ParkFinanceView=(()=>{
   Object.freeze({id:'water',label:'Water',rateKey:'waterLitresPerHour',unit:'L/h',consumedUnit:'L'})
  ]);
  const nonnegative=value=>Number.isFinite(value)&&value>=0?value:null;
+ // Daily quantities and actual accrued charges have their own tracking boundary.
+ // Ledger payments remain independently observable, including older tracked days.
+ function utilityHistory(park,report){
+  if(!report)return [];
+  const h=park.utilityMeter?.history,known=new Map();
+  if(h){for(const row of h.days)known.set(row[0],row.slice(1));known.set(Math.floor(park.minutes/Calendar.MINUTES_PER_DAY)+1,h.today);}
+  const paid=new Map((park.finance?.days??[]).map(r=>[r.day+1,((r.amounts.electricity?.[1]??0)+(r.amounts.water?.[1]??0))/100]));
+  return report.history.map(bin=>{
+   const sums=[0,0,0,0];let tracked=0,paidTotal=0,partial=false;
+   for(let d=bin.first;d<=bin.end;d++){
+    paidTotal+=toCents(paid.get(d)??0);const values=known.get(d);
+    if(!values)continue;tracked++;for(let i=0;i<4;i++)sums[i]+=values[i];
+    if(d===Math.floor(park.minutes/Calendar.MINUTES_PER_DAY)+1||h.since>(d-1)*Calendar.MINUTES_PER_DAY)partial=true;
+   }
+   return {...bin,electricity:tracked?sums[0]:null,water:tracked?sums[1]:null,accrued:tracked?sums[2]+sums[3]:null,paid:paidTotal/100,tracked,partial:partial||tracked<bin.end-bin.first+1};
+  });
+ }
  function utilityRows(report,demand,billing){
   return utilityDefs.map(def=>{
    const paid=report?.breakdown.find(r=>r.id===def.id)?.expenses??0;
    // Optional billing owner supplies explicit current liability and cumulative
    // metered usage. Missing data stays null rather than becoming a fictional zero.
    const bill=billing?.resources?.[def.id];
-   return {...def,rate:nonnegative(demand?.[def.rateKey]),paid,owed:nonnegative(bill?.outstanding),consumed:nonnegative(bill?.consumed),today:nonnegative(bill?.today),tariff:nonnegative(bill?.tariff)};
+   return {...def,rate:nonnegative(demand?.[def.rateKey]),paid,lifetimePaid:report?.lifetime.breakdown.find(r=>r.id===def.id)?.expenses??0,owed:nonnegative(bill?.outstanding),consumed:nonnegative(bill?.consumed),today:nonnegative(bill?.today),tariff:nonnegative(bill?.tariff)};
   });
  }
- return {periods,groups,money,signed,date,history,categoryRows,axisMax,report,revisionKey,utilityRows,forecastDefaults,forecast};
+ return {periods,groups,money,signed,date,history,categoryRows,axisMax,report,revisionKey,utilityRows,utilityHistory,forecastDefaults,forecast};
 })();
 if(typeof module!=='undefined')module.exports=ParkFinanceView;

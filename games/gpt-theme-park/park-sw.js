@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.604.astra03a';
+const CACHE = PREFIX + 'v0.5.604.astra03a.util02b';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -25,7 +25,7 @@ const assets = new Set([
   'ui/staff/operations.css?v=1',
   'ui/staff/management-hub.css?v=1',
   'ui/staff/world-markers.css?v=1',
-  'ui/finance/finance.css?v=3',
+  'ui/finance/finance.css?v=4',
   'ui/guide/guide.css?v=3',
   'ui/codex/codex.css?v=7',
   'ui/progression/research.css?v=15',
@@ -118,7 +118,7 @@ const assets = new Set([
   'simulation/waste/ground-mess.js?v=7',
   'simulation/waste/facility-state.js?v=1',
   'simulation/time-climate/calendar.js?v=2',
-  'simulation/utilities/manager.js?v=4',
+  'simulation/utilities/manager.js?v=5',
   'assets/registry.js?v=46',
   'assets/progression/milestones.js?v=1',
   'assets/progression/research.js?v=12',
@@ -470,14 +470,14 @@ const assets = new Set([
   'ui/staff/operations-panel.js?v=1',
   'ui/staff/management-hub.js?v=1',
   'ui/staff/world-markers.js?v=1',
-  'ui/finance/finance-view.js?v=3',
-  'ui/finance/finance-panel.js?v=4',
+  'ui/finance/finance-view.js?v=4',
+  'ui/finance/finance-panel.js?v=5',
   'ui/inspectors/gate-inspector.js?v=5',
   'ui/inspectors/person/inspector.js?v=2',
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=274',
+  'app.js?v=275',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

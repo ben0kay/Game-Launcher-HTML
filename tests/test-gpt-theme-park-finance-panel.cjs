@@ -65,3 +65,19 @@ let opened=0;const gate=Gate.create({$,getContext:()=>null,onClose:()=>{},onPric
 gate.open();$('gate-tab-finances').listeners.click();assert.equal(opened,1);assert(!gate.active);
 gate.open('finances');assert.equal(opened,2);assert(!gate.active);
 console.log('OPS-08C: actual cash/report categories, calendar bins, optional utility data, cache, tabs, exact chart values, park reset and gate shortcut passed.');
+
+// UTIL-02B: historical gaps are unknown, costs are actual accrued versus ledger paid, and visible-only ranking.
+const Utility=require('../games/gpt-theme-park/simulation/utilities/manager.js');
+const uPark={minutes:0,cash:100};Finance.enable(uPark);uPark.minutes=1380;
+const building={id:'r',x:2,z:3},u=Utility.create({items:{r:{cat:'rides',name:'Test ride',utilities:{electricityKw:60,waterLitresPerHour:1000}}},available:()=>true});
+u.bind(uPark);u.sync([building]);uPark.minutes=1440;u.tick();
+const utilityReport=View.report(uPark,'week'),utilityHistory=View.utilityHistory(uPark,utilityReport);
+assert.equal(utilityHistory[0].electricity,60);assert.equal(utilityHistory[0].water,1000);assert.equal(utilityHistory[0].accrued,11);assert.equal(utilityHistory[0].paid,0);assert.equal(utilityHistory[1].paid,11);assert(utilityHistory[0].partial);assert(utilityHistory[1].partial);
+const missing=View.utilityHistory(p,View.report(p,'week'));assert(missing.every(row=>row.electricity===null&&row.accrued===null));
+let breakdownReads=0;const utilityPanel=Panel.create({$,doc:{createElement:()=>new Node()},getPark:()=>uPark,getDemand:()=>u.snapshot(),getBilling:()=>u.billingSnapshot(),getBreakdown:()=>{breakdownReads++;return u.demandBreakdown()}});
+// Restore tab listeners through the production panel factory; direct select mirrors navigation.
+utilityPanel.paint();assert.equal(breakdownReads,0);utilityPanel.select('utilities');assert.equal(breakdownReads,1);
+assert.equal($('finance-utility-history').children.length,3);assert.equal($('finance-utility-breakdown').children.length,2);assert.equal($('finance-utility-total').textContent,'$11');assert.equal($('finance-utility-owed').textContent,'$0');assert.equal($('finance-utility-current-estimate').textContent,'$264/day');
+const charts=$('finance-utility-history').rebuilds;utilityPanel.paint();assert.equal($('finance-utility-history').rebuilds,charts);
+$('finance-window').hidden=true;const previousReads=breakdownReads;utilityPanel.paint();assert.equal(breakdownReads,previousReads);
+console.log('UTIL-02B: actual utility charts, partial tracking, exact paid/accrued values, estimates and visible-only dashboard passed.');
