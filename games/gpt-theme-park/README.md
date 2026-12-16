@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.622
+# GPT Theme Park — v0.5.623
+
+Research blueprint polish — v0.5.623: shared research detail renderer gains reusable SVG blueprint, construction and owned icons, technical-grid preview art, cost/status rows and responsive acquisition feedback. Existing thumbnail secrecy, acquisition guards, focus and transaction rules retained. Short motion-aware entry animation; no ongoing animation or simulation work. Focused source checks passed; browser verification pending.
 
 Astra baseline — [ASTRA-BL-20261216: three device profiler captures](docs/ASTRA-PERF-01.md#device-baseline--2026-12-16-visitor-brain-abc): all three 10-second profiler comparisons, settings, counters, forced-needs breakdown and next priorities retained under Major Plan 9. Needs calls reduced substantially; total simulation CPU and FPS gains remain unproven. Documentation only.
 

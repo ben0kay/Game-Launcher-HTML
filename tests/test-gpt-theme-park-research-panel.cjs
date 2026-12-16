@@ -98,10 +98,15 @@ assert.equal(overlay.hidden,true,'closing details does not close research window
 assert.equal(dialog.querySelector('#research-body').inert,false,'tree interaction restored');
 assert(dialog.open);wheel.onclick();
 assert(detail.children[0].children.some(el=>el.textContent==='Blueprint acquisition $350'));
+assert.equal(detail.dataset.state,'blueprint');
+assert(detail.children[0].children.some(el=>el.className?.includes('research-detail-fee')&&el.children.some(icon=>icon.children.some(use=>use.attributes.href==='#i-blueprint'))));
+assert(detail.children.some(el=>el.className==='research-detail-art'),'fallback blueprint art');
 assert(detail.children[0].children.some(el=>el.textContent==='Tree · Construction $350'));
 assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);assert.equal(activeTab,1,'purchase is available directly in tree details');
 park.cash=350;panel.refresh();const buy=detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350');assert(!buy.disabled);buy.onclick();assert.equal(park.cash,0);assert(park.progression.acquiredBlueprints.includes('wheel'));buy.onclick();assert.equal(park.cash,0);assert(detail.children[0].children.some(el=>el.textContent==='Blueprint owned · no repeat acquisition fee.'));
 assert(!detail.children[0].children.some(el=>el.textContent?.startsWith('Acquire blueprint')),'acquired blueprint has no repeat purchase');
+assert.equal(detail.dataset.state,'owned');
+assert(detail.children[0].children.some(el=>el.className?.includes('research-detail-owned')));
 // Live progress updates do not rebuild field controls.
 let work={activeId:'trim',progress:'12%',capacity:'2 / 3 operational posts',output:'2.00 points / park minute'};
 const livePanel=Panel.create({dialog,model,view:graph,thumbnails:{get:()=>null},tabs:{select(){}},getPark:()=>park,readWork:()=>work,showMilestones(){},onChange(){}});
