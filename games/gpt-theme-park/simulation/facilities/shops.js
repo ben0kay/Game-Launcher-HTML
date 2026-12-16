@@ -170,6 +170,25 @@ const ParkShops=(()=>{
   const canApproach=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather(),false)&&M.priceVisitAllowed(g,shop.build);
   const toiletRequests=new Set();
   let shops=new Map(),activeServices=defaultServices,indoorShops=[],weatherShops=[],attractions=new Map(),serviceClock=0;
+  // Structural membership follows shop synchronization. Every offer still checks live admission.
+  let astraEnabled=true,serviceIndex=null;
+  const noCandidates=Object.freeze([]),allowAny=()=>true;
+  function indexServices(){
+   const all=[],byNeed=new Map();
+   for(const shop of shops.values()){
+    if(shop.def.indoor&&!needDriven(shop.def))continue;
+    all.push(shop);
+    for(const need of Object.keys(shop.def.effects??{})){
+     if(!byNeed.has(need))byNeed.set(need,[]);
+     byNeed.get(need).push(shop);
+    }
+   }
+   return {all,byNeed};
+  }
+  function setAstraOptimization(enabled){
+   if(enabled===astraEnabled)return;
+   astraEnabled=enabled;serviceIndex=enabled?indexServices():null;
+  }
   // Read-only cosmetic signal: only a successful existing service completion stamps it.
   function finishService(shop,g,pay){
    const completed=completeService(shop,g,pay,waste,getWeather());
@@ -228,7 +247,7 @@ const ParkShops=(()=>{
     for(const shop of shops.values())if(M.items[shop.build.id].sanitation&&next.get(shop.id)!==shop)onSanitation(shop,false);
     for(const shop of next.values())if(M.items[shop.build.id].sanitation)onSanitation(shop,true);
    }
-   shops=next;
+   shops=next;serviceIndex=astraEnabled?indexServices():null;
    activeServices=[...offered];
    indoorShops=[];weatherShops=[];attractions=new Map();
    for(const shop of next.values())if(shop.def.indoor&&!needDriven(shop.def)){
@@ -247,11 +266,20 @@ const ParkShops=(()=>{
    return nearest(g,weatherShops,shop=>allowed(shop)&&weatherTripAvailable(g,shop)&&canApproach(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));
   }
   // The same candidate/weight computation drives live selection and lab previews.
-  function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null,allowed=()=>true){
+  function serviceChoices(g,indoor=false,early=g.earlyService===true,need=null,allowed=allowAny){
    if(indoor&&!indoorShops.length)return [];
-   const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
+   let candidates=indoorShops;
+   if(!indoor){
+    if(astraEnabled)candidates=need?serviceIndex?.byNeed.get(need)??noCandidates:serviceIndex?.all??noCandidates;
+    else candidates=[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
+   }
    getMechanics?.()?.count('visitor.shop-candidates',candidates.length);
-   const choices=candidates.filter(shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canApproach(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0)&&allowed(shop));
+   const allowedNow=shop=>(!need||Object.hasOwn(shop.def.effects,need))&&(!shop.def.takeaway||!waste||waste.canCarry(g,shop.def.effects))&&canApproach(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0)&&allowed(shop);
+   if(astraEnabled&&need&&allowed===allowAny){
+    const shop=nearest(g,candidates,allowedNow);
+    return shop?[{shop,weight:1,distance:proximity(g,shop)}]:[];
+   }
+   const choices=candidates.filter(allowedNow);
    if(need){const shop=nearest(g,choices);return shop?[{shop,weight:1,distance:proximity(g,shop)}]:[];}
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
    if(together)return [{shop:together,weight:1}];
@@ -262,7 +290,11 @@ const ParkShops=(()=>{
   function destination(g,random,indoor=false){
    if(indoor&&!indoorShops.length)return null;
    const choices=serviceChoices(g,indoor);
-   return nearest(g,choices.map(c=>c.shop));
+   if(!astraEnabled)return nearest(g,choices.map(c=>c.shop));
+   // Family choices contain just one shop. Other rows already carry the entrance distance.
+   let best=null;
+   for(const choice of choices)if(!best||choice.distance<best.distance)best=choice;
+   return best?.shop??null;
   }
   function audit(g,selected){
    if(!demand)return;
@@ -422,7 +454,7 @@ const ParkShops=(()=>{
    Sanitation.setCleanliness(shop.build,M.items[shop.build.id].sanitation,quality);
    toiletRequests.delete(shop);onSanitation?.(shop,true);
   }
-  return {serviceAge,pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,canApproach,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {setAstraOptimization,serviceAge,pairedStatus:Pair.status,pairedBusy:Pair.busy,toiletRequests,cleanToilet,sync,wantsService,destination,canApproach,weatherDestination,weatherTripAvailable,serviceChoices,browseOffer,attractionOffer,attractionWeight,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter:canEnterCurrent,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

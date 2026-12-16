@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.605.astra03a.util02b.reg02a';
+const CACHE = PREFIX + 'v0.5.605.astra03a.util02b.reg02a.astra03b';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -206,12 +206,12 @@ const assets = new Set([
   'simulation/visitors/queue-patience.js?v=7',
   'simulation/rides/motion.js?v=12',
   'simulation/rides/fleet.js?v=2',
-  'simulation/rides/rides.js?v=76',
+  'simulation/rides/rides.js?v=77',
   'simulation/transport/arrival-demand.js?v=5',
   'simulation/transport/parking-operations.js?v=1',
   'simulation/transport/transport.js?v=24',
   'simulation/facilities/paired-activity.js?v=1',
-  'simulation/facilities/shops.js?v=66',
+  'simulation/facilities/shops.js?v=67',
   'simulation/facilities/carnival.js?v=24',
   'simulation/facilities/registry.js?v=6',
   'simulation/facilities/demand.js?v=2',
@@ -237,7 +237,7 @@ const assets = new Set([
   'simulation/medical/advanced-response.js?v=5',
   'simulation/medical/metrics.js?v=1',
   'simulation/medical/incidents.js?v=9',
-  'simulation/visitors/visitors.js?v=131',
+  'simulation/visitors/visitors.js?v=132',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=6',
   'simulation/staff/job-registry.js?v=5',

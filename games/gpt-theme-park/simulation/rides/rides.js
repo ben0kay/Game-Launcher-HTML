@@ -33,9 +33,10 @@ const ParkRides=(()=>{
   const schedules=new WeakMap();
   // ASTRA-PERF-02B: transient, occupant-keyed stationary poses. Lane objects
   // are replaced by sync; exact coordinates also detect external pose writes.
-  let queuePoses=new WeakMap();
+  let astraEnabled=true,queuePoses=new WeakMap();
   function setAstraOptimization(enabled){
-   if(enabled!==!!queuePoses)queuePoses=enabled?new WeakMap():null;
+   if(astraEnabled===enabled)return;
+   astraEnabled=enabled;queuePoses=enabled?new WeakMap():null;
   }
   function fleetPlan(r,overrideId,overrideValue){
    const profile=r.def.fleet;
@@ -268,13 +269,21 @@ const ParkRides=(()=>{
   }
   const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<(r.slots??r.def.slots).length;
   const canApproach=(g,r)=>available(r)&&canRide(g,r,false)&&M.priceVisitAllowed(g,r.build)&&(!r.def.walkUp||hasWalkUpSpace(r));
-  function eligible(g){
+  function eligible(g,reachableOnly=false){
    getMechanics?.()?.count('visitor.ride-candidates',rides.size);
-   return [...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
+   const suitable=r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id);
+   const reachable=r=>g.node===r.entryKey||r.route?.[g.node]>=0;
+   if(!astraEnabled){
+    const pool=[...rides.values()].filter(suitable);
+    return reachableOnly?pool.filter(reachable):pool;
+   }
+   const pool=[];
+   for(const ride of rides.values())if(suitable(ride)&&(!reachableOnly||reachable(ride)))pool.push(ride);
+   return pool;
   }
   // Prepare only reachable, suitable rides. Channel appeal is independent of catalogue size.
   function recreationOffer(g){
-   const pool=eligible(g).filter(r=>g.node===r.entryKey||r.route?.[g.node]>=0);let appeal=0;
+   const pool=eligible(g,true);let appeal=0;
    for(const r of pool)appeal=Math.max(appeal,Patience.appeal(g,r.def));
    return appeal>0?{pool,appeal}:null;
   }

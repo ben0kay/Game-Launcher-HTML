@@ -860,6 +860,7 @@ const ParkVisitors=(()=>{
    // Reuse lowered tail cost under Original needs. Keep the batched path.
    reuseWalkingRecords=astraEnabled&&!requestedHz;
    rides.setAstraOptimization?.(astraEnabled);
+   shops.setAstraOptimization(astraEnabled);
    activeMechanics=prof?.simulation??null;
    const interval=Math.min(dt,1.5);
    try{for(let left=interval;left>1e-6;){
