@@ -47,6 +47,8 @@ Steel Viper owns `definition.js`, `model.js` (station) and `train-model.js` (car
 
 Water scenery uses `assets/buildings/scenery/water/<asset-slug>/definition.js` and `model.js`. The Stone Fountain, Grand Fountain and Lily Pond builders receive the existing decor geometry and scenery palette; the Lily Pond uses shared vegetation. Keep `ParkDecorModels` as the dispatch facade, keep definition registration in its original order, and preserve unlock, utility and placement data.
 
+All five Trees catalogue assets use `assets/buildings/scenery/trees/<asset-slug>/definition.js` and `model.js`. Preserve the `ParkTreeModels` facade, the `shadeTree` model alias and generic `tree(x,z,scale)` environment helper. Shared geometry recipes remain in `assets/models/library/vegetation.js`; growth, randomization and placement stay in the existing engines.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

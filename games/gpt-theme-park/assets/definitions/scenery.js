@@ -4,6 +4,11 @@ const ParkSceneryDefinitions=(()=>{
  const fountain=typeof ParkStoneFountainDefinition!=='undefined'?ParkStoneFountainDefinition:require('../buildings/scenery/water/stone-fountain/definition.js');
  const grand_fountain=typeof ParkGrandFountainDefinition!=='undefined'?ParkGrandFountainDefinition:require('../buildings/scenery/water/grand-fountain/definition.js');
  const lily_pond=typeof ParkLilyPondDefinition!=='undefined'?ParkLilyPondDefinition:require('../buildings/scenery/water/lily-pond/definition.js');
+ const shadeTreeDefinition=typeof ParkShadeTreeDefinition!=='undefined'?ParkShadeTreeDefinition:require('../buildings/scenery/trees/shade-tree/definition.js');
+ const pineDefinition=typeof ParkPineTreeDefinition!=='undefined'?ParkPineTreeDefinition:require('../buildings/scenery/trees/pine-tree/definition.js');
+ const birchDefinition=typeof ParkBirchTreeDefinition!=='undefined'?ParkBirchTreeDefinition:require('../buildings/scenery/trees/birch-tree/definition.js');
+ const mapleDefinition=typeof ParkAutumnMapleDefinition!=='undefined'?ParkAutumnMapleDefinition:require('../buildings/scenery/trees/autumn-maple/definition.js');
+ const palmDefinition=typeof ParkPalmTreeDefinition!=='undefined'?ParkPalmTreeDefinition:require('../buildings/scenery/trees/palm-tree/definition.js');
  const benchRest={diningPreference:1,slots:[
   {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
  ]};
@@ -12,13 +17,13 @@ const ParkSceneryDefinitions=(()=>{
   {x:-.37,z:.65,y:.30,heading:Math.PI},{x:.37,z:.65,y:.30,heading:Math.PI}
  ]};
  return {garden:[
-  T.scenery({id:'tree',clearancePadding:0.06,sceneryInfluence:{radius:4,strength:0.35},tags:['nature'],description:"A rounded leafy tree that adds natural greenery to gardens and landscaped areas.",catalogueOrder:0,catalogueGroup:'trees',capabilities:{model:'shadeTree',catalogueArt:'art-tree'},name:'Shade tree',cost:90,height:2.42}),
+  shadeTreeDefinition,
   T.scenery({id:'flower',sceneryInfluence:{radius:2,strength:0.15},tags:['nature'],description:"A compact colourful flower bed for brightening park landscaping.",catalogueOrder:5,catalogueGroup:'flowers',capabilities:{model:'flowerBed',catalogueArt:'art-flower'},name:'Flower bed',cost:55,height:0.525}),
   T.seating({id:'bench',description:"A simple park bench where visitors can sit and recover stamina.",catalogueOrder:15,capabilities:{model:'parkBench',maintenance:'condition',catalogueArt:'art-bench'},facing:true,name:'Park bench',cost:75,height:0.81,amenity:benchRest}),
-  T.scenery({id:'pine',sceneryInfluence:{radius:4,strength:0.35},tags:['nature'],description:"A tall evergreen tree with layered foliage, ideal for woodland landscaping.",catalogueOrder:1,catalogueGroup:'trees',name:"Pine tree",cost:110,height:3.7}),
-  T.scenery({id:'birch',sceneryInfluence:{radius:4,strength:0.35},tags:['nature'],description:"A slender pale-barked tree with light green foliage for natural gardens.",catalogueOrder:2,catalogueGroup:'trees',name:"Birch tree",cost:120,height:3.64}),
-  T.scenery({id:'maple',clearancePadding:0.04,sceneryInfluence:{radius:4,strength:0.35},tags:['nature'],description:"A broad-canopied tree with warm orange and golden autumn foliage.",catalogueOrder:3,catalogueGroup:'trees',name:"Autumn maple",cost:135,height:2.96}),
-  T.scenery({id:'palm',clearancePadding:0.19,sceneryInfluence:{radius:4,strength:0.35},tags:['nature'],description:"A tropical tree with a slender trunk and spreading green fronds.",catalogueOrder:4,catalogueGroup:'trees',name:"Palm tree",cost:145,height:3.4}),
+  pineDefinition,
+  birchDefinition,
+  mapleDefinition,
+  palmDefinition,
   T.scenery({id:'roses',sceneryInfluence:{radius:2,strength:0.15},tags:['nature'],description:"A decorative planter filled with roses for colourful garden borders.",catalogueOrder:6,catalogueGroup:'flowers',name:"Rose planter",cost:75,height:0.71}),
   T.scenery({id:'tulips',sceneryInfluence:{radius:2,strength:0.15},tags:['nature'],description:"A neat bed of colourful tulips for formal and casual gardens.",catalogueOrder:7,catalogueGroup:'flowers',name:"Tulip bed",cost:65,height:0.66}),
   T.scenery({id:'sunflowers',sceneryInfluence:{radius:2,strength:0.15},tags:['nature'],description:"A cheerful display of tall sunflowers with golden blooms.",catalogueOrder:8,catalogueGroup:'flowers',name:"Sunflower bed",cost:85,height:1.25}),

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.595
+# GPT Theme Park — v0.5.596
+
+ORG-ASSET-03I (Trees) — v0.5.596: Shade Tree, Pine Tree, Birch Tree, Autumn Maple and Palm Tree now own their definitions and authored models under `assets/buildings/scenery/trees/`. Keep the original `ParkTreeModels` facade, generic environment tree helper, shadeTree alias, registration order, shared vegetation recipes, growth, randomization and saved IDs. Isolated pre/post comparison passed all scenery definitions and 18 geometry command captures (including the shared helper). Loader/precache alignment checked; full Node/CI and live browser verification pending. Eight public scenery assets migrated.
 
 ORG-ASSET-03H (Water scenery) — v0.5.595: Stone Fountain (`fountain`), Grand Fountain (`grand_fountain`) and Lily Pond (`lily_pond`) now own their definitions and model builders under `assets/buildings/scenery/water/`. Original garden/decor definition order and decor model facade retained. Shared geometry, scenery placement, vegetation, utility metadata, unlocks and save IDs unchanged. Source extraction and loader/cache checks completed; Node/CI and live browser verification pending. Other scenery remains.
 

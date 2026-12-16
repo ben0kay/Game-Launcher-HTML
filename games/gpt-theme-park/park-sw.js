@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.595-runtime.2.util01e1.astra02b';
+const CACHE = PREFIX + 'v0.5.596-runtime.2.util01e1.astra02b';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -86,7 +86,12 @@ const assets = new Set([
   'assets/buildings/scenery/water/stone-fountain/definition.js?v=1',
   'assets/buildings/scenery/water/grand-fountain/definition.js?v=1',
   'assets/buildings/scenery/water/lily-pond/definition.js?v=1',
-  'assets/definitions/scenery.js?v=3',
+  'assets/buildings/scenery/trees/shade-tree/definition.js?v=1',
+  'assets/buildings/scenery/trees/pine-tree/definition.js?v=1',
+  'assets/buildings/scenery/trees/birch-tree/definition.js?v=1',
+  'assets/buildings/scenery/trees/autumn-maple/definition.js?v=1',
+  'assets/buildings/scenery/trees/palm-tree/definition.js?v=1',
+  'assets/definitions/scenery.js?v=4',
   'assets/definitions.js?v=82',
   'assets/models/upgrade-visuals.js?v=3',
   'simulation/maintenance/condition.js?v=7',
@@ -228,7 +233,12 @@ const assets = new Set([
   'assets/models/geometry.js?v=5',
   'assets/models/library/vegetation.js?v=2',
   'assets/models/scenery-tools.js?v=2',
-  'assets/models/trees.js?v=4',
+  'assets/buildings/scenery/trees/shade-tree/model.js?v=1',
+  'assets/buildings/scenery/trees/pine-tree/model.js?v=1',
+  'assets/buildings/scenery/trees/birch-tree/model.js?v=1',
+  'assets/buildings/scenery/trees/autumn-maple/model.js?v=1',
+  'assets/buildings/scenery/trees/palm-tree/model.js?v=1',
+  'assets/models/trees.js?v=5',
   'assets/models/flowers.js?v=3',
   'assets/models/shrubs.js?v=2',
   'assets/models/library/furniture.js?v=2',
