@@ -149,4 +149,18 @@ for(const mode of ['original','optimized']){
  assert.deepEqual(f.sim.guests.map(g=>g.id),[c.id]);
 }
 
+{
+ const f=fixture(),guests=f.parkGuests();
+ f.tick(.01);
+ const g=guests.reduce((a,b)=>a.brain.due>b.brain.due?a:b);
+ g.thinkIn=.02;
+ f.tick(.03);
+ assert.equal(g.thinkIn,0,'ordinary thoughts wait for the existing routine cadence');
+ f.tick(.20);
+ assert(g.thinkIn>0,'routine thought executes when the staggered batch is due');
+ g.thinkIn=0;
+ f.tick(.001);
+ assert(g.thinkIn>0,'explicit immediate thought bypasses the routine gate');
+}
+
 console.log('Visitor brain: 5 Hz cadence, time weighting, event flushes, managed thoughts, purchases, recovery, closure, stable cleanup, pause, speed, live switches and saves.');

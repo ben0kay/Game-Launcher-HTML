@@ -53,6 +53,9 @@ const ParkEnvironmentExposure=(()=>{
    const cached=guest.inside&&previous&&guest.x>=previous.minX&&guest.x<previous.maxX&&
     guest.z>=previous.minZ&&guest.z<previous.maxZ?previous:update(guest);
    if(!cached)return null;
+   // Common case: the same dry, clean tile and activity profile. The tile
+   // refresh clears brainProfile, so changes still invalidate this shortcut.
+   if(!weather&&!cached.drain&&cached.brainProfile===profile&&cached.brainWeather===weather)return cached;
    const stage=cached.drain||weather?guest.stage:null;
    const covered=weather&&!!guest.rainwearEquipped,paired=weather&&!!guest.shopPair,walkthrough=weather&&!!guest.shopWalkthrough;
    if(cached.brainProfile!==profile||cached.brainStage!==stage||cached.brainWeather!==weather||

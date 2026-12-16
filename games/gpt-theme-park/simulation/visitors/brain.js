@@ -26,7 +26,10 @@ const ParkVisitorBrain=(()=>{
    };
   }
   for(const key of cooldowns)descriptors[key]=remaining(key,through);
-  descriptors.thinkIn=remaining('thinkIn',record=>record.thoughtHold??through(record));
+  descriptors.thinkIn={enumerable:true,configurable:true,
+   get(){const b=this.brain,value=b.thinkIn;return Number.isFinite(value)?Math.max(0,value-(b.thoughtHold??through(b))):value;},
+   set(value){const b=this.brain;b.thinkIn=Number.isFinite(value)?(b.thoughtHold??through(b))+value:value;b.thoughtImmediate=value<=0;}
+  };
   descriptors.visitTime={enumerable:true,configurable:true,
    get(){const b=this.brain;return b.visitSince===null?b.visitBase:b.visitBase+Math.max(0,visitThrough(b)-b.visitSince);},
    set(value){const b=this.brain;b.visitBase=value;if(b.visitSince!==null)b.visitSince=visitThrough(b);b.departureAt=0;}
@@ -44,7 +47,7 @@ const ParkVisitorBrain=(()=>{
    const order=++serial,start=order<=processed?now:before;
    const record={order,flush,stage:g.stage,profile:null,since:start,due:start+((g.id%64+64)%64+1)*period/64,
     scenery:0,lossRate:0,tuning:null,dirtySince:g.dirtyExposure>0?start-Calendar.toSimulationSeconds(g.dirtyExposure):null,visitSince:g.inside?start:null,visitBase:g.visitTime,
-    departureAt:0,departureMood:-Infinity,thoughtHold:null,thinkIn:start+g.thinkIn};
+    departureAt:0,departureMood:-Infinity,thoughtHold:null,thoughtImmediate:g.thinkIn<=0,thinkIn:start+g.thinkIn};
    for(const key of cooldowns){
     const value=g[key];record[key]=Number.isFinite(value)?start+value:value;
    }
@@ -85,15 +88,19 @@ const ParkVisitorBrain=(()=>{
 
   function integrate(g,profile,scenery,lossRate,tuning,force,probe){
    const b=g.brain;needsProcessed=b.order;
-   if(b.profile!==profile||b.scenery!==scenery||b.lossRate!==lossRate||b.tuning!==tuning){
+   const boundary=b.profile!==profile||b.scenery!==scenery||b.lossRate!==lossRate||b.tuning!==tuning;
+   if(boundary){
     settle(g,before,'boundary',probe);
     b.since=before;b.profile=profile;b.scenery=scenery;b.lossRate=lossRate;b.tuning=tuning;
    }
-   if(profile===null)return;
+   // No-needs stages keep their existing decision cadence. Normal active
+   // visitors share the already computed needs deadline for routine decisions.
+   if(profile===null)return true;
    const due=b.due<=now+epsilon;
    if(due)b.due+=period*Math.max(1,Math.floor((now+epsilon-b.due)/period)+1);
    if(force||due)settle(g,now,force||'scheduled',probe);
    else if(metrics)metrics.deferred++;
+   return due||!!force||boundary;
   }
 
   function dirtyExposure(g,exposed){

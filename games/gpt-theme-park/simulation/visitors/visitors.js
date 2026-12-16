@@ -667,13 +667,19 @@ const ParkVisitors=(()=>{
    }
   }
 
-  function checkBrainDeparture(g,dt,open,activity){
-   const b=brain.visit(g),threshold=balance.criticalThreshold;
-   if(g.criticalNeed||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold){
-    const need=criticalNeed(g,threshold);
-    g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;g.criticalNeed=need;
+  function checkBrainDeparture(g,dt,open,activity,brainDue,nearCritical){
+   const b=brain.visit(g);
+   // Reuse the pre-integration critical guard and recheck after a needs
+   // update, rather than comparing three needs twice on ordinary steps.
+   if(g.criticalNeed||nearCritical||brainDue){
+    const need=criticalNeed(g,balance.criticalThreshold);
+    if(need||g.criticalNeed){g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;g.criticalNeed=need;}
    }
-   if(g.departureReason||g.stage==='leaving'||!brain.departureDue(g,b,open))return;
+   if(g.departureReason||g.stage==='leaving')return;
+   // Ordinary checks share the existing 5 Hz cadence. Critical needs,
+   // exhausted budgets and closure retain their immediate eligibility path.
+   if(!brainDue&&!g.criticalNeed&&open&&g.money>0)return;
+   if(!brain.departureDue(g,b,open))return;
    const visit=g.visitTime,elapsed=visit-g.lastDepartureCheck;
    if(elapsed+1e-6<balance.checkSeconds){
     brain.scheduleDeparture(b,balance.checkSeconds-elapsed);
@@ -767,6 +773,7 @@ const ParkVisitors=(()=>{
     let probeMark;
     if(g.securityDiscomfort){probeMark=probe?.mark();incidents?.updateComfort(g);probe?.end('visitor.security-comfort',probeMark);}
     probeMark=probe?.mark();
+    let brainDue=true,nearCritical=true;
     if(optimizedBrain){
      const rates=needsProfile===null?null:environmentExposure.brainRates(g,needsProfile,rainActive?currentWeather:null,Needs.environmentRate,Calendar.toParkMinutes);
      probe?.end('visitor.environment',probeMark);
@@ -774,18 +781,19 @@ const ParkVisitors=(()=>{
      if(probe&&rates?.brainRain>0)probe.count('visitor.weather-loss',rates.brainRain*Calendar.toParkMinutes(dt));
      probeMark=probe?.mark();
      const drain=rates?.brainDrain??0;
-     if(brain.dirtyExposure(g,drain>0))Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
+     if((drain>0||g.brain.dirtySince!==null)&&brain.dirtyExposure(g,drain>0))Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
      if(probe&&drain>0){probe.count('visitor.cleanliness-positive');probe.count('visitor.cleanliness-loss',drain*Calendar.toParkMinutes(dt));}
      probe?.end('visitor.cleanliness',probeMark);
      probeMark=probe?.mark();
      const threshold=balance.criticalThreshold-2;
+     nearCritical=needsProfile===null||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold;
      let force=null;
      if(needsProfile!==null){
       if(!open||g.departureReason)force='closing';
-      else if(g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold)force='critical';
+      else if(nearCritical)force='critical';
       else if(g.stage===Medical.stage||g.queueEntertainment||g.securityDiscomfort)force='managed';
      }
-     brain.integrate(g,needsProfile,rates?.brainScenery??0,rates?.brainLoss??0,visitorTuning,force,probe);
+     brainDue=brain.integrate(g,needsProfile,rates?.brainScenery??0,rates?.brainLoss??0,visitorTuning,force,probe);
      probe?.end('visitor.needs',probeMark);
     }else{
      // Cache physical tile rates; activity eligibility and elapsed effects remain live.
@@ -866,7 +874,7 @@ const ParkVisitors=(()=>{
       releases--;
      }
      probeMark=probe?.mark();
-     if(optimizedBrain)checkBrainDeparture(g,dt,gateAdmission?true:open,activity);
+     if(optimizedBrain)checkBrainDeparture(g,dt,gateAdmission?true:open,activity,brainDue,nearCritical);
      else checkDeparture(g,dt,gateAdmission?true:open,activity);
      probe?.end('visitor.departure',probeMark);
      if(entertainersActive&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0)){
@@ -905,7 +913,11 @@ const ParkVisitors=(()=>{
     if(movementMark!==null){prof.end('walkingSample',movementMark);prof.count('walkingTimingSamples',1);}
     detail?.end('visitorMove',detailMark);detailMark=detail?.mark();
     if(optimizedBrain){
-     if(brain.thoughtDue(g)){brain.flush(g,'thought');g.thinkIn=rnd(.9,1.8);g.thought=thought(g);}
+     // Explicit immediate thoughts and resuming a paused managed thought
+     // clock bypass the routine gate; ordinary thoughts share the 5 Hz check.
+     if((brainDue||g.brain.thoughtImmediate||g.brain.thoughtHold!==null)&&brain.thoughtDue(g)){
+      brain.flush(g,'thought');g.thinkIn=rnd(.9,1.8);g.thought=thought(g);
+     }
     }else{
      g.thinkIn-=dt;if(g.thinkIn<=0){if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
     }

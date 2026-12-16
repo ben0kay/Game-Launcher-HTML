@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.620
+# GPT Theme Park — v0.5.621
+
+Visitor brain cleanup — v0.5.621: Optimized mode reuses the existing 5 Hz cadence for routine thought and departure eligibility (up to one routine interval of ordinary timing variation), skips duplicate critical comparisons between needs integrations, avoids clean/dry dirt bookkeeping and shortens unchanged clean/dry environment cache checks. Critical duration, closure, explicit immediate thoughts and managed/no-needs stages retain their fast paths. Original and legacy numeric modes, movement and save contracts unchanged. No new scheduler or runtime module. Focused isolated checks; full CI and live CPU comparison pending.
 
 Compact utility details — v0.5.620: keep live electricity/water totals in the preview column and move detailed demand profiles to a Utilities drawer using the existing exclusive building drawer lifecycle. Query only the selected building; format detailed profiles only when open. No tariff, metering, simulation or save changes. Focused syntax and utility section checks passed; browser verification pending.
 
