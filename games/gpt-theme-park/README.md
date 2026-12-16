@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.577
 
+IMP-06 first public content pass (v0.5.579): Test Your Strength uses real carnival admission and rounds, one timed Space strike, the existing score meter and bell, configured price and one golden ticket for meeting the score target. Garden Restaurant offers free entry to the existing open terrace, flat collision and a menu price action, with no access to the solid dining hall, NPC capacity changes or meal transaction. Asset-local interaction modules are explicitly registered in app.js. No new meshes, saves or mobile interaction changes; focused tests added, 14 isolated provider/session assertions passed, live verification pending.
+
 IMP-04 validation — shared visitor space validation rejects malformed authored frames, positions, look limits, collision rectangles, internal targets and invalid moving poses before admission. No payment or camera move on failed entry. Existing valid providers and management mode remain unchanged; focused regression added, isolated validation harness passed 44 assertions. Full CI/live checks pending.
 
 RED-CROWD zoom tuning (v0.5.577): replace the 4/4.6 CSS-pixel overview switch with the authoritative compass zoom percentage. Enter 2D at or below 7.5%; return to 3D at or above 8.5%; retain the previous mode between thresholds. Overhead only, Character LOD enabled, selected high-detail people and capture/POV exclusions retained. Existing billboard packing, 3D projected-size LOD, simulation and camera range unchanged. Focused boundary regression updated; live FPS and browser verification pending.

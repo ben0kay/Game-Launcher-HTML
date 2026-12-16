@@ -3366,7 +3366,9 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### Phase 6 — Playable attractions and services (WILD-17B onward)
 
-**Planned** · `imp-06`
+**Partial — first public fixed and walkable pilots implemented; live acceptance pending** · `imp-06`
+
+- IMP-06 first public content pass (v0.5.579): Test Your Strength uses real carnival admission and rounds, one timed Space strike, the existing score meter and bell, configured price and one golden ticket for meeting the score target. Garden Restaurant offers free entry to the existing open terrace, flat collision and a menu price action, with no access to the solid dining hall, NPC capacity changes or meal transaction. Asset-local interaction modules are explicitly registered in app.js. No new meshes, saves or mobile interaction changes; focused tests added, 14 isolated provider/session assertions passed, live verification pending.
 
 - Complete Water Blaster aiming/feedback, then Test Your Strength, shop purchases, restaurants, arcade/carnival games and moving rides. Use actual pricing, admission, capacity, ride/queue/service lifecycle and safe exits. No bypassing admission for ride teleport. Session wallet/tickets remain provisional. ChatGPT content; Codex only for unresolved ride/admission foundations.
 

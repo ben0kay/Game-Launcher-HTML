@@ -190,6 +190,7 @@ const ParkCarnival=(()=>{
    const cost=price(game);
    if(!wallet.spend(cost))return null;
    const player={walkUp:true,node,slot,progress:0,settled:true,result:null};
+   if(game.def.scoreTarget!==undefined){player.rate=0;game.resultScore=0;}
    game.players=[player];game.time=0;game.load=0;game.winner=-1;
    game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;
    if(cost)pay(cost);
@@ -198,6 +199,7 @@ const ParkCarnival=(()=>{
   function playWalkUp(game,player,progress){
    if(game.players[0]!==player||!player.walkUp||!(game.time>0)||!Number.isFinite(progress))return false;
    player.progress=Math.min(1,Math.max(player.progress,progress));
+   if(game.def.scoreTarget!==undefined)player.rate=player.progress;
    return true;
   }
   function leaveWalkUp(game,player,result='cancelled'){
@@ -258,9 +260,11 @@ const ParkCarnival=(()=>{
       for(const p of game.players)if(!p.walkUp)p.progress=Math.min(1,game.time/def.seconds*p.rate);
       if(game.time>=def.seconds-1e-6){
        if(player.walkUp){
-        const won=player.progress>=1;
+        const individual=def.scoreTarget!==undefined;
+        const won=player.progress>=(individual?def.scoreTarget:1);
+        if(individual)game.resultScore=player.progress;
         recordRound(game,won?player:null);
-        if(!won)game.flash=0;
+        if(!won&&!individual)game.flash=0;
         leaveWalkUp(game,player,won?'won':'finished');
        }else finishVisitors(game);
       }

@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.578';
+const CACHE = PREFIX + 'v0.5.579';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -147,7 +147,7 @@ const assets = new Set([
   'simulation/transport/transport.js?v=24',
   'simulation/facilities/paired-activity.js?v=1',
   'simulation/facilities/shops.js?v=64',
-  'simulation/facilities/carnival.js?v=20',
+  'simulation/facilities/carnival.js?v=21',
   'simulation/facilities/registry.js?v=6',
   'simulation/facilities/demand.js?v=2',
   'simulation/facilities/amenities.js?v=10',
@@ -305,6 +305,8 @@ const assets = new Set([
   'ui/pov/free-walk.js?v=1',
   'ui/pov/visitor-play.js?v=3',
   'ui/pov/water-blaster-play.js?v=2',
+  'assets/buildings/attractions/carnival/test-your-strength/interactions.js?v=1',
+  'assets/buildings/shops/food/garden-restaurant/interactions.js?v=1',
   'ui/pov/walking-view.js?v=10',
   'ui/pov/cctv-panel.js?v=1',
   'ui/placement/tool-registry.js?v=2',
@@ -345,7 +347,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=264',
+  'app.js?v=265',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',

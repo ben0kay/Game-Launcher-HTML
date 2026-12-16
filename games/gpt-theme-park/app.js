@@ -1489,7 +1489,10 @@
  const visitorPlay=ParkVisitorPlay.create({
   providers:[ParkWaterBlasterPlay.create({model:M,carnival:ParkCarnival,getSimulation:()=>visitors.carnival,
    isOpen:()=>gateAdmission.isOpen(),isRunning:()=>state.speed>0&&debug?.diagnostics?.simulation!==false,
-   pay:fee=>guestPayment(fee,'attraction')})],
+   pay:fee=>guestPayment(fee,'attraction')}),
+   ParkStrengthTesterPlay.create({model:M,carnival:ParkCarnival,getSimulation:()=>visitors.carnival,
+    isOpen:()=>gateAdmission.isOpen(),isRunning:()=>state.speed>0&&debug?.diagnostics?.simulation!==false,pay:fee=>guestPayment(fee,'attraction')}),
+   ParkGardenRestaurantPlay.create({model:M,getShops:()=>visitors.shops,isOpen:()=>gateAdmission.isOpen()})],
   paint:ParkVisitorPlay.hud({root:$('visitor-play-hud'),wallet:$('visitor-play-wallet'),tickets:$('visitor-play-tickets'),
    name:$('visitor-play-name'),instructions:$('visitor-play-instructions'),result:$('visitor-play-result'),progress:$('visitor-play-progress')})
  });
