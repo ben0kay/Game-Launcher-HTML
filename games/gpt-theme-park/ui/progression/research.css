@@ -401,3 +401,46 @@
  #research-dialog #research-detail .research-detail-art>.icon{width:52px;height:52px}
  #research-dialog #research-detail .research-detail-dismiss{min-height:42px}
 }
+
+/* RES-UI-02A: compact visual research graph, with a readable alternate list. */
+#research-dialog .research-tree-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex:none;margin:0 0 7px}
+#research-dialog .research-tree-tools .research-tree-key{margin:0;gap:10px}
+#research-dialog .research-tree-key .research-state-key{width:9px;height:9px;border:0;border-radius:50%;background:#71869c}
+#research-dialog .research-tree-key .research-state-key.owned{background:#78cca6}
+#research-dialog .research-tree-key .research-state-key.discovered{background:#e3bc70}
+#research-dialog .research-tree-actions{display:flex;align-items:center;gap:5px;margin-left:auto}
+#research-dialog .research-tree-actions .research-zoom-controls{margin:0;gap:4px}
+#research-dialog .research-tree-actions>button,#research-dialog .research-tree-help summary{display:grid;place-items:center;min-width:34px;min-height:34px;box-sizing:border-box;padding:4px;border:1px solid #52758a;border-radius:6px;background:#25475d;color:#e5f2f6;cursor:pointer;font-size:17px}
+#research-dialog .research-tree-help{position:relative;z-index:5}
+#research-dialog .research-tree-help summary{list-style:none}
+#research-dialog .research-tree-help summary::-webkit-details-marker{display:none}
+#research-dialog .research-tree-help>div{position:absolute;right:0;top:calc(100% + 6px);width:min(250px,75vw);padding:10px;background:#21394d;border:1px solid #52758a;border-radius:8px;font-size:12px;box-shadow:0 6px 18px #08172588}
+#research-dialog .research-tree-help p{margin:0 0 6px}
+#research-dialog .research-tree-lane{position:absolute;left:0;right:0;box-sizing:border-box;border-top:1px solid #47667d77;background:linear-gradient(90deg,#27475b40,transparent);padding:6px 18px;display:flex;align-items:flex-start;gap:7px;color:#a9cfe4;font-size:12px;pointer-events:none;z-index:-1}
+#research-dialog .research-lane-icon{font-size:14px;line-height:1.1}
+#research-dialog .research-tree-tier{width:132px;top:9px;letter-spacing:.08em;text-transform:uppercase;color:#a0b9ce}
+#research-dialog .research-tree-node{width:132px;height:126px;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:5px;padding:6px;background:#1a3145;border:1px solid #56748d;border-radius:10px;clip-path:none;box-shadow:none;text-align:center;overflow:hidden}
+#research-dialog .research-tree-node[data-kind=asset],#research-dialog .research-tree-node[data-kind=upgrade]{border-radius:10px;clip-path:none;padding:6px;box-shadow:none}
+#research-dialog .research-tree-node[data-kind=upgrade] .research-node-art{clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);background:#26485e}
+#research-dialog .research-tree-node .research-node-art{width:100%;height:68px;flex:none;border-radius:6px;background:#142a3d;font-size:28px}
+#research-dialog .research-tree-node .research-node-art img{object-fit:contain}
+#research-dialog .research-tree-node .research-node-copy{width:100%;min-height:0;flex:1;display:grid;align-content:center}
+#research-dialog .research-tree-node strong{font-size:11px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#research-dialog .research-tree-node small{display:none}
+#research-dialog .research-tree-node .research-node-state{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#263b50;color:#b7cddd;border:1px solid #647b91;font-size:13px;font-weight:800;line-height:1}
+#research-dialog .research-tree-node[data-status=discovered]{background:#3a3427;border-color:#e1b961}
+#research-dialog .research-tree-node[data-status=discovered] .research-node-state{background:#6c5427;border-color:#e1b961;color:#ffe5a4}
+#research-dialog .research-tree-node[data-status=available] .research-node-state,#research-dialog .research-tree-node[data-status=acquired-blocked] .research-node-state{background:#245748;color:#bcf4d6;border-color:#70c59f}
+#research-dialog .research-tree-node[data-status=researching]{border-color:#75d3dd}
+#research-dialog .research-tree-node[data-status=researching] .research-node-state{background:#24576b;color:#c1f2ff;border-color:#75d3dd}
+#research-dialog .research-tree-node[data-status=eligible]{border-color:#688aa5}
+#research-dialog .research-tree-node[data-status=blocked]{opacity:.72}
+#research-dialog .research-tree-node:hover{border-color:#a1d0e9;filter:brightness(1.12)}
+#research-dialog .research-tree-node[data-kind=upgrade]:focus-visible{outline:2px solid #91d9ed;outline-offset:1px;box-shadow:none}
+#research-dialog .research-list .research-tree-lane{display:none}
+#research-dialog .research-list .research-tree-node{height:auto;min-height:96px;flex-direction:row;text-align:left;justify-content:flex-start;padding:8px;gap:9px;overflow:visible}
+#research-dialog .research-list .research-tree-node .research-node-art{width:64px;height:64px}
+#research-dialog .research-list .research-tree-node .research-node-copy{width:auto;flex:1;padding-right:16px;display:block}
+#research-dialog .research-list .research-tree-node strong{display:block;font-size:13px}
+#research-dialog .research-list .research-tree-node small{display:block}
+@media(max-width:600px){#research-dialog .research-tree-tools{gap:4px}#research-dialog .research-tree-actions{margin-left:auto}#research-dialog .research-tree-tools .research-tree-key{gap:6px}}

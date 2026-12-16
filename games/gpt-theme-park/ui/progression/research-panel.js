@@ -12,10 +12,10 @@ const ParkResearchPanel=(()=>{
 
  function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding,onOpen=()=>{},motion=()=>true}){
   const doc=dialog.ownerDocument,find=id=>dialog.querySelector('#research-'+id);
-  const body=find('body'),detail=find('detail'),filter=find('filter'),kindFilter=find('kind-filter'),statusFilter=find('status-filter'),field=find('field'),layout=find('layout');
+  const body=find('body'),detail=find('detail'),field=find('field'),layout=find('layout');
   const treeRoot=find('tree-nodes'),overlay=find('detail-overlay'),detailClose=find('detail-close');
   const viewport=Tree.createViewport(value=>{find('zoom-value').textContent=Math.round(value*100)+'%';find('zoom-out').disabled=value<=.5;find('zoom-in').disabled=value>=2;});
-  let selected=null,list=!!doc.defaultView?.matchMedia?.('(max-width: 600px)').matches,lastActive,lastMetrics='',lastStatus='',activeTab=0,lastProgress=null,lastProject=null,lastSetbacks=null,lastFunding='',fundingPreview=false;
+  let selected=null,list=false,lastActive,lastMetrics='',lastStatus='',activeTab=0,lastProgress=null,lastProject=null,lastSetbacks=null,lastFunding='',fundingPreview=false;
   const tabIndex=id=>tabIds.indexOf(id);
   function selectTab(id){activeTab=tabIndex(id);tabs.select(activeTab);body.scrollTop=0;if(id==='tree')viewport.restore();}
   function syncTab(){const index=tabIds.findIndex(id=>find('tab-'+id)?.getAttribute?.('aria-selected')==='true');if(index<0||index===activeTab)return;activeTab=index;selected=null;paintDetails(rowsForDetails);body.scrollTop=0;if(tabIds[index]==='tree')viewport.restore();}
@@ -140,14 +140,11 @@ const ParkResearchPanel=(()=>{
    rowsForDetails=rows;
    fieldTitles=new Map(fields.map(group=>[group.id,group.title]));
    if(fundingOptions)syncFunding(work.fundingId);
-   const savedFilter=filter.value;
-   filter.replaceChildren(option('All fields',''));
    field.replaceChildren(option('Choose a field',''));
    const fieldStatus=find('field-status');
    fieldStatus.replaceChildren();
    const modes=[{id:'all',title:'All Fields — Random',available:fields.some(group=>group.available)},...fields];
    for(const group of modes){
-    if(group.id!=='all')filter.append(option(group.title,group.id));
     const choice=option(group.available?group.title:group.title+' · no technologies available',group.id);
     choice.disabled=!group.available;field.append(choice);
     const tile=button('', 'research-field-card',()=>{
@@ -160,13 +157,12 @@ const ParkResearchPanel=(()=>{
     fieldStatus.append(tile);
    }
    field.disabled=!fields.some(group=>group.available);
-   filter.value=fields.some(group=>group.id===savedFilter)?savedFilter:'';
    field.value=selectedField??'';
    lastActive=work.activeId;
    paintLive(work);
    const counts=find('overview-counts');if(counts){const discovered=rows.filter(r=>r.discovered).length,owned=rows.filter(r=>r.acquired).length;counts.textContent=discovered+' / '+rows.length+' designs discovered · '+owned+' blueprints owned';}
    const pending=rows.filter(r=>r.status==='discovered').length,pendingLink=find('pending-link');pendingLink.hidden=!pending;pendingLink.textContent='Blueprints awaiting purchase · '+pending;
-   Tree.render({root:treeRoot,rows,fields,filter:filter.value,kind:kindFilter.value,status:statusFilter.value,viewport,node,button,secretArt,fieldIcons,statusLabels,describe,thumbnails,onSelect(row){detailOpener=doc.activeElement;selectTab('tree');selected={kind:'research',id:row.id};paintDetails(rowsForDetails);detail.focus({preventScroll:true});}});
+   Tree.render({root:treeRoot,rows,fields,viewport,node,button,secretArt,fieldIcons,statusLabels,describe,thumbnails,onSelect(row){detailOpener=doc.activeElement;selectTab('tree');selected={kind:'research',id:row.id};paintDetails(rowsForDetails);detail.focus({preventScroll:true});}});
    paintDetails(rows);
    showMilestones(find('milestones'));
   }
@@ -251,7 +247,7 @@ const ParkResearchPanel=(()=>{
     const heading=[...find('milestones').querySelectorAll('[data-milestone-id]')].find(el=>el.dataset.milestoneId===id);
     heading?.focus();
    }else{
-    selected={kind,id};filter.value='';kindFilter.value='';statusFilter.value='';selectTab('tree');refresh();viewport.reveal(id);detail.focus({preventScroll:true});body.scrollTop=0;
+    selected={kind,id};selectTab('tree');refresh();viewport.reveal(id);detail.focus({preventScroll:true});body.scrollTop=0;
    }
   }
   function open(ref){
@@ -281,14 +277,12 @@ const ParkResearchPanel=(()=>{
    fundingSelect.onchange=()=>{const index=fundingTiers.findIndex(([id])=>id===fundingSelect.value);if(index>=0)commitFunding(index);};
    find('funding-console').hidden=false;fundingSelect.hidden=true;
   }
-  function applyFilter(){selected=null;viewport.reset();refresh();}
-  filter.onchange=kindFilter.onchange=statusFilter.onchange=applyFilter;
-  find('pending-link').onclick=()=>{filter.value='';kindFilter.value='';statusFilter.value='pending';selectTab('tree');applyFilter();};
+  find('pending-link').onclick=()=>{selected=null;list=false;syncLayout();selectTab('tree');refresh();const pending=rowsForDetails.find(row=>row.status==='discovered');if(pending)viewport.reveal(pending.id);};
   field.onchange=()=>{
-   if(model.selectResearchField(getPark(),field.value)){filter.value=field.value==='all'?'':field.value;onChange();}
+   if(model.selectResearchField(getPark(),field.value))onChange();
    refresh();
   };
-  function syncLayout(){layout.setAttribute('aria-pressed',String(list));layout.textContent=list?'Tree view':'List view';body.classList.toggle('research-list',list);find('zoom-controls').hidden=list;viewport.setList(list);}
+  function syncLayout(){layout.setAttribute('aria-pressed',String(list));layout.textContent=list?'▦':'☷';layout.title=list?'Tree view':'List view';layout.setAttribute('aria-label',layout.title);body.classList.toggle('research-list',list);find('zoom-controls').hidden=list;viewport.setList(list);}
   layout.onclick=()=>{list=!list;syncLayout();};syncLayout();
   find('zoom-out').onclick=()=>viewport.zoomBy(-1);find('zoom-in').onclick=()=>viewport.zoomBy(1);find('zoom-reset').onclick=()=>viewport.reset();
   function openDiscovery(id){open('research:'+id);}

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.624
+# GPT Theme Park — v0.5.625
+
+RES-UI-02A — v0.5.625: visual research tree uses permanent field lanes, compact icon/thumbnail-first nodes, status markers, a small navigation toolbar and optional list view. Removed tree filters; overview funding field remains independent. Pending purchase shortcut centres the first pending design without hiding other nodes. Existing dependency links, secrecy, pan/zoom, research and blueprint transactions retained. RES-UI-02B (hover paths, discovery effects and zoom detail) remains planned. Browser verification pending.
 
 Blueprint purchase simplification — v0.5.624: blueprint research details show one square icon-led acquisition button with its price, no duplicated acquisition row or building construction prices, and a quiet close link. Separate asset details and discovery-only engineering information retain their costs; affordability, requirements and one-time acquisition are unchanged. Browser verification pending.
 
