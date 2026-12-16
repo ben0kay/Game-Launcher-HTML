@@ -12701,9 +12701,9 @@ const GAMES = [
     "planned": true,
     "editorAccess": {
       "version": 1,
-      "salt": "3bgBJftAlzvi0agxIi0SUA==",
-      "iv": "iYkgVpqyUaxtvaVO",
-      "ciphertext": "3I+IZdn7PCMjP2aoz9AgSDBmLJVjKmpv14r8HMYmtOgkUe3I7Q0R1Frq+nWWlc6D2zEpLtE="
+      "salt": "ROx9MiIIfIEaTgPVFgwn4w==",
+      "iv": "i0hdawjsrH9SC4Oc",
+      "ciphertext": "klrb1jppyRLAtJDXd+ewG4k5dggLc2kBiVATxsYnm2hknjAiJ7ip9UOu92QanyaFewPSOHM="
     }
   }
 ];
