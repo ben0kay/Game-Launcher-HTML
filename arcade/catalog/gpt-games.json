@@ -1629,7 +1629,8 @@
             "items": [
               "Build organic attendance from visitor arrival demand and individual departures, not a fixed concurrent population target. First remove the hardcoded normal 36 desktop / 20 portrait mobile visitor caps (and any equivalent hidden population ceiling), while preserving independent debug injection safeguards and physical transport capacity. Do not replace them with another fixed or device-specific normal visitor cap.",
               "Guarantee one introductory coach (10–14 visitors) per new park after connected entrance access, then use modest probabilistic arrivals and gradual reputation-driven growth. Preserve VISIT-01 individual stay baselines, needs, early departures and safe exits. Reuse existing ParkTransport, visitor creation, gate, parking, stats and save systems; no parallel spawning or rating model. RATING-00/00B can be implemented before LITTER-05; RATING-01–03 use available metrics with neutral/missing-sample handling and integrate cleanliness when ready. Coordinate Idea 22 transport and Idea 18 gate closing, CORE-13 and Major Plan 9 performance; retain physical capacity and bounded work, not a population cap.",
-              "Extend the existing rating plan through RATING-04–09 for evidence-based visitor reviews, staff performance, building operating budgets, perceived value and integrated balancing. The selectable main gate (GATE-01) is the management home: Rating and Reviews consume the same underlying data; Tickets and Overview use GATE-02/03 and Finances uses OPS-08. Preserve existing ten-star HUD and implemented phases. Do not make cleanliness, security or catering prerequisites for collecting genuine feedback."
+              "Extend the existing rating plan through RATING-04–09 for evidence-based visitor reviews, staff performance, building operating budgets, perceived value and integrated balancing. The selectable main gate (GATE-01) is the management home: Rating and Reviews consume the same underlying data; Tickets and Overview use GATE-02/03 and Finances uses OPS-08. Preserve existing ten-star HUD and implemented phases. Do not make cleanliness, security or catering prerequisites for collecting genuine feedback.",
+              "Idea 37 owns future independent visiting inspector assessments; PINSPECT-03 integrates their evidence through the existing rating registry without double-counting cleanliness or condition."
             ],
             "subphases": [
               {
@@ -2401,6 +2402,41 @@
                 "items": [
                   "Requires PARKMAP-01 and the relevant UTIL network phases. Display actual power lines, water pipes, supply nodes, service coverage and disconnected/overloaded infrastructure using the same layer registry. Hide unavailable layers or label them planned until authoritative network data exists.",
                   "Reuse utility topology and status; no duplicate connectivity, power simulation, save data or map editor. Verify network changes, layer coexistence and large-park performance."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "gpt-park-extra-37",
+            "title": "Idea 37 — Visiting park inspectors & independent assessments",
+            "items": [
+              "Build upon the existing game rather than recreating it. Visiting park inspectors are independent external guests, not hired maintenance staff or the building inspector UI. They physically enter through an operational park gate, walk to sampled buildings using existing routes and leave through a valid exit. No teleporting or fabricated findings.",
+              "Provisional configurable baseline: five inspectors per assessment campaign, each sampling up to ten distinct randomly selected eligible buildings (up to 50 inspection visits, with cross-inspector overlap permitted). Include varied building categories and nearby paths, not just popular attractions. Schedule occasional staggered campaigns using park time; frequency, visit duration, eligibility and weights remain subject to owner balancing.",
+              "Combine completed independent assessments into one evidence-based inspection report; integrate it with Major Plan 5 Idea 24's existing rating/reputation registry, not a second rating engine. Reuse cleanliness, condition, breakdown and facility availability records; cross-reference OPS-05 and Idea 21. No automatic fines or forced closures in the initial scope."
+            ],
+            "subphases": [
+              {
+                "id": "pinspect-01",
+                "title": "PINSPECT-01 — Physical inspector visits & sampling",
+                "items": [
+                  "Add a bounded external inspector lifecycle (arrival, gate admission, target selection, walk, inspect, next target, departure) using existing character, route and gate foundations. Inspectors are separate from paid staff and ordinary guest satisfaction/demand statistics. Use a shared configurable scheduler, cap concurrent inspectors at five initially, cache the eligible building set on relevant topology changes and sample without replacement per inspector using reproducible seeded randomness.",
+                  "Inspect only completed, reachable eligible buildings; allow closed or broken buildings to be assessed from safe accessible frontage where appropriate. Revalidate arrival and inspection, skip or replace unreachable/demolished targets within a bounded retry/time budget, and finish smaller parks with fewer samples instead of looping. Park closure, paused time, interrupted trips and save/load must not strand inspectors or fabricate completed inspections. Minimal visible inspector identity and selected-person state reuse existing character/inspection UI. No rating changes yet."
+                ]
+              },
+              {
+                "id": "pinspect-02",
+                "title": "PINSPECT-02 — Building findings & combined park assessment",
+                "items": [
+                  "Read authoritative condition/integrity, cleanliness of the building and surrounding accessible paths, litter/bin/toilet hygiene where applicable, and observed operating readiness. Use applicable category-specific registered metrics, record evidence at the actual visit time, and distinguish unavailable/not applicable from a failed check. Initial structural integrity means existing maintenance condition, not a new engineering or damage simulation.",
+                  "Each inspector submits a bounded report with visited building references, timestamps, category scores, concrete findings and a confidence/sample count. Combine the five independent reports using configurable weights; account for repeated buildings so overlap does not disproportionately influence the park score. Normalize to 0–100; label incomplete or sparse campaigns provisional rather than assuming perfect or failed scores. Show latest combined assessment, inspector progress, categories and building findings through the existing gate Rating/management interface, with focus-on-building shortcuts and a completion notification. Keep a bounded history."
+                ]
+              },
+              {
+                "id": "pinspect-03",
+                "title": "PINSPECT-03 — Rating integration, balance & verification",
+                "items": [
+                  "Register the combined inspection assessment as an optional evidence-based component in Idea 24 RATING-01/02/09. Use configurable modest influence and slow smoothing/expiry; do not overwrite the existing ten-star rating or count cleanliness/condition twice. Missing or stale assessments remain neutral/excluded. Reputation and arrival demand use the existing rating pipeline only; no direct attendance multiplier.",
+                  "Use shared clock, topology, rendering, event and persistence contracts; do not introduce per-frame park scans or duplicate visitor AI. Persist bounded completed reports and scheduling state through existing saves; explicitly reconcile interrupted campaigns on load. Verify five inspectors × ten targets, tiny/empty parks, duplicate samples, closures, demolition, disconnected access, reproducible sampling, evidence aggregation, save/load, rating stability and performance. Start with read-only assessments; regulatory enforcement and inspector specializations are deferred."
                 ]
               }
             ]
