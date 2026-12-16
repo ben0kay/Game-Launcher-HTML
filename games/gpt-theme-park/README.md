@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.607
 
+Immersive animation authoring — mandatory three-layer scope in the [building creation standard](docs/building-creation.md): standard NPC animation, walking-POV-only cosmetic detail, and exact active human building/slot interaction effects. Reuse existing gates, sessions and bounded caches; preserve Test Your Strength and Water Blaster base effects. Documentation only; no runtime or phase-status changes.
+
 ASTRA-PERF-03A/03B — runtime commits `47cbb26` and `5269546` are on main. 03A reduces movement-record allocations only with Original needs; batched needs retain original path. 03B indexes ordered structural service candidates on sync and fuses ride eligibility/reachability; live provider checks and the Visitor Lab remain authoritative. Both use the existing Astra Optimization master switch; OFF restores original paths. Focused state/RNG/save/notification and 1/16/64/128-shop parity tests passed. Thought-accessor/timer/snapshot and additional amenity optimizations deferred. Full CI remains red (81 Theme Park failures on reviewed main), measured device gains outstanding. See Major Plan 9 for test details and limitations. Next: 04A.
 
 BAF-02A — Shared construction scaffolding: reusable perimeter/partial/narrow-tall scaffold emitter, paired linear station scaffold and material stack in the visual library. Generic renderer and Skyloop consume it; 76 isolated ordered primitive command comparisons matched. Existing timing, foundation and cache lifecycle unchanged. Full Node/CI and live visual verification pending.
