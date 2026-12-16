@@ -698,3 +698,12 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
  #structure-panel .guest-price-control{grid-template-columns:minmax(0,1fr) auto 32px}
  #structure-panel .guest-price-control label{grid-column:1/-1}
 }
+
+
+/* Header actions and the existing live ride phase share the compact inspector. */
+#structure-panel #structure-size[hidden],#structure-panel .structure-ride-status[hidden],#structure-panel .structure-header-actions [hidden]{display:none!important}
+#structure-panel .structure-ride-status{min-width:0;font-size:10px;font-weight:750;color:#a9dbe9;overflow-wrap:anywhere;padding:2px 5px;border-left:1px solid var(--border)}
+#structure-panel .structure-ride-status[data-state=running]{color:#8edcff}
+#structure-panel .structure-ride-status[data-state=setup],#structure-panel .structure-ride-status[data-state=construction],#structure-panel .structure-ride-status[data-state=closing]{color:#ffd38b}
+#structure-panel .structure-header-actions button{white-space:nowrap}
+#structure-panel #building-repair:disabled{pointer-events:auto}

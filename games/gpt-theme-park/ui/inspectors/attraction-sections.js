@@ -23,6 +23,7 @@ const ParkInspectorRides=(()=>{
    return r.phase==='running'?'Running':r.def.walkUp?'Walk-up boarding':'Boarding / waiting';
   }
   const ride={id:'ride-operations',root:'ride-controls',showSummary:false,matches:({r})=>!!r,
+   deactivate(){for(const id of ['ride-status','ride-open','track-resume'])$(id).hidden=true;},
    bind(on){
     on('ride-attendant-assign','click',({b})=>actions.assignRideFromInspector?.(b,$('ride-attendant-choice').value));
     on('ride-attendant-clear','click',({b})=>actions.clearRideAssignment?.(b));
@@ -38,6 +39,8 @@ const ParkInspectorRides=(()=>{
     }
     $('track-resume').hidden=!b.route||b.route.complete;
     text('ride-status',rideStatus(ctx));
+    $('ride-status').hidden=!!closedLabels[stateName];
+    $('ride-open').hidden=false;
     const capacity=r.capacity??r.slots?.length??r.def.slots.length,physical=r.physicalCapacity??capacity;
     const composition=r.fleetPlan?' · '+r.fleetPlan.count+' vehicles':r.def.trainConfiguration&&r.circuit?' · '+r.circuit.cars+' cars':'';
     text('ride-capacity',r.riders.length+' / '+capacity+(physical!==capacity?' · '+physical+' physical':'')+composition);

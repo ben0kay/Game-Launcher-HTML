@@ -80,6 +80,7 @@ const ParkInspectorShared=(()=>{
    }};
   let approvalShown=null;
   const maintenance={id:'maintenance',root:'building-maintenance',matches:({b})=>M.maintainable(b),
+   deactivate(){approvalShown=null;for(const id of ['building-manual','building-repair','building-repair-decline'])$(id).hidden=true;},
    bind(on){
     on('building-manual','click',({b})=>{
      if(M.setDownReason(b,'manual',b.open!==false)){actions.refreshOperatingStatistics?.();paint();actions.invalidate();}
@@ -149,8 +150,45 @@ const ParkInspectorShared=(()=>{
     decline.hidden=!!actions.openCriticalRepair||!pending||breakdown.approval==='declined';
     repair.hidden=!pending&&(!!game||automatic);
     text('building-repair',pending?(actions.openCriticalRepair?'Review repair · $':'Approve parts · $')+breakdown.quote.toLocaleString('en-US'):'Repair · $'+cost.toLocaleString('en-US'));
-    repair.disabled=pending?!actions.openCriticalRepair&&state.cash<breakdown.quote:automatic||M.maintenance?.claimed(b)||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||
-     condition>=100&&!b.breakdown||state.cash<cost;
+    const blocked=pending?(!actions.openCriticalRepair&&state.cash<breakdown.quote?'Insufficient funds for repair parts':''):
+     automatic?'A mechanic must repair this breakdown':M.maintenance?.claimed(b)?'Maintenance already assigned to a mechanic':construction?'Construction must finish first':
+     r?.evacuating?'Wait for the ride to finish evacuating':r?.riders.length?'Wait for all passengers to exit':r?.queue.length?'Close the ride and wait for its queue to clear':
+     condition>=100&&!b.breakdown?'Condition is already 100%':state.cash<cost?'Insufficient funds for repair':'';
+    repair.disabled=!!blocked;
+    repair.title=blocked||(pending?'Review or approve replacement parts; mechanics must complete the repair':'Pay 
+   }};
+  const sanitation={id:'toilet-cleanliness',matches:({i})=>!!i.sanitation,paint(){},
+   summary:({b,crew})=>{
+    const phase=crew.toiletCleaningPhase?.(b);
+    const status=phase?({approach:'Janitor on the way',waiting:'Waiting for visitors to clear',work:'Cleaning'})[phase]:
+     b.sanitationClosed?'Closed · awaiting janitor':'Cleanliness';
+    return status+' · '+Math.round(b.toiletCleanliness??100)+'%';
+   }};
+  const receiver={id:'waste-receiver',matches:({i})=>!!i.wasteReceiver,paint(){},
+   summary:({b,crew,construction})=>{
+    const info=crew.wasteReceiverInfo?.(b);
+    const status=construction?'Under construction':!info?.connected?'Connect a public path':
+     info.available?'Accepting deliveries':'Deliveries unavailable';
+    return status+' · '+(info?.received??0).toLocaleString()+' waste received'+
+     (info?.pending?' · '+info.pending+' loads awaiting recovery'+(info.blocked?' ('+info.blocked+' disconnected)':''):'');
+   }};
+  const securityOffice={id:'security-office',matches:({i})=>!!i.securityOffice,paint(){},
+   summary:({b,i,construction,securityOffices,securityCameras})=>{
+    const row=securityOffices?.info(b);
+    const status=construction?'Under construction':!row?.connected?'Connect a public path':row.available?'Operational':'Offline';
+    return status+' · '+(securityCameras?.assigned(b)??0)+' / '+i.securityOffice.cameraCapacity+' cameras assigned · '+(securityCameras?.active(b)??0)+' active';
+   }};
+  const securityCamera={id:'security-camera',matches:({i})=>!!i.securityCamera,paint(){},
+   summary:({b,i,construction,securityCameras})=>{
+    const row=securityCameras?.info(b),office=row?.office;
+    return (construction?'Under construction':row?.status??'Unassigned')+' · '+(office?'Office '+office.x+', '+office.z:'No assigned office')+' · '+i.securityCamera.radius+' tile range · rotating detection · '+Math.round(i.securityCamera.deterrence*100)+'% radial deterrence when active';
+   }};
+  return [utilities,sanitation,receiver,securityOffice,securityCamera,maintenance,priceSection('ride','ride-price'),priceSection('carnival','carnival-price'),priceSection('service','shop-price')];
+ }
+ return {create,shutdownLabel};
+})();
+if(typeof module!=='undefined')module.exports=ParkInspectorShared;
++cost.toLocaleString('en-US')+' to restore condition to 100%');
    }};
   const sanitation={id:'toilet-cleanliness',matches:({i})=>!!i.sanitation,paint(){},
    summary:({b,crew})=>{

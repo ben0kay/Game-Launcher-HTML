@@ -67,3 +67,6 @@ Research window — v0.5.575: supersedes automatic tree fullscreen in v0.5.573. 
 
 
 v0.5.608 compact layout: shared header action row, native button styling scoped to the structure/upgrade inspectors, guest-price controls with paid-price midpoint and accessible default/reset details, and shutdown reasons in the existing operational header. Configuration remains descriptor-generated and collapsible; it sits beside supported ride attendant controls on desktop and stacks on mobile. The upgrades drawer uses the same inspector width token. Preserve stable IDs and all existing transactions; no new per-asset layout or simulation work.
+
+
+v0.5.609: header actions are still bound to their existing capability sections. When a section deactivates, hide its relocated controls to avoid stale actions on a different selection. Ride activity keeps its existing phase/status text in the header rather than the visible footprint. Manual repair remains a paid restoration to 100% through the existing maintenance transaction; tooltip reasons follow its existing inspector eligibility guards.

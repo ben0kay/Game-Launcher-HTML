@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.608
+# GPT Theme Park — v0.5.609
+
+Building inspector header — v0.5.609: move the existing manual repair/critical approval, open/close and resume track controls to the shared header actions; replace visible footprint dimensions with the existing live ride activity. Section deactivation hides relocated controls on selection changes, and repair tooltips explain the unchanged eligibility guards. No simulation, finance, save or action changes. Live browser and full CI verification pending.
 
 Building inspector polish — v0.5.608: shared 700px desktop inspector, compact header actions, one-line guest prices (default paid price at slider midpoint, legacy high adjustments retained), shutdown reasons in the status header, smaller ride statistics and side-by-side staffing/configuration where space permits. Unified native button styling and responsive drawer positioning; mobile stacks controls with touch-sized targets. Existing actions, price transactions, simulation and saves retained. Live browser and full CI verification pending.
 

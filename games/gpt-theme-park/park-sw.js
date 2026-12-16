@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.608.compact-inspector';
+const CACHE = PREFIX + 'v0.5.609.inspector-header';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -14,7 +14,7 @@ const assets = new Set([
   'debug/visitor-lab.css?v=4',
   'ui/pov/walking-view.css?v=8',
   'ui/pov/cctv-panel.css?v=1',
-  'ui/styles/navy.css?v=83',
+  'ui/styles/navy.css?v=84',
   'ui/hud/insight-maximize.css?v=2',
   'ui/placement/build-shortcuts.css?v=2',
   'ui/hud/guest-insights.css?v=1',
@@ -414,10 +414,10 @@ const assets = new Set([
   'ui/codex/asset-codex.js?v=10',
   'rendering/asset-orbit-renderer.js?v=3',
   'ui/codex/asset-viewer.js?v=3',
-  'ui/inspectors/shared-sections.js?v=20',
+  'ui/inspectors/shared-sections.js?v=21',
   'ui/inspectors/service-sections.js?v=7',
   'ui/inspectors/staff-section.js?v=6',
-  'ui/inspectors/attraction-sections.js?v=13',
+  'ui/inspectors/attraction-sections.js?v=14',
   'ui/inspectors/research-section.js?v=3',
   'ui/inspectors/upgrade-section.js?v=7',
   'ui/inspectors/configuration-section.js?v=2',
