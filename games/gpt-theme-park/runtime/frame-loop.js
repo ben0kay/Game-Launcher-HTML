@@ -12,7 +12,9 @@ const ParkFrameLoop=(()=>{
    const dt=last?Math.min((now-last)/1000,.35):0;
    last=now;
    if(!isInPark()){titleFrame(dt);return}
-   frame(now,dt);
+   // Release the scheduling latch even if a park render throws. A subsequent
+   // camera exit or other invalidation can then request a recovery frame.
+   try{frame(now,dt)}finally{frameRunning=false}
   }
 
   // Title rendering never enters park simulation, audio-emitter or inspector updates.

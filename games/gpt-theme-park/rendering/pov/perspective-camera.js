@@ -6,6 +6,10 @@ const ParkPerspectiveCamera=(()=>{
  const turnResponse=6;
  const turnEpsilon=.001;
  const seatHeadingJump=12*Math.PI/180;
+ // Ride motion supplies right; older authored camera poses may supply side.
+ const rightOf=b=>b.right??b.side;
+ const vector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.hypot(...v)>.0001;
+ const validBasis=b=>b&&vector(rightOf(b))&&vector(b.up)&&vector(b.forward)?b:null;
 
  function create(canvas,land,options={}){
   const far=Math.hypot(land.maxX-land.minX,land.maxZ-land.minZ)+200;
@@ -17,7 +21,7 @@ const ParkPerspectiveCamera=(()=>{
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   function coordinates(px,py,pz){
    const dx=px-x,dy=py-y,dz=pz-z;
-   if(basis){const d=[dx,dy,dz];return [-dot(d,basis.side),dot(d,basis.up),dot(d,basis.forward)]}
+   if(basis){const d=[dx,dy,dz];return [-dot(d,rightOf(basis)),dot(d,basis.up),dot(d,basis.forward)]}
    const along=dx*sin+dz*cos;return [-dx*cos+dz*sin,dy*cp-along*sp,along*cp+dy*sp];
   }
 
@@ -27,6 +31,7 @@ const ParkPerspectiveCamera=(()=>{
    sin=Math.sin(heading+lookYaw);cos=Math.cos(heading+lookYaw);sp=Math.sin(pitch);cp=Math.cos(pitch);
   }
   function setLookYaw(yaw){
+   if(!Number.isFinite(yaw))return false;
    const next=Math.max(-Math.PI/2,Math.min(Math.PI/2,yaw));
    if(next===lookYaw)return false;
    lookYaw=next;
@@ -36,14 +41,18 @@ const ParkPerspectiveCamera=(()=>{
   const shortestTurn=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
   function freePose(person,eyeHeight){
-   const changed=x!==person.x||y!==person.y+eyeHeight||z!==person.z||heading!==person.heading||pitch!==person.pitch||lookYaw!==0||basis!== (person.basis??null);
-   x=person.x;y=person.y+eyeHeight;z=person.z;heading=person.heading;pitch=person.pitch;basis=person.basis??null;lookYaw=0;turning=false;
+   if(![person.x,person.y,person.z,person.heading,person.pitch,eyeHeight].every(Number.isFinite))return false;
+   const nextBasis=validBasis(person.basis);
+   const changed=x!==person.x||y!==person.y+eyeHeight||z!==person.z||heading!==person.heading||pitch!==person.pitch||lookYaw!==0||basis!==nextBasis;
+   x=person.x;y=person.y+eyeHeight;z=person.z;heading=person.heading;pitch=person.pitch;basis=nextBasis;lookYaw=0;turning=false;
    wasRiding=false;previousX=null;previousZ=null;phase=0;updateFacing();return changed;
   }
   function follow(person,eyeHeight,dt=null,headBob=false){
-   pitch=0;basis=null;
+   if(![person.x,person.y??0,person.z,person.heading,eyeHeight].every(Number.isFinite))return false;
+   const previousBasis=basis,previousPitch=pitch;
+   pitch=0;
    const riding=person.stage==='riding';
-   basis=riding?person.rideBasis??null:null;
+   basis=riding?validBasis(person.rideBasis):null;
    const up=basis?.up,forward=basis?.forward;
    const eyeX=person.x+(up?eyeHeight*up[0]:0);
    let eyeY=(person.y||0)+eyeHeight*(up?up[1]:1);
@@ -78,12 +87,12 @@ const ParkPerspectiveCamera=(()=>{
    // Ride position changes at boarding and unloading are authoritative.
    // Interpolating them would move the viewer through intervening geometry.
    x=eyeX;y=eyeY;z=eyeZ;
-   return moved||Math.abs(shortestTurn(heading-previous))>1e-9;
+   return moved||basis!==previousBasis||previousPitch!==pitch||Math.abs(shortestTurn(heading-previous))>1e-9;
   }
 
   function applyProjection(gl,loc,width,height){
    if(basis){
-    gl.uniform3f(loc.uRight,...basis.side.map(v=>-v));
+    gl.uniform3f(loc.uRight,...rightOf(basis).map(v=>-v));
     gl.uniform3f(loc.uUp,...basis.up);
     gl.uniform3f(loc.uForward,...basis.forward.map(v=>-v));
    }else{

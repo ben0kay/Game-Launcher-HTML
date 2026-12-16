@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Ride POV recovery (v0.5.604): shared perspective camera accepts the ride motion `right` vector and legacy `side` camera basis, rejects malformed vectors/non-finite positions, and falls back to upright orientation or retains the last valid position. The frame scheduler releases its running latch on render exceptions so Exit POV can invalidate and redraw. Focused actual-source camera and frame-loop regression checks; full CI and live ride acceptance pending. No simulation, ride motion, save or overhead-camera behavior changes.
+
 Documentation review: [Building creation standard](docs/building-creation.md) reconciled with UTIL-02A, IMP-05A–D and the three live retail interiors, ASTRA-PERF-02C, and completed catalogue-aligned source migration. Authoring/verification guidance only; existing phase statuses and gameplay unchanged.
 
 IMP — v0.5.602: Balloon Gift Shop reuses continuous walkable retail access, shared cashier, fold-back doors, signage and cached static immersive meshes. Four floor displays with 24 tied balloons (12 base, 12 extra), six rear balloons and seven ceiling garland balloons (37 interior total), foil hearts/stars, helium station, gift counter and unchanged rooftop silhouette. Local layout defines collisions and read-only live price. Stable definition, visitor merchandise transactions, capacity, prices, construction stages and saves remain unchanged. Isolated 48 geometry captures and construction delay counts passed; all eight immersive layers within 3,000 vertices. Full CI/browser pending.
