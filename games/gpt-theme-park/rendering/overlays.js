@@ -14,11 +14,16 @@ const ParkOverlays=(()=>{
   arrow(.09,.36,'#213447');arrow(0,.38,'#ffe56c');
  }
  function accessArrow(p,valid=true){
-  const x=(p.x+.5)*2,z=(p.z+.5)*2,sign=p.role==='entrance'?-1:1,dx=p.dx*sign,dz=p.dz*sign,nx=-dz,nz=dx,col=p.role==='entrance'?'#1689cf':'#ef983d';
-  const v=(d,w,y=.32)=>[x+dx*d+nx*w,y,z+dz*d+nz*w];
+  const x=(p.x+.5)*2,z=(p.z+.5)*2;
   box(x,.16,z,1.72,.07,1.72,valid?'#e6f5e9':'#ef8e87');
-  quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
-  tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
+  function arrow(role,offset=0,scale=1){
+   const sign=role==='entrance'?-1:1,dx=p.dx*sign,dz=p.dz*sign,nx=-dz,nz=dx,col=role==='entrance'?'#1689cf':'#d84d4d';
+   const v=(d,w,y=.32)=>[x+p.dz*offset+dx*d*scale+nx*w*scale,y,z-p.dx*offset+dz*d*scale+nz*w*scale];
+   quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
+   tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
+  }
+  if(p.role==='shared'){arrow('entrance',-.42,.72);arrow('exit',.42,.72)}
+  else arrow(p.role);
  }
  function selectOutline(b,hover=false){const f=b.mapEntrance?b.f:ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=hover?'#a6c9d2':'#76e9ff';
   const thickness=hover?.11:.19,extension=hover?.14:.24,corner=hover?.19:.30;

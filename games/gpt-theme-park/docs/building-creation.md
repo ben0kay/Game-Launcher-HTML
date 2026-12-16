@@ -837,3 +837,7 @@ For new researched extensions, set `linkedAddon.research` to a stable research-o
 
 
 BREAK-VIS-01: Temporary safety geometry is reusable: `ParkModelProps.trafficCone(geo,x,y,z)`, `ParkModelRailings.warningTapeCross(geo,length,options)` and `ParkModelSignage.doNotCross(geo,x,y,z)` use fixed world units in the caller's local orientation. `rendering/construction.js` owns breakdown gating, barrier caching and bounded smoke poses; `rendering/scene.js` owns the depth-tested transparent pass. These are cosmetic effects, not placeable assets, collision or job providers. Smoke is active only while the authoritative ride breakdown flag is set.
+
+### ACCESS-01A — frontage access presentation
+
+Use existing `capabilities.access` and the shared `ParkModel.placementAccess(build)` projection for frontage access markers. Do not add ride `ports` to a shop or carnival game merely to show arrows. The projection inherits current provider candidates, rotates with the building and is independent of queue admission. Existing public/plaza frontage capabilities seed ordinary paid plaza paving on placement or relocation through `seedFrontageAccess`; do not create per-asset pavement or arrow logic. ACCESS-01B owns actual shared entry/exit and centered-width policy.

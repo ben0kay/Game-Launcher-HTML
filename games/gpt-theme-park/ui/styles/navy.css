@@ -13,7 +13,7 @@ button{color:var(--ink)}button:focus-visible,select:focus-visible,input:focus-vi
 .stat{border-color:var(--line)}.speed button[aria-pressed=true],.tool[aria-pressed=true],.item[aria-pressed=true],.camera-tools button[aria-pressed=true]{background:var(--active);color:var(--accent);border-color:#4f91af;box-shadow:inset 0 0 0 1px #4f91af}
 .tool[data-cat=manage]{border-color:var(--line)}.item{border:1px solid var(--line)}.item small{color:var(--muted)}.panel-head button:hover{background:var(--hover)}
 .scenario .phase{color:var(--gold)}.tip{background:var(--chrome);color:#c3d5ec;border:1px solid var(--border);border-radius:6px}.build-status.invalid{color:#ffb1a8;border-color:#98595b}
-.access-in{color:#89d3ff}.access-out{color:#ffc482}.park-performance{background:#0e1b30ee;color:#c9e8fb;border:1px solid var(--border);border-radius:5px}
+.access-in{color:#89d3ff}.access-out{color:#ff9b9b}.park-performance{background:#0e1b30ee;color:#c9e8fb;border:1px solid var(--border);border-radius:5px}
 .ride-status-row strong{color:#8edbc0}.ride-status-row button,.dialog-actions button{background:var(--control);border:1px solid var(--border);color:var(--ink);border-radius:6px}.ride-field input,select{background:#101e32;color:var(--ink);border-color:var(--border)}
 dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12px;box-shadow:0 15px 65px #07132688}.dialog-actions .primary{background:#24506e;border-color:#5995b3}.setting{border-color:var(--line)}input[type=checkbox]{accent-color:#60b9dd}
 #toast{background:#142b47;border:1px solid #456887;color:var(--ink);border-radius:8px}

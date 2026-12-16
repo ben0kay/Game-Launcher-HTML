@@ -19,3 +19,7 @@ The placement registry regression includes a test-only tool that registers again
 
 
 v0.5.610: successful new queue-based building placement seeds the rotated entrance through `M.placeQueue` and an empty exit through `M.placePaths`. Both are best-effort paid transactions; no occupied tile is replaced. Rebuild once, select the existing queue tool, and anchor to the authoritative entrance/tail. Track markers and normal queue segment validation remain available. Inspector Build more shares catalogue eligibility and the regular `choose` action, not a parallel asset placement path.
+
+### ACCESS-01A — shared frontage markers and starter paving
+
+Use `ParkModel.placementAccess(build)` for placement and grid-overlay arrows; `buildingPorts(build)` and `accessMap` remain dedicated ride/queue contracts. A `shared` marker draws opposing entrance/exit arrows on one candidate tile. `seedFrontageAccess(park,build)` reuses the paid public-path placement transaction on new and relocated buildings. Compatible paving is reused; occupied, incompatible, unaffordable or invalid access tiles are left alone and reported. Paths remain independent public construction. Rebuild once after seeding. ACCESS-01B will migrate actual shared admission and egress; current providers, local queues and existing saves remain unchanged.

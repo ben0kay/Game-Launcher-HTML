@@ -10,6 +10,7 @@ const ParkPlacementChanges=(()=>{
   queue:Object.freeze({graph:false,facilities:true,scenery:false,rides:false,water:false,queues:true,access:false}),
   track:Object.freeze({graph:false,facilities:true,scenery:false,rides:false,water:true,queues:true,access:false}),
   building:Object.freeze({graph:false,facilities:true,scenery:true,rides:false,water:false,queues:false,access:false,reuseFixedRides:true}),
+  frontageBuilding:Object.freeze({graph:false,facilities:true,scenery:true,rides:false,water:false,queues:false,access:true,reuseFixedRides:true}),
   rideBuilding:Object.freeze({graph:false,facilities:true,scenery:true,rides:true,water:true,queues:true,access:true}),
   construction:Object.freeze({graph:false,facilities:true,scenery:false,rides:true,water:false,queues:true,access:false})
  });
@@ -21,7 +22,7 @@ const ParkPlacementChanges=(()=>{
  function building(item){
   if(!item||['publicPath','queuePath','landPurchase'].includes(item.capabilities?.placement))return 'full';
   const passive=scenery(item);if(passive!=='full')return passive;
-  return item.ride||item.ports||item.track?'rideBuilding':'building';
+  return item.ride||item.ports||item.track?'rideBuilding':item.capabilities?.access?'frontageBuilding':'building';
  }
  function resolve(kind){return Object.hasOwn(scopes,kind)?scopes[kind]:full}
  function create(){

@@ -337,7 +337,15 @@ const ParkScene=(()=>{
  }
  if(accessKey!==accessRevision){
   const mark=prof?.mark();accessMesh=replace(accessMesh,()=>{
-   for(const b of builds)for(const p of ParkModel.buildingPorts(b))accessArrow(p);
+   // One shared tile marker even when neighboring buildings reuse public paving.
+   const shared=new Map(),rideTiles=new Set();
+   for(const b of builds)for(const p of ParkModel.placementAccess(b)){
+    if(!ParkModel.inside(p.x,p.z))continue;
+    const key=ParkModel.tileKey(p);
+    if(p.role==='shared'){if(!shared.has(key))shared.set(key,p)}
+    else {rideTiles.add(key);accessArrow(p)}
+   }
+   for(const [key,p] of shared)if(!rideTiles.has(key))accessArrow(p);
   });accessKey=accessRevision;rebuildEnd('access',mark);
  }
  // The global layout/FX key schedules lightweight dependency inspection only.

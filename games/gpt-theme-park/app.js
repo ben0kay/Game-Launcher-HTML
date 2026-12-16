@@ -701,7 +701,8 @@
  function variedScenery(b){if(scenerySeed!==null)M.setSceneryVariation(b,M.sceneryVariation(b.id,scenerySeed,b.x,b.z));return b}
  function updateGhost(){
   syncMobileControls();
-  $('access-legend').hidden=!inPark||!(isQueue()||M.items[selected]?.ports||category==='rides');
+  const accessAsset=moving?.build?.id??selected;
+  $('access-legend').hidden=!inPark||!(isQueue()||M.items[accessAsset]?.ports||M.usesFrontage(accessAsset)||category==='rides');
   ghost=null;queuePreviewLimit=null;
   const tool=currentTool();
   if(tool)tool.preview();
@@ -769,13 +770,13 @@
  function previewBuilding(){
   const t=target(lastPointer,mobilePreview()?mobileTile||tileAt(lastPointer):tileAt(lastPointer));
   const i=M.items[selected];
-  if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Hold and drag a row · Release to build':' · Tap grass to build')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''));return}
+  if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(mobilePreview()?' · Drag anywhere to position · Place to build':(i.ports||M.usesFrontage(selected))?' · Blue IN / red OUT':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Hold and drag a row · Release to build':' · Tap grass to build')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''));return}
   const r=addonParent?M.checkAddon(state,addonParent,selected,t.x,t.z,t.rot,occupied):M.check(state,selected,t.x,t.z,t.rot,occupied);
   const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
-  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
+  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports||M.usesFrontage(selected)?M.placementAccess({id:selected,x:t.x,z:t.z,rot:t.rot}):undefined,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
   if(addonParent)ghost.preview={id:selected,x:t.x,z:t.z,rot:t.rot};
   if(scenerySeed!==null&&r.ok&&M.sceneryRandomizable(selected)){ghost.preview=variedScenery({id:selected,x:t.x,z:t.z,rot:t.rot});ghost.facing=null}
-  statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':i.cat==='scenery'?' · Hold and drag a row':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
+  statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+((i.ports||M.usesFrontage(selected))?' · Blue IN / red OUT':i.cat==='scenery'?' · Hold and drag a row':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
  }
  function commitSceneryLine(start,end){return placementEvent('sceneryRow',()=>commitSceneryLineImpl(start,end))}
  function commitSceneryLineImpl(start,end){
@@ -820,8 +821,10 @@
   else if(scenerySeed!==null)M.setSceneryVariation(r.build,M.sceneryVariation(selected,scenerySeed,r.build.x,r.build.z));
   growthFX.add(r.build,item,performance.now(),settings.pathMotion);
   const access=!parent&&item.ports?.some(p=>p.role==='entrance')?placementStage('commit',()=>seedRideAccess(r.build)):null;
+  const frontage=!parent&&!access&&M.usesFrontage(r.build.id)?placementStage('commit',()=>M.seedFrontageAccess(state,r.build)):null;
+  if(frontage?.tiles.length)pathFX.add(frontage.tiles,performance.now(),settings.pathMotion);
   // One network/scene synchronization for the building and any successfully paved tiles.
-  rebuild(access?.tiles.length?'full':ParkPlacementChanges.building(item));
+  rebuild(access?.tiles.length||frontage?.tiles.length?'full':ParkPlacementChanges.building(item));
   if(parent)selectStructure(parent);
   let next='';
   if(access){
@@ -835,6 +838,8 @@
    if(access.plaza&&!access.plaza.ok)next+=' · Exit paving not placed';
    if(access.cost)next+=' · Starter paving $'+access.cost.toLocaleString('en-US');
   }
+  if(frontage?.cost)next+=' · Starter paving $'+frontage.cost.toLocaleString('en-US');
+  if(frontage?.blocked.length)next+=' · Some access paving could not be placed';
   if(item.track)next+=' · Tap the track marker to build the circuit';
   toast(item.name+(M.constructing(r.build)?' construction started':' built')+next);
   if(item.securityCamera)startCameraAssignment(r.build,p);
@@ -1361,7 +1366,7 @@
   if(!tile){statusText('Move '+i.name+reset);return}
   const plan=movePlan(tile);
   ghost={ok:plan.ok,f:plan.f,preview:plan.build,attachments:plan.attachments,paving:plan.paving,sceneryBase:plan.sceneryBase,
-   ports:plan.ok?M.buildingPorts(plan.build):null,rot:plan.build?.rot??plan.rot??rotation,
+   ports:plan.ok?M.placementAccess(plan.build):null,rot:plan.build?.rot??plan.rot??rotation,
    facing:M.placementFacing(plan.build?.id??b.id,plan.f,plan.build?.rot??plan.rot??rotation)};
   const place=mobilePreview()?'Tap Place to move':moving.touchTarget?'Tap the same tile to place':phone.matches?'Tap to preview':'Click to place';
   statusText((plan.ok?place+reset:plan.reason)+(!phone.matches&&M.wheelRotates(b.id)?' · Middle-drag rotates · Scroll zooms':''),!plan.ok);
@@ -1377,10 +1382,13 @@
   if(i.recruitment)for(const record of state.staff||[])if(record.home===M.ownerKey(moving.build))record.home=M.ownerKey(b);
   M.moveStaffAssignments(state.staff,moving.build,b);
   ParkSecurityCameras.remapOffice(plan.builds,moving.build,b,M.items,M.ownerKey);
-  state.builds=plan.builds;pathFX.clear();fx=null;growthFX.clear();growthFrame=null;clearTool();rebuild();
+  state.builds=plan.builds;pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
+  const frontage=M.seedFrontageAccess(state,b);
+  if(frontage.tiles.length)pathFX.add(frontage.tiles,performance.now(),settings.pathMotion);
+  clearTool();rebuild();
   if(i.track){beginTrack(b);toast(i.name+' moved · Draw a new circuit and queue');return}
   selectStructure(b);
-  toast(i.name+' moved'+(i.ride?' · Build a new queue':''));
+  toast(i.name+' moved'+(i.ride?' · Build a new queue':'')+(frontage.cost?' · Starter paving $'+frontage.cost.toLocaleString('en-US'):'')+(frontage.blocked.length?' · Some access paving could not be placed':''));
  }
  function trashStructure(){if(selectedStructure)requestDemolition([selectedStructure],false)}
  const cctvPanel=ParkCCTVPanel.create({$,scene:S,canvas,land:M.LAND,getRuntime:()=>({builds:state.builds,cameras:securityCameras,minutes:state.minutes}),invalidate});
