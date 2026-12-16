@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.592-runtime.1';
+const CACHE = PREFIX + 'v0.5.593-runtime.1';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -74,7 +74,8 @@ const assets = new Set([
   'assets/buildings/rides/thrill/abyss-drop/definition.js?v=1',
   'assets/buildings/rides/thrill/kraken/definition.js?v=1',
   'assets/buildings/rides/thrill/skyloop/definition.js?v=1',
-  'assets/definitions/rides.js?v=5',
+  'assets/buildings/rides/thrill/splash-ride/definition.js?v=1',
+  'assets/definitions/rides.js?v=6',
   'assets/buildings/shops/drink/lemonade-stand/definition.js?v=1',
   'assets/buildings/shops/food/burger-stand/definition.js?v=1',
   'assets/buildings/shops/food/garden-restaurant/definition.js?v=2',
@@ -285,7 +286,8 @@ const assets = new Set([
   'assets/models/rides/coaster.js?v=13',
   'assets/buildings/rides/children/little-meadow-railway/model.js?v=1',
   'assets/models/rides/miniature-railway.js?v=5',
-  'assets/models/rides/splash.js?v=4',
+  'assets/buildings/rides/thrill/splash-ride/model.js?v=1',
+  'assets/models/rides/splash.js?v=5',
   'assets/buildings/attractions/carnival/water-blaster-race/model.js?v=1',
   'assets/buildings/attractions/carnival/test-your-strength/model.js?v=2',
   'assets/models/carnival.js?v=9',

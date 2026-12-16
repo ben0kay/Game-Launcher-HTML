@@ -18,6 +18,7 @@ for(const [file,global] of [['kraken','ParkKrakenModels'],['cyclone','ParkCyclon
  assert(scene.includes(global+'.create(geo,ParkModel,ParkRides)'));
 }
 for(const [slug,file,ids] of [
+ ['splash-ride','splash',['splash']],
  ['cyclone','cyclone',['cyclone']],
  ['abyss-drop','drop-tower',['abyss_drop']],
  ['kraken','kraken',['kraken','kraken_legacy']],

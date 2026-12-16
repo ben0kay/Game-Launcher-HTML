@@ -41,6 +41,8 @@ Gentle and Children's ride folders own the authored definitions and visual provi
 
 Skyloop owns `definition.js`, `model.js` and `track.js` under `assets/buildings/rides/thrill/skyloop/`. Its fixed circuit and fence layout are unique authored content; keep the existing `ParkCoaster` and `ParkCoasterModels` facades, preset registry, track core and shared ride motion. Load the local track after Track Core and before its facade, and the local model after its shared geometry libraries and before the model facade. Custom-track engines remain shared.
 
+Splash Ride owns `definition.js` and `model.js` under `assets/buildings/rides/thrill/splash-ride/`. Keep the existing `ParkSplashModels` compatibility facade and shared custom channel, water flow, track editing, route persistence and fleet simulation. Utility rates and fleet configuration remain declarative in the local definition; no asset-local track engine or preset is required for player-built circuits.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

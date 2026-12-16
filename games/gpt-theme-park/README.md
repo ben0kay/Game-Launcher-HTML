@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.592
+# GPT Theme Park — v0.5.593
+
+ORG-ASSET-03F (Splash Ride) — v0.5.593: Splash Ride (`splash`) now owns its complete definition and station/boat model provider in `assets/buildings/rides/thrill/splash-ride/`. Preserved the existing definition order, active/idle/standby utility rates and dispatch water, fleet settings, route/save IDs and cached boat mesh. Custom channel geometry, water flow, construction, track profiles and fleet simulation remain in shared modules. Reversible source extraction and loader/cache alignment checked; Node/CI and live browser verification pending. Steel Viper and scenery remain.
 
 ORG-ASSET-03E — v0.5.592: Skyloop (`coaster`) now owns its definition, station/rail/train visual provider and fixed authored circuit in `assets/buildings/rides/thrill/skyloop/`. Existing visual and track entry points are compatibility facades; shared track core, presets, ride motion and save IDs remain unchanged. Source extraction and loader/cache alignment checked; focused Node/CI and live browser verification pending. Splash Ride, Steel Viper and scenery remain.
 
