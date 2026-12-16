@@ -25,3 +25,12 @@ Read this file before starting repository changes. Record resolved regressions h
 - **Cause:** The loop variable `section` shadowed the discovery section function in the iterable expression, causing a temporal dead zone ReferenceError before any shelf rendered.
 - **Fix:** Name the selector `discoverySection` and the loop variable `shelf`; retain the shared card and data models.
 - **Prevention:** Exercise actual tab switching, populated card output, compact/poster switching and empty/filter reset in `tests/test-entertainment-refresh.cjs`, not only model totals.
+
+
+## LL-004 — Required app element missing from game shell
+
+- **Resolved in code:** 2026-12-15, GPT Theme Park v0.5.571; live browser verification pending.
+- **Symptom:** Menu animation never starts and saved-map list remains at its initial empty state.
+- **Cause:** WILD-17A looked up `play-as-visitor`, absent from HTML, then assigned `.hidden` on null before the final `refreshLoad();ensureFrame()` calls. Browser smoke reported the null assignment.
+- **Fix:** Restore the required button, initially hidden, under the existing desktop capability policy. No storage changes.
+- **Prevention:** Startup test verifies literal app `$()` lookups against shell IDs; browser smoke must exercise initialization, not merely parse scripts.

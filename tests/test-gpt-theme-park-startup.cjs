@@ -12,6 +12,9 @@ for(const url of scripts){
 }
 new vm.Script(worker,{filename:'park-sw.js'});
 const app=read('app.js');
+// Catch missing static shell elements before browser bootstrap (WILD-17A).
+const shellIds=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+for(const [,id] of app.matchAll(/\$\('([^']+)'\)/g))assert(shellIds.has(id),'app requires missing HTML element #'+id);
 for(const name of ['paintStructure','frame','mobilePreview']){
  assert.equal([...app.matchAll(new RegExp('function '+name+'\\s*\\(','g'))].length,1,name+' must not be duplicated');
 }

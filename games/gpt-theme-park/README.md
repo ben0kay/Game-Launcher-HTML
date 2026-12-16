@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.570
+# GPT Theme Park — v0.5.571
+
+Startup hotfix: WILD-17A referenced the absent `play-as-visitor` element and failed at `syncPlayButton()` before `refreshLoad();ensureFrame()`. Restored the desktop-only control next to free POV, initially hidden until the existing device check. Existing saves, animation logic and research/crowd changes are untouched. Added literal app-to-HTML ID validation to startup test. Focused reproduction and markup checks passed; full browser CI pending.
 
 Roadmap planning only — [Major Plan 12](ROADMAP.md#major-plan-12--immersive-pov--playable-park-experience) merges IPD and WILD-17 into eight phases. Phase 4 establishes independent fixed-position, walkable and moving capabilities, illustrated by Garden Restaurant and Test Your Strength. No gameplay, version or save changes.
 
