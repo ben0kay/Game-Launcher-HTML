@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.619
+# GPT Theme Park — v0.5.620
+
+Compact utility details — v0.5.620: keep live electricity/water totals in the preview column and move detailed demand profiles to a Utilities drawer using the existing exclusive building drawer lifecycle. Query only the selected building; format detailed profiles only when open. No tariff, metering, simulation or save changes. Focused syntax and utility section checks passed; browser verification pending.
 
 Visitor entry preview — v0.5.619: Play as Visitor displays a CSS-animated cursor and glowing projected marker using the existing path/queue spawn validation. Invalid positions are red; right-click, Escape, selection exit and pointer leave clear the preview. Reduced-motion preference supported. No simulation, save or world-mesh changes. Live browser verification pending.
 

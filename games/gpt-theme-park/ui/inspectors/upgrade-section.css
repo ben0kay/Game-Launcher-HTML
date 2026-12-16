@@ -8,7 +8,7 @@
 #structure-panel ~ .building-inspector-drawer[hidden]{display:none}
 #structure-panel ~ .building-inspector-drawer :is(.upgrade-drawer-head,.inspector-drawer-head){position:sticky;top:0;z-index:2;background:var(--chrome,#172b40);padding:2px 0 7px;margin:0;border-bottom:1px solid #45647f}
 #structure-panel ~ .building-inspector-drawer :is(.upgrade-drawer-head,.inspector-drawer-head) h2{font-size:14px;color:#e3f2fc}
-#upgrade-building-name,#operating-building-name{display:block;color:#9bbdd4;font-size:11px;margin-top:3px}
+#upgrade-building-name,#operating-building-name,#utility-building-name{display:block;color:#9bbdd4;font-size:11px;margin-top:3px}
 .upgrade-drawer-hint{font-size:10px;line-height:1.4;color:var(--muted,#a9c5db);margin:7px 0}
 .building-upgrade-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
 .upgrade-inspector-row{display:grid;min-width:0;gap:5px;padding:9px;border:1px solid #486d88;border-left:3px solid #75aacc;border-radius:8px;background:#1b3248}
@@ -40,3 +40,15 @@
 
 #structure-panel ~ .building-inspector-drawer #operating-settings{grid-template-columns:minmax(0,1fr)}
 #structure-panel .inspector-drawer-icon{width:15px;height:15px;flex:none;color:#a3d6e9}
+
+
+/* Utility detail uses the same building drawer and existing utility profiles. */
+.utility-detail-list{display:grid;gap:6px}
+.utility-detail-card{min-width:0;border:1px solid var(--border);border-radius:6px;background:var(--control);padding:8px}
+.utility-detail-card[hidden]{display:none}
+.utility-detail-heading{display:flex;align-items:center;gap:6px;font-size:12px}
+.utility-detail-heading .icon{width:17px;height:17px;flex:none;color:#a6dced}
+.utility-detail-heading b{margin-left:auto;color:#a6dced;white-space:nowrap;font-variant-numeric:tabular-nums}
+#utility-detail-electricity .utility-detail-heading b,#utility-detail-electricity .utility-detail-heading .icon{color:#ffc983}
+.utility-detail-card small{display:block;margin-top:5px;font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.utility-detail-card small[hidden]{display:none}

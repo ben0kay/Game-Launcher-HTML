@@ -3,7 +3,7 @@
 const ParkInspectorShared=(()=>{
  const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard',retrofit:'Retrofit shutdown',maintenance:'Preventative maintenance',sanitation:'Awaiting toilet cleaning'};
  function shutdownLabel(M,b,reasons){return (reasons??[]).map(reason=>reason==='breakdown'?(M.maintenance?.breakdownInfo(b)?.label??closureLabels.breakdown):(closureLabels[reason]??reason)).join(' · ');}
- function create({$,text,M,paint,actions}){
+ function create({$,text,M,paint,actions,createDrawer}){
   function priceSection(capability,id){
    const root=id+'-control';
    const money=value=>value?'$'+value.toFixed(2):'Free';
@@ -53,16 +53,26 @@ const ParkInspectorShared=(()=>{
   const quantityKeys={electricity:'electricityKwh',water:'waterLitres'};
   const utilityVisible=(p,id,key)=>p?.[key]>0||p?.idle?.[key]>0||p?.active?.[key]>0||p?.standby?.[key]>0||
    p?.perService?.[quantityKeys[id]]>0||p?.perDispatch?.[quantityKeys[id]]>0;
+  const utilityDrawer=createDrawer({panelId:'utility-inspector',toggleId:'building-utilities-open',closeId:'building-utilities-close'});
+  let utilityBuilding=null;
   const utilities={id:'utilities',root:'structure-utilities',
+   bind:on=>on('building-utilities-open','click',()=>{utilityDrawer.setOpen(!utilityDrawer.opened);if(utilityDrawer.opened){paint();utilityDrawer.focus();}}),
+   deactivate(){utilityBuilding=null;utilityDrawer.setOpen(false);},
    matches:({i})=>utilityRows.some(([id,key])=>utilityVisible(i.utilities,id,key)),
    paint({b,i}){
+    if(utilityBuilding!==b){utilityBuilding=b;utilityDrawer.setOpen(false);}
     const demand=M.utilities.demandFor(b);
+    if(utilityDrawer.opened)text('utility-building-name',i.name);
     for(const [id,key,unit] of utilityRows){
      const root='structure-utility-'+id,baseline=i.utilities[key]??0,current=demand[key];
      const visible=utilityVisible(i.utilities,id,key),row=$(root);
      if(row.hidden===visible)row.hidden=!visible;
+     $('utility-detail-'+id).hidden=!visible;
      if(!visible)continue;
-     text(root+'-value',formatRate(current,unit));
+     const display=formatRate(current,unit);
+     text(root+'-value',display);
+     if(!utilityDrawer.opened)continue;
+     text('utility-detail-'+id+'-value',display);
      const base=$(root+'-baseline'),notes=[];
      const profile=i.utilities;
      const modes=[['Idle','idle'],['Running','active'],['Standby','standby']];
@@ -74,8 +84,8 @@ const ParkInspectorShared=(()=>{
      const perService=i.utilities.perService?.[quantityKeys[id]],perDispatch=i.utilities.perDispatch?.[quantityKeys[id]];
      if(perService)notes.push(formatRate(perService,quantityUnit)+' per service');
      if(perDispatch)notes.push(formatRate(perDispatch,quantityUnit)+' per dispatch');
-     base.hidden=!notes.length;
-     if(notes.length)text(root+'-baseline',notes.join(' · '));
+     base.hidden=false;
+     text(root+'-baseline',notes.length?notes.join(' · '):'Constant demand: '+formatRate(baseline,unit));
     }
    }};
   let approvalShown=null;

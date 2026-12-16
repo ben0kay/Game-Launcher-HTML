@@ -82,3 +82,6 @@ v0.5.615: label manual paid condition restoration Service in both shared buildin
 
 
 v0.5.616: shared `createDrawer` in the inspector controller owns exclusive drawer visibility, aria-expanded, close focus and callbacks. Sections retain capability predicates and selection deactivation. Operating configuration uses the same out-of-flow drawer as upgrades, via Settings; descriptors, inputs and transactions are unchanged. Do not add per-building settings panels. Ride statistic icons use shared SVG symbols; attendant status and bonus visibility are presentation-only.
+
+
+v0.5.620: Utilities keeps selected-building live demand totals in the preview column. The existing `createDrawer` coordinator owns detailed utility visibility, focus and exclusivity alongside Settings/Upgrades. Reuse `M.utilities.demandFor` and registered asset utility profiles; do not add polling or duplicate demand calculations. Detail formatting is gated by drawer visibility.

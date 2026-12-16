@@ -718,3 +718,10 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
  #structure-panel .inspector-stat-icon{width:13px;height:13px}
  #structure-panel .ride-field>span{padding-right:15px}
 }
+
+/* Compact live utility totals; operating profiles live in the shared drawer. */
+#structure-panel .structure-utilities{padding:0;display:grid;gap:3px;border:0;background:none}
+#structure-panel .structure-utilities[hidden]{display:none}
+#structure-panel .structure-utilities .structure-utility-row{padding:1px 4px}
+#structure-panel .structure-utilities .structure-utility-row[hidden]{display:none}
+#structure-panel .structure-utilities .structure-utility-row+.structure-utility-row:not([hidden]){margin-top:0}
