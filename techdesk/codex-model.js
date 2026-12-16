@@ -64,10 +64,12 @@
  function archive(v,key,archived,now){if(!v.articles.some(a=>a.id===key))fail('Article not found');return validate({...v,articles:v.articles.map(a=>a.id===key?{...a,archived,updatedAt:now}:a)})}
  function saveCategory(v,key,name,parentId){const old=v.categories.find(x=>x.id===key),c=category({id:key,name,parentId:parentId===undefined?old?.parentId??null:parentId});return validate({...v,categories:old?v.categories.map(x=>x.id===key?c:x):[...v.categories,c]})}
  function categoryPath(v,key){const byId=new Map(v.categories.map(c=>[c.id,c])),path=[];for(let c=byId.get(key);c;c=byId.get(c.parentId))path.unshift(c);return path}
+ // An explicit existing category is inherited; All requires the user to choose.
+ function newArticleCategory(v,activeId=''){return v.categories.some(c=>c.id===activeId)?activeId:''}
  function descendants(v,key){const ids=new Set([key]);let changed=true;while(changed){changed=false;for(const c of v.categories)if(c.parentId&&ids.has(c.parentId)&&!ids.has(c.id)){ids.add(c.id);changed=true}}return ids}
  function children(v,parentId=null){return sortedCategories(v).filter(c=>c.parentId===parentId)}
  function categoryTree(v,parentId=null,depth=0){return children(v,parentId).flatMap(c=>[{...c,depth},...categoryTree(v,c.id,depth+1)])}
  function filter(v,{categoryId='',query='',status='',kind='',archived=false}={}){const q=query.trim().toLowerCase(),ids=categoryId?descendants(v,categoryId):null;return v.articles.filter(a=>a.archived===archived&&(!ids||ids.has(a.categoryId))&&(!status||a.status===status)&&(!kind||a.kind===kind)&&(!q||[a.title,...categoryPath(v,a.categoryId).map(c=>c.name),...a.tags,...fields.map(f=>a[f])].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.title.localeCompare(b.title))}
  function sortedCategories(v){return [...v.categories].sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||a.id.localeCompare(b.id))}
- return Object.freeze({VERSION:2,fields,statuses,kinds,validate,initial,upsert,archive,saveCategory,filter,sortedCategories,categoryPath,descendants,children,categoryTree,safeLink,screenshot});
+ return Object.freeze({VERSION:2,fields,statuses,kinds,validate,initial,upsert,archive,saveCategory,filter,sortedCategories,categoryPath,newArticleCategory,descendants,children,categoryTree,safeLink,screenshot});
 });
