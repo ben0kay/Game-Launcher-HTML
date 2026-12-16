@@ -8898,6 +8898,7 @@ const GAMES = [
             "id": "gpt-park-org-asset-03",
             "title": "ORG-ASSET-03 — Ride, facility & scenery migration (ChatGPT)",
             "items": [
+              "In progress v0.5.594 — all ten public rides migrated, including Steel Viper station and train art. Shared coaster profiles, tracks, clearance, fleet operation and saves retained. Source and cache checks passed; integrated verification pending. Scenery remains.",
               "In progress v0.5.593 — nine public rides migrated, including Skyloop and Splash Ride. Shared custom tracks, water flow, fleet simulation, utilities and saved routes retained. Source and cache checks passed; integrated verification pending. Steel Viper and scenery remain.",
               "In progress v0.5.587 — all Gentle and Children's rides migrated (four public rides plus the legacy Ferris Wheel); railway preset co-located. Geometry, preview, draw and track parity passed in isolated checks. Full CI/live verification pending. Thrill rides and scenery remain.",
               "In progress v0.5.585 — all fifteen public facilities migrated, preserving three legacy variants and the linked Recreation Add-on. All 19 definitions and 912 geometry captures matched; full integrated CI/live verification pending. Rides and scenery remain.",

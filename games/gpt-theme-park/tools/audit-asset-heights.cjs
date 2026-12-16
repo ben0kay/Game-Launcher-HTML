@@ -6,7 +6,7 @@ const STRIDE=10,EPSILON=1e-6;
 const unavailable=()=>{throw Error('GPU operations are unavailable in the CPU model probe')};
 function createCpuProbe(model,tail,sourceOverrides={}){
  // Reuse the actual CPU initialization boundary used by model-mesh regressions.
- const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|assets\/buildings\/[^"?]+\/(?:model|interior)\.js|simulation\/tracks\/profiles\.js|rendering\/(?:shadows|upgrade-visuals|placed-models|transport-construction|vehicle-batches|preview)\.js)\?v=\d+"/g)].map(m=>sourceOverrides[m[1]]??read(m[1]));
+ const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|assets\/buildings\/[^"?]+\/(?:model|interior|train-model)\.js|simulation\/tracks\/profiles\.js|rendering\/(?:shadows|upgrade-visuals|placed-models|transport-construction|vehicle-batches|preview)\.js)\?v=\d+"/g)].map(m=>sourceOverrides[m[1]]??read(m[1]));
  const scene=read('rendering/scene.js'),start=scene.indexOf(' let verts=[];'),end=scene.indexOf(' const object=ParkPlacedModels.create(');
  if(!scripts.length||start<0||end<=start)throw Error('CPU model setup changed; update the authoring probe');
  const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';

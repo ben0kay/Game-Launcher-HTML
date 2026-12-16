@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.593-runtime.1';
+const CACHE = PREFIX + 'v0.5.594-runtime.1';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -75,7 +75,8 @@ const assets = new Set([
   'assets/buildings/rides/thrill/kraken/definition.js?v=1',
   'assets/buildings/rides/thrill/skyloop/definition.js?v=1',
   'assets/buildings/rides/thrill/splash-ride/definition.js?v=1',
-  'assets/definitions/rides.js?v=6',
+  'assets/buildings/rides/thrill/steel-viper/definition.js?v=1',
+  'assets/definitions/rides.js?v=7',
   'assets/buildings/shops/drink/lemonade-stand/definition.js?v=1',
   'assets/buildings/shops/food/burger-stand/definition.js?v=1',
   'assets/buildings/shops/food/garden-restaurant/definition.js?v=2',
@@ -331,8 +332,10 @@ const assets = new Set([
   'rendering/preview.js?v=7',
   'rendering/construction.js?v=8',
   'rendering/ground-lights.js?v=1',
-  'assets/models/rides/custom-coaster-train.js?v=1',
-  'assets/models/rides/custom-coaster-station.js?v=5',
+  'assets/buildings/rides/thrill/steel-viper/train-model.js?v=1',
+  'assets/models/rides/custom-coaster-train.js?v=2',
+  'assets/buildings/rides/thrill/steel-viper/model.js?v=1',
+  'assets/models/rides/custom-coaster-station.js?v=6',
   'rendering/vehicle-batches.js?v=1',
   'rendering/transport-construction.js?v=2',
   'rendering/pov/immersive-detail.js?v=3',

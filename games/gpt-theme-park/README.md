@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.593
+# GPT Theme Park — v0.5.594
+
+ORG-ASSET-03G (Steel Viper) — v0.5.594: Steel Viper (`custom_coaster_station`) now owns its definition, station model and train model in `assets/buildings/rides/thrill/steel-viper/`. Both original model entry points remain compatibility facades. Shared track profiles, clearance, circuit compilation, procedural section art, motion, fleet operation and saved routes remain unchanged. Reversible source extraction and loader/cache alignment checked; Node/CI and live browser verification pending. All ten public rides migrated; scenery remains.
 
 ORG-ASSET-03F (Splash Ride) — v0.5.593: Splash Ride (`splash`) now owns its complete definition and station/boat model provider in `assets/buildings/rides/thrill/splash-ride/`. Preserved the existing definition order, active/idle/standby utility rates and dispatch water, fleet settings, route/save IDs and cached boat mesh. Custom channel geometry, water flow, construction, track profiles and fleet simulation remain in shared modules. Reversible source extraction and loader/cache alignment checked; Node/CI and live browser verification pending. Steel Viper and scenery remain.
 

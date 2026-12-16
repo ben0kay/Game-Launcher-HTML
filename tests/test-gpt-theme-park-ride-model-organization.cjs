@@ -49,6 +49,28 @@ for(const [slug,file,ids] of [
  assert.strictEqual(require(path.join(dir,'assets/tracks/coaster.js')),local('track'));
  assert.strictEqual(require(path.join(dir,'assets/tracks/presets.js')).get('skyloop'),local('track'));
 }
+// Steel Viper retains the station and train facades and shared profile identity.
+{
+ const folder='assets/buildings/rides/thrill/steel-viper/';
+ const order=n=>scriptUrls.findIndex(u=>u.startsWith(n+'?'));
+ for(const [local,consumer] of [['definition','assets/definitions/rides.js'],['train-model','assets/models/rides/custom-coaster-train.js'],['model','assets/models/rides/custom-coaster-station.js']]){
+  const i=order(folder+local+'.js');
+  assert(i>=0&&order(consumer)>i);
+  assert(sw.includes("'"+scriptUrls[i]+"'"));
+ }
+ assert(order('simulation/tracks/profiles.js')<order(folder+'definition.js'));
+ assert(order('assets/models/rides/custom-coaster-train.js')<order(folder+'model.js'));
+ const local=n=>require(path.join(dir,folder,n+'.js'));
+ const profiles=require(path.join(dir,'simulation/tracks/profiles.js'));
+ const def=local('definition');
+ assert.strictEqual(require(path.join(dir,'assets/definitions/rides.js'))[0],def);
+ assert.strictEqual(def.coasterStation,profiles.stationDesign);
+ assert.strictEqual(def.ride.slots,profiles.drafts.get('custom_steel_coaster').slots);
+ assert.strictEqual(require(path.join(dir,'assets/models/rides/custom-coaster-station.js')),local('model'));
+ assert.strictEqual(require(path.join(dir,'assets/models/rides/custom-coaster-train.js')),local('train-model'));
+ const visual=createRideProbe(model)({id:def.id,x:20,z:20,rot:0},1,true);
+ assert(visual.art.length>0&&visual.art.every(Number.isFinite));
+}
 const spinner=read('assets/models/rides/spinners.js');
 assert(!/function (kraken|cyclone|carousel(?:Base)?|roundabout(?:Base|Swings))\(/.test(spinner));
 for(const slug of ['gentle/merry-go-round','children/mini-swing-roundabout'])assert(read('assets/buildings/rides/'+slug+'/model.js').includes('ParkSpinnerModels.create(ParkModel,ParkRides,'));
