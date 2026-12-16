@@ -524,6 +524,8 @@ const ParkVisitors=(()=>{
   }
   function chooseNext(g){
    if(g.stage===Medical.stage||incidents?.held(g))return;
+   const decisionMark=activeMechanics?.mark();
+   try{
    if(pendingMedical?.guest===g){
     const {severity}=pendingMedical;pendingMedical=null;
     if(parkOpen()&&!g.departureReason&&medical.register(g,{source:{type:'debug'},severity}))return;
@@ -538,6 +540,7 @@ const ParkVisitors=(()=>{
    if(!randomRoutes||!(g.target>=0)||g.target===null)return;
    const route=publicRoute(g);
    if(route&&route[g.node]===g.target)g.target=RouteChoice.choose(route,g.node,g.id);
+   }finally{activeMechanics?.end('visitor.node-decision-time',decisionMark);}
   }
   function chooseNextBase(g){
    // Keep walking until the short post-ride timer expires; departure takes priority.

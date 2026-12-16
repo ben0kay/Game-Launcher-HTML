@@ -23,6 +23,7 @@ const ParkSimulationProfile=(()=>{
   Object.freeze({"id":"visitor.security-comfort","label":"Security discomfort","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.needs","label":"Core needs / deferred needs","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({id:'visitor.needs-execution',label:'Needs integration executed within the sampled routine scope',kind:'timing',mode:'sampled',group:'visitor'}),
+  Object.freeze({id:'visitor.node-decision-time',label:'Public node decision including event flush and route selection',kind:'timing',mode:'exact',group:'visitor'}),
   Object.freeze({id:'visitor.environment',label:'Cached environmental exposure (optimized brain)',kind:'timing',mode:'sampled',group:'visitor'}),
   Object.freeze({"id":"visitor.security-observe","label":"Security observation","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.weather-decision","label":"Weather purchase eligibility","kind":"timing","mode":"sampled","group":"visitor"}),
@@ -73,8 +74,9 @@ const ParkSimulationProfile=(()=>{
   for(const entry of entries)register(entry);
   return {register,snapshot:()=>[...byId.values()]};
  }
- function create({clock=()=>performance.now(),registry=createRegistry()}={}){
-  const descriptors=registry.snapshot(),lookup=new Map(descriptors.map(d=>[d.id,d]));
+ function create({clock=()=>performance.now(),registry=createRegistry(),include=()=>true,needsCauses=[]}={}){
+  for(const cause of needsCauses)registry.register({id:'visitor.needs-'+cause,label:'Needs execution: '+cause+' (sampled routine integration only)',kind:'timing',mode:'sampled',group:'visitor'});
+  const descriptors=registry.snapshot().filter(include),lookup=new Map(descriptors.map(d=>[d.id,d]));
   let frame=null,sequence=0,offset=0;
   function beginFrame(){
    offset=sequence++%SAMPLE_STRIDE;
@@ -86,11 +88,12 @@ const ParkSimulationProfile=(()=>{
    if(!frame||lookup.get(id)?.kind!==kind)return null;
    return frame.metrics[id]??=( {calls:0,total:0,peak:0} );
   }
-  function end(id,start){
+  function end(id,start,detailId){
    if(!Number.isFinite(start)||!frame)return;
    const row=item(id,'timing');if(!row)return;
    const ms=Math.max(0,clock()-start);
    row.calls++;row.total+=ms;row.peak=Math.max(row.peak,ms);
+   if(detailId){const detail=item(detailId,'timing');if(detail){detail.calls++;detail.total+=ms;detail.peak=Math.max(detail.peak,ms);}}
   }
   function count(id,value=1){
    if(!Number.isFinite(value)||!frame)return;

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.626
+# GPT Theme Park — v0.5.627
+
+Focused Astra profiler — v0.5.627: Debug → Profiler → Recording scope offers Full (default), Visitor logic, Crowd rendering and combined. Focused captures pass only the selected sinks, skip unrelated timing calls, automatically enable rotating 1-in-32 visitor detail and exact decision counters when selected, retain exact forced needs counts and sampled routine integration by cause; externally triggered flushes are counted but not individually timed. Crowd breakdown adds reconciliation, CPU mesh submission and GPU instance packing; breakdown rows may nest and must not be summed. GPU queries are omitted in visitor-only capture and whole-scene in crowd/full. Unmeasured categories are omitted (UI dash); other includes unmeasured callback work. Full mode remains comparable at the top-level. No gameplay or save changes. Focused synthetic checks; browser and overhead validation pending.
 
 Roadmap planning only — [Major Plan 5, Idea 37: Visiting park inspectors](ROADMAP.md#idea-37--visiting-park-inspectors--independent-assessments) adds PINSPECT-01–03 for physical inspector visits, sampled building condition/cleanliness findings, combined assessments and integration with the existing park rating. Proposed five inspectors and up to ten unique buildings each per campaign; all tuning provisional. Arcade Ideas synchronized; no gameplay or version changes.
 

@@ -248,6 +248,8 @@ const ParkScene=(()=>{
  function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null,waste=null,gateDoor=1,pose=null,transportPark=null,securityCameras=null,lightingMinutes=null,astraOptimization=diag?.astraOptimization!==false){
  triangles=0;drawCalls=0;if(!capturing)resize(quality);
  if(gl.isContextLost())return;
+ const crowdProf=prof;
+ if(prof?.fullScope===false)prof=null;
  buffers.setProfiler?.(prof);
  const {lighting,sun,directional,reflection,ground}=lightingPass.apply(menu,menu?minutes:(lightingMinutes??minutes),graphics,lightingSupported,size.h,view.span,menu&&titleCamera?titleLook?.lighting:null);
  const contact=shadowSupported&&!menu?(graphics?.contactOcclusion??0):0;
@@ -587,20 +589,23 @@ const ParkScene=(()=>{
   gpu.setBatchOptions({singleUpload:optimized,pack:!!diag&&optimized,pageCapacity:diag?.gpuAtlasPageSize});
  }
  if(guests.length&&diag?.crowd!==false){
+  buffers.setProfiler?.(crowdProf);
   const hiddenId=perspective?hiddenPersonId:null;
   const frustum=ultra||diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
   const lod=diag?.characterLOD===false?null:{advance:!capturing,selected:capturing?null:selectedPeople,
    billboard:ultra?view.crowdBillboard(height):null,
    now:capturing?undefined:performance.now(),orthographicScale:perspective?undefined:height>0?1.8*pixelsPerUnit:Infinity,
    projectedHeight:perspective?g=>perspective.projectedHeight(g,height):g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
-  mesh(crowd.upload(guests,walking,directional||reflection>0,prof,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId,pose,minutes,waste?.entertainment));
+  const crowdMesh=crowd.upload(guests,walking,directional||reflection>0,crowdProf,diag?.optimizedCrowd!==false,frustum,gpu,lod,hiddenId,pose,minutes,waste?.entertainment);
+  const cpuDrawMark=crowdProf?.mark();mesh(crowdMesh);crowdProf?.end('crowdCpuDraw',cpuDrawMark);
   if(gpu&&!ultra){
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
-   const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection},pose);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
-   if(stats.failed){prof?.count('gpuUnavailable',1);if(prof?.recording)prof.count('gpuFallbackDraws',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose,minutes,waste?.entertainment));}
+   const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,crowdProf,program,{perspective:!!perspective,graphics,sun,directional,reflection},pose);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
+   if(stats.failed){crowdProf?.count('gpuUnavailable',1);if(crowdProf?.recording)crowdProf.count('gpuFallbackDraws',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose,minutes,waste?.entertainment));}
   }
-  if(!ultra&&diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
+  if(!ultra&&diag?.gpuCrowd!==false&&!gpu)crowdProf?.count('gpuUnavailable',1);
+  buffers.setProfiler?.(prof);
  }else crowd.clear();
  // Depth-tested transparent pass after opaque geometry, including the crowd.
  let smokePass=false;

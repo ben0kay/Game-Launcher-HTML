@@ -183,7 +183,7 @@ const ParkCrowdRenderer=(()=>{
    }
    markers++;
   }
-  if(changed){active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.count('crowdPopulationChanges',1);prof?.simulation?.count('visitor.cache-reconciliations')}
+  if(changed){const reconcileMark=prof?.mark();active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.end('crowdReconcile',reconcileMark);prof?.count('crowdPopulationChanges',1);prof?.simulation?.count('visitor.cache-reconciliations')}
   const count=o+selectedCount;
   if(count>crowdData.length){const next=new Float32Array(Math.max(count,crowdData.length*2));new Uint32Array(next.buffer).set(bits.subarray(0,o));crowdData=next;crowdBytes=new Uint8Array(next.buffer)}
   if(selectedCount)packOptimized(people,templates,animate,directional,pose,o);
@@ -214,7 +214,7 @@ const ParkCrowdRenderer=(()=>{
   // Retain off-screen and temporarily hidden guests; prune only departures.
   // Compare the existing membership map while collecting visible people.
   // Cache pruning is lifecycle work, not camera or animation work.
-  if(changed){active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.count('crowdPopulationChanges',1);prof?.simulation?.count('visitor.cache-reconciliations')}
+  if(changed){const reconcileMark=prof?.mark();active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.end('crowdReconcile',reconcileMark);prof?.count('crowdPopulationChanges',1);prof?.simulation?.count('visitor.cache-reconciliations')}
   prof?.end('crowdVisibility',visibilityMark);
   const templateMark=prof?.mark(),lodCounts=prof?[0,0,0]:null,lodTriangles=prof?[0,0,0]:null;
   const limit=lod?.advance===false?0:lodTransitionLimit,mode=sampleLOD(lod);

@@ -76,7 +76,7 @@ const ParkVisitorBrain=(()=>{
    b.since=until;
    const mark=probe?.mark();
    Needs.tick(g,dt,b.profile,b.scenery,b.lossRate*dt,null,undefined,undefined,null,b.tuning);
-   probe?.end('visitor.needs-execution',mark);
+   probe?.end('visitor.needs-execution',mark,'visitor.needs-'+cause);
    if(metrics){
     metrics.calls++;
     if(cause!=='scheduled'){metrics.flushes++;metrics[cause]++;}

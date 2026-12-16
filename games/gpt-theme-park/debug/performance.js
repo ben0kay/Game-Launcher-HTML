@@ -5,7 +5,12 @@ const ParkPerformance=(()=>{
  const frameLabels={frameSetup:'Frame setup / presentation',debugTick:'Debug tick',construction:'Construction / rebuild',utilities:'Utilities',wear:'Building wear',operatingStats:'Operating statistics',audio:'Park audio / cues',clockUI:'Clock UI',environmentFX:'Environment / animation',cameraInteraction:'Camera / interaction',linkOverlay:'Assignment link overlay',staffWorldMarkers:'Staff world markers',cctv:'CCTV panel',metricsCollection:'Performance statistics',profileBookkeeping:'Profiler bookkeeping'};
  const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','immersiveDetail','thoughts','overlays',...Object.keys(frameLabels)];
  const keySet=new Set(keys);
- const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign'];
+ const scopeLabels=Object.freeze({full:'Full performance overview',visitor:'Visitor logic',crowd:'Crowd rendering',combined:'Visitor logic + crowd rendering'});
+ const normalizeScope=value=>Object.hasOwn(scopeLabels,value)?value:'full';
+ const visitorScopeKeys=['visitors','activities'],crowdScopeKeys=['crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','thoughts'];
+ const scopeKeys={full:keys,visitor:[...visitorScopeKeys,'profileBookkeeping'],crowd:[...crowdScopeKeys,'profileBookkeeping'],combined:[...visitorScopeKeys,...crowdScopeKeys,'profileBookkeeping']};
+ const hasVisitors=scope=>scope!=='crowd',hasCrowd=scope=>scope!=='visitor';
+ const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign','crowdReconcile','gpuInstancePack','crowdCpuDraw'];
  const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample'];
  const visitorSampleKeys=['visitorTimers','visitorNeeds','visitorDeparture','visitorMove','visitorThought'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',...frameLabels,other:'Unattributed frame work'};
@@ -17,9 +22,9 @@ const ParkPerformance=(()=>{
  const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorBrainMode:'original',visitorMovementHz:0,movementInterpolation:true});
  const empty=()=>Object.fromEntries([...keys,...breakdownKeys,...visitorBreakdownKeys,...visitorSampleKeys].map(k=>[k,0]));
  // Nested timings are made exclusive per callback, not by subtracting rounded report averages.
- function exclusive(times){
-  const v=Object.fromEntries(keys.map(k=>[k,times[k]??0]));
-  const subtract=(parent,children)=>{v[parent]-=children.reduce((total,k)=>total+(times[k]??0),0)};
+ function exclusive(times,scope='full'){
+  const v=Object.fromEntries(scopeKeys[scope].map(k=>[k,times[k]??0]));
+  const subtract=(parent,children)=>{if(Object.hasOwn(v,parent))v[parent]-=children.reduce((total,k)=>total+(times[k]??0),0)};
   subtract('visitors',['activities']);subtract('scene',['crowd','crowdUpload','gpuDraw','shadows','immersiveDetail']);
   subtract('crowd',['gpuPrepare']);subtract('gpuDraw',['gpuInstanceUpload']);return v;
  }
@@ -29,10 +34,10 @@ const ParkPerformance=(()=>{
   'gpuInstanceUploadBytes','gpuInstanceUploadCalls','cpuInstances','cpuFallbackInstances','gpuFallbackDraws','gpuUnavailable',
   'hudRefreshes','staticChunksRebuilt','staticChunksRemoved','staticProfileChunksRebuilt','animationDispatchChecks','animationDispatchSkipped','animationCandidateSyncChecks'];
  const frameCounters=[...slowCounters,...rebuildKeys.map(key=>key+'Rebuilds')];
- function attribution(samples,exclusiveRows,drawn){
+ function attribution(samples,exclusiveRows,drawn,scope='full'){
   const round=v=>+v.toFixed(4),total=a=>a.reduce((s,v)=>s+v,0);
   const rows=samples.map((s,i)=>{const raw=exclusiveRows[i],negative=total(Object.values(raw).filter(v=>v<0).map(v=>-v)),times=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Math.max(0,v)])),residual=s.cpu-total(Object.values(times));return {s,times,residual,negative}});
-  const metrics=Object.fromEntries([...keys,'other'].map(k=>{
+  const metrics=Object.fromEntries([...scopeKeys[scope],'other'].map(k=>{
    const values=rows.map(r=>k==='other'?Math.max(0,r.residual):r.times[k]),sorted=values.slice().sort((a,b)=>a-b);
    return [k,{averageMs:round(total(values)/Math.max(1,values.length)),totalMs:round(total(values)),peakMs:round(sorted.at(-1)??0),p95Ms:round(sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0),calls:k==='other'?null:total(rows.map(r=>r.s.timingCalls?.[k]??0))}];
   }));
@@ -50,7 +55,7 @@ const ParkPerformance=(()=>{
   const bySample=new Map(rows.map(row=>[row.s,row])),gaps=[];
   for(let i=1;i<drawn.length;i++)gaps.push({r:bySample.get(drawn[i-1]),interval:drawn[i].now-drawn[i-1].now});
   const tail=samples.filter(s=>Number.isFinite(s.postBoundaryMs)).map(s=>s.postBoundaryMs);
-  return {version:2,scope:'Measured callback CPU; exclusive child subtraction; post-boundary work is separate; rendered intervals are not CPU measurements.',metrics,unknownTimingCalls:unknown,negativeParentFrames:rows.filter(r=>r.negative>0.00001).length,negativeParentTotalMs:round(total(rows.map(r=>r.negative))),overAttributedFrames:rows.filter(r=>r.residual<-.00001).length,overAttributedTotalMs:round(total(rows.map(r=>Math.max(0,-r.residual)))),postBoundary:{measuredFrames:tail.length,averageMs:tail.length?round(total(tail)/tail.length):null,peakMs:tail.length?round(Math.max(...tail)):null},slowestCpuFrames:rows.slice().sort((a,b)=>b.s.cpu-a.s.cpu).slice(0,5).map(detail),longestRenderedIntervals:gaps.sort((a,b)=>b.interval-a.interval).slice(0,5).map(g=>({intervalMs:round(g.interval),precedingCallback:detail(g.r)}))};
+  return {version:2,scope:scope==='full'?'Measured callback CPU; exclusive child subtraction; post-boundary work is separate; rendered intervals are not CPU measurements.':'Focused callback CPU; other includes unmeasured systems and unattributed work; nested breakdowns are not additive; GPU timing is whole-scene, not crowd-only.',...(scope==='full'?{}:{unmeasuredTimingKeys:keys.filter(k=>!scopeKeys[scope].includes(k))}),metrics,unknownTimingCalls:unknown,negativeParentFrames:rows.filter(r=>r.negative>0.00001).length,negativeParentTotalMs:round(total(rows.map(r=>r.negative))),overAttributedFrames:rows.filter(r=>r.residual<-.00001).length,overAttributedTotalMs:round(total(rows.map(r=>Math.max(0,-r.residual)))),postBoundary:{measuredFrames:tail.length,averageMs:tail.length?round(total(tail)/tail.length):null,peakMs:tail.length?round(Math.max(...tail)):null},slowestCpuFrames:rows.slice().sort((a,b)=>b.s.cpu-a.s.cpu).slice(0,5).map(detail),longestRenderedIntervals:gaps.sort((a,b)=>b.interval-a.interval).slice(0,5).map(g=>({intervalMs:round(g.interval),precedingCallback:detail(g.r)}))};
  }
  function summarize(samples,elapsed,includeAttribution=false){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
@@ -60,14 +65,15 @@ const ParkPerformance=(()=>{
   drawn.sort((a,b)=>a.now-b.now);
   const intervals=drawn.slice(1).map((s,i)=>s.now-drawn[i].now).sort((a,b)=>a-b);
   const sum=(list,fn)=>list.reduce((v,s)=>v+fn(s),0),avg=(list,fn)=>list.length?sum(list,fn)/list.length:0;
-  const exclusiveRows=samples.map(s=>exclusive(s.times??{}));
-  const values=Object.fromEntries(keys.map(k=>[k,avg(exclusiveRows,v=>Math.max(0,v[k]))]));
+  const scope=normalizeScope(samples[0]?.recordingScope);
+  const exclusiveRows=samples.map(s=>exclusive(s.times??{},scope));
+  const values=Object.fromEntries(scopeKeys[scope].map(k=>[k,avg(exclusiveRows,v=>Math.max(0,v[k]))]));
   const cpu=avg(samples,s=>s.cpu),other=n?exclusiveRows.reduce((total,v,i)=>total+Math.max(0,samples[i].cpu-Object.values(v).reduce((a,b)=>a+Math.max(0,b),0)),0)/n:0;
   const placementEvents=samples.flatMap(s=>s.placementEvents??[]);
   const rebuilds=Object.fromEntries(rebuildKeys.map(key=>[key,{count:sum(samples,s=>s[key+'Rebuilds']??0),totalMs:+sum(samples,s=>s[key+'RebuildMs']??0).toFixed(2),peakMs:+samples.reduce((max,s)=>Math.max(max,s[key+'RebuildMs']??0),0).toFixed(2)}]));
   const round=v=>+v.toFixed(2),latest=submissions.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
   const mechanics=Mechanics?.summarize(samples);
-  return {...(mechanics?{simulationMechanics:mechanics}:{}),...(includeAttribution?{frameAttribution:attribution(samples,exclusiveRows,drawn)}:{}),reportVersion:3,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
+  const result={...(mechanics?{simulationMechanics:mechanics}:{}),...(includeAttribution?{frameAttribution:attribution(samples,exclusiveRows,drawn,scope)}:{}),reportVersion:3,recordingScope:scope,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
    minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,
    p99FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.99)-1]):null,cpuMs:round(cpu),
@@ -103,6 +109,18 @@ const ParkPerformance=(()=>{
    immersiveDetail:{objects:latest?.immersiveObjects??0,layers:latest?.immersiveLayers??0,cachedMeshes:latest?.immersiveCached??0,builds:sum(samples,s=>s.immersiveBuilds??0)},
    triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),
    uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
+  if(scope!=='full'){
+   // Leave absent timing categories absent, not misleading zero-valued measurements.
+   const common=new Set(['simulationMechanics','frameAttribution','reportVersion','recordingScope','seconds','callbacks','uniqueCallbackTimes','duplicateCallbacks','renderSubmissions','rendered','duplicateRenderSubmissions','fps','averageFrameMs','minFps','peakFps','p95FrameMs','p99FrameMs','cpuMs','maxFrameMs','timingsMs','people','gpuMs']);
+   for(const key of Object.keys(result)){
+    if(common.has(key))continue;
+    const visitor=/^(visitor|entertainment)/.test(key),crowd=/^(crowd|gpu|lod|eligiblePeople|culledPeople|visiblePeople|characterTriangles|cpuInstances|thought|uploadMiBPerSecond|peakUploadMiB)/.test(key);
+    if(!(visitor&&hasVisitors(scope)||crowd&&hasCrowd(scope)))delete result[key];
+   }
+   result.unmeasuredTimingKeys=keys.filter(k=>!scopeKeys[scope].includes(k));
+   result.uploadScope=hasCrowd(scope)?'crowd buffer and atlas uploads only':'not measured';
+  }
+  return result;
  }
  function create({clock=()=>performance.now(),onUpdate=()=>{},createGpuCapture=null}={}){
   let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null,pendingPlacement=[],placement=null,postSample=null,postStart=null;
@@ -110,7 +128,7 @@ const ParkPerformance=(()=>{
   function setActive(value){value=!!value;if(active===value)return;active=value;if(!active){live=[];liveStart=null;lastUpdate=null;if(!capture)pendingPlacement=[]}}
   function begin(now){
    if(!active&&!capture)return false;
-   const start=clock();current={now,start,placementEvents:pendingPlacement,times:empty(),...(capture?{timingCalls:Object.create(null),unknownTimings:Object.create(null)}:{}),uploadBytes:0,eligiblePeople:0,culledPeople:0,visiblePeople:0,characterTriangles:0,drawn:false};
+   const start=clock(),recordingScope=capture?.scope??'full';current={now,start,recordingScope,placementEvents:pendingPlacement,times:empty(),...(capture?{timingCalls:Object.create(null),unknownTimings:Object.create(null)}:{}),uploadBytes:0,eligiblePeople:0,culledPeople:0,visiblePeople:0,characterTriangles:0,drawn:false};
    capture?.mechanics?.beginFrame();
    pendingPlacement=[];end('profileBookkeeping',start);return true;
   }
@@ -136,14 +154,22 @@ const ParkPerformance=(()=>{
   // Excludes browser work after the callback returns; final capture callback is not in the already-built report.
   function postFrame(){if(postSample){postSample.postBoundaryMs=Math.max(0,clock()-postStart);postSample=null;postStart=null}}
   function measurePlacement(kind,fn){
-   if((!active&&!capture)||placement)return fn();
+   if((!active&&!capture)||capture&&capture.scope!=='full'||placement)return fn();
    const start=clock(),event={kind,ms:0,stages:{}};placement=event;
    try{return fn()}finally{event.ms=Math.max(0,clock()-start);placement=null;const list=current?current.placementEvents:pendingPlacement;if(list.length<128)list.push(event)}
   }
   function placementStage(kind,fn){if(!placement)return fn();const event=placement,start=clock();try{return fn()}finally{event.stages[kind]=(event.stages[kind]??0)+Math.max(0,clock()-start)}}
-  function record(configuration,endConfig=null){if(capture)return false;pendingPlacement=[];capture={start:null,samples:[],configuration,endConfig,gpu:createGpuCapture?.()??null,mechanics:configuration?.diagnostics?.simulationMechanicsProfiling&&Mechanics?Mechanics.create({clock}):null};report=null;return true}
+  function record(configuration,endConfig=null){
+   if(capture)return false;
+   const scope=normalizeScope(configuration?.recordingScope),focused=scope!=='full';
+   pendingPlacement=[];live=[];liveStart=null;lastUpdate=null;
+   const crowdMetric=d=>d.id==='visitor.cache-reconciliations'||d.id==='visitor.atlas-pruned';
+   const include=d=>scope==='full'||(hasCrowd(scope)&&crowdMetric(d))||(hasVisitors(scope)&&d.group==='visitor'&&!crowdMetric(d));
+   const mechanics=Mechanics&&(focused||configuration?.diagnostics?.simulationMechanicsProfiling)?Mechanics.create({clock,include,needsCauses:hasVisitors(scope)?['scheduled',...needsCauses]:[]}):null;
+   capture={scope,start:null,samples:[],configuration,endConfig,gpu:hasCrowd(scope)?createGpuCapture?.()??null:null,mechanics};report=null;return true
+  }
   function cancel(){capture?.gpu?.cancel();postSample=null;postStart=null;capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
-  return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get simulation(){return current?capture?.mechanics??null:null},get gpuCapture(){return current?capture?.gpu??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
+  return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get fullScope(){return (capture?.scope??'full')==='full'},get visitorScope(){return hasVisitors(capture?.scope??'full')},get crowdScope(){return hasCrowd(capture?.scope??'full')},get focusedVisitor(){return !!capture&&capture.scope!=='full'&&hasVisitors(capture.scope)},get simulation(){return current?capture?.mechanics??null:null},get gpuCapture(){return current?capture?.gpu??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
  }
  function mount({document,host,enabled,invalidate,configuration,createGpuCapture}){
   const flags=freshFlags();let liveEnabled=false,visible=false;
@@ -156,21 +182,26 @@ const ParkPerformance=(()=>{
   const actions=el('div');actions.className='debug-actions';
   const record=el('button','Record 10s'),copy=el('button','Copy report');record.type=copy.type='button';actions.append(record,copy);
   const toggles=el('div');toggles.className='debug-toggles';toggles.append(el('strong','Diagnostic switches'));
-  const checks={};
-  const getConfig=()=>({...configuration(),diagnostics:{...flags}});
+  const checks={},scopeRow=el('label'),scopeSelect=el('select');
+  scopeSelect.setAttribute('aria-label','Recording scope');scopeSelect.title='Focused recordings omit unrelated instrumentation; all gameplay continues. Visitor scopes automatically enable sampled detail. GPU execution is whole-scene.';
+  for(const [value,label] of Object.entries(scopeLabels)){const option=el('option',label);option.value=value;scopeSelect.append(option)}
+  scopeSelect.value='full';scopeRow.append(el('span','Recording scope '),scopeSelect);
+  const getConfig=()=>({...configuration(),recordingScope:scopeSelect.value,diagnostics:{...flags}});
   const profiler=create({createGpuCapture,onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
-   for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
-   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L/2D '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+'/'+s.lodUltraPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads · '+s.gpuInstanceUploadsPerFrame+' uploads/frame · '+s.gpuVisitorsPerBatch+' people/batch · '+s.gpuGeometryGroups+' geometry groups · '+s.gpuAtlasPages+' atlas pages ('+s.gpuAtlasOccupancyPercent+'% filled, '+s.gpuAtlasPartialPages+' partial, '+s.gpuSingletonPages+' singleton visible)'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
+   for(const [k,node] of Object.entries(rows))node.textContent=Number.isFinite(s.timingsMs[k])?s.timingsMs[k].toFixed(2)+' ms':'—';
+   rows.other.previousElementSibling.textContent=s.recordingScope==='full'?labels.other:'Other / unmeasured CPU';
+   counters.textContent=hasCrowd(s.recordingScope??'full')?'People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+ (s.triangles??'—')+' total · '+(s.drawCalls??'—')+' draws · '+(s.bufferMiB??'—')+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L/2D '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+'/'+s.lodUltraPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads · '+s.gpuInstanceUploadsPerFrame+' uploads/frame · '+s.gpuVisitorsPerBatch+' people/batch · '+s.gpuGeometryGroups+' geometry groups · '+s.gpuAtlasPages+' atlas pages ('+s.gpuAtlasOccupancyPercent+'% filled, '+s.gpuAtlasPartialPages+' partial, '+s.gpuSingletonPages+' singleton visible)'+ (s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':''):'People '+s.people+' total';
    const m=s.visitorMovement;
-   counters.textContent+=' · Walking '+(m.selectedHz?m.selectedHz+' Hz':'Original')+' / '+m.effectiveHz+' Hz actual · '+m.updates+' updates / '+m.deferred+' deferred / '+m.transitionFlushes+' flushes';
+   if(m)counters.textContent+=' · Walking '+(m.selectedHz?m.selectedHz+' Hz':'Original')+' / '+m.effectiveHz+' Hz actual · '+m.updates+' updates / '+m.deferred+' deferred / '+m.transitionFlushes+' flushes';
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
-   if(r){notice.textContent='10-second capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';const g=r.gpuTiming;gpuSummary.textContent=g?.validSamples?'GPU '+g.averageMs.toFixed(2)+' ms avg · p95 '+g.p95Ms.toFixed(2)+' · peak '+g.peakMs.toFixed(2)+' · '+g.validSamples+'/'+g.attempted+' samples ('+g.status+')':'GPU timing '+(g?.status??'unavailable')+' · no valid samples';}
+   if(r){notice.textContent='10-second '+scopeLabels[r.recordingScope??'full']+' capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';const g=r.gpuTiming;gpuSummary.textContent=g?.validSamples?'GPU '+g.averageMs.toFixed(2)+' ms avg · p95 '+g.p95Ms.toFixed(2)+' · peak '+g.peakMs.toFixed(2)+' · '+g.validSamples+'/'+g.attempted+' samples ('+g.status+')':'GPU timing '+(g?.status??'unavailable')+' · no valid samples';}
    paintMode();
   }});
   function paintMode(){
    const recording=profiler.recording,pressed=recording||liveEnabled,text=recording?'Profiling: RECORDING · Stop':liveEnabled?'Profiling ON · Turn off':'Profiling OFF · Enable live';
    if(mode.textContent!==text){mode.textContent=text;mode.setAttribute('aria-pressed',String(pressed));mode.dataset.active=String(pressed)}
+   scopeSelect.disabled=recording;
    if(!recording&&record.disabled){record.disabled=false;record.textContent='Record 10s'}
   }
   function syncMonitoring(){profiler.setActive(visible&&liveEnabled);paintMode()}
@@ -181,7 +212,7 @@ const ParkPerformance=(()=>{
    else{liveEnabled=true;syncMonitoring();summary.textContent='Waiting for live frames…';notice.textContent='Live profiling active.'}
    invalidate();
   });
-  record.addEventListener('click',()=>{if(enabled()&&!profiler.recording&&profiler.record(getConfig(),getConfig)){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';gpuSummary.textContent='GPU execution · collecting asynchronous samples…';paintMode();invalidate()}});
+  record.addEventListener('click',()=>{if(enabled()&&!profiler.recording&&profiler.record(getConfig(),getConfig)){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';gpuSummary.textContent=scopeSelect.value==='visitor'?'GPU timing omitted in visitor-only capture':'GPU execution (whole scene) · collecting asynchronous samples…';paintMode();invalidate()}});
   copy.addEventListener('click',async()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
@@ -233,8 +264,8 @@ const ParkPerformance=(()=>{
   const restore=el('button','Restore default switches');restore.type='button';
   function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);displayBrain();displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
-  host.append(mode,summary,gpuSummary,actions,table,counters,toggles,notice);
-  function reset(){liveEnabled=false;visible=false;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
+  host.append(mode,summary,gpuSummary,scopeRow,actions,table,counters,toggles,notice);
+  function reset(){liveEnabled=false;visible=false;scopeSelect.value='full';restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
   return {profiler,flags,reset,getConfig,setVisible};
  }
  return {create,summarize,freshFlags,mount};

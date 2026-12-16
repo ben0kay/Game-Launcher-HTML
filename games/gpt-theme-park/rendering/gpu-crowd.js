@@ -277,15 +277,15 @@ const ParkGpuCrowd=(()=>{
     gl.activeTexture(gl.TEXTURE1);
     let base=0;
     if(consolidated){
-     let needed=0;for(const {page} of batches)needed+=page.people.length/2*STRIDE;
+     const packMark=prof?.mark();let needed=0;for(const {page} of batches)needed+=page.people.length/2*STRIDE;
      ensureInstances(needed);let o=0;
      for(const {page} of batches)for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,pose?pose(page.people[i]):page.people[i],page.people[i+1],animate);
-     uploadInstances(needed,prof);
+     prof?.end('gpuInstancePack',packMark);uploadInstances(needed,prof);
     }
     let boundGroup=null;
     for(const {group,page} of batches){
      const count=page.people.length/2,needed=count*STRIDE;
-     if(!consolidated){ensureInstances(needed);let o=0;for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,pose?pose(page.people[i]):page.people[i],page.people[i+1],animate);uploadInstances(needed,prof)}
+     if(!consolidated){const packMark=prof?.mark();ensureInstances(needed);let o=0;for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,pose?pose(page.people[i]):page.people[i],page.people[i+1],animate);prof?.end('gpuInstancePack',packMark);uploadInstances(needed,prof)}
      gl.bindTexture(gl.TEXTURE_2D,page.texture);gl.uniform2f(loc.uAtlasSize,group.n,page.height);
      if(!consolidated||boundGroup!==group){
       gl.bindBuffer(gl.ARRAY_BUFFER,group.index);gl.enableVertexAttribArray(loc.aVertex);gl.vertexAttribPointer(loc.aVertex,1,gl.FLOAT,false,4,0);ext.vertexAttribDivisorANGLE(loc.aVertex,0);boundGroup=group;
