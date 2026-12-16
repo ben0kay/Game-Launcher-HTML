@@ -245,3 +245,47 @@ attach=false;
 moving.step();
 assert.equal(moving.position,null);
 console.log('IMP-04: fixed look, rotated walkable fixture, counter/exit, invalidation and live ride seat pose passed.');
+
+// IMP-04 validation: reject incorrect authoring data before any payment/session.
+const validFixed={mode:'fixed',frame,entry:{x:0,z:2,heading:Math.PI}};
+const validWalk={...validFixed,mode:'walkable',bounds:{minX:-2,maxX:2,minZ:-3,maxZ:3}};
+const invalidSpaces=[
+ undefined,null,{}, {...validFixed,frame:undefined},{...validFixed,frame:{...frame,x:NaN}},
+ {...validFixed,frame:{...frame,dx:1,dz:1}},{...validFixed,frame:{...frame,dx:0,dz:0}},
+ {...validFixed,frame:{...frame,y:Infinity}},{...validFixed,entry:null},
+ {...validFixed,entry:{x:0,z:NaN}},{...validFixed,entry:{x:'0',z:2}},
+ {...validFixed,entry:{x:0,z:2,heading:Infinity}},
+ {...validFixed,exit:{x:0,z:2,pitch:NaN}},{...validFixed,look:null},
+ {...validFixed,look:{yaw:NaN}},{...validFixed,look:{yaw:-1}},
+ {...validFixed,look:{minPitch:.5,maxPitch:-.5}},
+ {...validWalk,bounds:{minX:2,maxX:-2,minZ:-3,maxZ:3}},
+ {...validWalk,bounds:{minX:-2,maxX:2,minZ:-3,maxZ:Infinity}},
+ {...validWalk,obstacles:null},{...validWalk,obstacles:[null]},
+ {...validWalk,obstacles:[{minX:1,maxX:0,minZ:0,maxZ:1}]},
+ {...validWalk,points:null},{...validWalk,points:[{action:'counter'}]},
+ {...validWalk,points:[{anchor:{x:0,z:NaN},action:'counter'}]},
+ {...validWalk,points:[{anchor:{x:0,z:1}}]},
+ {...validWalk,entry:{x:0,z:3}},
+ {...validWalk,entry:{x:0,z:2},obstacles:[{minX:-1,maxX:1,minZ:1,maxZ:3}]},
+ {mode:'moving',frame,seat:null}
+];
+for(const config of invalidSpaces)assert.equal(Play.space(config),null,'reject malformed authored space');
+for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]]){
+ const rotated={...frame,dx,dz};
+ const fixed=Play.space({...validFixed,frame:rotated});
+ assert(fixed&&Number.isFinite(fixed.position.heading));
+ assert(Play.space({...validWalk,frame:rotated}));
+}
+let rejectedStarts=0;
+const rejected=Play.create({providers:[{...fixture,space:()=>Play.space({...validFixed,look:{yaw:NaN}}),
+ start(){rejectedStarts++;throw Error('invalid interaction must not start')}}],paint:v=>{view=v}});
+rejected.enter();
+assert(!rejected.interact(source));
+rejected.update(source);
+assert.equal(rejectedStarts,0);
+assert.equal(view.money,50);
+assert.equal(view.tickets,0);
+assert.equal(view.message,'This interaction is unavailable');
+assert.equal(rejected.position,null);
+assert.equal(Play.space({mode:'moving',frame,seat:()=>({x:0,y:0,z:0,heading:NaN})}).sample(),null);
+console.log('IMP-04 validation: malformed spaces rejected before payment, four rotations and invalid moving pose passed.');

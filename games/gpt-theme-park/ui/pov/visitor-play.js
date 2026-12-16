@@ -6,16 +6,36 @@ const ParkVisitorPlay=(()=>{
  const finitePose=p=>p&&[p.x,p.y,p.z,p.heading,p.pitch].every(Number.isFinite);
 
  // Frames use the footprint center and the building's outward +Z direction.
- function space({mode,frame,entry,exit,look={},bounds,obstacles=[],points=[],seat}){
-  if(!['fixed','walkable','moving'].includes(mode))return null;
-  if(mode==='walkable'&&!bounds)return null;
+ const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ const optionalFinite=value=>value===undefined||Number.isFinite(value);
+ const localPose=p=>record(p)&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&
+  [p.y,p.heading,p.pitch].every(optionalFinite);
+ const rectangle=b=>record(b)&&[b.minX,b.maxX,b.minZ,b.maxZ].every(Number.isFinite)&&
+  b.minX<b.maxX&&b.minZ<b.maxZ;
+ function space(config){
+  if(!record(config))return null;
+  const {mode,frame,entry,exit,look={},bounds,obstacles=[],points=[],seat}=config;
+  if(!['fixed','walkable','moving'].includes(mode)||!record(frame)||
+   ![frame.x,frame.z,frame.dx,frame.dz].every(Number.isFinite)||!optionalFinite(frame.y)||
+   !((Math.abs(frame.dx)===1&&frame.dz===0)||(Math.abs(frame.dz)===1&&frame.dx===0)))return null;
+  if((mode!=='moving'||entry!==undefined)&&!localPose(entry))return null;
+  if(exit!==undefined&&!localPose(exit))return null;
+  if(!record(look)||![look.yaw,look.minPitch,look.maxPitch].every(optionalFinite)||
+   (look.yaw!==undefined&&(look.yaw<0||look.yaw>Math.PI))||
+   (look.minPitch??-Math.PI*5/12)<-Math.PI/2||(look.maxPitch??Math.PI*5/12)>Math.PI/2||
+   (look.minPitch??-Math.PI*5/12)>(look.maxPitch??Math.PI*5/12))return null;
+  if(!Array.isArray(obstacles)||!obstacles.every(rectangle)||!Array.isArray(points)||
+   !points.every(p=>record(p)&&localPose(p.anchor)&&
+    (p.exit===true||(typeof p.action==='string'&&p.action.length>0))&&
+    (p.instructions===undefined||typeof p.instructions==='string')))return null;
+  if(mode==='walkable'&&!rectangle(bounds))return null;
   const heading=Math.atan2(frame.dx,frame.dz);
   const world=p=>({
    x:frame.x+frame.dz*p.x+frame.dx*p.z,y:(frame.y??0)+(p.y??0),
    z:frame.z-frame.dx*p.x+frame.dz*p.z,heading:wrap(heading+(p.heading??0)),pitch:p.pitch??0
   });
   const position=entry&&world(entry);
-  if(mode==='moving'?typeof seat!=='function':!finitePose(position))return null;
+  if((entry!==undefined&&!finitePose(position))||(mode==='moving'?typeof seat!=='function':!finitePose(position)))return null;
   const surface=mode==='walkable'?{
    canStand(x,z){
     const dx=x-frame.x,dz=z-frame.z;
@@ -27,12 +47,13 @@ const ParkVisitorPlay=(()=>{
   }:null;
   if(surface&&!surface.canStand(position.x,position.z))return null;
   const targets=points.map(point=>({candidate:{...point,point:world(point.anchor)}}));
+  if(!targets.every(target=>finitePose(target.candidate.point)))return null;
   const returnPoint=exit&&world(exit);
   if(exit&&!finitePose(returnPoint))return null;
   return {mode,position,surface,targets,exit:returnPoint,
    sample(){
-    const next=seat();
-    if(!next)return null;
+    const next=mode==='moving'?seat():null;
+    if(!next||![next.x,next.y,next.z,next.heading].every(Number.isFinite))return null;
     const pose={x:next.x,y:next.y,z:next.z,heading:wrap(next.heading+(entry?.heading??0)),pitch:entry?.pitch??0};
     return finitePose(pose)?pose:null;
    },
@@ -44,10 +65,12 @@ const ParkVisitorPlay=(()=>{
    }};
  }
  function aim(pose,candidates){
+  if(!finitePose(pose)||!Number.isFinite(pose.eyeHeight))return null;
   let closest=null,score=.86;
   const dx=Math.sin(pose.heading)*Math.cos(pose.pitch),dz=Math.cos(pose.heading)*Math.cos(pose.pitch),dy=Math.sin(pose.pitch);
   for(const target of candidates){
-   const {point}=target.candidate;
+   const point=target?.candidate?.point;
+   if(!point||![point.x,point.y,point.z].every(Number.isFinite))continue;
    const x=point.x-pose.x,z=point.z-pose.z,y=point.y-pose.y-pose.eyeHeight;
    const distance=Math.hypot(x,y,z);
    if(distance<.1||distance>4)continue;
@@ -108,7 +131,8 @@ const ParkVisitorPlay=(()=>{
    const quote=provider.quote(candidate,wallet);
    if(quote.reason)return false;
    const next=provider.space?.(candidate);
-   if((provider.space&&!next)||!canReturn(next?.exit??pose))return false;
+   if(provider.space&&!next){message='This interaction is unavailable';return false;}
+   if(!canReturn(next?.exit??pose))return false;
    const start=next?.mode==='moving'?next.sample():next?.position;
    if(next&&!start)return false;
    active=provider.start(candidate,wallet);

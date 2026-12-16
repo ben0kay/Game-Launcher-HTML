@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.577
 
+IMP-04 validation — shared visitor space validation rejects malformed authored frames, positions, look limits, collision rectangles, internal targets and invalid moving poses before admission. No payment or camera move on failed entry. Existing valid providers and management mode remain unchanged; focused regression added, isolated validation harness passed 44 assertions. Full CI/live checks pending.
+
 RED-CROWD zoom tuning (v0.5.577): replace the 4/4.6 CSS-pixel overview switch with the authoritative compass zoom percentage. Enter 2D at or below 7.5%; return to 3D at or above 8.5%; retain the previous mode between thresholds. Overhead only, Character LOD enabled, selected high-detail people and capture/POV exclusions retained. Existing billboard packing, 3D projected-size LOD, simulation and camera range unchanged. Focused boundary regression updated; live FPS and browser verification pending.
 
 Camera HUD: compact zoom percentage above the compass (100% is closest camera span), with actual main-view 2D/3D crowd mode. Fixed cardinal labels and rotating needle; existing reset behavior, mobile dock avoidance and POV hiding retained. Uses the existing camera and crowd mode state, updates text only when changed, no new timer or visitor work. At that release, 2D entry was 4 CSS px reference height, exit above 4.6 px (superseded by v0.5.577); Character LOD enabled and overhead view. Focused camera and compass tests passed; browser verification pending.
