@@ -64,6 +64,12 @@ const ParkModelFurniture=(()=>{
   for(const dz of [-.19,0,.19])box(x,.72,z+dz,1.56,.09,.17,top);
   for(const dz of [-.65,.65])box(x,.40,z+dz,1.60,.11,.32,seat);
  }
- return {diningChair,upholsteredChair,pedestalTable,terraceSofa,blockBench,parkBench,ironBench,picnicTable};
+ function barStool(geo,x,y,z,{frame='#49585c',seat='#397e79'}={}){
+  geo.cylinder(x,y,z,.27,.24,.065,frame,10);
+  geo.cylinder(x,y+.065,z,.075,.075,.58,frame,8);
+  geo.cylinder(x,y+.26,z,.20,.20,.035,frame,10);
+  geo.cylinder(x,y+.645,z,.25,.27,.12,seat,12);
+ }
+ return {diningChair,upholsteredChair,pedestalTable,terraceSofa,blockBench,parkBench,ironBench,picnicTable,barStool};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelFurniture;

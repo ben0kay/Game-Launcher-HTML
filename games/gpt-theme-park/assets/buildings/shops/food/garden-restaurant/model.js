@@ -3,6 +3,10 @@ const ParkGardenRestaurantModel=(()=>{
  const windows=typeof ParkModelWindows!=='undefined'?ParkModelWindows:require('../../../../models/library/architecture/windows.js');
  const shells=typeof ParkModelShells!=='undefined'?ParkModelShells:require('../../../../models/library/architecture/shells.js');
  const furniture=typeof ParkModelFurniture!=='undefined'?ParkModelFurniture:require('../../../../models/library/furniture.js');
+ const L=typeof ParkGardenRestaurantInterior!=='undefined'?ParkGardenRestaurantInterior:require('./interior.js');
+ const plants=typeof ParkModelVegetation!=='undefined'?ParkModelVegetation:require('../../../../models/library/vegetation.js');
+ const props=typeof ParkModelProps!=='undefined'?ParkModelProps:require('../../../../models/library/props.js');
+ const signs=typeof ParkModelSignage!=='undefined'?ParkModelSignage:require('../../../../models/library/signage.js');
  function create(geo,ParkModel){
   const {box,cylinder,sphere,rod}=geo;
  function restaurant(x,z,part){
@@ -12,7 +16,11 @@ const ParkGardenRestaurantModel=(()=>{
    box(x,.03,z,17.78,.13,11.78,stone);
    box(x,.16,z+2.90,17.45,.055,5.65,'#e3cbb0');
    // Broad enclosed dining hall behind the open-air terrace.
-   shells.solidWall(geo,x,z-2.55,[.16,16.85,3.25,6.72,cream],[.16,16.96,.32,6.78,stone]);
+   const H=L.hall;
+   shells.hollowWall(geo,x,z+H.centerZ,[.16,H.width,3.25,H.depth,cream],[.16,16.96,.32,6.78,stone],{thickness:H.wall,doorWidth:H.doorWidth,doorHeight:H.doorHeight});
+   box(x,.16,z+H.centerZ,16.48,.055,6.32,'#e3cbb0');
+   // Open threshold and matching floor, not a second rendered building.
+   box(x,.16,z+.86,H.doorWidth,.055,.65,'#e3cbb0');
    const front=z+.86;
    for(const side of [-1,1]){
     for(let i=0;i<4;i++){
@@ -24,7 +32,7 @@ const ParkGardenRestaurantModel=(()=>{
     }
     box(x+side*.79,.16,front+.10,.14,2.55,.20,teal);
    }
-   box(x,.16,front+.12,1.35,2.43,.09,'#314b4d');
+   // The doorway remains open; original posts, fascia and roof are retained.
    box(x,2.60,front+.12,2.20,.53,.20,teal);
    box(x,2.68,front+.24,1.96,.35,.05,gold);
    // Terrace floor and railing leave the central route open.
@@ -55,9 +63,40 @@ const ParkGardenRestaurantModel=(()=>{
     cylinder(X,2.52,Z,1.35,.10,.52,red,12);
     sphere(X,3.05,Z,.10,.10,.10,gold,8,5);
    }
+   // Indoor furnishing is ordinary cached static geometry, visible at every quality.
+   const C=L.counter;
+   box(x+C.x,L.floor,z+C.z,C.width,.82,C.depth-.12,teal);
+   box(x+C.x,L.floor+.82,z+C.z,C.width+.08,.09,C.depth,wood);
+   box(x+C.x,L.floor+.10,z+C.z+.48,C.width-.18,.055,.07,gold);
+   for(const stool of L.stools)furniture.barStool(geo,x+stool.x,L.floor,z+stool.z,{frame:'#626c68',seat:red});
+   for(const [i,t] of L.tables.entries()){
+    const X=x+t.x,Z=z+t.z;
+    furniture.pedestalTable(geo,X,Z,{stem:[.21,.28,.22,.74,10],top:[.95,.73,.12,16],stemColor:wood,topColor:cream});
+    for(const [dx,dz] of [[-1.10,0],[1.10,0],[0,-1.10],[0,1.10]])furniture.diningChair(geo,X+dx,Z+dz,dx,dz,{wood,seat:i?teal:red});
+    plants.indoorPlant(geo,i?'floweringPot':'tabletop',X,1.07,Z,{pot:'#f3dcb3'});
+   }
+   for(const t of L.plants)plants.indoorPlant(geo,t.id,x+t.x,L.floor,z+t.z,{pot:'#ca8d68'});
+   // Family canteen: warm timber, soft green accents, simple menu panels and register.
+   box(x,1.75,z-5.69,5.7,1.12,.13,teal);
+   for(const [i,word] of ['MEALS','DRINKS','SNACKS'].entries()){
+    const X=x+(i-1)*1.85;
+    box(X,1.88,z-5.60,1.70,.84,.07,'#fff1d3');
+    signs.shopText(geo,word,X,2.45,z-5.52,1.35,.18,teal);
+    for(let k=0;k<3;k++)box(X,2.06+k*.095,z-5.55,1.10-k*.15,.035,.025,wood);
+   }
+   props.cashRegister(geo,[x+2.85,L.floor+.91,z+C.z],{dark:'#455957',cream:'#f0dfba'});
+   // Two simple ceiling pendants, with no live light or animation work.
+   for(const X of [-4.65,4.65]){
+    rod([x+X,3.41,z-1.30],[x+X,2.87,z-1.30],.035,wood,5);
+    cylinder(x+X,2.72,z-1.30,.42,.19,.15,gold,10);
+   }
   }
  }
-  return {build:({x,z,part})=>restaurant(x,z,part)};
+  const immersive={bounds:{height:1.6,radius:9.6},attachments:[
+   {build:props.attendantBodyBuilder(geo),sharedMesh:true,anchor:L.worker,rest:true},
+   {build:()=>{props.attendantUniform(geo,{vest:'#397e79',cap:'#b45142'});props.attendantIdleArm(geo)},anchor:L.worker,rest:true}
+  ]};
+  return {build:({x,z,part})=>restaurant(x,z,part),immersive};
  }
  return {create};
 })();

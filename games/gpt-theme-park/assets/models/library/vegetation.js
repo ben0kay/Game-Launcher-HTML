@@ -32,6 +32,23 @@ const ParkModelVegetation=(()=>{
   geo.sphere(x,foliage[0],z,...foliage.slice(1));
   geo.sphere(x,bloom[0],z,...bloom.slice(1));
  }
- return {taperedTree,rectangularPlanter,roundPlanter,foliageRow,stemAndLeaf,stemmedBloom,floweringShrub};
+ // Named, fixed-scale indoor prop catalogue. Radius is a conservative floor collision envelope.
+ const indoorPlants=Object.freeze({
+  leafyFloor:Object.freeze({radius:.52,height:1.32,pot:[.24,.32,.40],leaves:7,spread:.34,leaf:[.16,.26,.10],stem:.65}),
+  tabletop:Object.freeze({radius:.20,height:.42,pot:[.105,.15,.16],leaves:5,spread:.12,leaf:[.075,.12,.055],stem:.14}),
+  floweringPot:Object.freeze({radius:.28,height:.65,pot:[.14,.20,.23],leaves:5,spread:.17,leaf:[.09,.14,.065],stem:.25,bloom:true})
+ });
+ function indoorPlant(geo,id,x,y,z,{pot='#d4ae82',soil='#695341',leaf='#4c9260',accent='#80ae69',flower='#efb05c'}={}){
+  const p=indoorPlants[id];if(!p)throw Error('Unknown indoor plant: '+id);
+  const [base,top,h]=p.pot;
+  roundPlanter(geo,x,z,[y,base,top,h,pot,10],[y+h,top*.86,top*.86,.018,soil,10]);
+  for(let i=0;i<p.leaves;i++){
+   const a=i*Math.PI*2/p.leaves,dx=Math.cos(a)*p.spread,dz=Math.sin(a)*p.spread,up=p.stem*(.68+.14*(i%3));
+   geo.rod([x,y+h,z],[x+dx,y+h+up,z+dz],.018,leaf,5);
+   geo.sphere(x+dx,y+h+up,z+dz,...p.leaf,i%2?accent:leaf,7,4,true);
+  }
+  if(p.bloom){geo.rod([x,y+h,z],[x,y+h+p.stem+.07,z],.018,leaf,5);geo.sphere(x,y+h+p.stem+.07,z,.10,.075,.10,flower,7,4,true);}
+ }
+ return {taperedTree,rectangularPlanter,roundPlanter,foliageRow,stemAndLeaf,stemmedBloom,floweringShrub,indoorPlants,indoorPlant};
 })();
 if(typeof module!=='undefined')module.exports=ParkModelVegetation;

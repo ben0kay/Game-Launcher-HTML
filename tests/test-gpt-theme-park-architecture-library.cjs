@@ -15,8 +15,8 @@ function capture(id,x,z,level,smooth,part){
 }
 function fingerprint(stream,h){const bytes=new DataView(new ArrayBuffer(8));for(let i=-1;i<stream.length;i++){bytes.setFloat64(0,i<0?stream.length:stream[i],true);for(let k=0;k<8;k++)h=Math.imul(h^bytes.getUint8(k),16777619)}return h>>>0}
 const fixtures={universalToilet:[null,'station','track'],outhouse:[null],premium_restroom:[null],recruitment:[null,'site','station','track'],research_centre:[null,'site','station','track'],staff_lounge:[null,'station','track'],staff_recreation_addon:[null],staff_canteen:[null],staff_restroom:[null],staff_training_centre:[null],maintenance_depot:[null],recycling_centre:[null],security_office:[null],security_office_legacy:[null],trauma_centre:[null],restaurant:[null,'station','track'],burger:[null,'station','track'],lemonadeKiosk:[null,'station','track'],coaster:['site','station']};
-// v0.5.523 approved premium art replacement: only that fingerprint and total updated.
-const expected={"universalToilet":3432186965,"outhouse":3194283037,"premium_restroom":2186074357,"recruitment":3703013,"research_centre":3417056125,"staff_lounge":4262138901,"staff_recreation_addon":1703074561,"staff_canteen":2770908281,"staff_restroom":773669201,"staff_training_centre":4268107373,"maintenance_depot":565312341,"recycling_centre":3413429181,"security_office":628236965,"security_office_legacy":3968355833,"trauma_centre":1127261645,"restaurant":819855005,"burger":291174617,"lemonadeKiosk":1309012221,"coaster":3353894637};
+// v0.5.523 premium art; v0.5.584 Garden Restaurant interior: only approved model fingerprints and totals updated.
+const expected={"universalToilet":3432186965,"outhouse":3194283037,"premium_restroom":2186074357,"recruitment":3703013,"research_centre":3417056125,"staff_lounge":4262138901,"staff_recreation_addon":1703074561,"staff_canteen":2770908281,"staff_restroom":773669201,"staff_training_centre":4268107373,"maintenance_depot":565312341,"recycling_centre":3413429181,"security_office":628236965,"security_office_legacy":3968355833,"trauma_centre":1127261645,"restaurant":789073173,"burger":291174617,"lemonadeKiosk":1309012221,"coaster":3353894637};
 let cases=0,values=0;
 for(const [id,parts] of Object.entries(fixtures)){
  let h=2166136261;
@@ -28,7 +28,7 @@ for(const [id,parts] of Object.entries(fixtures)){
  }
  assert.equal(h,expected[id],id+' architecture fingerprint');
 }
-assert.equal(cases,864);assert.equal(values,31236480);
+assert.equal(cases,864);assert.equal(values,36391680);
 console.log('VAL-01G architecture parity: '+cases+' captures passed.');
 
  // Rooftop fixture follow-up; the original full-building fingerprints remain authoritative.

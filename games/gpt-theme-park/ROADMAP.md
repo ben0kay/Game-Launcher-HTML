@@ -3368,6 +3368,8 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 **Partial; remaining content planned** · `imp-05`
 
+- IMP-05 Garden Restaurant interior (v0.5.586): hollow shell retains existing roof, footprint, terrace and exterior palette; central doorway is open. Static family canteen adds two tables/eight chairs, five stools, service bar, menu panels, pendants and potted plants. One authored local layout drives model positions and flat collision across terrace and hall. `ParkModelVegetation.indoorPlants` / `indoorPlant` provide leafyFloor, tabletop and floweringPot presets; reusable `hollowWall` and `barStool` recipes added. The stationary cosmetic worker uses `attendantBodyBuilder` with sharedMesh and a separate uniform/idle arm; appears on enabled immersive tiers, not Off. No staff entity, animation, purchase or NPC service changes. Geometry and collision remain visible at all quality levels; static mesh grows from 10,194 to 20,934 vertices at medium/smooth (CPU captures, not FPS). 206 isolated actual-source checks, including all rotations, 156 finite mesh captures and shared worker/plant envelopes, passed; restaurant-only intentional geometry fingerprints updated. Full CI, live visuals and FPS pending.
+
 - After Phase 4 and relevant VAL reuse/acceptance, expand shops, rides, facilities, attractions and scenery in small asset-local batches. Reuse props, uniforms, articulation and animations. Keep ORG-ASSET migration separate. Walkable areas and interactions remain optional.
 
 ### Phase 6 — Playable attractions and services (WILD-17B onward)

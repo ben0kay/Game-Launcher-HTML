@@ -3001,6 +3001,7 @@
             "title": "Phase 5 — Immersive building expansion (IPD-03)",
             "items": [
               "Partial; remaining content planned.",
+              "Garden Restaurant interior — walkable hollow dining hall, static family canteen furnishings, shared employee and three shared indoor plant presets. Existing terrace, NPC service and footprint retained; no animations or purchases. Live appearance and FPS acceptance pending.",
               "After Phase 4 and relevant VAL reuse/acceptance, expand shops, rides, facilities, attractions and scenery in small asset-local batches. Reuse props, uniforms, articulation and animations. Keep ORG-ASSET migration separate. Walkable areas and interactions remain optional."
             ]
           },

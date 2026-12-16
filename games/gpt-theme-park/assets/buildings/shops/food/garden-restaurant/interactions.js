@@ -1,7 +1,8 @@
 'use strict';
-// Open terrace only: the existing dining hall is a solid, non-walkable shell.
+// Public terrace and dining hall share one flat walkable area.
 const ParkGardenRestaurantPlay=(()=>{
  const Play=typeof ParkVisitorPlay!=='undefined'?ParkVisitorPlay:require('../../../../../ui/pov/visitor-play.js');
+ const L=typeof ParkGardenRestaurantInterior!=='undefined'?ParkGardenRestaurantInterior:require('./interior.js');
  const id='restaurant';
  function create({model,getShops,isOpen}){
   const name=model.items[id].name;
@@ -32,14 +33,11 @@ const ParkGardenRestaurantPlay=(()=>{
     (shop.access?.entry===node||shop.access?.exit===node)&&model.operationalAvailable(shop.build,!!shop.access);
   }
   function quote(candidate){
-   return {name,price:null,reason:available(candidate)?null:'Restaurant unavailable',instructions:'E to enter terrace · Free'};
+   return {name,price:null,reason:available(candidate)?null:'Restaurant unavailable',instructions:'E to enter restaurant · Free'};
   }
   function space({shop}){
-   return Play.space({mode:'walkable',frame:shop.front,entry:{x:0,y:.215,z:5.35,heading:Math.PI},
-    bounds:{minX:-8.40,maxX:8.40,minZ:1.15,maxZ:5.65},
-    obstacles:shop.def.tables.map(t=>({minX:t.x-1.49,maxX:t.x+1.49,minZ:t.z-1.49,maxZ:t.z+1.49})),
-    points:[{anchor:{x:0,y:1.8,z:1.18},action:'menu',instructions:'E to see meal price'},
-     {anchor:{x:0,y:1.8,z:5.60},exit:true,instructions:'E to leave terrace'}]});
+   return Play.space({mode:'walkable',frame:shop.front,entry:L.entry,bounds:L.bounds,
+    obstacles:L.obstacles(shop.def.tables),points:L.points});
   }
   function start(candidate){
    if(!available(candidate))return null;
@@ -48,7 +46,7 @@ const ParkGardenRestaurantPlay=(()=>{
    return {
     valid:()=>available(candidate)&&shop.build.x===x&&shop.build.z===z&&shop.build.rot===rot,
     view:()=>({name:menu?name+' · Meal price':name,price:menu?(model.guestPrice(shop.build)??shop.def.price):null,
-     instructions:'WASD to explore terrace · Esc to leave'}),
+     instructions:'WASD to explore restaurant · Esc to leave'}),
     input(action){if(action!=='menu')return false;menu=true;return true;},
     result:()=>null,cancel(){}
    };

@@ -353,11 +353,41 @@ const restaurantPlay=Play.create({providers:[restaurantProvider],paint:v=>{view=
 restaurantPlay.enter();assert(restaurantPlay.interact(restaurantPose));
 assert.equal(restaurantPlay.position.y,.215);assert(restaurantPlay.surface);
 assert(!restaurantPlay.surface.canStand(restaurantFront.x+2.25,restaurantFront.z+3.25),'table blocked');
-assert(!restaurantPlay.surface.canStand(restaurantFront.x,restaurantFront.z+.8),'solid hall blocked');
-for(let i=0;i<9;i++)ParkFreeWalk.move(restaurantPlay.position,new Set(['forward']),.15,restaurantPlay.surface);
+assert(restaurantPlay.surface.canStand(restaurantFront.x,restaurantFront.z+.8),'doorway open');
+assert(!restaurantPlay.surface.canStand(restaurantFront.x+2,restaurantFront.z+.8),'front wall blocked');
+assert(!restaurantPlay.surface.canStand(restaurantFront.x+4.65,restaurantFront.z-1.30),'indoor table blocked');
+assert(!restaurantPlay.surface.canStand(restaurantFront.x,restaurantFront.z-3.15),'bar stool blocked');
+assert(!restaurantPlay.surface.canStand(restaurantFront.x,restaurantFront.z-4.38),'counter and staff area blocked');
+for(let i=0;i<30;i++)ParkFreeWalk.move(restaurantPlay.position,new Set(['forward']),.15,restaurantPlay.surface);
+assert(restaurantPlay.position.z<restaurantFront.z-2.5,'walk through door toward bar');
 assert(restaurantPlay.interact({...restaurantPlay.position,eyeHeight:1.6}),'menu point accessible');
 restaurantPlay.update({...restaurantPlay.position,eyeHeight:1.6});
 assert.equal(view.price,M.guestPrice(restaurantBuild)??restaurantShop.def.price);
 assert.equal(view.money,50,'terrace and menu are free');
 restaurantOpen=false;restaurantPlay.step();assert.equal(restaurantPlay.position,null);
-console.log('IMP-06: hold-release high striker and free walkable restaurant terrace passed.');
+console.log('IMP-06: hold-release high striker and free walkable restaurant interior passed.');
+
+const Interior=require(root+'assets/buildings/shops/food/garden-restaurant/interior.js');
+const Plant=require(root+'assets/models/library/vegetation.js');
+const GardenModel=require(root+'assets/buildings/shops/food/garden-restaurant/model.js');
+const Geometry=require(root+'assets/models/geometry.js');
+const Props=require(root+'assets/models/library/props.js');
+for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]]){
+ const f={x:10,z:20,dx,dz},world=(x,z)=>({x:f.x+dz*x+dx*z,z:f.z-dx*x+dz*z});
+ const sp=Play.space({mode:'walkable',frame:f,entry:Interior.entry,bounds:Interior.bounds,
+  obstacles:Interior.obstacles(M.items.restaurant.service.tables),points:Interior.points});
+ assert(sp);
+ for(const [x,z] of [[0,2],[0,.81],[0,0],[0,-2.6]]){const p=world(x,z);assert(sp.surface.canStand(p.x,p.z),'clear central route');}
+ for(const [x,z] of [[2,.81],[4.65,-1.3],[0,-3.15],[7.45,-.55],[0,-4.38]]){const p=world(x,z);assert(!sp.surface.canStand(p.x,p.z),'authored collision');}
+ const p={...sp.position};for(let i=0;i<30;i++)ParkFreeWalk.move(p,new Set(['forward']),.15,sp.surface);
+ assert((p.x-f.x)*dx+(p.z-f.z)*dz<-2.5,'walkable doorway at every rotation');
+}
+const interiorVertices=[],interiorGeo=Geometry.create(()=>interiorVertices,10),interiorVisual=GardenModel.create(interiorGeo,M);
+assert.equal(interiorVisual.immersive.attachments[0].build,Props.attendantBodyBuilder(interiorGeo),'same worker mesh builder');
+for(const layer of interiorVisual.immersive.attachments){interiorVertices.length=0;layer.build();assert(interiorVertices.length>0&&interiorVertices.length/10<=3000&&interiorVertices.every(Number.isFinite));assert.equal(layer.pose,undefined,'static employee');}
+for(const [id,p] of Object.entries(Plant.indoorPlants)){
+ interiorVertices.length=0;Plant.indoorPlant(interiorGeo,id,0,0,0);
+ assert(interiorVertices.length>0&&interiorVertices.every(Number.isFinite));
+ for(let i=0;i<interiorVertices.length;i+=10)assert(interiorVertices[i+1]<=p.height+1e-6&&Math.hypot(interiorVertices[i],interiorVertices[i+2])<=p.radius+1e-6,'plant envelope '+id);
+}
+console.log('Garden Restaurant: four rotations, doorway, static employee mesh and reusable plant envelopes passed.');
