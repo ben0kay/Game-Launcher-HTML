@@ -61,3 +61,6 @@ v0.5.563: the shared upgrade drawer is an absolutely positioned sibling anchored
 
 
 Research workspace (v0.5.573): the Research Centre's existing section is placed before general condition details, with a prominent shared primary action and compact staff rows. Assigned scientists and scientists physically working are distinct counts. The research tree occupies the available viewport; its independent detail overlay retains the tree and purchase transaction without reflow. No changes to section registration or simulation.
+
+
+Research window — v0.5.575: supersedes automatic tree fullscreen in v0.5.573. All three tabs share the normal bounded dialog size (90dvh desktop / 92dvh mobile); the existing maximize button remains available on every tab. Graph/list scrolling and independent design details retained. No research or save changes. Static source checks passed; live browser and CI pending.

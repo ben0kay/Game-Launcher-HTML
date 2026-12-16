@@ -312,15 +312,12 @@
 #research-dialog .research-pending-link[hidden]{display:none}
 @media(max-width:600px){#research-dialog .research-tree-scroll{height:min(44dvh,380px)}#research-dialog .research-list .research-tree-scroll{height:auto}.research-zoom-controls small{flex-basis:100%}}
 
-/* Research workspace: only the graph scrolls in tree mode. */
-#research-dialog[open]:has(#research-panel-tree:not([hidden])){
- inset:0;margin:0;box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;
- border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;
- padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-}
-#research-dialog:has(#research-panel-tree:not([hidden])) #research-maximize{display:none}
-#research-dialog:has(#research-panel-tree:not([hidden]))>.research-header,#research-dialog:has(#research-panel-tree:not([hidden]))>.park-dialog-tabs{flex:none}
-#research-dialog:has(#research-panel-tree:not([hidden])) #research-body{flex:1;min-height:0;max-height:none;overflow:hidden;display:flex;flex-direction:column}
+/* All research tabs share one bounded window. Only an explicit maximize expands it. */
+#research-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#research-dialog[open]:not(.insight-dialog-maximized){height:90dvh}
+#research-dialog>.research-header,#research-dialog>.park-dialog-tabs{flex:none}
+#research-dialog #research-body{flex:1;min-height:0;max-height:none;overflow:auto}
+#research-dialog:has(#research-panel-tree:not([hidden])) #research-body{overflow:hidden;display:flex;flex-direction:column}
 #research-dialog #research-panel-tree:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
 #research-panel-tree>.research-explainer,#research-panel-tree>.research-controls,#research-panel-tree>.research-tree-key,#research-panel-tree>.research-zoom-controls{flex:none}
 #research-dialog #research-tree-nodes{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -357,7 +354,7 @@
 #research-building-posts [data-state=approach] .research-post-status{color:#e5c178}
 #research-building-posts [data-state=vacant] .research-post-status{color:#91a6ba}
 @media(max-width:600px){
- #research-dialog[open]:has(#research-panel-tree:not([hidden])){padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ #research-dialog[open]:not(.insight-dialog-maximized){height:92dvh}
  #research-dialog #research-panel-tree .research-explainer{display:none}
  #research-dialog #research-panel-tree .research-controls{gap:4px}
  #research-dialog #research-panel-tree .research-controls label{font-size:10px;flex:1;min-width:0}

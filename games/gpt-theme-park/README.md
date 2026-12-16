@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.574
+# GPT Theme Park — v0.5.575
+
+Research window — v0.5.575: supersedes automatic tree fullscreen in v0.5.573. All three tabs share the normal bounded dialog size (90dvh desktop / 92dvh mobile); the existing maximize button remains available on every tab. Graph/list scrolling and independent design details retained. No research or save changes. Static source checks passed; live browser and CI pending.
 
 IMP-04 review (v0.5.574, 69482ba): focused visitor-play and startup tests passed in CI run 49686202941; Pages deployment succeeded, overall CI failed. Independent actual-source JS checks passed 24 assertions across four cardinal rotations. Authoring contract now distinguishes rectangular single-level walkable areas, internal actions (not nested sessions), explicit provider registration, existing free-walking render intent, and deferred replacement meshes/public boarding. Malformed frame/look values need shared defensive validation before broad expansion. Live browser, dense park and FPS acceptance remain pending. Documentation only.
 
