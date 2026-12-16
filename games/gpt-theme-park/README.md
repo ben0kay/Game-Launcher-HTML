@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.617
+# GPT Theme Park — v0.5.618
+
+Visitor Brain Simulation — v0.5.618: Debug → Profiler offers Original and Optimized (5 Hz) under the Astra switch. `simulation/visitors/brain.js` owns transient deadlines and staggered needs in the existing visitor loop. Original movement cadence and the save format are preserved.
 
 ACCESS-01A — v0.5.617: shared access markers and best-effort starter plaza paving for new and relocated frontage buildings. Existing ride ports and queues remain separate; markers identify current frontage candidates rather than overriding live routing. Reuse compatible public paving, do not overwrite obstructed or incompatible tiles, and charge normal paving costs. ACCESS-01B remains planned: unify actual admission/egress and centered frontage selection without changing local queues, ride queue requirements or existing saves.
 

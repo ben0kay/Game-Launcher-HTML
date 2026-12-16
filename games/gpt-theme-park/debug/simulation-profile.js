@@ -22,6 +22,8 @@ const ParkSimulationProfile=(()=>{
   Object.freeze({"id":"visitor.weather","label":"Weather exposure","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.security-comfort","label":"Security discomfort","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.needs","label":"Core needs / deferred needs","kind":"timing","mode":"sampled","group":"visitor"}),
+  Object.freeze({id:'visitor.needs-execution',label:'Needs integration executed within the sampled routine scope',kind:'timing',mode:'sampled',group:'visitor'}),
+  Object.freeze({id:'visitor.environment',label:'Cached environmental exposure (optimized brain)',kind:'timing',mode:'sampled',group:'visitor'}),
   Object.freeze({"id":"visitor.security-observe","label":"Security observation","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.weather-decision","label":"Weather purchase eligibility","kind":"timing","mode":"sampled","group":"visitor"}),
   Object.freeze({"id":"visitor.departure","label":"Departure checks","kind":"timing","mode":"sampled","group":"visitor"}),

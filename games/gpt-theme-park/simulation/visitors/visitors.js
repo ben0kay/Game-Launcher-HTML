@@ -15,6 +15,7 @@ const ParkVisitors=(()=>{
  const EnvironmentExposure=typeof ParkEnvironmentExposure!=='undefined'?ParkEnvironmentExposure:require('./environment-exposure.js');
  const QueuePatience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./queue-patience.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
+ const Brain=typeof ParkVisitorBrain!=='undefined'?ParkVisitorBrain:require('./brain.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const Rating=typeof ParkRating!=='undefined'?ParkRating:require('../progression/park-rating.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
@@ -220,7 +221,11 @@ const ParkVisitors=(()=>{
   let lastDeparture=null,departureMood=0,visitDurationSum=0,visitDurationSamples=0;
   const sources=cleanliness?.connectWaste();
   const demand=Facilities.createDemand(),bins=WasteBins.create(M,sources?.bin),groundMess=GroundMess.create(M,park,sources?.ground);
-  const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent:g=>parkOpen()&&tryUrgent(g)});
+  const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent(g){
+   if(!parkOpen())return false;
+   if(g.brain)brain.flush(g,'decision');
+   return tryUrgent(g);
+  }});
   const sickness=Sickness.create({model:M,mess:groundMess,network:()=>net,applyMood:(g,delta)=>Needs.applyEvent(g,{moodBonus:delta}),canHold:g=>!incidents?.held(g)&&!waste.isEating(g)});
   let currentWeather=M.weather?.types[park?.weather?.id]??null;
   const rainwear=Merchandise.createWeatherDecisions();rainwear.setWeather(currentWeather);
@@ -273,6 +278,7 @@ const ParkVisitors=(()=>{
    if(root!==undefined){
     Object.assign(g,center(root),{node:root,target:null,previous:-1});
    }else{
+    if(g.brain)brain.leave(g);
     g.inside=false;onGateCrossing(false);recordDeparture(g);
    }
   }
@@ -285,7 +291,7 @@ const ParkVisitors=(()=>{
     const entry=row.entry<M.KEY_COUNT?row.entry:net.roots[0]??0;
     const guest=make(net.roots[0]??entry,undefined,true,row);
     Object.assign(guest,center(entry),{inside:true,stage:'wandering',node:row.entry,target:null,previous:-1});
-    if(medical.register(guest,{source:row.source,severity:row.severity},row))guests.push(guest);
+    if(medical.register(guest,{source:row.source,severity:row.severity},row))appendGuest(guest);
    }
   }
   const influence=incidents?.coverage.influence??(enableEntertainment?
@@ -326,7 +332,14 @@ const ParkVisitors=(()=>{
   const outsideDestination={x:0,z:0};
   let reuseWalkingRecords=true;
   let randomRoutes=true,profileCursor=0,routineHz=0;
-  const routineMetrics={calls:0,flushes:0,deferred:0};
+  let optimizedBrain=false,terminalGuests=false;
+  const brain=Brain.create(Needs,Calendar,()=>{terminalGuests=true;});
+  const needsCauses=Brain.flushCauses;
+  const routineMetrics={calls:0,flushes:0,deferred:0,...Object.fromEntries(needsCauses.map(cause=>[cause,0]))};
+  function appendGuest(g){
+   if(optimizedBrain)brain.enable(g);
+   guests.push(g);
+  }
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge,syntheticWalkIn=false,restored=null){
    const snapshot=restored?.patient;
@@ -391,7 +404,7 @@ const ParkVisitors=(()=>{
      if(!group)families.set(v.id,group=new Set());
      group.add(g);
     }
-    if(security){security.reserve(g,v,OUTSIDE)}else if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
+    if(security){security.reserve(g,v,OUTSIDE)}else if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));appendGuest(g);
    }
    if(v.type==='car')carGroups.set(v.id,v.count);
    return v.count;
@@ -448,7 +461,7 @@ const ParkVisitors=(()=>{
      Object.assign(g,center(root),{stage:'wandering',inside:true,node:root,target:null,thinkIn:0});
      arrivals++;onGateCrossing(true);
     }
-    guests.push(g);
+    appendGuest(g);
    }
    return n;
   }
@@ -464,7 +477,7 @@ const ParkVisitors=(()=>{
     const g=make(node,undefined,true,{patientId:data.id,patient:data.patient,population:data});
     Population.pose(g,data.position);
     Object.assign(g,{inside:true,stage:'wandering',entranceDecision:'admitted'});
-    guests.push(g);
+    appendGuest(g);
    }
   }
   const activities=createActivityPlanner();
@@ -508,7 +521,8 @@ const ParkVisitors=(()=>{
     if(parkOpen()&&!g.departureReason&&medical.register(g,{source:{type:'debug'},severity}))return;
    }
    // Decisions use needs accrued through the current movement step.
-   if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
+   if(optimizedBrain)brain.flush(g,'decision');
+   else if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
    activeMechanics?.count('visitor.node-decisions');
    chooseNextBase(g);
    // Only replace a canonical next hop chosen by a public route. Never change
@@ -528,7 +542,7 @@ const ParkVisitors=(()=>{
    if(g.stage==='leaving'){
     if(!(net.distance[g.node]>=0)){blockedDepartures.add(g);return}
     blockedDepartures.delete(g);
-    if(net.distance[g.node]===0){g.stage='outside';if(g.inside){g.inside=false;delete g.waste;onGateCrossing(false)}g.target=null;const exit=exitEntrances.get(g.node);
+    if(net.distance[g.node]===0){g.stage='outside';if(g.inside){if(optimizedBrain)brain.leave(g);g.inside=false;delete g.waste;onGateCrossing(false)}g.target=null;const exit=exitEntrances.get(g.node);
     if((g.securityReturn||g.returnWalk)&&exit===M.MAP.entrances[0]){g.external=g.securityReturn??g.returnWalk;g.externalIndex=0}
     else if(security&&exit===M.MAP.entrances[0]&&g.walkInOutsideZ===undefined){g.external=security.exitRoute(outsideZ(g),g.id);g.externalIndex=0}
     else if(exit&&exit.side!=='south'){const p=center(g.node);g.external=[{x:p.x+exit.dx*7,z:p.z+exit.dz*7}];g.externalIndex=0}
@@ -617,7 +631,7 @@ const ParkVisitors=(()=>{
   }
   function recordDeparture(g){
    sickness.cancel(g);
-   if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
+   if(!optimizedBrain)Needs.flushRoutine(g);
    g.stage='gone';
    if(g.entranceDecision==='unaffordable'||g.entranceDecision==='closed'||g.entranceDecision==='abandoned')return;
    departures++;departureMood+=g.mood;
@@ -642,16 +656,62 @@ const ParkVisitors=(()=>{
    const recovery=recoveryStatus(g,service,open&&parkOpen(),balance);
    g.departureReason=departureDecision(g,service,open,random,balance,recovery);
   }
-  function step(dt,prof,detailed=false,requestedHz=0,movementHz=0){
+  function trackDirt(g,drain,dt,probe){
+   if(drain<=0){g.dirtyExposure=0;return;}
+   const minutes=Calendar.toParkMinutes(dt);
+   if(probe){probe.count('visitor.cleanliness-positive');probe.count('visitor.cleanliness-loss',drain*minutes);}
+   g.dirtyExposure=(g.dirtyExposure??0)+minutes;
+   if(g.dirtyExposure>=2){
+    Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
+    g.dirtyExposure=0;
+   }
+  }
+
+  function checkBrainDeparture(g,dt,open,activity){
+   const b=brain.visit(g),threshold=balance.criticalThreshold;
+   if(g.criticalNeed||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold){
+    const need=criticalNeed(g,threshold);
+    g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;g.criticalNeed=need;
+   }
+   if(g.departureReason||g.stage==='leaving'||!brain.departureDue(g,b,open))return;
+   const visit=g.visitTime,elapsed=visit-g.lastDepartureCheck;
+   if(elapsed+1e-6<balance.checkSeconds){
+    brain.scheduleDeparture(b,balance.checkSeconds-elapsed);
+    return;
+   }
+   brain.flush(g,'departure');
+   const interval=departureInterval(g,open,balance);
+   if(elapsed+1e-6<interval){
+    brain.scheduleDeparture(b,Math.min(interval-elapsed,balance.maxVisit-visit),
+     g.mood>=balance.veryHappyMood?balance.veryHappyMood:balance.happyMood);
+    return;
+   }
+   g.lastDepartureCheck=visit;brain.scheduleDeparture(b,balance.checkSeconds);
+   const service=activity?.departureService?.(g)??null;
+   const recovery=recoveryStatus(g,service,open&&parkOpen(),balance);
+   g.departureReason=departureDecision(g,service,open,random,balance,recovery);
+  }
+
+  function step(dt,prof,detailed=false,requestedHz=0,movementHz=0,requestedBrain=false){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
    // A single existing traversal reconciles any pending distance on live switches.
    movementSession=movementHz>0||moveHz>0;
    moveHz=movementHz;
    profileWalking=!!prof;
    if(movementSession||profileWalking)cadence.begin(dt,moveHz,profileWalking);
-   routineMetrics.calls=0;routineMetrics.flushes=0;routineMetrics.deferred=0;
-   // Flush before providers run when the owner changes or restores a mode.
-   if(routineHz!==requestedHz){if(routineHz)for(const g of guests){Needs.flushRoutine(g);g.routineNeeds=null}routineHz=requestedHz;}
+   if(prof)for(const key in routineMetrics)routineMetrics[key]=0;
+   const leavingBrainMode=optimizedBrain&&!requestedBrain;
+   if(optimizedBrain||requestedBrain)brain.countWith(prof?routineMetrics:null);
+   // Reconcile existing clocks before any providers run under the new mode.
+   if(optimizedBrain!==requestedBrain||routineHz!==requestedHz){
+    for(const g of guests){
+     if(g.routineNeeds){Needs.flushRoutine(g);g.routineNeeds=null;}
+     if(leavingBrainMode)brain.disable(g,'switch');
+     if(!optimizedBrain&&requestedBrain)brain.enable(g);
+    }
+    optimizedBrain=requestedBrain;routineHz=requestedHz;
+   }
+   if(optimizedBrain)brain.begin(dt);
    const visitorTuning=getDeveloperTuning();
    const mechanics=prof?.simulation;
    const capture=prof?.recording?prof:null;
@@ -672,7 +732,7 @@ const ParkVisitors=(()=>{
     transport.tick(dt,{room:arrivalDemand?Infinity:Math.max(0,activeCap-guests.length),admissionRoom:security?.freeCount??Infinity,gate:screeningOpen,
      unload,groupPresent:id=>carGroups.has(id)});
    }
-   else {const roots=arrivalRoots();spawnClock=open?spawnClock+dt:0;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;guests.push(make(pick(roots),undefined,true))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
+   else {const roots=arrivalRoots();spawnClock=open?spawnClock+dt:0;if(open&&roots.length&&guests.length<activeCap&&spawnClock+1e-9>=walkInInterval){spawnClock=0;appendGuest(make(pick(roots),undefined,true))}else if(!roots.length)spawnClock=Math.min(spawnClock,walkInInterval);}
    const populationAfterArrivals=capture?guests.length:0;
    prof?.end('visitorArrivals',arrivalMark);
    const activityMark=prof?.mark();sickness.advance(dt);activities.tick(dt,open,mechanics);
@@ -689,12 +749,17 @@ const ParkVisitors=(()=>{
     const detail=detailProf&&((processed&31)===sampleOffset)?detailProf:null;
     if(prof)processed++;
     let detailMark=detail?.mark();if(detail)sampled++;
-    if(g.cooldown!==0)g.cooldown=Math.max(0,g.cooldown-dt);
+    if(optimizedBrain){
+     brain.enter(g);
+     if(g.stage==='gone')continue;
+    }else{
+     if(g.cooldown!==0)g.cooldown=Math.max(0,g.cooldown-dt);
      if(g.rideDecisionCooldown>0)g.rideDecisionCooldown=Math.max(0,g.rideDecisionCooldown-dt);
-    if(g.recreationCooldown>0)g.recreationCooldown=Math.max(0,g.recreationCooldown-dt);
-    if(g.fullRideCooldown!==0)g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
-    if(g.shopCooldown!==0)g.shopCooldown=Math.max(0,g.shopCooldown-dt);
-    if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);
+     if(g.recreationCooldown>0)g.recreationCooldown=Math.max(0,g.recreationCooldown-dt);
+     if(g.fullRideCooldown!==0)g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
+     if(g.shopCooldown!==0)g.shopCooldown=Math.max(0,g.shopCooldown-dt);
+     if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);
+    }
     let activity=activities.forStage(g.stage);
     const needsProfile=g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
@@ -702,42 +767,62 @@ const ParkVisitors=(()=>{
     let probeMark;
     if(g.securityDiscomfort){probeMark=probe?.mark();incidents?.updateComfort(g);probe?.end('visitor.security-comfort',probeMark);}
     probeMark=probe?.mark();
-    // Cache physical tile rates; activity eligibility and elapsed effects remain live.
-    const exposure=environmentExposure.update(g);
-    const rates=routineHz?environmentExposure.routineRates(g,needsProfile,exposure,rainActive,Needs.environmentRate):null;
-    const scenery=routineHz?(rates?.routineScenery??0):environmentExposure.sceneryRate(g,needsProfile,exposure);
-    probe?.end('visitor.scenery',probeMark);
-    if(probe&&scenery>0)probe.count('visitor.scenery-positive');
-    probeMark=probe?.mark();
-    let environmentLoss=rainActive?(routineHz?(rates?.routineRain??0):Needs.environmentRate('rain',g,needsProfile))*Calendar.toParkMinutes(dt):0;
-    probe?.end('visitor.weather',probeMark);
-    if(probe&&environmentLoss>0)probe.count('visitor.weather-loss',environmentLoss);
-    probeMark=probe?.mark();
-    const drain=routineHz?(rates?.routineDrain??0):environmentExposure.cleanlinessRate(g,needsProfile,exposure);
-    if(drain>0){
-     const minutes=Calendar.toParkMinutes(dt);
-     environmentLoss+=drain*minutes;
-     if(probe){probe.count('visitor.cleanliness-positive');probe.count('visitor.cleanliness-loss',drain*minutes);}
-     g.dirtyExposure=(g.dirtyExposure??0)+minutes;
-     if(g.dirtyExposure>=2){
-      Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
-      g.dirtyExposure=0;
-     }
-    }else if(g.dirtyExposure)g.dirtyExposure=0;
-    probe?.end('visitor.cleanliness',probeMark);probeMark=probe?.mark();
-    if(routineHz&&needsProfile!==null){
-     // Critical need timing remains per-step near the departure threshold.
+    if(optimizedBrain){
+     const rates=needsProfile===null?null:environmentExposure.brainRates(g,needsProfile,rainActive?currentWeather:null,Needs.environmentRate,Calendar.toParkMinutes);
+     probe?.end('visitor.environment',probeMark);
+     if(probe&&rates?.brainScenery>0)probe.count('visitor.scenery-positive');
+     if(probe&&rates?.brainRain>0)probe.count('visitor.weather-loss',rates.brainRain*Calendar.toParkMinutes(dt));
+     probeMark=probe?.mark();
+     const drain=rates?.brainDrain??0;
+     if(brain.dirtyExposure(g,drain>0))Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
+     if(probe&&drain>0){probe.count('visitor.cleanliness-positive');probe.count('visitor.cleanliness-loss',drain*Calendar.toParkMinutes(dt));}
+     probe?.end('visitor.cleanliness',probeMark);
+     probeMark=probe?.mark();
      const threshold=balance.criticalThreshold-2;
-     const urgent=!open||!!g.departureReason||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold;
-     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics,needsProfile,environmentLoss,visitorTuning);
+     let force=null;
+     if(needsProfile!==null){
+      if(!open||g.departureReason)force='closing';
+      else if(g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold)force='critical';
+      else if(g.stage===Medical.stage||g.queueEntertainment||g.securityDiscomfort)force='managed';
+     }
+     brain.integrate(g,needsProfile,rates?.brainScenery??0,rates?.brainLoss??0,visitorTuning,force,probe);
+     probe?.end('visitor.needs',probeMark);
     }else{
-     if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
-     if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery,environmentLoss,null,undefined,undefined,null,visitorTuning);if(prof)routineMetrics.calls++}
+     // Cache physical tile rates; activity eligibility and elapsed effects remain live.
+     const exposure=environmentExposure.update(g);
+     const rates=routineHz?environmentExposure.routineRates(g,needsProfile,exposure,rainActive,Needs.environmentRate):null;
+     const scenery=routineHz?(rates?.routineScenery??0):environmentExposure.sceneryRate(g,needsProfile,exposure);
+     probe?.end('visitor.scenery',probeMark);
+     if(probe&&scenery>0)probe.count('visitor.scenery-positive');
+     probeMark=probe?.mark();
+     let environmentLoss=rainActive?(routineHz?(rates?.routineRain??0):Needs.environmentRate('rain',g,needsProfile))*Calendar.toParkMinutes(dt):0;
+     probe?.end('visitor.weather',probeMark);
+     if(probe&&environmentLoss>0)probe.count('visitor.weather-loss',environmentLoss);
+     probeMark=probe?.mark();
+     const drain=routineHz?(rates?.routineDrain??0):environmentExposure.cleanlinessRate(g,needsProfile,exposure);
+     if(drain>0)environmentLoss+=drain*Calendar.toParkMinutes(dt);
+     if(drain>0||g.dirtyExposure)trackDirt(g,drain,dt,probe);
+     probe?.end('visitor.cleanliness',probeMark);probeMark=probe?.mark();
+     if(routineHz&&needsProfile!==null){
+      // Critical need timing remains per-step near the departure threshold.
+      const threshold=balance.criticalThreshold-2;
+      const urgent=!open||!!g.departureReason||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold;
+      Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics,needsProfile,environmentLoss,visitorTuning);
+     }else{
+      if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
+      if(needsProfile!==null){
+       const executionMark=probe?.mark();
+       Needs.tick(g,dt,needsProfile,scenery,environmentLoss,null,undefined,undefined,null,visitorTuning);
+       probe?.end('visitor.needs-execution',executionMark);
+       if(prof)routineMetrics.calls++;
+      }
+     }
+     probe?.end('visitor.needs',probeMark);
     }
-    probe?.end('visitor.needs',probeMark);
     detail?.end('visitorNeeds',detailMark);detailMark=detail?.mark();
     if(g.stage===Medical.stage){
-     g.visitTime+=dt;
+     if(optimizedBrain){brain.visit(g);brain.holdThought(g);}
+     else g.visitTime+=dt;
      if(movementSession)cadence.invalidate(g);
      continue;
     }
@@ -751,7 +836,8 @@ const ParkVisitors=(()=>{
      let abandon=false;
      if(screeningOpen&&s.elapsed>=s.nextCheck){
       s.nextCheck=s.elapsed+balance.checkSeconds;
-      if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
+      if(optimizedBrain)brain.flush(g,'departure');
+      else if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
       const reason=departureDecision({...g,visitTime:s.elapsed,visitLength:Infinity},null,true,random,balance);
       // Security is a mandatory entry process, not a discretionary ride queue.
       // Keep ordinary departure safeguards, but never roll queue patience here.
@@ -779,7 +865,10 @@ const ParkVisitors=(()=>{
       g.departureReason='parkClosed';
       releases--;
      }
-     probeMark=probe?.mark();checkDeparture(g,dt,gateAdmission?true:open,activity);probe?.end('visitor.departure',probeMark);
+     probeMark=probe?.mark();
+     if(optimizedBrain)checkBrainDeparture(g,dt,gateAdmission?true:open,activity);
+     else checkDeparture(g,dt,gateAdmission?true:open,activity);
+     probe?.end('visitor.departure',probeMark);
      if(entertainersActive&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0)){
       probeMark=probe?.mark();entertainment.observeDue(g,encounterMinute(),g.stage==='wandering'||activity?.headingStage===g.stage,departureInterval(g,open,balance));probe?.end('visitor.entertainment',probeMark);
      }
@@ -799,7 +888,7 @@ const ParkVisitors=(()=>{
      }
     }
     detail?.end('visitorDeparture',detailMark);
-    if(activity&&activity.headingStage!==g.stage){if(movementSession)cadence.invalidate(g);continue;}
+    if(activity&&activity.headingStage!==g.stage){if(optimizedBrain)brain.holdThought(g);if(movementSession)cadence.invalidate(g);continue;}
     detailMark=detail?.mark();
     if(g.stage==='leaving'&&g.target!==null&&!(net.distance[g.target]>=0)){
      g.target=null;blockedDepartures.add(g);
@@ -815,7 +904,11 @@ const ParkVisitors=(()=>{
     move(g,dt);
     if(movementMark!==null){prof.end('walkingSample',movementMark);prof.count('walkingTimingSamples',1);}
     detail?.end('visitorMove',detailMark);detailMark=detail?.mark();
-    g.thinkIn-=dt;if(g.thinkIn<=0){if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
+    if(optimizedBrain){
+     if(brain.thoughtDue(g)){brain.flush(g,'thought');g.thinkIn=rnd(.9,1.8);g.thought=thought(g);}
+    }else{
+     g.thinkIn-=dt;if(g.thinkIn<=0){if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
+    }
     detail?.end('visitorThought',detailMark);
    }
    prof?.end('visitorLoop',loopMark);
@@ -831,9 +924,28 @@ const ParkVisitors=(()=>{
    }
    const cleanupMark=prof?.mark();
    const populationBeforeCleanup=capture?guests.length:0;
-   // Providers can mark guests gone, including ones visited earlier in the loop.
-   // Check the final population rather than relying solely on movement events.
-   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);blockedDepartures.delete(g);sickness.cancel(g);if(pendingMedical?.guest===g)pendingMedical=null;security?.release(g);incidents?.removeGuest(g);if(g.family){const members=families.get(g.groupId);members?.delete(g);if(!members?.size)families.delete(g.groupId)}if(g.arrivalType==='car'&&carGroups.has(g.groupId)){const remaining=carGroups.get(g.groupId)-1;if(remaining>0)carGroups.set(g.groupId,remaining);else carGroups.delete(g.groupId)}onVisitorRemoved?.(g);return false});
+   // Only terminal transitions trigger ordered compaction in optimized mode.
+   if(optimizedBrain?terminalGuests:guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{
+    if(g.stage!=='gone')return true;
+    if(optimizedBrain)brain.disable(g,'removal');
+    else if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
+    blockedDepartures.delete(g);sickness.cancel(g);
+    if(pendingMedical?.guest===g)pendingMedical=null;
+    security?.release(g);incidents?.removeGuest(g);
+    if(g.family){
+     const members=families.get(g.groupId);members?.delete(g);
+     if(!members?.size)families.delete(g.groupId);
+    }
+    if(g.arrivalType==='car'&&carGroups.has(g.groupId)){
+     const remaining=carGroups.get(g.groupId)-1;
+     if(remaining>0)carGroups.set(g.groupId,remaining);
+     else carGroups.delete(g.groupId);
+    }
+    onVisitorRemoved?.(g);
+    return false;
+   });
+   terminalGuests=false;
+   if(optimizedBrain||leavingBrainMode)brain.end();
    prof?.end('visitorCleanup',cleanupMark);
    if(capture){
     const added=populationAfterArrivals-populationBefore,removed=populationBeforeCleanup-guests.length;
@@ -853,11 +965,18 @@ const ParkVisitors=(()=>{
    if(prof?.count&&entertainment){
     const m=entertainment.metrics;prof.count('entertainmentQueries',m.queries);prof.count('entertainmentEncounters',m.encounters);prof.count('entertainmentCandidates',m.candidates);
    }
+   if(capture&&(optimizedBrain||routineMetrics.switch))for(const cause of needsCauses){
+    capture.count('visitorNeeds_'+cause,routineMetrics[cause]);
+   }
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
-  function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0,astraOptimization=true){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);if(entertainment&&park)entertainmentMinutes=park.minutes;
+  function tick(dt,prof,varyRoutes=true,detailed=false,brainMode=0,movementHz=0,astraOptimization=true){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;
+   const requestedHz=Balance.routineNeedsHz(brainMode);
+   if(entertainment&&park)entertainmentMinutes=park.minutes;
    const astraEnabled=astraOptimization!==false;
-   // Reuse lowered tail cost under Original needs. Keep the batched path.
+   const requestedBrain=astraEnabled&&brainMode==='optimized';
+   // The optimized brain owns timestamps independently of waypoint records.
+   // Numeric frequencies remain available to existing simulation-only callers.
    reuseWalkingRecords=astraEnabled&&!requestedHz;
    rides.setAstraOptimization?.(astraEnabled);
    shops.setAstraOptimization(astraEnabled);
@@ -873,7 +992,7 @@ const ParkVisitors=(()=>{
     left-=slice;
     // Committed events use the end of this slice before the app advances the frame clock.
     if(utilities&&park)meteredMinute=park.minutes+Calendar.toParkMinutes(interval-left);
-    step(slice,prof,detailed,requestedHz,requestedMovement);
+    step(slice,prof,detailed,requestedHz,requestedMovement,requestedBrain);
     if(entertainment)entertainmentMinutes+=Calendar.toParkMinutes(slice);
    }}finally{activeMechanics=null;meteredMinute=undefined}}
   function stats(includeRating=false,includeInsights=false){

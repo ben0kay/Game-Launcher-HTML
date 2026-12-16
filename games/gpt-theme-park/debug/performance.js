@@ -11,9 +11,10 @@ const ParkPerformance=(()=>{
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',...frameLabels,other:'Unattributed frame work'};
  const flagLabels={astraOptimization:'Astra Optimization',simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',simulationMechanicsProfiling:'Detailed simulation mechanics (10s capture only)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
- const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../simulation/visitors/behaviour-settings.js');
+ const Brain=typeof ParkVisitorBrain!=='undefined'?ParkVisitorBrain:require('../simulation/visitors/brain.js');
+ const needsCauses=Brain.flushCauses;
  const MovementFrequency=typeof ParkWalkingFrequency!=='undefined'?ParkWalkingFrequency:require('../simulation/visitors/walking-frequency.js');
- const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorNeedsHz:0,visitorMovementHz:0,movementInterpolation:true});
+ const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorBrainMode:'original',visitorMovementHz:0,movementInterpolation:true});
  const empty=()=>Object.fromEntries([...keys,...breakdownKeys,...visitorBreakdownKeys,...visitorSampleKeys].map(k=>[k,0]));
  // Nested timings are made exclusive per callback, not by subtracting rounded report averages.
  function exclusive(times){
@@ -24,7 +25,7 @@ const ParkPerformance=(()=>{
  }
  const rebuildKeys=['ride','queue','access','static','water','details','pathFx','coasterArt'];
  const slowCounters=['visitorSteps','visitorUpdates','visitorArrivals','visitorDepartures','visitorsAdded','visitorsRemoved',
-  'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','uploadBytes','gpuTemplateUploadBytes',
+  ...needsCauses.map(cause=>'visitorNeeds_'+cause),'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','uploadBytes','gpuTemplateUploadBytes',
   'gpuInstanceUploadBytes','gpuInstanceUploadCalls','cpuInstances','cpuFallbackInstances','gpuFallbackDraws','gpuUnavailable',
   'hudRefreshes','staticChunksRebuilt','staticChunksRemoved','staticProfileChunksRebuilt','animationDispatchChecks','animationDispatchSkipped','animationCandidateSyncChecks'];
  const frameCounters=[...slowCounters,...rebuildKeys.map(key=>key+'Rebuilds')];
@@ -75,6 +76,7 @@ const ParkPerformance=(()=>{
    animationDispatch:{checks:sum(samples,s=>s.animationDispatchChecks??0),skipped:sum(samples,s=>s.animationDispatchSkipped??0),syncChecks:sum(samples,s=>s.animationCandidateSyncChecks??0)},
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    visitorBreakdownMs:Object.fromEntries(visitorBreakdownKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])),visitorSampledMs:sum(samples,s=>s.visitorSampledPeople??0)>0?Object.fromEntries(visitorSampleKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])):null,entertainmentQueries:sum(samples,s=>s.entertainmentQueries??0),entertainmentEncounters:sum(samples,s=>s.entertainmentEncounters??0),entertainmentCandidates:sum(samples,s=>s.entertainmentCandidates??0),entertainmentPeakQueriesPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentQueries??0),0),entertainmentPeakEncountersPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentEncounters??0),0),visitorSteps:sum(samples,s=>s.visitorSteps??0),visitorUpdates:sum(samples,s=>s.visitorUpdates??0),visitorSampledPeople:sum(samples,s=>s.visitorSampledPeople??0),visitorNeedsCalls:sum(samples,s=>s.visitorNeedsCalls??0),visitorNeedsFlushes:sum(samples,s=>s.visitorNeedsFlushes??0),visitorNeedsDeferred:sum(samples,s=>s.visitorNeedsDeferred??0),visitorCpuMsPerStep:round(sum(samples,s=>Math.max(0,(s.times?.visitors??0)-(s.times?.activities??0)))/Math.max(1,sum(samples,s=>s.visitorSteps??0))),
+   visitorNeedsForced:Object.fromEntries(needsCauses.map(cause=>[cause,sum(samples,s=>s['visitorNeeds_'+cause]??0)])),
    visitorMovement:{
     selectedHz:latest?.movementSelectedHz??0,interpolation:!!latest?.movementInterpolation,
     effectiveHz:round(sum(samples,s=>s.movementEffectiveUpdates??0)/Math.max(.001,sum(samples,s=>s.movementEligibleTime??0))),
@@ -193,15 +195,21 @@ const ParkPerformance=(()=>{
    const row=el('label'),check=el('input');check.type='checkbox';check.checked=flags[key];checks[key]=check;
    if(key==='astraOptimization'){row.style.gridColumn='1/-1';check.title='Master A/B switch for all implemented ASTRA-PERF runtime optimizations. Off restores their original behavior; profiler diagnostics remain available.';}
    if(key==='simulationMechanicsProfiling'){check.disabled=!Mechanics;check.title='Temporary diagnostic capture: sampled visitor and exact staff scopes, no gameplay changes. Applies at the next Record 10s.';}
-   check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;invalidate()});row.append(check,el('span',label));toggles.append(row);
+   check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;if(key==='astraOptimization')displayBrain();invalidate()});row.append(check,el('span',label));toggles.append(row);
   }
   const needsRow=el('label'),needsSelect=el('select');
-  needsSelect.setAttribute('aria-label','Visitor needs and routine checks frequency');
-  needsSelect.title='Experimental: batches routine needs and mood at the selected frequency, reuses environmental eligibility on unchanged tiles/activity, and skips premature departure preparation. Original retains every-step processing. Movement, critical needs, service events and activity timers stay immediate.';
-  for(const hz of Balance.routineNeedsHzOptions){const option=el('option',hz===0?'Original (every step)':hz+' Hz');option.value=String(hz);needsSelect.append(option)}
-  needsSelect.value=String(flags.visitorNeedsHz);
-  needsSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorNeedsHz=Balance.routineNeedsHz(Number(needsSelect.value));needsSelect.value=String(flags.visitorNeedsHz);invalidate()});
-  needsRow.append(el('span','Visitor needs & routine checks frequency'),needsSelect);toggles.append(needsRow);
+  needsSelect.setAttribute('aria-label','Visitor Brain Simulation');
+  needsSelect.title='Optimized mode updates routine needs at 5 Hz, with immediate updates for critical needs and gameplay events. Astra Optimization must be on.';
+  for(const [value,label] of [['original','Original'],['optimized','Optimized (5 Hz)']]){
+   const option=el('option',label);option.value=value;needsSelect.append(option);
+  }
+  function displayBrain(){
+   needsSelect.disabled=!flags.astraOptimization;
+   needsSelect.value=flags.astraOptimization?flags.visitorBrainMode:'original';
+  }
+  displayBrain();
+  needsSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorBrainMode=Brain.mode(needsSelect.value);displayBrain();invalidate()});
+  needsRow.append(el('span','Visitor Brain Simulation'),needsSelect);toggles.append(needsRow);
   const movementRow=el('label'),movementSelect=el('select'),interpolationRow=el('label'),interpolationCheck=el('input');
   movementSelect.setAttribute('aria-label','Visitor movement frequency');
   for(const hz of MovementFrequency.options){const o=el('option',hz?hz+' Hz':'Original (every step)');o.value=String(hz);movementSelect.append(o)}
@@ -223,7 +231,7 @@ const ParkPerformance=(()=>{
   pageSelect.addEventListener('change',()=>{if(!enabled())return;flags.gpuAtlasPageSize=gpuBudget.pageSizeOption(Number(pageSelect.value));pageSelect.value=String(flags.gpuAtlasPageSize);invalidate()});
   pageRow.append(el('span','GPU atlas page capacity'),pageSelect);toggles.append(pageRow);
   const restore=el('button','Restore default switches');restore.type='button';
-  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);needsSelect.value=String(flags.visitorNeedsHz);displayMovement()}
+  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);displayBrain();displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
   host.append(mode,summary,gpuSummary,actions,table,counters,toggles,notice);
   function reset(){liveEnabled=false;visible=false;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}

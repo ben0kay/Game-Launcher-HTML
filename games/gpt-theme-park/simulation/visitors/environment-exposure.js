@@ -12,7 +12,9 @@ const ParkEnvironmentExposure=(()=>{
    if(cached&&cached.x===x&&cached.z===z)return cached;
    if(!cached)cached=guest.environmentExposure={x:NaN,z:NaN,scenery:0,drain:0};
    const key=Number.isFinite(x)&&Number.isFinite(z)&&model.inside(x,z)?model.tileKey({x,z}):-1;
-   cached.x=x;cached.z=z;cached.routineProfile=undefined;
+   cached.x=x;cached.z=z;cached.routineProfile=cached.brainProfile=undefined;
+   cached.minX=x*tileSize;cached.maxX=(x+1)*tileSize;
+   cached.minZ=z*tileSize;cached.maxZ=(z+1)*tileSize;
    cached.scenery=scenery.atTile(key);
    cached.drain=cleanliness?.visitorDrainAtTile(guest,key)??0;
    return cached;
@@ -45,7 +47,26 @@ const ParkEnvironmentExposure=(()=>{
    cached.routineRainActive=rainActive;
    return cached;
   }
-  return {update,sceneryRate,cleanlinessRate,routineRates};
+  function brainRates(guest,profile,weather,rainRate,toMinutes){
+   const previous=guest.environmentExposure;
+   // Walking and activity-owned poses share the same physical tile bounds.
+   const cached=guest.inside&&previous&&guest.x>=previous.minX&&guest.x<previous.maxX&&
+    guest.z>=previous.minZ&&guest.z<previous.maxZ?previous:update(guest);
+   if(!cached)return null;
+   const stage=cached.drain||weather?guest.stage:null;
+   const covered=weather&&!!guest.rainwearEquipped,paired=weather&&!!guest.shopPair,walkthrough=weather&&!!guest.shopWalkthrough;
+   if(cached.brainProfile!==profile||cached.brainStage!==stage||cached.brainWeather!==weather||
+      cached.brainCovered!==covered||cached.brainPaired!==paired||cached.brainWalkthrough!==walkthrough){
+    cached.brainProfile=profile;cached.brainStage=stage;cached.brainWeather=weather;
+    cached.brainCovered=covered;cached.brainPaired=paired;cached.brainWalkthrough=walkthrough;
+    cached.brainScenery=sceneryRate(guest,profile,cached);
+    cached.brainDrain=cleanlinessRate(guest,profile,cached);
+    cached.brainRain=weather?rainRate('rain',guest,profile):0;
+    cached.brainLoss=toMinutes(cached.brainDrain+cached.brainRain);
+   }
+   return cached;
+  }
+  return {update,sceneryRate,cleanlinessRate,routineRates,brainRates};
  }
  return {create};
 })();

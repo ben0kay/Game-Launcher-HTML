@@ -68,7 +68,7 @@ const ParkNeeds=(()=>{
  }
 
  function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false},experience=null){
-  if(guest.routineNeeds?.elapsed>0)flushRoutine(guest);
+  if(guest.routineNeeds?.elapsed>0||guest.brain)flushRoutine(guest);
   const before=guest.mood;
   if(moodBonus)guest.mood=clamp(guest.mood+moodBonus);
   if(resetVisit||visitRelief){
@@ -79,7 +79,7 @@ const ParkNeeds=(()=>{
  }
 
  function relieve(guest,need,amount){
-  if(guest.routineNeeds?.elapsed>0)flushRoutine(guest);
+  if(guest.routineNeeds?.elapsed>0||guest.brain)flushRoutine(guest);
   const service=services.get(need);
   if(service&&Number.isFinite(guest[need])&&Number.isFinite(amount))
    guest[need]=clamp(guest[need]+amount*service.direction);
@@ -144,6 +144,7 @@ const ParkNeeds=(()=>{
  // Experiment: accumulate elapsed time using the visitor's actual needs profile.
  // No saved state, RNG, delayed service events, or per-frame queue allocations.
  function flushRoutine(guest){
+  if(guest.brain)return guest.brain.flush(guest);
   const pending=guest.routineNeeds;
   if(!pending||pending.elapsed<=0)return false;
   const dt=pending.elapsed,scenery=pending.scenery/dt,loss=pending.environmentLoss??0;

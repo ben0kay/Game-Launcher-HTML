@@ -2896,6 +2896,8 @@ Commit `5269546` (16 Dec 2026): shop sync builds an ordered all-service list and
 - Independently audit every writer of gone before conditional cleanup; retain final sweep if coverage is incomplete. Later feed exact add/remove changes into existing caches with fallback on reset/ownership change. Measure before changing atlas pruning.
 - Test no-staff, hire/fire, expulsion, medical removal, families, simultaneous replacement, CCTV and load. Report churn P99, allocations, prune passes, bytes and retaining paths; no stale identities.
 
+**Visitor Brain Simulation (v0.5.618):** The optimized visitor loop handles ordered terminal cleanup when signaled. The staffed draw and renderer cache work above remains planned. Routine needs run at staggered 5 Hz with event-boundary flushes and timestamp-based clocks. Batched mood can differ slightly at thresholds, so some seeded decisions can diverge. Device frame-time verification is pending.
+
 ### ASTRA-PERF-04C — Crowd rendering & camera transition spikes (Codex)
 
 **Planned** · `astra-perf-04c`

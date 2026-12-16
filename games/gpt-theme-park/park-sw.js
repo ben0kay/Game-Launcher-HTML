@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.617.access-01a';
+const CACHE = PREFIX + 'v0.5.618.visitor-brain';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -199,9 +199,9 @@ const assets = new Set([
   'simulation/visitors/route-preview.js?v=7',
   'simulation/visitors/walking-waypoints.js?v=2',
   'simulation/visitors/scenery-influence.js?v=2',
-  'simulation/visitors/environment-exposure.js?v=2',
+  'simulation/visitors/environment-exposure.js?v=3',
   'simulation/visitors/memories.js?v=7',
-  'simulation/visitors/needs.js?v=33',
+  'simulation/visitors/needs.js?v=34',
   'simulation/movement.js?v=2',
   'simulation/visitors/route-choice.js?v=5',
   'simulation/visitors/queue-patience.js?v=7',
@@ -238,7 +238,8 @@ const assets = new Set([
   'simulation/medical/advanced-response.js?v=5',
   'simulation/medical/metrics.js?v=1',
   'simulation/medical/incidents.js?v=9',
-  'simulation/visitors/visitors.js?v=132',
+  'simulation/visitors/brain.js?v=1',
+  'simulation/visitors/visitors.js?v=133',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=6',
   'simulation/staff/job-registry.js?v=5',
@@ -428,7 +429,7 @@ const assets = new Set([
   'ui/progression/research-panel.js?v=20',
   'ui/inspectors/asset-hover.js?v=3',
   'ui/transport/infrastructure-panel.js?v=3',
-   'debug/simulation-profile.js?v=4', 'debug/performance.js?v=35',
+   'debug/simulation-profile.js?v=5', 'debug/performance.js?v=36',
    'debug/visitor-population.js?v=4',
    'debug/visitor-lab.js?v=9',
    'debug/debug.js?v=20',
@@ -481,7 +482,7 @@ const assets = new Set([
   'ui/inspectors/person/visitor-sections.js?v=1',
   'ui/inspectors/person/medic-section.js?v=1',
   'ui/inspectors/person/staff-sections.js?v=1',
-  'app.js?v=280',
+  'app.js?v=281',
   'park-install.js?v=2',
   'ui/standalone-export.js?v=1',
   'park.webmanifest',
