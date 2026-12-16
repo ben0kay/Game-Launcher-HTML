@@ -12680,6 +12680,24 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "testing",
+    "title": "Testing",
+    "platform": "gpt",
+    "category": "Other",
+    "description": "Quick access to the external testing project.",
+    "file": "games/testing.html",
+    "theme": "testing",
+    "summary": "A shortcut to the supplied Perchance testing editor. Requires an internet connection.",
+    "contents": [
+      {
+        "title": "Testing",
+        "items": [
+          "External editor — Opens the supplied Perchance project."
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
