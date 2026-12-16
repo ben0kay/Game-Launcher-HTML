@@ -4,7 +4,7 @@ const root='../games/gpt-theme-park/';
 const G=require(root+'assets/models/geometry.js'),D=require(root+'assets/models/model-detail.js'),S=require(root+'assets/models/shops.js');
 const definitions=require(root+'assets/definitions/shops.js');
 const items=Object.fromEntries(Object.values(definitions).flat().map(a=>[a.id,a])),M={items};
-// v0.5.584 intentional Garden Restaurant hollow shell and interior; other migration fingerprints unchanged.
+// Intentional Garden Restaurant and Umbrella Shop interior geometry; original definition fingerprints retained.
 const expected={
  "restaurant": {
   "definition": 4140262654,
@@ -12,7 +12,7 @@ const expected={
  },
  "umbrella_shop": {
   "definition": 1073639714,
-  "geometry": 468049557
+  "geometry": 525099053
  },
  "balloon_shop": {
   "definition": 320687349,
