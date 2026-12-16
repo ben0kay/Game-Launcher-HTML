@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+RED-CROWD HUD follow-up (v0.5.576): display authoritative zoom magnification and active 2D/3D mode above the compass; rotate only the needle, keep cardinal labels static. Existing camera limits, LOD thresholds and simulation unchanged. Focused tests passed; live UI pending.
+
 Research window — v0.5.575: supersedes automatic tree fullscreen in v0.5.573. All three tabs share the normal bounded dialog size (90dvh desktop / 92dvh mobile); the existing maximize button remains available on every tab. Graph/list scrolling and independent design details retained. No research or save changes. Static source checks passed; live browser and CI pending.
 
 Research workspace — v0.5.573: full-viewport tree with a single graph/list scrolling region and independent design-detail overlay; no Done footer. Research Centre shortcut is above the ordinary condition details; compact staffing distinguishes scientists physically at posts from assigned scientists. Existing research eligibility, secrecy, blueprint transactions, pan/zoom and saved state retained. Focused regression added; full Node and browser verification pending.

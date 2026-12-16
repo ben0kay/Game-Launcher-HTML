@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),M=ParkModel,S=ParkScene,canvas=$('world'),store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
- const cameraCompass=ParkCameraCompass.create({button:$('camera-compass'),getHeading:()=>S.getCameraHeading?.(),onReset:()=>{if(active()&&!loadDialog.open&&!insightMaximize.active)cameraChange(()=>{S.resetHeading();if(phone.matches)S.entrance();else S.fit(state.parcels)})}});
+ const cameraCompass=ParkCameraCompass.create({root:$('camera-hud'),button:$('camera-compass'),zoomLabel:$('camera-zoom-level'),getHeading:()=>S.getCameraHeading?.(),getZoomPercent:()=>S.getZoomPercent?.(),isOverviewCrowd:()=>S.isOverviewCrowd?.(),onReset:()=>{if(active()&&!loadDialog.open&&!insightMaximize.active)cameraChange(()=>{S.resetHeading();if(phone.matches)S.entrance();else S.fit(state.parcels)})}});
  const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,addonParent=null,buildingProjects=[],eyedropper=false;const rideMarkers=new Map();let visitors=V.create(),securityOffices=null,securityCameras=null,cameraAssignment=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
@@ -1628,12 +1628,12 @@
  else if(inPark&&S.stepFocus?.(dt)){worldHover.clear();frames.dirty=true}
  if(cameraAssignment&&refreshCameraAssignment(false,now)){previewCameraAssignment();frames.dirty=true;}
  assetHover.validate();transportUI.validate();cursorHint.refresh();
-  cameraCompass.paint(active()&&!loadDialog.open&&!insightMaximize.active);
  prof?.end('cameraInteraction',frameMark);
  if(frames.dirty){if(coasterEditor.active){frameMark=prof?.mark();ghost=coasterEditor.paint(revision);prof?.end('cameraInteraction',frameMark);}const renderMark=prof?.mark(),gpuCapture=prof?.gpuCapture;gpuCapture?.begin();try{lastTriangles=S.draw(...sceneArgs(prof,diag))||0;}finally{gpuCapture?.end();}prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage(),cameras=visibleCameraCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards||cameras){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:staffSelection(),draft:patrolDraft?.plan??null,entertainment:coverage,guards,cameras,...overview});}else patrolOverlay.hide();if(guestKey()!==null||staffSelection())paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&(settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork||staffBubbles.hasWork)){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  frameMark=prof?.mark();
+ cameraCompass.paint(active()&&!loadDialog.open&&!insightMaximize.active);
  if(active()&&!loadDialog.open&&!insightMaximize.active&&!document.querySelector('dialog[open]')){
   const motion=settings.motion&&!reduced;
   if(cameraAssignment){

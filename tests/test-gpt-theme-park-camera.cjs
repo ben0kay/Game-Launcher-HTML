@@ -26,3 +26,12 @@ console.log('Camera projection, title framing, focus, rotation, pan, zoom, picki
   const b=camera.crowdBillboard(768);near(Math.hypot(b.rx,b.rz),1);near(Math.hypot(b.ux,b.uy,b.uz),1);near(b.rx*b.ux+b.rz*b.uz,0);
  }
  console.log('RED-CROWD: half zoom sensitivity and orthographic billboard axes passed.');
+
+ // Magnification is relative to the closest existing camera span, not a
+ // device-dependent guessed percentage or a separate camera state.
+ {
+  const c=Camera.create({clientWidth:2552,clientHeight:922},M);
+  near(c.getZoomPercent(),700/45);c.zoom(.00001);near(c.getZoomPercent(),100);
+  c.overview();near(c.getZoomPercent(),700/c.span);assert(c.getZoomPercent()<4);
+ }
+ console.log('Camera zoom readout matches authoritative span and closest/overview limits.');
