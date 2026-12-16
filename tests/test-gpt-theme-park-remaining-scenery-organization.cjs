@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const assertCommands=require('./helpers/gpt-theme-park-geometry-commands.cjs');
 const dir=path.join(__dirname,'../games/gpt-theme-park');
 const read=n=>fs.readFileSync(path.join(dir,n),'utf8');
 const html=read('index.html'),sw=read('park-sw.js');
@@ -29,7 +30,7 @@ for(const [id,group,slug] of [["bench","furniture","park-bench"],["iron_bench","
   assert(mesh.verts.length>0&&mesh.verts.every(Number.isFinite));
  }
 }
-for(const id of Object.keys(baseline))assert.equal(JSON.stringify(probe(fIds.includes(id)?furniture:decor,tools,id,0,0)),JSON.stringify(baseline[id]));
+for(const id of Object.keys(baseline))assertCommands(probe(fIds.includes(id)?furniture:decor,tools,id,0,0),baseline[id],id);
 assert.equal(definitions.garden.length+definitions.decor.length,25);
 for(const helper of ['assets/definitions/scenery-seating.js','assets/models/library/park-lamp.js']){const i=urls.findIndex(u=>u.startsWith(helper+'?'));assert(i>=0&&sw.includes("'"+urls[i]+"'"));}
 console.log('Remaining scenery local definitions, original geometry commands, loader order and finite CPU geometry passed.');

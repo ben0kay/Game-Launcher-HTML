@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const assertCommands=require('./helpers/gpt-theme-park-geometry-commands.cjs');
 const dir=path.join(__dirname,'../games/gpt-theme-park');
 const read=n=>fs.readFileSync(path.join(dir,n),'utf8');
 const html=read('index.html'),sw=read('park-sw.js');
@@ -25,7 +26,7 @@ for(const [id,slug] of [["flower","flower-bed"],["roses","rose-planter"],["tulip
   if(local==='model')assert(i>shared);
   assert(sw.includes("'"+urls[i]+"'"));
  }
- assert.equal(JSON.stringify(probe(models,tools,id,0,0)),JSON.stringify(baseline[id]));
+ assertCommands(probe(models,tools,id,0,0),baseline[id],id);
  for(const rot of [0,1,2,3]){
   const mesh=capture({b:{id,x:8,z:8,rot},level:1,smooth:true});
   assert(mesh.verts.length>0&&mesh.verts.every(Number.isFinite));
