@@ -16,3 +16,6 @@ For a new tool, register a definition with an ID, a `matches` function for its a
 The shared pointer layer owns capture, panning, orbit, pinch, cancellation, and ride-access shortcuts. Keep input listeners there. Preview and status callbacks should leave the park state untouched. Costs, save data, construction and safety checks remain in existing model transactions.
 
 The placement registry regression includes a test-only tool that registers against the same contract and is selected ahead of the building fallback.
+
+
+v0.5.610: successful new queue-based building placement seeds the rotated entrance through `M.placeQueue` and an empty exit through `M.placePaths`. Both are best-effort paid transactions; no occupied tile is replaced. Rebuild once, select the existing queue tool, and anchor to the authoritative entrance/tail. Track markers and normal queue segment validation remain available. Inspector Build more shares catalogue eligibility and the regular `choose` action, not a parallel asset placement path.

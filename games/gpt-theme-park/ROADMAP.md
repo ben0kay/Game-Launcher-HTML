@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Construction shortcuts — v0.5.610: queue-based new buildings use the existing paid queue and public paving transactions to seed their rotated entrance and exit before one rebuild. Existing public exit paths remain intact; blocked or unaffordable starter tiles are skipped without rolling back the ride. The queue tool stays anchored at the entrance/tail for normal extension. The shared inspector's Build more action uses the existing discovered catalogue eligibility and build-tool selection; linked add-ons retain their parent workflow. No save fields or per-frame work. Full CI and live desktop/mobile checks pending.
+
 Building inspector header — v0.5.609: move the existing manual repair/critical approval, open/close and resume track controls to the shared header actions; replace visible footprint dimensions with the existing live ride activity. Section deactivation hides relocated controls on selection changes, and repair tooltips explain the unchanged eligibility guards. No simulation, finance, save or action changes. Live browser and full CI verification pending.
 
 Building inspector polish — v0.5.608: shared 700px desktop inspector, compact header actions, one-line guest prices (default paid price at slider midpoint, legacy high adjustments retained), shutdown reasons in the status header, smaller ride statistics and side-by-side staffing/configuration where space permits. Unified native button styling and responsive drawer positioning; mobile stacks controls with touch-sized targets. Existing actions, price transactions, simulation and saves retained. Live browser and full CI verification pending.
@@ -2107,6 +2109,7 @@ v0.5.280: three automatic cosmetic actors appear at ready stages. A shared cache
 **Partial — existing dock implemented; remaining work planned** · `qol-01`
 
 - Already implemented in v0.5.307: independent four-icon dock, eyedropper, catalogue search, recent ten asset selections and relocated bulldozer. Reuse ui/placement/build-shortcuts.js, existing asset cards and placement registry; do not recreate them. Desktop/mobile verification remains outstanding.
+- Implemented v0.5.610: automatic paid ride entrance queue/exit plaza and inspector Build more for the selected eligible asset. Remaining repeat-last shortcut and undo are separate.
 - Add repeat last selected construction and a live total cost preview for single assets, path rectangles and scenery rows using existing validated placement quotes. Show affordability without charging until commit.
 - Add bounded undo for eligible recent construction/demolition through authoritative model transactions. Preflight occupied rides, protected access, construction costs, staff, guests and research; reject unsafe or irreversible actions with a reason. Never restore a stale whole-park snapshot.
 - Add rectangle scenery placement using the current scenery selection, variation and batch construction APIs; preview spacing, eligible cells and total cost, cap area, preserve access and rebuild only once per successful batch.

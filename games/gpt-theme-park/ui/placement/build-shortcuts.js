@@ -47,7 +47,7 @@
    const target=point&&resolve(point),id=target?.id;
    return eligible(id)?id:null;
   }
-  return Object.freeze({register,category,remember,pick,setQuery:value=>{query=String(value??'')},get query(){return query}});
+  return Object.freeze({register,category,remember,pick,eligible,setQuery:value=>{query=String(value??'')},get query(){return query}});
  }
  const api={create,PREF,LIMIT};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;

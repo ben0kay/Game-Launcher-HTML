@@ -70,3 +70,6 @@ v0.5.608 compact layout: shared header action row, native button styling scoped 
 
 
 v0.5.609: header actions are still bound to their existing capability sections. When a section deactivates, hide its relocated controls to avoid stale actions on a different selection. Ride activity keeps its existing phase/status text in the header rather than the visible footprint. Manual repair remains a paid restoration to 100% through the existing maintenance transaction; tooltip reasons follow its existing inspector eligibility guards.
+
+
+v0.5.610: the shared header Build more action is visible for eligible discovered catalogue assets, including paths, scenery and buildings. It equips the existing build tool via the normal category/selection lifecycle and closes the inspector. Parent-linked upgrades and non-buildable infrastructure retain their existing workflows.
