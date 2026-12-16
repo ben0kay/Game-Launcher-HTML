@@ -74,6 +74,13 @@ const ParkVisitorRoute=(()=>{
   }
   return points.length>1?points:[];
  }
- return {read,readStaff};
+ // Use the same active movement owner as readStaff, not proximity or post intent.
+ function staffDestination(w){
+  if(!w||w.hidden||w.payrollPaused||w.pendingDismissal)return null;
+  const inbound=phase=>phase==='approach'||phase==='enter';
+  if(w.job)return inbound(w.job.phase)?(w.job.target.destinationBuild??w.job.target.build??null):null;
+  return w.rest&&inbound(w.rest.phase)?w.rest.build??null:null;
+ }
+ return {read,readStaff,staffDestination};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorRoute;

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.605
+# GPT Theme Park — v0.5.606
+
+Building inbound staff routes — v0.5.606: the existing person route SVG now combines routes of staff approaching/entering a selected building, including registered jobs, local sanitation/waste targets and welfare visits. Selection-scoped roster refresh at most every 500 ms, with live destination revalidation on paint. Individual person selection retains priority; no new pathfinding, dispatch behavior, saved data or background scans. Focused route and overlay regressions passed in isolated harness; live browser and full CI pending.
 
 REG-02D — UI and roadmap regression maintenance: refresh seven test files for the active ASTRA plan and retained FOUND history, contributor prompt prefixes, medical catalogue metadata, asset height display, eleven Guide charts and current updates-panel escape priority. Keep source/generated parity, functional UI checks and cache alignment. Pre-batch CI: 264 of 351 Theme Park tests passing, 87 failing; REG-02C resolved build artwork, ground lights and water visuals. Remaining geometry and simulation assertions stay enabled. Post-batch CI pending; no gameplay changes.
 

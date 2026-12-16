@@ -1188,39 +1188,85 @@
   }
  }
  // Single pointer-transparent overlay, projected with the 3D camera.
+ // Roster refresh is selection-scoped and uses the existing 500ms HUD cadence.
+ let routeBuilding=null,routeCrew=null,routeRefreshAt=-Infinity,inboundRouteWorkers=[];
+ const extraRouteMarkers=[];
  function paintPersonRoute(now,run){
-  const svg=$('guest-route'),g=staffSelection()??personInspector.selected('guest');
-  if(!inPark||!g){svg.setAttribute('hidden','');if(guestKey()!==null)closeGuest();return}
-  const route=staffSelection()?crew.destinationRoute(g):visitors.destinationRoute(g),rect=canvas.getBoundingClientRect();
-  if(framePose&&!staffSelection()&&route.points.length){
-   const visual=framePose(g);
-   if(visual!==g)route.points[0]={x:visual.x,z:visual.z};
+  const svg=$('guest-route'),staff=staffSelection(),g=staff??personInspector.selected('guest');
+  if(!inPark||(!g&&!selectedStructure)){
+   routeBuilding=null;routeCrew=null;inboundRouteWorkers=[];
+   svg.setAttribute('hidden','');if(guestKey()!==null)closeGuest();return;
   }
-  const pts=route.points.map(p=>{const q=S.project(p.x,.20,p.z);return q?{x:q.x-rect.left,y:q.y-rect.top}:{x:NaN,y:NaN}}).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
-  if(!pts.length||!rect.width||!rect.height){svg.setAttribute('hidden','');return}
+  const routes=[],rect=canvas.getBoundingClientRect();
+  if(g){
+   routeBuilding=null;routeCrew=null;inboundRouteWorkers=[];
+   const route=staff?crew.destinationRoute(g):visitors.destinationRoute(g);
+   if(framePose&&!staff&&route.points.length){
+    const visual=framePose(g);
+    if(visual!==g)route.points[0]={x:visual.x,z:visual.z};
+   }
+   routes.push(route);
+  }else{
+   if(routeBuilding!==selectedStructure||routeCrew!==crew||now>=routeRefreshAt){
+    routeBuilding=selectedStructure;routeCrew=crew;routeRefreshAt=now+500;
+    inboundRouteWorkers=crew.inboundWorkers(selectedStructure);
+   }
+   // Live revalidation removes arrived or redirected workers between refreshes.
+   for(const worker of inboundRouteWorkers){
+    if(crew.destinationBuilding(worker)!==selectedStructure)continue;
+    const route=crew.destinationRoute(worker);
+    if(route.points.length>1)routes.push(route);
+   }
+  }
+  if(!rect.width||!rect.height){svg.setAttribute('hidden','');return;}
+  const fmt=n=>n.toFixed(1),xy=p=>fmt(p.x)+' '+fmt(p.y),motion=run&&settings.motion&&!reduced;
+  let line='',arrows='',count=0,firstStart=null,firstEnd=null;
+  const startMarker=$('guest-route-start'),endMarker=$('guest-route-end');
+  function setMarker(marker,point){marker.setAttribute('cx',fmt(point.x));marker.setAttribute('cy',fmt(point.y));}
+  function extraMarker(index,from,to){
+   let pair=extraRouteMarkers[index];
+   if(!pair){
+    pair=['guest-route-end','guest-route-start'].map(id=>{
+     const el=document.createElementNS('http://www.w3.org/2000/svg','use');
+     el.setAttribute('href','#'+id);svg.append(el);return el;
+    });
+    extraRouteMarkers.push(pair);
+   }
+   for(const [el,point,origin] of [[pair[0],to,firstEnd],[pair[1],from,firstStart]]){
+    el.style.display='';el.setAttribute('x',fmt(point.x-origin.x));el.setAttribute('y',fmt(point.y-origin.y));
+   }
+  }
+  for(const route of routes){
+   const pts=route.points.map(p=>{const q=S.project(p.x,.20,p.z);return q?{x:q.x-rect.left,y:q.y-rect.top}:{x:NaN,y:NaN}}).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+   if(!pts.length||!g&&pts.length<2)continue;
+   const from=pts[0],to=pts.at(-1);
+   line+='M '+pts.map(xy).join(' L ')+' ';
+   if(!count){
+    firstStart=from;firstEnd=to;setMarker(startMarker,from);setMarker(endMarker,to);
+    endMarker.style.display=pts.length>1?'':'none';
+   }else extraMarker(count-1,from,to);
+   count++;
+   const lengths=pts.slice(1).map((p,i)=>Math.hypot(p.x-pts[i].x,p.y-pts[i].y)),total=lengths.reduce((a,b)=>a+b,0),spacing=Math.max(24,total/160),phase=motion?(now*.035)%spacing:spacing/2;
+   let offset=phase,base=0;
+   for(let i=0;i<lengths.length;i++){
+    const len=lengths[i],a=pts[i],b=pts[i+1];if(len<.001)continue;
+    const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
+    while(offset<=base+len){
+     const d=offset-base,x=a.x+ux*d,y=a.y+uy*d;
+     if(x>=-8&&y>=-8&&x<=rect.width+8&&y<=rect.height+8){
+      const q={x:x-ux*5-uy*3,y:y-uy*5+ux*3},r={x:x-ux*5+uy*3,y:y-uy*5-ux*3};
+      arrows+='M '+xy(q)+' L '+xy({x,y})+' L '+xy(r)+' ';
+     }
+     offset+=spacing;
+    }
+    base+=len;
+   }
+  }
+  for(let i=Math.max(0,count-1);i<extraRouteMarkers.length;i++)for(const el of extraRouteMarkers[i])el.style.display='none';
+  if(!count){svg.setAttribute('hidden','');return;}
   svg.removeAttribute('hidden');svg.style.left=rect.left+'px';svg.style.top=rect.top+'px';svg.style.width=rect.width+'px';svg.style.height=rect.height+'px';svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);
-  const fmt=n=>n.toFixed(1),xy=p=>fmt(p.x)+' '+fmt(p.y);
-  const line='M '+pts.map(xy).join(' L '),motion=run&&settings.motion&&!reduced;
   $('guest-route-line').setAttribute('d',line);$('guest-route-shadow').setAttribute('d',line);
   $('guest-route-line').style.opacity=motion?String(.72+.23*Math.sin(now*.005)):'0.9';
-  const marker=$('guest-route-end'),end=pts.at(-1);
-  marker.setAttribute('cx',fmt(end.x));marker.setAttribute('cy',fmt(end.y));marker.style.display=pts.length>1?'':'none';
-  $('guest-route-start').setAttribute('cx',fmt(pts[0].x));$('guest-route-start').setAttribute('cy',fmt(pts[0].y));
-  const lengths=pts.slice(1).map((p,i)=>Math.hypot(p.x-pts[i].x,p.y-pts[i].y)),total=lengths.reduce((a,b)=>a+b,0),spacing=Math.max(24,total/160),phase=motion?(now*.035)%spacing:spacing/2;
-  let arrows='',offset=phase,base=0;
-  for(let i=0;i<lengths.length;i++){
-   const len=lengths[i],a=pts[i],b=pts[i+1];if(len<.001)continue;
-   const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
-   while(offset<=base+len){
-    const d=offset-base,x=a.x+ux*d,y=a.y+uy*d;
-    if(x>=-8&&y>=-8&&x<=rect.width+8&&y<=rect.height+8){
-     const q={x:x-ux*5-uy*3,y:y-uy*5+ux*3},r={x:x-ux*5+uy*3,y:y-uy*5-ux*3};
-     arrows+='M '+xy(q)+' L '+xy({x,y})+' L '+xy(r)+' ';
-    }
-    offset+=spacing;
-   }
-   base+=len;
-  }
   $('guest-route-arrows').setAttribute('d',arrows);
  }
  function closeStructure(){
@@ -1642,7 +1688,7 @@
  if(cameraAssignment&&refreshCameraAssignment(false,now)){previewCameraAssignment();frames.dirty=true;}
  assetHover.validate();transportUI.validate();cursorHint.refresh();
  prof?.end('cameraInteraction',frameMark);
- if(frames.dirty){if(coasterEditor.active){frameMark=prof?.mark();ghost=coasterEditor.paint(revision);prof?.end('cameraInteraction',frameMark);}const renderMark=prof?.mark(),gpuCapture=prof?.gpuCapture;gpuCapture?.begin();try{lastTriangles=S.draw(...sceneArgs(prof,diag))||0;}finally{gpuCapture?.end();}prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage(),cameras=visibleCameraCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards||cameras){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:staffSelection(),draft:patrolDraft?.plan??null,entertainment:coverage,guards,cameras,...overview});}else patrolOverlay.hide();if(guestKey()!==null||staffSelection())paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
+ if(frames.dirty){if(coasterEditor.active){frameMark=prof?.mark();ghost=coasterEditor.paint(revision);prof?.end('cameraInteraction',frameMark);}const renderMark=prof?.mark(),gpuCapture=prof?.gpuCapture;gpuCapture?.begin();try{lastTriangles=S.draw(...sceneArgs(prof,diag))||0;}finally{gpuCapture?.end();}prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();if(coasterEditor.active)coasterEditor.paintOverlay();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());transportUI.paint(now);paintRideMarkers();paintStaffMarkers();const coverage=selectedEntertainment(),guards=visibleGuardCoverage(),cameras=visibleCameraCoverage();if(insight==='staff'||patrolDraft?.plan||coverage||guards||cameras){const overview=crew.patrolOverview();patrolOverlay.paint({overview:insight==='staff',selected:staffSelection(),draft:patrolDraft?.plan??null,entertainment:coverage,guards,cameras,...overview});}else patrolOverlay.hide();if(guestKey()!==null||staffSelection()||selectedStructure||routeBuilding||!$('guest-route').hasAttribute('hidden'))paintPersonRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}frames.dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&(settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork||staffBubbles.hasWork)){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  frameMark=prof?.mark();

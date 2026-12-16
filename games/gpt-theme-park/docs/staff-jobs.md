@@ -1,5 +1,7 @@
 # Staff jobs
 
+Building route presentation: use the existing target.build for regular jobs; local providers with non-building claim keys may declare destinationBuild as a presentation-only reference to the actual building. The shared route preview reads only active approach/enter phases and the existing movement plan. Do not use destinationBuild to change dispatch or access protection.
+
 Declare role IDs, uniforms and recruits in `assets/staff/catalogue.js`. Create a provider in `simulation/staff/` and pass it through the crew's `ParkStaff.create(park, random, {jobProviders})` configuration where the game creates the crew. Built-in repair and research use the same registry. Add scripts before `simulation/staff/staff.js` in the page and offline precache.
 
 A provider declares a stable `id`, a roster `label`, and one or more existing `roleIds`. Higher numeric `priority` gets first choice of available workers, with ties in registration order. The dispatcher picks the nearest eligible worker by travel time. Supply `eligible(worker, target)` for job-specific qualifications and `sync(builds, network, rides)` to cache sites and routes on world changes.

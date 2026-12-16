@@ -78,7 +78,7 @@ const ParkStaffWasteService=(()=>{
    if(!receiver)return null;
    const path=routeTo(receiver.field.next,tile);
    if(!path)return null;
-   return {route:path.route,target:{key:load.id,entry:path.entry,label:M.items[receiver.build.id].name,
+   return {route:path.route,target:{key:load.id,destinationBuild:receiver.build,entry:path.entry,label:M.items[receiver.build.id].name,
     safe:()=>operational(receiver)&&known(worker)===load,
     advance:()=>true,arrivedNode:node=>{load.tile=node;},complete:()=>deliver(load,receiver)}};
   }
@@ -93,7 +93,7 @@ const ParkStaffWasteService=(()=>{
     if(!receiverFrom(tile)){worker.wasteWarning='No reachable Recycling Centre';return null;}
     worker.wasteWarning='';
     let elapsed=0;
-    return {key:site.build,entry:tile,label:M.items[site.build.id].name,safe:()=>bin.valid(site,tile),
+    return {key:site.build,destinationBuild:site.build,entry:tile,label:M.items[site.build.id].name,safe:()=>bin.valid(site,tile),
      advance(w,minutes){elapsed+=minutes;return elapsed>=emptyMinutes*qualification(w).duration;},
      complete(w){if(receiverFrom(tile))getWaste().bins.take(site,tile,amount=>newLoad(w,tile,amount));}
     };
@@ -112,7 +112,7 @@ const ParkStaffWasteService=(()=>{
    if(!path)return null;
    let elapsed=0;
    const requests=getWaste().shops.toiletRequests;
-   return {route:path.route,target:{key:build,entry:access.entry,label:M.items[build.id].name,
+   return {route:path.route,target:{key:build,destinationBuild:build,entry:access.entry,label:M.items[build.id].name,
     safe:()=>build.sanitationClosed&&requests.has(site)&&site.access?.entry===access.entry,
     ready:()=>!site.indoorGuests.length&&!site.line.length&&!site.departing.length,
     advance(w,minutes){elapsed+=minutes;return elapsed>=def.minutes*qualification(w).duration;},
