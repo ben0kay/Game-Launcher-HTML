@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<title>Original scenic training wallpaper: alpine lake at dawn</title>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#274966"/><stop offset=".55" stop-color="#9ab9c5"/><stop offset="1" stop-color="#e9c3a0"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#628794"/><stop offset=".43" stop-color="#385f73"/><stop offset="1" stop-color="#112f43"/></linearGradient>
+ <linearGradient id="mount" x2=".15" y2="1"><stop stop-color="#788e9e"/><stop offset=".52" stop-color="#3f566a"/><stop offset="1" stop-color="#263c4c"/></linearGradient>
+ <linearGradient id="near" x2=".3" y2="1"><stop stop-color="#526e72"/><stop offset="1" stop-color="#132e38"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff0c0" stop-opacity=".9"/><stop offset="1" stop-color="#ffddac" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+ <g id="pine"><path d="M0 0 12 28 5 27 18 49 8 46 23 68 -23 68 -8 46 -18 49 -5 27 -12 28Z" fill="#163239"/><path d="M-2 59H2V77H-2Z" fill="#102c32"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v590H0z"/><ellipse cx="1120" cy="328" rx="500" ry="260" fill="url(#glow)"/>
+<g fill="#eee1cf" opacity=".32" filter="url(#soft)"><path d="M0 172Q360 100 785 181T1600 140V193Q1200 270 800 210T0 231Z"/><path d="M780 287Q1100 235 1600 273V300Q1230 328 780 308Z"/></g>
+<path d="M0 469 151 295 300 366 430 221 545 338 665 255 842 403 1000 249 1105 319 1262 191 1453 368 1600 293V590H0Z" fill="#8295a1"/>
+<path d="M0 554 145 405 257 302 371 405 535 178 632 310 712 362 853 241 994 420 1147 307 1277 407 1442 276 1600 432V592H0Z" fill="url(#mount)"/>
+<path d="m257 302-74 106 76-45 26 19 30-9-58-71M535 178 434 327l71-39 32 33 35-20 60 9-97-132M853 241 787 337l57-22 20 31 33-10 50 38-94-133M1442 276l-73 81 53-16 20 18 40-24 42 12Z" fill="#d5e1e5" opacity=".82"/>
+<path d="M0 492Q115 460 244 482T515 520L665 562 830 570 1020 535Q1250 451 1600 490V594H0Z" fill="url(#near)"/>
+<path d="M0 575H1600V900H0Z" fill="url(#lake)"/>
+<g opacity=".16" transform="translate(0 1146) scale(1 -1)" filter="url(#soft)"><path d="M0 554 145 405 257 302 371 405 535 178 632 310 712 362 853 241 994 420 1147 307 1277 407 1442 276 1600 432V575H0Z" fill="#c2ced1"/></g>
+<g stroke="#d7cbb2" opacity=".22" fill="none"><path d="M595 605h460m-260 14h475m-580 26h315m-490 29h540m-280 49h480m-650 48h310m-160 79h410"/><path d="M0 622h325m950 5h325M50 708h400m845 22h305M0 808h420"/></g>
+<path d="M0 541Q154 534 280 575L175 601 0 613Z" fill="#18383f"/><path d="M1600 516Q1450 525 1314 566L1450 590 1600 614Z" fill="#18383f"/>
+<g><use href="#pine" transform="translate(19 438) scale(2.15)"/><use href="#pine" transform="translate(73 475) scale(1.65)"/><use href="#pine" transform="translate(122 493) scale(1.35)"/><use href="#pine" transform="translate(180 519) scale(.9)"/><use href="#pine" transform="translate(1556 425) scale(2.4)"/><use href="#pine" transform="translate(1491 471) scale(1.75)"/><use href="#pine" transform="translate(1434 489) scale(1.35)"/><use href="#pine" transform="translate(1382 526) scale(.75)"/></g>
+</svg>
