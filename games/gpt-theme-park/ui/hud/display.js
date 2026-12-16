@@ -3,6 +3,7 @@ const ParkHudDisplay=(()=>{
  // FIN-UX-01: one presentation-only counter, using observed balance changes.
  const cashTiming=Object.freeze({batch:120,ramp:650,minimumHold:250,hold:1200,fade:300});
  const easeCash=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const formatCash=value=>'$'+(Math.trunc(value)||0).toLocaleString('en-US');
  const formatCashDelta=(cents,sign,precise=false)=>(sign<0?'−':'+')+'$'+(Math.abs(cents)/100).toLocaleString('en-US',{minimumFractionDigits:precise?2:0,maximumFractionDigits:2});
  function createCashFeedback({render,animate=()=>true,now=()=>performance.now(),requestFrame=fn=>requestAnimationFrame(fn),cancelFrame=id=>cancelAnimationFrame(id)}){
   let owner=null,last=0,pending=0,queuedAt=0,active=null,frame=null,lastText='',lastSign=0,lastOpacity=-1;
@@ -35,7 +36,7 @@ const ParkHudDisplay=(()=>{
    if(active||pending)schedule();
   }
   function observe(park){
-   const cents=Math.round(park.cash*100);if(!Number.isSafeInteger(cents))return;
+   const cents=Math.trunc(park.cash)*100;if(!Number.isSafeInteger(cents))return;
    if(owner!==park){reset();owner=park;last=cents;return;}
    const change=cents-last;last=cents;if(!change)return;
    if(!pending)queuedAt=now();pending+=change;if(pending||active)schedule();
@@ -59,7 +60,7 @@ const ParkHudDisplay=(()=>{
    deltaNode.style.opacity=String(opacity);
   }}):null;
   function paintCash(state){
-   const text='$'+state.cash.toLocaleString('en-US',{maximumFractionDigits:2});
+   const text=formatCash(state.cash);
    if(cashNode.textContent!==text)cashNode.textContent=text;
    cashFeedback?.observe(state);
   }
@@ -88,6 +89,6 @@ const ParkHudDisplay=(()=>{
   }
   return {paintGuests,paintClock,setWeatherRunning,resetCashFeedback};
  }
- return {create,createCashFeedback,easeCash,cashTiming};
+ return {create,createCashFeedback,easeCash,cashTiming,formatCash};
 })();
 if(typeof module!=='undefined')module.exports=ParkHudDisplay;

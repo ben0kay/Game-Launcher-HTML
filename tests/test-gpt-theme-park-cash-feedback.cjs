@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {createCashFeedback,easeCash,cashTiming}=require('../games/gpt-theme-park/ui/hud/display.js');
+const {createCashFeedback,easeCash,cashTiming,formatCash}=require('../games/gpt-theme-park/ui/hud/display.js');
 let clock=0,next=0,frames=new Map(),events=[],motion=true;
 const hud=createCashFeedback({render:(text,sign,opacity)=>events.push({text,sign,opacity}),animate:()=>motion,now:()=>clock,requestFrame:fn=>{const id=++next;frames.set(id,fn);return id},cancelFrame:id=>frames.delete(id)});
 function advance(t){clock=t;const callbacks=[...frames.values()];frames.clear();for(const fn of callbacks)fn(t)}
@@ -19,8 +19,10 @@ advance(1670);assert.equal(last().text,'−$350');
 advance(3020);assert.equal(last().opacity,.5);
 advance(3170);assert.equal(last().text,'');assert.equal(frames.size,0);
 assert(easeCash(.1)<.1&&easeCash(.9)>.9);
-park.cash+=.25;hud.observe(park);advance(3290);assert.equal(last().text,'+$0.00');advance(3940);assert.equal(last().text,'+$0.25');
+park.cash+=.25;hud.observe(park);advance(3290);assert.equal(last().text,'');assert.equal(frames.size,0);
+park.cash+=12.75;hud.observe(park);advance(3410);assert.equal(last().text,'+$0');advance(4060);assert.equal(last().text,'+$13');
+assert.equal(formatCash(12345.99),'$12,345');assert.equal(formatCash(0.99),'$0');assert.equal(formatCash(-123.75),'$-123');assert.equal(park.cash,788);
 hud.observe({cash:99999});assert.equal(last().text,'');assert.equal(frames.size,0);
-motion=false;const other={cash:50};hud.observe(other);other.cash-=5;hud.observe(other);advance(4060);assert.equal(last().text,'−$5');
+motion=false;const other={cash:50};hud.observe(other);other.cash-=5;hud.observe(other);advance(4180);assert.equal(last().text,'−$5');
 hud.reset();assert.equal(frames.size,0);assert.equal(last().text,'');
-console.log('FIN-UX-01: eased count, signs, batching, fade, cents, reset and reduced motion passed.');
+console.log('FIN-UX-01: eased count, signs, batching, fade, whole-dollar display, reset and reduced motion passed.');

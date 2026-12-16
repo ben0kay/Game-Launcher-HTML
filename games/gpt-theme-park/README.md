@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.571
+# GPT Theme Park — v0.5.572
+
+Cash HUD — v0.5.572: top cash balance and animated gain/loss display use whole dollars, truncating cents toward zero. Feedback follows changes to the displayed balance; sub-dollar changes that do not change that balance do not trigger animation. Actual cash, ledger, prices and saves retain cent precision. Focused regression passed in isolated harness; browser CI pending.
 
 Startup hotfix: WILD-17A referenced the absent `play-as-visitor` element and failed at `syncPlayButton()` before `refreshLoad();ensureFrame()`. Restored the desktop-only control next to free POV, initially hidden until the existing device check. Existing saves, animation logic and research/crowd changes are untouched. Added literal app-to-HTML ID validation to startup test. Focused reproduction and markup checks passed; full browser CI pending.
 

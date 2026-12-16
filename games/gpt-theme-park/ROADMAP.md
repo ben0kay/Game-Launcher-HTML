@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Cash HUD — v0.5.572: top cash balance and animated gain/loss display use whole dollars, truncating cents toward zero. Feedback follows changes to the displayed balance; sub-dollar changes that do not change that balance do not trigger animation. Actual cash, ledger, prices and saves retain cent precision. Focused regression passed in isolated harness; browser CI pending.
+
 Startup hotfix (v0.5.571): restored WILD-17A's required desktop Play as a Visitor button and added app literal DOM ID coverage. Prevents the null-element error that stopped initialization before map list and menu animation. No save changes; browser CI pending.
 
 RED-CROWD-01–03 (v0.5.569): one camera-level extreme-zoom mode replaces tiny people with depth-tested two-triangle markers, bypassing individual culling, character templates and atlas batching; selected people retain high geometry. Normal view and POV retain current LOD/culling. No per-person visibility cache or scheduler. Shared zoom function halves sensitivity without changing camera range. Live browser/FPS acceptance pending.
