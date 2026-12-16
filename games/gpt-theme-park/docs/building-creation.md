@@ -39,6 +39,8 @@ All fifteen public facilities now use building-local definition/model modules. K
 
 Gentle and Children's ride folders own the authored definitions and visual providers for Merry-go-round, Ferris Wheel (including the saved legacy variant), Mini Swing Roundabout and Little Meadow Railway. Keep shared spinner descriptors and ride motion/track engines in their existing owners. The railway's local `track.js` contains only its authored circuit and is consumed through the existing track preset facade; load it after Track Core and before the facade and preset registry. Existing `assets/models/rides/` entry points remain thin compatibility adapters. See `tests/test-gpt-theme-park-gentle-ride-organization.cjs` for focused checks.
 
+Skyloop owns `definition.js`, `model.js` and `track.js` under `assets/buildings/rides/thrill/skyloop/`. Its fixed circuit and fence layout are unique authored content; keep the existing `ParkCoaster` and `ParkCoasterModels` facades, preset registry, track core and shared ride motion. Load the local track after Track Core and before its facade, and the local model after its shared geometry libraries and before the model facade. Custom-track engines remain shared.
+
 ### 0B. Authoritative ownership and reuse map
 
 Paths in this table are relative to the game directory. These are existing sources, not proposed parallel catalogues. Consult actual exported signatures before use; this guide describes the ownership contract rather than overriding current code.

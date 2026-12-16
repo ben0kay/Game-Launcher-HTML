@@ -34,6 +34,20 @@ for(const [slug,file,ids] of [
  ids.forEach((id,i)=>assert.strictEqual(definitions.find(def=>def.id===id),Array.isArray(local)?local[i]:local));
  assert.strictEqual(require(path.join(dir,'assets/models/rides',file+'.js')),require(path.join(dir,folder,'model.js')));
 }
+// Skyloop retains the old public definition, visual and track entry points.
+{
+ const folder='assets/buildings/rides/thrill/skyloop/';
+ for(const [local,consumer] of [['definition','assets/definitions/rides.js'],['model','assets/models/rides/coaster.js'],['track','assets/tracks/coaster.js']]){
+  const url=scriptUrls.find(u=>u.startsWith(folder+local+'.js?'));
+  assert(url&&scriptUrls.findIndex(u=>u.startsWith(consumer+'?'))>scriptUrls.indexOf(url));
+  assert(sw.includes("'"+url+"'"));
+ }
+ const local=n=>require(path.join(dir,folder,n+'.js'));
+ assert.strictEqual(require(path.join(dir,'assets/definitions/rides.js')).find(d=>d.id==='coaster'),local('definition'));
+ assert.strictEqual(require(path.join(dir,'assets/models/rides/coaster.js')),local('model'));
+ assert.strictEqual(require(path.join(dir,'assets/tracks/coaster.js')),local('track'));
+ assert.strictEqual(require(path.join(dir,'assets/tracks/presets.js')).get('skyloop'),local('track'));
+}
 const spinner=read('assets/models/rides/spinners.js');
 assert(!/function (kraken|cyclone|carousel(?:Base)?|roundabout(?:Base|Swings))\(/.test(spinner));
 for(const slug of ['gentle/merry-go-round','children/mini-swing-roundabout'])assert(read('assets/buildings/rides/'+slug+'/model.js').includes('ParkSpinnerModels.create(ParkModel,ParkRides,'));

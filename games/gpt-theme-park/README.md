@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.591
+# GPT Theme Park — v0.5.592
+
+ORG-ASSET-03E — v0.5.592: Skyloop (`coaster`) now owns its definition, station/rail/train visual provider and fixed authored circuit in `assets/buildings/rides/thrill/skyloop/`. Existing visual and track entry points are compatibility facades; shared track core, presets, ride motion and save IDs remain unchanged. Source extraction and loader/cache alignment checked; focused Node/CI and live browser verification pending. Splash Ride, Steel Viper and scenery remain.
 
 ORG-ASSET-03D — Cyclone, Abyss Drop and Kraken (including its compact save-only layout) own `definition.js` and `model.js` under `assets/buildings/rides/thrill/` in `cyclone/`, `abyss-drop/` and `kraken/`. The category aggregator and original model entry points preserve registration, saves and shared motion. The remaining tracked rides and scenery are separate passes.
 
