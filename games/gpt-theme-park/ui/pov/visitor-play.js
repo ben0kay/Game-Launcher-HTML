@@ -279,7 +279,7 @@ const ParkVisitorPlay=(()=>{
    if(!previousView||Object.keys(view).some(key=>view[key]!==previousView[key])){
     previousView=view;paint(view);
    }
-   highlight=target&&!details?.reason?target.candidate.highlight??null:null;
+   highlight=target?target.candidate.highlight??null:null;
    return !!(point||target&&!details?.reason);
   }
   reset();

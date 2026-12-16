@@ -177,33 +177,62 @@ const ParkCarnival=(()=>{
    person.stage='carnivalExit';person.carnivalCooldown=Math.max(person.carnivalCooldown??0,8);
    game.exiting.push(person);
   }
-  function begin(game,entries,pay){
-   game.time=0;game.flash=0;game.winner=-1;
+  function boardVisitors(game,entries,pay,slots){
    const individual=game.def.scoreTarget!==undefined;
-   if(individual)game.resultScore=0;
    const rates=entries.map(()=>individual ? .25+random()*.75 : .62+random()*.38),fastest=individual?1:Math.max(...rates);
-   game.players=entries.map(({person,quote:cost,valueTolerance},slot)=>{person.money=M.roundGuestMoney(person.money-cost);if(cost)pay(cost);
+   return entries.map(({person,quote:cost,valueTolerance},index)=>{const slot=slots?slots[index]:index;person.money=M.roundGuestMoney(person.money-cost);if(cost)pay(cost);
     game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;requests.delete(person);
     person.stage='carnivalPlay';person.thought='carnivalPlay';
-    return {person,slot,paidPrice:cost,valueTolerance,rate:rates[slot]/fastest,progress:0,settled:false};
+    return {person,slot,paidPrice:cost,valueTolerance,rate:rates[index]/fastest,progress:0,settled:false};
    });
+  }
+  function begin(game,entries,pay){
+   game.time=0;game.flash=0;game.winner=-1;
+   if(game.def.scoreTarget!==undefined)game.resultScore=0;
+   game.players=boardVisitors(game,entries,pay);
+  }
+  // A travelling reservation is not physical occupancy.
+  // Join a shared round before its clock starts, never mid-race.
+  function walkUpSlot(game,preferred=0){
+   const occupied=slot=>game.players.some(p=>p.slot===slot);
+   if(Number.isInteger(preferred)&&preferred>=0&&preferred<game.def.capacity&&!occupied(preferred))return preferred;
+   for(let slot=0;slot<game.def.capacity;slot++)if(!occupied(slot))return slot;
+   return null;
   }
   function walkUpStatus(game,node,parkOpen){
    if(!parkOpen||games.get(game.id)!==game||!available(game))return 'closed';
    if(!frontageAt(node)?.includes(game))return 'access';
-   if(game.players.length||game.waiting.length||game.exiting.length||game.flash>0)return 'busy';
+   if(game.players.some(p=>p.walkUp)||game.players.length&&(game.time>0||game.def.capacity===1))return 'playing';
+   if(game.exiting.length)return 'leaving';
+   if(game.flash>0)return 'result';
+   if(game.players.length>=game.def.capacity)return 'full';
+   const arrived=game.waiting.reduce((n,e)=>n+(e.arrival?1:0),0);
+   if(game.players.length+arrived>=game.def.capacity)return 'waiting';
    return null;
   }
   function startWalkUp(game,node,parkOpen,wallet,pay,slot,manualStrike=false){
-   if(walkUpStatus(game,node,parkOpen)||!Number.isInteger(slot)||slot<0||slot>=game.def.capacity)return null;
+   if(walkUpStatus(game,node,parkOpen)||!Number.isInteger(slot)||slot<0||slot>=game.def.capacity||
+    game.players.some(p=>p.slot===slot))return null;
    const cost=price(game);
    if(!wallet.spend(cost))return null;
    const player={walkUp:true,node,slot,progress:0,settled:true,result:null};
    if(game.def.scoreTarget!==undefined){player.rate=0;game.resultScore=0;}
    if(manualStrike&&game.def.scoreTarget!==undefined){player.manualStrike=true;player.heldAt=null;player.strikeAt=null;}
-   game.players=[player];game.time=0;game.load=0;game.winner=-1;
+   // Keep the human first for the existing walk-up lifecycle.
+   game.players.unshift(player);game.time=0;game.load=0;game.winner=-1;
    game.revenue=M.roundGuestMoney(game.revenue+cost);game.build.carnivalRevenue=game.revenue;
    if(cost)pay(cost);
+   if(game.def.capacity>1){
+    const arrived=game.waiting.filter(e=>e.arrival);
+    if(arrived.length){
+     const slots=[];
+     for(let k=0;k<game.def.capacity&&slots.length<arrived.length;k++)
+      if(!game.players.some(p=>p.slot===k))slots.push(k);
+     // The capacity check reserved room for every physically arrived guest.
+     game.waiting=game.waiting.filter(e=>!e.arrival);
+     game.players.push(...boardVisitors(game,arrived,pay,slots));
+    }
+   }
    return player;
   }
   function playWalkUp(game,player,progress){
@@ -223,21 +252,25 @@ const ParkCarnival=(()=>{
   }
   function leaveWalkUp(game,player,result='cancelled'){
    if(!player?.walkUp||game.players[0]!==player)return false;
-   player.result=result;game.players=[];game.time=0;
+   player.result=result;game.players.shift();
+   if(!game.players.length)game.time=0;
    return true;
   }
   function recordRound(game,winner){
    game.winner=winner?.slot??-1;game.flash=2;game.sessions++;game.build.carnivalSessions=game.sessions;
    game.build.condition=Math.max(0,condition(game)-.005);
   }
-  function finishVisitors(game){
-   const {def}=game;
-   const best=game.players.reduce((best,p)=>p.rate>best.rate?p:best);
-   const individual=def.scoreTarget!==undefined;
-   const winner=individual&&best.rate<def.scoreTarget?null:best;
-   if(individual)game.resultScore=best.rate;
+  function finishVisitors(game,walkUp=null){
+   const {def}=game,individual=def.scoreTarget!==undefined;
+   let best=null;
+   for(const p of game.players)if(!p.walkUp&&(!best||p.rate>best.rate))best=p;
+   // Preserve the NPC race duration. A human who fills the meter by the
+   // deadline wins; otherwise the fastest NPC wins.
+   const winner=walkUp?.progress>=1?walkUp:individual&&best&&best.rate<def.scoreTarget?null:best;
+   if(individual&&best)game.resultScore=best.rate;
    recordRound(game,winner);
    for(const p of game.players){
+    if(p.walkUp){p.result=p===winner?'won':winner?'lost':'finished';continue;}
     Needs.relieve(p.person,'stamina',-def.staminaCost);
     Needs.applyEvent(p.person,{moodBonus:def.enjoyment+(p===winner?def.winBonus:0),visitRelief:6},{kind:p===winner?'carnivalWin':'carnival',subject:M.items[game.build.id]?.name});
     p.person.carnivalCooldown=24;p.person.thought=p===winner?'carnivalWin':'enjoyed';
@@ -245,6 +278,7 @@ const ParkCarnival=(()=>{
     Needs.priceFeedback(p.person,'goodValue',M,game.build,p.paidPrice,p.valueTolerance);
    }
    game.players=[];
+   if(walkUp){game.time=0;if(!winner)game.flash=0;}
   }
   function tick(dt,pay,parkOpen=true){
    for(const game of games.values()){
@@ -277,17 +311,15 @@ const ParkCarnival=(()=>{
      if(seated){
       game.time+=dt;
       for(const p of game.players)if(!p.walkUp)p.progress=Math.min(1,game.time/def.seconds*p.rate);
-      const manual=player.manualStrike;
-      const finished=manual?(player.strikeAt===null?game.time>=strikeTimeout:game.time-player.strikeAt>=strikeResultSeconds):game.time>=def.seconds-1e-6;
+      const roundPlayer=game.players[0],manual=roundPlayer.manualStrike;
+      const finished=manual?(roundPlayer.strikeAt===null?game.time>=strikeTimeout:game.time-roundPlayer.strikeAt>=strikeResultSeconds):game.time>=def.seconds-1e-6;
       if(finished){
-       if(player.walkUp){
-        const individual=def.scoreTarget!==undefined;
-        const won=(!manual||player.strikeAt!==null)&&player.progress>=(individual?def.scoreTarget:1);
-        if(individual)game.resultScore=player.progress;
-        recordRound(game,won?player:null);
-        if(!won&&!individual)game.flash=0;
-        leaveWalkUp(game,player,won?'won':'finished');
-       }else finishVisitors(game);
+       if(roundPlayer.walkUp&&def.scoreTarget!==undefined){
+        const won=(!manual||roundPlayer.strikeAt!==null)&&roundPlayer.progress>=def.scoreTarget;
+        game.resultScore=roundPlayer.progress;
+        recordRound(game,won?roundPlayer:null);
+        leaveWalkUp(game,roundPlayer,won?'won':'finished');
+       }else finishVisitors(game,roundPlayer.walkUp?roundPlayer:null);
       }
      }
     }else if(accepts&&game.flash<=0){
@@ -328,9 +360,10 @@ const ParkCarnival=(()=>{
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
    return M.repairBuilding(game.build,state);
   }
-  return {sync,walkUpStatus,startWalkUp,playWalkUp,strikeInput,leaveWalkUp,frontageAt,reserve,recreationOffer,chooseRecreation,recreationWeight:appealFor,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
+  return {sync,walkUpStatus,walkUpSlot,startWalkUp,playWalkUp,strikeInput,leaveWalkUp,frontageAt,reserve,recreationOffer,chooseRecreation,recreationWeight:appealFor,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
  }
+ const walkUpReason=status=>({playing:'Round in progress',full:'All stations occupied',waiting:'Visitors already waiting',leaving:'Visitors leaving the attraction',result:'Waiting for previous round to finish',closed:'Attraction closed or unavailable',access:'No connected entrance'})[status]??(status?'Attraction unavailable':null);
  const stationX=(width,capacity,slot)=>(slot-(capacity-1)/2)*(width*1.65/capacity);
- return {create,stationX,local,price,limit,condition,strengthHammer,strikePower,strikeImpactSeconds,strikeResultSeconds};
+ return {create,walkUpReason,stationX,local,price,limit,condition,strengthHammer,strikePower,strikeImpactSeconds,strikeResultSeconds};
 })();
 if(typeof module!=='undefined')module.exports=ParkCarnival;

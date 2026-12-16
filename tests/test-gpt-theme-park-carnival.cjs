@@ -236,3 +236,75 @@ for(let rot=0;rot<4;rot++){
 assert.equal(templates,1,'all strength testers reuse one mallet mesh');
 assert.throws(()=>signage.marqueeBulbs(geo,[0,0,0],[1,1,1],{count:65}),/Invalid marquee bulbs/);
 console.log('Strength tester: shared hammer pose hits pad for all rotations; cached template and reduced-motion rest.');
+
+// IMP-05D: physical priority and mixed races, on an independent copied park.
+{
+ const copy=structuredClone(park),race=C.create(()=>.5);
+ race.sync(copy.builds,V.graph(copy.builds));
+ const g=race.games.get(game.id);g.build.open=true;M.setGuestPrice(g.build,g.def.price);
+ const initial=g.sessions,fee=C.price(g);
+ let money=50,fees=0;
+ const wallet={spend(n){if(money<n)return false;money-=n;return true;}};
+ const pay=n=>fees+=n;
+ const guestAt=(id,node)=>({...customer(id,node),money:30});
+ const inbound=guestAt(100,approach);
+ assert(race.reserveAt(inbound,g));
+ assert.equal(race.walkUpStatus(g,g.entry,true),null);
+ const h=race.startWalkUp(g,g.entry,true,wallet,pay,1);
+ assert(h);assert.equal(g.waiting[0].person,inbound);
+ assert.equal(race.walkUpStatus(g,g.entry,true),'playing');
+ assert(race.leaveWalkUp(g,h));
+ assert(race.cancelWaiting(inbound,g));
+ const arrived=[101,102,103].map(id=>guestAt(id,g.entry));
+ for(const guest of arrived)assert(race.reserveAt(guest,g));
+ assert.equal(race.walkUpStatus(g,g.entry,true),null);
+ const human=race.startWalkUp(g,g.entry,true,wallet,pay,1);
+ assert(human);assert.equal(g.players.length,4);
+ assert.equal(new Set(g.players.map(p=>p.slot)).size,4);
+ assert.equal(g.waiting.length,0);
+ assert(arrived.every(guest=>guest.stage==='carnivalPlay'));
+ assert.equal(fees,fee*5);
+ for(let i=0;i<500&&g.time===0;i++)race.tick(.1,pay);
+ assert(g.time>0);
+ assert(race.playWalkUp(g,human,1));
+ race.tick(g.def.seconds,pay);
+ assert.equal(human.result,'won');assert.equal(g.winner,1);
+ assert.equal(g.sessions,initial+1);assert.equal(g.players.length,0);
+ for(let i=0;i<500&&(g.exiting.length||g.flash>0);i++)race.tick(.1,pay);
+ const full=[104,105,106,107].map(id=>guestAt(id,g.entry));
+ for(const guest of full)assert(race.reserveAt(guest,g));
+ assert.equal(race.walkUpStatus(g,g.entry,true),'waiting');
+ assert.equal(race.startWalkUp(g,g.entry,true,wallet,pay,1),null);
+ assert.equal(fees,fee*5);
+}
+{
+ const copy=structuredClone(park),race=C.create(()=>.5);
+ race.sync(copy.builds,V.graph(copy.builds));
+ const g=race.games.get(game.id);g.build.open=true;M.setGuestPrice(g.build,g.def.price);
+ const initial=g.sessions,a={...customer(120,g.entry),money:30};
+ assert(race.reserveAt(a,g));
+ let paid=0;const pay=n=>paid+=n,wallet={spend:()=>true};
+ const h=race.startWalkUp(g,g.entry,true,wallet,pay,1);
+ assert(h);assert.equal(g.players.length,2);
+ assert(race.leaveWalkUp(g,h));assert.equal(g.players.length,1);
+ assert.equal(g.players[0].person,a);
+ for(let i=0;i<500&&g.sessions===initial;i++)race.tick(.1,pay);
+ assert.equal(g.sessions,initial+1);assert.equal(paid,C.price(g)*2);
+}
+{
+ const copy=structuredClone(strengthPark),sim=C.create(()=>.5);
+ sim.sync(copy.builds,V.graph(copy.builds));
+ const g=sim.games.get(M.ownerKey(sb));g.build.open=true;M.setGuestPrice(g.build,g.def.price);
+ const from=M.adjacentKeys(g.entry).find(k=>g.route[k]===g.entry);
+ const npc={...customer(140,from),money:30};
+ assert(sim.reserveAt(npc,g));assert.equal(sim.walkUpStatus(g,g.entry,true),null);
+ let charged=0;
+ const h=sim.startWalkUp(g,g.entry,true,{spend:()=>true},n=>charged+=n,0,true);
+ assert(h);assert.equal(g.waiting[0].person,npc);
+ assert(sim.leaveWalkUp(g,h));assert(sim.cancelWaiting(npc,g));
+ const arrived={...customer(141,g.entry),money:30};
+ assert(sim.reserveAt(arrived,g));assert.equal(sim.walkUpStatus(g,g.entry,true),'waiting');
+ assert.equal(sim.startWalkUp(g,g.entry,true,{spend:()=>true},n=>charged+=n,0,true),null);
+ assert.equal(charged,C.price(g));
+}
+console.log('IMP-05D: travelling reservations, arrived priority, mixed rounds, cancellation and strength capacity passed.');

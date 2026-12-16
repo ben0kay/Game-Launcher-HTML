@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.596-runtime.3.util02a';
+const CACHE = PREFIX + 'v0.5.597';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -191,7 +191,7 @@ const assets = new Set([
   'simulation/transport/transport.js?v=24',
   'simulation/facilities/paired-activity.js?v=1',
   'simulation/facilities/shops.js?v=66',
-  'simulation/facilities/carnival.js?v=23',
+  'simulation/facilities/carnival.js?v=24',
   'simulation/facilities/registry.js?v=6',
   'simulation/facilities/demand.js?v=2',
   'simulation/facilities/amenities.js?v=10',
@@ -391,12 +391,12 @@ const assets = new Set([
    'debug/debug.js?v=20',
    'ui/placement/cursor-hint.js?v=3',
   'ui/pov/free-walk.js?v=1',
-  'ui/pov/visitor-play.js?v=7',
-  'assets/buildings/attractions/carnival/water-blaster-race/interactions.js?v=1',
+  'ui/pov/visitor-play.js?v=8',
+  'assets/buildings/attractions/carnival/water-blaster-race/interactions.js?v=2',
   'ui/pov/water-blaster-play.js?v=3',
-  'assets/buildings/attractions/carnival/test-your-strength/interactions.js?v=4',
+  'assets/buildings/attractions/carnival/test-your-strength/interactions.js?v=5',
   'assets/buildings/shops/food/garden-restaurant/interactions.js?v=3',
-  'ui/pov/walking-view.js?v=14',
+  'ui/pov/walking-view.js?v=15',
   'ui/pov/cctv-panel.js?v=1',
   'ui/placement/tool-registry.js?v=2',
   'ui/placement/build-shortcuts.js?v=1',

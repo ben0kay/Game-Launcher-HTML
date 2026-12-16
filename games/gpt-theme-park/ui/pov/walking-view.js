@@ -204,7 +204,8 @@ const ParkWalkingPOV=(()=>{
    const ready=visitorPlay.update(playPose(),canPlay(),crosshairHit);
    const aimed=canPlay()&&(visitorPlay.pointerMode?hitsGame():ready);
    if(aimed)screen.classList.add('visitor-aim-ready');else screen.classList.remove('visitor-aim-ready');
-   scene.setInteractionHighlight?.(aimed?(visitorPlay.pointerMode?visitorPlay.pointerTarget()?.highlight:visitorPlay.highlight):null);
+   // White silhouette identifies the prop; green reticle means admission is available.
+   scene.setInteractionHighlight?.(canPlay()?(visitorPlay.pointerMode?(aimed?visitorPlay.pointerTarget()?.highlight:null):visitorPlay.highlight):null);
   }
   function syncMouseLook(){
    const locked=doc.pointerLockElement===canvas;

@@ -16,8 +16,8 @@ const ParkStrengthTesterPlay=(()=>{
   }
   function quote({game,node},wallet){
    const price=carnival.price(game),status=getSimulation().walkUpStatus(game,node,isOpen());
-   return {name,price,reason:status==='busy'?'Attraction busy':status?'Attraction unavailable':
-    !isRunning()?'Resume the simulation from park view':wallet.money<price?'Wallet balance too low':null,instructions:'Hold left mouse to play · E to start'};
+   return {name,price,reason:carnival.walkUpReason(status)??
+    (!isRunning()?'Resume the simulation from park view':wallet.money<price?'Wallet balance too low':null),instructions:'Hold left mouse to play · E to start'};
   }
   function walkable(candidate){
    const {game,node}=candidate,sim=getSimulation(),{x,z,rot}=game.build;
