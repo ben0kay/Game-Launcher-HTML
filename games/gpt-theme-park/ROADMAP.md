@@ -3342,9 +3342,10 @@ Build upon the existing game rather than recreating it. Read latest main, root/l
 
 ### Phase 4 — Advanced immersive foundations (Codex)
 
-**Foundation and scoped pilots implemented in v0.5.571; live acceptance pending** · `imp-04`
+**Foundation and scoped pilots implemented in v0.5.574; live acceptance pending** · `imp-04`
 
 - Water Blaster Race uses a fixed station with bounded look. The automated walkable fixture covers the counter and exit. The moving fixture follows actual Ferris Wheel seat poses with an upright camera. Ride boarding and detailed interiors remain expansion work.
+- Review 69482ba: targeted visitor-play and startup CI tests passed; 24 isolated actual-source checks across four rotations passed. Overall CI failed, Pages deployment passed. Current walkable API is one flat rectangular local floor with rectangular obstacles; polygon/grid and multi-floor support, nested interaction sessions, separate session render intent and replacement shells are deferred. Harden malformed frame/look data before mass content expansion. Existing free-walking render intent remains; interior art must work with the normal shell and all quality tiers. See [authoring guardrails](docs/building-creation.md#imp-04-authoring-and-review-guardrails-v05574). No live FPS/browser acceptance yet.
 
 - 4A — Extend existing interaction sessions and local anchors. Optional independent fixed, walkable and moving modes; authored local position, rotation/elevation, look limits, entry/exit/return anchors and eligibility. Press E to enter, Escape/Done to return. Fixed mode snaps to a position, disables translation, permits look/input; no interior needed. Buildings can offer multiple interaction points, including inside walkable areas. One active session, safe cancellation, closure/removal/move handling and validated public return; no failed-entry charges/rewards.
 - 4B — Walkable areas: building owns optional local floor polygon/grid, simple walls/obstacle bounds, entrance/exit and counter anchors. Garden Restaurant example: enter, walk among tables to the counter, look around and leave; kitchen/staff-only zones blocked. E-based entry acceptable initially; seamless doors later. Bounded local collision for one active player only, reuse existing transforms and movement, no physics engine or NPC routing changes. No runtime cost outside active player session.

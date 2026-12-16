@@ -45,6 +45,10 @@ Declare stable role metadata and applicants in `assets/staff/catalogue.js` (expo
 
 Register proximity roles in the [dynamic influence service](docs/dynamic-influence.md). Use the existing crew lifecycle, stable employee IDs and role eligibility callbacks. Keep effects with their consumers and update the index when new lifecycle actions change a source's tile or availability. See the [entertainer encounter contract](docs/entertainment.md) for OPS-10D consumers.
 
+## Immersive player interaction authoring
+
+For fixed, walkable or moving player interactions, follow the [building-local visitor interaction contract](docs/building-creation.md#building-local-visitor-interactions). Reuse the shared session/space helper, walking camera and provider registration; keep unique layouts local. Do not treat visual detail as an interaction provider, assume arbitrary walkable geometry or expose a moving seat without actual admission. Review IMP-04 limitations before expanding interiors; validate finite cardinal frames, collision bounds and safe returns. No separate player engine or per-building global loop.
+
 ## File and folder organization
 
 Keep modules focused on one responsibility. Put asset data, shared gameplay rules, rendering and UI wiring in the files that own those concerns. When a feature has several cohesive parts, group them in a clearly named feature folder with descriptive filenames, as in `assets/definitions.js` and `assets/registry.js`. When touching a long file, first look for a natural extraction of the code you are changing, such as a definition table, validator or independent subsystem. Keep entry points and compatibility adapters thin. Use responsibility boundaries to decide where to split, and avoid unrelated file moves or arbitrary line limits.
