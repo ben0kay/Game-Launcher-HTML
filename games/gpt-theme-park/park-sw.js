@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.590-runtime.1';
+const CACHE = PREFIX + 'v0.5.591-runtime.1';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -70,7 +70,10 @@ const assets = new Set([
   'assets/buildings/rides/gentle/ferris-wheel/definition.js?v=1',
   'assets/buildings/rides/children/mini-swing-roundabout/definition.js?v=1',
   'assets/buildings/rides/children/little-meadow-railway/definition.js?v=1',
-  'assets/definitions/rides.js?v=3',
+  'assets/buildings/rides/thrill/cyclone/definition.js?v=1',
+  'assets/buildings/rides/thrill/abyss-drop/definition.js?v=1',
+  'assets/buildings/rides/thrill/kraken/definition.js?v=1',
+  'assets/definitions/rides.js?v=4',
   'assets/buildings/shops/drink/lemonade-stand/definition.js?v=1',
   'assets/buildings/shops/food/burger-stand/definition.js?v=1',
   'assets/buildings/shops/food/garden-restaurant/definition.js?v=2',
@@ -268,9 +271,12 @@ const assets = new Set([
   'assets/models/rides/carousel.js?v=2',
   'assets/buildings/rides/children/mini-swing-roundabout/model.js?v=1',
   'assets/models/rides/roundabout.js?v=2',
-  'assets/models/rides/kraken.js?v=2',
-  'assets/models/rides/cyclone.js?v=1',
-  'assets/models/rides/drop-tower.js?v=1',
+  'assets/buildings/rides/thrill/kraken/model.js?v=1',
+  'assets/models/rides/kraken.js?v=3',
+  'assets/buildings/rides/thrill/cyclone/model.js?v=1',
+  'assets/models/rides/cyclone.js?v=2',
+  'assets/buildings/rides/thrill/abyss-drop/model.js?v=1',
+  'assets/models/rides/drop-tower.js?v=2',
   'assets/buildings/rides/gentle/ferris-wheel/model.js?v=1',
   'assets/models/rides/ferris.js?v=4',
   'assets/models/rides/coaster.js?v=12',

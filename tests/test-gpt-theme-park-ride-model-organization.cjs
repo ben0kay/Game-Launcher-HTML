@@ -17,6 +17,23 @@ for(const [file,global] of [['kraken','ParkKrakenModels'],['cyclone','ParkCyclon
  assert(sw.includes("'"+url+"'"));
  assert(scene.includes(global+'.create(geo,ParkModel,ParkRides)'));
 }
+for(const [slug,file,ids] of [
+ ['cyclone','cyclone',['cyclone']],
+ ['abyss-drop','drop-tower',['abyss_drop']],
+ ['kraken','kraken',['kraken','kraken_legacy']],
+]){
+ const folder='assets/buildings/rides/thrill/'+slug;
+ for(const [local,consumer] of [['definition','assets/definitions/rides.js'],['model','assets/models/rides/'+file+'.js']]){
+  const url=scriptUrls.find(url=>url.startsWith(folder+'/'+local+'.js?'));
+  const consumerIndex=scriptUrls.findIndex(url=>url.startsWith(consumer+'?'));
+  assert(url&&consumerIndex>scriptUrls.indexOf(url),slug+' '+local+' loads before its consumer');
+  assert(sw.includes("'"+url+"'"));
+ }
+ const local=require(path.join(dir,folder,'definition.js'));
+ const definitions=require(path.join(dir,'assets/definitions/rides.js'));
+ ids.forEach((id,i)=>assert.strictEqual(definitions.find(def=>def.id===id),Array.isArray(local)?local[i]:local));
+ assert.strictEqual(require(path.join(dir,'assets/models/rides',file+'.js')),require(path.join(dir,folder,'model.js')));
+}
 const spinner=read('assets/models/rides/spinners.js');
 assert(!/function (kraken|cyclone|carousel(?:Base)?|roundabout(?:Base|Swings))\(/.test(spinner));
 for(const slug of ['gentle/merry-go-round','children/mini-swing-roundabout'])assert(read('assets/buildings/rides/'+slug+'/model.js').includes('ParkSpinnerModels.create(ParkModel,ParkRides,'));

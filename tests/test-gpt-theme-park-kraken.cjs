@@ -49,10 +49,10 @@ for(let i=0;i<8;i++)for(let j=0;j<=48;j++){const p=R.radialWavePose(restored.bui
 // The enlarged visual stays within the registered height and clear of passenger pods.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../games/gpt-theme-park');
-const scripts=['assets/models/model-detail.js','assets/models/detail-primitives.js','assets/models/geometry.js','assets/models/rides/spinners.js'];
-const graphics=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),'utf8')).join('\n')+'\n;({ParkGeometry,ParkSpinnerModels})');
+const scripts=['assets/models/model-detail.js','assets/models/detail-primitives.js','assets/models/geometry.js','assets/models/library/railings.js','assets/buildings/rides/thrill/kraken/model.js','assets/models/rides/kraken.js'];
+const graphics=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),'utf8')).join('\n')+'\n;({ParkGeometry,ParkKrakenModels})');
 let vertices=[];
-const geo=graphics.ParkGeometry.create(()=>vertices),visuals=graphics.ParkSpinnerModels.create(geo,M,R);
+const geo=graphics.ParkGeometry.create(()=>vertices),visuals=graphics.ParkKrakenModels.create(geo,M,R);
 for(const id of ['kraken','kraken_legacy']){
  const item=M.items[id],b={id,x:0,z:0,rot:0},def=item.ride;
  visuals[id].motion.prepare(make=>{vertices=[];make();return vertices.slice()});

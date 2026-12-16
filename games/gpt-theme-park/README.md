@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.590
+# GPT Theme Park — v0.5.591
+
+ORG-ASSET-03D — Cyclone, Abyss Drop and Kraken (including its compact save-only layout) own `definition.js` and `model.js` under `assets/buildings/rides/thrill/` in `cyclone/`, `abyss-drop/` and `kraken/`. The category aggregator and original model entry points preserve registration, saves and shared motion. The remaining tracked rides and scenery are separate passes.
 
 UTIL-01E — activity-based utility foundation (Codex commit 1048ccd): five pilot profiles, committed service/dispatch increments, cached ordinary/night rates, retained drain loads and unchanged v1 meter. Utilities, billing, Splash and startup tests passed in CI run 49703460690; overall CI failed. Review identified an authoritative-clock ordering blocker at midnight and same-frame staff refresh; targeted fixes and integration tests are required before closing the phase. See [utility authoring and review contract](docs/utilities.md). Remaining profile balance and live performance verification pending.
 
