@@ -31,10 +31,12 @@
   warning:['M12 3L22 21H2z M12 9v5 M12 17h.01'],
   lock:['M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2'],
   bug:['M7 8h10v8a5 5 0 0 1-10 0z M9 8V5l3-2 3 2v3 M12 9v12 M3 10l4 2 M3 17l4-2 M21 10l-4 2 M21 17l-4-2'],
+  terminal:['M3 4h18v16H3z M6 8l4 4-4 4 M13 16h5'],
+  star:['M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'],
   folder:['M3 5h7l2 3h9v12H3z']
  });
  const groups={
-  grid:[''],monitor:['hardware','displays'],globe:['networking','browsers','edge','chrome','firefox','websites'],phone:['mobile','android','iphone'],shield:['security'],window:['software','windows','macos'],printer:['printers','brother','canon','epson','hp','konica-minolta','kyocera','lexmark','oki','ricoh','samsung','sharp','xerox','zebra','printer-general','printer-offline','printer-queue','printer-jams','printer-quality','printer-ink'],scanner:['scanners'],speaker:['audio'],drive:['storage-devices'],keyboard:['peripherals'],mail:['email','outlook','thunderbird','windows-live-mail','gmail'],inbox:['email-send-receive'],send:['email-accounts'],user:['windows-accounts'],office:['microsoft-office'],file:['word'],sheet:['excel'],presentation:['powerpoint'],download:['office-install','printer-setup'],refresh:['windows-updates','windows-recovery'],cloud:['cloud'],wifi:['wifi','printer-network'],router:['routers'],link:['dns'],warning:['internet-offline'],lock:['vpn','account-security'],bug:['malware']
+  grid:[''],terminal:['@commands'],star:['command-favorite'],monitor:['hardware','displays'],globe:['networking','browsers','edge','chrome','firefox','websites'],phone:['mobile','android','iphone'],shield:['security'],window:['software','windows','macos'],printer:['printers','brother','canon','epson','hp','konica-minolta','kyocera','lexmark','oki','ricoh','samsung','sharp','xerox','zebra','printer-general','printer-offline','printer-queue','printer-jams','printer-quality','printer-ink'],scanner:['scanners'],speaker:['audio'],drive:['storage-devices'],keyboard:['peripherals'],mail:['email','outlook','thunderbird','windows-live-mail','gmail'],inbox:['email-send-receive'],send:['email-accounts'],user:['windows-accounts'],office:['microsoft-office'],file:['word'],sheet:['excel'],presentation:['powerpoint'],download:['office-install','printer-setup'],refresh:['windows-updates','windows-recovery'],cloud:['cloud'],wifi:['wifi','printer-network'],router:['routers'],link:['dns'],warning:['internet-offline'],lock:['vpn','account-security'],bug:['malware']
  };
  const mapping=new Map(Object.entries(groups).flatMap(([name,ids])=>ids.map(id=>[id,name])));
  function resolve(id,ancestors=[]){return mapping.get(id)??ancestors.slice().reverse().map(c=>mapping.get(c.id)).find(Boolean)??'folder'}
