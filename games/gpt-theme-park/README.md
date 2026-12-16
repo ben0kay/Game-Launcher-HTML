@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.628
+# GPT Theme Park — v0.5.629
+
+Focused profiler verification — v0.5.629: focused crowd attribution includes CPU mesh submission and GPU-failure CPU recovery as independent categories (full-mode categories retain their historical scene accounting). Live summaries no longer repeatedly aggregate detailed mechanics; final capture still contains all samples. Visitor-only GPU omission is labeled, live report scope follows actual samples, and scope-specific rows reset safely. v0.5.627 focused-profiler and existing profiler timing/seeded parity checks passed in CI; clean browser title/New Park passed, broader regression count remained 85 versus parent and the repair-dialog smoke failure remains. New focused synthetic tests; full browser and device-overhead validation pending. No gameplay or save changes.
 
 Catalogue asset highlights — v0.5.628: extend the existing discovery glow to individual public asset cards using the same visibility-aware three gold pulses (or steady reduced-motion tint). Independent pending asset records wait until the matching canonical category card is visible, resume after rebuilds and scrolling, and reset with park lifecycle. No purchase replay, new polling, save data or simulation changes. Browser verification pending.
 

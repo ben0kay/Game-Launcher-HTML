@@ -602,7 +602,7 @@ const ParkScene=(()=>{
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
    const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,crowdProf,program,{perspective:!!perspective,graphics,sun,directional,reflection},pose);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
-   if(stats.failed){crowdProf?.count('gpuUnavailable',1);if(crowdProf?.recording)crowdProf.count('gpuFallbackDraws',1);mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose,minutes,waste?.entertainment));}
+   if(stats.failed){crowdProf?.count('gpuUnavailable',1);if(crowdProf?.recording)crowdProf.count('gpuFallbackDraws',1);const fallbackMark=crowdProf?.mark();mesh(crowd.upload(guests,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null,hiddenId,pose,minutes,waste?.entertainment));crowdProf?.end('crowdFallbackDraw',fallbackMark);}
   }
   if(!ultra&&diag?.gpuCrowd!==false&&!gpu)crowdProf?.count('gpuUnavailable',1);
   buffers.setProfiler?.(prof);

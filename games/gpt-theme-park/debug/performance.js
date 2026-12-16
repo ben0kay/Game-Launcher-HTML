@@ -7,13 +7,13 @@ const ParkPerformance=(()=>{
  const keySet=new Set(keys);
  const scopeLabels=Object.freeze({full:'Full performance overview',visitor:'Visitor logic',crowd:'Crowd rendering',combined:'Visitor logic + crowd rendering'});
  const normalizeScope=value=>Object.hasOwn(scopeLabels,value)?value:'full';
- const visitorScopeKeys=['visitors','activities'],crowdScopeKeys=['crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','thoughts'];
+ const visitorScopeKeys=['visitors','activities'],crowdScopeKeys=['crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','thoughts','crowdCpuDraw','crowdFallbackDraw'];
  const scopeKeys={full:keys,visitor:[...visitorScopeKeys,'profileBookkeeping'],crowd:[...crowdScopeKeys,'profileBookkeeping'],combined:[...visitorScopeKeys,...crowdScopeKeys,'profileBookkeeping']};
  const hasVisitors=scope=>scope!=='crowd',hasCrowd=scope=>scope!=='visitor';
- const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign','crowdReconcile','gpuInstancePack','crowdCpuDraw'];
+ const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign','crowdReconcile','gpuInstancePack','crowdCpuDraw','crowdFallbackDraw'];
  const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample'];
  const visitorSampleKeys=['visitorTimers','visitorNeeds','visitorDeparture','visitorMove','visitorThought'];
- const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',...frameLabels,other:'Unattributed frame work'};
+ const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',crowdCpuDraw:'CPU crowd mesh submission',crowdFallbackDraw:'GPU failure: CPU recovery pass',overlays:'Other overlays',...frameLabels,other:'Unattributed frame work'};
  const flagLabels={astraOptimization:'Astra Optimization',simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',simulationMechanicsProfiling:'Detailed simulation mechanics (10s capture only)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const Brain=typeof ParkVisitorBrain!=='undefined'?ParkVisitorBrain:require('../simulation/visitors/brain.js');
@@ -57,7 +57,7 @@ const ParkPerformance=(()=>{
   const tail=samples.filter(s=>Number.isFinite(s.postBoundaryMs)).map(s=>s.postBoundaryMs);
   return {version:2,scope:scope==='full'?'Measured callback CPU; exclusive child subtraction; post-boundary work is separate; rendered intervals are not CPU measurements.':'Focused callback CPU; other includes unmeasured systems and unattributed work; nested breakdowns are not additive; GPU timing is whole-scene, not crowd-only.',...(scope==='full'?{}:{unmeasuredTimingKeys:keys.filter(k=>!scopeKeys[scope].includes(k))}),metrics,unknownTimingCalls:unknown,negativeParentFrames:rows.filter(r=>r.negative>0.00001).length,negativeParentTotalMs:round(total(rows.map(r=>r.negative))),overAttributedFrames:rows.filter(r=>r.residual<-.00001).length,overAttributedTotalMs:round(total(rows.map(r=>Math.max(0,-r.residual)))),postBoundary:{measuredFrames:tail.length,averageMs:tail.length?round(total(tail)/tail.length):null,peakMs:tail.length?round(Math.max(...tail)):null},slowestCpuFrames:rows.slice().sort((a,b)=>b.s.cpu-a.s.cpu).slice(0,5).map(detail),longestRenderedIntervals:gaps.sort((a,b)=>b.interval-a.interval).slice(0,5).map(g=>({intervalMs:round(g.interval),precedingCallback:detail(g.r)}))};
  }
- function summarize(samples,elapsed,includeAttribution=false){
+ function summarize(samples,elapsed,includeAttribution=false,includeMechanics=true){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
   const callbackTimes=new Set(),renderTimes=new Set();
   for(const s of samples)if(Number.isFinite(s.now))callbackTimes.add(s.now);
@@ -72,7 +72,7 @@ const ParkPerformance=(()=>{
   const placementEvents=samples.flatMap(s=>s.placementEvents??[]);
   const rebuilds=Object.fromEntries(rebuildKeys.map(key=>[key,{count:sum(samples,s=>s[key+'Rebuilds']??0),totalMs:+sum(samples,s=>s[key+'RebuildMs']??0).toFixed(2),peakMs:+samples.reduce((max,s)=>Math.max(max,s[key+'RebuildMs']??0),0).toFixed(2)}]));
   const round=v=>+v.toFixed(2),latest=submissions.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
-  const mechanics=Mechanics?.summarize(samples);
+  const mechanics=includeMechanics?Mechanics?.summarize(samples):null;
   const result={...(mechanics?{simulationMechanics:mechanics}:{}),...(includeAttribution?{frameAttribution:attribution(samples,exclusiveRows,drawn,scope)}:{}),reportVersion:3,recordingScope:scope,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
    minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,
@@ -133,7 +133,7 @@ const ParkPerformance=(()=>{
    pendingPlacement=[];end('profileBookkeeping',start);return true;
   }
   function mark(){return clock()}
-  function end(key,start){if(!current||!Number.isFinite(start))return;if(!Object.hasOwn(current.times,key)){if(current.unknownTimings)current.unknownTimings[key]=(current.unknownTimings[key]??0)+1;return}current.times[key]+=Math.max(0,clock()-start);if(current.timingCalls&&keySet.has(key))current.timingCalls[key]=(current.timingCalls[key]??0)+1}
+  function end(key,start){if(!current||!Number.isFinite(start))return;if(!Object.hasOwn(current.times,key)){if(current.unknownTimings)current.unknownTimings[key]=(current.unknownTimings[key]??0)+1;return}current.times[key]+=Math.max(0,clock()-start);if(current.timingCalls&&(keySet.has(key)||key==='crowdCpuDraw'||key==='crowdFallbackDraw'))current.timingCalls[key]=(current.timingCalls[key]??0)+1}
   function count(key,value){if(current&&Number.isFinite(value))current[key]=(current[key]??0)+value}
   function finish(data){
    if(!current)return;
@@ -149,7 +149,7 @@ const ParkPerformance=(()=>{
    if(capture){if(capture.start===null)capture.start=s.now;capture.samples.push(s);
     if(s.now-capture.start>=10000){const endConfiguration=capture.endConfig?capture.endConfig():configuration;const gpuTiming=capture.gpu?.finish()??null;report={...summarize(capture.samples,s.now-capture.start,true),gpuMs:gpuTiming?.averageMs??null,gpuTiming,configuration:capture.configuration,endConfiguration};capture=null;completed=true}}
    if(lastUpdate===null)lastUpdate=s.now;
-   if(completed||s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
+   if(completed||s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart,false,false);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
   }
   // Excludes browser work after the callback returns; final capture callback is not in the already-built report.
   function postFrame(){if(postSample){postSample.postBoundaryMs=Math.max(0,clock()-postStart);postSample=null;postStart=null}}
@@ -176,6 +176,7 @@ const ParkPerformance=(()=>{
   const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
   const summary=el('output','Profiling off · Record 10s for a temporary capture'),table=el('div');table.className='debug-timings';
   const rows=Object.fromEntries(Object.entries(labels).map(([key,label])=>{const row=el('div'),name=el('span',label),value=el('b','—');row.append(name,value);table.append(row);return [key,value]}));
+  for(const key of ['crowdCpuDraw','crowdFallbackDraw'])rows[key].parentElement.hidden=true;
   const counters=el('output',''),notice=el('output','GPU execution timing is collected only during Record 10s, if supported.');
   const gpuSummary=el('output','GPU execution · Record 10s to measure');
   const mode=el('button','Profiling OFF · Enable live');mode.type='button';mode.className='debug-profiler-mode';mode.title='Enable continuous live profiling, or stop all profiling including an active recording. Record 10s works independently while off.';mode.setAttribute('aria-pressed','false');
@@ -189,13 +190,14 @@ const ParkPerformance=(()=>{
   const getConfig=()=>({...configuration(),recordingScope:scopeSelect.value,diagnostics:{...flags}});
   const profiler=create({createGpuCapture,onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
-   for(const [k,node] of Object.entries(rows))node.textContent=Number.isFinite(s.timingsMs[k])?s.timingsMs[k].toFixed(2)+' ms':'—';
+   for(const [k,node] of Object.entries(rows))node.textContent=Number.isFinite(s.timingsMs[k])?s.timingsMs[k].toFixed(2)+' ms':s.recordingScope==='full'&&Number.isFinite(s.crowdBreakdownMs?.[k])?s.crowdBreakdownMs[k].toFixed(2)+' ms':'—';
    rows.other.previousElementSibling.textContent=s.recordingScope==='full'?labels.other:'Other / unmeasured CPU';
+   for(const key of ['crowdCpuDraw','crowdFallbackDraw'])rows[key].parentElement.hidden=s.recordingScope==='full'||!hasCrowd(s.recordingScope??'full');
    counters.textContent=hasCrowd(s.recordingScope??'full')?'People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+ (s.triangles??'—')+' total · '+(s.drawCalls??'—')+' draws · '+(s.bufferMiB??'—')+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L/2D '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+'/'+s.lodUltraPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads · '+s.gpuInstanceUploadsPerFrame+' uploads/frame · '+s.gpuVisitorsPerBatch+' people/batch · '+s.gpuGeometryGroups+' geometry groups · '+s.gpuAtlasPages+' atlas pages ('+s.gpuAtlasOccupancyPercent+'% filled, '+s.gpuAtlasPartialPages+' partial, '+s.gpuSingletonPages+' singleton visible)'+ (s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':''):'People '+s.people+' total';
    const m=s.visitorMovement;
    if(m)counters.textContent+=' · Walking '+(m.selectedHz?m.selectedHz+' Hz':'Original')+' / '+m.effectiveHz+' Hz actual · '+m.updates+' updates / '+m.deferred+' deferred / '+m.transitionFlushes+' flushes';
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
-   if(r){notice.textContent='10-second '+scopeLabels[r.recordingScope??'full']+' capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';const g=r.gpuTiming;gpuSummary.textContent=g?.validSamples?'GPU '+g.averageMs.toFixed(2)+' ms avg · p95 '+g.p95Ms.toFixed(2)+' · peak '+g.peakMs.toFixed(2)+' · '+g.validSamples+'/'+g.attempted+' samples ('+g.status+')':'GPU timing '+(g?.status??'unavailable')+' · no valid samples';}
+   if(r){notice.textContent='10-second '+scopeLabels[r.recordingScope??'full']+' capture ready: frame attribution and spikes'+(r.simulationMechanics?' + simulation mechanics':'')+'. Copy report.';const g=r.gpuTiming;gpuSummary.textContent=r.recordingScope==='visitor'?'GPU timing intentionally omitted in visitor-only capture':g?.validSamples?'GPU '+g.averageMs.toFixed(2)+' ms avg · p95 '+g.p95Ms.toFixed(2)+' · peak '+g.peakMs.toFixed(2)+' · '+g.validSamples+'/'+g.attempted+' samples ('+g.status+')':'GPU timing '+(g?.status??'unavailable')+' · no valid samples';}
    paintMode();
   }});
   function paintMode(){
@@ -215,7 +217,7 @@ const ParkPerformance=(()=>{
   record.addEventListener('click',()=>{if(enabled()&&!profiler.recording&&profiler.record(getConfig(),getConfig)){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';gpuSummary.textContent=scopeSelect.value==='visitor'?'GPU timing omitted in visitor-only capture':'GPU execution (whole scene) · collecting asynchronous samples…';paintMode();invalidate()}});
   copy.addEventListener('click',async()=>{
    if(!enabled())return;
-   const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
+   const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:{...getConfig(),recordingScope:profiler.latest.recordingScope}});
    if(!data){notice.textContent='No samples yet';return}
    const text='GPT Theme Park SIM-PROF-02C\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
@@ -265,7 +267,7 @@ const ParkPerformance=(()=>{
   function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);displayBrain();displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
   host.append(mode,summary,gpuSummary,scopeRow,actions,table,counters,toggles,notice);
-  function reset(){liveEnabled=false;visible=false;scopeSelect.value='full';restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
+  function reset(){liveEnabled=false;visible=false;scopeSelect.value='full';rows.other.previousElementSibling.textContent=labels.other;for(const key of ['crowdCpuDraw','crowdFallbackDraw'])rows[key].parentElement.hidden=true;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
   return {profiler,flags,reset,getConfig,setVisible};
  }
  return {create,summarize,freshFlags,mount};
