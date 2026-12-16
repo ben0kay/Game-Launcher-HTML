@@ -1,5 +1,5 @@
 'use strict';
-// UTIL-01A/D: cached baseline demand and park-time metering.
+// Cached activity-dependent demand and park-time metering.
 const ParkUtilities=(()=>{
  const resources=Object.freeze({
   electricity:Object.freeze({id:'electricity',rateKey:'electricityKw',unit:'kW'}),
@@ -11,15 +11,43 @@ const ParkUtilities=(()=>{
   const raw=asset?.utilities;
   if(raw===undefined)return undefined;
   const fail=()=>{throw new Error('Invalid utility profile for '+asset.id)};
-  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>!keys.includes(k)))fail();
-  for(const key of keys)if(Object.hasOwn(raw,key)&&(!Number.isFinite(raw[key])||raw[key]<0))fail();
-  return Object.freeze({electricityKw:raw.electricityKw??0,waterLitresPerHour:raw.waterLitresPerHour??0});
+  const record=value=>value&&typeof value==='object'&&!Array.isArray(value);
+  const rates=(value,fields)=>{
+   for(const key of fields)if(Object.hasOwn(value,key)&&!valid(value[key]))fail();
+   return Object.fromEntries(fields.map(key=>[key,value[key]??0]));
+  };
+  const modes=['idle','active','standby'],events=['perService','perDispatch'];
+  if(!record(raw)||Object.keys(raw).some(k=>![...keys,...modes,...events,'schedule'].includes(k)))fail();
+  const profile=rates(raw,keys);
+  for(const mode of modes){
+   if(!Object.hasOwn(raw,mode))continue;
+   if(!record(raw[mode])||Object.keys(raw[mode]).some(key=>!keys.includes(key)))fail();
+   profile[mode]=Object.freeze(rates(raw[mode],keys));
+  }
+  for(const event of events){
+   if(!Object.hasOwn(raw,event))continue;
+   const fields=['electricityKwh','waterLitres'];
+   if(!record(raw[event])||Object.keys(raw[event]).some(key=>!fields.includes(key)))fail();
+   profile[event]=Object.freeze(rates(raw[event],fields));
+  }
+  if(Object.hasOwn(raw,'schedule')){
+   if(raw.schedule!=='night')fail();
+   profile.schedule=raw.schedule;
+  }
+  return Object.freeze(profile);
  }
 
  // UTIL-01D: durable aggregate meters; rates stay in the catalogue.
  const Finance=typeof ParkFinance!=='undefined'?ParkFinance:require('../finance/ledger.js');
  const defaultTariffs=Object.freeze({electricity:.15,water:2}); // $/kWh and $/1000 L
  const ids=Object.keys(resources);
+ const Calendar=typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js');
+ const day=Calendar.MINUTES_PER_DAY,dawn=330,nightfall=1260;
+ const isNight=minute=>minute%day<dawn||minute%day>=nightfall;
+ function nightMinutes(minute){
+  const time=minute%day;
+  return Math.floor(minute/day)*(dawn+day-nightfall)+Math.min(dawn,time)+Math.max(0,time-nightfall);
+ }
  const valid=n=>Number.isFinite(n)&&n>=0;
  const validTariff=n=>valid(n)&&n<=100;
  const emptyResource=tariff=>({tariff,consumed:0,today:0,outstanding:0});
@@ -52,57 +80,92 @@ const ParkUtilities=(()=>{
    r.today=0;
   }
  }
- function accrue(m,demand,minutes){
-  if(!(minutes>0))return;
-  const e=demand.electricityKw*minutes/60,w=demand.waterLitresPerHour*minutes/60;
+ function add(m,e,w){
   const a=m.resources.electricity,b=m.resources.water;
   a.consumed+=e;a.today+=e;a.outstanding+=e*a.tariff;
   b.consumed+=w;b.today+=w;b.outstanding+=w*b.tariff/1000;
  }
- function advance(park,demand){
-  const m=meter(park),to=park.minutes;
+ function advance(park,base,night,to){
+  const m=meter(park);
   if(!valid(to)||to<m.minute)throw new RangeError('Utility clock moved backwards');
-  if(to===m.minute)return;
-  const day=(typeof ParkCalendar!=='undefined'?ParkCalendar:require('../time-climate/calendar.js')).MINUTES_PER_DAY;
-  let boundary=(Math.floor(m.minute/day)+1)*day;
-  while(boundary<=to){
-   accrue(m,demand,boundary-m.minute);m.minute=boundary;
-   settle(park,m,boundary);boundary+=day;
+  while(m.minute<to){
+   const boundary=(Math.floor(m.minute/day)+1)*day,end=Math.min(boundary,to);
+   const hours=(end-m.minute)/60;
+   const darkHours=night.count?(nightMinutes(end)-nightMinutes(m.minute))/60:0;
+   add(m,base.electricityKw*hours+night.electricityKw*darkHours,
+    base.waterLitresPerHour*hours+night.waterLitresPerHour*darkHours);
+   m.minute=end;
+   if(end===boundary)settle(park,m,end);
   }
-  accrue(m,demand,to-m.minute);m.minute=to;
  }
- const consumes=p=>p.electricityKw>0||p.waterLitresPerHour>0;
- function create({items,available}){
-  let owner=null,consumers=[],current=Object.freeze({...ZERO,consumers:0,activeConsumers:0});
+ const consumes=p=>p?.electricityKw>0||p?.waterLitresPerHour>0;
+ const hasProfile=p=>consumes(p)||consumes(p.idle)||consumes(p.active)||consumes(p.standby)||p.perService||p.perDispatch;
+ const bucket=()=>({...ZERO,count:0});
+ function create({items,available,constructing=()=>false}){
+  let owner=null,activity=new WeakSet(),base=bucket(),night=bucket(),dark=false,current;
+  const consumers=new Map();
   const profileFor=id=>items[id]?.utilities??ZERO;
+  const minute=()=>owner?.minutes??720;
+  function rateFor(b,p){
+   if(constructing(b))return ZERO;
+   if(activity.has(b)&&p.active)return p.active;
+   if(!available(b))return p.standby??ZERO;
+   return p.idle??p;
+  }
   function demandFor(b){
    if(!b)return ZERO;
    const p=profileFor(b.id);
-   return consumes(p)&&available(b)?p:ZERO;
+   return p.schedule==='night'&&!isNight(minute())?ZERO:rateFor(b,p);
   }
-  // Existing placement/network refresh owns membership; no independent timer.
-  function bind(park){owner=park;meter(park);consumers=[];current=Object.freeze({...ZERO,consumers:0,activeConsumers:0});}
-  function tick(){if(owner)advance(owner,current);}
+  function publish(at){
+   dark=isNight(at);
+   current=Object.freeze({
+    electricityKw:base.electricityKw+(dark?night.electricityKw:0),
+    waterLitresPerHour:base.waterLitresPerHour+(dark?night.waterLitresPerHour:0),
+    consumers:consumers.size,activeConsumers:base.count+(dark?night.count:0)
+   });
+   return current;
+  }
+  function bind(park){owner=park;meter(park);consumers.clear();activity=new WeakSet();base=bucket();night=bucket();publish(minute());}
+  function tick(at=minute()){
+   if(owner)advance(owner,base,night,at);
+   if(dark!==isNight(at))publish(at);
+  }
   function setTariff(id,value){if(!owner||!Object.hasOwn(resources,id)||!validTariff(value))return false;tick();owner.utilityMeter.resources[id].tariff=value;return true;}
   function billingSnapshot(){if(!owner)return null;const m=meter(owner);return {resources:Object.fromEntries(ids.map(id=>[id,{...m.resources[id]}]))};}
   function sync(builds){
-   tick();
-   consumers=builds.filter(b=>consumes(profileFor(b.id)));
+   tick();consumers.clear();
+   for(const b of builds)if(hasProfile(profileFor(b.id)))consumers.set(b,ZERO);
    return sample();
   }
-  // Existing coarse statistics cadence; only consumers are visited.
-  function sample(){
-   tick();
-   let electricityKw=0,waterLitresPerHour=0,activeConsumers=0;
-   for(const b of consumers){
-    const demand=demandFor(b);
-    if(demand===ZERO)continue;
-    electricityKw+=demand.electricityKw;waterLitresPerHour+=demand.waterLitresPerHour;activeConsumers++;
-   }
-   current=Object.freeze({electricityKw,waterLitresPerHour,consumers:consumers.length,activeConsumers});
-   return current;
+  function adjust(b,old,rate){
+   const totals=profileFor(b.id).schedule==='night'?night:base;
+   totals.electricityKw=Math.max(0,totals.electricityKw+rate.electricityKw-old.electricityKw);
+   totals.waterLitresPerHour=Math.max(0,totals.waterLitresPerHour+rate.waterLitresPerHour-old.waterLitresPerHour);
+   totals.count+=Number(consumes(rate))-Number(consumes(old));
+   if(!totals.count)totals.electricityKw=totals.waterLitresPerHour=0;
+   consumers.set(b,rate);
   }
-  return Object.freeze({resources,profileFor,demandFor,sync,sample,snapshot:()=>current,bind,tick,setTariff,billingSnapshot});
+  function sample(){
+   tick();base=bucket();night=bucket();
+   for(const b of consumers.keys())adjust(b,ZERO,rateFor(b,profileFor(b.id)));
+   return publish(minute());
+  }
+  function setActive(b,active,at=minute()){
+   if(!profileFor(b.id).active||activity.has(b)===active)return;
+   tick(at);
+   if(active)activity.add(b);else activity.delete(b);
+   const old=consumers.get(b);
+   if(old){adjust(b,old,rateFor(b,profileFor(b.id)));publish(at);}
+  }
+  function record(b,event,at=minute()){
+   if(event!=='perService'&&event!=='perDispatch')return;
+   const amount=profileFor(b.id)[event];
+   if(!owner||!amount||!consumers.has(b))return;
+   tick(at);add(meter(owner),amount.electricityKwh,amount.waterLitres);
+  }
+  publish(minute());
+  return Object.freeze({resources,profileFor,demandFor,sync,sample,snapshot:()=>current,bind,tick,setTariff,billingSnapshot,setActive,record});
  }
  return Object.freeze({resources,resolveProfile,create,normalize,defaultTariffs});
 })();

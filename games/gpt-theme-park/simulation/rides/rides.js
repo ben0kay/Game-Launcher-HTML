@@ -27,7 +27,7 @@ const ParkRides=(()=>{
   return {pts,length};
  }
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
- function create({random=Math.random,getQueueSettings=()=>Patience.balance,onCompleted=null,getDeveloperTuning=()=>null}={}){
+ function create({random=Math.random,getQueueSettings=()=>Patience.balance,onCompleted=null,utilities=null,utilityMinute,getDeveloperTuning=()=>null}={}){
   let rides=new Map(),net=null,park=null;
   const editing=new WeakSet();
   const schedules=new WeakMap();
@@ -149,6 +149,8 @@ const ParkRides=(()=>{
     const accessReady=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&(def.walkUp?entryKey>=0:q?.complete)&&!warnings.length);
     const ready=accessReady&&!circuitIssue;
     const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],exiting:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
+    r.utilityActive=!!utilities?.profileFor(b.id).active;
+    r.utilityDispatch=!!utilities?.profileFor(b.id).perDispatch;
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
     Object.assign(r,{build:b,def,tierProfile:M.assetTier(b.id),motion:Motion.resolve(b),ready,track,circuit,circuitIssue,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey,r.route):null,queueCapacity});
@@ -447,6 +449,9 @@ const ParkRides=(()=>{
     }
    }
   }
+  function meterDispatch(r){
+   if(r.utilityDispatch)utilities.record(r.build,'perDispatch',utilityMinute?.());
+  }
   function tickWheel(r,dt,onPayment){
    const w=r.def.wheel,step=2*Math.PI/w.cars;
    r.wheelSteps??=0;r.wheelDwell??=0;
@@ -476,7 +481,7 @@ const ParkRides=(()=>{
    r.wheelDwell+=dt;
    // Empty gondolas keep moving if somebody is aboard, including during closure.
    const wait=r.evacuating||(!r.queue.length&&!occupied)?.65:w.dwellSeconds/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
-   if(occupied===2||r.wheelDwell>=wait){r.phase='running';r.time=0;r.wheelDwell=0}
+   if(occupied===2||r.wheelDwell>=wait){r.phase='running';r.time=0;r.wheelDwell=0;meterDispatch(r)}
   }
   function unloadCarrier(r,carrier,onPayment,refund){
    for(const g of carrier.riders){
@@ -501,7 +506,7 @@ const ParkRides=(()=>{
     // A late tick still launches at the reserved deadline. Neither this
     // carrier nor an earlier departure can jump through an occupied span.
     fleet.clock=station.deadline;
-    Fleet.dispatch(fleet,station);
+    Fleet.dispatch(fleet,station);meterDispatch(r);
    }
    fleet.clock=end;
    for(const carrier of fleet.carriers){
@@ -522,61 +527,66 @@ const ParkRides=(()=>{
       board(r,onPayment,null,station);
       if(!station.riders.length)Fleet.release(fleet,station);
       else if(station.riders.length===r.slots.length||
-       !r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty'))Fleet.dispatch(fleet,station);
+       !r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty')){Fleet.dispatch(fleet,station);meterDispatch(r);}
      }
     }
    }
    r.phase=fleet.carriers.some(carrier=>carrier.state==='travelling')?'running':r.unloading?.length?'unloading':'loading';
    if(r.evacuating&&!hasGuests(r))r.evacuating=false;
   }
+  function tickRide(r,dt,onPayment,parkOpen){
+   if(!r.ready)return;
+   if((!parkOpen||M.isDown(r.build))&&hasGuests(r))r.evacuating=true;
+   advanceIndividualExits(r,dt);
+   advanceUnloading(r,dt);
+   if(r.fleet){tickFleet(r,dt,onPayment,parkOpen);return}
+   if(r.def.wheel){tickWheel(r,dt,onPayment);return}
+   if(r.phase==='running'){
+    r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
+    if(!r.stationarySeats)for(const g of r.riders)Object.assign(g,seat(r,g.seat,g.rideCarrier));
+    if(r.time>=r.duration){
+     r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++;
+     if(r.def.motion==='stationary'){for(const g of r.riders)discharge(g,r);r.riders=[];r.stationarySeats?.reset();}
+     else if(r.riders.length){
+      for(const g of r.riders){queueUnload(r,g);Object.assign(g,seat(r,g.seat,g.rideCarrier));}
+      r.phase='unloading';
+     }
+    }
+   }
+   if(r.evacuating){
+    clearQueue(r,dt);
+    if(r.phase==='loading'){
+     // Riders already seated before dispatch get their fare back.
+     for(const g of r.riders){
+      const refund=g.rideFare??0;
+      g.money=M.roundGuestMoney(g.money+refund);r.revenue=M.roundGuestMoney(r.revenue-refund);
+      if(refund)onPayment(-refund);
+      leaveWithoutRide(g,r.exitKey);
+     }
+     r.riders=[];r.stationarySeats?.reset();r.sinceBoarding=0;
+    }
+    if(!hasGuests(r))r.evacuating=false;
+    return;
+   }
+   if(!parkOpen||!open(r))return;
+   advanceQueue(r,dt);
+   if(r.phase!=='loading')return;
+   const ridersBefore=r.riders.length;
+   board(r,onPayment);
+   // Each successful boarding resets the shared dispatch timer.
+   if(!r.riders.length||r.riders.length>ridersBefore)r.sinceBoarding=0;
+   else r.sinceBoarding+=dt;
+   const delay=(r.fleetPlan?.dispatch??r.trainPlan?.dispatch??r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY)/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
+   const early=!r.stationarySeats&&!r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty');
+   if(r.riders.length&&(r.riders.length===(r.slots??r.def.slots).length||early||r.sinceBoarding>=delay-1e-6)){
+    r.phase='running';r.time=0;meterDispatch(r);
+   }
+  }
   function tick(dt,onPayment,parkOpen=true){
    for(const r of rides.values()){
-    if(!r.ready)continue;
-    if((!parkOpen||M.isDown(r.build))&&hasGuests(r))r.evacuating=true;
-    advanceIndividualExits(r,dt);
-    advanceUnloading(r,dt);
-    if(r.fleet){tickFleet(r,dt,onPayment,parkOpen);continue}
-    if(r.def.wheel){tickWheel(r,dt,onPayment);continue}
-    if(r.phase==='running'){
-     r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
-     if(!r.stationarySeats)for(const g of r.riders)Object.assign(g,seat(r,g.seat,g.rideCarrier));
-     if(r.time>=r.duration){
-      r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++;
-      if(r.def.motion==='stationary'){for(const g of r.riders)discharge(g,r);r.riders=[];r.stationarySeats?.reset();}
-      else if(r.riders.length){
-       for(const g of r.riders){queueUnload(r,g);Object.assign(g,seat(r,g.seat,g.rideCarrier));}
-       r.phase='unloading';
-      }
-     }
-    }
-    if(r.evacuating){
-     clearQueue(r,dt);
-     if(r.phase==='loading'){
-      // Riders already seated before dispatch get their fare back.
-      for(const g of r.riders){
-       const refund=g.rideFare??0;
-       g.money=M.roundGuestMoney(g.money+refund);r.revenue=M.roundGuestMoney(r.revenue-refund);
-       if(refund)onPayment(-refund);
-       leaveWithoutRide(g,r.exitKey);
-      }
-      r.riders=[];r.stationarySeats?.reset();r.sinceBoarding=0;
-     }
-     if(!hasGuests(r))r.evacuating=false;
-     continue;
-    }
-    if(!parkOpen||!open(r))continue;
-    advanceQueue(r,dt);
-    if(r.phase!=='loading')continue;
-    const ridersBefore=r.riders.length;
-    board(r,onPayment);
-    // Each successful boarding resets the shared dispatch timer.
-    if(!r.riders.length||r.riders.length>ridersBefore)r.sinceBoarding=0;
-    else r.sinceBoarding+=dt;
-    const delay=(r.fleetPlan?.dispatch??r.trainPlan?.dispatch??r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY)/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
-    const early=!r.stationarySeats&&!r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty');
-    if(r.riders.length&&(r.riders.length===(r.slots??r.def.slots).length||early||r.sinceBoarding>=delay-1e-6)){
-     r.phase='running';r.time=0;
-    }
+    tickRide(r,dt,onPayment,parkOpen);
+    if(r.utilityActive)utilities.setActive(r.build,!!(r.phase==='running'||r.unloading?.length||
+     r.evacuating&&r.riders.length),utilityMinute?.());
    }
   }
   function cancelApproach(g,ride){

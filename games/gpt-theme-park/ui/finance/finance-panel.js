@@ -83,7 +83,7 @@ const ParkFinancePanel=(()=>{
     return card;
    });
    $('finance-utility-rows').replaceChildren(...nodes);
-   set('finance-utility-status',demand?demand.activeConsumers+' active / '+demand.consumers+' profiled buildings · baseline demand only': 'Utility demand is not available in this park.');
+   set('finance-utility-status',demand?demand.activeConsumers+' active / '+demand.consumers+' profiled buildings': 'Utility demand is not available in this park.');
    set('finance-billing-status',billing?'Daily settlement at midnight. Unpaid balances carry forward; outstanding amounts are separate from paid expenses.':'Metering and billing are not active yet. No new bills are created by this dashboard.');
    set('finance-utility-total',View.money(rows.reduce((n,r)=>n+Math.round(r.paid*100),0)/100));
    const estimate=View.forecast(demand,assumptions);

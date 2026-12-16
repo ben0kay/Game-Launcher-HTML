@@ -165,7 +165,7 @@ const ParkShops=(()=>{
   }
   return false;
  }
- function create(random=Math.random,demand=null,waste=null,onSanitation,getWeather=()=>null) {
+ function create(random=Math.random,demand=null,waste=null,onSanitation,getWeather=()=>null,onServiceCompleted) {
   const canEnterCurrent=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather());
   const canApproach=(g,shop,early=g.earlyService===true)=>canEnter(g,shop,early,getWeather(),false)&&M.priceVisitAllowed(g,shop.build);
   const toiletRequests=new Set();
@@ -173,7 +173,7 @@ const ParkShops=(()=>{
   // Read-only cosmetic signal: only a successful existing service completion stamps it.
   function finishService(shop,g,pay){
    const completed=completeService(shop,g,pay,waste,getWeather());
-   if(completed)shop.lastServedAt=serviceClock;
+   if(completed){shop.lastServedAt=serviceClock;onServiceCompleted?.(shop.build);}
    return completed;
   }
   function serviceAge(build){

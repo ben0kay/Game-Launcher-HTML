@@ -421,7 +421,7 @@ const ParkModel=(function createForMap(definition,{additionalAssets=[],construct
  const {implicitBreakdown,mechanicRepair,tickWear,repairCost,finishRepair,repairBuilding}=maintenance;
  const {isDown,downReasons,hasBreakdown,available:operationalAvailable,buildingState,resolve:operationalState}=Operational.create({constructing,implicitBreakdown});
  const Utilities=typeof ParkUtilities!=='undefined'?ParkUtilities:require('./simulation/utilities/manager.js');
- const utilities=Utilities.create({items,available:operationalAvailable});
+ const utilities=Utilities.create({items,available:operationalAvailable,constructing});
  function setDownReason(b,reason,active,park,worker,severity){
   if(!maintainable(b)||!(reason==='maintenance'?mechanicRepair(b):shutdownReasons.includes(reason)))return false;
   if(reason==='manual')b.open=!active;

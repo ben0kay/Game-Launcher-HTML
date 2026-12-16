@@ -544,7 +544,7 @@
   closeStaff();S.clearCoasterAnimation?.();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
   visitors=V.create({
    getDeveloperTuning:()=>settings.developerTuning,
-   park:state,cleanliness:parkCleanliness,securityOptions:{},enableEntertainment:true,vehicleArrivals:true,vehicleLimit:ParkTransport.physicalLimit,
+   park:state,utilities:M.utilities,cleanliness:parkCleanliness,securityOptions:{},enableEntertainment:true,vehicleArrivals:true,vehicleLimit:ParkTransport.physicalLimit,
    arrivalDemand:{starterPending:state.introCoachPending===true,onStarterComplete:()=>{delete state.introCoachPending},getRatingScore:()=>parkRating.snapshot().score,getAttractiveness:()=>parkStatistics.attractiveness(),progressiveCadence:true},
    medicalOptions:{onIncident:({guest})=>toast(guest.name+' needs first aid')},
    onThoughtChange:thoughtBubbles.changed,onVisitorRemoved:thoughtBubbles.removed,

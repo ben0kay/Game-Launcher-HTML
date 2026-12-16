@@ -45,19 +45,27 @@ const ParkInspectorShared=(()=>{
   // Only the selected structure is queried; do not sample park totals here.
   const utilityRows=[['electricity','electricityKw','kW'],['water','waterLitresPerHour','L/h']];
   const formatRate=(value,unit)=>value.toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit;
+  const quantityKeys={electricity:'electricityKwh',water:'waterLitres'};
+  const utilityVisible=(p,id,key)=>p?.[key]>0||p?.idle?.[key]>0||p?.active?.[key]>0||p?.standby?.[key]>0||
+   p?.perService?.[quantityKeys[id]]>0||p?.perDispatch?.[quantityKeys[id]]>0;
   const utilities={id:'utilities',root:'structure-utilities',
-   matches:({i})=>utilityRows.some(([,key])=>(i.utilities?.[key]??0)>0),
+   matches:({i})=>utilityRows.some(([id,key])=>utilityVisible(i.utilities,id,key)),
    paint({b,i}){
     const demand=M.utilities.demandFor(b);
     for(const [id,key,unit] of utilityRows){
      const root='structure-utility-'+id,baseline=i.utilities[key]??0,current=demand[key];
-     const visible=baseline>0,row=$(root);
+     const visible=utilityVisible(i.utilities,id,key),row=$(root);
      if(row.hidden===visible)row.hidden=!visible;
      if(!visible)continue;
      text(root+'-value',formatRate(current,unit));
-     const base=$(root+'-baseline'),showBase=current!==baseline;
-     if(base.hidden===showBase)base.hidden=!showBase;
-     if(showBase)text(root+'-baseline','Base '+formatRate(baseline,unit));
+     const base=$(root+'-baseline'),notes=[];
+     if(baseline&&current!==baseline)notes.push('Base '+formatRate(baseline,unit));
+     const quantityUnit=id==='electricity'?'kWh':'L';
+     const perService=i.utilities.perService?.[quantityKeys[id]],perDispatch=i.utilities.perDispatch?.[quantityKeys[id]];
+     if(perService)notes.push(formatRate(perService,quantityUnit)+' per service');
+     if(perDispatch)notes.push(formatRate(perDispatch,quantityUnit)+' per dispatch');
+     base.hidden=!notes.length;
+     if(notes.length)text(root+'-baseline',notes.join(' · '));
     }
    }};
   let approvalShown=null;

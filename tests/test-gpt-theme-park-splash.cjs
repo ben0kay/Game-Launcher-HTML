@@ -71,14 +71,18 @@ assert(paving(18,33,18,39).ok);
 assert(paving(15,36,17,36).ok);
 assert(M.placeQueue(s,point(15,33),point(15,35)).ok);
 s.minutes=build.completesAt;M.finishConstruction(s.builds,s.minutes);
-const sim=V.create({random:()=>.53,cap:20});
+const utilities=M.utilities;
+utilities.bind(s);utilities.sync([build]);
+const sim=V.create({random:()=>.53,cap:20,park:s,utilities});
 sim.updateNetwork(s.builds);
 const ride=sim.rides.rides.get(M.ownerKey(build));
 assert(ride.ready);
 assert.equal(ride.def.slots.length,4);
-let full=false,climb=false,descent=false;
+let full=false,climb=false,descent=false,continuousWater=0;
 for(let i=0;i<1600&&!ride.cycles;i++){
+ continuousWater+=utilities.demandFor(build).waterLitresPerHour*.1/60;
  sim.tick(.1);
+ s.minutes+=.1;utilities.tick();
  if(ride.phase==='running'){
   assert.equal(ride.riders.length,4);
   const pose=R.trackPose(ride);
@@ -91,6 +95,8 @@ for(let i=0;i<1600&&!ride.cycles;i++){
   full=true;
  }
 }
+assert(Math.abs(utilities.billingSnapshot().resources.water.consumed-continuousWater-12)<1e-7,
+ 'one committed dispatch adds exactly 12 L beyond duration-weighted makeup water');
 assert(full&&ride.cycles===1,'four guests board, ride and return');
 assert(climb&&descent,'boat and riders pitch in both directions during a cycle');
 assert(ride.revenue>=24&&ride.revenue%6===0);

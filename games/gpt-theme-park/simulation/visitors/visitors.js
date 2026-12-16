@@ -212,7 +212,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park,cleanliness,securityOptions,enableEntertainment=false,medicalOptions={},getDeveloperTuning=()=>null}={}){
+ function create({random=Math.random,vehicleArrivals=false,cap=vehicleArrivals?Infinity:36,vehicleLimit=cap<=20?5:8,arrivalDemand=vehicleArrivals&&!Number.isFinite(cap)?{}:null,onPayment=()=>{},onGateCrossing=()=>{},carnivalStaffCount,parkOpen=null,visitSettings={},onThoughtChange=null,onVisitorRemoved=null,onVisitorDeparture=null,gateAdmission=null,recreationChannels,park,cleanliness,securityOptions,enableEntertainment=false,medicalOptions={},utilities=null,getDeveloperTuning=()=>null}={}){
   parkOpen??=gateAdmission?.isOpen??(()=>true);
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let tuning=Balance.normalizeTuning();
@@ -226,13 +226,15 @@ const ParkVisitors=(()=>{
   const rainwear=Merchandise.createWeatherDecisions();rainwear.setWeather(currentWeather);
   // SIM-PROF: capture-scoped optional sink; never persisted on a guest.
   let activeMechanics=null;
-  const rides=R.create({random,getQueueSettings:()=>tuning.queue,getDeveloperTuning,
+  let meteredMinute;
+  const utilityMinute=()=>meteredMinute;
+  const rides=R.create({random,utilities,utilityMinute,getQueueSettings:()=>tuning.queue,getDeveloperTuning,
    onCompleted:(guest,ride)=>{
     const asset=M.items[ride.build.id];let result;
     if(medical&&SpawnTraits.has(guest,'injury-prone')){const mark=activeMechanics?.mark();result=medical.rideCompleted(guest,ride,asset);activeMechanics?.end('visitor.medical-roll',mark);}
     if(SpawnTraits.has(guest,Sickness.trait))sickness.rideCompleted(guest,asset);
     return result;
-   }}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
+   }}),shops=Shops.create(random,demand,waste,sources?.toilet,()=>currentWeather,utilities?b=>utilities.record(b,'perService',meteredMinute):null),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:vehicleLimit,arrivalDemand,park}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand,g=>g.stage!==Medical.stage),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M),environmentExposure=EnvironmentExposure.create(M,sceneryInfluence,cleanliness);
   let wasteRevision=0,net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
@@ -836,16 +838,20 @@ const ParkVisitors=(()=>{
   }
   function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0,movementHz=0){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);if(entertainment&&park)entertainmentMinutes=park.minutes;
    activeMechanics=prof?.simulation??null;
-   try{for(let left=Math.min(dt,1.5);left>1e-6;){
+   const interval=Math.min(dt,1.5);
+   try{for(let left=interval;left>1e-6;){
     let slice=Math.min(.1,left);
     if(entertainment?.hasActivity()){
      const untilMidnight=Calendar.toSimulationSeconds(Calendar.MINUTES_PER_DAY-entertainmentMinutes%Calendar.MINUTES_PER_DAY);
      if(untilMidnight<=1e-6)entertainmentMinutes+=Calendar.toParkMinutes(untilMidnight);
      else slice=Math.min(slice,untilMidnight);
     }
-    step(slice,prof,detailed,requestedHz,requestedMovement);left-=slice;
+    left-=slice;
+    // Committed events use the end of this slice before the app advances the frame clock.
+    if(utilities&&park)meteredMinute=park.minutes+Calendar.toParkMinutes(interval-left);
+    step(slice,prof,detailed,requestedHz,requestedMovement);
     if(entertainment)entertainmentMinutes+=Calendar.toParkMinutes(slice);
-   }}finally{activeMechanics=null}}
+   }}finally{activeMechanics=null;meteredMinute=undefined}}
   function stats(includeRating=false,includeInsights=false){
    const insights=includeInsights?Insights.create(tuning.ageProfiles):null;
    let inside=0,mood=0,count=0,sum=0;
