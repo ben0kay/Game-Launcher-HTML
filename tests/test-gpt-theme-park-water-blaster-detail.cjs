@@ -3,9 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root='../games/gpt-theme-park/assets/models/';
 const Geometry=require(root+'geometry.js'),Detail=require(root+'model-detail.js'),Registry=require(root+'registry.js');
 const props=require(root+'library/props.js'),signage=require(root+'library/signage.js');
-const source=fs.readFileSync(path.join(__dirname,root,'carnival.js'),'utf8');
-const Models=vm.runInNewContext(source+'\nParkCarnivalModels',{ParkModelProps:props,ParkModelSignage:signage,ParkModel:{operationalAvailable:(b,ready)=>ready&&!b.closed&&!b.breakdown}});
-const verts=[],geo=Geometry.create(()=>verts,10),visual=Models.create(geo,{}).carnival_water_blaster;
+const Models=require(root+'carnival.js');
+const verts=[],geo=Geometry.create(()=>verts,10),visual=Models.create(geo,require(root+'../../simulation/facilities/carnival.js'),{operationalAvailable:(b,ready)=>ready&&!b.closed&&!b.breakdown}).carnival_water_blaster;
 const art=visual.immersive;
 assert.equal(art.attachments.length,9);
 assert.equal(Registry.create({carnival_water_blaster:{id:'carnival_water_blaster'}},{carnival_water_blaster:visual}).carnival_water_blaster,visual);

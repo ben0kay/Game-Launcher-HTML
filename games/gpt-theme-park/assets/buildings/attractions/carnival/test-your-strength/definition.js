@@ -1,0 +1,5 @@
+'use strict';
+// Shared carnival maintenance tuning is supplied by the category aggregator.
+const ParkTestYourStrengthDefinition=carnivalMaintenance=>({id:'carnival_strength_tester',name:'Test Your Strength',description:'A colourful fenced fairground high striker with a golden bell, hammer platform, rising metal puck and multicoloured lights. Beat the target to light the bell.',cat:'carnival',catalogueCategory:'attractions',catalogueGroup:'carnival',catalogueOrder:1,w:2,h:5,cost:1100,height:6.45,utilities:{electricityKw:1.2},capabilities:{access:'plazaFrontage',maintenance:'condition'},maintenanceProfile:{profile:'mechanical',threshold:carnivalMaintenance.threshold,fixedRepairCost:carnivalMaintenance.cost,closeBelowThreshold:true,mechanic:true},construction:{profile:'assembly',shell:4,finish:4,lift:2.8},
+   carnival:{price:4,capacity:1,waitLimit:2,seconds:5,appeal:['competitive','activity'],staminaCost:3,enjoyment:7,winBonus:7,staffRequired:0,maintenance:carnivalMaintenance,scoreTarget:.82}});
+if(typeof module!=='undefined')module.exports=ParkTestYourStrengthDefinition;

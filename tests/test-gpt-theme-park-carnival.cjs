@@ -182,8 +182,8 @@ const geometry=require('../games/gpt-theme-park/assets/models/geometry.js');
 const props=require('../games/gpt-theme-park/assets/models/library/props.js');
 const signage=require('../games/gpt-theme-park/assets/models/library/signage.js');
 const verts=[],geo=geometry.create(()=>verts);
-const models=vm.runInNewContext(fs.readFileSync(path.join(dir,'assets/models/carnival.js'),'utf8')+'\nParkCarnivalModels',{ParkModelProps:props,ParkModelSignage:signage,ParkModelRailings:require('../games/gpt-theme-park/assets/models/library/railings.js'),ParkModel:M});
-const visual=models.create(geo,C)[strengthId];visual.build({x:0,z:0});
+const models=require('../games/gpt-theme-park/assets/models/carnival.js');
+const visual=models.create(geo,C,M)[strengthId];visual.build({x:0,z:0});
 assert(verts.length>0&&verts.every(Number.isFinite));
 for(let i=0;i<verts.length;i+=10)assert(Math.abs(verts[i])<=2&&verts[i+1]>=0&&verts[i+1]<=sd.height+1e-6&&Math.abs(verts[i+2])<=5);
 for(let rot=0;rot<4;rot++){

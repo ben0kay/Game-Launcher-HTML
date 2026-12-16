@@ -68,8 +68,8 @@ assert(Stage.frameFor({...r,time:59})>=Stage.LOOP_FRAMES);
 assert.equal(Stage.frameFor(r,false),-1);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8');
 assert(html.includes('art-open_air_stage'));
-assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=5'));
-assert(html.indexOf('assets/models/rides/stage.js?v=5')<html.indexOf('rendering/scene.js?v='));assert(html.includes('assets/models/rides/stage.js?v=5')&&sw.includes('assets/models/rides/stage.js?v=5'));
+const urls=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),stageUrl=urls.find(u=>u.startsWith('assets/models/rides/stage.js?')),localUrl=urls.find(u=>u.startsWith('assets/buildings/attractions/shows/open-air-stage/model.js?'));assert(stageUrl&&localUrl);assert(urls.findIndex(u=>u.startsWith('assets/models/characters/clothing.js?'))<urls.indexOf(localUrl));assert(urls.indexOf(localUrl)<urls.indexOf(stageUrl));
+assert(urls.indexOf(stageUrl)<urls.findIndex(u=>u.startsWith('rendering/scene.js?')));assert(sw.includes(stageUrl)&&sw.includes(localUrl));
 console.log('Open-air Stage: 80 positions, bounds/height, automatic cached performers, reduced motion and visibility.');
 
 // Real-model integration: verify the asset is placeable and actually participates in shutdown.
