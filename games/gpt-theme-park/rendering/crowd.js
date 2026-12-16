@@ -8,7 +8,7 @@ const ParkCrowdRenderer=(()=>{
  const inView=(g,test)=>!test||test(g.x,g.y??0,g.z,characterRadius(g));
  // A camera-level switch, not a fourth per-character template or queue.
  // The compass reports 100 * minimum camera span / current span.
- const overviewZoomThresholds=Object.freeze({enter:7.5,exit:8.5});
+ const overviewZoomThresholds=Object.freeze({enter:4.5,exit:5.5});
  const overviewDetail=(zoomPercent,previous=false)=>Number.isFinite(zoomPercent)&&zoomPercent>0&&(previous?zoomPercent<overviewZoomThresholds.exit:zoomPercent<=overviewZoomThresholds.enter);
  // Estimated CSS-pixel body height, independent of device pixel ratio.
  const lodThresholds=Object.freeze({high:40,medium:16,hysteresis:.15});

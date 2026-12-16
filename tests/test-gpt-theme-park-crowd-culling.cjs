@@ -54,10 +54,10 @@ console.log('Crowd culling: orthographic shader parity, viewport edges, orbit, e
   assert.equal(render([1]).count,9);assert.equal(builds,1);assert.equal(counters.lodUltraPeople,1);assert.equal(counters.lodHighPeople,1);
   r.upload(g,false,false,null,true,null,gpu,null,null,pos);assert.equal(prepares,1);
   poses=0;r.upload(g,false,false,null,true,null,gpu,null,null,pos);assert.equal(poses,0);
-  assert(C.overviewDetail(7.5));assert(!C.overviewDetail(7.5001));
-  assert(!C.overviewDetail(8));assert(C.overviewDetail(8,true));
-  assert(C.overviewDetail(8.4999,true));assert(!C.overviewDetail(8.5,true));
-  assert(!C.overviewDetail(8.4999,false));assert(C.overviewDetail(7.5,false));
+  assert(C.overviewDetail(4.5));assert(!C.overviewDetail(4.5001));
+  assert(!C.overviewDetail(5));assert(C.overviewDetail(5,true));
+  assert(C.overviewDetail(5.4999,true));assert(!C.overviewDetail(5.5,true));
+  assert(!C.overviewDetail(5.4999,false));assert(C.overviewDetail(4.5,false));
   for(const invalid of [0,-1,NaN,Infinity,undefined]){assert(!C.overviewDetail(invalid));assert(!C.overviewDetail(invalid,true));}
  }
  console.log('RED-CROWD: ultra-low batch, hidden/selected people, GPU resume, no redundant pose or frustum checks passed.');

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.583
+# GPT Theme Park — v0.5.584
+
+RED-CROWD zoom tuning (v0.5.584): enter 2D overview at or below 4.5%, return to 3D at or above 5.5%. Preserves one percentage point of hysteresis and all existing LOD exclusions. No simulation or camera changes. Focused threshold checks passed; full CI and browser verification pending.
 
 ORG-ASSET-02C/D — v0.5.583: all six public attractions now own catalogue-aligned definitions and models: Water Blaster Race, Test Your Strength, Open-air Stage (with its save-only legacy variant), Tennis Court, Hedge Maze and Space Science Center. Both carnival interactions are asset-local; original category/model/interaction entry points remain thin compatibility facades. Shared carnival maintenance settings, simulation, props, railings, performer pose bank and tennis ball cache retained. Isolated comparison of actual pre/post model sources passed 336 static geometry captures, 150 immersive layer/mask captures and 10 stage performer pose captures (61,482,600 numeric geometry values), using fixture park/carnival transforms and production geometry libraries; all seven definition records matched exactly. Added focused regression and updated load order/cache. Full CI and live browser verification pending. ORG-ASSET-02 source migration complete; ORG-ASSET-03 remains next.
 
