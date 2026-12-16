@@ -1,3 +1,12 @@
 # TechDesk
 
-Desktop-first personal IT support workspace. The landing page and [TECH-01–13 roadmap](roadmap.html) are registered; functional tools remain planned. Feature-owned code and assets belong here. Reuse Nexus shared navigation, themes, utilities and service status sources. Use stable IDs and versioned local records with backup/restore. No customer identifiers, credentials, confidential employer material or raw customer logs; public GitHub Pages and browser storage are not private vaults. No automatic command execution or external AI upload. See the roadmap for prerequisites and acceptance checks.
+Desktop-first local IT support workspace. [TECH-01–13 roadmap](roadmap.html). TECH-02 is implemented; TECH-01 remains partial.
+
+- `codex-model.js`: DOM-free schema v1, article/category stable IDs, validation, upsert, archive/restore, category management and local filter. Plain data in/out.
+- `storage.js`: `nexus-techdesk-v1` key; validated read/write, refuses invalid versions and stale-tab writes. Starter example is untested. JSON export; import/restore and private sync remain TECH-12.
+- `codex-ui.js`: editor, library, detail pane, copy-only commands, category controls, optional sanitized image (200 KiB cap), export. Plain-text DOM rendering; quota failures do not discard existing data.
+- `index.html` and `techdesk.css`: shared Nexus shell and feature-local responsive layout.
+
+Only generic, non-sensitive knowledge. No customer identities, credentials, confidential employer material, remote-session screenshots or raw logs. Local storage is browser/profile/origin-specific, not encrypted; clearing site data removes the library. Export regularly and keep backups secure. No auto-execution or network upload.
+
+Run `node tests/test-techdesk-codex.cjs` and `node core/check.cjs`. Browser checks: create/edit/archive/restore, reload, filters, category rename, related articles, screenshot, clipboard and export on desktop and mobile. Model tests do not replace browser smoke testing.
