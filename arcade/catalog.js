@@ -12777,6 +12777,26 @@ const GAMES = [
       "iv": "i0hdawjsrH9SC4Oc",
       "ciphertext": "klrb1jppyRLAtJDXd+ewG4k5dggLc2kBiVATxsYnm2hknjAiJ7ip9UOu92QanyaFewPSOHM="
     }
+  },
+  {
+    "id": "blob-arena",
+    "title": "Blob Arena",
+    "category": "Action",
+    "planned": true,
+    "file": null,
+    "theme": "blob-arena",
+    "description": "An Agar.io-inspired blob arena game — grow, dodge larger blobs and compete for space.",
+    "summary": "A Perchance project inspired by Agar.io. No standalone playable export has been registered; access the supplied project through Developer Mode.",
+    "contents": [
+      {
+        "title": "Project overview",
+        "items": [
+          "Inspiration — Agar.io-style blob arena gameplay.",
+          "Development — Perchance editor link supplied; gameplay features have not been independently verified."
+        ]
+      }
+    ],
+    "platform": "perchance"
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -13010,6 +13030,12 @@ const DEVELOPMENT = {
   "castle-of-bricks": [
     [
       "6ooo2beqzs#edit",
+      null
+    ]
+  ],
+  "blob-arena": [
+    [
+      "x5adh2jqma#edit:new",
       null
     ]
   ]

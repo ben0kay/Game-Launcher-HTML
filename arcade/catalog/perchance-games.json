@@ -8219,5 +8219,25 @@
       }
     ],
     "platform": "perchance"
+  },
+  {
+    "id": "blob-arena",
+    "title": "Blob Arena",
+    "category": "Action",
+    "planned": true,
+    "file": null,
+    "theme": "blob-arena",
+    "description": "An Agar.io-inspired blob arena game — grow, dodge larger blobs and compete for space.",
+    "summary": "A Perchance project inspired by Agar.io. No standalone playable export has been registered; access the supplied project through Developer Mode.",
+    "contents": [
+      {
+        "title": "Project overview",
+        "items": [
+          "Inspiration — Agar.io-style blob arena gameplay.",
+          "Development — Perchance editor link supplied; gameplay features have not been independently verified."
+        ]
+      }
+    ],
+    "platform": "perchance"
   }
 ]

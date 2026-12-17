@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-16-blob-arena","date":"2026-12-16","area":"Arcade","summary":"Added Blob Arena, an Agar.io-inspired Perchance development card.","href":"arcade.html"},
   {"id":"2026-12-16-hospital-asset-02","date":"2026-12-16","area":"GPT Theme Hospital","summary":"Added a developer visual asset catalogue with searchable props, rooms and shared components, model previews and rotation.","href":"games/gpt-theme-hospital/index.html"},
   {"id":"2026-12-16-hospital-asset-01b","date":"2026-12-16","area":"GPT Theme Hospital","summary":"Completed modular asset migration for all 11 props and five rooms, preserving original models and save compatibility.","href":"games/gpt-theme-hospital/index.html"},
   {"id":"2026-12-16-hospital-asset-01a","date":"2026-12-16","area":"GPT Theme Hospital","summary":"Extracted the shared asset registry and reusable recipes, migrated four pilot props into individual folders, and added authoring standards and regression coverage.","href":"games/gpt-theme-hospital/index.html"},
