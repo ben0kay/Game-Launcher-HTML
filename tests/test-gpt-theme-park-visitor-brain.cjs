@@ -9,7 +9,7 @@ const point=(x,z)=>({x,z});
 const near=(a,b,eps=1e-8)=>assert(Math.abs(a-b)<=eps,`${a} vs ${b}`);
 const fields=['hunger','thirst','toilet','stamina','boredom','elapsed','visitTime','cooldown'];
 
-function fixture({capacity=64,shop=false,visitSettings={},medicalOptions=false,vehicleArrivals=false}={}){
+function fixture({capacity=64,shop=false,visitSettings={},medicalOptions=false,vehicleArrivals=false,enableEntertainment=false}={}){
  const park=M.defaults();
  assert(M.placePaths(park,'plaza',point(16,37),point(22,37)).ok);
  assert(M.placePaths(park,'garden',point(19,37),point(19,39)).ok);
@@ -17,7 +17,7 @@ function fixture({capacity=64,shop=false,visitSettings={},medicalOptions=false,v
  park.minutes+=10;M.finishConstruction(park.builds,park.minutes);
  let open=true,seed=12345,receipts=0;
  const removed=[];
- const sim=V.create({cap:capacity,parkOpen:()=>open,cleanliness:Clean.create(M),visitSettings,medicalOptions,vehicleArrivals,
+ const sim=V.create({cap:capacity,parkOpen:()=>open,cleanliness:Clean.create(M),visitSettings,medicalOptions,vehicleArrivals,enableEntertainment,
   onVisitorRemoved:g=>removed.push(g.id),onPayment:amount=>receipts+=amount,
   random:()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)});
  sim.updateNetwork(park.builds);
@@ -192,7 +192,7 @@ for(const mode of ['original','optimized']){
  assert.equal(counts.simplifiedIntelligenceUpdates,guests.length*2);
  assert(peak.simplifiedPending<=2,'scheduled work must be staggered');
  assert(peak.simplifiedMaxDelay<1/60);
- assert(counts.simplifiedDeferredNeeds>guests.length*580);
+ assert.equal(counts.visitorNeedsCalls,guests.length*2);
  assert(guests[0].thirst>initial);
  assert(guests.every(g=>g.brain.simple));
  assert(guests.every(g=>!Object.keys(g).includes('brain')));
@@ -236,7 +236,7 @@ for(const mode of ['original','optimized']){
  const before=g.thirst;
  const incident=f.sim.medical.register(g,{source:{type:'debug'},severity:'minor'});
  assert(incident,'medical response must bypass routine scheduling');
- assert(g.thirst>before,'medical entry settles accumulated walking needs');
+ near(g.thirst,before);
  const frozen=g.thirst;
  f.tick(.5,'simplified',false);
  near(g.thirst,frozen);
@@ -255,10 +255,77 @@ for(const mode of ['original','optimized']){
  Object.assign(b,V.center(M.tileKey(point(21,37))));
  dry.tick(.2,'simplified',false);
  wet.tick(.2,'simplified',false);
- dry.tick(.01,'original',false);
- wet.tick(.01,'original',false);
- assert(b.mood<a.mood,'earlier rain and rubbish exposure survive a move and live switch');
+ dry.tick(.1,'simplified',false);
+ wet.tick(.1,'simplified',false);
+ near(b.mood,a.mood);
+ // Add rubbish under a stationary guest after its first sample and leave it there.
+ wet.sim.groundMess.place('litter',M.tileKey(point(21,37)));
+ for(let i=0;i<50;i++){
+  dry.tick(.1,'simplified',false);
+  wet.tick(.1,'simplified',false);
+ }
+ assert(b.mood<a.mood,'the next sample uses current rubbish, including changes on the same tile');
  near(a.thirst,b.thirst);
+}
+
+{
+ const Exposure=require(base+'simulation/visitors/environment-exposure.js');
+ const counts={profile:0,sample:0,weather:0,needs:0,thought:0,departure:0,validation:0,entertainment:0,seek:0};
+ const create=Exposure.create,tickNeeds=Needs.tick,rainRate=Needs.environmentRate;
+ Exposure.create=(...args)=>{
+  const exposure=create(...args),update=exposure.update,brainRates=exposure.brainRates;
+  exposure.update=(...args)=>{counts.sample++;return update(...args);};
+  exposure.brainRates=(...args)=>{counts.sample++;return brainRates(...args);};
+  return exposure;
+ };
+ Needs.tick=(...args)=>{counts.needs++;return tickNeeds(...args);};
+ Needs.environmentRate=(...args)=>{counts.weather++;return rainRate(...args);};
+ try{
+  const f=fixture({capacity:1,enableEntertainment:true});
+  f.sim.entertainment.active=()=>true;
+  f.sim.entertainment.observe=()=>{counts.entertainment++;};
+  let available=true;
+  const [g]=f.parkGuests(),start=M.tileKey(point(22,37)),route=f.sim.network.next;
+  Object.assign(g,V.center(start),{id:10,stage:'headingSample',node:start,target:null,turnWait:0,pace:.45});
+  f.sim.setWeather(M.weather.types.light_rain);
+  f.sim.registerActivity({
+   id:'testScheduledSample',priority:1,headingStage:'headingSample',retryAtNode:true,
+   tryStart(){counts.seek++;return false;},
+   advance(guest){
+    if(!available){guest.stage='wandering';return false;}
+    guest.target=route[guest.node];return true;
+   },
+   leavesWhileHeading:true,
+   publicRoute:()=>route,
+   canContinue(){counts.validation++;return available;},
+   needsProfile(){counts.profile++;return 'walking';},
+   thought(){counts.thought++;return 'excited';},
+   departureService(){counts.departure++;return null;}
+  });
+  const run=frames=>{for(let i=0;i<frames;i++)f.tick(1/60,'simplified',false);};
+  const thirst=g.thirst;
+  run(288);
+  assert.notEqual(g.x,V.center(start).x,'movement continues between updates');
+  assert(counts.validation>=8,'destination validations continue independently');
+  for(const key of ['profile','sample','weather','needs','thought','departure','entertainment','seek'])
+   assert.equal(counts[key],0,key+' ran before the first scheduled update');
+  assert.equal(g.thirst,thirst);
+  run(3);
+  for(const key of ['profile','sample','weather','needs','thought','departure','entertainment'])
+   assert.equal(counts[key],1,key+' should run once when due');
+  assert(g.thirst>thirst,'one sample integrates simulation time since the previous update');
+  run(60);
+  for(const key of ['profile','sample','weather','needs','thought','departure','entertainment'])
+   assert.equal(counts[key],1,key+' ran between scheduled updates');
+  available=false;
+  g.pace=5;
+  run(120);
+  assert.equal(g.stage,'wandering','validation redirects the visitor at a safe waypoint');
+  assert(counts.seek>0,'the invalid destination triggers a replacement decision');
+  assert.equal(counts.needs,1,'route invalidation does not trigger unscheduled needs');
+ }finally{
+  Exposure.create=create;Needs.tick=tickNeeds;Needs.environmentRate=rainRate;
+ }
 }
 
 {

@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.644.simplified-visitor-brain';
+const CACHE = PREFIX + 'v0.5.645.scheduled-visitor-brain';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -199,12 +199,12 @@ const assets = new Set([
   'simulation/visitors/route-preview.js?v=7',
   'simulation/visitors/walking-waypoints.js?v=2',
   'simulation/visitors/scenery-influence.js?v=2',
-  'simulation/visitors/environment-exposure.js?v=4',
+  'simulation/visitors/environment-exposure.js?v=5',
   'simulation/visitors/memories.js?v=7',
   'simulation/visitors/needs.js?v=34',
   'simulation/movement.js?v=2',
   'simulation/visitors/route-choice.js?v=5',
-  'simulation/visitors/queue-patience.js?v=8',
+  'simulation/visitors/queue-patience.js?v=9',
   'simulation/rides/motion.js?v=12',
   'simulation/rides/fleet.js?v=2',
   'simulation/rides/rides.js?v=77',
@@ -231,15 +231,15 @@ const assets = new Set([
   'simulation/security/offices.js?v=1',
   'simulation/security/incidents.js?v=5',
   'simulation/staff/encounter-statistics.js?v=1',
-  'simulation/visitors/entertainment.js?v=4',
+  'simulation/visitors/entertainment.js?v=5',
   'simulation/visitors/spawn-traits.js?v=4',
   'simulation/visitors/sickness.js?v=3',
   'simulation/staff/coordinated-job.js?v=1',
   'simulation/medical/advanced-response.js?v=5',
   'simulation/medical/metrics.js?v=1',
   'simulation/medical/incidents.js?v=9',
-  'simulation/visitors/brain.js?v=5',
-  'simulation/visitors/visitors.js?v=139',
+  'simulation/visitors/brain.js?v=6',
+  'simulation/visitors/visitors.js?v=140',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=6',
   'simulation/staff/job-registry.js?v=5',
@@ -429,7 +429,7 @@ const assets = new Set([
   'ui/progression/research-panel.js?v=25',
   'ui/inspectors/asset-hover.js?v=3',
   'ui/transport/infrastructure-panel.js?v=3',
-   'debug/simulation-profile.js?v=7', 'debug/resource-monitor.js?v=1', 'debug/performance.js?v=44',
+   'debug/simulation-profile.js?v=7', 'debug/resource-monitor.js?v=1', 'debug/performance.js?v=45',
    'debug/visitor-population.js?v=4',
    'debug/visitor-lab.js?v=9',
    'debug/debug.js?v=21',

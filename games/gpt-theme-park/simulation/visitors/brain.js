@@ -43,8 +43,8 @@ const ParkVisitorBrain=(()=>{
    set(stage){
     const b=this.brain;
     if(b.simple&&stage!==b.stage){
-     flush(this,'boundary');
-     b.activityEnded=stage==='wandering';b.profile=null;b.route=null;b.reconsider=false;b.validate=false;
+     b.since=through(b);
+     b.activityEnded=stage==='wandering';b.route=null;b.reconsider=false;b.validate=false;
      validation[b.slot%validationSlots].delete(this);
      if(stage==='gone')intelligence[b.slot].delete(this);
     }
@@ -62,8 +62,8 @@ const ParkVisitorBrain=(()=>{
    if(simple){
     intelligence??=wheel(slots);validation??=wheel(validationSlots);
     // A coprime stride spreads sequential arrivals across both schedules.
-    Object.assign(record,{simple,slot:((g.id*29%slots)+slots)%slots,elapsed:0,sceneryTime:0,loss:0,
-     routineDue:false,reconsider:false,activityEnded:false,route:null,validate:false,dirtyMemory:false,environmentEffect:null});
+    Object.assign(record,{simple,dirtySince:null,slot:((g.id*29%slots)+slots)%slots,
+     routineDue:false,reconsider:false,activityEnded:false,route:null,validate:false});
     if(g.stage!=='gone')intelligence[record.slot].add(g);
    }
    for(const key of cooldowns){
@@ -127,36 +127,15 @@ const ParkVisitorBrain=(()=>{
    return true;
   }
 
-  function settleSimple(g,cause){
-   const b=g.brain,dt=b.elapsed;
-   if(dt>epsilon){
-    const scenery=b.sceneryTime/dt,loss=b.loss;
-    b.elapsed=b.sceneryTime=b.loss=0;
-    // Omit the queue entertainment argument to reuse the active relief event.
-    Needs.tick(g,dt,b.profile,scenery,loss,null,undefined,undefined,null,b.tuning);
-    if(metrics){
-     metrics.calls++;
-     if(cause!=='scheduled'){metrics.flushes++;metrics[cause]++;}
-    }
-   }
-   if(b.dirtyMemory){
-    b.dirtyMemory=false;
-    Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
-   }
-   const effect=b.environmentEffect;
-   if(effect){b.environmentEffect=null;effect.apply(g,effect);}
-   return dt>epsilon||!!effect;
+  function sampleElapsed(g){
+   const b=g.brain,dt=now-b.since;
+   b.since=now;
+   return dt;
   }
-  function accumulateSimple(g,dt,profile,scenery,lossRate,tuning,due){
-   const b=g.brain;
-   if(b.profile!==profile||b.tuning!==tuning){
-    settleSimple(g,'boundary');b.profile=profile;b.tuning=tuning;
-   }
-   if(profile!==null){b.elapsed+=dt;b.sceneryTime+=scenery*dt;b.loss+=lossRate*dt;}
-   if(due)settleSimple(g,'scheduled');
-   else if(metrics&&profile!==null)metrics.deferred++;
+  function flush(g,cause='event'){
+   // Explicit provider effects still apply. Simplified has no pending needs batch.
+   return !g.brain.simple&&settle(g,g.brain.order<=needsProcessed?now:before,cause);
   }
-  function flush(g,cause='event'){if(g.brain.simple)return settleSimple(g,cause);return settle(g,g.brain.order<=needsProcessed?now:before,cause);}
 
   function integrate(g,profile,scenery,lossRate,tuning,force,probe){
    const b=g.brain;needsProcessed=b.order;
@@ -217,7 +196,7 @@ const ParkVisitorBrain=(()=>{
   }
 
   function end(){processed=needsProcessed=visitProcessed=Infinity;metrics=null;}
-  return {enable,disable,countWith,begin,schedule,cacheRoute,enter,end,integrate,accumulateSimple,flush,dirtyExposure,visit,departureDue,scheduleDeparture,leave,holdThought,thoughtDue};
+  return {enable,disable,countWith,begin,schedule,cacheRoute,enter,end,integrate,sampleElapsed,flush,dirtyExposure,visit,departureDue,scheduleDeparture,leave,holdThought,thoughtDue};
  }
 
  return {create,mode,flushCauses};

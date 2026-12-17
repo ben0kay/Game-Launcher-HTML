@@ -232,7 +232,7 @@ const ParkVisitors=(()=>{
   const demand=Facilities.createDemand(),bins=WasteBins.create(M,sources?.bin),groundMess=GroundMess.create(M,park,sources?.ground);
   const waste=WasteDisposal.create({bins,mess:groundMess,network:()=>net,revision:()=>wasteRevision,random,tryUrgent(g){
    if(!parkOpen())return false;
-   if(g.brain)brain.flush(g,'decision');
+   if(g.brain&&!g.brain.simple)brain.flush(g,'decision');
    return tryUrgent(g);
   }});
   const sickness=Sickness.create({model:M,mess:groundMess,network:()=>net,applyMood:(g,delta)=>Needs.applyEvent(g,{moodBonus:delta}),canHold:g=>!incidents?.held(g)&&!waste.isEating(g)});
@@ -546,10 +546,10 @@ const ParkVisitors=(()=>{
   function continueSimplified(g){
    if(!g.brain.simple||!g.inside||g.stage===Medical.stage||incidents?.held(g)||pendingMedical?.guest===g)return false;
    const b=g.brain;
-   if(g.stage==='wandering'&&!g.departureReason&&!b.reconsider&&!b.activityEnded&&!g.rainwearPending){
+   if(g.stage==='wandering'&&!g.departureReason&&!b.reconsider&&!b.activityEnded){
     wander(g);
    }else{
-    if(g.departureReason&&g.stage!=='leaving'||g.rainwearPending||
+    if(g.departureReason&&g.stage!=='leaving'||b.reconsider||
        !b.route||b.routeNetwork!==net||!(b.route[g.node]>=0))return false;
     const next=RouteChoice.choose(b.route,g.node,g.id,randomRoutes);
     if(!(next>=0)||!net.paths.has(next))return false;
@@ -580,7 +580,7 @@ const ParkVisitors=(()=>{
     if(parkOpen()&&!g.departureReason&&medical.register(g,{source:{type:'debug'},severity}))return;
    }
    // Decisions use needs accrued through the current movement step.
-   if(optimizedBrain)brain.flush(g,'decision');
+   if(optimizedBrain&&!simplifiedBrain)brain.flush(g,'decision');
    else if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
    activeMechanics?.count('visitor.node-decisions');
    chooseNextBase(g);
@@ -703,7 +703,7 @@ const ParkVisitors=(()=>{
    walking.arrived(g,reuseWalkingRecords);g.previous=g.node;g.node=g.target;g.target=null;
    if(admitting&&entertainment){
     g.entertainmentEntrance=g.node;
-    if(entertainersActive)entertainment.observeDue(g,encounterMinute(),true,departureInterval(g,true,balance));
+    if(entertainersActive&&!simplifiedBrain)entertainment.observeDue(g,encounterMinute(),true,departureInterval(g,true,balance));
    }
    if(simplifiedBrain){
     if(admitting||!continueSimplified(g))chooseNext(g);
@@ -778,22 +778,15 @@ const ParkVisitors=(()=>{
    g.departureReason=departureDecision(g,service,open,random,balance,recovery);
   }
 
-  function processSimplifiedNeeds(g,dt,profile,rainActive,visitorTuning,activity,open){
-   const b=g.brain,due=b.routineDue;
-   b.routineDue=false;
-   const timed=due||b.validate;
-   const mark=timed?activeVisitorProfile?.mark():null;
-   const rates=profile===null?null:
-    environmentExposure.brainRates(g,profile,rainActive?currentWeather:null,Needs.environmentRate,Calendar.toParkMinutes);
-   if((rates?.brainDrain>0||b.dirtySince!==null)&&brain.dirtyExposure(g,rates?.brainDrain>0))b.dirtyMemory=true;
-   brain.accumulateSimple(g,dt,profile,rates?.brainScenery??0,rates?.brainLoss??0,visitorTuning,due);
-   if(due){
-    activeVisitorProfile?.count('simplifiedIntelligenceUpdates',1);
-    b.reconsider=g.stage==='wandering';
-   }
-   validateSimplified(g,activity,open);
-   if(timed)activeVisitorProfile?.end('simplifiedBrain',mark);
-   return due;
+  function sampleSimplifiedNeeds(g,profile,rainActive,visitorTuning){
+   const dt=brain.sampleElapsed(g);
+   if(profile===null||dt<=0)return;
+   const exposure=environmentExposure.update(g,true);
+   const scenery=environmentExposure.sceneryRate(g,profile,exposure);
+   const drain=environmentExposure.cleanlinessRate(g,profile,exposure);
+   const rain=rainActive?Needs.environmentRate('rain',g,profile):0;
+   Needs.tick(g,dt,profile,scenery,Calendar.toParkMinutes(dt)*(drain+rain),null,undefined,undefined,null,visitorTuning);
+   if(drain>0)Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
   }
 
   function considerSimplifiedDeparture(g,open,activity){
@@ -886,15 +879,27 @@ const ParkVisitors=(()=>{
      if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);
     }
     let activity=activities.forStage(stage);
-    const needsProfile=g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:stage==='wandering'?'walking':null;
+    let brainDue=!simplifiedBrain||g.brain.routineDue,nearCritical=true;
+    const needsProfile=brainDue?
+     (g.screening?(security.stationary(g)?'waiting':'walking'):activity?activity.needsProfile?.(g)??null:stage==='wandering'?'walking':null):null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
     const probe=mechanics?.sampleVisitor(processed-1)?mechanics:null;
     let probeMark;
     if(g.securityDiscomfort){probeMark=probe?.mark();incidents?.updateComfort(g);probe?.end('visitor.security-comfort',probeMark);}
     probeMark=probe?.mark();
-    let brainDue=true,nearCritical=true;
     if(simplifiedBrain){
-     brainDue=processSimplifiedNeeds(g,dt,needsProfile,rainActive,visitorTuning,activity,open);
+     const b=g.brain;
+     if(brainDue||b.validate){
+      const mark=activeVisitorProfile?.mark();
+      if(brainDue){
+       b.routineDue=false;b.reconsider=stage==='wandering';
+       sampleSimplifiedNeeds(g,needsProfile,rainActive,visitorTuning);
+       if(needsProfile!==null&&prof)routineMetrics.calls++;
+       activeVisitorProfile?.count('simplifiedIntelligenceUpdates',1);
+      }
+      validateSimplified(g,activity,open);
+      activeVisitorProfile?.end('simplifiedBrain',mark);
+     }
     }else if(optimizedBrain){
      const rates=needsProfile===null?null:environmentExposure.brainRates(g,needsProfile,rainActive?currentWeather:null,Needs.environmentRate,Calendar.toParkMinutes);
      probe?.end('visitor.environment',probeMark);
@@ -989,7 +994,10 @@ const ParkVisitors=(()=>{
      probeMark=probe?.mark();incidents.observe(g,securityContext,mechanics);probe?.end('visitor.security-observe',probeMark);
     }
     if(g.inside){
-     if(rainActive&&open&&(!simplifiedBrain||brainDue)){probeMark=probe?.mark();rainwear.check(g);probe?.end('visitor.weather-decision',probeMark);}
+     if(rainActive&&open&&(!simplifiedBrain||brainDue)){
+      probeMark=probe?.mark();rainwear.check(g);probe?.end('visitor.weather-decision',probeMark);
+      if(simplifiedBrain&&g.stage==='headingRide'&&g.rainwearPending)g.brain.reconsider=true;
+     }
      if(closing&&!g.departureReason&&releases>0){
       g.departureReason='parkClosed';
       releases--;
@@ -1001,10 +1009,14 @@ const ParkVisitors=(()=>{
      }else if(optimizedBrain)checkBrainDeparture(g,dt,gateAdmission?true:open,activity,brainDue,nearCritical);
      else checkDeparture(g,dt,gateAdmission?true:open,activity);
      probe?.end('visitor.departure',probeMark);
-     if(entertainersActive&&(!simplifiedBrain||brainDue)&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0)){
-      probeMark=probe?.mark();entertainment.observeDue(g,encounterMinute(),g.stage==='wandering'||activity?.headingStage===g.stage,departureInterval(g,open,balance));probe?.end('visitor.entertainment',probeMark);
+     if(entertainersActive&&!g.departureReason&&(simplifiedBrain?brainDue:g.visitTime+1e-6>=(g.entertainmentNextCheck??0))){
+      const walking=g.stage==='wandering'||activity?.headingStage===g.stage;
+      probeMark=probe?.mark();
+      if(simplifiedBrain)entertainment.observe(g,encounterMinute(),walking);
+      else entertainment.observeDue(g,encounterMinute(),walking,departureInterval(g,open,balance));
+      probe?.end('visitor.entertainment',probeMark);
      }
-     if(g.waste){
+     if(g.waste&&(!simplifiedBrain||brainDue)){
       probeMark=probe?.mark();waste.update(g);
       if(g.stage==='wandering'||g.stage==='leaving'||activity?.headingStage===g.stage)waste.onPath(g);
       probe?.end('visitor.waste',probeMark);
@@ -1108,7 +1120,6 @@ const ParkVisitors=(()=>{
    if(prof?.count&&entertainment){
     const m=entertainment.metrics;prof.count('entertainmentQueries',m.queries);prof.count('entertainmentEncounters',m.encounters);prof.count('entertainmentCandidates',m.candidates);
    }
-   if(simplifiedBrain)prof?.count?.('simplifiedDeferredNeeds',routineMetrics.deferred);
    if(capture&&(optimizedBrain||routineMetrics.switch))for(const cause of needsCauses){
     capture.count('visitorNeeds_'+cause,routineMetrics[cause]);
    }

@@ -93,11 +93,7 @@ const ParkEntertainment=(()=>{
    }else{
     const relief=influence.valueAtSource(boredom,output.sourceId,output.distanceSquared);
     const effect={apply:applyWalking,event,outcome,minute:parkTimestamp,happiness:strength*age,boredom:relief*age};
-    if(guest.brain?.simple){
-     // One pending outcome per visitor. Settle an older encounter before replacing it.
-     if(guest.brain.environmentEffect)Needs.flushRoutine(guest);
-     guest.brain.environmentEffect=effect;
-    }else applyWalking(guest,effect);
+    applyWalking(guest,effect);
    }
    guest.entertainmentReadyAt=guest.visitTime+cooldown;
    guest.entertainmentEntrance=null;

@@ -35,7 +35,6 @@ const ParkQueuePatience=(()=>{
   guest.queueAbandoned=false;
  }
  function clear(guest){
-  if(guest.brain?.simple)guest.brain.flush(guest,'boundary');
   delete guest.queueEntertainment;
   delete guest.rideQueueSeconds;delete guest.rideQueueTolerance;delete guest.rideQueueNextCheck;
  }

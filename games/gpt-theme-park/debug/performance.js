@@ -29,7 +29,7 @@ const ParkPerformance=(()=>{
   subtract('crowd',['gpuPrepare']);subtract('gpuDraw',['gpuInstanceUpload']);return v;
  }
  const rebuildKeys=['ride','queue','access','static','water','details','pathFx','coasterArt'];
- const simplifiedCounters=['simplifiedIntelligenceUpdates','simplifiedDestinationChecks','simplifiedImmediateUpdates','simplifiedWaypointsAvoided','simplifiedDeferredNeeds'];
+ const simplifiedCounters=['simplifiedIntelligenceUpdates','simplifiedDestinationChecks','simplifiedImmediateUpdates','simplifiedWaypointsAvoided'];
  const slowCounters=['visitorSteps','visitorUpdates','visitorArrivals','visitorDepartures','visitorsAdded','visitorsRemoved',
   ...simplifiedCounters,'simplifiedPending','simplifiedMaxDelay',...needsCauses.map(cause=>'visitorNeeds_'+cause),'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','gpuBatchReuseFrames','gpuBatchRebuildFrames','gpuBatchReusedInstances','uploadBytes','gpuTemplateUploadBytes',
   'gpuInstanceUploadBytes','gpuInstanceUploadCalls','cpuInstances','cpuFallbackInstances','gpuFallbackDraws','gpuUnavailable',
