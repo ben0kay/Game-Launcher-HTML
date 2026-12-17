@@ -2,6 +2,8 @@
 
 Compact profiler dashboard — v0.5.646: keep the existing 500px desktop Debug → Profiler width, fixed header/tabs, FPS/CPU/p95 and last capture GPU summary, live toggle, recording scope, Record 10s, Copy report and status. Independently scrolling keyboard-focusable timing and diagnostic-switch columns retain all existing readings and settings; Resource Monitor remains collapsible within the timing column. Short desktop viewports use available height. No changes to timing, capture scope, diagnostic flags, simulation, mobile availability or saves. Focused layout contract added; CI and real browser layout checks pending.
 
+Roadmap planning only — [Major Plan 9, ASTRA-PERF-04C.2–04C.4](ROADMAP.md#astra-perf-04c--crowd-rendering--camera-transition-spikes-codex) adds three targeted crowd-preparation follow-ups: persistent visual template references, retained visibility/LOD decisions, and efficient GPU instance updates. All planned, independently measurable and reversible through the existing Astra switch. Preserve appearance variety and current rendering/simulation; Arcade Ideas synchronized. No gameplay or version change.
+
 ### Simplified Visitor Brain (Experimental)
 
 Debug → Profiler → **Simplified Visitor Brain (Experimental)** is default-off and independent of Astra. It overrides the brain and movement selectors without discarding their previous choices; switching back restores the selected modes (subject to Astra's existing rules). Scheduling uses simulation time. No save schema, visitor identity or rendering changes.
