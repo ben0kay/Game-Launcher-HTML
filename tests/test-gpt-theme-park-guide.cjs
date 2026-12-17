@@ -79,7 +79,7 @@ assert.match(mechanics.get('Breakdowns & repairs'),/mechanic.*automatically/);
 assert.match(mechanics.get('Discoveries & blueprints'),/once per park/);
 assert.match(mechanics.get('Ride upgrades & retrofits'),/Rapid loading controls.*20%/);
 assert.match(mechanics.get('Calendar & lighting'),/Sunny and Light rain/);
-assert.match(mechanics.get('Thought bubbles'),/three real-time seconds/);
+assert.match(mechanics.get('Thought bubbles'),/3 real-time seconds/);
 console.log('Current mechanics coverage, unique guide cards and offline script alignment passed.');
 
 const Research=require('../games/gpt-theme-park/assets/progression/research.js');
@@ -106,11 +106,11 @@ assert.deepEqual(sections.map(s=>s.id),['behaviour','needs','age','queues','memo
 assert.equal(sections.at(-1).mountId,'guide-thoughts');
 assert(!data.mechanics.some(c=>c.description.includes('prioritize essential services and rest')));
 for(const title of ['Rain & umbrellas','Rubbish & bins','Takeaway food & seating','Cleanliness','Security waiting','Boredom by age','Closing the park','Inspecting a visitor','Attractions beyond rides'])assert(visitorCards.some(c=>c.title===title),title);
-assert.match(mechanics.get('Rain & umbrellas'),/20%.*ten simulation seconds/);
+assert.match(mechanics.get('Rain & umbrellas'),/20%.*10 simulation seconds/);
 assert.match(mechanics.get('Choosing a destination'),/straight-line distance.*no fixed search radius/i);
 assert.match(mechanics.get('Arrival baselines'),/patience .* simulation seconds/);
 const graphs=VG.graphs();
-assert.equal(Object.keys(graphs).length,10);
+assert.equal(Object.keys(graphs).length,13);
 for(const chart of Object.values(graphs)){assert(chart.title&&chart.description&&chart.x.length>1);for(const series of chart.series){assert.equal(series.values.length,chart.x.length);assert(series.values.every(n=>Number.isFinite(n)&&n>=(chart.yMin??0)&&n<=chart.yMax))}}
 assert.equal(graphs.urgency.series[0].values[graphs.urgency.x.indexOf(60)],U.chance({hunger:60},'hunger')*100);
 assert(Math.abs(graphs.preferences.series[0].values[2]-B.ageProfiles[2].thrill*100)<1e-9);

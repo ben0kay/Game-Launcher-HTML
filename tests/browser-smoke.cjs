@@ -33,6 +33,30 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  await parkPage.goto(origin+'/games/gpt-theme-park/index.html',{waitUntil:'load',timeout:60000});
  assert.deepEqual(parkErrors,[],'Theme Park initial script errors');
  await parkPage.waitForFunction(()=>typeof ParkScene!=='undefined'&&ParkScene.available);
+ async function verifyGuide(button,label){
+  const modal=parkPage.locator('#guide-dialog');
+  await parkPage.locator(button).click();
+  await modal.waitFor({state:'visible',timeout:15000});
+  for(const tabId of ['thoughts','buildings','tags','mechanics','controls','assets','milestones']){
+   await modal.locator('#guide-tab-'+tabId).click();
+   assert(await modal.locator('#guide-panel-'+tabId).isVisible(),label+' '+tabId);
+  }
+  await modal.locator('#guide-tab-mechanics').click();
+  await modal.locator('#guide-panel-mechanics-topic-park-tab').click();
+  assert(await modal.locator('#guide-panel-mechanics-topic-park').getByText('Land & demolition',{exact:true}).isVisible());
+  await modal.locator('#guide-panel-mechanics-topic-operations-tab').click();
+  assert(await modal.locator('#guide-panel-mechanics-topic-operations').getByText('Ride Prestige',{exact:true}).isVisible());
+  await modal.locator('#guide-tab-thoughts').click();
+  await modal.locator('#guide-panel-thoughts-topic-queues-tab').click();
+  assert(await modal.getByRole('heading',{name:'Queue tolerance by Prestige',exact:true}).isVisible());
+  await modal.locator('#guide-panel-thoughts-topic-visits-tab').click();
+  assert(await modal.getByRole('heading',{name:'Car arrival opportunity interval',exact:true}).isVisible());
+  await modal.locator('#guide-done').click();
+  assert(!await modal.isVisible());
+  assert.deepEqual(parkErrors,[],label+' uncaught page errors');
+  console.log('PASS '+label+' Guide opening, tabs, charts and close');
+ }
+ await verifyGuide('#title-guide','Theme Park title');
  await parkPage.evaluate(()=>{
   window.titleFrames=[];
   const draw=ParkScene.draw;
@@ -76,6 +100,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  assert(!await parkPage.locator('#title-screen').isVisible(),'New Park leaves the title screen');
  assert.deepEqual(parkErrors,[],'New Park startup errors');
  console.log('PASS Theme Park New Park startup');
+ await verifyGuide('#park-guide-button','Theme Park in-game');
  // OPS-04K: exercise actual marker hit-testing and the shared native modal
  // with a deterministic saved critical incident in a disposable browser.
  await parkPage.evaluate(()=>{

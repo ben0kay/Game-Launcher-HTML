@@ -75,6 +75,6 @@ const ParkVisitorMemories=(()=>{
   if(entertainmentThought(guest)&&!priceThought(guest))guest.thought=kind;
   return true;
  }
- return {LIMIT,record,recordWithCooldown,recent,priceFeedbackRules,priceFeedback,priceThought,entertainmentFeedback,entertainmentThought};
+ return {LIMIT,types,cooldown,record,recordWithCooldown,recent,priceFeedbackRules,priceFeedback,priceThought,entertainmentFeedback,entertainmentThought};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorMemories;

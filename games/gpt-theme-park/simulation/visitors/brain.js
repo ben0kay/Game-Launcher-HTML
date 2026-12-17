@@ -199,6 +199,6 @@ const ParkVisitorBrain=(()=>{
   return {enable,disable,countWith,begin,schedule,cacheRoute,enter,end,integrate,sampleElapsed,flush,dirtyExposure,visit,departureDue,scheduleDeparture,leave,holdThought,thoughtDue};
  }
 
- return {create,mode,flushCauses};
+ return {create,mode,flushCauses,timing:Object.freeze({optimizedPeriod:period,simplifiedPeriod:slots*slotSeconds,validationPeriod:validationSlots*slotSeconds})};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorBrain;

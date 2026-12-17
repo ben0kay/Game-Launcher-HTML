@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.649
+# GPT Theme Park — v0.5.650
+
+GUIDE-01D follow-up — v0.5.650: corrected the missing separator between Land & demolition and Ride Prestige, which caused an undefined card and blocked both Park Guide buttons before showModal. Added explicit row validation and browser smoke coverage for both entry points. Synced all seven Visitors topics with current brain cadence, conditional sickness/medical risks, independently assigned traits, queue rules, progressive vehicle requests, visitor merchandise, memories and persistent thoughts. Two new charts read existing Prestige and arrival cadence definitions; all thirteen charts describe default settings, not measured telemetry. Exposed existing timing and memory constants without changing simulation policy. CI and live deployment verification pending.
 
 Roadmap planning only — [Major Plan 14 — Perchance Plan](ROADMAP.md#major-plan-14--perchance-plan): prioritize a reversible fixed 30 Hz simulation, then budgeted visitor intelligence/direct routing and shared-geometry crowd experiments. The existing Simplified Visitor Brain is scheduled for replacement by PERCHANCE-01, not removed yet. Astra remains independently available for comparison. All phases planned; no runtime, default-setting, save or game-version change.
 

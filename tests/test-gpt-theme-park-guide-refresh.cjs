@@ -10,7 +10,7 @@ const C=require('../games/gpt-theme-park/ui/guide/guide-charts.js');
 const G=require('../games/gpt-theme-park/ui/guide/park-guide.js');
 const V=require('../games/gpt-theme-park/simulation/visitors/thought-definitions.js');
 const charts=VG.graphs(),round=n=>Math.round(n*10)/10;
-assert.deepEqual(Object.keys(charts).sort(),['urgency','preferences','queue','duration','departures','starting','hourly','stamina','physical','tolerance','access'].sort());
+assert.deepEqual(Object.keys(charts).sort(),['urgency','preferences','queue','duration','departures','starting','hourly','stamina','physical','tolerance','access','prestige','arrivalCadence'].sort());
 for(const chart of Object.values(charts))for(const s of chart.series){
  assert.equal(s.values.length,chart.x.length,chart.id);
  assert(s.values.every(n=>Number.isFinite(n)&&n>=(chart.yMin??0)&&n<=chart.yMax),chart.id);
@@ -58,4 +58,21 @@ for(const file of ['simulation/visitors/behaviour-settings.js','simulation/visit
  const url=html.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=\\d+'))?.[0];assert(url&&sw.includes("'"+url+"'"),file);
 }
 assert(html.indexOf('simulation/staff/ride-attendant-posts.js')<html.indexOf('ui/guide/visitor-guide.js'));
-console.log('GUIDE-01A/B: eleven source-derived charts, signed SVG bars, exact data tables, 10,001 accessibility thresholds, pace parity, current mechanics and offline URLs passed.');
+console.log('GUIDE-01D: thirteen source-derived charts, signed SVG bars, exact data tables, 10,001 accessibility thresholds, pace parity, current mechanics and offline URLs passed.');
+
+// GUIDE-01D: parity with authoritative policies and all seven visitor topics.
+const base='../games/gpt-theme-park/';
+const M=require(base+'model.js'),Brain=require(base+'simulation/visitors/brain.js'),Traits=require(base+'simulation/visitors/spawn-traits.js'),Sickness=require(base+'simulation/visitors/sickness.js'),Arrival=require(base+'simulation/transport/arrival-demand.js'),Attractiveness=require(base+'simulation/progression/attractiveness.js'),Registry=require(base+'assets/registry.js');
+const sections=VG.sections(M),cards=new Map(sections.flatMap(s=>s.entries.map(c=>[c.title,c.description])));
+assert.equal(sections.length,7);
+for(const trait of Traits.defaults)assert(cards.get('Lifetime visitor traits').includes(trait.label));
+for(const [id,risk] of Object.entries(Sickness.risks))assert(cards.get('Motion sickness').includes(id+' '+round(risk*100)+'%'));
+assert(cards.get('Visitor Brain modes').includes(Brain.timing.simplifiedPeriod+' simulation-second'));
+assert(cards.get('Visitor Brain modes').includes(Brain.timing.validationPeriod+' simulation seconds'));
+assert(cards.get('Security waiting').includes('no discretionary ride-style queue patience roll'));
+assert(cards.get('Abandonment').includes(Q.simplifiedCheckSeconds+' simulation second intervals'));
+assert(cards.get('Park popularity').includes(round(Arrival.maximumEffectiveCarChance*100)+'%'));
+assert.deepEqual(charts.prestige.series[0].values,Object.values(Registry.tierProfiles).filter(t=>t.tier!==null).map(t=>round(100*t.queuePatienceMultiplier)));
+assert.deepEqual(charts.arrivalCadence.series[0].values,charts.arrivalCadence.x.map(r=>round(Arrival.carIntervalMinutes(r))));
+assert.deepEqual(charts.arrivalCadence.series[1].values,charts.arrivalCadence.x.map(r=>round(Arrival.carIntervalMinutes(r,{bonus:Attractiveness.rules.maxBonus}))));
+console.log('GUIDE-01D source parity, trait coverage, screening, brain timing and arrival charts passed.');
