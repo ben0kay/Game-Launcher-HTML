@@ -18,7 +18,7 @@ Phases 1–2 construction, assets and custom rooms implemented; subsequent passe
 
 ## Major Plan 2 — Hospital Asset Architecture & Reusable Catalogue
 
-Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. 01A implemented; remaining phases planned.
+Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. 01A and 01B implemented; remaining phases planned.
 
 Recommended sequence: 01A → 01B → 02 → 03 → 04 → 05. Purely decorative content may follow 01B; functional content requires 04. Major Plan 1 remains intact; coordinate its patient/staff phases with 04.
 
@@ -36,7 +36,9 @@ Implemented: extracted the shared primitives/recipes, authoritative registry and
 
 ### HOSP-ASSET-01B — Migrate remaining props and room definitions
 
-**Status: Planned** · stable Ideas ID `hosp-asset-01b`
+**Status: Implemented** · stable Ideas ID `hosp-asset-01b`
+
+Implemented: all 11 props and five room definitions now have individual folders; original registry order, 16 definitions and 115 parts match the baseline. Retained legacy furnished-room recipes without adding runtime rendering. Isolated classic/CommonJS, construction, rotation, collision, deletion and save checks passed; full repository CI and live browser verification remain outstanding.
 
 - ChatGPT or Codex · Requires 01A. Move the remaining props into individual category/asset-ID folders and all five room definitions into individual room folders; use definition.js and model.js only where meaningful. Keep explicit category registration and the existing runtime facade.
 - Preserve all existing art, names, prices, dimensions, IDs, placement/door rules, contextual furnishing and catalogue order. Review old furnished-room recipes for live, demo or legacy usage; remove only proven unused data. Avoid room-specific renderer or placement branches.

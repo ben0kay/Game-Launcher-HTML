@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-16-hospital-asset-01b","date":"2026-12-16","area":"GPT Theme Hospital","summary":"Completed modular asset migration for all 11 props and five rooms, preserving original models and save compatibility.","href":"games/gpt-theme-hospital/index.html"},
   {"id":"2026-12-16-hospital-asset-01a","date":"2026-12-16","area":"GPT Theme Hospital","summary":"Extracted the shared asset registry and reusable recipes, migrated four pilot props into individual folders, and added authoring standards and regression coverage.","href":"games/gpt-theme-hospital/index.html"},
   {"id":"2026-12-16-techdesk-locked-files-commands","date":"2026-12-16","area":"TechDesk","summary":"Added 11 Files & folders commands for diagnosing file locks, verifying processes, checking permissions and previewing or confirming folder deletion.","href":"techdesk/index.html"},
   {"id":"2026-12-16-techdesk-command-library","date":"2026-12-16","area":"TechDesk","summary":"Added the Commands workspace with 44 copy-only Windows references, categories, search, favourites, personal commands and remote-session safety warnings.","href":"techdesk/index.html"},

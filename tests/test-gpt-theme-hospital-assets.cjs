@@ -19,4 +19,20 @@ assert.equal(vm.runInContext('HospitalModel.types===HospitalAssets.types',contex
 const s=M.fresh(),gp=M.buildRoom(s,'gp',M.rect(2,2,5,5)).object;
 assert.ok(gp);assert.ok(M.place(s,'doctor-desk',2,2,1,gp.id).object);assert.ok(M.place(s,'exam-bed',4,2,1,gp.id).object);assert.ok(M.place(s,'chair',2,5,0,gp.id).object);
 assert.deepEqual(M.restore(JSON.stringify(s)),s);
+
+// All existing props: both orientations, contextual rules, collision, deletion and save.
+for(const a of A.entries.filter(a=>a.family==='prop')){
+ for(const rot of [0,1]){
+  const state=M.fresh();
+  const room=a.rooms?M.buildRoom(state,a.rooms[0],M.rect(2,2,6,6)).object:null;
+  if(a.rooms){assert.ok(room);assert.ok(M.valid(state,a.id,2,2,rot,null));}
+  const item=M.place(state,a.id,2,2,rot,room?.id??null).object;
+  assert.ok(item,a.id+' placement');
+  assert.ok(M.valid(state,a.id,2,2,rot,room?.id??null),a.id+' collision');
+  assert.deepEqual(M.restore(JSON.stringify(state)),state);
+  assert.ok(M.remove(state,item.id));assert.ok(!state.objects.some(o=>o.id===item.id));
+  assert.equal(M.valid(state,a.id,2,2,rot,room?.id??null),'');
+ }
+}
+
 console.log('Hospital asset baseline, classic loader, rotated placement and save checks passed');
