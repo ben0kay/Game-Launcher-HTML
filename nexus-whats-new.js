@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-17-theme-park-test-card","date":"2026-12-17","area":"Arcade","summary":"Renamed the Testing card to GPT Theme Park Test and added Ferris wheel artwork.","href":"arcade.html"},
   {"id":"2026-12-17-blob-tanks","date":"2026-12-17","area":"Arcade","summary":"Added Blob Tanks, a Diep.io-inspired Perchance development card.","href":"arcade.html"},
   {"id":"2026-12-16-blob-arena","date":"2026-12-16","area":"Arcade","summary":"Added Blob Arena, an Agar.io-inspired Perchance development card.","href":"arcade.html"},
   {"id":"2026-12-16-hospital-asset-02","date":"2026-12-16","area":"GPT Theme Hospital","summary":"Added a developer visual asset catalogue with searchable props, rooms and shared components, model previews and rotation.","href":"games/gpt-theme-hospital/index.html"},

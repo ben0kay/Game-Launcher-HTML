@@ -12755,7 +12755,7 @@ const GAMES = [
   },
   {
     "id": "testing",
-    "title": "Testing",
+    "title": "GPT Theme Park Test",
     "platform": "gpt",
     "category": "Other",
     "description": "Experimental project in development.",
