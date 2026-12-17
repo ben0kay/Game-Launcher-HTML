@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict');
+const M=require('../games/gpt-theme-park/model.js');
+const G=require('../games/gpt-theme-park/ui/guide/park-guide.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/thought-definitions.js');
+const tags=M.buildingTagGuide(),byId=new Map(tags.map(t=>[t.id,t]));
+const publicIds=[...new Set(Object.values(M.catalogue).flatMap(c=>c.ids))];
+for(const id of Object.keys(M.items))assert.deepEqual(M.unknownBuildingTags(id),[],id+' has unknown authored tags');
+for(const t of tags){
+ const matches=publicIds.filter(id=>M.buildingTagIds(id).includes(t.id));
+ assert.equal(t.count,matches.length,t.id);assert.deepEqual(t.examples,[...new Set(matches.map(id=>M.items[id].name))]);assert(t.group&&t.description);
+}
+const has=(asset,...ids)=>{for(const id of ids)assert(M.buildingTagIds(asset).includes(id),asset+' missing '+id)};
+const lacks=(asset,...ids)=>{for(const id of ids)assert(!M.buildingTagIds(asset).includes(id),asset+' incorrectly tagged '+id)};
+has('staff_canteen','hunger','thirst','staff-welfare');has('staff_restroom','toilet','staff-welfare');
+has('research_centre','research');has('staff_training_centre','training');has('maintenance_depot','mechanic-standby');
+has('bin','waste-disposal');has('recycling_centre','recycling');lacks('recycling_centre','waste-disposal');
+assert(M.items.bin.tags.includes('waste-disposal'));
+has('umbrella_shop','rain-protection');has('burger','takeaway');has('picnic','functional-seating','rest');
+has('garden_gazebo','seating','shelter','scenery-influence');lacks('garden_gazebo','functional-seating','rain-protection');
+has('lantern','electricity','functional-lighting');has('restroom','sanitation','water-consumption');
+has('security_office','cctv-monitoring');has('security_camera','cctv-monitoring','security-deterrence');
+has('trauma_centre','medical-treatment');has('space_science_center','exhibitions','research-unlock');
+has('tennis_court','sports','experiences');has('hedge_maze','experiences');
+has('mini_roundabout','direct-access');lacks('mini_roundabout','dedicated-queue');
+has('miniature_railway','dedicated-queue');has('open_air_stage','dedicated-queue');lacks('open_air_stage','ride');
+has('carnival_water_blaster','plaza-frontage');has('balloon_shop','public-frontage');
+has('splash','attendant-support','maintainable','water-consumption');
+lacks('garden','electricity','water-consumption');
+const data=G.content(M,V),sections=data.subcategories.tags;
+assert.equal(sections.length,7);assert.deepEqual(sections.flatMap(s=>s.entries.map(t=>t.id)).sort(),tags.map(t=>t.id).sort());
+assert.equal(byId.get('transport').count,0);
+const ids=M.buildingTagIds('bin');ids.length=0;has('bin','waste-disposal');
+console.log('Shared tag aliases, authored-ID checks, functional capability coverage, topic groups, counts and gameplay-tag preservation passed.');

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.647
+# GPT Theme Park — v0.5.648
+
+GUIDE-01B follow-up — v0.5.648: refreshed shared tag descriptions and added 23 metadata-derived functional tags plus four missing facility classifications. Staff welfare effects now supply need tags; singular authored experience/exhibition aliases resolve to existing stable IDs. Seven Guide topic tabs reuse existing accessible navigation and display registry-derived counts and examples, including locked designs. Raw gameplay tags, service behavior and saves are unchanged; read-only tag IDs are cached per model. Added authoring/coverage checks and updated relevant legacy assertions. CI and live desktop/mobile checks pending.
 
 GUIDE-01A follow-up — v0.5.647: refreshed the Buildings tab’s seven category overviews; the existing public catalogue supplies counts, grouped names, empty categories, unlock indicators and declared access summaries. Retains encyclopedia visibility including undiscovered designs, excludes legacy and linked add-ons, and moves existing detailed medical guidance to Mechanics → Staff & welfare. Corrected current and legacy Security Office descriptions. Guide, stylesheet and asset script URLs align with the updated offline cache. Focused registry regression added; CI and live desktop/mobile verification pending. No gameplay or save changes.
 

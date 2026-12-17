@@ -33,18 +33,10 @@ const ParkGuide=(()=>{
  };
  // Read-only encyclopedia: public catalogue membership, not current park discovery.
  // Access labels describe declared requirements, not a live connectivity check.
- function buildingAccess(item){
-  if(item.ride?.walkUp)return 'Direct public access';
-  if(item.access?.queue===false)return 'Direct public access';
-  if(item.ports?.some(p=>p.role==='entrance'))return 'Dedicated queue + public exit';
-  if(item.capabilities?.access==='plazaFrontage')return 'Plaza frontage';
-  if(item.capabilities?.access==='publicFrontage')return 'Public frontage';
-  return '';
- }
  function buildingCards(M){
   return Object.entries(M.catalogue).map(([id,c])=>{
    const ids=[...new Set(c.ids??c.groups?.flatMap(g=>g.ids??[])??[])].filter(key=>M.items[key]);
-   const assets=ids.map(key=>({id:key,name:M.items[key].name,access:buildingAccess(M.items[key]),requiresUnlock:M.items[key].unlockRequirements!==undefined}));
+   const assets=ids.map(key=>({id:key,name:M.items[key].name,access:M.buildingAccessLabel(M.items[key]),requiresUnlock:M.items[key].unlockRequirements!==undefined}));
    const byId=new Map(assets.map(asset=>[asset.id,asset]));
    const groups=(c.groups??[]).map(g=>({id:g.key,title:g.title,assets:[...new Set(g.ids??[])].map(key=>byId.get(key)).filter(Boolean),future:[...(g.future??[])]}));
    const accessCounts=new Map();
@@ -111,10 +103,23 @@ const ParkGuide=(()=>{
  const Icons=typeof ParkVisitorIcons!=='undefined'?ParkVisitorIcons:require('../visitors/visitor-icons.js');
  const Visitors=typeof ParkVisitorGuide!=='undefined'?ParkVisitorGuide:require('./visitor-guide.js');
  const Charts=typeof ParkGuideCharts!=='undefined'?ParkGuideCharts:require('./guide-charts.js');
+ const tagTopics=[
+  ['categories','Categories','Catalogue and activity classifications; these do not by themselves guarantee gameplay effects.'],
+  ['audience','Audience','Intended audiences and activity appeal, not automatic eligibility.'],
+  ['services','Services','Registered visitor and employee services; capacity, access and availability still apply.'],
+  ['access','Access','Declared access requirements and paving types, not a live connectivity check.'],
+  ['operations','Operations','Registered condition, research, staffing, security and utility capabilities.'],
+  ['environment','Environment','Functional environmental effects from registered metadata.'],
+  ['visual','Visual','Appearance and descriptive tags; shelter or decorative seating does not guarantee rain protection or usable seats.']
+ ];
+ function tagSections(tags){
+  return tagTopics.map(([id,label,intro],i)=>({id,label,intro,kind:'tags',...(i===0?{mountId:'guide-tags',entriesInMount:true}:{}),entries:tags.filter(t=>(t.group??'categories')===id)}));
+ }
  function content(M,V){
+  const tags=M.buildingTagGuide().map(tag=>({...tag,title:tag.label}));
   return {thoughts:[...Object.entries(V.thoughts).filter(([,t])=>Icons.overhead(t)).map(([id,t])=>({id,...t,description:thoughtDetails[id]||t.label})),...Object.entries(Icons.memoryOnly).map(([id,t])=>({id:'memory-'+id,...t,description:'Experience history only.'}))],
    buildings:buildingCards(M),
-   tags:M.buildingTagGuide().map(tag=>({...tag,title:tag.label})),mechanics:cards(mechanics),controls:cards(controls),subcategories:{thoughts:Visitors.sections(M),mechanics:topics(mechanics,mechanicsTopics),controls:topics(controls,controlTopics)}};
+   tags,mechanics:cards(mechanics),controls:cards(controls),subcategories:{thoughts:Visitors.sections(M),tags:tagSections(tags),mechanics:topics(mechanics,mechanicsTopics),controls:topics(controls,controlTopics)}};
  }
  // Any top-level category can declare groups. Existing content mounts may be
  // moved into a subpanel without changing their IDs or external controllers.
@@ -167,13 +172,17 @@ const ParkGuide=(()=>{
       if(empty.length)body.append(el('small','guide-building-empty','No registered assets yet: '+empty.map(g=>g.title).join(' · ')));
       if(entry.accessSummary.length)body.append(el('small','guide-building-access','Declared access: '+entry.accessSummary.map(a=>a.label+' ('+a.count+')').join(' · ')));
      }
-     else if(entry.examples?.length)body.append(el('small',null,(key==='tags'?'Examples: ':'')+entry.examples.join(' · ')));
-     else if(key==='tags')body.append(el('small',null,'No current catalogue examples'));
+     else if(key==='tags'){
+      const count=entry.count??entry.examples?.length??0;
+      body.append(el('small',null,count?count+' registered '+(count===1?'asset':'assets'):'No current catalogue assets · reserved or unused'));
+      if(entry.examples?.length)body.append(el('small',null,'Examples: '+entry.examples.join(' · ')));
+     }
+     else if(entry.examples?.length)body.append(el('small',null,entry.examples.join(' · ')));
     }
     card.append(body);list.append(card);
    }
   }
-  for(const [key,entries] of Object.entries(data)){if(Array.isArray(entries)&&key!=='mechanics'&&key!=='controls')renderCards(root.querySelector('#guide-'+key),entries,key)}
+  for(const [key,entries] of Object.entries(data)){if(Array.isArray(entries)&&key!=='mechanics'&&key!=='controls'&&key!=='tags')renderCards(root.querySelector('#guide-'+key),entries,key)}
   for(const [key,groups] of Object.entries(data.subcategories??{}))mountSubcategories(root.querySelector('#guide-panel-'+key),groups,renderCards,doc);
   // Keep the rating legend tied to the actual model API.
   const card=el('article','guide-card guide-ratings'),body=el('div','guide-card-body');

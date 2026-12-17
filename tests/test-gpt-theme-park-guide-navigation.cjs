@@ -20,7 +20,7 @@ const root=node('dialog','guide-dialog'),mainBar=node('div','','tablist'),conten
 const keys=['thoughts','buildings','tags','mechanics','controls','assets','milestones'],mounts={};
 for(const k of keys){const button=node('button','guide-tab-'+k,'tab');button.setAttribute('aria-controls','guide-panel-'+k);mainBar.append(button);const panel=node('section','guide-panel-'+k,'tabpanel');const mount=node('div','guide-'+k);mounts[k]=mount;panel.append(mount);content.append(panel)}
 const sentinel=node('span');mounts.assets.append(sentinel);const milestone=node('span');mounts.milestones.append(milestone);
-const M={limits:{maximum:()=>64},catalogue:{},buildingTagGuide:()=>[],conditionRating:()=>({id:'excellent',label:'Excellent',happiness:1})};
+const M={limits:{maximum:()=>64},catalogue:{},buildingTagGuide:()=>[{id:'ride',label:'Ride',description:'Ride category',group:'categories',count:1,examples:['Example ride']},{id:'rest',label:'Rest',description:'Rest service',group:'services',count:1,examples:['Example bench']}],conditionRating:()=>({id:'excellent',label:'Excellent',happiness:1})};
 const data=G.content(M,V);
 for(const key of ['mechanics','controls']){
  const groups=data.subcategories[key],titles=groups.flatMap(a=>a.entries.map(e=>e.title));
@@ -28,6 +28,9 @@ for(const key of ['mechanics','controls']){
 }
 assert.equal(data.subcategories.mechanics.length,6);assert.equal(data.subcategories.controls.length,3);
 const main=G.tabs(root);G.render(root,M,V);
+assert.equal(data.subcategories.tags.length,7);assert.equal(root.querySelector('#guide-tags'),mounts.tags);
+assert(root.querySelector('#guide-panel-tags-topic-services').querySelectorAll('strong').some(n=>n.textContent==='Rest'));
+const tagButtons=root.querySelector('#guide-panel-tags').querySelector('[role="tablist"]').querySelectorAll('[role="tab"]');tagButtons[2].events.click();assert(!root.querySelector('#guide-panel-tags-topic-services').hidden);
 assert.equal(root.querySelector('#guide-assets'),mounts.assets);assert.equal(mounts.assets.children[0],sentinel);
 assert.equal(root.querySelector('#guide-milestones'),mounts.milestones);assert.equal(mounts.milestones.children[0],milestone);
 assert.equal(root.querySelector('#guide-thoughts'),mounts.thoughts);assert.equal(mounts.thoughts.children.length,data.thoughts.length);

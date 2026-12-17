@@ -6,7 +6,7 @@ const html=read('index.html'),app=read('app.js'),sw=read('park-sw.js');
 const M=require('../games/gpt-theme-park/model.js');
 const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const data=G.content(M,V);
-assert.deepEqual(M.buildingTags('restroom'),['Facility','Hygiene','Toilet']);
+assert.deepEqual(M.buildingTags('restroom').slice(0,3),['Facility','Hygiene','Toilet']);
 assert.deepEqual(M.buildingTags('bin'),['Facility','Waste','Waste disposal']);
 assert(M.buildingTags('staff_lounge').includes('Facility'));
 assert(M.buildingTags('staff_lounge_legacy').includes('Facility'));
@@ -54,12 +54,13 @@ console.log('Guide registry, tabs, keyboard and pause/save wiring passed.');
 
 assert(tags.get('attraction').examples.includes(M.items.carnival_water_blaster.name));
 assert(tags.get('carnival-game').examples.includes(M.items.carnival_water_blaster.name));
-for(const id of ['shows','exhibitions','experiences','events','sports']){assert(tags.has(id));if(id!=='shows')assert.equal(tags.get(id).examples.length,0);else assert(tags.get(id).examples.includes(M.items.open_air_stage.name))}
+for(const [id,asset] of [['shows','open_air_stage'],['exhibitions','space_science_center'],['experiences','hedge_maze'],['sports','tennis_court']])assert(tags.get(id).examples.includes(M.items[asset].name));
+assert.equal(tags.get('events').examples.length,0);
 
 for(const id of ['lighting','water','fences','structures','theming'])assert(tags.has(id));
-assert.deepEqual(M.buildingTags('lantern'),['Scenery','Lighting']);
-assert.deepEqual(M.buildingTags('fountain'),['Scenery','Water']);
-assert.deepEqual(M.buildingTags('garden_gazebo'),['Scenery','Structures','Seating','Shelter']);
+assert.deepEqual(M.buildingTags('lantern').slice(0,2),['Scenery','Lighting']);
+assert.deepEqual(M.buildingTags('fountain').slice(0,2),['Scenery','Water']);
+assert.deepEqual(M.buildingTags('garden_gazebo').slice(0,4),['Scenery','Structures','Seating','Shelter']);
 assert(tags.get('fences').examples.length===0&&tags.get('theming').examples.length===0);
 
 assert(app.includes(" $('title-guide').onclick=openGuide"));

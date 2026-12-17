@@ -22,7 +22,7 @@ assert.equal(asset('balloon_shop').access,'Public frontage');
 assert(asset('space_science_center').requiresUnlock);
 assert(byId.get('facilities').groups.some(g=>g.id==='transport'&&!g.assets.length));
 assert(!M.items.security_office.description.includes('future CCTV'));
-const synthetic=G.buildingCards({catalogue:{new:{title:'New',groups:[{key:'a',title:'A',ids:['x','x']},{key:'b',title:'B',ids:[]}]}},items:{x:{name:'New asset',access:{queue:false},unlockRequirements:'blueprint:x'}}})[0];
+const synthetic=G.buildingCards({buildingAccessLabel:M.buildingAccessLabel,catalogue:{new:{title:'New',groups:[{key:'a',title:'A',ids:['x','x']},{key:'b',title:'B',ids:[]}]}},items:{x:{name:'New asset',access:{queue:false},unlockRequirements:'blueprint:x'}}})[0];
 assert.equal(synthetic.count,1);assert.equal(synthetic.groups[0].assets.length,1);assert.equal(synthetic.groups[1].assets.length,0);
 assert.equal(synthetic.assets[0].access,'Direct public access');assert(synthetic.assets[0].requiresUnlock);
 const dir=path.join(__dirname,'../games/gpt-theme-park'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),sw=fs.readFileSync(path.join(dir,'park-sw.js'),'utf8');
