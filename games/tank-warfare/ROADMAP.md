@@ -7,3 +7,6 @@ v0.2.0 source implementation: original alpha-cutout branch-and-leaf tree templat
 Improve authored model details, suspension articulation, independent visual turret controls and engine/track audio; preserve movement state boundary.
 ## TW-04 — Sandbox expansion
 Add additional authored training terrain layouts, reusable map definitions and non-combat exploration objectives.
+
+### TW-02 refinement — v0.3.0
+Source implementation: opaque curved blade meshes, r180 TSL wind and distance fade, full-map coarse grass cell data and bounded near-cell pool, muted vegetation, +18% tree height and meadow macro coverage. Road mesh/material code retained. Deterministic placements, prefix stability, road exclusion and sampled cell budgets checked in JS. Browser shader compilation, FPS and visual comparison remain outstanding. Static blade fallback provided.

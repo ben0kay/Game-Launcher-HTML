@@ -1,14 +1,15 @@
 import * as T from 'three';
 import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs';
-import {canvasTexture,noise,groundTexture,edgeTexture,upgradePhotoMaterial} from './surface-textures.mjs';
-import {batch,createTrees,createGrass} from './vegetation.mjs';
+import {canvasTexture,noise,groundTexture,edgeTexture,upgradePhotoMaterial} from './surface-textures.mjs?v=3';
+import {batch,createTrees,createGrass} from './vegetation.mjs?v=3';
+import {meadowTone,meadowCoverageTexture} from './environment/terrain-detail.mjs';
 function ground(scene){
  // Higher resolution shared elevation surface; no changes to collision/height data.
  const g=new T.PlaneGeometry(WORLD.size,WORLD.size,384,384);g.rotateX(-Math.PI/2);
- const p=g.attributes.position,colors=new Float32Array(p.count*3),c=new T.Color(),n=noise(12);
- for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,height(x,z));const f=.70+.27*n(x*.018,z*.018)+.08*n(x*.09,z*.09);c.setRGB(f,f,f*.94);c.toArray(colors,i*3);}
+ const p=g.attributes.position,colors=new Float32Array(p.count*3),c=new T.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,height(x,z));meadowTone(x,z,c);c.toArray(colors,i*3);}
  g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();
- const grassMat=new T.MeshStandardMaterial({vertexColors:true,map:groundTexture('grass'),roughness:.96});
+ const grassMat=new T.MeshStandardMaterial({vertexColors:true,map:groundTexture('grass'),aoMap:meadowCoverageTexture(),aoMapIntensity:.65,roughness:.96});
  const mesh=new T.Mesh(g,grassMat);mesh.receiveShadow=true;scene.add(mesh);
  // A feathered road ribbon follows the same terrain equation, with independent
  // UVs for edge coverage and repeated dirt detail. No straight polygon borders.
@@ -54,5 +55,5 @@ function distantTerrain(scene){
 }
 export function createLandscape(scene,world){
  const photoStatus=ground(scene);sky(scene);distantTerrain(scene);rocks(scene,world);createTrees(scene,world);const grass=createGrass(scene);
- return {photoStatus,update(x,z){grass.update(x,z);},setQuality(q){grass.setQuality(q);}};
+ return {photoStatus,update(x,z,prime=false){grass.update(x,z,prime);},setQuality(q){grass.setQuality(q);},useStaticGrass(){grass.useStaticFallback();},animatedGrass:()=>grass.animated(),grassStats:()=>grass.stats()};
 }

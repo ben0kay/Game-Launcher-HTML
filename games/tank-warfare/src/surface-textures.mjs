@@ -45,26 +45,15 @@ export async function upgradePhotoMaterial(material,asset,repeat,road=false){
 export function foliageTexture(pine=false){
  const r=rng(pine?427:133);
  return canvasTexture(512,512,(c,w,h)=>{
-  function leaf(x,y,a,len,width,hue){c.save();c.translate(x,y);c.rotate(a);const g=c.createLinearGradient(0,-width,0,width);g.addColorStop(0,'hsl('+hue+' 35% 22%)');g.addColorStop(.5,'hsl('+hue+' 43% 43%)');g.addColorStop(1,'hsl('+hue+' 34% 28%)');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(len*.3,-width,len*.77,-width*.8,len,0);c.bezierCurveTo(len*.74,width,len*.26,width*.7,0,0);c.fill();c.strokeStyle='#c5c48e30';c.lineWidth=.7;c.beginPath();c.moveTo(1,0);c.lineTo(len*.8,0);c.stroke();c.restore();}
+  function leaf(x,y,a,len,width,hue){c.save();c.translate(x,y);c.rotate(a);const g=c.createLinearGradient(0,-width,0,width);g.addColorStop(0,'hsl('+hue+' 24% 22%)');g.addColorStop(.5,'hsl('+hue+' 29% 36%)');g.addColorStop(1,'hsl('+hue+' 23% 27%)');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(len*.3,-width,len*.77,-width*.8,len,0);c.bezierCurveTo(len*.74,width,len*.26,width*.7,0,0);c.fill();c.strokeStyle='#c5c48e30';c.lineWidth=.7;c.beginPath();c.moveTo(1,0);c.lineTo(len*.8,0);c.stroke();c.restore();}
   c.lineCap='round';
   for(let j=0;j<11;j++){const a=(j-5)*.22,ox=256+(j-5)*9,oy=455,ex=256+Math.sin(a)*213,ey=90+Math.abs(j-5)*22;c.strokeStyle='#6e6246';c.lineWidth=2.5;c.beginPath();c.moveTo(ox,oy);c.quadraticCurveTo(256+(ex-256)*.45,250,ex,ey);c.stroke();
    for(let i=0;i<(pine?42:27);i++){const t=(i+.5)/(pine?42:27),x=ox+(ex-ox)*t+(r()-.5)*18,y=oy+(ey-oy)*t;const side=i%2?1:-1,ang=-Math.PI/2+side*(.6+r()*.9)+a*.35;
-    const len=(pine?29:24)+r()*(pine?21:23);leaf(x,y,ang,len,pine?1.6+r()*2.5:5+r()*6,76+r()*27);
-    if(!pine&&i%2===0)leaf(x+side*13,y-6,ang+.3,len*.84,6+r()*4,72+r()*25);
+    const len=(pine?29:24)+r()*(pine?21:23);leaf(x,y,ang,len,pine?1.6+r()*2.5:5+r()*6,65+r()*23);
+    if(!pine&&i%2===0)leaf(x+side*13,y-6,ang+.3,len*.84,6+r()*4,63+r()*22);
    }
   }
   // Silhouette-breaking small sprigs around the perimeter.
-  for(let i=0;i<110;i++){const a=r()*6.28,rad=Math.sqrt(r()),x=256+Math.cos(a)*174*rad,y=245+Math.sin(a)*155*rad;leaf(x,y,r()*6.28,10+r()*25,pine?2:4+r()*5,76+r()*25);}
- });
-}
-export function grassTexture(){
- const r=rng(981);
- return canvasTexture(256,256,(c,w,h)=>{
-  for(let i=0;i<82;i++){
-   const x=35+r()*186,y=250-r()*23,h=35+r()*185,lean=(r()-.5)*102,wide=1.0+r()*3.4;
-   const g=c.createLinearGradient(x,y,x+lean,y-h);g.addColorStop(0,'#3b4c2c');g.addColorStop(.45,['#71804a','#607640','#899653','#a09658'][i%4]);g.addColorStop(1,['#aeb674','#b0b47a','#94aa63','#c3ae6e'][i%4]);c.fillStyle=g;
-   c.beginPath();c.moveTo(x-wide,y);c.quadraticCurveTo(x+lean*.08,y-h*.55,x+lean,y-h);c.quadraticCurveTo(x+lean*.52+wide,y-h*.55,x+wide,y);c.fill();
-  }
-  for(let i=0;i<7;i++){const x=60+r()*136,y=245,h=90+r()*130,dx=(r()-.5)*55;c.strokeStyle='#a4a066';c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x,y-h*.5,x+dx,y-h);c.stroke();c.fillStyle='#b4aa76';for(let j=0;j<5;j++){c.beginPath();c.ellipse(x+dx+(j%2?2:-2),y-h+j*5,2.2,4,.5,0,6.28);c.fill();}}
+  for(let i=0;i<110;i++){const a=r()*6.28,rad=Math.sqrt(r()),x=256+Math.cos(a)*174*rad,y=245+Math.sin(a)*155*rad;leaf(x,y,r()*6.28,10+r()*25,pine?2:4+r()*5,64+r()*22);}
  });
 }
