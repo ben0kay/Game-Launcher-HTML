@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-17-tank-warfare","date":"2026-12-17","area":"Arcade","summary":"Added Tank Warfare, an independent Three.js countryside tank-roaming prototype with WebGPU-first rendering, terrain collision and graphics presets.","href":"games/tank-warfare/index.html"},
   {"id":"2026-12-17-perchance-theme-park","date":"2026-12-17","area":"Arcade","summary":"Added a separate Perchance Theme Park development card.","href":"arcade.html"},
   {"id":"2026-12-17-dirt-mayhem","date":"2026-12-17","area":"Arcade","summary":"Added Dirt Mayhem, a FlatOut 2-inspired Perchance racing development card.","href":"arcade.html"},
   {"id":"2026-12-17-theme-park-test-card","date":"2026-12-17","area":"Arcade","summary":"Renamed the Testing card to GPT Theme Park Test and added Ferris wheel artwork.","href":"arcade.html"},

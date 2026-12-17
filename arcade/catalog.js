@@ -12994,6 +12994,97 @@ const GAMES = [
       }
     ],
     "platform": "perchance"
+  },
+  {
+    "id": "tank-warfare",
+    "title": "Tank Warfare",
+    "platform": "gpt",
+    "category": "Simulation",
+    "description": "Drive an original tank through a cinematic countryside range with hills, woodland and winding dirt roads.",
+    "file": "games/tank-warfare/index.html",
+    "sourcePath": "games/tank-warfare",
+    "roadmapPath": "games/tank-warfare/ROADMAP.md",
+    "guidePath": "games/tank-warfare/AGENTS.md",
+    "theme": "tank-warfare",
+    "updatedAt": "2026-12-17T15:44:00Z",
+    "summary": "A standalone Three.js vehicle exploration prototype with a deterministic 640 × 640 metre countryside, warm directional light, atmospheric haze, animated tracks and a terrain-following tank. Drive freely, orbit the camera, and compare graphics presets; no combat, enemies or missions in the first build. WebGPU-first with WebGL 2 fallback; the renderer requires a network connection to load its pinned library.",
+    "infoStats": [
+      {
+        "value": "640 × 640 m",
+        "label": "Terrain"
+      },
+      {
+        "value": "1",
+        "label": "Vehicle"
+      },
+      {
+        "value": "60 Hz",
+        "label": "Simulation"
+      },
+      {
+        "value": "3",
+        "label": "Graphics presets"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Free roam",
+        "items": [
+          "Countryside — Explore a deterministic range with rolling hills, dirt roads, woodland and rocks.",
+          "Vehicle — Original fictional tank with acceleration, braking, turning, terrain pitch and roll, moving tracks and static obstacle collision."
+        ]
+      },
+      {
+        "title": "Controls and camera",
+        "items": [
+          "Drive — WASD or arrow keys, Space to brake, R to reset and Escape to pause. Touch buttons are also supplied.",
+          "Camera — Drag to orbit, scroll to zoom, C to centre; chase camera clears terrain.",
+          "HUD — Speed, heading, position, minimap and measured FPS."
+        ]
+      },
+      {
+        "title": "Rendering and scope",
+        "items": [
+          "Three.js — WebGPU-first renderer with WebGL 2 fallback, procedural ground texture, instanced scenery, directional shadows and atmospheric fog.",
+          "Graphics — Low, Medium and High presets; network required for pinned Three.js dependency.",
+          "Prototype — Free exploration only; no combat, progression or save system."
+        ]
+      }
+    ],
+    "ideasInstructionPrefix": "Read root AGENTS.md and games/tank-warfare/AGENTS.md.",
+    "ideas": [
+      {
+        "id": "main-expansion",
+        "title": "Main Expansion Plan",
+        "description": "Develop the independent countryside prototype into an atmospheric vehicle sandbox, profiling each layer.",
+        "phases": [
+          {
+            "id": "tw-02",
+            "title": "TW-02 — Environmental rendering",
+            "items": [
+              "Benchmark WebGPU and WebGL 2, improve terrain material detail and vegetation LOD.",
+              "Add scalable cloud and atmospheric effects; preserve graphics presets."
+            ]
+          },
+          {
+            "id": "tw-03",
+            "title": "TW-03 — Vehicle presentation",
+            "items": [
+              "Improve original tank model, suspension articulation and independent visual turret controls.",
+              "Add engine and track audio without coupling presentation to authoritative movement."
+            ]
+          },
+          {
+            "id": "tw-04",
+            "title": "TW-04 — Sandbox expansion",
+            "items": [
+              "Add reusable map definitions and additional training-range layouts.",
+              "Add non-combat exploration objectives and bounded scenery budgets."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
