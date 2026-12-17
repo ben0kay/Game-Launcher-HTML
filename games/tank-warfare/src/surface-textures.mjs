@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {rng,clamp} from './world-data.mjs';
+import {rng,clamp} from './world-data.mjs?v=6';
 export function canvasTexture(w,h,draw,{repeat=1,color=true}={}){
  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
  const t=new T.CanvasTexture(c);if(color)t.colorSpace=T.SRGBColorSpace;

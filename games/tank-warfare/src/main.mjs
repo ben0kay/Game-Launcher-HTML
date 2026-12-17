@@ -1,10 +1,12 @@
 import * as T from 'three';
-import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=4';
-import {step,resetState,angleDelta} from './drive.mjs';
-import {createLandscape} from './landscape.mjs?v=5';
-import {createTank} from './tank.mjs';
+import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=6';
+import {step,resetState,angleDelta} from './drive.mjs?v=6';
+import {createLandscape} from './landscape.mjs?v=6';
+import {createTank} from './tank.mjs?v=6';
 import {createLighting} from './rendering/lighting.mjs';
 import {createCinematic} from './rendering/cinematic.mjs?v=5';
+import {createAimView} from './vehicle/aim-view.mjs';
+import {createShotEffects} from './vehicle/shot-effects.mjs';
 const $=id=>document.getElementById(id);
 import {createGraphicsSettings} from './rendering/graphics-settings.mjs';
 export async function start(){
@@ -15,9 +17,11 @@ export async function start(){
  host.appendChild(renderer.domElement);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const backend=renderer.backend?.isWebGPUBackend?'WebGPU':renderer.backend?.isWebGLBackend?'WebGL 2':'Three.js';
  const scene=new T.Scene();scene.background=new T.Color(0xc4cbbb);scene.fog=new T.FogExp2(0xc0ccd0,.00235);
- const camera=new T.PerspectiveCamera(57,1,.15,1400);
+ const camera=new T.PerspectiveCamera(57,1,.15,2300);
  const lighting=createLighting(scene);
  const world=createWorld(),land=createLandscape(scene,world),tank=createTank(scene);
+ const effects=createShotEffects(scene),aimView=createAimView({camera,host,tank,reticle:$('aim-reticle'),marker:$('barrel-marker'),rangeLabel:$('aim-range'),statusLabel:$('aim-status')});
+ let fireRequested=false;
  const cinematic=await createCinematic(renderer,scene,camera);
  let textureNote='Procedural materials';land.photoStatus.then(results=>{textureNote=results.every(Boolean)?'Photo materials':results.some(Boolean)?'Mixed materials':'Procedural materials';});
  let state=resetState(),keys=new Set(),paused=false,hidden=document.hidden,orbit=0,elevation=.36,distance=13,drag=null,acc=0,last=0,hudTime=0,frames=0,frameTime=0;
@@ -25,7 +29,7 @@ export async function start(){
  const map=$('map'),ctx=map.getContext('2d'),mapBase=document.createElement('canvas');mapBase.width=mapBase.height=144;const mc=mapBase.getContext('2d');
  const scale=144/WORLD.size;const mx=x=>72-x*scale,mz=z=>72-z*scale;
  for(let j=0;j<144;j+=3)for(let i=0;i<144;i+=3){const h=height((72-i)/scale,(72-j)/scale);mc.fillStyle='rgb('+Math.round(49+h*.9)+','+Math.round(70+h*.8)+','+Math.round(46+h*.7)+')';mc.fillRect(i,j,3,3);}
- mc.beginPath();for(let z=-320;z<=320;z+=4){const x=mx(roadX(z)),y=mz(z);if(z===-320)mc.moveTo(x,y);else mc.lineTo(x,y);}mc.strokeStyle='#baad82';mc.lineWidth=2;mc.stroke();mc.fillStyle='#243c26';for(const t of world.trees)mc.fillRect(mx(t.x),mz(t.z),1,1);
+ mc.beginPath();for(let z=-WORLD.size/2;z<=WORLD.size/2;z+=4){const x=mx(roadX(z)),y=mz(z);if(z===-WORLD.size/2)mc.moveTo(x,y);else mc.lineTo(x,y);}mc.strokeStyle='#baad82';mc.lineWidth=2;mc.stroke();mc.fillStyle='#243c26';for(const t of world.trees)mc.fillRect(mx(t.x),mz(t.z),1,1);
  const graphics=createGraphicsSettings({renderer,camera,host,lighting,land,cinematic,deviceRatio:()=>window.devicePixelRatio});
  const qualitySelect=$('quality'),bloomBox=$('bloom'),bloomLabel=bloomBox.closest('label');
  function syncBloom(){
@@ -41,17 +45,29 @@ export async function start(){
  window.addEventListener('resize',graphics.requestResize);
  qualitySelect.addEventListener('change',()=>{graphics.requestQuality(qualitySelect.value);syncBloom();});
  bloomBox.addEventListener('change',()=>graphics.requestBloom(bloomBox.checked));
- function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();tank.update(state);updateCamera(1);land.update(camera.position.x,camera.position.z,true);}
- function pause(value){paused=value;keys.clear();acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
+ function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;effects.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);}
+ function pause(value){paused=value;keys.clear();fireRequested=false;drag=null;acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyR','Escape']);
  window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;}else keys.add(e.code);});
  document.querySelector('.actions').addEventListener('focusin',()=>keys.clear());
- window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
- document.addEventListener('visibilitychange',()=>{hidden=document.hidden;keys.clear();last=0;acc=0;});
+ window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();fireRequested=false;drag=null;});
+ document.addEventListener('visibilitychange',()=>{hidden=document.hidden;keys.clear();fireRequested=false;drag=null;last=0;acc=0;});
  for(const b of document.querySelectorAll('[data-key]')){const key=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!paused){b.setPointerCapture(e.pointerId);keys.add(key);}});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(key));}
- host.addEventListener('pointerdown',e=>{if(paused||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);});
- host.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;orbit-= (e.clientX-drag.x)*.006;elevation=clamp(elevation+(e.clientY-drag.y)*.004,.12,.95);drag.x=e.clientX;drag.y=e.clientY;});
+ host.addEventListener('contextmenu',e=>e.preventDefault());
+ host.addEventListener('pointerdown',e=>{
+  if(paused)return;
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  if(e.pointerType==='touch'){aimView.pointer(e.clientX,e.clientY);return;}
+  if(e.button===0){e.preventDefault();aimView.pointer(e.clientX,e.clientY);fireRequested=true;return;}
+  if((e.button===2||e.button===1)&&!drag){e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);}
+ });
+ host.addEventListener('pointermove',e=>{
+  if(paused)return;
+  if(drag&&drag.id===e.pointerId){orbit-=(e.clientX-drag.x)*.006;elevation=clamp(elevation+(e.clientY-drag.y)*.004,.12,.95);drag.x=e.clientX;drag.y=e.clientY;return;}
+  aimView.pointer(e.clientX,e.clientY);
+ });
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(evt,()=>{drag=null;});
+ $('fire-touch').addEventListener('pointerdown',e=>{e.preventDefault();if(!paused)fireRequested=true;});
  host.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance+e.deltaY*.015,7,30);},{passive:false});
  $('reset').onclick=reset;$('pause').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);
  const is=(...k)=>k.some(v=>keys.has(v));
@@ -83,6 +99,8 @@ export async function start(){
   const elapsed=last?Math.max(0,(time-last)/1000):1/60;last=time;const dt=Math.min(.1,elapsed);acc+=dt;
   const input={forward:is('KeyW','ArrowUp'),reverse:is('KeyS','ArrowDown'),left:is('KeyA','ArrowLeft'),right:is('KeyD','ArrowRight'),brake:is('Space')};
   let count=0;while(acc>=1/60&&count++<6){step(state,input,world,1/60);acc-=1/60;}if(count>6)acc=0;
-  tank.update(state,dt);updateCamera(dt);land.update(camera.position.x,camera.position.z);cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
+  tank.update(state,dt);updateCamera(dt);aimView.update(dt,fireRequested);
+  if(fireRequested){fireRequested=false;if(tank.fire())effects.fire(tank,state);}
+  effects.update(dt);land.update(camera.position.x,camera.position.z);cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
  });
 }

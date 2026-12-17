@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {WORLD,clamp} from '../world-data.mjs';
+import {WORLD,clamp} from '../world-data.mjs?v=6';
 import {noise,canvasTexture} from '../surface-textures.mjs?v=3';
 // A second, world-scale coverage layer survives texture mipmapping on remote
 // hills. Subtle, multi-scale variation rather than conspicuous colour blobs.

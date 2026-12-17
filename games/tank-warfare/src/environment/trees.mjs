@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {rng,height} from '../world-data.mjs';
-import {branch,card,woodyMaterials} from './woody-geometry.mjs';
+import {rng,height} from '../world-data.mjs?v=6';
+import {branch,card,woodyMaterials} from './woody-geometry.mjs?v=6';
 import {batch,combine} from './geometry.mjs';
 import {VEGETATION_STYLE} from './vegetation-config.mjs';
 function treeTemplate(pine,seed){

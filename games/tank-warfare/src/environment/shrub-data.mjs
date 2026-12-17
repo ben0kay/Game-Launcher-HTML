@@ -1,7 +1,7 @@
 // Pure shrub placement; injected world primitives avoid circular imports.
 // Stable ids and soft-vegetation metadata are reserved for future gameplay.
 // Shrubs never enter the hard-obstacle index.
-export const SHRUB_STYLE=Object.freeze({max:220,cell:16,roadClearance:7.5,spawnClearance:18,minSpacing:1.6});
+export const SHRUB_STYLE=Object.freeze({max:360,cell:16,roadClearance:7.5,spawnClearance:18,minSpacing:1.6});
 export function createShrubField({size,seed,rng,roadX,roadDistance,blocked}){
  const random=rng((seed^0x5a9c70)>>>0),items=[],cells=new Map(),S=SHRUB_STYLE;
  const key=(x,z)=>Math.floor(x/S.cell)+','+Math.floor(z/S.cell);
@@ -19,14 +19,14 @@ export function createShrubField({size,seed,rng,roadX,roadDistance,blocked}){
   items.push(item);const k=key(x,z);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(item);
  }
  // Discontinuous roadside hedgerows with bends and naturally varying gaps.
- for(let i=0;i<12;i++){
-  const start=-280+i*49+random()*13,side=i%2?1:-1,offset=11+random()*13;
+ for(let i=0;i<Math.round(size/54);i++){
+  const start=-size/2+40+i*49+random()*13,side=i%2?1:-1,offset=11+random()*13;
   const length=17+random()*29,group='hedge-'+i;
   for(let d=0;d<length;d+=2.1+random()*2.2){const z=start+d,x=roadX(z)+side*(offset+Math.sin(d*.14+i)*2.2+(random()-.5)*2.1);
    if(random()>.12)add(x,z,group,.72+random()*.83);}
  }
  // Irregular meadow and woodland-edge thickets, not an evenly spaced grid.
- for(let i=0;i<28;i++){
+ for(let i=0;i<Math.round(size*size/14500);i++){
   const x=(random()-.5)*(size-48),z=(random()-.5)*(size-48),group='thicket-'+i;
   for(let j=0;j<5;j++){const a=random()*6.28,r=2+random()*7;add(x+Math.cos(a)*r,z+Math.sin(a)*r,group,.65+random()*1.05);}
  }

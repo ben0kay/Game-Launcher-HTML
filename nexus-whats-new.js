@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-17-tank-warfare-vehicle","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.5.0 adds a detailed tank, independent cursor aiming, a range reticle, firing and recoil effects, and a larger 960 × 960 metre map.","href":"games/tank-warfare/index.html"},
   {"id":"2026-12-17-tank-warfare-graphics-controls","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.4.1 fixes the bloom checkbox and reduces graphics-setting transition hitches with coalesced renderer resizing and staged grass updates.","href":"games/tank-warfare/index.html"},
   {"id":"2026-12-17-tank-warfare-cinematic","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.4.0 adds optional cinematic bloom, refined sunlight and shadows, organic meadow grass, 220 drive-through shrubs, and larger small rocks.","href":"games/tank-warfare/index.html"},
   {"id":"2026-12-17-tank-warfare-grass","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.3.0 adds curved 3D grass with GPU wind, longer and gradual vegetation coverage, more detailed meadow surfaces, muted foliage and 18% taller trees.","href":"games/tank-warfare/index.html"},

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 (async()=>{
  const w=await import('../games/tank-warfare/src/world-data.mjs'),d=await import('../games/tank-warfare/src/drive.mjs');
  const world=w.createWorld(),again=w.createWorld();assert.deepEqual(world.trees,again.trees);assert.deepEqual(world.rocks,again.rocks);
- assert.equal(world.blocked(0,0),false);assert.equal(world.blocked(400,0),true);
+ assert.equal(world.blocked(0,0),false);assert.equal(world.blocked(w.WORLD.limit+30,0),true);
  assert.equal(world.blocked(world.trees[0].x,world.trees[0].z),true);
  const s=d.resetState(),input={forward:true,reverse:false,left:false,right:false,brake:false};
  for(let i=0;i<180;i++)d.step(s,input,world,1/60);assert(s.z>5);assert(s.speed<=d.VEHICLE.maxForward);

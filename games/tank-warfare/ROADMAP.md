@@ -16,3 +16,9 @@ Source implementation: optional native r180 bloom with direct-render fallback, w
 
 ### TW-02 maintenance — v0.4.1
 Fixed HUD pointer-event exclusion of the bloom checkbox/label; added a frame-boundary graphics settings coordinator, one drawing-buffer resize per changed size/DPR, staged grass quality transitions, and explicit low/unavailable bloom state. Browser/GPU verification remains pending.
+
+### TW-03 / TW-04 foundation — v0.5.0
+Source implementation: shared weathered vehicle meshes by material/articulation, independent smooth turret/barrel aiming, cursor terrain range reticle and actual barrel marker, left-click visual firing, cooldown, barrel/chassis recoil, pooled flash/smoke/dust/tracers, touch FIRE, and right-button camera orbit. Range expanded to 960 × 960 m; 36 terrain tiles, bounded near/far grass pools, world-derived road/minimap/obstacle bounds. No opponents, damage, or multiplayer. Pure logic checks passed; live visual and FPS tests outstanding.
+
+## TW-05 — Scalable team battles (planned)
+Target 100 total tanks at 60 FPS on measured desktop hardware, not an achieved benchmark. Profile 10/25/50/100 vehicles; establish shared assets, distance LOD, spatial indexing, staggered AI, batched vehicle rendering and shared bounded effects before adding team rules, damage and combat objectives. Keep authoritative simulation separate from rendering and measure CPU/GPU frame times.

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {rng,height} from '../world-data.mjs?v=4';
+import {rng,height} from '../world-data.mjs?v=6';
 import {batch,combine} from './geometry.mjs';
-import {branch,card,woodyMaterials} from './woody-geometry.mjs';
+import {branch,card,woodyMaterials} from './woody-geometry.mjs?v=6';
 // Shared branch and leaf assets; three low, broad shrub silhouettes.
 function template(seed){
  const random=rng(seed),wood=[],leaves=[],v=(x,y,z)=>new T.Vector3(x,y,z);

@@ -4,7 +4,7 @@ Build upon the existing game rather than recreating it. Read root AGENTS.md.
 - World units are metres, Y up, +Z vehicle forward. Simulation fixed step 60 Hz; renderer frame rate independent. Keep collision probes and world bounds authoritative.
 - Use original or properly licensed assets. Batch repeated scenery; avoid per-frame world scans, unbounded particles and per-object foliage updates.
 - Pin Three.js imports; preserve WebGPU initialization and WebGL 2 fallback. Keep quality options and error screen functional. Network needed for CDN dependency; no offline promise.
-- No combat in initial free roam. Future gameplay must use separate modules, not landscape or renderer code.
+- Free roam includes visual arcade firing only; no opponents or damage yet. Future gameplay must use separate modules, not landscape or renderer code.
 - Run node tests/test-tank-warfare.cjs and node core/check.cjs; manually smoke-test both renderers, keyboard/touch, reset, pause, camera and collision. Measure FPS on actual hardware.
 
 ## Environment ownership
@@ -15,3 +15,7 @@ Build upon the existing game rather than recreating it. Read root AGENTS.md.
 - `src/rendering/lighting.mjs` owns sun direction, shadow camera and lighting quality; `cinematic.mjs` owns optional post-processing and direct-render fallback. Keep pinned r180 imports consistent; never make optional effects a startup dependency without fallback. `environment/habitat.mjs` owns continuous world-space vegetation density. `woody-geometry.mjs` owns shared bark/leaf materials and branch/card helpers; `shrubs.mjs` owns visual shrub templates; `shrub-data.mjs` owns stable IDs, soft spatial query and deterministic group placement. Keep shrubs out of the hard collision index, and preserve `querySoftVegetation` as the future interaction hook. Run `node tests/test-tank-warfare-environment.cjs`.
 
 - `rendering/graphics-settings.mjs` owns coalesced frame-boundary quality/bloom requests and single drawing-buffer resizing. Keep native input controls interactive; do not prime the grass pool on quality changes (reserve synchronous priming for startup/reset). Verify the checkbox, keyboard activation, and Low → High → Low transitions on both renderer backends.
+
+## Vehicle and map ownership
+- `vehicle/model.mjs` owns cached shared model geometry/materials and articulation groups; `tank.mjs` owns transforms, tracks and view articulation. `vehicle/aim-state.mjs` is renderer-independent traverse, cooldown, recoil and bounded heightfield trace; `aim-view.mjs` owns cursor projection and range HUD; `shot-effects.mjs` owns a single bounded flash/smoke/dust/tracer pool. Do not allocate GPU assets per shot or duplicate shared meshes per vehicle. Preserve independent hull movement and turret aim.
+- Map dimensions come from WORLD; keep terrain tiles, road, minimap, shrubs and grass bounds derived from it. Near/far grass pools remain bounded at 81/225 slots regardless of map area. Validate `node tests/test-tank-warfare-aim.cjs` with existing tests. For future team battles measure 10/25/50/100 vehicles; no 60 FPS claim without a browser benchmark.

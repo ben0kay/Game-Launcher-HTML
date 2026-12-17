@@ -4194,11 +4194,11 @@
     "roadmapPath": "games/tank-warfare/ROADMAP.md",
     "guidePath": "games/tank-warfare/AGENTS.md",
     "theme": "tank-warfare",
-    "updatedAt": "2026-12-17T16:48:00Z",
-    "summary": "A standalone Three.js vehicle exploration prototype with a deterministic 640 × 640 metre countryside, taller muted branch-and-leaf trees, organic meadow grass, drive-through hedges, larger rocks and optional cinematic bloom, feathered dirt roads, atmospheric haze, animated tracks and a terrain-following tank. Optional CC0 photographic ground and normal maps load from Poly Haven with procedural fallback. Drive freely, orbit the camera and compare graphics presets; no combat, enemies or missions. WebGPU-first with WebGL 2 fallback.",
+    "updatedAt": "2026-12-17T17:48:00Z",
+    "summary": "A standalone Three.js tank exploration prototype with a deterministic 960 × 960 metre countryside, organic meadow grass, drive-through hedges, photographic terrain materials, atmospheric lighting and optional bloom. The detailed fictional tank features independent cursor-controlled turret aiming, a range reticle, arcade firing, recoil and pooled visual effects. WebGPU-first with WebGL 2 fallback. No opponents, damage or team battles yet.",
     "infoStats": [
       {
-        "value": "640 × 640 m",
+        "value": "960 × 960 m",
         "label": "Terrain"
       },
       {
@@ -4218,16 +4218,16 @@
       {
         "title": "Free roam",
         "items": [
-          "Countryside — Explore rolling hills, feathered dirt roads, taller muted woodland, organic 3D grass, 220 pass-through shrubs in hedgerows and thickets, and irregular rocks.",
-          "Vehicle — Original fictional tank with acceleration, braking, turning, terrain pitch and roll, moving tracks and static obstacle collision."
+          "Countryside — Explore rolling hills, gravel roads, 860 trees, 360 pass-through shrubs, and 290 rocks.",
+          "Vehicle — Chamfered armour, detailed turret, animated track links and wheel assemblies, acceleration, braking, terrain pitch and roll, and static obstacle collision."
         ]
       },
       {
         "title": "Controls and camera",
         "items": [
-          "Drive — WASD or arrow keys, Space to brake, R to reset and Escape to pause. Touch buttons are also supplied.",
-          "Camera — Drag to orbit, scroll to zoom, C to centre; chase camera clears terrain.",
-          "HUD — Speed, heading, position, minimap and measured FPS."
+          "Drive — WASD or arrow keys, Space to brake, R to reset and Escape to pause. Touch buttons are supplied.",
+          "Aim and fire — Move the cursor to traverse the turret independently; left-click fires. The rectangular reticle estimates terrain range, and a small diamond indicates actual barrel direction. Touch aim and FIRE button supported.",
+          "Camera — Right- or middle-button drag to orbit, scroll to zoom, C to centre. HUD includes speed, heading, position, minimap and measured FPS."
         ]
       },
       {
@@ -4235,7 +4235,7 @@
         "items": [
           "Three.js — WebGPU-first renderer with WebGL 2 fallback, optional Poly Haven photographic terrain materials, procedural fallback textures, instanced foliage, directional shadows and atmospheric fog.",
           "Graphics — Low, Medium and High presets with bounded grass density and ranges of up to 150, 205 and 260 metres respectively, plus a static-geometry fallback. Network required for the pinned Three.js dependency; optional photo materials may fall back if unavailable.",
-          "Prototype — Free exploration only; no combat, progression or save system.",
+          "Prototype — Free exploration and visual arcade firing only; no opponents, damage, progression or team battle system. A future 100-tank 60 FPS target requires measured profiling.",
           "Cinematic lighting — Optional native Three.js bloom, aligned sunlight and sky disc, refined directional shadows and direct-render fallback. Low quality disables bloom. Bloom controls reflect renderer availability; quality changes are applied at frame boundaries."
         ]
       }
@@ -4259,16 +4259,24 @@
             "id": "tw-03",
             "title": "TW-03 — Vehicle presentation",
             "items": [
-              "Improve original tank model, suspension articulation and independent visual turret controls.",
-              "Add engine and track audio without coupling presentation to authoritative movement."
+              "Detailed tank model, independent turret aiming, terrain range reticle and pooled firing effects implemented in source.",
+              "Validate live aiming and vehicle performance, then add suspension articulation and engine/track audio."
             ]
           },
           {
             "id": "tw-04",
             "title": "TW-04 — Sandbox expansion",
             "items": [
-              "Add reusable map definitions and additional training-range layouts.",
-              "Add non-combat exploration objectives and bounded scenery budgets."
+              "960 × 960 metre range implemented with tiled terrain and bounded grass pools. Add reusable map definitions and additional training layouts.",
+              "Add non-combat objectives and prototype team battles in measured increments."
+            ]
+          },
+          {
+            "id": "tw-05",
+            "title": "TW-05 — Scalable team battles",
+            "items": [
+              "Profile 10, 25, 50 and 100 vehicles; shared models, vehicle LOD, bounded effects, spatial indexing and staggered AI.",
+              "Add team rules, virtual projectile/impact events and damage only after establishing performance budgets; target 60 FPS on specified hardware, not guaranteed until measured."
             ]
           }
         ]
