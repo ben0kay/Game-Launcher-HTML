@@ -56,7 +56,26 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   assert.deepEqual(parkErrors,[],label+' uncaught page errors');
   console.log('PASS '+label+' Guide opening, tabs, charts and close');
  }
+ // An actual rendering exception must leave the modal usable, and a retry
+ // must restore all Guide tabs instead of preserving partially moved mounts.
+ await parkPage.evaluate(()=>{
+  const original=ParkGuide.render;
+  ParkGuide.render=function(root,...args){
+   ParkGuide.render=original;
+   root.querySelector('#guide-panel-thoughts').replaceChildren(document.createElement('span'));
+   throw Error('Injected Guide render failure');
+  };
+ });
+ await parkPage.locator('#title-guide').click();
+ const guideModal=parkPage.locator('#guide-dialog'),guideStatus=guideModal.locator('#guide-render-status');
+ await guideModal.waitFor({state:'visible'});
+ assert(await guideStatus.isVisible());
+ assert((await guideStatus.textContent()).includes('Injected Guide render failure'));
+ await guideModal.locator('#guide-done').click();
+ assert(!await guideModal.isVisible());
  await verifyGuide('#title-guide','Theme Park title');
+ assert(!await guideStatus.isVisible(),'reopening clears recovered diagnostic');
+ console.log('PASS Guide render exception recovery');
  await parkPage.evaluate(()=>{
   window.titleFrames=[];
   const draw=ParkScene.draw;

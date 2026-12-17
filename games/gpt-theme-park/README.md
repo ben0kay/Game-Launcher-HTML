@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.650
+# GPT Theme Park — v0.5.651
+
+GUIDE-01D corrective follow-up — v0.5.651: v0.5.650 passed real Chromium Guide opening from title and in-game, but an existing browser still reported a no-op. Open the native dialog first; isolate Guide content, catalogue, requirements, statistics and milestone exceptions; show the actual diagnostic and permit a clean core-render retry while preserving main tab references. No cache/storage clearing or gameplay changes. Added fault-injection browser checks and corrected two wording-only upgrade assertions. Versioned app and stylesheet plus offline cache. Exact user-profile failure not reproduced; live verification pending.
 
 GUIDE-01D follow-up — v0.5.650: corrected the missing separator between Land & demolition and Ride Prestige, which caused an undefined card and blocked both Park Guide buttons before showModal. Added explicit row validation and browser smoke coverage for both entry points. Synced all seven Visitors topics with current brain cadence, conditional sickness/medical risks, independently assigned traits, queue rules, progressive vehicle requests, visitor merchandise, memories and persistent thoughts. Two new charts read existing Prestige and arrival cadence definitions; all thirteen charts describe default settings, not measured telemetry. Exposed existing timing and memory constants without changing simulation policy. CI and live deployment verification pending.
 

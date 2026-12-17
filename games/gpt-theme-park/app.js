@@ -1529,19 +1529,46 @@
   allowed:id=>!researchView.assetHidden(inPark?state:null,id)});
  let guideBuilt=false,guideCodexProgress;
  function openGuide(){
-  if(!guideBuilt){
-   ParkGuide.render(guideDialog,M,V);
-   guideBuilt=true;
+  // Open the native shell independently of the encyclopedia and optional views.
+  // A failed provider must never turn either Guide button into a silent no-op.
+  const notice=$('guide-render-status'),issues=[];
+  notice.hidden=true;notice.textContent='';
+  function attempt(label,work){
+   try{work();return true;}
+   catch(error){console.error('Park Guide '+label,error);issues.push(label+': '+(error?.message??String(error)));return false;}
   }
-  if(inPark)refreshOperatingStatistics();
-  const park=inPark?state:null,progress=park?.progression??null;
-  if(guideCodexProgress!==progress){
-   ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)},assetViewer.open);
-   guideCodexProgress=progress;
+  try{
+   if(!guideDialog.open)guideDialog.showModal();
+  }catch(error){
+   console.error('Park Guide dialog',error);
+   toast('Could not open Park Guide: '+(error?.message??String(error)));
+   return;
   }
-  ParkAssetCodex.updateRequirements($('guide-assets'),M,rule=>researchView.describe(rule,park),park);
-  ParkMilestoneView.render($('guide-milestones'),inPark?parkStatistics:null,parkMilestones,ParkStatistics.metrics);
-  guideDialog.showModal();invalidate();
+  try{
+   if(!guideBuilt){
+    // Restore only the original child mounts if a partial render throws.
+    // The main tab buttons and their existing panel references remain intact.
+    const panels=['thoughts','buildings','tags','mechanics','controls'].map(id=>$('guide-panel-'+id));
+    const originals=panels.map(panel=>Array.from(panel.childNodes,node=>node.cloneNode(true)));
+    guideBuilt=attempt('Guide content',()=>ParkGuide.render(guideDialog,M,V));
+    if(!guideBuilt)panels.forEach((panel,i)=>panel.replaceChildren(...originals[i]));
+   }
+   if(inPark)attempt('Park statistics',refreshOperatingStatistics);
+   const park=inPark?state:null,progress=park?.progression??null;
+   if(guideCodexProgress!==progress){
+    if(attempt('Asset catalogue',()=>ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)},assetViewer.open)))guideCodexProgress=progress;
+   }
+   attempt('Asset requirements',()=>ParkAssetCodex.updateRequirements($('guide-assets'),M,rule=>researchView.describe(rule,park),park));
+   attempt('Milestones',()=>ParkMilestoneView.render($('guide-milestones'),inPark?parkStatistics:null,parkMilestones,ParkStatistics.metrics));
+  }catch(error){
+   console.error('Park Guide setup',error);issues.push('Guide setup: '+(error?.message??String(error)));
+  }finally{
+   if(issues.length){
+    notice.textContent='Some Guide content could not load. Close and reopen to retry. Details: '+issues.join(' · ');
+    notice.hidden=false;
+   }
+   invalidate();
+  }
  }
  function mobilePreview(){return (touchUI.matches||touchSeen)&&!patrolDraft&&!!currentTool()?.pinnedTouch?.()}
  function syncMobileControls(){

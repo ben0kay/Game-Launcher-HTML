@@ -20,7 +20,7 @@ contains('Medical response & treatment',M.items.trauma_centre.medicalFacility.ca
 contains('Park research',Research.outcomes.checkpointMinutes+' park minutes',...Object.values(Research.funding).map(f=>f.label+' $'+f.daily));
 contains('Utilities & billing','$'+Utilities.defaultTariffs.electricity+' per kWh','$'+Utilities.defaultTariffs.water+' per 1,000 L');
 contains('Calendar & lighting',...Object.values(Weather).map(w=>w.name));
-contains('Ride upgrades & retrofits','without a separate blueprint fee');
+contains('Ride upgrades & retrofits','do not require a separate blueprint fee');
 contains('Staff recreation','Recreation Add-on');contains('Security & CCTV',M.items.security_office.securityOffice.cameraCapacity+' linked cameras');
 contains('Ride Prestige','Prestige 5');contains('Splash Ride fleets',M.items.splash.ride.fleet.maxCount+' when');
 assert(!M.staffRoles.janitor.description.includes('OPS-05'));

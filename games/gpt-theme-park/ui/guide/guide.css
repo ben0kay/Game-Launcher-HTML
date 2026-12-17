@@ -54,3 +54,7 @@
 #guide-buildings .guide-building-group strong{display:block;font-size:11px;margin-bottom:2px}
 #guide-buildings .guide-building-group small,#guide-buildings .guide-building-empty,#guide-buildings .guide-building-access{display:block;line-height:1.4;overflow-wrap:anywhere}
 #guide-buildings .guide-building-empty,#guide-buildings .guide-building-access{margin-top:5px}
+
+/* Guide error diagnostics remain visible above the content, with Done always accessible. */
+#guide-dialog #guide-render-status{flex:none;margin:0 0 8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--control);color:var(--ink);font-size:12px;line-height:1.4;overflow-wrap:anywhere;max-height:20dvh;overflow-y:auto}
+#guide-dialog #guide-render-status[hidden]{display:none}

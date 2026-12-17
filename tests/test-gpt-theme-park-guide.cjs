@@ -87,7 +87,7 @@ const Upgrade=require('../games/gpt-theme-park/assets/progression/upgrades.js').
 const retrofit=mechanics.get('Ride upgrades & retrofits');
 assert(retrofit.includes('$'+Upgrade.installation.cost));
 assert(retrofit.includes(Upgrade.installation.duration+' park minutes'));
-assert(Research.technologies[Upgrade.research]);assert.match(retrofit,/without a separate blueprint fee/);
+assert(Research.technologies[Upgrade.research]);assert.match(retrofit,/do not require a separate blueprint fee/);
 assert(retrofit.includes(Math.round((Upgrade.effects.stats.boardingSpeedMultiplier-1)*100)+'%'));
 assert.equal(M.items.research_centre.researchPosts,3);
 assert(mechanics.get('Park research').includes(M.items.research_centre.researchPosts+' lab posts'));
