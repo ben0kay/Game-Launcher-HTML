@@ -30,6 +30,10 @@ Keep stable IDs, save compatibility, construction/closure safety and independent
 
 For dedicated documentation or testing work, use the platform-neutral [agent directory](agents/README.md) and its [documentation](agents/documentation.md) or [testing](agents/testing.md) role. These files supplement this guide; they do not grant write or execution permission. Keep role instructions reusable across AI providers, audit-only by default and scoped to the assigned task.
 
+## Simulation engine boundary (PERCHANCE-01A)
+
+`simulation/engines/registry.js` owns one active session and `original.js` owns the Regular timing strategy. `app.js` owns the shared `stepSimulation(simSeconds, frameContext)` and world state. Keep the Regular call order and speed scaling; no second RAF, copied gameplay, new save fields or public selector in 01A. The synchronous frame context is reused and must not be retained by engines. Pause/hidden suspend and park replacement/title stop the active session. For 01B isolate frame-only presentation from repeated fixed steps, preserving Regular's ordering. See README for the contract and run `node tests/test-gpt-theme-park-perchance-01a.cjs` before extending.
+
 ## Simplified Visitor Brain experiment
 
 Planning direction: [Major Plan 14 — Perchance Plan](ROADMAP.md#major-plan-14--perchance-plan) now specifies a shared engine interface and Regular adapter (01A), independent fixed 30 Hz Perchance strategy (01B), main-menu selection before creating/loading a park (01C), and profiler/baseline verification (01D). Exactly one active engine per session; reuse authoritative state, provider transactions, renderer and saves; no live switching or duplicated gameplay engine code. Regular retains existing behavior, Astra stays independently available, and later intelligence changes are Perchance-only. Retire the Simplified Visitor Brain's exclusive code/control only after safe replacement in 01C. Until then the following current runtime contract remains authoritative. ChatGPT may implement each separately approved subphase; Codex is optional.

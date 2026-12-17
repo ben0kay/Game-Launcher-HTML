@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+PERCHANCE-01A — v0.5.652: implemented the shared simulation engine registry/session and Regular frame-driven adapter. The app calls the existing authoritative gameplay step once per running frame, with the original speed-scaled delta, legacy HUD checkpoint, event ordering and brain/Astra options. Debug tick, rendering, camera, overlays and ordinary audio remain outside the engine. Session lifecycle resets on valid park replacement, title return, pause and hidden document. No 30 Hz engine, selector, save-schema or deliberate gameplay change. Focused isolated source/adapter/lifecycle checks passed; full repository CI and live browser/device verification pending.
+
 GUIDE-01D corrective follow-up — v0.5.651: v0.5.650 passed real Chromium Guide opening from title and in-game, but an existing browser still reported a no-op. Open the native dialog first; isolate Guide content, catalogue, requirements, statistics and milestone exceptions; show the actual diagnostic and permit a clean core-render retry while preserving main tab references. No cache/storage clearing or gameplay changes. Added fault-injection browser checks and corrected two wording-only upgrade assertions. Versioned app and stylesheet plus offline cache. Exact user-profile failure not reproduced; live verification pending.
 
 GUIDE-01D follow-up — v0.5.650: corrected the missing separator between Land & demolition and Ride Prestige, which caused an undefined card and blocked both Park Guide buttons before showModal. Added explicit row validation and browser smoke coverage for both entry points. Synced all seven Visitors topics with current brain cadence, conditional sickness/medical risks, independently assigned traits, queue rules, progressive vehicle requests, visitor merchandise, memories and persistent thoughts. Two new charts read existing Prestige and arrival cadence definitions; all thirteen charts describe default settings, not measured telemetry. Exposed existing timing and memory constants without changing simulation policy. CI and live deployment verification pending.
@@ -3875,7 +3877,7 @@ Reduce ChatGPT and Codex context, discovery and verification overhead through co
 
 ## Major Plan 14 — Perchance Plan
 
-**Planned — all five phases and four PERCHANCE-01 subphases; execute only on owner request.** · `gpt-park-perchance-performance`
+**In progress — 01A implemented, verification pending; 01B–01D and 02–05 planned. Execute only on owner request.** · `gpt-park-perchance-performance`
 
 Independent, measured performance experiments inspired by Isopark Tycoon. Select Regular or Perchance 30 Hz before creating/loading a park. Both use the same authoritative game state, saves, providers and renderer; only their simulation execution strategies differ. Preserve Regular and Astra as comparison baselines; retire Simplified Visitor Brain only after the new engine is safely integrated.
 
@@ -3883,18 +3885,18 @@ Independent, measured performance experiments inspired by Isopark Tycoon. Select
 
 ### PERCHANCE-01 — Selectable simulation engines and fixed 30 Hz foundation (ChatGPT)
 
-**Planned** · `perchance-01`
+**Partial** · `perchance-01`
 
-- Planned. Prerequisites: none. Implement 01A–01D in order, one approved subphase at a time. ChatGPT is the recommended implementation owner; Codex is optional only for unresolved cross-system complexity.
+- Partial: 01A implemented; verification pending. Prerequisites: none. Implement 01A–01D in order, one approved subphase at a time. ChatGPT is the recommended implementation owner; Codex is optional only for unresolved cross-system complexity.
 - Build upon the existing game rather than recreating it. Regular is the default frame-driven baseline; Perchance is an independent 30 Hz execution strategy selected before creating/loading a park. Use a common engine registry/interface and shared authoritative gameplay/state; do not fork the whole game, introduce a second authoritative clock, or scatter experimental mode conditions throughout existing systems.
 - Keep renderer, UI, buildings, providers, transactions, gameplay records and save compatibility shared. No live engine switching; only one active engine per session. Preserve Astra independently and retire the Simplified Visitor Brain only after safe replacement in 01C. Keep the first experiment timing-only; defer intelligence/routing and crowd work to 02/03.
 - Acceptance: all subphases complete with focused verification, Regular remains available and unchanged except necessary integration/approved obsolete-brain cleanup, and matched baseline captures recorded. No runtime or default change until the applicable implementation is explicitly requested.
 
 #### PERCHANCE-01A — Shared engine boundary and Regular adapter (ChatGPT)
 
-**Planned** · `perchance-01a`
+**Implemented foundation — isolated checks passed; full CI/browser pending** · `perchance-01a`
 
-- Planned. Prerequisites: none. Read latest main, root/local AGENTS.md, lessons learned, the current app frame loop/frame lifecycle, visitor/ride/staff/clock owners and startup/offline contracts. Inventory authoritative simulation calls, dt units, ordering, real-time versus simulation-time callbacks, lifecycle resets and profiler boundaries.
+- PERCHANCE-01A — v0.5.652: implemented the shared simulation engine registry/session and Regular frame-driven adapter. The app calls the existing authoritative gameplay step once per running frame, with the original speed-scaled delta, legacy HUD checkpoint, event ordering and brain/Astra options. Debug tick, rendering, camera, overlays and ordinary audio remain outside the engine. Session lifecycle resets on valid park replacement, title return, pause and hidden document. No 30 Hz engine, selector, save-schema or deliberate gameplay change. Focused isolated source/adapter/lifecycle checks passed; full repository CI and live browser/device verification pending. Original scope: Prerequisites: none. Read latest main, root/local AGENTS.md, lessons learned, the current app frame loop/frame lifecycle, visitor/ride/staff/clock owners and startup/offline contracts. Inventory authoritative simulation calls, dt units, ordering, real-time versus simulation-time callbacks, lifecycle resets and profiler boundaries.
 - Create a small engine registry and shared execution contract in simulation/engines/ (proposed registry.js and original.js; choose names consistent with existing owners). One active engine per park session. Inputs: elapsed frame time, speed/pause/lifecycle and existing world references/diagnostics; outputs: mutations of the existing authoritative state, invalidation/events and read-only timing/pose diagnostics. Share gameplay transactions and providers, not a second world or copied visitor/staff systems.
 - Extract only the necessary authoritative simulation step boundary and adapt the current frame-driven behavior as Regular. Preserve existing dt, operation order, render/HUD/audio/UI cadence, existing brain/Astra/needs/movement options, RNG ordering as far as extraction permits and all saves. Leave current Simplified Visitor Brain behavior untouched for now. No public selector, no fixed-step engine or gameplay optimization in this phase.
 - Acceptance: Regular remains the only public/default engine and has equivalent ordered calls, elapsed time, pause/speed behavior, save/load, admissions and charges. Add focused adapter/ordering/lifecycle fixtures; validate script order, standalone export, service-worker precache and browser startup. Document contract and ownership for 01B.

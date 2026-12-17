@@ -1,4 +1,8 @@
-# GPT Theme Park — v0.5.651
+# GPT Theme Park — v0.5.652
+
+PERCHANCE-01A — v0.5.652: implemented the shared simulation engine registry/session and Regular frame-driven adapter. The app calls the existing authoritative gameplay step once per running frame, with the original speed-scaled delta, legacy HUD checkpoint, event ordering and brain/Astra options. Debug tick, rendering, camera, overlays and ordinary audio remain outside the engine. Session lifecycle resets on valid park replacement, title return, pause and hidden document. No 30 Hz engine, selector, save-schema or deliberate gameplay change. Focused isolated source/adapter/lifecycle checks passed; full repository CI and live browser/device verification pending.
+
+Engine contract: `simulation/engines/original.js` owns Regular timing; `simulation/engines/registry.js` owns stable engine IDs and one active session. `createSession(step)` takes a synchronous authoritative callback `step(simSeconds, frameContext)`. `start(id)` binds a strategy; `advance(elapsed, speed, frameContext)` returns executed step count; `suspend()` resets transient timing once, `stop()` releases the engine. The app owns world references and a reusable ephemeral frame context (now, diagnostics, profiler references, movement frequency, Astra flag). Strategies must not retain it or mutate saves independently. `app.js` owns `stepSimulation` and existing transactions; Regular calls it even on a running zero-delta frame. For 01B, extract/gate the remaining legacy HUD checkpoint and event-triggered presentation callbacks before repeating fixed steps; keep their old placement for Regular and do not repeat frame-only work. `runtime/frame-loop.js` remains the sole RAF owner. Classic scripts and standalone export use the HTML dependency order.
 
 GUIDE-01D corrective follow-up — v0.5.651: v0.5.650 passed real Chromium Guide opening from title and in-game, but an existing browser still reported a no-op. Open the native dialog first; isolate Guide content, catalogue, requirements, statistics and milestone exceptions; show the actual diagnostic and permit a clean core-render retry while preserving main tab references. No cache/storage clearing or gameplay changes. Added fault-injection browser checks and corrected two wording-only upgrade assertions. Versioned app and stylesheet plus offline cache. Exact user-profile failure not reproduced; live verification pending.
 
@@ -982,6 +986,7 @@ Public launch and PWA identity stay at `games/gpt-theme-park/index.html`, `park.
 | ui/ | input, settings, HUD, guide, codex, inspectors, placement, POV and progression: DOM presentation and input adapters. |
 | persistence/ | migrations.js, map-slots.js, settings.js and map-dialogs.js: save compatibility, slots, preferences and dialogs. |
 | runtime/ | frame-loop.js: RAF/idle wake and title scheduling; the park frame callback remains composed in app.js. |
+| simulation/engines/ | registry.js: one active engine session; original.js: Regular frame-driven execution strategy. Shared gameplay step remains in app.js. |
 | audio/ | audio.js: effects and cues; soundtrack/ owns music configuration, registry and manager. |
 | debug/ | debug.js, performance.js and visitor lab/population tools: opt-in diagnostics. |
 | docs/ | authoritative feature contracts and compatibility notes; tests live under repository tests/. |
