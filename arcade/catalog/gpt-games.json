@@ -119,12 +119,13 @@
       {
         "id": "hospital-asset-foundation",
         "title": "Major Plan 2 — Hospital Asset Architecture & Reusable Catalogue",
-        "description": "Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. All phases planned.",
+        "description": "Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. 01A implemented; remaining phases planned.",
         "phases": [
           {
             "id": "hosp-asset-01a",
             "title": "HOSP-ASSET-01A — Shared registry and pilot asset folders",
             "items": [
+              "Implemented: extracted the shared primitives/recipes, authoritative registry and four pilot prop folders; preserved all 16 definitions and geometry, classic script order, CommonJS loading, construction and save versions 1–3. Isolated regression checks passed; full repository CI and live browser verification remain outstanding.",
               "Codex · Prerequisite: current construction prototype. Read root AGENTS.md, relevant standards, existing assets.js/model.js/scene.js/app.js and Theme Park's building-creation reuse rules; borrow principles, not its WebGL engine.",
               "Extract one authoritative catalogue/registry and shared local-space primitive and furniture/medical/vegetation recipes. Maintain HospitalAssets.types, entries, orient and CommonJS compatibility through a thin facade. Preserve registration order, stable IDs, footprints, prices and room eligibility.",
               "Pilot individual catalogue-aligned prop folders with definition.js and model.js for chair, doctor-desk and both bed variants; use shared chair/desk/bed recipes, not duplicate geometry. No empty speculative modules.",
@@ -186,7 +187,8 @@
     ],
     "platform": "gpt",
     "sourcePath": "games/gpt-theme-hospital",
-    "roadmapPath": "games/gpt-theme-hospital/ROADMAP.md"
+    "roadmapPath": "games/gpt-theme-hospital/ROADMAP.md",
+    "guidePath": "games/gpt-theme-hospital/AGENTS.md"
   },
   {
     "id": "deadgrid-gpt",

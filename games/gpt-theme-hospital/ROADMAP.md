@@ -18,13 +18,15 @@ Phases 1–2 construction, assets and custom rooms implemented; subsequent passe
 
 ## Major Plan 2 — Hospital Asset Architecture & Reusable Catalogue
 
-Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. All phases planned.
+Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. 01A implemented; remaining phases planned.
 
 Recommended sequence: 01A → 01B → 02 → 03 → 04 → 05. Purely decorative content may follow 01B; functional content requires 04. Major Plan 1 remains intact; coordinate its patient/staff phases with 04.
 
 ### HOSP-ASSET-01A — Shared registry and pilot asset folders
 
-**Status: Planned** · stable Ideas ID `hosp-asset-01a`
+**Status: Implemented** · stable Ideas ID `hosp-asset-01a`
+
+Implemented: extracted the shared primitives/recipes, authoritative registry and four pilot prop folders; preserved all 16 definitions and geometry, classic script order, CommonJS loading, construction and save versions 1–3. Isolated regression checks passed; full repository CI and live browser verification remain outstanding.
 
 - Codex · Prerequisite: current construction prototype. Read root AGENTS.md, relevant standards, existing assets.js/model.js/scene.js/app.js and Theme Park's building-creation reuse rules; borrow principles, not its WebGL engine.
 - Extract one authoritative catalogue/registry and shared local-space primitive and furniture/medical/vegetation recipes. Maintain HospitalAssets.types, entries, orient and CommonJS compatibility through a thin facade. Preserve registration order, stable IDs, footprints, prices and room eligibility.
