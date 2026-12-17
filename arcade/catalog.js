@@ -12797,6 +12797,26 @@ const GAMES = [
       }
     ],
     "platform": "perchance"
+  },
+  {
+    "id": "blob-tanks",
+    "title": "Blob Tanks",
+    "category": "Action",
+    "planned": true,
+    "file": null,
+    "theme": "blob-tanks",
+    "description": "A Diep.io-inspired tank arena game.",
+    "summary": "A Perchance project inspired by Diep.io's tank arena gameplay. No standalone playable export has been registered; access the supplied project through Developer Mode.",
+    "contents": [
+      {
+        "title": "Project overview",
+        "items": [
+          "Inspiration — Diep.io-style tank arena gameplay.",
+          "Development — Perchance editor link supplied; gameplay features have not been independently verified."
+        ]
+      }
+    ],
+    "platform": "perchance"
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -13036,6 +13056,12 @@ const DEVELOPMENT = {
   "blob-arena": [
     [
       "x5adh2jqma#edit:new",
+      null
+    ]
+  ],
+  "blob-tanks": [
+    [
+      "98hk3mb0my#edit:new",
       null
     ]
   ]
