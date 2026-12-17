@@ -47,3 +47,9 @@ Read this file before starting repository changes. Record resolved regressions h
 - **Code correction:** 2026-12-17, Tank Warfare v0.4.1; live browser verification pending.
 - **Cause:** HUD disables pointer events globally, while its whitelist covered only buttons, links and selects, not the newly added bloom checkbox or its label.
 - **Prevention:** Action panel accepts pointer events; native form input focus bypasses driving shortcuts. Test pointer/label clicks and keyboard activation whenever adding a HUD input. Keep expensive graphics changes at frame boundaries and avoid forced vegetation priming during quality changes.
+
+## Tank Warfare — Initial AI movement is not long-run mobility
+
+- **Corrected:** 2026-12-17, Tank Warfare v0.6.1 source; browser verification pending.
+- **Cause:** Recovery checked failed throttle movement but missed blocked turns. Fixed steering commands persisted between staggered decisions; crowded offset collision probes could prevent pivots. The initial regression only checked that tanks had once departed spawn.
+- **Prevention:** Test cumulative distance and maximum stationary duration over several minutes, including moving player interactions. Detect blocked rotation, track progress separately from turning, and retain conservative symmetric dynamic collision and authoritative static probes.

@@ -8,8 +8,8 @@ import {createCinematic} from './rendering/cinematic.mjs?v=5';
 import {createAimView} from './vehicle/aim-view.mjs?v=8';
 import {createShotEffects} from './vehicle/shot-effects.mjs?v=8';
 import {cursorCameraResponse,advanceEdgeCamera} from './rendering/camera-response.mjs?v=9';
-import {createTeams,playerSpawn,TEAM_CONFIG} from './teams/team-state.mjs';
-import {createTeamRender} from './teams/team-render.mjs';
+import {createTeams,playerSpawn,TEAM_CONFIG} from './teams/team-state.mjs?v=10';
+import {createTeamRender} from './teams/team-render.mjs?v=10';
 import {createTreadMarks} from './vehicle/tread-marks.mjs';
 import {createVehicleAudio} from './vehicle/vehicle-audio.mjs';
 import {createDispersion,arcadeSpread} from './vehicle/dispersion.mjs';
@@ -56,7 +56,7 @@ export async function start(){
  window.addEventListener('resize',graphics.requestResize);
  qualitySelect.addEventListener('change',()=>{graphics.requestQuality(qualitySelect.value);syncBloom();});
  bloomBox.addEventListener('change',()=>graphics.requestBloom(bloomBox.checked));
- function reset(){state=playerSpawn();teams.reset(state);teamPhase=0;edgeActive=false;teamView.update(1);acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;dispersion.reset();effects.reset();marks.reset();audio.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);marks.update(state);}
+ function reset(){state=playerSpawn();teams.reset(state);teamPhase=0;edgeActive=false;acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;dispersion.reset();effects.reset();marks.reset();audio.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);teamView.update(1,camera,state);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);marks.update(state);}
  function pause(value){paused=value;edgeActive=false;audio.setPaused(value||hidden);keys.clear();fireRequested=false;drag=null;acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyR','Escape']);
  window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;if(!paused)unlockAudio();e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;edgeActive=false;aimView.reset();}else keys.add(e.code);});
@@ -101,7 +101,7 @@ export async function start(){
   $('position').textContent=Math.round(state.x)+' / '+Math.round(state.z)+' m';
   $('fps-counter').textContent=(frameTime?Math.round(frames/frameTime):'—')+' FPS';
   $('triangle-counter').textContent=Number.isFinite(renderer.info.render.triangles)?Math.round(renderer.info.render.triangles).toLocaleString('en-CA')+' TRI':'— TRI';
-  $('performance').textContent=backend+' · '+textureNote+' · '+(land.animatedGrass()?'Wind grass':'Static grass')+' · '+cinematic.status();
+  $('performance').textContent=backend+' · '+textureNote+' · '+(land.animatedGrass()?'Wind grass':'Static grass')+' · '+cinematic.status()+' · AI '+(teamView.stats().near+teamView.stats().far)+'/'+teams.agents.length;
   ctx.clearRect(0,0,144,144);ctx.drawImage(mapBase,0,0);
   for(const zone of world.spawnZones){ctx.strokeStyle=zone.color;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(mx(zone.x),mz(zone.z),40*scale,0,Math.PI*2);ctx.stroke();}
   ctx.fillStyle='#d8c4a0';for(const b of world.buildings)ctx.fillRect(mx(b.x)-1,mz(b.z)-1,2,2);
@@ -120,7 +120,7 @@ export async function start(){
   const elapsed=last?Math.max(0,(time-last)/1000):1/60;last=time;const dt=Math.min(.1,elapsed);acc+=dt;
   const input={forward:is('KeyW','ArrowUp'),reverse:is('KeyS','ArrowDown'),left:is('KeyA','ArrowLeft'),right:is('KeyD','ArrowRight'),brake:is('Space')};
   let count=0;while(acc>=1/60&&count++<6){step(state,input,teams.playerCollision,1/60);teams.updatePlayer(state);if(++teamPhase>=60/TEAM_CONFIG.physicsHz){teamPhase=0;teams.advance(state);}acc-=1/60;}if(count>6)acc=0;
-  teamView.update(clamp((teamPhase+acc*60)/(60/TEAM_CONFIG.physicsHz),0,1));dispersion.update(state.speed,dt);tank.update(state,dt);updateCamera(dt);aimView.update(dt,fireRequested);
+  dispersion.update(state.speed,dt);tank.update(state,dt);updateCamera(dt);teamView.update(clamp((teamPhase+acc*60)/(60/TEAM_CONFIG.physicsHz),0,1),camera,state);aimView.update(dt,fireRequested);
   if(fireRequested){fireRequested=false;if(tank.fire()){effects.fire(tank,state,arcadeSpread(dispersion.radius(),host.clientHeight,camera.fov));dispersion.fired();audio.fire();}}
   marks.update(state);audio.update(state,input,dt);effects.update(dt);land.update(camera.position.x,camera.position.z);renderer.info.reset();cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
  });

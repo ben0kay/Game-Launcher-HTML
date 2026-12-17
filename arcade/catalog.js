@@ -13048,7 +13048,7 @@ const GAMES = [
         "items": [
           "Three.js — WebGPU-first renderer with WebGL 2 fallback, optional Poly Haven photographic terrain materials, procedural fallback textures, instanced foliage, directional shadows and atmospheric fog.",
           "Graphics — Low, Medium and High presets with bounded grass density and ranges of up to 150, 205 and 260 metres respectively, plus a static-geometry fallback. Network required for the pinned Three.js dependency; optional photo materials may fall back if unavailable.",
-          "Prototype — 20 blue and 20 red tanks (including the player), roaming AI and solid vehicle/building collision; no AI firing, damage or victory rules. Future 100-tank / 60 FPS target remains unverified.",
+          "Prototype — 20 blue and 20 red tanks (including the player), roaming AI and solid vehicle/building collision; no AI firing, damage or victory rules. Future 100-tank / 60 FPS target remains unverified. AI mobility audit adds local obstacle steering, blocked-turn recovery, consistent vehicle spacing, and near/far instanced rendering with camera culling.",
           "Cinematic lighting — Optional native Three.js bloom, aligned sunlight and sky disc, refined directional shadows and direct-render fallback. Low quality disables bloom. Bloom controls reflect renderer availability; quality changes are applied at frame boundaries.",
           "Meadow surface — continuous irregular UV warping and broader dry/green variation reduce visible field tiling; road materials retained."
         ]
@@ -13089,8 +13089,8 @@ const GAMES = [
             "id": "tw-05",
             "title": "TW-05 — Scalable team battles",
             "items": [
-              "40-vehicle initial roaming prototype with 20 Hz AI movement, staggered decisions, local spatial collision, shared instanced AI meshes and team spawn zones implemented in source.",
-              "Measure real browser performance at 40 vehicles, refine vehicle LOD and then test 50/100 vehicles; add fictional battle rules later."
+              "40-vehicle roaming foundation audited: local obstacle steering, progress watchdog, blocked-turn recovery, consistent collision spacing and six-minute simulation regression. Shared near/far visual templates and camera-aware instance culling implemented.",
+              "Measure live browser performance, refine near/far track presentation and then test 50/100 vehicles. Fictional battle rules remain future work."
             ]
           }
         ]

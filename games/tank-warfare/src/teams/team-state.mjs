@@ -1,6 +1,6 @@
-import {TEAM_ZONES,inSpawnZone} from '../environment/building-data.mjs';
-import {resetState,step,angleDelta,pose} from '../drive.mjs?v=9';
-export const TEAM_CONFIG=Object.freeze({perTeam:20,physicsHz:20,decisionTicks:10,cellSize:16,spacing:5.4});
+import {TEAM_ZONES} from '../environment/building-data.mjs';
+import {resetState,step,angleDelta,pose,VEHICLE} from '../drive.mjs?v=9';
+export const TEAM_CONFIG=Object.freeze({perTeam:20,physicsHz:20,decisionTicks:10,cellSize:16,spacing:6.8});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createTeamRoster(){
  const slots=[];
@@ -21,40 +21,60 @@ export function createTeams(world){
  function remove(a){const bucket=cells.get(a._cell);if(bucket){bucket.delete(a);if(!bucket.size)cells.delete(a._cell);}}
  function occupied(x,z,r,ignore){
   const cx=Math.floor(x/C.cellSize),cz=Math.floor(z/C.cellSize);
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const a of cells.get((cx+i)+','+(cz+j))||[]){if(a===ignore)continue;if(Math.hypot(x-a.x,z-a.z)<r+C.spacing*.5)return true;}
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const a of cells.get((cx+i)+','+(cz+j))||[]){if(a===ignore)continue;if((x-a.x)**2+(z-a.z)**2<(r+C.spacing*.5)**2)return true;}
   return false;
  }
  function reset(p){
   agents.length=0;cells.clear();tick=0;player=p;put(p);
-  for(const [i,s] of roster.entries()){if(s.player)continue;const a={...resetState(),...s,prevX:s.x,prevZ:s.z,prevYaw:s.yaw,prevSpeed:0,phase:i,goalIndex:0,goalX:s.x,goalZ:s.z,stuck:0,reverseTicks:0,turnSign:i%2?1:-1,input:{forward:false,reverse:false,left:false,right:false,brake:false}};a.pose=pose(a);a.prevPose=a.pose;agents.push(a);put(a);}
+  for(const [i,s] of roster.entries()){if(s.player)continue;const a={...resetState(),...s,prevX:s.x,prevZ:s.z,prevYaw:s.yaw,prevSpeed:0,phase:i,goalIndex:0,goalX:s.x,goalZ:s.z,stuck:0,reverseTicks:0,heading:s.yaw,watchTicks:0,watchX:s.x,watchZ:s.z,recoveries:0,input:{forward:false,reverse:false,left:false,right:false,brake:false}};a.pose=pose(a);a.prevPose=a.pose;agents.push(a);put(a);}
  }
  function choose(a){
-  // Distinct deterministic loops around the fictional range; no targeting.
-  const side=a.team==='blue'?-1:1,angle=a.phase*2.399+a.goalIndex*1.93;
+  const side=a.team==='blue'?-1:1;
   if(a.goalIndex===0){a.goalIndex++;a.goalX=a.x;a.goalZ=a.z-side*82;return;}
-  a.goalIndex++;a.goalX=clamp(Math.cos(angle)*230+(a.phase%5-2)*16,-390,390);
-  a.goalZ=clamp(side*(80+Math.sin(angle)*205),-390,390);
+  for(let i=0;i<12;i++){const angle=a.phase*2.399+a.goalIndex++*1.93,x=clamp(Math.cos(angle)*230+(a.phase%5-2)*16,-390,390),z=clamp(side*(80+Math.sin(angle)*205),-390,390);
+   if(!world.blocked(x,z,5)&&Math.hypot(x-a.x,z-a.z)>25){a.goalX=x;a.goalZ=z;return;}}
+  a.goalX=clamp(a.x+Math.sin(a.yaw)*35,-390,390);a.goalZ=clamp(a.z+Math.cos(a.yaw)*35,-390,390);
  }
- function decide(a){
-  if(a.goalIndex===0||Math.hypot(a.x-a.goalX,a.z-a.goalZ)<12||a.stuck>65){choose(a);a.stuck=0;}
-  const desired=Math.atan2(a.goalX-a.x,a.goalZ-a.z),d=angleDelta(desired,a.yaw);
-  const input=a.input;input.reverse=a.reverseTicks>0;input.forward=!input.reverse&&Math.abs(d)<.85;input.left=input.reverse?a.turnSign>0:d>.12;input.right=input.reverse?a.turnSign<0:d<-.12;input.brake=false;
+ // A local steering choice is refreshed only on scheduled decisions. The
+ // inexpensive heading error is refreshed every movement step.
+ function plan(a){
+  if(a.goalIndex===0||Math.hypot(a.x-a.goalX,a.z-a.goalZ)<12||a.watchTicks>=100){choose(a);a.watchTicks=0;a.watchX=a.x;a.watchZ=a.z;}
+  const wanted=Math.atan2(a.goalX-a.x,a.goalZ-a.z);
+  let best=-Infinity,heading=wanted;
+  for(const offset of [0,.48,-.48,.96,-.96,1.5,-1.5,2.25,-2.25,Math.PI]){
+   const h=wanted+offset,fx=Math.sin(h),fz=Math.cos(h);let clearance=0;
+   for(const d of [4,8,14]){const x=a.x+fx*d,z=a.z+fz*d;if(world.blocked(x,z,3.4)||occupied(x,z,3.4,a))break;clearance=d;}
+   const score=clearance-2.3*Math.abs(offset)-.8*Math.abs(angleDelta(h,a.yaw));
+   if(score>best){best=score;heading=h;}
+  }
+  a.heading=heading;
  }
- const collision={blocked:(x,z,r)=>world.blocked(x,z,r)||occupied(x,z,r,player)};
- const agentCollision={blocked:(x,z,r)=>world.blocked(x,z,r)||occupied(x,z,r,activeAgent)};
+ function steer(a){
+  const d=angleDelta(a.heading,a.yaw),input=a.input;
+  if(a.reverseTicks>0){input.forward=false;input.reverse=true;input.left=false;input.right=false;input.brake=false;return;}
+  input.reverse=false;input.forward=Math.abs(d)<.48;input.left=d>.07;input.right=d<-.07;input.brake=!input.forward;
+ }
+ // Dynamic hulls use conservative centre circles for AI motion, rather than
+ // counting other vehicles against all three offset probes during a pivot.
+ // Static collision remains the shared drive integrator's three probes.
+ const collision={blocked:(x,z,r)=>world.blocked(x,z,r)||(r===VEHICLE.radius&&occupied(x,z,3.4,player))};
+ const agentCollision={blocked:(x,z,r)=>world.blocked(x,z,r)||(r===VEHICLE.radius&&occupied(x,z,3.4,activeAgent))};
  function updatePlayer(p){if(player!==p){if(player)remove(player);player=p;put(p);}else{const k=key(p.x,p.z);if(k!==p._cell){remove(p);put(p);}}}
  function advance(p){
   updatePlayer(p);tick++;
   for(const a of agents){
    a.prevX=a.x;a.prevZ=a.z;a.prevYaw=a.yaw;a.prevSpeed=a.speed;a.prevPose=a.pose;
-   if(a.goalIndex===0||(tick+a.phase)%C.decisionTicks===0)decide(a);
-   const moving=a.input.forward||a.input.reverse;
-   if(a.reverseTicks>0){a.reverseTicks--;a.input.forward=false;a.input.reverse=true;a.input.left=a.turnSign>0;a.input.right=a.turnSign<0;if(a.reverseTicks===0)decide(a);}
-   const ox=a.x,oz=a.z;remove(a);
-   activeAgent=a;step(a,a.input,agentCollision,1/C.physicsHz);if(a.x!==ox||a.z!==oz||a.yaw!==a.prevYaw)a.pose=pose(a);put(a);
-   if(moving&&Math.hypot(a.x-ox,a.z-oz)<.012){a.stuck++;if(a.stuck%18===0){a.reverseTicks=16;a.turnSign*=-1;}}
-   else a.stuck=Math.max(0,a.stuck-1);
+   if(a.reverseTicks===0&&(a.goalIndex===0||(tick+a.phase)%C.decisionTicks===0))plan(a);
+   steer(a);
+   const ox=a.x,oz=a.z;remove(a);activeAgent=a;step(a,a.input,agentCollision,1/C.physicsHz);
+   if(a.x!==ox||a.z!==oz||a.yaw!==a.prevYaw)a.pose=pose(a);put(a);
+   const moved=Math.hypot(a.x-ox,a.z-oz),turned=Math.abs(angleDelta(a.yaw,a.prevYaw));
+   if(moved<.008&&turned<.004)a.stuck++;else a.stuck=0;
+   if(Math.hypot(a.x-a.watchX,a.z-a.watchZ)>6){a.watchTicks=0;a.watchX=a.x;a.watchZ=a.z;}else a.watchTicks++;
+   if(a.reverseTicks>0){if(--a.reverseTicks===0){choose(a);plan(a);}}
+   else if(a.stuck>=18||a.watchTicks>=100){a.recoveries++;a.stuck=0;a.watchTicks=0;a.watchX=a.x;a.watchZ=a.z;a.reverseTicks=18;}
+
   }
  }
- return {agents,roster,reset,advance,updatePlayer,playerCollision:collision,stats:()=>({blue:20,red:20,ai:agents.length,tick})};
+ return {agents,roster,reset,advance,updatePlayer,playerCollision:collision,stats:()=>({blue:C.perTeam,red:C.perTeam,ai:agents.length,tick,recoveries:agents.reduce((n,a)=>n+a.recoveries,0)})};
 }

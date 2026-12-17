@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-17-tank-warfare-ai-audit","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.6.1 fixes prolonged AI stalls, improves obstacle avoidance and vehicle separation, and adds near/far instanced models with camera-aware culling.","href":"games/tank-warfare/index.html"},
   {"id":"2026-12-17-tank-warfare-teams","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.6.0 introduces continuous screen-edge camera rotation, rural buildings, blue/red spawn zones and 40 vehicles with roaming AI.","href":"games/tank-warfare/index.html"},
   {"id":"2026-12-17-tank-warfare-accuracy-meadow","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.5.2 adds a movement-dependent accuracy circle, larger pass-through bushes, meadow texture variation and top-right FPS/triangle counters.","href":"games/tank-warfare/index.html"},
   {"id":"2026-12-17-tank-warfare-driving-feedback","date":"2026-12-17","area":"Arcade","summary":"Tank Warfare v0.5.1 adds cursor-responsive camera motion, engine and track audio, persistent tread marks and larger fictional firing effects.","href":"games/tank-warfare/index.html"},
