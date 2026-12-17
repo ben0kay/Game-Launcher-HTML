@@ -1,6 +1,6 @@
 'use strict';
 const ParkMapDialogs=(()=>{
- function create({$,M,store,document,saveDialog,loadDialog,menuDialog,getPark,getRatingStars=()=>undefined,showPark,showTitle,toast}){
+ function create({$,M,store,document,saveDialog,loadDialog,menuDialog,confirmation,getPark,getRatingStars=()=>undefined,showPark,showTitle,toast}){
   let currentMap=null,saveAndLeave=false,loadEntries=[];
   function refreshLoad(){
    const count=M.savedMaps(store).length;
@@ -53,6 +53,7 @@ const ParkMapDialogs=(()=>{
   }
   function bind(){
    $('continue').onclick=openLoad;
+   $('pause-load').onclick=openLoad;
    $('save').onclick=()=>openSave();
    $('cancel-save').onclick=()=>saveDialog.close();
    $('cancel-load').onclick=()=>loadDialog.close();
@@ -63,8 +64,14 @@ const ParkMapDialogs=(()=>{
     const selected=$('saved-map').querySelector('input:checked');
     const entry=selected?loadEntries[Number(selected.value)]:null;
     if(!entry)return;
-    loadDialog.close();
-    showPark(entry.park,entry.legacy?null:entry.name);
+    const load=()=>{
+     loadDialog.close();
+     if(menuDialog.open)menuDialog.close();
+     showPark(entry.park,entry.legacy?null:entry.name);
+    };
+    if(menuDialog.open){
+     confirmation.open({title:'Load another park?',name:entry.name,message:'Unsaved progress in your current park will be lost.',detail:'To keep your progress, go Back and use Save park first.',acceptLabel:'Load park',declineLabel:'Cancel',focusDecline:true,onClosed:action=>{if(action==='accept')load()}});
+    }else load();
    });
   }
   return {refreshLoad,openSave,bind,setCurrentMap:name=>{currentMap=name}};

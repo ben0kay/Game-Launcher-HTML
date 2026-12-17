@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.640
+# GPT Theme Park — v0.5.641
+
+UI — v0.5.641: the in-game pause menu opens the existing saved park grid via Load park. The pause dialog remains open underneath the browser and shared confirmation; cancelling returns to selection or the pause menu without changing the current park. Confirming closes both dialogs and invokes the existing park-load lifecycle, with explicit warning about unsaved progress. Title-screen loading remains direct; no save format changes. Focused regression fixture added; browser verification pending.
 
 Ride waypoint experiment — v0.5.640: Debug → Profiler → Extended ride decision waypoints (experimental), default off and effective only with Astra on, skips the full next-action controller at eligible intermediate straight public-path tiles for visitors already heading to rides. Full checks at every fifth coordinate, turns, precise access tiles, destination, urgent needs, waste/rainwear, medical/security and invalid routes; live ride suitability, price and availability remain checked per tile. Preserve tile arrivals, walking offsets, route variation, movement cadence and existing event processing. No new saved fields, path cache or population scan. Detailed mechanics/visitor-focused capture reports `visitor.straight-ride-waypoints-skipped` alongside `visitor.node-decisions`; compare matched warmed captures. Optimized needs may flush less often by design; actual performance and behavioural parity pending. Focused source-level regression fixture added; CI/device checks outstanding.
 

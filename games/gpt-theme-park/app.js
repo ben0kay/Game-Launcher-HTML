@@ -49,7 +49,7 @@
  }
  function unlockAudio(){audio.unlock();soundtrack.unlock()}
  document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('keydown',unlockAudio,{capture:true});
- const mapDialogs=ParkMapDialogs.create({$,M,store,document,saveDialog,loadDialog,menuDialog,getPark:()=>({...state,population:ParkPopulationSave.capture(visitors,crew.workers,M)}),getRatingStars:()=>parkRating?.snapshot().stars,showPark:(park,name)=>showPark(park,name,'park-load'),showTitle,toast});
+ const mapDialogs=ParkMapDialogs.create({$,M,store,document,saveDialog,loadDialog,menuDialog,confirmation,getPark:()=>({...state,population:ParkPopulationSave.capture(visitors,crew.workers,M)}),getRatingStars:()=>parkRating?.snapshot().stars,showPark:(park,name)=>showPark(park,name,'park-load'),showTitle,toast});
  const {refreshLoad,openSave}=mapDialogs;
  const pointers=new Map();let mobileTile=null,mobilePan=false,touchSeen=false,pathDrag=null,fx=null,lastLayout='';const pathFX=ParkPathFX.create(),growthFX=ParkSceneryGrowth.create();let growthFrame=null,scenerySeed=null;let landMode='rectangle';
  function landModeUI(){$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
