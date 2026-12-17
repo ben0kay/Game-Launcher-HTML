@@ -46,3 +46,11 @@
 #guide-dialog .guide-chart-table-wrap{overflow-x:auto;overflow-y:hidden}
 @media(max-width:600px){#guide-dialog.park-tab-dialog{height:92dvh}#guide-dialog>.guide-header{gap:8px;margin-bottom:10px}#guide-dialog .guide-heading h2{font-size:21px}#guide-dialog .guide-heading p{font-size:11px}}
 @media(max-height:440px){#guide-dialog.park-tab-dialog{padding:10px}#guide-dialog>.guide-header{margin-bottom:6px}#guide-dialog .guide-heading p{margin:0}#guide-dialog>.park-dialog-tabs{margin-bottom:6px}}
+
+/* Buildings encyclopedia: compact registry-derived groups and access summaries. */
+#guide-buildings .guide-building-count{display:block;margin:4px 0;color:var(--muted)}
+#guide-buildings .guide-building-groups{display:grid;gap:5px;margin:6px 0;min-width:0}
+#guide-buildings .guide-building-group{border-top:1px solid var(--border);padding-top:5px;overflow-wrap:anywhere}
+#guide-buildings .guide-building-group strong{display:block;font-size:11px;margin-bottom:2px}
+#guide-buildings .guide-building-group small,#guide-buildings .guide-building-empty,#guide-buildings .guide-building-access{display:block;line-height:1.4;overflow-wrap:anywhere}
+#guide-buildings .guide-building-empty,#guide-buildings .guide-building-access{margin-top:5px}

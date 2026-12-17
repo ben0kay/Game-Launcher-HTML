@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.646.compact-profiler-dashboard';
+const CACHE = PREFIX + 'v0.5.647.buildings-guide';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -26,7 +26,7 @@ const assets = new Set([
   'ui/staff/management-hub.css?v=1',
   'ui/staff/world-markers.css?v=1',
   'ui/finance/finance.css?v=4',
-  'ui/guide/guide.css?v=3',
+  'ui/guide/guide.css?v=4',
   'ui/codex/codex.css?v=7',
   'ui/progression/research.css?v=20',
   'ui/inspectors/upgrade-section.css?v=5',
@@ -57,7 +57,7 @@ const assets = new Set([
   'assets/buildings/facilities/staff/training-centre/definition.js?v=1',
   'assets/buildings/facilities/staff/maintenance-depot/definition.js?v=1',
   'assets/buildings/facilities/medical/trauma-centre/definition.js?v=1',
-  'assets/buildings/facilities/security/security-office/definition.js?v=1',
+  'assets/buildings/facilities/security/security-office/definition.js?v=2',
   'assets/buildings/facilities/security/cctv-camera/definition.js?v=1',
   'assets/buildings/facilities/hygiene/universal-toilet/definition.js?v=2',
   'assets/buildings/facilities/hygiene/outhouse/definition.js?v=2',
@@ -409,7 +409,7 @@ const assets = new Set([
   'ui/guide/guide-charts.js?v=2',
   'ui/guide/visitor-guide.js?v=17',
   'ui/visitors/visitor-icons.js?v=8',
-  'ui/guide/park-guide.js?v=54',
+  'ui/guide/park-guide.js?v=55',
   'ui/asset-thumbnails.js?v=3',
   'ui/progression/locked-cards.js?v=2',
   'ui/codex/asset-codex.js?v=10',

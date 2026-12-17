@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.646
+# GPT Theme Park — v0.5.647
+
+GUIDE-01A follow-up — v0.5.647: refreshed the Buildings tab’s seven category overviews; the existing public catalogue supplies counts, grouped names, empty categories, unlock indicators and declared access summaries. Retains encyclopedia visibility including undiscovered designs, excludes legacy and linked add-ons, and moves existing detailed medical guidance to Mechanics → Staff & welfare. Corrected current and legacy Security Office descriptions. Guide, stylesheet and asset script URLs align with the updated offline cache. Focused registry regression added; CI and live desktop/mobile verification pending. No gameplay or save changes.
 
 Compact profiler dashboard — v0.5.646: keep the existing 500px desktop Debug → Profiler width, fixed header/tabs, FPS/CPU/p95 and last capture GPU summary, live toggle, recording scope, Record 10s, Copy report and status. Independently scrolling keyboard-focusable timing and diagnostic-switch columns retain all existing readings and settings; Resource Monitor remains collapsible within the timing column. Short desktop viewports use available height. No changes to timing, capture scope, diagnostic flags, simulation, mobile availability or saves. Focused layout contract added; CI and real browser layout checks pending.
 
