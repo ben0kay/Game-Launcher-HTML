@@ -12856,6 +12856,26 @@ const GAMES = [
       }
     ],
     "platform": "perchance"
+  },
+  {
+    "id": "dirt-mayhem",
+    "title": "Dirt Mayhem",
+    "category": "Racing",
+    "planned": true,
+    "file": null,
+    "theme": "dirt-mayhem",
+    "description": "A FlatOut 2-inspired dirt racing and demolition-style driving project.",
+    "summary": "A Perchance racing project inspired by FlatOut 2. No standalone playable export has been registered; access the supplied project through Developer Mode.",
+    "contents": [
+      {
+        "title": "Project overview",
+        "items": [
+          "Inspiration — FlatOut 2-style racing and vehicular mayhem.",
+          "Development — Perchance editor link supplied; gameplay features have not been independently verified."
+        ]
+      }
+    ],
+    "platform": "perchance"
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -13101,6 +13121,12 @@ const DEVELOPMENT = {
   "blob-tanks": [
     [
       "98hk3mb0my#edit:new",
+      null
+    ]
+  ],
+  "dirt-mayhem": [
+    [
+      "40sxgbcvwr#edit:new",
       null
     ]
   ]
