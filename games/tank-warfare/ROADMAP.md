@@ -25,3 +25,6 @@ Target 100 total tanks at 60 FPS on measured desktop hardware, not an achieved b
 
 ### TW-03 refinement — v0.5.1
 Source implementation: smooth cursor-relative camera yaw/elevation and look offsets, original synthesized engine/track/firing audio with Sound toggle, terrain-conforming tread marks in a 4096-stamp circular mesh buffer, enlarged fictional tracer/flash/smoke and impact visuals using bounded pools. No change to aiming rules, damage, vehicle performance or terrain layout. Pure camera and track-path checks passed; browser visuals, audio and GPU performance remain unverified.
+
+### TW-03 refinement — v0.5.2
+Source implementation: speed-dependent arcade accuracy with settling and firing bloom, compact ring and corresponding fictional visual shot dispersion; 154 enlarged concealment-eligible shrubs within the existing 360-shrub budget, no camouflage rules; continuous warped field UVs, independent macro coverage UV and stronger natural colour variation. Top-right FPS and renderer-submitted triangle counts (including render passes). Road and tank models retained. Focused source and pure logic checks passed; browser visuals and FPS remain unverified.

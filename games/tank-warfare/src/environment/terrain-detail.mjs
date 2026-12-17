@@ -3,13 +3,14 @@ import {WORLD,clamp} from '../world-data.mjs?v=6';
 import {noise,canvasTexture} from '../surface-textures.mjs?v=3';
 // A second, world-scale coverage layer survives texture mipmapping on remote
 // hills. Subtle, multi-scale variation rather than conspicuous colour blobs.
+import {meadowPattern} from './meadow-pattern.mjs';
 import {meadowHabitat} from './habitat.mjs';
 const n=noise(815),m=noise(228);
 export function meadowTone(x,z,target){
  const broad=n(x*.011,z*.011),medium=m(x*.055,z*.055),fine=n(x*.19,z*.19);
- const shade=.82+.15*broad+.055*medium+.022*fine;
- const dry=clamp(.15+.24*medium+.39*meadowHabitat(x,z).dryness,0,1);
- target.setRGB(shade*(.97+.07*dry),shade*(1-.035*dry),shade*(.92+.065*dry));
+ const pattern=meadowPattern(x,z),shade=pattern.shade*(.93+.09*broad+.035*medium+.015*fine);
+ const dry=clamp(.55*pattern.dry+.30*meadowHabitat(x,z).dryness+.15*medium,0,1);
+ target.setRGB(shade*(.84+.36*dry),shade*(1.08-.23*dry),shade*(.88+.17*dry));
  return target;
 }
 export function meadowCoverageTexture(){

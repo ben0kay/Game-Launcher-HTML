@@ -1,4 +1,4 @@
-import {createShrubField} from './environment/shrub-data.mjs?v=6';
+import {createShrubField} from './environment/shrub-data.mjs?v=8';
 // DOM-free deterministic terrain, obstacle and world contracts. Metres, +Y up, +Z forward.
 export const WORLD=Object.freeze({size:960,limit:470,seed:27183,spawn:{x:0,z:0},cells:16});
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

@@ -19,7 +19,7 @@ export function createShrubs(scene,world){
  const mats=woodyMaterials(),tints=['#b8bb97','#c8c0a0','#aeb499','#c1bd9e'];
  for(let i=0;i<3;i++){
   const shrubs=world.shrubs.filter((_,j)=>j%3===i),shape=template(837+i*47);
-  const entries=shrubs.map(s=>({x:s.x,y:height(s.x,s.z)-.04,z:s.z,yaw:s.yaw,sx:s.scale,sy:s.scale,sz:s.scale}));
+  const entries=shrubs.map(s=>({x:s.x,y:height(s.x,s.z)-.04,z:s.z,yaw:s.yaw,sx:s.widthScale??s.scale,sy:s.heightScale??s.scale,sz:s.widthScale??s.scale}));
   batch(scene,shape.wood,mats.bark,entries);
   batch(scene,shape.foliage,mats.foliage,entries.map((e,j)=>({...e,color:tints[j%tints.length]})));
  }

@@ -1,15 +1,16 @@
 import * as T from 'three';
-import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=6';
+import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=8';
 import {step,resetState,angleDelta} from './drive.mjs?v=6';
-import {createLandscape} from './landscape.mjs?v=7';
+import {createLandscape} from './landscape.mjs?v=8';
 import {createTank} from './tank.mjs?v=6';
 import {createLighting} from './rendering/lighting.mjs';
 import {createCinematic} from './rendering/cinematic.mjs?v=5';
-import {createAimView} from './vehicle/aim-view.mjs?v=7';
-import {createShotEffects} from './vehicle/shot-effects.mjs?v=7';
+import {createAimView} from './vehicle/aim-view.mjs?v=8';
+import {createShotEffects} from './vehicle/shot-effects.mjs?v=8';
 import {cursorCameraResponse} from './rendering/camera-response.mjs';
 import {createTreadMarks} from './vehicle/tread-marks.mjs';
 import {createVehicleAudio} from './vehicle/vehicle-audio.mjs';
+import {createDispersion,arcadeSpread} from './vehicle/dispersion.mjs';
 const $=id=>document.getElementById(id);
 import {createGraphicsSettings} from './rendering/graphics-settings.mjs';
 export async function start(){
@@ -18,12 +19,13 @@ export async function start(){
  async function make(forceWebGL){const r=new T.WebGPURenderer({antialias:true,forceWebGL});try{await r.init();return r;}catch(e){try{r.dispose();}catch{}throw e;}}
  try{renderer=await make(query.get('renderer')==='webgl'||!navigator.gpu);}catch(e){console.warn('WebGPU initialization failed; trying WebGL',e);renderer=await make(true);}
  host.appendChild(renderer.domElement);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.info.autoReset=false;
  const backend=renderer.backend?.isWebGPUBackend?'WebGPU':renderer.backend?.isWebGLBackend?'WebGL 2':'Three.js';
  const scene=new T.Scene();scene.background=new T.Color(0xc4cbbb);scene.fog=new T.FogExp2(0xc0ccd0,.00235);
  const camera=new T.PerspectiveCamera(57,1,.15,2300);
  const lighting=createLighting(scene);
  const world=createWorld(),land=createLandscape(scene,world),tank=createTank(scene);
- const effects=createShotEffects(scene),aimView=createAimView({camera,host,tank,reticle:$('aim-reticle'),marker:$('barrel-marker'),rangeLabel:$('aim-range'),statusLabel:$('aim-status')});
+ const dispersion=createDispersion(),effects=createShotEffects(scene),aimView=createAimView({camera,host,tank,reticle:$('aim-reticle'),marker:$('barrel-marker'),rangeLabel:$('aim-range'),statusLabel:$('aim-status'),dispersion});
  const marks=createTreadMarks(scene),audio=createVehicleAudio();
  const soundBox=$('sound');audio.setEnabled(soundBox.checked);
  soundBox.addEventListener('change',()=>{audio.setEnabled(soundBox.checked);if(soundBox.checked)void audio.unlock();});
@@ -52,7 +54,7 @@ export async function start(){
  window.addEventListener('resize',graphics.requestResize);
  qualitySelect.addEventListener('change',()=>{graphics.requestQuality(qualitySelect.value);syncBloom();});
  bloomBox.addEventListener('change',()=>graphics.requestBloom(bloomBox.checked));
- function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;effects.reset();marks.reset();audio.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);marks.update(state);}
+ function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;dispersion.reset();effects.reset();marks.reset();audio.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);marks.update(state);}
  function pause(value){paused=value;audio.setPaused(value||hidden);keys.clear();fireRequested=false;drag=null;acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyR','Escape']);
  window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;if(!paused)unlockAudio();e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;}else keys.add(e.code);});
@@ -93,7 +95,9 @@ export async function start(){
   $('speed').textContent=Math.round(Math.abs(state.speed)*3.6);const deg=(360-state.yaw*180/Math.PI+360)%360;
   $('heading').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]+' · '+Math.round(deg)%360+'°';
   $('position').textContent=Math.round(state.x)+' / '+Math.round(state.z)+' m';
-  $('performance').textContent=backend+' · '+(frameTime?Math.round(frames/frameTime):'—')+' FPS · '+textureNote+' · '+(land.animatedGrass()?'Wind grass':'Static grass')+' · '+cinematic.status();
+  $('fps-counter').textContent=(frameTime?Math.round(frames/frameTime):'—')+' FPS';
+  $('triangle-counter').textContent=Number.isFinite(renderer.info.render.triangles)?Math.round(renderer.info.render.triangles).toLocaleString('en-CA')+' TRI':'— TRI';
+  $('performance').textContent=backend+' · '+textureNote+' · '+(land.animatedGrass()?'Wind grass':'Static grass')+' · '+cinematic.status();
   ctx.clearRect(0,0,144,144);ctx.drawImage(mapBase,0,0);ctx.save();ctx.translate(mx(state.x),mz(state.z));ctx.rotate(-state.yaw);ctx.fillStyle='#f6e2a6';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,3);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();
   frames=0;frameTime=0;
  }
@@ -101,15 +105,15 @@ export async function start(){
  // Compile both renderer backends through their shared node pipeline. If the
  // device rejects the wind shader, retain full-map static blade geometry.
  try{await renderer.compileAsync(scene,camera);}catch(error){console.warn('Grass shader preflight failed; using static blades.',error);land.useStaticGrass();land.update(camera.position.x,camera.position.z,true);await renderer.compileAsync(scene,camera);}
- cinematic.render();syncBloom();$('status').hidden=true;hud();
+ renderer.info.reset();cinematic.render();syncBloom();$('status').hidden=true;hud();
  renderer.setAnimationLoop(time=>{
   if(hidden||paused){last=0;return;}
   if(graphics.flush())syncBloom();
   const elapsed=last?Math.max(0,(time-last)/1000):1/60;last=time;const dt=Math.min(.1,elapsed);acc+=dt;
   const input={forward:is('KeyW','ArrowUp'),reverse:is('KeyS','ArrowDown'),left:is('KeyA','ArrowLeft'),right:is('KeyD','ArrowRight'),brake:is('Space')};
   let count=0;while(acc>=1/60&&count++<6){step(state,input,world,1/60);acc-=1/60;}if(count>6)acc=0;
-  tank.update(state,dt);updateCamera(dt);aimView.update(dt,fireRequested);
-  if(fireRequested){fireRequested=false;if(tank.fire()){effects.fire(tank,state);audio.fire();}}
-  marks.update(state);audio.update(state,input,dt);effects.update(dt);land.update(camera.position.x,camera.position.z);cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
+  dispersion.update(state.speed,dt);tank.update(state,dt);updateCamera(dt);aimView.update(dt,fireRequested);
+  if(fireRequested){fireRequested=false;if(tank.fire()){effects.fire(tank,state,arcadeSpread(dispersion.radius(),host.clientHeight,camera.fov));dispersion.fired();audio.fire();}}
+  marks.update(state);audio.update(state,input,dt);effects.update(dt);land.update(camera.position.x,camera.position.z);renderer.info.reset();cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
  });
 }

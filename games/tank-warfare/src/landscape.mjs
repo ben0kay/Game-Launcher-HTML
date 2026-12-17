@@ -1,21 +1,23 @@
 import * as T from 'three';
-import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs?v=6';
+import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs?v=8';
 import {canvasTexture,noise,groundTexture,edgeTexture,upgradePhotoMaterial} from './surface-textures.mjs?v=3';
-import {batch,createTrees,createGrass,createShrubs} from './vegetation.mjs?v=6';
-import {meadowTone,meadowCoverageTexture} from './environment/terrain-detail.mjs?v=6';
+import {batch,createTrees,createGrass,createShrubs} from './vegetation.mjs?v=8';
+import {meadowTone,meadowCoverageTexture} from './environment/terrain-detail.mjs?v=8';
+import {meadowPattern} from './environment/meadow-pattern.mjs';
 import {SUN} from './rendering/lighting.mjs';
 function ground(scene){
  // Terrain tiles retain common world-space UVs and surface material while
  // allowing frustum culling on the larger map.
  const half=WORLD.size/2,tile=160,segments=96,repeat=WORLD.size/5;
  const texture=groundTexture('grass');texture.repeat.set(repeat,repeat);
- const grassMat=new T.MeshStandardMaterial({vertexColors:true,map:texture,aoMap:meadowCoverageTexture(),aoMapIntensity:.65,roughness:.96});
+ const coverage=meadowCoverageTexture();coverage.channel=1;
+ const grassMat=new T.MeshStandardMaterial({vertexColors:true,map:texture,aoMap:coverage,aoMapIntensity:.65,roughness:.96});
  const c=new T.Color();
  for(let z0=-half;z0<half;z0+=tile)for(let x0=-half;x0<half;x0+=tile){
   const g=new T.PlaneGeometry(tile,tile,segments,segments);g.rotateX(-Math.PI/2);g.translate(x0+tile/2,0,z0+tile/2);
-  const p=g.attributes.position,uv=g.attributes.uv,colors=new Float32Array(p.count*3);
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,height(x,z));uv.setXY(i,(x+half)/WORLD.size,(half-z)/WORLD.size);meadowTone(x,z,c);c.toArray(colors,i*3);}
-  g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();
+  const p=g.attributes.position,uv=g.attributes.uv,colors=new Float32Array(p.count*3),macro=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),pattern=meadowPattern(x,z);p.setY(i,height(x,z));uv.setXY(i,(pattern.u+half)/WORLD.size,(half-pattern.v)/WORLD.size);macro[i*2]=(x+half)/WORLD.size;macro[i*2+1]=(half-z)/WORLD.size;meadowTone(x,z,c);c.toArray(colors,i*3);}
+  g.setAttribute('uv1',new T.BufferAttribute(macro,2));g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();
   // Match normals across adjacent tile edges using the common heightfield.
   const normal=g.attributes.normal,n=new T.Vector3(),stride=segments+1;
   for(let iz=0;iz<=segments;iz++)for(let ix=0;ix<=segments;ix++){

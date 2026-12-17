@@ -37,8 +37,10 @@ export function createShotEffects(scene){
   m.opacity=opacity;m.rotation=random()*6.28;
   p.sprite.position.set(x,y,z);p.sprite.scale.set(size,size,1);p.sprite.visible=true;p.v.set(vx,vy,vz);p.age=0;p.life=life;p.start=size;p.growth=isFlash?.85:kind==='trail'?1.1:1.9;p.opacity=opacity;p.spin=(random()-.5)*.8;p.active=true;
  }
- function fire(vehicle,state){
-  const {origin,direction}=vehicle.muzzlePose(),hit=traceGround(origin,direction,height,WORLD.limit);
+ function fire(vehicle,state,spread=0){
+  const {origin,direction:barrelDirection}=vehicle.muzzlePose(),direction=barrelDirection.clone();
+  if(spread>0){const side=new T.Vector3().crossVectors(up,direction).normalize(),vertical=new T.Vector3().crossVectors(direction,side).normalize(),r=Math.sqrt(random())*spread,a=random()*Math.PI*2;direction.addScaledVector(side,r*Math.cos(a)).addScaledVector(vertical,r*Math.sin(a)).normalize();}
+  const hit=traceGround(origin,direction,height,WORLD.limit);
   spawn('flash',origin.x,origin.y,origin.z,0,0,0,2.5,.15,.95);
   for(let i=0;i<10;i++){const speed=.9+random()*2.5;spawn('smoke',origin.x+direction.x*.18,origin.y+direction.y*.18,origin.z+direction.z*.18,direction.x*speed+(random()-.5)*.6,.4+random()*.5+direction.y*speed,direction.z*speed+(random()-.5)*.6,.62+random()*.6,1.0+random()*.65,.70);}
   for(const side of [-1,1])for(let i=0;i<6;i++){

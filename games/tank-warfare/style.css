@@ -3,3 +3,5 @@
 
 /* Keep the audio control compact beside the existing graphics toggle. */
 .actions .bloom-toggle{flex-shrink:0}
+
+.render-counters{top:5px;right:10px;display:flex;gap:14px;color:#e5e8d8;font:600 10px system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.045em;text-shadow:0 1px 4px #000;white-space:nowrap}.top{top:30px}.accuracy-ring{position:absolute;left:50%;top:50%;width:var(--accuracy-diameter,24px);height:var(--accuracy-diameter,24px);transform:translate(-50%,-50%);border:1px solid currentColor;border-radius:50%;opacity:.72;box-shadow:0 0 2px #000;pointer-events:none}@media(pointer:coarse),(max-width:750px){.top{top:25px}.render-counters{right:8px;gap:9px;font-size:9px}}

@@ -4,7 +4,7 @@ import {traceGround} from './aim-state.mjs';
 // Cursor aim uses the terrain heightfield, not a scan of scene meshes.
 // Range is an estimated terrain distance; the second marker represents
 // the actual barrel direction while the turret traverses.
-export function createAimView({camera,host,tank,reticle,marker,rangeLabel,statusLabel}){
+export function createAimView({camera,host,tank,reticle,marker,rangeLabel,statusLabel,dispersion}){
  const ndc=new T.Vector2(0,.18),raycaster=new T.Raycaster(),target=new T.Vector3(),projected=new T.Vector3();
  let timer=1,markerTimer=1,result=null,rangeText='',statusText='';
  function pointer(clientX,clientY){
@@ -21,6 +21,7 @@ export function createAimView({camera,host,tank,reticle,marker,rangeLabel,status
    target.set(result.x,result.y,result.z);
   }
   tank.aimAt(target,dt);
+  reticle.style.setProperty('--accuracy-diameter',Math.round(dispersion.radius()*2)+'px');
   if(force||markerTimer>=1/15){
    markerTimer=0;const muzzle=tank.muzzlePose(),actual=traceGround(muzzle.origin,muzzle.direction,height,WORLD.limit);
    const range=Math.round(muzzle.origin.distanceTo(target)),text=(result.hit?'':'~')+range+' m';
