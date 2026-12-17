@@ -77,8 +77,8 @@ for(const title of ['Queues & patience','Ride loading & dispatch','Walking & sce
 assert.match(mechanics.get('Queues & patience'),/simulation seconds/);
 assert.match(mechanics.get('Breakdowns & repairs'),/mechanic.*automatically/);
 assert.match(mechanics.get('Discoveries & blueprints'),/once per park/);
-assert.match(mechanics.get('Ride upgrades & retrofits'),/Skyloop.*20%/);
-assert.match(mechanics.get('Calendar & lighting'),/Sunny is currently the only weather/);
+assert.match(mechanics.get('Ride upgrades & retrofits'),/Rapid loading controls.*20%/);
+assert.match(mechanics.get('Calendar & lighting'),/Sunny and Light rain/);
 assert.match(mechanics.get('Thought bubbles'),/three real-time seconds/);
 console.log('Current mechanics coverage, unique guide cards and offline script alignment passed.');
 
@@ -87,10 +87,10 @@ const Upgrade=require('../games/gpt-theme-park/assets/progression/upgrades.js').
 const retrofit=mechanics.get('Ride upgrades & retrofits');
 assert(retrofit.includes('$'+Upgrade.installation.cost));
 assert(retrofit.includes(Upgrade.installation.duration+' park minutes'));
-assert(retrofit.includes('$'+Research.technologies[Upgrade.blueprint].acquisitionFee.toLocaleString('en-US')));
+assert(Research.technologies[Upgrade.research]);assert.match(retrofit,/without a separate blueprint fee/);
 assert(retrofit.includes(Math.round((Upgrade.effects.stats.boardingSpeedMultiplier-1)*100)+'%'));
 assert.equal(M.items.research_centre.researchPosts,3);
-assert(mechanics.get('Park research').includes('three lab posts'));
+assert(mechanics.get('Park research').includes(M.items.research_centre.researchPosts+' lab posts'));
 assert.equal(M.items.carnival_water_blaster.capabilities.access,'plazaFrontage');
 assert.equal(M.items.carnival_water_blaster.carnival.capacity,4);
 assert.match(mechanics.get('Carnival games'),/plaza frontage/);
@@ -117,7 +117,7 @@ assert(Math.abs(graphs.preferences.series[0].values[2]-B.ageProfiles[2].thrill*1
 assert.equal(graphs.queue.series[0].values.at(-1),Q.probability(3,1)*100);
 assert.equal(graphs.duration.series[2].values.at(-1),B.ageProfiles[2].outing+B.visit.plannedExtension);
 assert(html.includes('>Visitors</button>'));
-for(const [name,version] of [['ui/guide/guide-charts.js',2],['ui/guide/visitor-guide.js',7],['ui/guide/guide.css',3]]){assert(html.includes(name+'?v='+version));assert(sw.includes("'"+name+"?v="+version+"'"))}
+for(const name of ['ui/guide/guide-charts.js','ui/guide/visitor-guide.js','ui/guide/guide.css']){const url=html.match(new RegExp(name.replaceAll('.','\\.')+'\\?v=\\d+'))?.[0];assert(url&&sw.includes("'"+url+"'"),name)}
 // Minimal DOM supports arbitrary groups and reuses externally owned content mounts.
 class Node{
  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attrs={};this.events={};this.style={};this.id='';this.hidden=false}

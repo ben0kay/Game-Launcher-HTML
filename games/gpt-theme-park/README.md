@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.648
+# GPT Theme Park — v0.5.649
+
+GUIDE-01C follow-up — v0.5.649: synchronized all six Mechanics topics and added ten missing gameplay explanations. Staff retention, medical severity/recovery, maintenance policies/crews, toilets and waste, training/entertainment/attendants, research funding/checkpoints, Prestige, fleet settings, rating weights, utilities and weather read registered defaults or asset profiles. Corrected janitor recruitment text. Existing read-only Guide layout, save format and simulation behavior remain unchanged. Exposed existing staff configuration values for read-only Guide use; aligned script and offline cache versions. Added focused source-parity checks; CI and live browser verification pending.
 
 GUIDE-01B follow-up — v0.5.648: refreshed shared tag descriptions and added 23 metadata-derived functional tags plus four missing facility classifications. Staff welfare effects now supply need tags; singular authored experience/exhibition aliases resolve to existing stable IDs. Seven Guide topic tabs reuse existing accessible navigation and display registry-derived counts and examples, including locked designs. Raw gameplay tags, service behavior and saves are unchanged; read-only tag IDs are cached per model. Added authoring/coverage checks and updated relevant legacy assertions. CI and live desktop/mobile checks pending.
 

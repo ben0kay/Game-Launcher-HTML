@@ -160,6 +160,6 @@ const ParkStaffWasteService=(()=>{
     return recoveryField.route;
    }};
  }
- return {create};
+ return {create,toiletQuality,emptyMinutes};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaffWasteService;

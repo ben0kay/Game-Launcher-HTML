@@ -104,6 +104,6 @@ const ParkStaffLife=(()=>{
 
    }};
  }
- return {restore,preferences,create,builtinCourses,optionalDelay:id=>(hashId(id)%64)/32};
+ return {restore,preferences,create,builtinCourses,defaults,optionalDelay:id=>(hashId(id)%64)/32};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaffLife;
