@@ -12876,6 +12876,26 @@ const GAMES = [
       }
     ],
     "platform": "perchance"
+  },
+  {
+    "id": "perchance-theme-park",
+    "title": "Perchance Theme Park",
+    "category": "Simulation",
+    "planned": true,
+    "file": null,
+    "theme": "perchance-theme-park",
+    "description": "A separate Perchance theme park simulation project.",
+    "summary": "A theme park project developed in Perchance, separate from GPT Theme Park and Wobble Park. No standalone playable export has been registered; access the supplied project through Developer Mode.",
+    "contents": [
+      {
+        "title": "Project overview",
+        "items": [
+          "Concept — Theme park simulation.",
+          "Development — Perchance editor link supplied; gameplay features have not been independently verified."
+        ]
+      }
+    ],
+    "platform": "perchance"
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -13127,6 +13147,12 @@ const DEVELOPMENT = {
   "dirt-mayhem": [
     [
       "40sxgbcvwr#edit:new",
+      null
+    ]
+  ],
+  "perchance-theme-park": [
+    [
+      "f0x2gsmp13#edit",
       null
     ]
   ]
