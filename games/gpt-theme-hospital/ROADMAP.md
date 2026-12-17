@@ -18,7 +18,7 @@ Phases 1–2 construction, assets and custom rooms implemented; subsequent passe
 
 ## Major Plan 2 — Hospital Asset Architecture & Reusable Catalogue
 
-Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. 01A and 01B implemented; remaining phases planned.
+Foundation-first, small ordered passes before patient simulation and large content expansion. Keep the existing Canvas 2D engine, appearance, asset IDs, construction and saved hospitals. 01A, 01B and 02 implemented; remaining phases planned.
 
 Recommended sequence: 01A → 01B → 02 → 03 → 04 → 05. Purely decorative content may follow 01B; functional content requires 04. Major Plan 1 remains intact; coordinate its patient/staff phases with 04.
 
@@ -47,7 +47,9 @@ Implemented: all 11 props and five room definitions now have individual folders;
 
 ### HOSP-ASSET-02 — Visual Prop and Room Asset Catalogue
 
-**Status: Planned** · stable Ideas ID `hosp-asset-02`
+**Status: Implemented** · stable Ideas ID `hosp-asset-02`
+
+Implemented: Settings → Developer · Asset catalogue; registry-driven prop, room and shared component cards with search, filters, pagination, rotation, footprint, cost, eligibility and part/recipe references. Uses the existing Canvas renderer, a 24-thumbnail cache cleared on close, and empty-room previews (legacy geometry labeled separately). Isolated model/UI/canvas-call checks passed; live visual and full repository CI verification remain outstanding.
 
 - ChatGPT · Requires 01B. Add a compact developer-accessible in-game catalogue driven by the existing registry. Distinguish placeable props, room types and reusable visual components; do not maintain a second manually duplicated placeable list.
 - Show registered ID, name, category, footprint, cost, eligible rooms, model preview, part count and shared component references where available. Render previews using the existing Canvas 2D model renderer or its shared drawing helpers; cache on demand and bound memory.

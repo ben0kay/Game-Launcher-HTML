@@ -2,11 +2,11 @@
 const HospitalScene=(()=>{
  const M=HospitalModel,A=HospitalAssets,L=HospitalLand,canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
  const ground=document.createElement('canvas'),gc=ground.getContext('2d');
- let vw=1,vh=1,ratio=1,scale=1,panX=0,panY=0,groundKey='',g=ctx;
+ let vw=1,vh=1,ratio=1,scale=1,panX=0,panY=0,groundKey='',g=ctx,previewOrigin=null;
  const tw=44,th=24;
  function fit(land=false){const b=land?L.world:L.owned;scale=Math.max(.12,Math.min(1.45,(vw-34)/((b.w+b.h)*tw/2),(vh-190)/((b.w+b.h)*th/2+70)));panX=0;panY=0}
  function resize(q=1){vw=canvas.clientWidth;vh=canvas.clientHeight;ratio=Math.max(.5,Math.min(2,(devicePixelRatio||1)*q));canvas.width=Math.max(1,Math.round(vw*ratio));canvas.height=Math.max(1,Math.round(vh*ratio));ground.width=canvas.width;ground.height=canvas.height;groundKey='';fit()}
- function origin(){return [vw/2+panX-(M.W-M.H)*tw*scale/4,vh*.5+panY-(M.W+M.H)*th*scale/4]}
+ function origin(){if(previewOrigin)return previewOrigin;return [vw/2+panX-(M.W-M.H)*tw*scale/4,vh*.5+panY-(M.W+M.H)*th*scale/4]}
  function pt(x,y,z=0){const [ox,oy]=origin();return [ox+(x-y)*tw*scale/2,oy+(x+y)*th*scale/2-z*scale]}
  function vertex(px,py){const [ox,oy]=origin(),a=(px-ox)/(tw*scale/2),b=(py-oy)/(th*scale/2);return [Math.round((a+b)/2),Math.round((b-a)/2)]}
  function cell(px,py){const [ox,oy]=origin(),a=(px-ox)/(tw*scale/2),b=(py-oy)/(th*scale/2);return [Math.floor((a+b)/2),Math.floor((b-a)/2)]}
@@ -37,12 +37,36 @@ const HospitalScene=(()=>{
  function backWalls(){wall(0,0,M.W,.22,42);wall(0,0,.22,M.H,42);for(let x=2;x<M.W-1;x+=4){rounded(x,.23,1.65,.10,19,'#86c9d5',13,.04);rounded(x+.74,.33,.09,.04,19,'#e7f2eb',13,.02)}for(let y=2;y<M.H-1;y+=4){rounded(.23,y,.10,1.65,19,'#86c9d5',13,.04);rounded(.33,y+.74,.04,.09,19,'#e7f2eb',13,.02)}}
  function frontWalls(){wall(M.W-.22,0,.22,M.H,12);wall(0,M.H-.22,11,.22,12);wall(13,M.H-.22,M.W-13,.22,12);rounded(10.62,M.H-.28,.33,.55,43,'#49a8a2');rounded(13.05,M.H-.28,.33,.55,43,'#49a8a2');rounded(10.52,M.H-.42,2.95,.78,10,'#e8f8e9',40,.18);text('✚',12,M.H+.03,48,'#237a79',22);text('MAIN ENTRANCE',12,M.H+1.5,0,'#365c50',13)}
  function part(o,p){const x=o.x+p.x,y=o.y+p.y,b=p.base||0;if(p.kind==='ball')ball(x,y,p.w,p.h,p.z,p.color,b);else if(p.kind==='cylinder')cylinder(x,y,p.w,p.h,p.z,p.color,b);else rounded(x,y,p.w,p.h,p.z,p.color,b,p.radius??.1)}
- function drawAsset(o){const a=A.types[o.key],parts=a.parts.map(p=>A.orient(a,p,o.rot));for(const p of parts)if(!p.base&&p.kind!=='ball')shadow(o.x+p.x,o.y+p.y,p.w,p.h,.11);for(const p of parts)part(o,p)}
+ function drawParts(o,parts){for(const p of parts)if(!p.base&&p.kind!=='ball')shadow(o.x+p.x,o.y+p.y,p.w,p.h,.11);for(const p of parts)part(o,p)}
+ function drawAsset(o){const a=A.types[o.key];drawParts(o,a.parts.map(p=>A.orient(a,p,o.rot)))} 
+ // Render a local, isolated thumbnail with the same primitives and rotation as the world.
+ // No camera, ground cache, game state or persistent canvas ownership is changed.
+ function preview(target,a,rot=0){
+  const context=target.getContext('2d');if(!context)return false;
+  const prevG=g,prevScale=scale,prevOrigin=previewOrigin;
+  const w=rot%2?a.h:a.w,h=rot%2?a.w:a.h,room=a.family==='room';
+  const parts=room?[]:a.parts.map(p=>A.orient(a,p,rot));
+  const z=room?40:Math.max(0,...parts.map(p=>p.z+(p.base||0)));
+  const x=room?1:0,y=x,pad=12;
+  try{
+   g=context;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,target.width,target.height);
+   scale=Math.min((target.width-pad*2)/((w+h)*tw/2+8),(target.height-pad*2)/((w+h)*th/2+z+8));
+   previewOrigin=[target.width/2-(w-h)*tw*scale/4-(x-y)*tw*scale/2,target.height/2-((w+h)*th/2-z)*scale/2-(x+y)*th*scale/2];
+   if(room){
+    const vertices=M.rect(x,y,w,h),plan=M.outline(vertices);
+    if(plan.error){tile(x,y,w,h,a.color,'#91aaa1');return true;}
+    const o={key:a.id,vertices,cells:plan.cells,doors:[]};roomFloor(o);roomWalls(o,false);roomWalls(o,true);
+   }else{
+    tile(x,y,w,h,'#dce8e1','#91aaa1');drawParts({x,y},parts);
+   }
+   return true;
+  }finally{g=prevG;scale=prevScale;previewOrigin=prevOrigin;}
+ }
  function roomFloor(o){const a=A.types[o.key];for(const [x,y] of o.cells)tile(x,y,1,1,a.color,'#ffffff24');}
  function roomWalls(o,front){const p=M.outline(o.vertices);if(p.error)return;const set=new Set(o.cells.map(c=>c.join(',')));for(const [a,b] of p.edges){const [x,y]=a,[u,v]=b,horizontal=y===v,xx=Math.min(x,u),yy=Math.min(y,v);const near=horizontal?set.has(xx+','+(yy-1)):set.has((xx-1)+','+yy);if(near!==front)continue;if(M.outerEdge(a,b))continue;const door=M.doorsOf(o).some(({edge:d})=>((d[0][0]===x&&d[0][1]===y&&d[1][0]===u&&d[1][1]===v)||(d[1][0]===x&&d[1][1]===y&&d[0][0]===u&&d[0][1]===v)));if(door){tile(xx-(horizontal?0:.12),yy-(horizontal?.12:0),horizontal?1:.24,horizontal?.24:1,'#f7d69a','#ae8e62',1);for(const offset of [.02,.86])rounded(xx+(horizontal?offset:0),yy+(horizontal?0:offset),.12,.12,front?10:32,'#459fa1');if(!front)rounded(xx,yy,horizontal?1:.13,horizontal?.13:1,4,'#87c6bd',32);continue}wall(xx,yy,horizontal?1:.13,horizontal?.13:1,front?10:35)}}
  function edgeAt(room,px,py){if(!room)return null;let best=null,dist=Infinity;for(const d of M.doorOptions(room.cells)){const [a,b]=d.edge;for(const z of [0,8,18,30]){const p=pt(...a,z),q=pt(...b,z),dx=q[0]-p[0],dy=q[1]-p[1],t=Math.max(0,Math.min(1,((px-p[0])*dx+(py-p[1])*dy)/(dx*dx+dy*dy||1))),n=Math.hypot(px-p[0]-dx*t,py-p[1]-dy*t)+z*.055;if(n<dist){dist=n;best=d}}}return dist<=Math.max(10,Math.min(22,12*scale))?best:null}
  function draw(s,hover,selected,grid,draft=null,doorPreview=null){if(!ctx||!gc)return;groundDraw(grid);g=ctx;g.setTransform(1,0,0,1,0,0);g.drawImage(ground,0,0);g.setTransform(ratio,0,0,ratio,0,0);backWalls();const rooms=s.objects.filter(M.isRoom),props=s.objects.filter(o=>!M.isRoom(o));for(const o of rooms)roomFloor(o);if(selected&&M.isRoom(selected))for(const [x,y] of selected.cells)tile(x,y,1,1,'#5eece429','#1debe3',1);for(const o of rooms)roomWalls(o,false);for(const o of props.sort((a,b)=>(a.x+a.y)-(b.x+b.y)))drawAsset(o);for(const o of rooms){roomWalls(o,true);const c=o.cells.reduce((a,b)=>b[1]>a[1]?b:a,o.cells[0]);text(A.types[o.key].name,c[0]+.5,c[1]+.7,3,'#284c56',12)}frontWalls();if(selected&&!M.isRoom(selected)){const [w,h]=M.size(selected.key,selected.rot);tile(selected.x,selected.y,w,h,'#5eece42b','#1debe3',2)}if(hover){const [w,h]=M.size(hover.key,hover.rot);tile(hover.x,hover.y,w,h,hover.error?'#ff66765c':'#6bf5b353',hover.error?'#ff5162':'#08f0a3',3)}if(draft){if(draft.plan&&!draft.plan.error)for(const [x,y] of draft.plan.cells)tile(x,y,1,1,'#6bf5b353','#08f0a3',3);const v=draft.vertices;const line=(a,b,c)=>{g.beginPath();g.moveTo(...pt(...a,4));g.lineTo(...pt(...b,4));g.strokeStyle=c;g.lineWidth=3;g.stroke()};for(let i=1;i<v.length;i++)line(v[i-1],v[i],'#55efd6');if(v.length&&draft.cursor&&!draft.closed)line(v.at(-1),draft.cursor,'#f1e4a2');for(const a of v){const p=pt(...a,4);g.beginPath();g.arc(p[0],p[1],4,0,Math.PI*2);g.fillStyle='#f5fff9';g.fill()}if(draft.plan&&!draft.plan.error){const v=draft.plan.vertices;for(let i=draft.vertices.length;i<v.length;i++)line(v[i-1],v[i],'#eacb70')}}if(doorPreview?.door){const [a,b]=doorPreview.door.edge;const p=pt(...a,5),q=pt(...b,5);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.lineWidth=5;g.strokeStyle=doorPreview.error?'#ff5162':doorPreview.existing?'#f5c765':'#08f0a3';g.stroke()}}
  function zoom(f){scale=Math.max(.12,Math.min(2.6,scale*f))}
  function pan(dx,dy){panX+=dx;panY+=dy}
- return {fit,resize,cell,vertex,edgeAt,draw,zoom,pan};
+ return {fit,resize,cell,vertex,edgeAt,draw,zoom,pan,preview};
 })();

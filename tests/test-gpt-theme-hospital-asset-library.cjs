@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'../games/gpt-theme-hospital');
+const A=require(path.join(root,'assets.js')),M=require(path.join(root,'model.js')),Land=require(path.join(root,'land.js')),R=require(path.join(root,'assets/shared/recipes.js')),P=require(path.join(root,'assets/shared/primitives.js')),L=require(path.join(root,'asset-library.js'));
+const items=L.entries();
+assert.equal(items.filter(a=>a.family!=='component').length,A.entries.length);
+for(const a of A.entries)assert.ok(items.includes(a));
+assert.equal(L.search(items,'prop','').length,A.entries.filter(a=>a.family==='prop').length);
+assert.equal(L.search(items,'room','').length,A.entries.filter(a=>a.family==='room').length);
+assert.equal(L.search(items,'component','').length,Object.keys(R).length+Object.keys(P).length);
+assert.deepEqual(L.references(A.types.chair).recipes,['chair']);
+assert.ok(L.references(A.types['doctor-desk']).recipes.includes('desk'));
+assert.ok(L.references(A.types['exam-bed']).recipes.includes('bed'));
+assert.ok(L.references(A.types.reception).recipes.includes('plant'));
+assert.ok(L.search(items,'prop','doctor-desk').includes(A.types['doctor-desk']));
+assert.ok(L.search(items,'prop','gp office').includes(A.types['doctor-desk']));
+assert.equal(L.search(items,'all','no matching asset').length,0);
+let draws=0;
+const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),fill:()=>draws++},{get:(o,k)=>k in o?o[k]:()=>{}});
+const nodes={};
+function element(tag){return {tag,children:[],handlers:{},attributes:{},value:'',open:false,disabled:false,width:240,height:144,clientWidth:800,clientHeight:600,append(...x){this.children.push(...x)},replaceChildren(...x){this.children=x},setAttribute(k,v){this.attributes[k]=v},getContext(){return ctx},addEventListener(k,f){this.handlers[k]=f},showModal(){this.open=true},close(){this.open=false;this.handlers.close?.()},focus(){},fire(k){this.handlers[k]?.()}};}
+const document={getElementById(id){return nodes[id]??(nodes[id]=element(id))},createElement:element};
+const context=vm.createContext({HospitalModel:M,HospitalAssets:A,HospitalLand:Land,HospitalAssetLibrary:L,document,devicePixelRatio:1});
+vm.runInContext(fs.readFileSync(path.join(root,'scene.js'),'utf8'),context);
+const S=vm.runInContext('HospitalScene',context);
+S.resize();const beforeCamera=JSON.stringify(S.cell(320,250));
+for(const a of items)for(const r of [0,1]){const before=draws;assert.ok(S.preview(element('canvas'),a,r));assert.ok(draws>before,a.id+' draws');}
+assert.equal(JSON.stringify(S.cell(320,250)),beforeCamera);
+let renders=0;const actual=S.preview;S.preview=(...args)=>{renders++;return actual(...args)};
+vm.runInContext(fs.readFileSync(path.join(root,'asset-library-ui.js'),'utf8'),context);
+const get=s=>document.getElementById('asset-library'+s),options=document.getElementById('options');
+options.showModal();get('-open').fire('click');assert.ok(get('').open&&!options.open);
+assert.equal(get('-grid').children.length,Math.min(12,items.length));const first=renders;
+if(items.length>12){get('-next').fire('click');const second=renders;assert.ok(second>first);get('-prev').fire('click');assert.equal(renders,second);}
+get('-filter').value='room';get('-filter').fire('change');assert.equal(get('-grid').children.length,Math.min(12,A.entries.filter(a=>a.family==='room').length));
+const beforeRot=renders;get('-rotate').fire('click');assert.ok(renders>beforeRot);
+get('-search').value='no matching asset';get('-search').fire('input');assert.ok(get('-status').textContent.startsWith('0 results'));
+get('-close').fire('click');assert.ok(!get('').open&&options.open);assert.equal(get('-grid').children.length,0);
+const beforeReopen=renders;get('-open').fire('click');assert.equal(renders-beforeReopen,Math.min(12,items.length));
+get('-close').fire('click');
+console.log('Hospital visual asset catalogue discovery, provenance, preview calls, pagination, rotation and cleanup passed (mock DOM/canvas)');
