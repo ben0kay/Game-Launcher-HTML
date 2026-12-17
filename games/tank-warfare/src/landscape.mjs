@@ -33,7 +33,7 @@ function ground(scene){
  const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(pos,3));rg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));rg.setIndex(idx);rg.computeVertexNormals();
  const dirt=groundTexture('road');dirt.wrapS=dirt.wrapT=T.RepeatWrapping;dirt.repeat.set(2,WORLD.size/640*120);
  const roadMat=new T.MeshStandardMaterial({map:dirt,alphaMap:edgeTexture(),transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.98,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- const road=new T.Mesh(rg,roadMat);road.receiveShadow=true;scene.add(road);
+ const road=new T.Mesh(rg,roadMat);road.receiveShadow=true;road.renderOrder=-2;scene.add(road);
  // Road texture repeats in the long axis; preserve that transform after optional load.
  const textureStatus=Promise.all([upgradePhotoMaterial(grassMat,'leafy_grass',repeat),upgradePhotoMaterial(roadMat,'grass_path_2',2,true).then(ok=>{if(ok){roadMat.map.repeat.set(2,WORLD.size/640*120);if(roadMat.normalMap)roadMat.normalMap.repeat.set(2,WORLD.size/640*120);}return ok;})]);
  return textureStatus;

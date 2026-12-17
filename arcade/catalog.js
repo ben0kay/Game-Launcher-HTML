@@ -13007,7 +13007,7 @@ const GAMES = [
     "guidePath": "games/tank-warfare/AGENTS.md",
     "theme": "tank-warfare",
     "updatedAt": "2026-12-17T17:48:00Z",
-    "summary": "A standalone Three.js tank exploration prototype with a deterministic 960 × 960 metre countryside, organic meadow grass, drive-through hedges, photographic terrain materials, atmospheric lighting and optional bloom. The detailed fictional tank features independent cursor-controlled turret aiming, a range reticle, arcade firing, recoil and pooled visual effects. WebGPU-first with WebGL 2 fallback. No opponents, damage or team battles yet.",
+    "summary": "A standalone Three.js tank exploration prototype with a deterministic 960 × 960 metre countryside, organic meadow grass, drive-through hedges, photographic terrain materials, atmospheric lighting and optional bloom. The detailed fictional tank features independent cursor-controlled turret aiming, a range reticle, cursor-responsive camera, synthetic engine and track audio, persistent tread marks, and arcade firing with enlarged fiery tracer and smoke effects. WebGPU-first with WebGL 2 fallback. No opponents, damage or team battles yet.",
     "infoStats": [
       {
         "value": "960 × 960 m",
@@ -13031,7 +13031,7 @@ const GAMES = [
         "title": "Free roam",
         "items": [
           "Countryside — Explore rolling hills, gravel roads, 860 trees, 360 pass-through shrubs, and 290 rocks.",
-          "Vehicle — Chamfered armour, detailed turret, animated track links and wheel assemblies, acceleration, braking, terrain pitch and roll, and static obstacle collision."
+          "Vehicle — Chamfered armour, detailed turret, animated track links and wheel assemblies, acceleration, braking, terrain pitch and roll, and static obstacle collision. Synthesized engine rumble and track chatter respond to movement; bounded tread marks follow terrain."
         ]
       },
       {
@@ -13039,7 +13039,8 @@ const GAMES = [
         "items": [
           "Drive — WASD or arrow keys, Space to brake, R to reset and Escape to pause. Touch buttons are supplied.",
           "Aim and fire — Move the cursor to traverse the turret independently; left-click fires. The rectangular reticle estimates terrain range, and a small diamond indicates actual barrel direction. Touch aim and FIRE button supported.",
-          "Camera — Right- or middle-button drag to orbit, scroll to zoom, C to centre. HUD includes speed, heading, position, minimap and measured FPS."
+          "Camera — Subtle cursor-relative chase camera shifts; Right- or middle-button drag to orbit, scroll to zoom, C to centre. HUD includes speed, heading, position, minimap and measured FPS.",
+          "Sound — Toggle engine, track and firing audio in the HUD; browser audio starts after interaction."
         ]
       },
       {
@@ -13071,8 +13072,8 @@ const GAMES = [
             "id": "tw-03",
             "title": "TW-03 — Vehicle presentation",
             "items": [
-              "Detailed tank model, independent turret aiming, terrain range reticle and pooled firing effects implemented in source.",
-              "Validate live aiming and vehicle performance, then add suspension articulation and engine/track audio."
+              "Detailed shared tank model, independent aiming, cursor-responsive camera, synthesized engine/track audio, bounded tread marks and expanded pooled firing effects implemented in source.",
+              "Validate live visuals and audio, then refine suspension and vehicle rendering LOD."
             ]
           },
           {

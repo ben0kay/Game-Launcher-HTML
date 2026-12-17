@@ -35,5 +35,5 @@ export function createAimView({camera,host,tank,reticle,marker,rangeLabel,status
    if(visible){marker.style.left=((projected.x+1)*50)+'%';marker.style.top=((1-projected.y)*50)+'%';}
   }
  }
- reset();return {pointer,update,reset};
+ reset();return {pointer,update,reset,cursor:()=>ndc};
 }

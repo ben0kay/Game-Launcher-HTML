@@ -1,12 +1,15 @@
 import * as T from 'three';
 import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=6';
 import {step,resetState,angleDelta} from './drive.mjs?v=6';
-import {createLandscape} from './landscape.mjs?v=6';
+import {createLandscape} from './landscape.mjs?v=7';
 import {createTank} from './tank.mjs?v=6';
 import {createLighting} from './rendering/lighting.mjs';
 import {createCinematic} from './rendering/cinematic.mjs?v=5';
-import {createAimView} from './vehicle/aim-view.mjs';
-import {createShotEffects} from './vehicle/shot-effects.mjs';
+import {createAimView} from './vehicle/aim-view.mjs?v=7';
+import {createShotEffects} from './vehicle/shot-effects.mjs?v=7';
+import {cursorCameraResponse} from './rendering/camera-response.mjs';
+import {createTreadMarks} from './vehicle/tread-marks.mjs';
+import {createVehicleAudio} from './vehicle/vehicle-audio.mjs';
 const $=id=>document.getElementById(id);
 import {createGraphicsSettings} from './rendering/graphics-settings.mjs';
 export async function start(){
@@ -21,6 +24,10 @@ export async function start(){
  const lighting=createLighting(scene);
  const world=createWorld(),land=createLandscape(scene,world),tank=createTank(scene);
  const effects=createShotEffects(scene),aimView=createAimView({camera,host,tank,reticle:$('aim-reticle'),marker:$('barrel-marker'),rangeLabel:$('aim-range'),statusLabel:$('aim-status')});
+ const marks=createTreadMarks(scene),audio=createVehicleAudio();
+ const soundBox=$('sound');audio.setEnabled(soundBox.checked);
+ soundBox.addEventListener('change',()=>{audio.setEnabled(soundBox.checked);if(soundBox.checked)void audio.unlock();});
+ function unlockAudio(){if(soundBox.checked)void audio.unlock().then(ok=>{if(!ok&&!audio.available()){soundBox.checked=false;soundBox.disabled=true;soundBox.closest('label').title='Audio unavailable';}});}
  let fireRequested=false;
  const cinematic=await createCinematic(renderer,scene,camera);
  let textureNote='Procedural materials';land.photoStatus.then(results=>{textureNote=results.every(Boolean)?'Photo materials':results.some(Boolean)?'Mixed materials':'Procedural materials';});
@@ -45,17 +52,17 @@ export async function start(){
  window.addEventListener('resize',graphics.requestResize);
  qualitySelect.addEventListener('change',()=>{graphics.requestQuality(qualitySelect.value);syncBloom();});
  bloomBox.addEventListener('change',()=>graphics.requestBloom(bloomBox.checked));
- function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;effects.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);}
- function pause(value){paused=value;keys.clear();fireRequested=false;drag=null;acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
+ function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;effects.reset();marks.reset();audio.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);marks.update(state);}
+ function pause(value){paused=value;audio.setPaused(value||hidden);keys.clear();fireRequested=false;drag=null;acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyR','Escape']);
- window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;}else keys.add(e.code);});
+ window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;if(!paused)unlockAudio();e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;}else keys.add(e.code);});
  document.querySelector('.actions').addEventListener('focusin',()=>keys.clear());
  window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();fireRequested=false;drag=null;});
- document.addEventListener('visibilitychange',()=>{hidden=document.hidden;keys.clear();fireRequested=false;drag=null;last=0;acc=0;});
- for(const b of document.querySelectorAll('[data-key]')){const key=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!paused){b.setPointerCapture(e.pointerId);keys.add(key);}});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(key));}
+ document.addEventListener('visibilitychange',()=>{hidden=document.hidden;audio.setPaused(paused||hidden);keys.clear();fireRequested=false;drag=null;last=0;acc=0;});
+ for(const b of document.querySelectorAll('[data-key]')){const key=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!paused){unlockAudio();b.setPointerCapture(e.pointerId);keys.add(key);}});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(key));}
  host.addEventListener('contextmenu',e=>e.preventDefault());
  host.addEventListener('pointerdown',e=>{
-  if(paused)return;
+  if(paused)return;unlockAudio();
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
   if(e.pointerType==='touch'){aimView.pointer(e.clientX,e.clientY);return;}
   if(e.button===0){e.preventDefault();aimView.pointer(e.clientX,e.clientY);fireRequested=true;return;}
@@ -67,15 +74,17 @@ export async function start(){
   aimView.pointer(e.clientX,e.clientY);
  });
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(evt,()=>{drag=null;});
- $('fire-touch').addEventListener('pointerdown',e=>{e.preventDefault();if(!paused)fireRequested=true;});
+ $('fire-touch').addEventListener('pointerdown',e=>{e.preventDefault();if(!paused){unlockAudio();fireRequested=true;}});
  host.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance+e.deltaY*.015,7,30);},{passive:false});
  $('reset').onclick=reset;$('pause').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);
  const is=(...k)=>k.some(v=>keys.has(v));
  function updateCamera(dt){
-  const a=state.yaw+orbit,b=1-Math.exp(-dt*6);if(!cameraReady)camYaw.value=a;else camYaw.value+=angleDelta(a,camYaw.value)*b;
+  const cursor=aimView.cursor(),response=cursorCameraResponse(cursor.x,cursor.y),effectiveElevation=clamp(elevation+response.elevation,.09,1.05);
+  const a=state.yaw+orbit+response.yaw,b=1-Math.exp(-dt*5);if(!cameraReady)camYaw.value=a;else camYaw.value+=angleDelta(a,camYaw.value)*b;
   const yaw=camYaw.value;target.set(state.x,tank.root.position.y+2.0,state.z);
-  desired.set(target.x-Math.sin(yaw)*Math.cos(elevation)*distance,target.y+Math.sin(elevation)*distance,target.z-Math.cos(yaw)*Math.cos(elevation)*distance);
+  desired.set(target.x-Math.sin(yaw)*Math.cos(effectiveElevation)*distance,target.y+Math.sin(effectiveElevation)*distance,target.z-Math.cos(yaw)*Math.cos(effectiveElevation)*distance);
   desired.y=Math.max(desired.y,height(desired.x,desired.z)+1.4);
+  target.y+=response.lookHeight;target.x+=Math.cos(yaw)*response.lookSide;target.z-=Math.sin(yaw)*response.lookSide;
   if(!cameraReady){camera.position.copy(desired);look.copy(target);cameraReady=true;}else{camera.position.lerp(desired,b);look.lerp(target,b);}
   camera.position.y=Math.max(camera.position.y,height(camera.position.x,camera.position.z)+1.3);camera.lookAt(look);
   lighting.follow(state.x,height(state.x,state.z),state.z);
@@ -100,7 +109,7 @@ export async function start(){
   const input={forward:is('KeyW','ArrowUp'),reverse:is('KeyS','ArrowDown'),left:is('KeyA','ArrowLeft'),right:is('KeyD','ArrowRight'),brake:is('Space')};
   let count=0;while(acc>=1/60&&count++<6){step(state,input,world,1/60);acc-=1/60;}if(count>6)acc=0;
   tank.update(state,dt);updateCamera(dt);aimView.update(dt,fireRequested);
-  if(fireRequested){fireRequested=false;if(tank.fire())effects.fire(tank,state);}
-  effects.update(dt);land.update(camera.position.x,camera.position.z);cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
+  if(fireRequested){fireRequested=false;if(tank.fire()){effects.fire(tank,state);audio.fire();}}
+  marks.update(state);audio.update(state,input,dt);effects.update(dt);land.update(camera.position.x,camera.position.z);cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
  });
 }

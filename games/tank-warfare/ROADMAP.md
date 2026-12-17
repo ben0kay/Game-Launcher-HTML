@@ -22,3 +22,6 @@ Source implementation: shared weathered vehicle meshes by material/articulation,
 
 ## TW-05 — Scalable team battles (planned)
 Target 100 total tanks at 60 FPS on measured desktop hardware, not an achieved benchmark. Profile 10/25/50/100 vehicles; establish shared assets, distance LOD, spatial indexing, staggered AI, batched vehicle rendering and shared bounded effects before adding team rules, damage and combat objectives. Keep authoritative simulation separate from rendering and measure CPU/GPU frame times.
+
+### TW-03 refinement — v0.5.1
+Source implementation: smooth cursor-relative camera yaw/elevation and look offsets, original synthesized engine/track/firing audio with Sound toggle, terrain-conforming tread marks in a 4096-stamp circular mesh buffer, enlarged fictional tracer/flash/smoke and impact visuals using bounded pools. No change to aiming rules, damage, vehicle performance or terrain layout. Pure camera and track-path checks passed; browser visuals, audio and GPU performance remain unverified.
