@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Roadmap planning only — [Major Plan 14 — Perchance Plan](ROADMAP.md#major-plan-14--perchance-plan): prioritize a reversible fixed 30 Hz simulation, then budgeted visitor intelligence/direct routing and shared-geometry crowd experiments. The existing Simplified Visitor Brain is scheduled for replacement by PERCHANCE-01, not removed yet. Astra remains independently available for comparison. All phases planned; no runtime, default-setting, save or game-version change.
+
 GUIDE-01C follow-up — v0.5.649: synchronized all six Mechanics topics and added ten missing gameplay explanations. Staff retention, medical severity/recovery, maintenance policies/crews, toilets and waste, training/entertainment/attendants, research funding/checkpoints, Prestige, fleet settings, rating weights, utilities and weather read registered defaults or asset profiles. Corrected janitor recruitment text. Existing read-only Guide layout, save format and simulation behavior remain unchanged. Exposed existing staff configuration values for read-only Guide use; aligned script and offline cache versions. Added focused source-parity checks; CI and live browser verification pending.
 
 GUIDE-01B follow-up — v0.5.648: refreshed shared tag descriptions and added 23 metadata-derived functional tags plus four missing facility classifications. Staff welfare effects now supply need tags; singular authored experience/exhibition aliases resolve to existing stable IDs. Seven Guide topic tabs reuse existing accessible navigation and display registry-derived counts and examples, including locked designs. Raw gameplay tags, service behavior and saves are unchanged; read-only tag IDs are cached per model. Added authoring/coverage checks and updated relevant legacy assertions. CI and live desktop/mobile checks pending.
@@ -3866,3 +3868,56 @@ Reduce ChatGPT and Codex context, discovery and verification overhead through co
 - Planned. Prerequisites: AI-OPT-01–06.
 - Compare matched before/after tasks: visual tweak, inspector change and visitor logic change; record available input/output/reasoning tokens, tool calls, files read, elapsed time and correctness. Distinguish measured usage from estimates and plan limits.
 - Review missed dependencies, test coverage, instruction drift and maintenance cost. Keep only proven useful instructions; report limitations and no invented savings.
+
+## Major Plan 14 — Perchance Plan
+
+**Planned — all five phases; execute only on owner request.** · `gpt-park-perchance-performance`
+
+Independent, measured performance experiments inspired by Isopark Tycoon. Replace the Simplified Visitor Brain experiment, retain Astra for comparison, and preserve the existing game and saves. Begin with fixed 30 Hz simulation, not a renderer rewrite.
+
+**Build upon the existing game rather than recreating it.** Reference: owner-supplied Isopark Tycoon standalone HTML, reviewed December 17, 2026. Its fixed 1/30-second step, 110-slot routine budget, 40 flagged updates, 6,400 preallocated records, cached flow fields and two visitor instanced meshes are design observations, not measured GPT Theme Park gains. Its urgent scan and adaptive graphics are not requirements to copy. Preserve all existing plan IDs; defer further speculative ASTRA work while testing this plan, retaining the Astra switch and prior behavior.
+
+### PERCHANCE-01 — Fixed 30 Hz simulation experiment (Codex)
+
+**Planned** · `perchance-01`
+
+- Planned. Prerequisites: None. First priority; implement only on owner request. Read the current app/runtime frame loop, visitor brain, movement, ride, staff, clock and profiler owners and relevant lessons.
+- Replace the existing Simplified Visitor Brain experimental control with a default-off Perchance Simulation (30 Hz) experiment, not a fourth brain or a second game engine. Retire both simplified entry points and their exclusive code/counters after safe transition; keep shared scheduling and provider helpers needed by other modes. Preserve original and optimized brain modes. Keep Astra installed and independently selectable; Perchance must run with Astra off, with no forced Astra default change. Retain existing diagnostics and movement/needs choices outside the experiment; restore previous choices on exit.
+- Use one existing authoritative simulation pipeline with an accumulator and fixed 1/30-second simulation steps. Render at display cadence independently. Cover visitor movement, arrivals, staff, rides and other coupled simulation owners coherently; do not simply halve movement frequency or call two competing clocks. Preserve order, park-minute conversion, elapsed-time economy/needs rates, game speed, pause, load/reset and save semantics. Audit real-time versus park-time timers and leave UI/camera/visual updates on the appropriate existing cadence. Start with original visitor intelligence and existing mechanics unchanged as far as timing permits.
+- Bound catch-up work and record dropped/deferred time, step counts, actual simulation Hz, render Hz and CPU cost; reset accumulator at pause/load/mode transitions and handle tab suspension. Interpolate previous/current poses for smooth rendering if needed using existing presentation facilities without extra simulation work or advancing gameplay. Do not claim unchanged frame-sensitive probabilities without auditing rate conversion.
+- Acceptance: default-off, live switching safe with Astra off/on, normal mode restored, no duplicate charges or admissions, correct game speed and pause behavior, saved parks load, stable lifecycle transitions. Compare warmed identical 60/30 Hz captures at 1,000/2,000/3,000 visitors (5,000 optional), same park/camera/quality and detailed profiling settings. Measure simulation CPU per second and per frame, effective Hz, missed steps, FPS, frame p95/p99, GPU time and outcome parity. No guaranteed FPS improvement.
+
+### PERCHANCE-02 — Budgeted visitor intelligence and direct routing (Codex)
+
+**Planned** · `perchance-02`
+
+- Planned. Prerequisites: PERCHANCE-01 baseline measured. Keep the same Perchance experiment; extend existing brain/activity scheduler rather than introducing a competing mode.
+- Reference Isopark's 110 routine slots per 30 Hz tick, 6,400 slots and up to 40 flagged updates (about 1.94 seconds per slot, not 110 decisions per visitor). Its urgent path scans the pool; do not copy that scan. Use active stable IDs, bounded fair round-robin/due work and an event-driven urgent queue with deduplication, priority and measured maximum delay. Start around two simulation seconds per routine visitor decision, with a configurable shared budget calibrated to active population; never silently starve visitors.
+- Keep inexpensive time-based needs integration at the simulation cadence initially; schedule heavier happiness/environment, departure, destination and other routine decisions. Cache committed destinations and route directions; use existing flow/next-hop maps on each tile without invoking full intelligence unnecessarily. Keep arrival, closure, demolition, disconnected routes, queue admission/exit, medical/security and other mandatory transitions safe. Bound route rebuild work using existing revision owners; do not invent a second pathfinder.
+- Preserve providers, access/exit contract, actual needs, purchases, queue/service behavior, staff duties and inspector consistency. Document deliberate cadence/accuracy differences. Measure routine/urgent work, queue delay, decisions, needs, route rebuilds and CPU against 01; test fair progress under churn and 3,000+ visitors.
+
+### PERCHANCE-03 — Shared-geometry instanced crowd experiment (Codex)
+
+**Planned** · `perchance-03`
+
+- Planned. Prerequisites: matched baseline from PERCHANCE-01; independent of PERCHANCE-02 so CPU and rendering gains remain attributable.
+- Reference Isopark's two shared visitor meshes (capsule body and low-poly sphere head), preallocated instance slots, per-instance colors/scales/transforms and direct matrix writes. Prototype a separate selectable lightweight crowd presentation using the existing WebGL renderer and reusable character geometry, not Three.js migration, new simulation, or replacement of the standard character assets.
+- Use separate skin/head and clothing/body geometry/color, preserve age scale, role distinctions, visibility/selection, ground/ride pose and camera correctness. Use a small bounded number of reusable instance groups with stable slot ownership and direct packed attributes; avoid per-person templates, atlas membership work and allocations on this path where possible. Keep detailed selected/POV/CCTV fallback and existing automatic/forced 2D LOD options. People rendering off still wins.
+- Compare normal, shared instancing, forced 2D and people off at identical zoom/population. Measure character triangles, draw calls, CPU preparation, uploads, GPU frame time, memory and camera movement spikes. Keep existing rendering as reversible baseline; promote only if proven.
+
+### PERCHANCE-04 — Stable records and change-only uploads (Codex if needed; ChatGPT review)
+
+**Planned** · `perchance-04`
+
+- Planned. Prerequisites: PERCHANCE-01 and PERCHANCE-03 measurements. Audit before changing allocation lifecycles; reuse existing registries, stable IDs, retained buffers and resource monitor.
+- Borrow fixed/reusable slots, dirty appearance attributes and simulation-revision-based transforms. Keep stable gameplay IDs independent of reusable render slots, handle arrivals/departures and save/load without stale references, use bounded capacity with safe growth/overflow rather than a hard 6,400 visitor cap. Avoid inactive-slot drawing/scanning where existing active indexes can be used. Do not pool all gameplay objects unless allocation profiling demonstrates benefit.
+- Upload only changed appearance data; skip unchanged transform uploads when neither simulation nor presentation pose changes. Interpolation, animated rides, selected characters and view-dependent billboard changes must still update correctly. Track instance writes, upload bytes, allocations/releases and retained capacity. Use spatial indexing/bounded neighbor queries only where existing mechanics need them; do not add collision avoidance or copy unrelated Perchance mechanics solely for performance.
+
+### PERCHANCE-05 — Matched benchmarks and decision gate (ChatGPT)
+
+**Planned** · `perchance-05`
+
+- Planned. Prerequisites: each implemented experiment has focused checks and comparable captures; benchmark after every phase, not only at the end.
+- Compare original baseline, Astra alone, Perchance alone and both together where compatible. Test fixed 30 Hz and subsequent intelligence/rendering changes independently before combined runs. Use the same warmed save, population, park time, camera zoom/pan route, viewport, graphics, simulation speed and profiler overhead; prevent automatic quality changes during comparison. Record sustained FPS, CPU/GPU p95/p99, simulation Hz, visitor decisions and latency, throughput, frame spikes and long-session resource trends at 1,000/2,000/3,000 (optional 5,000) visitors.
+- Compare needs/happiness, arrivals/departures, spending, queue/ride/service throughput, staff response and safe lifecycle transitions. Separate observed FPS from estimated work reduction. Isopark's smaller world, simple art and adaptive resolution/shadows mean its reported FPS is not an equivalent benchmark.
+- Keep Astra available as a legacy experimental comparison; do not delete its code or change its default without explicit owner approval. Retire redundant Perchance experiments only after evidence and approval. Record winning settings and regression results; no automatic roadmap completion or default promotion.
