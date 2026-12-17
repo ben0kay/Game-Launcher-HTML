@@ -1,11 +1,8 @@
 import * as T from 'three';
 import {rng,height} from '../world-data.mjs';
-import {foliageTexture,canvasTexture} from '../surface-textures.mjs?v=3';
+import {branch,card,woodyMaterials} from './woody-geometry.mjs';
 import {batch,combine} from './geometry.mjs';
 import {VEGETATION_STYLE} from './vegetation-config.mjs';
-function barkTexture(){const r=rng(102);return canvasTexture(128,256,(c,w,h)=>{c.fillStyle='#736554';c.fillRect(0,0,w,h);for(let i=0;i<210;i++){let x=r()*w,y=r()*h;c.strokeStyle=['#3b352c99','#a1947b77','#544737aa'][i%3];c.lineWidth=.5+r()*2;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+r()*7,y+35,x-4,y+70,x+r()*3,y+100);c.stroke();}},{repeat:1});}
-function branch(list,a,b,r0,r1){const delta=b.clone().sub(a);const g=new T.CylinderGeometry(r1,r0,delta.length(),7,1);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);list.push(g);}
-function card(list,center,w,h,angle,tilt){const g=new T.PlaneGeometry(w,h);g.rotateX(tilt);g.rotateY(angle);g.translate(center.x,center.y,center.z);list.push(g);}
 function treeTemplate(pine,seed){
  const r=rng(seed),wood=[],foliage=[],v=(x,y,z)=>new T.Vector3(x,y,z);
  const trunkH=pine?9.7:7.1,lean=(r()-.5)*.65;
@@ -30,8 +27,8 @@ function treeTemplate(pine,seed){
  return {wood:combine(wood),foliage:combine(foliage)};
 }
 export function createTrees(scene,world){
- const bark=new T.MeshStandardMaterial({map:barkTexture(),color:0xd4cab5,roughness:.97});
- const mats=[false,true].map(p=>new T.MeshStandardMaterial({map:foliageTexture(p),alphaTest:.43,side:T.DoubleSide,roughness:.9,emissive:0x222318,emissiveIntensity:.06}));
+ const {bark}=woodyMaterials();
+ const mats=[false,true].map(p=>woodyMaterials(p).foliage);
  for(let species=0;species<2;species++)for(let variant=0;variant<3;variant++){
   const trees=world.trees.filter((t,i)=>(t.kind==='pine'?1:0)===species&&i%3===variant);const shape=treeTemplate(!!species,79+species*41+variant*19);
   const entries=trees.map(t=>({x:t.x,y:height(t.x,t.z),z:t.z,yaw:t.yaw,sx:t.scale,sy:t.scale*VEGETATION_STYLE.treeHeight,sz:t.scale}));

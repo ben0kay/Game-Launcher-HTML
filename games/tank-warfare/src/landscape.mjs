@@ -1,8 +1,9 @@
 import * as T from 'three';
-import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs';
+import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs?v=4';
 import {canvasTexture,noise,groundTexture,edgeTexture,upgradePhotoMaterial} from './surface-textures.mjs?v=3';
-import {batch,createTrees,createGrass} from './vegetation.mjs?v=3';
-import {meadowTone,meadowCoverageTexture} from './environment/terrain-detail.mjs';
+import {batch,createTrees,createGrass,createShrubs} from './vegetation.mjs?v=4';
+import {meadowTone,meadowCoverageTexture} from './environment/terrain-detail.mjs?v=4';
+import {SUN} from './rendering/lighting.mjs';
 function ground(scene){
  // Higher resolution shared elevation surface; no changes to collision/height data.
  const g=new T.PlaneGeometry(WORLD.size,WORLD.size,384,384);g.rotateX(-Math.PI/2);
@@ -39,7 +40,7 @@ function sky(scene){
  });
  const dome=new T.Mesh(new T.SphereGeometry(1000,48,28),new T.MeshBasicMaterial({map:tex,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false}));dome.renderOrder=-10;scene.add(dome);
  const glow=canvasTexture(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff7df');g.addColorStop(.13,'#fff0d5');g.addColorStop(.17,'#fff0d5b0');g.addColorStop(.4,'#ffdf9b28');g.addColorStop(1,'#ffdf9b00');c.fillStyle=g;c.fillRect(0,0,w,h);});
- const sun=new T.Sprite(new T.SpriteMaterial({map:glow,transparent:true,depthWrite:false,fog:false,toneMapped:false}));sun.position.set(-470,290,360);sun.scale.set(105,105,1);scene.add(sun);
+ const sun=new T.Sprite(new T.SpriteMaterial({map:glow,transparent:true,depthWrite:false,fog:false,toneMapped:false}));sun.position.set(SUN.x,SUN.y,SUN.z).normalize().multiplyScalar(790);sun.scale.set(88,88,1);sun.material.color.setRGB(2.8,2.55,2.15);scene.add(sun);
 }
 function rocks(scene,world){
  const random=rng(777),n=noise(541),shape=new T.IcosahedronGeometry(1,3),a=shape.attributes.position;
@@ -54,6 +55,6 @@ function distantTerrain(scene){
  g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();scene.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1})));
 }
 export function createLandscape(scene,world){
- const photoStatus=ground(scene);sky(scene);distantTerrain(scene);rocks(scene,world);createTrees(scene,world);const grass=createGrass(scene);
+ const photoStatus=ground(scene);sky(scene);distantTerrain(scene);rocks(scene,world);createTrees(scene,world);createShrubs(scene,world);const grass=createGrass(scene);
  return {photoStatus,update(x,z,prime=false){grass.update(x,z,prime);},setQuality(q){grass.setQuality(q);},useStaticGrass(){grass.useStaticFallback();},animatedGrass:()=>grass.animated(),grassStats:()=>grass.stats()};
 }

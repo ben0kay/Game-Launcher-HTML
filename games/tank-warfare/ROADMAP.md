@@ -10,3 +10,6 @@ Add additional authored training terrain layouts, reusable map definitions and n
 
 ### TW-02 refinement — v0.3.0
 Source implementation: opaque curved blade meshes, r180 TSL wind and distance fade, full-map coarse grass cell data and bounded near-cell pool, muted vegetation, +18% tree height and meadow macro coverage. Road mesh/material code retained. Deterministic placements, prefix stability, road exclusion and sampled cell budgets checked in JS. Browser shader compilation, FPS and visual comparison remain outstanding. Static blade fallback provided.
+
+### TW-02 refinement — v0.4.0
+Source implementation: optional native r180 bloom with direct-render fallback, world-aligned sun disc and directional light, texel-aligned shadow camera, continuous meadow habitat sampling, 220 pass-through shrubs in 12 hedgerows and 27 thickets, and 75 rocks enlarged 20%. Shrubs expose stable IDs and querySoftVegetation for later gameplay; no concealment or destruction mechanics yet. Road mesh and tank model preserved. Pure data checks passed; live GPU/postprocessing, browser FPS and visual results remain unverified.

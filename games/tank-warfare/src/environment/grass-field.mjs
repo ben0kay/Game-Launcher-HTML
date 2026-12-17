@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {WORLD} from '../world-data.mjs';
 import {VEGETATION_STYLE as V,GRASS_PROFILES} from './vegetation-config.mjs';
-import {sampleGrassCell,grassPlan,cellDistance,cellKey} from './grass-data.mjs';
+import {sampleGrassCell,grassPlan,cellDistance,cellKey} from './grass-data.mjs?v=4';
 import {createGrassGeometry} from './grass-geometry.mjs';
 import {createGrassMaterial} from './grass-material.mjs';
 // Static coarse coverage for the entire map plus a bounded, reusable high

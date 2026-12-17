@@ -1,3 +1,4 @@
+import {createShrubField} from './environment/shrub-data.mjs';
 // DOM-free deterministic terrain, obstacle and world contracts. Metres, +Y up, +Z forward.
 export const WORLD=Object.freeze({size:640,limit:310,seed:27183,spawn:{x:0,z:0},cells:16});
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -25,9 +26,12 @@ export function createWorld(){
   const item={x,z,scale:.68+random()*.9,yaw:random()*Math.PI*2,kind:random()<.35?'pine':'oak'};trees.push(item);add(item,.65*item.scale);
  }
  for(let i=0;i<1200&&rocks.length<170;i++){
-  const x=(random()-.5)*610,z=(random()-.5)*610,scale=.45+random()*2.1;
+  const x=(random()-.5)*610,z=(random()-.5)*610,baseScale=.45+random()*2.1;
+  const scale=baseScale<=1.25?baseScale*1.2:baseScale;
   if(roadDistance(x,z)<8||Math.hypot(x,z)<20||near(x,z,scale*1.3))continue;
-  const item={x,z,scale,yaw:random()*Math.PI*2};rocks.push(item);add(item,scale*.78);
+  const item={x,z,scale,baseScale,yaw:random()*Math.PI*2};rocks.push(item);add(item,scale*.78);
  }
- return {trees,rocks,blocked:(x,z,r=1.85)=>Math.abs(x)>WORLD.limit-r||Math.abs(z)>WORLD.limit-r||near(x,z,r)};
+ const blocked=(x,z,r=1.85)=>Math.abs(x)>WORLD.limit-r||Math.abs(z)>WORLD.limit-r||near(x,z,r);
+ const shrubs=createShrubField({size:WORLD.size,seed:WORLD.seed,rng,roadX,roadDistance,blocked});
+ return {trees,rocks,shrubs:shrubs.items,querySoftVegetation:shrubs.query,blocked};
 }

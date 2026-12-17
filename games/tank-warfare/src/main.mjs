@@ -1,8 +1,10 @@
 import * as T from 'three';
-import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs';
+import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=4';
 import {step,resetState,angleDelta} from './drive.mjs';
-import {createLandscape} from './landscape.mjs?v=3';
+import {createLandscape} from './landscape.mjs?v=4';
 import {createTank} from './tank.mjs';
+import {createLighting} from './rendering/lighting.mjs';
+import {createCinematic} from './rendering/cinematic.mjs';
 const $=id=>document.getElementById(id);
 const QUALITY={low:{ratio:.75,shadows:false},medium:{ratio:1,shadows:true},high:{ratio:1.4,shadows:true}};
 export async function start(){
@@ -14,10 +16,9 @@ export async function start(){
  const backend=renderer.backend?.isWebGPUBackend?'WebGPU':renderer.backend?.isWebGLBackend?'WebGL 2':'Three.js';
  const scene=new T.Scene();scene.background=new T.Color(0xc4cbbb);scene.fog=new T.FogExp2(0xc0ccd0,.00235);
  const camera=new T.PerspectiveCamera(57,1,.15,1400);
- const hemi=new T.HemisphereLight(0xd4e5f7,0x716653,1.27);scene.add(hemi);
- const sun=new T.DirectionalLight(0xffe1ba,3.35);sun.position.set(-55,34,42);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
- Object.assign(sun.shadow.camera,{left:-44,right:44,top:44,bottom:-44,near:.5,far:180});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00015;sun.shadow.normalBias=.065;
+ const lighting=createLighting(scene);
  const world=createWorld(),land=createLandscape(scene,world),tank=createTank(scene);
+ const cinematic=await createCinematic(renderer,scene,camera);
  let textureNote='Procedural materials';land.photoStatus.then(results=>{textureNote=results.every(Boolean)?'Photo materials':results.some(Boolean)?'Mixed materials':'Procedural materials';});
  let state=resetState(),keys=new Set(),paused=false,hidden=document.hidden,orbit=0,elevation=.36,distance=13,drag=null,acc=0,last=0,hudTime=0,frames=0,frameTime=0;
  const target=new T.Vector3(),desired=new T.Vector3(),look=new T.Vector3(),camYaw={value:0};let cameraReady=false;
@@ -26,8 +27,8 @@ export async function start(){
  for(let j=0;j<144;j+=3)for(let i=0;i<144;i+=3){const h=height((72-i)/scale,(72-j)/scale);mc.fillStyle='rgb('+Math.round(49+h*.9)+','+Math.round(70+h*.8)+','+Math.round(46+h*.7)+')';mc.fillRect(i,j,3,3);}
  mc.beginPath();for(let z=-320;z<=320;z+=4){const x=mx(roadX(z)),y=mz(z);if(z===-320)mc.moveTo(x,y);else mc.lineTo(x,y);}mc.strokeStyle='#baad82';mc.lineWidth=2;mc.stroke();mc.fillStyle='#243c26';for(const t of world.trees)mc.fillRect(mx(t.x),mz(t.z),1,1);
  function resize(){const p=QUALITY[$('quality').value]||QUALITY.high;renderer.setPixelRatio(Math.min(p.ratio,window.devicePixelRatio||1));renderer.setSize(host.clientWidth,host.clientHeight);camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();}
- function quality(){const q=$('quality').value;const p=QUALITY[q]||QUALITY.high;renderer.shadowMap.enabled=p.shadows;sun.castShadow=p.shadows;land.setQuality(q);land.update(camera.position.x,camera.position.z,true);resize();}
- if(matchMedia('(pointer:coarse)').matches||backend==='WebGL 2')$('quality').value='medium';quality();window.addEventListener('resize',resize);$('quality').addEventListener('change',quality);
+ function quality(){const q=$('quality').value;const p=QUALITY[q]||QUALITY.high;renderer.shadowMap.enabled=p.shadows;lighting.setQuality(q);cinematic.configure(q,$('bloom').checked);land.setQuality(q);land.update(camera.position.x,camera.position.z,true);resize();}
+ if(matchMedia('(pointer:coarse)').matches||backend==='WebGL 2')$('quality').value='medium';quality();window.addEventListener('resize',resize);$('quality').addEventListener('change',quality);$('bloom').addEventListener('change',()=>cinematic.configure($('quality').value,$('bloom').checked));
  function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();tank.update(state);updateCamera(1);land.update(camera.position.x,camera.position.z,true);}
  function pause(value){paused=value;keys.clear();acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyR','Escape']);
@@ -48,13 +49,13 @@ export async function start(){
   desired.y=Math.max(desired.y,height(desired.x,desired.z)+1.4);
   if(!cameraReady){camera.position.copy(desired);look.copy(target);cameraReady=true;}else{camera.position.lerp(desired,b);look.lerp(target,b);}
   camera.position.y=Math.max(camera.position.y,height(camera.position.x,camera.position.z)+1.3);camera.lookAt(look);
-  sun.target.position.set(state.x,0,state.z);sun.position.set(state.x-55,34,state.z+42);sun.target.updateMatrixWorld();
+  lighting.follow(state.x,height(state.x,state.z),state.z);
  }
  function hud(){
   $('speed').textContent=Math.round(Math.abs(state.speed)*3.6);const deg=(360-state.yaw*180/Math.PI+360)%360;
   $('heading').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]+' · '+Math.round(deg)%360+'°';
   $('position').textContent=Math.round(state.x)+' / '+Math.round(state.z)+' m';
-  $('performance').textContent=backend+' · '+(frameTime?Math.round(frames/frameTime):'—')+' FPS · '+textureNote+' · '+(land.animatedGrass()?'Wind grass':'Static grass');
+  $('performance').textContent=backend+' · '+(frameTime?Math.round(frames/frameTime):'—')+' FPS · '+textureNote+' · '+(land.animatedGrass()?'Wind grass':'Static grass')+' · '+cinematic.status();
   ctx.clearRect(0,0,144,144);ctx.drawImage(mapBase,0,0);ctx.save();ctx.translate(mx(state.x),mz(state.z));ctx.rotate(-state.yaw);ctx.fillStyle='#f6e2a6';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,3);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();
   frames=0;frameTime=0;
  }
@@ -62,12 +63,12 @@ export async function start(){
  // Compile both renderer backends through their shared node pipeline. If the
  // device rejects the wind shader, retain full-map static blade geometry.
  try{await renderer.compileAsync(scene,camera);}catch(error){console.warn('Grass shader preflight failed; using static blades.',error);land.useStaticGrass();land.update(camera.position.x,camera.position.z,true);await renderer.compileAsync(scene,camera);}
- renderer.render(scene,camera);$('status').hidden=true;hud();
+ cinematic.render();$('status').hidden=true;hud();
  renderer.setAnimationLoop(time=>{
   if(hidden||paused){last=0;return;}
   const elapsed=last?Math.max(0,(time-last)/1000):1/60;last=time;const dt=Math.min(.1,elapsed);acc+=dt;
   const input={forward:is('KeyW','ArrowUp'),reverse:is('KeyS','ArrowDown'),left:is('KeyA','ArrowLeft'),right:is('KeyD','ArrowRight'),brake:is('Space')};
   let count=0;while(acc>=1/60&&count++<6){step(state,input,world,1/60);acc-=1/60;}if(count>6)acc=0;
-  tank.update(state,dt);updateCamera(dt);land.update(camera.position.x,camera.position.z);renderer.render(scene,camera);frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
+  tank.update(state,dt);updateCamera(dt);land.update(camera.position.x,camera.position.z);cinematic.render();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
  });
 }
