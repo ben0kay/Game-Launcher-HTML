@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=4';
 import {step,resetState,angleDelta} from './drive.mjs';
-import {createLandscape} from './landscape.mjs?v=4';
+import {createLandscape} from './landscape.mjs?v=5';
 import {createTank} from './tank.mjs';
 import {createLighting} from './rendering/lighting.mjs';
-import {createCinematic} from './rendering/cinematic.mjs';
+import {createCinematic} from './rendering/cinematic.mjs?v=5';
 const $=id=>document.getElementById(id);
-const QUALITY={low:{ratio:.75,shadows:false},medium:{ratio:1,shadows:true},high:{ratio:1.4,shadows:true}};
+import {createGraphicsSettings} from './rendering/graphics-settings.mjs';
 export async function start(){
  const host=$('world'),query=new URLSearchParams(location.search);
  let renderer;
@@ -26,13 +26,26 @@ export async function start(){
  const scale=144/WORLD.size;const mx=x=>72-x*scale,mz=z=>72-z*scale;
  for(let j=0;j<144;j+=3)for(let i=0;i<144;i+=3){const h=height((72-i)/scale,(72-j)/scale);mc.fillStyle='rgb('+Math.round(49+h*.9)+','+Math.round(70+h*.8)+','+Math.round(46+h*.7)+')';mc.fillRect(i,j,3,3);}
  mc.beginPath();for(let z=-320;z<=320;z+=4){const x=mx(roadX(z)),y=mz(z);if(z===-320)mc.moveTo(x,y);else mc.lineTo(x,y);}mc.strokeStyle='#baad82';mc.lineWidth=2;mc.stroke();mc.fillStyle='#243c26';for(const t of world.trees)mc.fillRect(mx(t.x),mz(t.z),1,1);
- function resize(){const p=QUALITY[$('quality').value]||QUALITY.high;renderer.setPixelRatio(Math.min(p.ratio,window.devicePixelRatio||1));renderer.setSize(host.clientWidth,host.clientHeight);camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();}
- function quality(){const q=$('quality').value;const p=QUALITY[q]||QUALITY.high;renderer.shadowMap.enabled=p.shadows;lighting.setQuality(q);cinematic.configure(q,$('bloom').checked);land.setQuality(q);land.update(camera.position.x,camera.position.z,true);resize();}
- if(matchMedia('(pointer:coarse)').matches||backend==='WebGL 2')$('quality').value='medium';quality();window.addEventListener('resize',resize);$('quality').addEventListener('change',quality);$('bloom').addEventListener('change',()=>cinematic.configure($('quality').value,$('bloom').checked));
+ const graphics=createGraphicsSettings({renderer,camera,host,lighting,land,cinematic,deviceRatio:()=>window.devicePixelRatio});
+ const qualitySelect=$('quality'),bloomBox=$('bloom'),bloomLabel=bloomBox.closest('label');
+ function syncBloom(){
+  const unavailable=!cinematic.available(),low=graphics.quality()==='low';
+  const disabled=unavailable||low,checked=!disabled&&graphics.bloomRequested();
+  if(bloomBox.disabled!==disabled)bloomBox.disabled=disabled;
+  if(bloomBox.checked!==checked)bloomBox.checked=checked;
+  const title=unavailable?'Bloom unavailable on this renderer':low?'Bloom requires Medium or High graphics':'Toggle cinematic bloom';
+  if(bloomLabel.title!==title)bloomLabel.title=title;
+ }
+ if(matchMedia('(pointer:coarse)').matches||backend==='WebGL 2')qualitySelect.value='medium';
+ graphics.requestQuality(qualitySelect.value);graphics.requestBloom(bloomBox.checked);graphics.flush();syncBloom();
+ window.addEventListener('resize',graphics.requestResize);
+ qualitySelect.addEventListener('change',()=>{graphics.requestQuality(qualitySelect.value);syncBloom();});
+ bloomBox.addEventListener('change',()=>graphics.requestBloom(bloomBox.checked));
  function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();tank.update(state);updateCamera(1);land.update(camera.position.x,camera.position.z,true);}
  function pause(value){paused=value;keys.clear();acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyR','Escape']);
- window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;}else keys.add(e.code);});
+ window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;}else keys.add(e.code);});
+ document.querySelector('.actions').addEventListener('focusin',()=>keys.clear());
  window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
  document.addEventListener('visibilitychange',()=>{hidden=document.hidden;keys.clear();last=0;acc=0;});
  for(const b of document.querySelectorAll('[data-key]')){const key=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!paused){b.setPointerCapture(e.pointerId);keys.add(key);}});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(key));}
@@ -63,12 +76,13 @@ export async function start(){
  // Compile both renderer backends through their shared node pipeline. If the
  // device rejects the wind shader, retain full-map static blade geometry.
  try{await renderer.compileAsync(scene,camera);}catch(error){console.warn('Grass shader preflight failed; using static blades.',error);land.useStaticGrass();land.update(camera.position.x,camera.position.z,true);await renderer.compileAsync(scene,camera);}
- cinematic.render();$('status').hidden=true;hud();
+ cinematic.render();syncBloom();$('status').hidden=true;hud();
  renderer.setAnimationLoop(time=>{
   if(hidden||paused){last=0;return;}
+  if(graphics.flush())syncBloom();
   const elapsed=last?Math.max(0,(time-last)/1000):1/60;last=time;const dt=Math.min(.1,elapsed);acc+=dt;
   const input={forward:is('KeyW','ArrowUp'),reverse:is('KeyS','ArrowDown'),left:is('KeyA','ArrowLeft'),right:is('KeyD','ArrowRight'),brake:is('Space')};
   let count=0;while(acc>=1/60&&count++<6){step(state,input,world,1/60);acc-=1/60;}if(count>6)acc=0;
-  tank.update(state,dt);updateCamera(dt);land.update(camera.position.x,camera.position.z);cinematic.render();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
+  tank.update(state,dt);updateCamera(dt);land.update(camera.position.x,camera.position.z);cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
  });
 }

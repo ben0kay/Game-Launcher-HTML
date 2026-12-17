@@ -12,7 +12,7 @@ export function createGrass(scene){
  const geo={near:createGrassGeometry('near'),far:createGrassGeometry('far')};
  const mats={near:createGrassMaterial('near'),far:createGrassMaterial('far')};
  const near=[],far=new Map(),active=new Map(),dummy=new T.Object3D(),color=new T.Color();
- let quality='high',profile=GRASS_PROFILES.high,lastX=Infinity,lastZ=Infinity,plan=null,queue=[],staticMode=!mats.near.animated||!mats.far.animated;
+ let quality='high',profile=GRASS_PROFILES.high,lastX=Infinity,lastZ=Infinity,plan=null,queue=[],profileDirty=true,staticMode=!mats.near.animated||!mats.far.animated;
  function meshFor(layer,capacity){
   const mesh=new T.InstancedMesh(geo[layer],mats[layer].material,capacity);
   mesh.count=0;mesh.visible=false;mesh.castShadow=false;mesh.receiveShadow=true;
@@ -36,7 +36,7 @@ export function createGrass(scene){
  const limit=Math.ceil(WORLD.size/2/V.farCell);
  for(let cz=-limit;cz<limit;cz++)for(let cx=-limit;cx<limit;cx++){const slot=meshFor('far',V.farCapacity);fill(slot,cx,cz,'far');far.set(slot.key,slot);}
  function refresh(x,z,prime=false){
-  lastX=x;lastZ=z;plan=grassPlan(x,z,quality);
+  lastX=x;lastZ=z;profileDirty=false;plan=grassPlan(x,z,quality);
   const wantNear=new Set(staticMode?[]:plan.near.map(c=>c.key)),wantFar=new Set(plan.far.map(c=>c.key));
   for(const [key,slot] of active){if(!wantNear.has(key)){slot.key=null;slot.mesh.visible=false;active.delete(key);}else{count(slot,'near');slot.mesh.visible=cellDistance(slot.cx,slot.cz,V.nearCell,x,z)<=profile.nearEnd+V.updateDistance;}}
   for(const [key,slot] of far){count(slot,'far');slot.mesh.visible=slot.mesh.count>0&&(staticMode||wantFar.has(key));}
@@ -51,10 +51,10 @@ export function createGrass(scene){
  }
  function update(x,z,prime=false){
   const delta=Math.hypot(x-lastX,z-lastZ);
-  if(prime||delta>=V.updateDistance)refresh(x,z,prime||delta>V.nearCell*2);
+  if(prime||profileDirty||delta>=V.updateDistance)refresh(x,z,prime||delta>V.nearCell*2);
   if(queue.length)drain(x,z,3);
  }
- function setQuality(q){quality=GRASS_PROFILES[q]?q:'medium';profile=GRASS_PROFILES[quality];mats.near.setProfile(profile);mats.far.setProfile(profile);lastX=Infinity;}
+ function setQuality(q){const next=GRASS_PROFILES[q]?q:'medium';if(next===quality&&!profileDirty)return;quality=next;profile=GRASS_PROFILES[quality];mats.near.setProfile(profile);mats.far.setProfile(profile);profileDirty=true;}
  function useStaticFallback(){staticMode=true;for(const slot of near)slot.mesh.material=mats.near.fallback;for(const slot of far.values())slot.mesh.material=mats.far.fallback;lastX=Infinity;}
  if(staticMode)useStaticFallback();
  setQuality('high');

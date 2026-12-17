@@ -41,3 +41,9 @@ Read this file before starting repository changes. Record resolved regressions h
 - **Cause:** Compass clearance measured the entire bottom footer, which contains inspectors and catalogue panels, rather than its fixed navigation controls.
 - **Fix:** Measure only visible bottom controls during normal play; preserve active placement clearance. Keep camera HUD separate from panel geometry.
 - **Prevention:** Regression fixture changes footer height without changing toolbar bounds and verifies no compass position write. Check inspector open/close at desktop and mobile widths.
+
+## LL-006 — Tank Warfare HUD input excluded from pointer events
+
+- **Code correction:** 2026-12-17, Tank Warfare v0.4.1; live browser verification pending.
+- **Cause:** HUD disables pointer events globally, while its whitelist covered only buttons, links and selects, not the newly added bloom checkbox or its label.
+- **Prevention:** Action panel accepts pointer events; native form input focus bypasses driving shortcuts. Test pointer/label clicks and keyboard activation whenever adding a HUD input. Keep expensive graphics changes at frame boundaries and avoid forced vegetation priming during quality changes.

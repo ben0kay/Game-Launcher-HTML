@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs?v=4';
 import {canvasTexture,noise,groundTexture,edgeTexture,upgradePhotoMaterial} from './surface-textures.mjs?v=3';
-import {batch,createTrees,createGrass,createShrubs} from './vegetation.mjs?v=4';
+import {batch,createTrees,createGrass,createShrubs} from './vegetation.mjs?v=5';
 import {meadowTone,meadowCoverageTexture} from './environment/terrain-detail.mjs?v=4';
 import {SUN} from './rendering/lighting.mjs';
 function ground(scene){

@@ -13,3 +13,6 @@ Source implementation: opaque curved blade meshes, r180 TSL wind and distance fa
 
 ### TW-02 refinement — v0.4.0
 Source implementation: optional native r180 bloom with direct-render fallback, world-aligned sun disc and directional light, texel-aligned shadow camera, continuous meadow habitat sampling, 220 pass-through shrubs in 12 hedgerows and 27 thickets, and 75 rocks enlarged 20%. Shrubs expose stable IDs and querySoftVegetation for later gameplay; no concealment or destruction mechanics yet. Road mesh and tank model preserved. Pure data checks passed; live GPU/postprocessing, browser FPS and visual results remain unverified.
+
+### TW-02 maintenance — v0.4.1
+Fixed HUD pointer-event exclusion of the bloom checkbox/label; added a frame-boundary graphics settings coordinator, one drawing-buffer resize per changed size/DPR, staged grass quality transitions, and explicit low/unavailable bloom state. Browser/GPU verification remains pending.

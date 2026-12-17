@@ -13006,7 +13006,7 @@ const GAMES = [
     "roadmapPath": "games/tank-warfare/ROADMAP.md",
     "guidePath": "games/tank-warfare/AGENTS.md",
     "theme": "tank-warfare",
-    "updatedAt": "2026-12-17T16:30:00Z",
+    "updatedAt": "2026-12-17T16:48:00Z",
     "summary": "A standalone Three.js vehicle exploration prototype with a deterministic 640 × 640 metre countryside, taller muted branch-and-leaf trees, organic meadow grass, drive-through hedges, larger rocks and optional cinematic bloom, feathered dirt roads, atmospheric haze, animated tracks and a terrain-following tank. Optional CC0 photographic ground and normal maps load from Poly Haven with procedural fallback. Drive freely, orbit the camera and compare graphics presets; no combat, enemies or missions. WebGPU-first with WebGL 2 fallback.",
     "infoStats": [
       {
@@ -13048,7 +13048,7 @@ const GAMES = [
           "Three.js — WebGPU-first renderer with WebGL 2 fallback, optional Poly Haven photographic terrain materials, procedural fallback textures, instanced foliage, directional shadows and atmospheric fog.",
           "Graphics — Low, Medium and High presets with bounded grass density and ranges of up to 150, 205 and 260 metres respectively, plus a static-geometry fallback. Network required for the pinned Three.js dependency; optional photo materials may fall back if unavailable.",
           "Prototype — Free exploration only; no combat, progression or save system.",
-          "Cinematic lighting — Optional native Three.js bloom, aligned sunlight and sky disc, refined directional shadows and direct-render fallback. Low quality disables bloom."
+          "Cinematic lighting — Optional native Three.js bloom, aligned sunlight and sky disc, refined directional shadows and direct-render fallback. Low quality disables bloom. Bloom controls reflect renderer availability; quality changes are applied at frame boundaries."
         ]
       }
     ],
