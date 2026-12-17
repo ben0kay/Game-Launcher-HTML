@@ -227,7 +227,7 @@ const ParkPerformance=(()=>{
   for(const [key,label] of Object.entries(flagLabels)){
    const row=el('label'),check=el('input');check.type='checkbox';check.checked=flags[key];checks[key]=check;
    if(key==='astraOptimization'){row.style.gridColumn='1/-1';check.title='Master A/B switch for all implemented ASTRA-PERF runtime optimizations. Off restores their original behavior; profiler diagnostics remain available.';}
-   if(key==='force2DCrowd')check.title='Force the existing two-triangle crowd markers at any orthographic zoom, independent of Astra and Character LOD. Selected people retain detail; POV and CCTV remain unchanged. Rendering only; no simulation changes.';
+   if(key==='force2DCrowd')check.title='Force the existing three-triangle crowd markers at any orthographic zoom, independent of Astra and Character LOD. Selected people retain detail; POV and CCTV remain unchanged. Rendering only; no simulation changes.';
    if(key==='straightRideWaypoints')check.title='Experimental, default off. With Astra on, continue straight towards a ride between five-tile decision checkpoints. Physical tile arrivals and live ride eligibility remain unchanged.';
    if(key==='simulationMechanicsProfiling'){check.disabled=!Mechanics;check.title='Temporary diagnostic capture: sampled visitor and exact staff scopes, no gameplay changes. Applies at the next Record 10s.';}
    check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;if(key==='astraOptimization')displayBrain();invalidate()});row.append(check,el('span',label));toggles.append(row);

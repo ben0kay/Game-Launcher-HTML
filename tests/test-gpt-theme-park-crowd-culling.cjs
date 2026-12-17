@@ -37,21 +37,26 @@ people.splice(1,1);renderer.upload(people,true,false,null,true,near);people.push
 assert.equal(C.characterRadius({scale:.72}),2.5);assert.equal(C.characterRadius({scale:2}),5);
 console.log('Crowd culling: orthographic shader parity, viewport edges, orbit, elevated poses, cache, toggles and zero uploads passed.');
 
- // RED-CROWD overview: two triangles, no per-person frustum/atlas work.
+ // RED-CROWD overview: three triangles, no per-person frustum/atlas work.
  {
   let builds=0,poses=0,prepares=0,uploaded;
   const T={create(){return {guestTemplate(){builds++;return new Float32Array(30).fill(.1)},prune(){},clear(){}}}};
   const r=C.create({createBuffer:()=>({}),bufferUpload(_b,data){uploaded=new Float32Array(data.slice().buffer)}},0,{},T,B);
   const b={rx:1,rz:0,ux:0,uy:1,uz:0,nx:0,ny:0,nz:1,minW:.5,minH:.75};
-  const g=[{...base,id:1,x:0,shirt:'#ff0000'},{...base,id:2,x:10,shirt:'#00ff00'},{...base,id:3,x:5,hidden:true}];
+  const g=[{...base,id:1,x:0,shirt:'#ff0000',hair:'#ffffff',appearance:{hairColor:'#0000ff'}},{...base,id:2,x:10,shirt:'#00ff00',hair:'#ffff00'},{...base,id:3,x:5,hidden:true}];
   const gpu={prepare(ps,ts,a,w,p,changed){prepares++;if(prepares===1)assert(changed);return new Set(ps)},atlasBytes:1024,budget:2048};
   const pos=g=>{poses++;return g},never=()=>{throw Error('Unexpected individual frustum')};
   const counters={},prof={mark:()=>0,end(){},count(k,v){counters[k]=v}};
   const render=(selected=[])=>r.upload(g,false,true,prof,true,never,gpu,{billboard:b,selected},null,pos);
-  assert.equal(render().count,12);assert.equal(builds,0);assert.equal(prepares,0);assert.equal(poses,2);assert.equal(counters.lodUltraPeople,2);assert.equal(counters.characterTriangles,4);assert.equal(uploaded[3],1);assert.equal(uploaded[4],0);assert.equal(uploaded[6*7+4],1);
+  assert.equal(render().count,18);assert.equal(builds,0);assert.equal(prepares,0);assert.equal(poses,2);assert.equal(counters.lodUltraPeople,2);assert.equal(counters.lodUltraTriangles,6);assert.equal(counters.characterTriangles,6);assert.equal(uploaded[3],1);assert.equal(uploaded[4],0);assert.equal(uploaded[9*7+4],1);
+  for(let j=6;j<9;j++)assert.deepEqual(Array.from(uploaded.slice(j*7+3,j*7+6)),[0,0,1]);
+  for(let j=15;j<18;j++)assert.deepEqual(Array.from(uploaded.slice(j*7+3,j*7+6)),[1,1,0]);
+  assert.deepEqual(Array.from(uploaded.slice(6*7,6*7+3)),Array.from(uploaded.slice(5*7,5*7+3)));
+  assert.deepEqual(Array.from(uploaded.slice(7*7,7*7+3)),Array.from(uploaded.slice(2*7,2*7+3)));
+  assert(uploaded[8*7+1]>uploaded[7*7+1]);
   for(let i=0;i<uploaded.length;i++)if(i%7!==6)assert(Number.isFinite(uploaded[i]));
   assert.deepEqual(Array.from(uploaded.slice(0,3)),Array.from(uploaded.slice(3*7,3*7+3)));
-  assert.equal(render([1]).count,9);assert.equal(builds,1);assert.equal(counters.lodUltraPeople,1);assert.equal(counters.lodHighPeople,1);
+  assert.equal(render([1]).count,12);assert.equal(builds,1);assert.equal(counters.lodUltraPeople,1);assert.equal(counters.lodHighPeople,1);assert.equal(counters.lodUltraTriangles,3);assert.equal(counters.characterTriangles,4);
   r.upload(g,false,false,null,true,null,gpu,null,null,pos);assert.equal(prepares,1);
   poses=0;r.upload(g,false,false,null,true,null,gpu,null,null,pos);assert.equal(poses,0);
   assert(C.overviewDetail(4.5));assert(!C.overviewDetail(4.5001));

@@ -146,7 +146,7 @@ const ParkCrowdRenderer=(()=>{
   }
  }
  // The overview bypasses mesh resolution, atlas preparation and per-person
- // frustum math. The world shader clips the tiny opaque quads at screen edges.
+ // frustum math. The world shader clips the three-triangle markers at screen edges.
  // Selected people retain their regular high-detail mesh in the same buffer.
  function uploadOverview(guests,animate,directional,prof,gpu,lod,hiddenId,pose,minute,entertainment){
   const mark=prof?.mark(),packMark=prof?.mark(),b=lod.billboard,gs=gpuStride;
@@ -154,7 +154,7 @@ const ParkCrowdRenderer=(()=>{
   people.length=templates.length=0;
   let changed=active.size!==guests.length,eligible=0,markers=0,selectedCount=0;
   const selected=lod.selected?.some(id=>id!=null)?lod.selected:null;
-  const capacity=guests.length*6*gs;
+  const capacity=guests.length*9*gs;
   if(crowdData.length<capacity){crowdData=new Float32Array(Math.max(capacity,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
   const bits=new Uint32Array(crowdData.buffer);
   let normal=0;
@@ -181,6 +181,15 @@ const ParkCrowdRenderer=(()=>{
     crowdData[o]=x+side*rx+vertical*ux;crowdData[o+1]=y+vertical*uy;crowdData[o+2]=z+side*rz+vertical*uz;
     crowdData[o+3]=red;crowdData[o+4]=green;crowdData[o+5]=blue;bits[o+6]=normal;o+=gs;
    }
+   // One matching-winding triangle above the clothing quad; actual hair colour.
+   const hair=g.appearance?.hairColor??g.hair;
+   const hairParsed=typeof hair==='string'&&hair.length===7&&hair[0]==='#'?parseInt(hair.slice(1),16):NaN;
+   const hairRgb=Number.isFinite(hairParsed)?hairParsed:0x4d392f,hr=(hairRgb>>>16&255)/255,hg=(hairRgb>>>8&255)/255,hb=(hairRgb&255)/255;
+   for(let j=0;j<3;j++){
+    const side=j===0?-1:j===1?1:0,vertical=j===2?1.5:1;
+    crowdData[o]=x+side*rx+vertical*ux;crowdData[o+1]=y+vertical*uy;crowdData[o+2]=z+side*rz+vertical*uz;
+    crowdData[o+3]=hr;crowdData[o+4]=hg;crowdData[o+5]=hb;bits[o+6]=normal;o+=gs;
+   }
    markers++;
   }
   if(changed){const reconcileMark=prof?.mark();active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.end('crowdReconcile',reconcileMark);prof?.count('crowdPopulationChanges',1);prof?.simulation?.count('visitor.cache-reconciliations')}
@@ -188,7 +197,7 @@ const ParkCrowdRenderer=(()=>{
   if(count>crowdData.length){const next=new Float32Array(Math.max(count,crowdData.length*2));new Uint32Array(next.buffer).set(bits.subarray(0,o));crowdData=next;crowdBytes=new Uint8Array(next.buffer)}
   if(selectedCount)packOptimized(people,templates,animate,directional,pose,o);
   prof?.count('eligiblePeople',eligible);prof?.count('visiblePeople',markers+people.length);prof?.count('culledPeople',0);
-  prof?.count('lodUltraPeople',markers);prof?.count('lodUltraTriangles',markers*2);
+  prof?.count('lodUltraPeople',markers);prof?.count('lodUltraTriangles',markers*3);
   prof?.count('lodHighPeople',people.length);prof?.count('lodHighTriangles',selectedCount/gs/3);
   prof?.count('characterTriangles',count/gs/3);prof?.count('cpuInstances',markers+people.length);
   prof?.count('gpuAtlasBytes',gpu?.atlasBytes??0);prof?.count('gpuAtlasBudgetBytes',gpu?.budget??0);
