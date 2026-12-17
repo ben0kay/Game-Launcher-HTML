@@ -180,4 +180,118 @@ for(const mode of ['original','optimized']){
  near(g.visitTime,before+1);
 }
 
-console.log('Visitor brain: 5 Hz cadence, time weighting, event flushes, managed thoughts, purchases, recovery, closure, stable cleanup, pause, speed, live switches and saves.');
+{
+ const f=fixture({capacity:120});
+ const guests=f.parkGuests(),counts={},peak={};
+ const prof={recording:true,mark:()=>0,end(){},
+  count(k,v){counts[k]=(counts[k]??0)+v;},
+  peak(k,v){peak[k]=Math.max(peak[k]??0,v);}
+ };
+ const initial=guests[0].thirst;
+ for(let frame=0;frame<600;frame++)f.tick(1/60,'simplified',false,prof);
+ assert.equal(counts.simplifiedIntelligenceUpdates,guests.length*2);
+ assert(peak.simplifiedPending<=2,'scheduled work must be staggered');
+ assert(peak.simplifiedMaxDelay<1/60);
+ assert(counts.simplifiedDeferredNeeds>guests.length*580);
+ assert(guests[0].thirst>initial);
+ assert(guests.every(g=>g.brain.simple));
+ assert(guests.every(g=>!Object.keys(g).includes('brain')));
+ const g=guests[0],visit=g.visitTime;
+ f.tick(0,'original');
+ near(g.visitTime,visit);
+ f.tick(.01,'optimized');
+ assert(g.brain&&!g.brain.simple,'restore the selected optimized mode');
+ f.tick(.01,'simplified',false);
+ f.tick(.01,'original',false);
+ assert(!g.brain,'restore Original with Astra off');
+}
+
+{
+ const f=fixture({capacity:1,shop:true});
+ const [g]=f.parkGuests(),shop=[...f.sim.shops.shops.values()][0];
+ const start=M.tileKey(point(22,37)),counts={};
+ const prof={recording:true,mark:()=>0,end(){},count(k,v){counts[k]=(counts[k]??0)+v;}};
+ Object.assign(g,V.center(start),{node:start,stage:'headingShop',shopId:shop.id,turnWait:0,thirst:98});
+ const tick=()=>f.sim.tick(1/60,prof,false,false,'simplified',5,false,true);
+ const x=g.x;tick();const next=g.x;tick();
+ assert.notEqual(x,next);
+ assert.notEqual(next,g.x,'simplified mode uses the original movement cadence');
+ for(let i=0;i<1200&&f.receipts()===0;i++)tick();
+ assert(counts.simplifiedWaypointsAvoided>0,'cached hops must skip the controller');
+ assert(counts.simplifiedDestinationChecks>2,'travelling guests validate on the short schedule');
+ assert.equal(f.receipts(),3);
+ assert.equal(g.money,47);
+ for(let i=0;i<600&&g.thirst>=90;i++)tick();
+ assert(g.thirst<90);
+ f.close();
+ for(let i=0;i<3000&&f.sim.guests.length;i++)tick();
+ assert.deepEqual(f.removed,[g.id]);
+ assert.equal(f.sim.stats().departureReasons.parkClosed,1);
+}
+
+{
+ const f=fixture({capacity:1,medicalOptions:{maxWaitMinutes:5}});
+ const [g]=f.parkGuests();
+ f.tick(.1,'simplified',false);
+ const before=g.thirst;
+ const incident=f.sim.medical.register(g,{source:{type:'debug'},severity:'minor'});
+ assert(incident,'medical response must bypass routine scheduling');
+ assert(g.thirst>before,'medical entry settles accumulated walking needs');
+ const frozen=g.thirst;
+ f.tick(.5,'simplified',false);
+ near(g.thirst,frozen);
+}
+
+{
+ const dry=fixture({capacity:1}),wet=fixture({capacity:1});
+ const [a]=dry.parkGuests(),[b]=wet.parkGuests();
+ wet.sim.setWeather(M.weather.types.light_rain);
+ wet.sim.groundMess.place('litter',M.tileKey(point(19,38)));
+ const mood=b.mood;
+ dry.tick(.2,'simplified',false);
+ wet.tick(.2,'simplified',false);
+ assert.equal(b.mood,mood,'routine exposure is deferred');
+ wet.sim.setWeather(M.weather.types.sunny);
+ Object.assign(b,V.center(M.tileKey(point(21,37))));
+ dry.tick(.2,'simplified',false);
+ wet.tick(.2,'simplified',false);
+ dry.tick(.01,'original',false);
+ wet.tick(.01,'original',false);
+ assert(b.mood<a.mood,'earlier rain and rubbish exposure survive a move and live switch');
+ near(a.thirst,b.thirst);
+}
+
+{
+ const park=M.defaults();
+ assert(M.place(park,'carousel',14,24).ok);
+ assert(M.placeQueue(park,point(14,28),point(14,32)).ok);
+ assert(M.placeQueue(park,point(14,32),point(18,32)).ok);
+ assert(M.placePaths(park,'plaza',point(19,32),point(19,39)).ok);
+ assert(M.placePaths(park,"plaza",point(17,28),point(19,28)).ok);
+ assert(M.placePaths(park,"plaza",point(19,29),point(19,31)).ok);
+ const rideKey='14:24';
+ park.minutes+=10;M.finishConstruction(park.builds,park.minutes);
+ let paid=0;
+ const sim=V.create({cap:3,random:()=>.75,onPayment:n=>paid+=n});
+ sim.updateNetwork(park.builds);
+ const ride=sim.rides.rides.get(rideKey);
+ assert(ride.ready);
+ sim.spawnGuests(3);
+ for(const g of sim.guests)Object.assign(g,V.center(ride.entryKey),{
+  stage:'headingRide',inside:true,rideId:rideKey,node:ride.entryKey,target:null,turnWait:0,money:50
+ });
+ const guest=sim.guests[0];
+ const tick=()=>sim.tick(.1,null,false,false,'simplified',0,false);
+ tick();
+ assert.equal(ride.queue[0],guest,'original queue keeps admission order');
+ const patience=require(base+'simulation/visitors/queue-patience.js');
+ const waiter={stage:'queue',brain:{simple:true},rideQueueTolerance:8,rideQueueSeconds:7.5,rideQueueNextCheck:8};
+ assert.equal(patience.tick(waiter,.5,()=>1),false);
+ near(waiter.rideQueueNextCheck,9);
+ for(let i=0;i<900&&!guest.ridesTaken;i++)tick();
+ assert(guest.ridesTaken>0);
+ assert(paid>0);
+ assert(!ride.riders.includes(guest),'provider returns the rider to the public path');
+}
+
+console.log('Visitor brain: 5 Hz cadence, time weighting, event flushes, managed thoughts, purchases, recovery, closure, stable cleanup, pause, speed, live switches, saves and simplified scheduling.');

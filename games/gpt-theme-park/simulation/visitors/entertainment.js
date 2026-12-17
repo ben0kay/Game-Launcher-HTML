@@ -40,6 +40,10 @@ const ParkEntertainment=(()=>{
    if(statistics.deliver(event,guest,minute,happiness,boredom))
     Memories.entertainmentFeedback(guest,event.type,event.staffId,happiness);
   }
+  function applyWalking(guest,{event,outcome,minute,happiness,boredom}){
+   const actual=Needs.applyEntertainment(guest,happiness,boredom);
+   deliver(event,outcome,guest,minute,actual.happinessRestored,actual.boredomRelieved);
+  }
   function coverage(worker,out={}){
    if(worker?.roleId!==roleId)return null;
    influence.staffCoverage(worker,happiness,out);
@@ -78,8 +82,8 @@ const ParkEntertainment=(()=>{
    const event=statistics.begin(output.sourceId,type);
    const outcome={id:event.id,entertainerId:output.sourceId,visitorId:guest.id,type,
     happinessRestored:0,boredomRelieved:0,parkTimestamp};
-   Needs.flushRoutine(guest);
    if(queued){
+    Needs.flushRoutine(guest);
     guest.queueEntertainment={
      rideId:guest.rideId,remaining:queueDuration,
      fraction:Math.min(policy.maxQueueRelief,strength*age/policy.grades.at(-1).happiness),
@@ -88,8 +92,12 @@ const ParkEntertainment=(()=>{
     };
    }else{
     const relief=influence.valueAtSource(boredom,output.sourceId,output.distanceSquared);
-    const actual=Needs.applyEntertainment(guest,strength*age,relief*age);
-    deliver(event,outcome,guest,parkTimestamp,actual.happinessRestored,actual.boredomRelieved);
+    const effect={apply:applyWalking,event,outcome,minute:parkTimestamp,happiness:strength*age,boredom:relief*age};
+    if(guest.brain?.simple){
+     // One pending outcome per visitor. Settle an older encounter before replacing it.
+     if(guest.brain.environmentEffect)Needs.flushRoutine(guest);
+     guest.brain.environmentEffect=effect;
+    }else applyWalking(guest,effect);
    }
    guest.entertainmentReadyAt=guest.visitTime+cooldown;
    guest.entertainmentEntrance=null;

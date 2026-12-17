@@ -21,4 +21,32 @@ for(const scope of ['full','visitor','crowd','combined']){
  assert(!p.latest.simulationMechanics,'live summary avoids mechanics aggregation');
  assert.equal(p.fullScope,true,'full scope resumes after capture');
 }
+{
+ let now=0;
+ const profiler=P.create({clock:()=>now});
+ const enabled={recordingScope:'visitor',diagnostics:{simplifiedVisitorBrain:true}};
+ const disabled={recordingScope:'visitor',diagnostics:{simplifiedVisitorBrain:false}};
+ assert(profiler.record(enabled,()=>disabled));
+ assert(profiler.begin(0));
+ profiler.count('simplifiedIntelligenceUpdates',3);
+ profiler.count('simplifiedWaypointsAvoided',8);
+ profiler.peak('simplifiedPending',3);
+ profiler.peak('simplifiedPending',2);
+ profiler.peak('simplifiedMaxDelay',.007);
+ const mark=profiler.mark();now++;
+ profiler.end('simplifiedBrain',mark);
+ profiler.finish({drawn:true,simplifiedVisitorBrain:true});
+ now=10000;
+ assert(profiler.begin(now));
+ profiler.finish({drawn:true,simplifiedVisitorBrain:false});
+ const report=profiler.report;
+ assert.equal(report.simplifiedVisitorBrain.simplifiedIntelligenceUpdates,3);
+ assert.equal(report.simplifiedVisitorBrain.simplifiedWaypointsAvoided,8);
+ assert.equal(report.simplifiedVisitorBrain.peakPending,3);
+ assert.equal(report.simplifiedVisitorBrain.maxSchedulingDelaySeconds,.007);
+ assert.equal(report.simplifiedVisitorBrain.measuredCpuMsPerFrame,.5);
+ assert.equal(report.simplifiedVisitorBrain.enabled,false);
+ assert.equal(report.configuration.diagnostics.simplifiedVisitorBrain,true);
+ assert.equal(report.endConfiguration.diagnostics.simplifiedVisitorBrain,false);
+}
 console.log('Focused profiler: four scopes, GPU gating, omitted categories and sampled reason attribution.');

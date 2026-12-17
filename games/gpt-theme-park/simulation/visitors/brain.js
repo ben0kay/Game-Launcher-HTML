@@ -3,6 +3,8 @@
 const ParkVisitorBrain=(()=>{
  const period=.2,epsilon=1e-9;
  const flushCauses=Object.freeze(['boundary','event','critical','managed','closing','decision','thought','departure','switch','removal']);
+ const slotsPerSecond=60,slots=5*slotsPerSecond,validationSlots=slotsPerSecond/2,slotSeconds=1/slotsPerSecond;
+ const wheel=size=>Array.from({length:size},()=>new Set());
  const cooldowns=['cooldown','rideDecisionCooldown','recreationCooldown','fullRideCooldown','shopCooldown','carnivalCooldown'];
 
  function mode(value,legacyHz){
@@ -16,6 +18,8 @@ const ParkVisitorBrain=(()=>{
   // Providers run before the ordered visitor pass and can change another guest.
   // These cursors resolve which clocks that guest has reached in the current slice.
   let now=0,before=0,processed=Infinity,needsProcessed=Infinity,visitProcessed=Infinity,serial=0,metrics=null;
+  let intelligence,validation;
+  const scheduleMetrics={pending:0,maxDelay:0};
   const through=record=>record.order<=processed?now:before;
   const visitThrough=record=>record.order<=visitProcessed?now:before;
   const descriptors={};
@@ -37,17 +41,31 @@ const ParkVisitorBrain=(()=>{
   descriptors.stage={enumerable:true,configurable:true,
    get(){return this.brain.stage;},
    set(stage){
+    const b=this.brain;
+    if(b.simple&&stage!==b.stage){
+     flush(this,'boundary');
+     b.activityEnded=stage==='wandering';b.profile=null;b.route=null;b.reconsider=false;b.validate=false;
+     validation[b.slot%validationSlots].delete(this);
+     if(stage==='gone')intelligence[b.slot].delete(this);
+    }
     if(stage==='gone'){flush(this,'removal');leave(this);this.brain.profile=null;onTerminal();}
     this.brain.stage=stage;
    }
   };
   const fields=[...cooldowns,'thinkIn','visitTime','stage'];
 
-  function enable(g){
+  function enable(g,simple=false){
    const order=++serial,start=order<=processed?now:before;
    const record={order,flush,stage:g.stage,profile:null,since:start,due:start+((g.id%64+64)%64+1)*period/64,
     scenery:0,lossRate:0,tuning:null,dirtySince:g.dirtyExposure>0?start-Calendar.toSimulationSeconds(g.dirtyExposure):null,visitSince:g.inside?start:null,visitBase:g.visitTime,
     departureAt:0,departureMood:-Infinity,thoughtHold:null,thoughtImmediate:g.thinkIn<=0,thinkIn:start+g.thinkIn};
+   if(simple){
+    intelligence??=wheel(slots);validation??=wheel(validationSlots);
+    // A coprime stride spreads sequential arrivals across both schedules.
+    Object.assign(record,{simple,slot:((g.id*29%slots)+slots)%slots,elapsed:0,sceneryTime:0,loss:0,
+     routineDue:false,reconsider:false,activityEnded:false,route:null,validate:false,dirtyMemory:false,environmentEffect:null});
+    if(g.stage!=='gone')intelligence[record.slot].add(g);
+   }
    for(const key of cooldowns){
     const value=g[key];record[key]=Number.isFinite(value)?start+value:value;
    }
@@ -58,6 +76,10 @@ const ParkVisitorBrain=(()=>{
 
   function disable(g,cause){
    flush(g,cause);
+   if(g.brain.simple){
+    intelligence[g.brain.slot].delete(g);
+    validation[g.brain.slot%validationSlots].delete(g);
+   }
    for(const key of fields)Object.defineProperty(g,key,{value:g[key],enumerable:true,configurable:true,writable:true});
    const dirtySince=g.brain.dirtySince;
    if(dirtySince!==null||g.dirtyExposure)g.dirtyExposure=dirtySince===null?0:Calendar.toParkMinutes(now-dirtySince);
@@ -67,6 +89,27 @@ const ParkVisitorBrain=(()=>{
   function countWith(counters){metrics=counters;}
   function begin(dt){
    before=now;now+=dt;processed=needsProcessed=visitProcessed=0;
+  }
+  function schedule(){
+   if(!intelligence)return scheduleMetrics;
+   const first=Math.floor((before+epsilon)/slotSeconds)+1;
+   const last=Math.floor((now+epsilon)/slotSeconds);
+   let pending=0,maxDelay=0;
+   for(let slot=first;slot<=last;slot++){
+    const delay=Math.max(0,now-slot*slotSeconds);
+    for(const g of intelligence[slot%slots]){
+     g.brain.routineDue=true;pending++;
+     maxDelay=Math.max(maxDelay,delay);
+    }
+    for(const g of validation[slot%validationSlots])g.brain.validate=true;
+   }
+   scheduleMetrics.pending=pending;scheduleMetrics.maxDelay=maxDelay;
+   return scheduleMetrics;
+  }
+  function cacheRoute(g,route,network){
+   const b=g.brain;b.route=route;b.routeNetwork=network;b.validate=false;
+   const bucket=validation[b.slot%validationSlots];
+   if(route)bucket.add(g);else bucket.delete(g);
   }
   function enter(g){processed=g.brain.order;}
 
@@ -84,7 +127,36 @@ const ParkVisitorBrain=(()=>{
    return true;
   }
 
-  function flush(g,cause='event'){return settle(g,g.brain.order<=needsProcessed?now:before,cause);}
+  function settleSimple(g,cause){
+   const b=g.brain,dt=b.elapsed;
+   if(dt>epsilon){
+    const scenery=b.sceneryTime/dt,loss=b.loss;
+    b.elapsed=b.sceneryTime=b.loss=0;
+    // Omit the queue entertainment argument to reuse the active relief event.
+    Needs.tick(g,dt,b.profile,scenery,loss,null,undefined,undefined,null,b.tuning);
+    if(metrics){
+     metrics.calls++;
+     if(cause!=='scheduled'){metrics.flushes++;metrics[cause]++;}
+    }
+   }
+   if(b.dirtyMemory){
+    b.dirtyMemory=false;
+    Needs.rememberWithCooldown(g,{kind:'dirtySurroundings',subject:'rubbish nearby'});
+   }
+   const effect=b.environmentEffect;
+   if(effect){b.environmentEffect=null;effect.apply(g,effect);}
+   return dt>epsilon||!!effect;
+  }
+  function accumulateSimple(g,dt,profile,scenery,lossRate,tuning,due){
+   const b=g.brain;
+   if(b.profile!==profile||b.tuning!==tuning){
+    settleSimple(g,'boundary');b.profile=profile;b.tuning=tuning;
+   }
+   if(profile!==null){b.elapsed+=dt;b.sceneryTime+=scenery*dt;b.loss+=lossRate*dt;}
+   if(due)settleSimple(g,'scheduled');
+   else if(metrics&&profile!==null)metrics.deferred++;
+  }
+  function flush(g,cause='event'){if(g.brain.simple)return settleSimple(g,cause);return settle(g,g.brain.order<=needsProcessed?now:before,cause);}
 
   function integrate(g,profile,scenery,lossRate,tuning,force,probe){
    const b=g.brain;needsProcessed=b.order;
@@ -145,7 +217,7 @@ const ParkVisitorBrain=(()=>{
   }
 
   function end(){processed=needsProcessed=visitProcessed=Infinity;metrics=null;}
-  return {enable,disable,countWith,begin,enter,end,integrate,flush,dirtyExposure,visit,departureDue,scheduleDeparture,leave,holdThought,thoughtDue};
+  return {enable,disable,countWith,begin,schedule,cacheRoute,enter,end,integrate,accumulateSimple,flush,dirtyExposure,visit,departureDue,scheduleDeparture,leave,holdThought,thoughtDue};
  }
 
  return {create,mode,flushCauses};

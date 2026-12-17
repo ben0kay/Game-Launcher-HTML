@@ -148,6 +148,10 @@ const ParkCarnival=(()=>{
    else cancel(entry);
    return true;
   }
+  function canContinue(person){
+   const game=requests.get(person)?.game;
+   return !!game&&available(game)&&reachable(person,game);
+  }
   function advance(person,mechanics){
    const request=requests.get(person),game=request?.game;
    if(!game||!available(game)||!reachable(person,game)){
@@ -360,7 +364,7 @@ const ParkCarnival=(()=>{
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
    return M.repairBuilding(game.build,state);
   }
-  return {sync,walkUpStatus,walkUpSlot,startWalkUp,playWalkUp,strikeInput,leaveWalkUp,frontageAt,reserve,recreationOffer,chooseRecreation,recreationWeight:appealFor,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
+  return {sync,walkUpStatus,walkUpSlot,startWalkUp,playWalkUp,strikeInput,leaveWalkUp,frontageAt,reserve,recreationOffer,chooseRecreation,recreationWeight:appealFor,reserveAt,cancelWaiting,qualifies,advance,canContinue,tick,protects,available,service,get games(){return games}};
  }
  const walkUpReason=status=>({playing:'Round in progress',full:'All stations occupied',waiting:'Visitors already waiting',leaving:'Visitors leaving the attraction',result:'Waiting for previous round to finish',closed:'Attraction closed or unavailable',access:'No connected entrance'})[status]??(status?'Attraction unavailable':null);
  const stationX=(width,capacity,slot)=>(slot-(capacity-1)/2)*(width*1.65/capacity);

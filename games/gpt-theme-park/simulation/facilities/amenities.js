@@ -58,6 +58,10 @@ const ParkAmenities=(()=>{
    sites=next;diningAccess=accessIndex;
   }
   const open=site=>M.operationalAvailable(site.build,!!site.ready);
+  function canContinue(guest){
+   const claim=reservations.get(guest);
+   return !!claim&&open(claim.site)&&!guest.departureReason;
+  }
   function advance(guest){
    const claim=reservations.get(guest);
    if(!claim)return false;
@@ -146,7 +150,7 @@ const ParkAmenities=(()=>{
   function protects(_build,alternateNet){
    return !!alternateNet&&[...reservations.values()].some(({site,entered})=>entered&&alternateNet.distance[site.entry]<0);
   }
-  return {sync,seek,restOffer,reserve,reserveDining,advance,tick,release,cancel,protects,open,get sites(){return sites}};
+  return {sync,seek,restOffer,reserve,reserveDining,advance,canContinue,tick,release,cancel,protects,open,get sites(){return sites}};
  }
  return {create:createAmenities,seatPose,admits};
 })();

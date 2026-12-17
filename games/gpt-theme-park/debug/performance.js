@@ -11,15 +11,15 @@ const ParkPerformance=(()=>{
  const scopeKeys={full:keys,visitor:[...visitorScopeKeys,'profileBookkeeping'],crowd:[...crowdScopeKeys,'profileBookkeeping'],combined:[...visitorScopeKeys,...crowdScopeKeys,'profileBookkeeping']};
  const hasVisitors=scope=>scope!=='crowd',hasCrowd=scope=>scope!=='visitor';
  const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign','crowdReconcile','gpuInstancePack','crowdCpuDraw','crowdFallbackDraw'];
- const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample'];
+ const visitorBreakdownKeys=['visitorArrivals','visitorLoop','visitorCleanup','walkingSample','interpolationSample','simplifiedBrain'];
  const visitorSampleKeys=['visitorTimers','visitorNeeds','visitorDeparture','visitorMove','visitorThought'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',immersiveDetail:'Immersive POV detail (CPU)',thoughts:'Thought bubbles',crowdCpuDraw:'CPU crowd mesh submission',crowdFallbackDraw:'GPU failure: CPU recovery pass',overlays:'Other overlays',...frameLabels,other:'Unattributed frame work'};
- const flagLabels={astraOptimization:'Astra Optimization',simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',simulationMechanicsProfiling:'Detailed simulation mechanics (10s capture only)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',force2DCrowd:'Force 2D visitor LOD',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes',straightRideWaypoints:'Extended ride decision waypoints (experimental)'};
+ const flagLabels={astraOptimization:'Astra Optimization',simplifiedVisitorBrain:'Simplified Visitor Brain (Experimental)',simulation:'Visitor + ride simulation',detailedVisitorProfiling:'Detailed visitor profiling (adds timing overhead)',simulationMechanicsProfiling:'Detailed simulation mechanics (10s capture only)',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows (optional test)',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',force2DCrowd:'Force 2D visitor LOD',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes',straightRideWaypoints:'Extended ride decision waypoints (experimental)'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const Brain=typeof ParkVisitorBrain!=='undefined'?ParkVisitorBrain:require('../simulation/visitors/brain.js');
  const needsCauses=Brain.flushCauses;
  const MovementFrequency=typeof ParkWalkingFrequency!=='undefined'?ParkWalkingFrequency:require('../simulation/visitors/walking-frequency.js');
- const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'&&k!=='straightRideWaypoints'&&k!=='force2DCrowd'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorBrainMode:'original',visitorMovementHz:0,movementInterpolation:true});
+ const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'&&k!=='shadows'&&k!=='detailedVisitorProfiling'&&k!=='simulationMechanicsProfiling'&&k!=='straightRideWaypoints'&&k!=='force2DCrowd'&&k!=='simplifiedVisitorBrain'])),gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE,visitorBrainMode:'original',visitorMovementHz:0,movementInterpolation:true});
  const empty=()=>Object.fromEntries([...keys,...breakdownKeys,...visitorBreakdownKeys,...visitorSampleKeys].map(k=>[k,0]));
  // Nested timings are made exclusive per callback, not by subtracting rounded report averages.
  function exclusive(times,scope='full'){
@@ -29,8 +29,9 @@ const ParkPerformance=(()=>{
   subtract('crowd',['gpuPrepare']);subtract('gpuDraw',['gpuInstanceUpload']);return v;
  }
  const rebuildKeys=['ride','queue','access','static','water','details','pathFx','coasterArt'];
+ const simplifiedCounters=['simplifiedIntelligenceUpdates','simplifiedDestinationChecks','simplifiedImmediateUpdates','simplifiedWaypointsAvoided','simplifiedDeferredNeeds'];
  const slowCounters=['visitorSteps','visitorUpdates','visitorArrivals','visitorDepartures','visitorsAdded','visitorsRemoved',
-  ...needsCauses.map(cause=>'visitorNeeds_'+cause),'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','gpuBatchReuseFrames','gpuBatchRebuildFrames','gpuBatchReusedInstances','uploadBytes','gpuTemplateUploadBytes',
+  ...simplifiedCounters,'simplifiedPending','simplifiedMaxDelay',...needsCauses.map(cause=>'visitorNeeds_'+cause),'crowdPopulationChanges','gpuPrunePasses','gpuAtlasCompactionMoves','gpuBatchReuseFrames','gpuBatchRebuildFrames','gpuBatchReusedInstances','uploadBytes','gpuTemplateUploadBytes',
   'gpuInstanceUploadBytes','gpuInstanceUploadCalls','cpuInstances','cpuFallbackInstances','gpuFallbackDraws','gpuUnavailable',
   'hudRefreshes','staticChunksRebuilt','staticChunksRemoved','staticProfileChunksRebuilt','animationDispatchChecks','animationDispatchSkipped','animationCandidateSyncChecks'];
  const frameCounters=[...slowCounters,...rebuildKeys.map(key=>key+'Rebuilds')];
@@ -46,7 +47,7 @@ const ParkPerformance=(()=>{
    const metrics=s.simulationMechanics?.metrics;
    const counters=Object.fromEntries(frameCounters.map(key=>[key,Number.isFinite(s[key])?s[key]:null]));
    return {callbackOffsetMs:round(s.now-(samples[0]?.now??0)),cpuMs:round(s.cpu),drawn:!!s.drawn,
-    astraOptimization:s.astraOptimization??null,simulationRunning:s.simulationRunning??null,unattributedMs:round(Math.max(0,residual)),overAttributedMs:round(Math.max(0,-residual)),
+    astraOptimization:s.astraOptimization??null,simplifiedVisitorBrain:s.simplifiedVisitorBrain??null,simulationRunning:s.simulationRunning??null,unattributedMs:round(Math.max(0,residual)),overAttributedMs:round(Math.max(0,-residual)),
     postBoundaryMs:Number.isFinite(s.postBoundaryMs)?round(s.postBoundaryMs):null,counters,
     diagnostics:metrics?Object.fromEntries(s.simulationMechanics.definitions.filter(d=>d.kind==='counter'&&d.mode==='exact')
      .map(d=>[d.id,round(metrics[d.id]?.total??0)])):null,
@@ -82,6 +83,13 @@ const ParkPerformance=(()=>{
    animationDispatch:{checks:sum(samples,s=>s.animationDispatchChecks??0),skipped:sum(samples,s=>s.animationDispatchSkipped??0),syncChecks:sum(samples,s=>s.animationCandidateSyncChecks??0)},
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    visitorBreakdownMs:Object.fromEntries(visitorBreakdownKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])),visitorSampledMs:sum(samples,s=>s.visitorSampledPeople??0)>0?Object.fromEntries(visitorSampleKeys.map(k=>[k,round(avg(samples,s=>s.times?.[k]??0))])):null,entertainmentQueries:sum(samples,s=>s.entertainmentQueries??0),entertainmentEncounters:sum(samples,s=>s.entertainmentEncounters??0),entertainmentCandidates:sum(samples,s=>s.entertainmentCandidates??0),entertainmentPeakQueriesPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentQueries??0),0),entertainmentPeakEncountersPerFrame:samples.reduce((m,s)=>Math.max(m,s.entertainmentEncounters??0),0),visitorSteps:sum(samples,s=>s.visitorSteps??0),visitorUpdates:sum(samples,s=>s.visitorUpdates??0),visitorSampledPeople:sum(samples,s=>s.visitorSampledPeople??0),visitorNeedsCalls:sum(samples,s=>s.visitorNeedsCalls??0),visitorNeedsFlushes:sum(samples,s=>s.visitorNeedsFlushes??0),visitorNeedsDeferred:sum(samples,s=>s.visitorNeedsDeferred??0),visitorCpuMsPerStep:round(sum(samples,s=>Math.max(0,(s.times?.visitors??0)-(s.times?.activities??0)))/Math.max(1,sum(samples,s=>s.visitorSteps??0))),
+   simplifiedVisitorBrain:{
+    enabled:latest?.simplifiedVisitorBrain===true,
+    ...Object.fromEntries(simplifiedCounters.map(key=>[key,sum(samples,s=>s[key]??0)])),
+    peakPending:samples.reduce((max,s)=>Math.max(max,s.simplifiedPending??0),0),
+    maxSchedulingDelaySeconds:samples.reduce((max,s)=>Math.max(max,s.simplifiedMaxDelay??0),0),
+    measuredCpuMsPerFrame:round(avg(samples,s=>s.times?.simplifiedBrain??0)),
+   },
    visitorNeedsForced:Object.fromEntries(needsCauses.map(cause=>[cause,sum(samples,s=>s['visitorNeeds_'+cause]??0)])),
    visitorMovement:{
     selectedHz:latest?.movementSelectedHz??0,interpolation:!!latest?.movementInterpolation,
@@ -114,7 +122,7 @@ const ParkPerformance=(()=>{
    const common=new Set(['simulationMechanics','frameAttribution','reportVersion','recordingScope','seconds','callbacks','uniqueCallbackTimes','duplicateCallbacks','renderSubmissions','rendered','duplicateRenderSubmissions','fps','averageFrameMs','minFps','peakFps','p95FrameMs','p99FrameMs','cpuMs','maxFrameMs','timingsMs','people','gpuMs']);
    for(const key of Object.keys(result)){
     if(common.has(key))continue;
-    const visitor=/^(visitor|entertainment)/.test(key),crowd=/^(crowd|gpu|lod|eligiblePeople|culledPeople|visiblePeople|characterTriangles|cpuInstances|thought|uploadMiBPerSecond|peakUploadMiB)/.test(key);
+    const visitor=key==='simplifiedVisitorBrain'||/^(visitor|entertainment)/.test(key),crowd=/^(crowd|gpu|lod|eligiblePeople|culledPeople|visiblePeople|characterTriangles|cpuInstances|thought|uploadMiBPerSecond|peakUploadMiB)/.test(key);
     if(!(visitor&&hasVisitors(scope)||crowd&&hasCrowd(scope)))delete result[key];
    }
    result.unmeasuredTimingKeys=keys.filter(k=>!scopeKeys[scope].includes(k));
@@ -135,6 +143,7 @@ const ParkPerformance=(()=>{
   function mark(){return clock()}
   function end(key,start){if(!current||!Number.isFinite(start))return;if(!Object.hasOwn(current.times,key)){if(current.unknownTimings)current.unknownTimings[key]=(current.unknownTimings[key]??0)+1;return}current.times[key]+=Math.max(0,clock()-start);if(current.timingCalls&&(keySet.has(key)||key==='crowdCpuDraw'||key==='crowdFallbackDraw'))current.timingCalls[key]=(current.timingCalls[key]??0)+1}
   function count(key,value){if(current&&Number.isFinite(value))current[key]=(current[key]??0)+value}
+  function peak(key,value){if(current&&Number.isFinite(value))current[key]=Math.max(current[key]??0,value);}
   function finish(data){
    if(!current)return;
    const finishStart=clock(),{configuration,...metrics}=data;
@@ -169,7 +178,7 @@ const ParkPerformance=(()=>{
    capture={scope,start:null,samples:[],configuration,endConfig,gpu:hasCrowd(scope)?createGpuCapture?.()??null:null,mechanics};report=null;return true
   }
   function cancel(){capture?.gpu?.cancel();postSample=null;postStart=null;capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
-  return {reset,setActive,begin,mark,end,count,finish,postFrame,record,cancel,measurePlacement,placementStage,get fullScope(){return (capture?.scope??'full')==='full'},get visitorScope(){return hasVisitors(capture?.scope??'full')},get crowdScope(){return hasCrowd(capture?.scope??'full')},get focusedVisitor(){return !!capture&&capture.scope!=='full'&&hasVisitors(capture.scope)},get simulation(){return current?capture?.mechanics??null:null},get gpuCapture(){return current?capture?.gpu??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
+  return {reset,setActive,begin,mark,end,count,peak,finish,postFrame,record,cancel,measurePlacement,placementStage,get fullScope(){return (capture?.scope??'full')==='full'},get visitorScope(){return hasVisitors(capture?.scope??'full')},get crowdScope(){return hasCrowd(capture?.scope??'full')},get focusedVisitor(){return !!capture&&capture.scope!=='full'&&hasVisitors(capture.scope)},get simulation(){return current?capture?.mechanics??null:null},get gpuCapture(){return current?capture?.gpu??null:null},get recording(){return !!capture},get report(){return report},get latest(){return latest}};
  }
  function mount({document,host,enabled,invalidate,configuration,createGpuCapture,readResources}){
   const flags=freshFlags();let liveEnabled=false,visible=false;
@@ -227,21 +236,22 @@ const ParkPerformance=(()=>{
   for(const [key,label] of Object.entries(flagLabels)){
    const row=el('label'),check=el('input');check.type='checkbox';check.checked=flags[key];checks[key]=check;
    if(key==='astraOptimization'){row.style.gridColumn='1/-1';check.title='Master A/B switch for all implemented ASTRA-PERF runtime optimizations. Off restores their original behavior; profiler diagnostics remain available.';}
+   if(key==='simplifiedVisitorBrain')check.title='Independent of Astra. Routine decisions run about every five simulation seconds and walking updates each frame.';
    if(key==='force2DCrowd')check.title='Force the existing three-triangle crowd markers at any orthographic zoom, independent of Astra and Character LOD. Selected people retain detail; POV and CCTV remain unchanged. Rendering only; no simulation changes.';
    if(key==='straightRideWaypoints')check.title='Experimental, default off. With Astra on, continue straight towards a ride between five-tile decision checkpoints. Physical tile arrivals and live ride eligibility remain unchanged.';
    if(key==='simulationMechanicsProfiling'){check.disabled=!Mechanics;check.title='Temporary diagnostic capture: sampled visitor and exact staff scopes, no gameplay changes. Applies at the next Record 10s.';}
-   check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;if(key==='astraOptimization')displayBrain();invalidate()});row.append(check,el('span',label));toggles.append(row);
+   check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;if(key==='astraOptimization'||key==='simplifiedVisitorBrain')displayBrain();if(key==='simplifiedVisitorBrain')displayMovement();invalidate()});row.append(check,el('span',label));toggles.append(row);
   }
   const needsRow=el('label'),needsSelect=el('select');
   needsSelect.setAttribute('aria-label','Visitor Brain Simulation');
   needsSelect.title='Optimized mode updates routine needs at 5 Hz, with immediate updates for critical needs and gameplay events. Astra Optimization must be on.';
-  for(const [value,label] of [['original','Original'],['optimized','Optimized (5 Hz)']]){
+  for(const [value,label] of [['original','Original'],['optimized','Optimized (5 Hz)'],['simplified','Simplified (experimental)']]){
    const option=el('option',label);option.value=value;needsSelect.append(option);
   }
   function displayBrain(){
    if(checks.straightRideWaypoints)checks.straightRideWaypoints.disabled=!flags.astraOptimization;
-   needsSelect.disabled=!flags.astraOptimization;
-   needsSelect.value=flags.astraOptimization?flags.visitorBrainMode:'original';
+   needsSelect.disabled=flags.simplifiedVisitorBrain||!flags.astraOptimization;
+   needsSelect.value=flags.simplifiedVisitorBrain?'simplified':flags.astraOptimization?flags.visitorBrainMode:'original';
   }
   displayBrain();
   needsSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorBrainMode=Brain.mode(needsSelect.value);displayBrain();invalidate()});
@@ -251,8 +261,10 @@ const ParkPerformance=(()=>{
   for(const hz of MovementFrequency.options){const o=el('option',hz?hz+' Hz':'Original (every step)');o.value=String(hz);movementSelect.append(o)}
   interpolationCheck.type='checkbox';interpolationCheck.setAttribute('aria-label','Movement interpolation');
   function displayMovement(){
-   movementSelect.value=String(flags.visitorMovementHz);
-   interpolationCheck.checked=flags.movementInterpolation;interpolationCheck.disabled=flags.visitorMovementHz===0;
+   movementSelect.disabled=flags.simplifiedVisitorBrain;
+   movementSelect.value=String(flags.simplifiedVisitorBrain?0:flags.visitorMovementHz);
+   interpolationCheck.checked=!flags.simplifiedVisitorBrain&&flags.movementInterpolation;
+   interpolationCheck.disabled=flags.simplifiedVisitorBrain||flags.visitorMovementHz===0;
   }
   displayMovement();
   movementSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorMovementHz=MovementFrequency.frequency(Number(movementSelect.value));displayMovement();invalidate()});

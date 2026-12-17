@@ -341,12 +341,12 @@ const ParkVisitors=(()=>{
   const outsideDestination={x:0,z:0};
   let reuseWalkingRecords=true,extendedRideWaypoints=false;
   let randomRoutes=true,profileCursor=0,routineHz=0;
-  let optimizedBrain=false,terminalGuests=false;
+  let optimizedBrain=false,simplifiedBrain=false,terminalGuests=false,activeVisitorProfile=null;
   const brain=Brain.create(Needs,Calendar,()=>{terminalGuests=true;});
   const needsCauses=Brain.flushCauses;
   const routineMetrics={calls:0,flushes:0,deferred:0,...Object.fromEntries(needsCauses.map(cause=>[cause,0]))};
   function appendGuest(g){
-   if(optimizedBrain)brain.enable(g);
+   if(optimizedBrain)brain.enable(g,simplifiedBrain);
    guests.push(g);
   }
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
@@ -543,9 +543,37 @@ const ParkVisitors=(()=>{
    activeMechanics?.count('visitor.straight-ride-waypoints-skipped');
    return true;
   }
+  function continueSimplified(g){
+   if(!g.brain.simple||!g.inside||g.stage===Medical.stage||incidents?.held(g)||pendingMedical?.guest===g)return false;
+   const b=g.brain;
+   if(g.stage==='wandering'&&!g.departureReason&&!b.reconsider&&!b.activityEnded&&!g.rainwearPending){
+    wander(g);
+   }else{
+    if(g.departureReason&&g.stage!=='leaving'||g.rainwearPending||
+       !b.route||b.routeNetwork!==net||!(b.route[g.node]>=0))return false;
+    const next=RouteChoice.choose(b.route,g.node,g.id,randomRoutes);
+    if(!(next>=0)||!net.paths.has(next))return false;
+    g.target=next;
+   }
+   activeVisitorProfile?.count('simplifiedWaypointsAvoided',1);
+   return true;
+  }
+  function validateSimplified(g,activity,open){
+   const b=g.brain;
+   if(!b.validate)return;
+   activeVisitorProfile?.count('simplifiedDestinationChecks',1);
+   const route=g.stage==='leaving'?net.next:
+    open&&activity?.canContinue?.(g)?activity.publicRoute?.(g,true):null;
+   brain.cacheRoute(g,route?.[g.node]>=0?route:null,net);
+  }
   function chooseNext(g){
    if(g.stage===Medical.stage||incidents?.held(g))return;
    const decisionMark=activeMechanics?.mark();
+   const simplifiedMark=simplifiedBrain?activeVisitorProfile?.mark():null;
+   if(simplifiedBrain){
+    if(!g.brain.reconsider)activeVisitorProfile?.count('simplifiedImmediateUpdates',1);
+    g.brain.reconsider=false;g.brain.activityEnded=false;
+   }
    try{
    if(pendingMedical?.guest===g){
     const {severity}=pendingMedical;pendingMedical=null;
@@ -558,10 +586,19 @@ const ParkVisitors=(()=>{
    chooseNextBase(g);
    // Only replace a canonical next hop chosen by a public route. Never change
    // wandering, service-owned targets, or a segment already being traversed.
-   if(!randomRoutes||!(g.target>=0)||g.target===null)return;
-   const route=publicRoute(g);
-   if(route&&route[g.node]===g.target)g.target=RouteChoice.choose(route,g.node,g.id);
-   }finally{activeMechanics?.end('visitor.node-decision-time',decisionMark);}
+   if(!(g.target>=0)||g.target===null)return;
+   const activity=simplifiedBrain?activities.forStage(g.stage):null;
+   const route=simplifiedBrain?
+    (g.stage==='leaving'?net.next:activity?.canContinue&&activity.publicRoute?.(g,true)):
+    randomRoutes?publicRoute(g):null;
+   if(route&&route[g.node]===g.target){
+    if(simplifiedBrain)brain.cacheRoute(g,route,net);
+    if(randomRoutes)g.target=RouteChoice.choose(route,g.node,g.id);
+   }
+   }finally{
+    activeMechanics?.end('visitor.node-decision-time',decisionMark);
+    activeVisitorProfile?.end('simplifiedBrain',simplifiedMark);
+   }
   }
   function chooseNextBase(g){
    // Keep walking until the short post-ride timer expires; departure takes priority.
@@ -668,7 +705,9 @@ const ParkVisitors=(()=>{
     g.entertainmentEntrance=g.node;
     if(entertainersActive)entertainment.observeDue(g,encounterMinute(),true,departureInterval(g,true,balance));
    }
-   if(!extendedRideWaypoints||!continueStraightRide(g))chooseNext(g);
+   if(simplifiedBrain){
+    if(admitting||!continueSimplified(g))chooseNext(g);
+   }else if(!extendedRideWaypoints||!continueStraightRide(g))chooseNext(g);
   }
   function recordDeparture(g){
    sickness.cancel(g);
@@ -739,7 +778,37 @@ const ParkVisitors=(()=>{
    g.departureReason=departureDecision(g,service,open,random,balance,recovery);
   }
 
-  function step(dt,prof,detailed=false,requestedHz=0,movementHz=0,requestedBrain=false){
+  function processSimplifiedNeeds(g,dt,profile,rainActive,visitorTuning,activity,open){
+   const b=g.brain,due=b.routineDue;
+   b.routineDue=false;
+   const timed=due||b.validate;
+   const mark=timed?activeVisitorProfile?.mark():null;
+   const rates=profile===null?null:
+    environmentExposure.brainRates(g,profile,rainActive?currentWeather:null,Needs.environmentRate,Calendar.toParkMinutes);
+   if((rates?.brainDrain>0||b.dirtySince!==null)&&brain.dirtyExposure(g,rates?.brainDrain>0))b.dirtyMemory=true;
+   brain.accumulateSimple(g,dt,profile,rates?.brainScenery??0,rates?.brainLoss??0,visitorTuning,due);
+   if(due){
+    activeVisitorProfile?.count('simplifiedIntelligenceUpdates',1);
+    b.reconsider=g.stage==='wandering';
+   }
+   validateSimplified(g,activity,open);
+   if(timed)activeVisitorProfile?.end('simplifiedBrain',mark);
+   return due;
+  }
+
+  function considerSimplifiedDeparture(g,open,activity){
+   if(g.departureReason||g.stage==='leaving')return;
+   const mark=activeVisitorProfile?.mark(),visit=g.visitTime;
+   const need=criticalNeed(g,balance.criticalThreshold);
+   g.criticalFor=need&&need===g.criticalNeed?g.criticalFor+visit-g.lastDepartureCheck:0;
+   g.criticalNeed=need;g.lastDepartureCheck=visit;
+   const service=activity?.departureService?.(g)??null;
+   const recovery=recoveryStatus(g,service,open,balance);
+   g.departureReason=departureDecision(g,service,gateAdmission?true:open,random,balance,recovery);
+   activeVisitorProfile?.end('simplifiedBrain',mark);
+  }
+
+  function step(dt,prof,detailed=false,requestedHz=0,movementHz=0,requestedBrain=false,requestedSimple=false){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
    // A single existing traversal reconciles any pending distance on live switches.
    movementSession=movementHz>0||moveHz>0;
@@ -747,16 +816,17 @@ const ParkVisitors=(()=>{
    profileWalking=!!prof;
    if(movementSession||profileWalking)cadence.begin(dt,moveHz,profileWalking);
    if(prof)for(const key in routineMetrics)routineMetrics[key]=0;
-   const leavingBrainMode=optimizedBrain&&!requestedBrain;
+   const switchingBrain=optimizedBrain!==requestedBrain||simplifiedBrain!==requestedSimple;
+   const leavingBrainMode=optimizedBrain&&switchingBrain;
    if(optimizedBrain||requestedBrain)brain.countWith(prof?routineMetrics:null);
    // Reconcile existing clocks before any providers run under the new mode.
-   if(optimizedBrain!==requestedBrain||routineHz!==requestedHz){
+   if(switchingBrain||routineHz!==requestedHz){
     for(const g of guests){
      if(g.routineNeeds){Needs.flushRoutine(g);g.routineNeeds=null;}
      if(leavingBrainMode)brain.disable(g,'switch');
-     if(!optimizedBrain&&requestedBrain)brain.enable(g);
+     if(switchingBrain&&requestedBrain)brain.enable(g,requestedSimple);
     }
-    optimizedBrain=requestedBrain;routineHz=requestedHz;
+    optimizedBrain=requestedBrain;simplifiedBrain=requestedSimple;routineHz=requestedHz;
    }
    if(optimizedBrain)brain.begin(dt);
    const visitorTuning=getDeveloperTuning();
@@ -787,6 +857,13 @@ const ParkVisitors=(()=>{
     if(M.configuration.advance(build,configuration))pendingConfiguration.delete(build);
    }
    prof?.end('activities',activityMark);
+   if(simplifiedBrain){
+    const mark=activeVisitorProfile?.mark();
+    const {pending,maxDelay}=brain.schedule();
+    prof?.peak?.('simplifiedPending',pending);
+    prof?.peak?.('simplifiedMaxDelay',maxDelay);
+    activeVisitorProfile?.end('simplifiedBrain',mark);
+   }
    const {pings,nodes,failedDeposits,placementAttempts}=waste.metrics;
    const loopMark=prof?.mark(),detailProf=detailed===true?prof:null,sampleOffset=detailProf?profileCursor++&31:-1;
    const sampleOffsetForMovement=prof?(movementSampleCursor++&31):-1;
@@ -816,7 +893,9 @@ const ParkVisitors=(()=>{
     if(g.securityDiscomfort){probeMark=probe?.mark();incidents?.updateComfort(g);probe?.end('visitor.security-comfort',probeMark);}
     probeMark=probe?.mark();
     let brainDue=true,nearCritical=true;
-    if(optimizedBrain){
+    if(simplifiedBrain){
+     brainDue=processSimplifiedNeeds(g,dt,needsProfile,rainActive,visitorTuning,activity,open);
+    }else if(optimizedBrain){
      const rates=needsProfile===null?null:environmentExposure.brainRates(g,needsProfile,rainActive?currentWeather:null,Needs.environmentRate,Calendar.toParkMinutes);
      probe?.end('visitor.environment',probeMark);
      if(probe&&rates?.brainScenery>0)probe.count('visitor.scenery-positive');
@@ -881,10 +960,10 @@ const ParkVisitors=(()=>{
      probeMark=probe?.mark();
      const s=g.screening;s.elapsed+=dt;
      if(s.phase==='waiting')s.wait+=dt;
-     const need=criticalNeed(g,balance.criticalThreshold);
+     const need=simplifiedBrain&&!brainDue?g.criticalNeed:criticalNeed(g,balance.criticalThreshold);
      g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;g.criticalNeed=need;
      let abandon=false;
-     if(screeningOpen&&s.elapsed>=s.nextCheck){
+     if(screeningOpen&&(!simplifiedBrain||brainDue)&&s.elapsed>=s.nextCheck){
       s.nextCheck=s.elapsed+balance.checkSeconds;
       if(optimizedBrain)brain.flush(g,'departure');
       else if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
@@ -910,16 +989,19 @@ const ParkVisitors=(()=>{
      probeMark=probe?.mark();incidents.observe(g,securityContext,mechanics);probe?.end('visitor.security-observe',probeMark);
     }
     if(g.inside){
-     if(rainActive&&open){probeMark=probe?.mark();rainwear.check(g);probe?.end('visitor.weather-decision',probeMark);}
+     if(rainActive&&open&&(!simplifiedBrain||brainDue)){probeMark=probe?.mark();rainwear.check(g);probe?.end('visitor.weather-decision',probeMark);}
      if(closing&&!g.departureReason&&releases>0){
       g.departureReason='parkClosed';
       releases--;
      }
      probeMark=probe?.mark();
-     if(optimizedBrain)checkBrainDeparture(g,dt,gateAdmission?true:open,activity,brainDue,nearCritical);
+     if(simplifiedBrain){
+      brain.visit(g);
+      if(brainDue)considerSimplifiedDeparture(g,open,activity);
+     }else if(optimizedBrain)checkBrainDeparture(g,dt,gateAdmission?true:open,activity,brainDue,nearCritical);
      else checkDeparture(g,dt,gateAdmission?true:open,activity);
      probe?.end('visitor.departure',probeMark);
-     if(entertainersActive&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0)){
+     if(entertainersActive&&(!simplifiedBrain||brainDue)&&!g.departureReason&&g.visitTime+1e-6>=(g.entertainmentNextCheck??0)){
       probeMark=probe?.mark();entertainment.observeDue(g,encounterMinute(),g.stage==='wandering'||activity?.headingStage===g.stage,departureInterval(g,open,balance));probe?.end('visitor.entertainment',probeMark);
      }
      if(g.waste){
@@ -947,14 +1029,21 @@ const ParkVisitors=(()=>{
      releases--;chooseNext(g);
     }
     if((g.stage==='wandering'||activity?.retryAtNode)&&g.target===null){
-     g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g);
+     g.turnWait-=dt;
+     if(g.turnWait<=0&&(!simplifiedBrain||!continueSimplified(g)))chooseNext(g);
     }
     if(prof)movementAttempts++;
     const movementMark=prof&&(processed&31)===sampleOffsetForMovement?prof.mark():null;
     move(g,dt);
     if(movementMark!==null){prof.end('walkingSample',movementMark);prof.count('walkingTimingSamples',1);}
     detail?.end('visitorMove',detailMark);detailMark=detail?.mark();
-    if(optimizedBrain){
+    if(simplifiedBrain){
+     if(brainDue){
+      const mark=activeVisitorProfile?.mark();
+      g.thought=thought(g);
+      activeVisitorProfile?.end('simplifiedBrain',mark);
+     }
+    }else if(optimizedBrain){
      // Explicit immediate thoughts and resuming a paused managed thought
      // clock bypass the routine gate; ordinary thoughts share the 5 Hz check.
      if((brainDue||g.brain.thoughtImmediate||g.brain.thoughtHold!==null)&&brain.thoughtDue(g)){
@@ -1019,23 +1108,27 @@ const ParkVisitors=(()=>{
    if(prof?.count&&entertainment){
     const m=entertainment.metrics;prof.count('entertainmentQueries',m.queries);prof.count('entertainmentEncounters',m.encounters);prof.count('entertainmentCandidates',m.candidates);
    }
+   if(simplifiedBrain)prof?.count?.('simplifiedDeferredNeeds',routineMetrics.deferred);
    if(capture&&(optimizedBrain||routineMetrics.switch))for(const cause of needsCauses){
     capture.count('visitorNeeds_'+cause,routineMetrics[cause]);
    }
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
-  function tick(dt,prof,varyRoutes=true,detailed=false,brainMode=0,movementHz=0,astraOptimization=true,straightRideWaypoints=false){const requestedMovement=Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;
+  function tick(dt,prof,varyRoutes=true,detailed=false,brainMode=0,movementHz=0,astraOptimization=true,straightRideWaypoints=false){
+   const requestedSimple=brainMode==='simplified';
+   const requestedMovement=requestedSimple?0:Frequency.frequency(movementHz);randomRoutes=varyRoutes!==false;
    const requestedHz=Balance.routineNeedsHz(brainMode);
    if(entertainment&&park)entertainmentMinutes=park.minutes;
    const astraEnabled=astraOptimization!==false;
    extendedRideWaypoints=astraEnabled&&straightRideWaypoints===true;
-   const requestedBrain=astraEnabled&&brainMode==='optimized';
+   const requestedBrain=requestedSimple||astraEnabled&&brainMode==='optimized';
    // The optimized brain owns timestamps independently of waypoint records.
    // Numeric frequencies remain available to existing simulation-only callers.
    reuseWalkingRecords=astraEnabled&&!requestedHz;
    rides.setAstraOptimization?.(astraEnabled);
    shops.setAstraOptimization(astraEnabled);
    activeMechanics=prof?.simulation??null;
+   activeVisitorProfile=prof??null;
    const interval=Math.min(dt,1.5);
    try{for(let left=interval;left>1e-6;){
     let slice=Math.min(.1,left);
@@ -1047,9 +1140,9 @@ const ParkVisitors=(()=>{
     left-=slice;
     // Committed events use the end of this slice before the app advances the frame clock.
     if(utilities&&park)meteredMinute=park.minutes+Calendar.toParkMinutes(interval-left);
-    step(slice,prof,detailed,requestedHz,requestedMovement,requestedBrain);
+    step(slice,prof,detailed,requestedHz,requestedMovement,requestedBrain,requestedSimple);
     if(entertainment)entertainmentMinutes+=Calendar.toParkMinutes(slice);
-   }}finally{activeMechanics=null;meteredMinute=undefined}}
+   }}finally{activeMechanics=null;activeVisitorProfile=null;meteredMinute=undefined}}
   function stats(includeRating=false,includeInsights=false){
    const insights=includeInsights?Insights.create(tuning.ageProfiles):null;
    let inside=0,mood=0,count=0,sum=0;

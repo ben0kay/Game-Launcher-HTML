@@ -35,6 +35,7 @@ const ParkQueuePatience=(()=>{
   guest.queueAbandoned=false;
  }
  function clear(guest){
+  if(guest.brain?.simple)guest.brain.flush(guest,'boundary');
   delete guest.queueEntertainment;
   delete guest.rideQueueSeconds;delete guest.rideQueueTolerance;delete guest.rideQueueNextCheck;
  }
@@ -42,7 +43,7 @@ const ParkQueuePatience=(()=>{
   if(guest.stage!=='queue'||!Number.isFinite(guest.rideQueueSeconds)||!Number.isFinite(dt)||dt<=0)return false;
   guest.rideQueueSeconds+=dt;
   if(guest.rideQueueSeconds+1e-8<guest.rideQueueNextCheck)return false;
-  guest.rideQueueNextCheck+=settings.checkSeconds;
+  guest.rideQueueNextCheck+=guest.brain?.simple?1:settings.checkSeconds;
   return random()<probability(guest.rideQueueSeconds+1e-8,guest.rideQueueTolerance);
  }
  return {balance,appeal,tolerance,probability,enter,clear,tick};

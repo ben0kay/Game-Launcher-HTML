@@ -168,6 +168,11 @@ const ParkVisitorActivities=(()=>{
    if(headToShop(g,shop))return true;
    abandonWeatherTrip(g);return false;
   }
+  function canContinueShop(g,shop=shops.shops.get(g.shopId)){
+   if(g.rainwearTrip)return shops.weatherTripAvailable(g,shop);
+   return !!shop?.access&&(!g.brain?.simple||shops.available(shop))&&(!g.browseTrip||shops.hasBrowse(g,shop))&&
+    (!g.indoorTrip||(shops.canApproach??shops.canEnter)(g,shop));
+  }
   function advanceShop(g){
    const shop=shops.shops.get(g.shopId);
    if(g.rainwearTrip){
@@ -177,8 +182,7 @@ const ParkVisitorActivities=(()=>{
     }
     abandonWeatherTrip(g);return false;
    }
-   const browsing=!!g.browseTrip;
-   if(shop?.access&&(!browsing||shops.hasBrowse(g,shop))&&(!g.indoorTrip||(shops.canApproach??shops.canEnter)(g,shop))){
+   if(canContinueShop(g,shop)){
     if(g.node===shop.access.entry){const result=shops.join(g,shop,getMechanics());if(result===true)return true;if(result===null){clearRejectedShop(g);return false;}}
     const next=shop.route[g.node];
     if(g.node!==shop.access.entry&&next>=0){g.target=next;return true}
@@ -300,7 +304,7 @@ const ParkVisitorActivities=(()=>{
   activities.register({id:'recreation',priority:priority.recreation,tryStart:startRecreation});
   for(const provider of [
    {id:'shops',priority:priority.services,retryAtNode:true,leavesWhileHeading:true,
-    tryStart:()=>false,advance:advanceShop,
+    tryStart:()=>false,advance:advanceShop,canContinue:canContinueShop,
     departureService:g=>{
      if(g.stage==='shopExit')return null;
      const shop=shops.shops.get(g.shopId);
@@ -315,15 +319,15 @@ const ParkVisitorActivities=(()=>{
      if(shop)shops.cancel(g,shop,6);
     },tickPriority:10,tick:(dt,open)=>shops.tick(dt,onPayment,open)},
    {id:'rest',priority:priority.rest,
-    tryStart:()=>false,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick,
+    tryStart:()=>false,advance:rest.advance,canContinue:rest.canContinue,onDeparture:rest.release,tickPriority:40,tick:rest.tick,
     departureService:g=>{const site=rest.sites.get(g.restId);return site&&rest.open(site)?restRecoveryService:null}},
    {id:'carnival',priority:priority.carnival,leavesWhileHeading:true,
-    tryStart:()=>false,advance:g=>carnival.advance(g,getMechanics()),
+    tryStart:()=>false,canContinue:carnival.canContinue,advance:g=>carnival.advance(g,getMechanics()),
     tickPriority:30,tick:(dt,open)=>carnival.tick(dt,carnivalPayment,open)},
    {id:'rides',priority:priority.rides,retryAtNode:true,leavesWhileHeading:true,
     // An abandoned ride previously resumed at the rest/carnival tier.
     skipPrioritiesThrough:priority.services,
-    tryStart:()=>false,advance:advanceRide,
+    tryStart:()=>false,advance:advanceRide,canContinue:g=>rides.canApproach(g,rides.rides.get(g.rideId)),
     tickPriority:20,tick:(dt,open)=>rides.tick(dt,ridePayment,open)}
   ]){
    const view=views[provider.id];

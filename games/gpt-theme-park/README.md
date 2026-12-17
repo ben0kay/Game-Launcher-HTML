@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.643
+# GPT Theme Park — v0.5.644
+
+Debug → Profiler offers an independent Simplified Visitor Brain experiment with five-second routine updates and full-frequency walking.
 
 2D crowd hair colours — v0.5.643: the shared automatic/forced overview billboard now packs nine vertices (three triangles) per ordinary visible visitor or staff member in the existing single dynamic batch. The original clothing quad is unchanged; an attached top triangle uses appearance.hairColor or the existing hair field, with a dark-brown fallback. Updated allocation capacity, triangle counters, debug tooltip and focused regression for colour, geometry, selected detail and normal GPU resume. No new draw call, template, simulation or save data. CI/device validation pending.
 
