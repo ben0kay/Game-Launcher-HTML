@@ -158,6 +158,8 @@ Arcade has All, GPT and Perchance collection tabs, independent of genre, search,
 - On adding or replacing a game export, update that game's `updatedAt` to the actual export/update date; do not change other games' dates when editing the launcher. The Recently updated badge expires seven days after that timestamp. Current dates were initialized from repository game-file commit history.
 - Keep existing IDs, paths, development metadata and browser storage keys stable.
 
+Protected standalone development entries use a separate encrypted HTML launch page and appear only in Developer Mode, without ordinary Play/Embed, public counts or noscript links. Their password gate also applies to direct visits. Client-side encryption does not provide server-side access control; no plaintext game payload or access code is stored in the catalogue.
+
 ### Developer expansion ideas
 
 Phases may now declare optional recursive `subphases: [{id, title, items}]`. The shared UI collapses nested phases by default, provides independent copy and completion actions, shows child progress and includes every level in plan-wide completion. Existing top-level keys and prompts are unchanged. GPT Theme Park Major Plan 5 / Idea 03 contains POV-01–POV-05, planned tasks only.

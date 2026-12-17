@@ -102,6 +102,10 @@ Example (illustrative metadata only; never register this fictitious game):
 ### Editor-only experimental entries
 An explicitly requested editor-only project may use `planned: true`, `file: null` and an `editorAccess` version-1 encrypted record (base64 salt, IV, ciphertext). This is a development-only card, with an Open Editor button instead of Play/Embed. The shared `arcade/editor-access.js` helper uses PBKDF2-SHA256 (600,000 iterations) and AES-256-GCM; author records offline with a unique random salt and IV and a strong independently delivered access code. Never commit the code or the plaintext destination. Codes and unlocked URLs are not persisted by Nexus. The existing Developer Mode toggle remains presentation-only for ordinary games. Client-side encryption cannot revoke previously published URLs or control access on an external service; secure the destination separately for genuine private access.
 
+### Protected standalone experiments
+
+Use `planned: true`, `file: null` and `protectedGamePath` for an explicitly requested developer-only standalone project. The path must reference an existing `games/<stable-id>/index.html` with its own authenticated encrypted payload and password prompt, including on direct visits. The card opens this gate directly; do not register an ordinary Play/Embed, public fallback, plaintext game payload, or access code. Developer Mode is presentation only; client-side encryption is not server-side authentication. Preserve existing editor-only access unchanged.
+
 ## 4A. Developer Mode — expansion paths and ideas
 
 - Developer Mode provides an **Ideas** button for each game, independently of whether a Perchance link exists. GPT entries display registered GitHub source, roadmap and guide links where available, never Perchance editor controls. The All/GPT/Perchance collection selector is independent of genre, favourites, search and development tags; planned entries are counted only in Developer Mode. Keep this feature out of normal public browsing; the toggle is presentation only, not access control.
