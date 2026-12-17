@@ -1,4 +1,4 @@
-import {WORLD,clamp,height} from './world-data.mjs?v=6';
+import {WORLD,clamp,height} from './world-data.mjs?v=9';
 export const VEHICLE=Object.freeze({maxForward:13.5,maxReverse:5,acceleration:4.1,brake:11,turn:1.05,radius:1.95});
 export const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 export function resetState(){return {x:WORLD.spawn.x,z:WORLD.spawn.z,yaw:0,speed:0,leftTravel:0,rightTravel:0};}

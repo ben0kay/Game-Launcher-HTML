@@ -13007,15 +13007,15 @@ const GAMES = [
     "guidePath": "games/tank-warfare/AGENTS.md",
     "theme": "tank-warfare",
     "updatedAt": "2026-12-17T18:58:00Z",
-    "summary": "A standalone Three.js tank exploration prototype with a deterministic 960 × 960 metre countryside, organic meadow grass, drive-through hedges, photographic terrain materials, atmospheric lighting and optional bloom. The detailed fictional tank features independent cursor-controlled turret aiming, a range reticle, cursor-responsive camera, synthetic engine and track audio, persistent tread marks, and arcade firing with enlarged fiery tracer and smoke effects. WebGPU-first with WebGL 2 fallback. No opponents, damage or team battles yet. Movement-dependent arcade accuracy, larger concealment-ready bushes and varied meadow textures.",
+    "summary": "A standalone Three.js tank exploration prototype with a deterministic 960 × 960 metre countryside, organic meadow grass, drive-through hedges, photographic terrain materials, atmospheric lighting and optional bloom. The detailed fictional tank features independent cursor-controlled turret aiming, a range reticle, cursor-responsive camera, synthetic engine and track audio, persistent tread marks, and arcade firing with enlarged fiery tracer and smoke effects. WebGPU-first with WebGL 2 fallback. 40 vehicles across blue and red teams, including the player and 39 roaming AI tanks. No AI firing, damage or battle scoring yet. Movement-dependent arcade accuracy, larger concealment-ready bushes and varied meadow textures.",
     "infoStats": [
       {
         "value": "960 × 960 m",
         "label": "Terrain"
       },
       {
-        "value": "1",
-        "label": "Vehicle"
+        "value": "40",
+        "label": "Vehicles"
       },
       {
         "value": "60 Hz",
@@ -13030,7 +13030,7 @@ const GAMES = [
       {
         "title": "Free roam",
         "items": [
-          "Countryside — Explore rolling hills, gravel roads, 860 trees, 360 pass-through shrubs, and 290 rocks. Larger pass-through bushes have concealment eligibility metadata; no camouflage bonus yet.",
+          "Countryside — Explore rolling hills, gravel roads, 860 trees, 360 pass-through shrubs, and 290 rocks. Larger pass-through bushes have concealment eligibility metadata; no camouflage bonus yet. Three rural buildings occupy low-slope sites with foundations and solid collision.",
           "Vehicle — Chamfered armour, detailed turret, animated track links and wheel assemblies, acceleration, braking, terrain pitch and roll, and static obstacle collision. Synthesized engine rumble and track chatter respond to movement; bounded tread marks follow terrain."
         ]
       },
@@ -13039,7 +13039,7 @@ const GAMES = [
         "items": [
           "Drive — WASD or arrow keys, Space to brake, R to reset and Escape to pause. Touch buttons are supplied.",
           "Aim and fire — Move the cursor to traverse the turret independently; left-click fires. The rectangular reticle estimates terrain range, and a small diamond indicates actual barrel direction. Touch aim and FIRE button supported. The accuracy ring expands with speed and shrinks after stopping; it corresponds to the fictional spread around the current barrel direction.",
-          "Camera — Subtle cursor-relative chase camera shifts; Right- or middle-button drag to orbit, scroll to zoom, C to centre. HUD includes speed, heading, position, minimap and measured FPS. FPS and submitted triangle counters sit at the top right.",
+          "Camera — Subtle cursor-relative chase camera shifts; Right- or middle-button drag to orbit, scroll to zoom, C to centre. HUD includes speed, heading, position, minimap and measured FPS. FPS and submitted triangle counters sit at the top right. Hold the mouse near a screen edge to continuously orbit or change camera elevation; C recentres.",
           "Sound — Toggle engine, track and firing audio in the HUD; browser audio starts after interaction."
         ]
       },
@@ -13048,7 +13048,7 @@ const GAMES = [
         "items": [
           "Three.js — WebGPU-first renderer with WebGL 2 fallback, optional Poly Haven photographic terrain materials, procedural fallback textures, instanced foliage, directional shadows and atmospheric fog.",
           "Graphics — Low, Medium and High presets with bounded grass density and ranges of up to 150, 205 and 260 metres respectively, plus a static-geometry fallback. Network required for the pinned Three.js dependency; optional photo materials may fall back if unavailable.",
-          "Prototype — Free exploration and visual arcade firing only; no opponents, damage, progression or team battle system. A future 100-tank 60 FPS target requires measured profiling.",
+          "Prototype — 20 blue and 20 red tanks (including the player), roaming AI and solid vehicle/building collision; no AI firing, damage or victory rules. Future 100-tank / 60 FPS target remains unverified.",
           "Cinematic lighting — Optional native Three.js bloom, aligned sunlight and sky disc, refined directional shadows and direct-render fallback. Low quality disables bloom. Bloom controls reflect renderer availability; quality changes are applied at frame boundaries.",
           "Meadow surface — continuous irregular UV warping and broader dry/green variation reduce visible field tiling; road materials retained."
         ]
@@ -13089,8 +13089,8 @@ const GAMES = [
             "id": "tw-05",
             "title": "TW-05 — Scalable team battles",
             "items": [
-              "Profile 10, 25, 50 and 100 vehicles; shared models, vehicle LOD, bounded effects, spatial indexing and staggered AI.",
-              "Add team rules, virtual projectile/impact events and damage only after establishing performance budgets; target 60 FPS on specified hardware, not guaranteed until measured."
+              "40-vehicle initial roaming prototype with 20 Hz AI movement, staggered decisions, local spatial collision, shared instanced AI meshes and team spawn zones implemented in source.",
+              "Measure real browser performance at 40 vehicles, refine vehicle LOD and then test 50/100 vehicles; add fictional battle rules later."
             ]
           }
         ]

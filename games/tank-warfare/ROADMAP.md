@@ -28,3 +28,6 @@ Source implementation: smooth cursor-relative camera yaw/elevation and look offs
 
 ### TW-03 refinement — v0.5.2
 Source implementation: speed-dependent arcade accuracy with settling and firing bloom, compact ring and corresponding fictional visual shot dispersion; 154 enlarged concealment-eligible shrubs within the existing 360-shrub budget, no camouflage rules; continuous warped field UVs, independent macro coverage UV and stronger natural colour variation. Top-right FPS and renderer-submitted triangle counts (including render passes). Road and tank models retained. Focused source and pure logic checks passed; browser visuals and FPS remain unverified.
+
+### TW-05A — Team field test v0.6.0
+Source implementation: continuous edge orbit with bounded elevation; three rural buildings on low-slope sites with foundations and collision; two team spawn zones and 40 total tanks (19 blue AI + player, 20 red AI). AI uses shared vehicle movement at 20 Hz, staggered waypoint decisions, local spatial collision and five instanced visual batches with interpolated pose. Team minimap and counts added. No AI firing/damage/scoring. A 120-second DOM-free simulation confirmed all 39 AI move more than 10 metres, no invalid centre positions and at least 4.65 m AI centre separation. Browser/GPU measurements pending.

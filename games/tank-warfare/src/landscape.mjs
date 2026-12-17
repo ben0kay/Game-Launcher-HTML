@@ -1,10 +1,11 @@
 import * as T from 'three';
-import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs?v=8';
+import {WORLD,height,rng,roadDistance,roadX,clamp} from './world-data.mjs?v=9';
 import {canvasTexture,noise,groundTexture,edgeTexture,upgradePhotoMaterial} from './surface-textures.mjs?v=3';
-import {batch,createTrees,createGrass,createShrubs} from './vegetation.mjs?v=8';
+import {batch,createTrees,createGrass,createShrubs} from './vegetation.mjs?v=9';
 import {meadowTone,meadowCoverageTexture} from './environment/terrain-detail.mjs?v=8';
 import {meadowPattern} from './environment/meadow-pattern.mjs';
 import {SUN} from './rendering/lighting.mjs';
+import {createBuildings} from './environment/buildings.mjs';
 function ground(scene){
  // Terrain tiles retain common world-space UVs and surface material while
  // allowing frustum culling on the larger map.
@@ -71,6 +72,6 @@ function distantTerrain(scene){
  g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();scene.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1})));
 }
 export function createLandscape(scene,world){
- const photoStatus=ground(scene);sky(scene);distantTerrain(scene);rocks(scene,world);createTrees(scene,world);createShrubs(scene,world);const grass=createGrass(scene);
+ const photoStatus=ground(scene);sky(scene);distantTerrain(scene);rocks(scene,world);createBuildings(scene,world);createTrees(scene,world);createShrubs(scene,world);const grass=createGrass(scene);
  return {photoStatus,update(x,z,prime=false){grass.update(x,z,prime);},setQuality(q){grass.setQuality(q);},useStaticGrass(){grass.useStaticFallback();},animatedGrass:()=>grass.animated(),grassStats:()=>grass.stats()};
 }

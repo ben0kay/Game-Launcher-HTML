@@ -1,4 +1,4 @@
-import {WORLD,rng,height,roadDistance,clamp} from '../world-data.mjs?v=6';
+import {WORLD,rng,height,roadDistance,clamp,buildingAt} from '../world-data.mjs?v=9';
 import {meadowHabitat} from './habitat.mjs';
 import {VEGETATION_STYLE as V,GRASS_PROFILES} from './vegetation-config.mjs';
 export const cellKey=(x,z)=>x+','+z;
@@ -27,7 +27,7 @@ export function sampleGrassCell(cx,cz,size,count,layer){
   const z=(cz+frac(oz+i*.569840296+(random()-.5)*.027))*size;
   const habitat=meadowHabitat(x,z),edge=roadDistance(x,z),accept=clamp((edge-3.5)/2.3,0,1)*habitat.density,keep=random();
   const yaw=random()*Math.PI*2,width=(.82+random()*.38)*(.85+habitat.density*.22),tint=Math.floor(random()*V.grassTints.length);
-  if(Math.abs(x)>WORLD.size/2-1||Math.abs(z)>WORLD.size/2-1||keep>=accept)continue;
+  if(Math.abs(x)>WORLD.size/2-1||Math.abs(z)>WORLD.size/2-1||keep>=accept||buildingAt(x,z,.2))continue;
   out.push({x,z,y:height(x,z)-.055,yaw,width,tint});
  }
  return out;

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pose} from './drive.mjs?v=6';
+import {pose} from './drive.mjs?v=9';
 import {tankAsset,mountAsset} from './vehicle/model.mjs';
 import {createAimState,resetAimState,updateAim,triggerShot} from './vehicle/aim-state.mjs';
 // Vehicle view, no input ownership. Shared geometry/material assets support

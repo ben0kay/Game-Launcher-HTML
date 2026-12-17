@@ -1,13 +1,15 @@
 import * as T from 'three';
-import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=8';
-import {step,resetState,angleDelta} from './drive.mjs?v=6';
-import {createLandscape} from './landscape.mjs?v=8';
-import {createTank} from './tank.mjs?v=6';
+import {WORLD,height,roadX,createWorld,clamp} from './world-data.mjs?v=9';
+import {step,resetState,angleDelta} from './drive.mjs?v=9';
+import {createLandscape} from './landscape.mjs?v=9';
+import {createTank} from './tank.mjs?v=9';
 import {createLighting} from './rendering/lighting.mjs';
 import {createCinematic} from './rendering/cinematic.mjs?v=5';
 import {createAimView} from './vehicle/aim-view.mjs?v=8';
 import {createShotEffects} from './vehicle/shot-effects.mjs?v=8';
-import {cursorCameraResponse} from './rendering/camera-response.mjs';
+import {cursorCameraResponse,advanceEdgeCamera} from './rendering/camera-response.mjs?v=9';
+import {createTeams,playerSpawn,TEAM_CONFIG} from './teams/team-state.mjs';
+import {createTeamRender} from './teams/team-render.mjs';
 import {createTreadMarks} from './vehicle/tread-marks.mjs';
 import {createVehicleAudio} from './vehicle/vehicle-audio.mjs';
 import {createDispersion,arcadeSpread} from './vehicle/dispersion.mjs';
@@ -24,7 +26,7 @@ export async function start(){
  const scene=new T.Scene();scene.background=new T.Color(0xc4cbbb);scene.fog=new T.FogExp2(0xc0ccd0,.00235);
  const camera=new T.PerspectiveCamera(57,1,.15,2300);
  const lighting=createLighting(scene);
- const world=createWorld(),land=createLandscape(scene,world),tank=createTank(scene);
+ const world=createWorld(),land=createLandscape(scene,world),tank=createTank(scene),teams=createTeams(world),teamView=createTeamRender(scene,teams);
  const dispersion=createDispersion(),effects=createShotEffects(scene),aimView=createAimView({camera,host,tank,reticle:$('aim-reticle'),marker:$('barrel-marker'),rangeLabel:$('aim-range'),statusLabel:$('aim-status'),dispersion});
  const marks=createTreadMarks(scene),audio=createVehicleAudio();
  const soundBox=$('sound');audio.setEnabled(soundBox.checked);
@@ -33,7 +35,7 @@ export async function start(){
  let fireRequested=false;
  const cinematic=await createCinematic(renderer,scene,camera);
  let textureNote='Procedural materials';land.photoStatus.then(results=>{textureNote=results.every(Boolean)?'Photo materials':results.some(Boolean)?'Mixed materials':'Procedural materials';});
- let state=resetState(),keys=new Set(),paused=false,hidden=document.hidden,orbit=0,elevation=.36,distance=13,drag=null,acc=0,last=0,hudTime=0,frames=0,frameTime=0;
+ let state=playerSpawn(),teamPhase=0,edgeActive=false,keys=new Set(),paused=false,hidden=document.hidden,orbit=0,elevation=.36,distance=13,drag=null,acc=0,last=0,hudTime=0,frames=0,frameTime=0;
  const target=new T.Vector3(),desired=new T.Vector3(),look=new T.Vector3(),camYaw={value:0};let cameraReady=false;
  const map=$('map'),ctx=map.getContext('2d'),mapBase=document.createElement('canvas');mapBase.width=mapBase.height=144;const mc=mapBase.getContext('2d');
  const scale=144/WORLD.size;const mx=x=>72-x*scale,mz=z=>72-z*scale;
@@ -54,34 +56,36 @@ export async function start(){
  window.addEventListener('resize',graphics.requestResize);
  qualitySelect.addEventListener('change',()=>{graphics.requestQuality(qualitySelect.value);syncBloom();});
  bloomBox.addEventListener('change',()=>graphics.requestBloom(bloomBox.checked));
- function reset(){state=resetState();acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;dispersion.reset();effects.reset();marks.reset();audio.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);marks.update(state);}
- function pause(value){paused=value;audio.setPaused(value||hidden);keys.clear();fireRequested=false;drag=null;acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
+ function reset(){state=playerSpawn();teams.reset(state);teamPhase=0;edgeActive=false;teamView.update(1);acc=0;orbit=0;elevation=.36;distance=13;cameraReady=false;keys.clear();fireRequested=false;dispersion.reset();effects.reset();marks.reset();audio.reset();tank.reset();aimView.reset();tank.update(state);updateCamera(1);aimView.update(0,true);land.update(camera.position.x,camera.position.z,true);marks.update(state);}
+ function pause(value){paused=value;edgeActive=false;audio.setPaused(value||hidden);keys.clear();fireRequested=false;drag=null;acc=0;last=0;$('pause').textContent=value?'Resume':'Pause';$('status').hidden=!value;$('status-title').textContent='Range paused';$('status-text').textContent='Your tank is ready when you are.';$('resume').hidden=!value;}
  const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyR','Escape']);
- window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;if(!paused)unlockAudio();e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;}else keys.add(e.code);});
- document.querySelector('.actions').addEventListener('focusin',()=>keys.clear());
- window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();fireRequested=false;drag=null;});
- document.addEventListener('visibilitychange',()=>{hidden=document.hidden;audio.setPaused(paused||hidden);keys.clear();fireRequested=false;drag=null;last=0;acc=0;});
+ window.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.code==='Space'))return;if(!controls.has(e.code))return;if(!paused)unlockAudio();e.preventDefault();if(e.repeat&&['KeyC','KeyR','Escape'].includes(e.code))return;if(e.code==='Escape'){pause(!paused);return;}if(paused)return;if(e.code==='KeyR')reset();else if(e.code==='KeyC'){orbit=0;elevation=.36;distance=13;edgeActive=false;aimView.reset();}else keys.add(e.code);});
+ document.querySelector('.actions').addEventListener('focusin',()=>{keys.clear();edgeActive=false;});
+ window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{edgeActive=false;keys.clear();fireRequested=false;drag=null;});
+ document.addEventListener('visibilitychange',()=>{hidden=document.hidden;edgeActive=false;audio.setPaused(paused||hidden);keys.clear();fireRequested=false;drag=null;last=0;acc=0;});
  for(const b of document.querySelectorAll('[data-key]')){const key=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!paused){unlockAudio();b.setPointerCapture(e.pointerId);keys.add(key);}});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(key));}
  host.addEventListener('contextmenu',e=>e.preventDefault());
  host.addEventListener('pointerdown',e=>{
   if(paused)return;unlockAudio();
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
-  if(e.pointerType==='touch'){aimView.pointer(e.clientX,e.clientY);return;}
-  if(e.button===0){e.preventDefault();aimView.pointer(e.clientX,e.clientY);fireRequested=true;return;}
-  if((e.button===2||e.button===1)&&!drag){e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);}
+  if(e.pointerType==='touch'){edgeActive=false;aimView.pointer(e.clientX,e.clientY);return;}
+  if(e.button===0){edgeActive=true;e.preventDefault();aimView.pointer(e.clientX,e.clientY);fireRequested=true;return;}
+  if((e.button===2||e.button===1)&&!drag){edgeActive=false;e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);}
  });
  host.addEventListener('pointermove',e=>{
   if(paused)return;
   if(drag&&drag.id===e.pointerId){orbit-=(e.clientX-drag.x)*.006;elevation=clamp(elevation+(e.clientY-drag.y)*.004,.12,.95);drag.x=e.clientX;drag.y=e.clientY;return;}
-  aimView.pointer(e.clientX,e.clientY);
+  edgeActive=e.pointerType!=='touch';aimView.pointer(e.clientX,e.clientY);
  });
+ host.addEventListener('pointerleave',()=>{edgeActive=false;});
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(evt,()=>{drag=null;});
  $('fire-touch').addEventListener('pointerdown',e=>{e.preventDefault();if(!paused){unlockAudio();fireRequested=true;}});
  host.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance+e.deltaY*.015,7,30);},{passive:false});
  $('reset').onclick=reset;$('pause').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);
  const is=(...k)=>k.some(v=>keys.has(v));
  function updateCamera(dt){
-  const cursor=aimView.cursor(),response=cursorCameraResponse(cursor.x,cursor.y),effectiveElevation=clamp(elevation+response.elevation,.09,1.05);
+  const cursor=aimView.cursor();if(edgeActive&&!drag){const next=advanceEdgeCamera(orbit,elevation,cursor.x,cursor.y,dt);orbit=next.orbit;elevation=next.elevation;}
+  const response=cursorCameraResponse(cursor.x,cursor.y),effectiveElevation=clamp(elevation+response.elevation,.09,1.05);
   const a=state.yaw+orbit+response.yaw,b=1-Math.exp(-dt*5);if(!cameraReady)camYaw.value=a;else camYaw.value+=angleDelta(a,camYaw.value)*b;
   const yaw=camYaw.value;target.set(state.x,tank.root.position.y+2.0,state.z);
   desired.set(target.x-Math.sin(yaw)*Math.cos(effectiveElevation)*distance,target.y+Math.sin(effectiveElevation)*distance,target.z-Math.cos(yaw)*Math.cos(effectiveElevation)*distance);
@@ -98,7 +102,11 @@ export async function start(){
   $('fps-counter').textContent=(frameTime?Math.round(frames/frameTime):'—')+' FPS';
   $('triangle-counter').textContent=Number.isFinite(renderer.info.render.triangles)?Math.round(renderer.info.render.triangles).toLocaleString('en-CA')+' TRI':'— TRI';
   $('performance').textContent=backend+' · '+textureNote+' · '+(land.animatedGrass()?'Wind grass':'Static grass')+' · '+cinematic.status();
-  ctx.clearRect(0,0,144,144);ctx.drawImage(mapBase,0,0);ctx.save();ctx.translate(mx(state.x),mz(state.z));ctx.rotate(-state.yaw);ctx.fillStyle='#f6e2a6';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,3);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.clearRect(0,0,144,144);ctx.drawImage(mapBase,0,0);
+  for(const zone of world.spawnZones){ctx.strokeStyle=zone.color;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(mx(zone.x),mz(zone.z),40*scale,0,Math.PI*2);ctx.stroke();}
+  ctx.fillStyle='#d8c4a0';for(const b of world.buildings)ctx.fillRect(mx(b.x)-1,mz(b.z)-1,2,2);
+  for(const a of teams.agents){ctx.fillStyle=a.team==='blue'?'#78aaf0':'#e47e70';ctx.fillRect(mx(a.x)-1,mz(a.z)-1,2,2);}
+  ctx.save();ctx.translate(mx(state.x),mz(state.z));ctx.rotate(-state.yaw);ctx.fillStyle='#f6e2a6';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,3);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();
   frames=0;frameTime=0;
  }
  reset();
@@ -111,8 +119,8 @@ export async function start(){
   if(graphics.flush())syncBloom();
   const elapsed=last?Math.max(0,(time-last)/1000):1/60;last=time;const dt=Math.min(.1,elapsed);acc+=dt;
   const input={forward:is('KeyW','ArrowUp'),reverse:is('KeyS','ArrowDown'),left:is('KeyA','ArrowLeft'),right:is('KeyD','ArrowRight'),brake:is('Space')};
-  let count=0;while(acc>=1/60&&count++<6){step(state,input,world,1/60);acc-=1/60;}if(count>6)acc=0;
-  dispersion.update(state.speed,dt);tank.update(state,dt);updateCamera(dt);aimView.update(dt,fireRequested);
+  let count=0;while(acc>=1/60&&count++<6){step(state,input,teams.playerCollision,1/60);teams.updatePlayer(state);if(++teamPhase>=60/TEAM_CONFIG.physicsHz){teamPhase=0;teams.advance(state);}acc-=1/60;}if(count>6)acc=0;
+  teamView.update(clamp((teamPhase+acc*60)/(60/TEAM_CONFIG.physicsHz),0,1));dispersion.update(state.speed,dt);tank.update(state,dt);updateCamera(dt);aimView.update(dt,fireRequested);
   if(fireRequested){fireRequested=false;if(tank.fire()){effects.fire(tank,state,arcadeSpread(dispersion.radius(),host.clientHeight,camera.fov));dispersion.fired();audio.fire();}}
   marks.update(state);audio.update(state,input,dt);effects.update(dt);land.update(camera.position.x,camera.position.z);renderer.info.reset();cinematic.render();syncBloom();frames++;frameTime+=elapsed;hudTime+=elapsed;if(hudTime>=.45){hud();hudTime=0;}
  });

@@ -1,3 +1,4 @@
+import {createBuildingLayout,intersectsBuilding,inSpawnZone,TEAM_ZONES} from './environment/building-data.mjs';
 import {createShrubField} from './environment/shrub-data.mjs?v=8';
 // DOM-free deterministic terrain, obstacle and world contracts. Metres, +Y up, +Z forward.
 export const WORLD=Object.freeze({size:960,limit:470,seed:27183,spawn:{x:0,z:0},cells:16});
@@ -14,6 +15,8 @@ export function height(x,z){
  const blend=smooth(3.8,15,roadDistance(x,z));
  return road*(1-blend)+(base+upland)*blend;
 }
+export const BUILDINGS=createBuildingLayout({height,roadDistance,limit:WORLD.limit});
+export function buildingAt(x,z,r=0){return BUILDINGS.some(b=>intersectsBuilding(b,x,z,r));}
 export function createWorld(){
  const random=rng(), trees=[], rocks=[], cells=new Map();
  const key=(x,z)=>Math.floor(x/WORLD.cells)+','+Math.floor(z/WORLD.cells);
@@ -22,16 +25,16 @@ export function createWorld(){
  for(let i=0;i<6500&&trees.length<860;i++){
   const x=(random()-.5)*(WORLD.size-30),z=(random()-.5)*(WORLD.size-30);
   const forest=Math.sin(x*.027+z*.012)+Math.cos(z*.035-x*.009);
-  if(roadDistance(x,z)<10||Math.hypot(x,z)<22||forest<-.25||near(x,z,2.1))continue;
+  if(inSpawnZone(x,z,6)||buildingAt(x,z,3)||roadDistance(x,z)<10||Math.hypot(x,z)<22||forest<-.25||near(x,z,2.1))continue;
   const item={x,z,scale:.68+random()*.9,yaw:random()*Math.PI*2,kind:random()<.35?'pine':'oak'};trees.push(item);add(item,.65*item.scale);
  }
  for(let i=0;i<2300&&rocks.length<290;i++){
   const x=(random()-.5)*(WORLD.size-30),z=(random()-.5)*(WORLD.size-30),baseScale=.45+random()*2.1;
   const scale=baseScale<=1.25?baseScale*1.2:baseScale;
-  if(roadDistance(x,z)<8||Math.hypot(x,z)<20||near(x,z,scale*1.3))continue;
+  if(inSpawnZone(x,z,6)||buildingAt(x,z,3)||roadDistance(x,z)<8||Math.hypot(x,z)<20||near(x,z,scale*1.3))continue;
   const item={x,z,scale,baseScale,yaw:random()*Math.PI*2};rocks.push(item);add(item,scale*.78);
  }
- const blocked=(x,z,r=1.85)=>Math.abs(x)>WORLD.limit-r||Math.abs(z)>WORLD.limit-r||near(x,z,r);
- const shrubs=createShrubField({size:WORLD.size,seed:WORLD.seed,rng,roadX,roadDistance,blocked});
- return {trees,rocks,shrubs:shrubs.items,querySoftVegetation:shrubs.query,blocked};
+ const blocked=(x,z,r=1.85)=>Math.abs(x)>WORLD.limit-r||Math.abs(z)>WORLD.limit-r||near(x,z,r)||buildingAt(x,z,r);
+ const shrubs=createShrubField({size:WORLD.size,seed:WORLD.seed,rng,roadX,roadDistance,blocked:(x,z,r)=>blocked(x,z,r)||inSpawnZone(x,z,3)});
+ return {trees,rocks,buildings:BUILDINGS,spawnZones:TEAM_ZONES,shrubs:shrubs.items,querySoftVegetation:shrubs.query,blocked};
 }

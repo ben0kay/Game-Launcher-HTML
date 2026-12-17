@@ -4,7 +4,7 @@ Build upon the existing game rather than recreating it. Read root AGENTS.md.
 - World units are metres, Y up, +Z vehicle forward. Simulation fixed step 60 Hz; renderer frame rate independent. Keep collision probes and world bounds authoritative.
 - Use original or properly licensed assets. Batch repeated scenery; avoid per-frame world scans, unbounded particles and per-object foliage updates.
 - Pin Three.js imports; preserve WebGPU initialization and WebGL 2 fallback. Keep quality options and error screen functional. Network needed for CDN dependency; no offline promise.
-- Free roam includes visual arcade firing only; no opponents or damage yet. Future gameplay must use separate modules, not landscape or renderer code.
+- Team field test includes roaming AI and player visual arcade firing only; no AI firing, damage or scoring yet. Future gameplay must use separate modules, not landscape or renderer code.
 - Run node tests/test-tank-warfare.cjs and node core/check.cjs; manually smoke-test both renderers, keyboard/touch, reset, pause, camera and collision. Measure FPS on actual hardware.
 
 ## Environment ownership
@@ -23,3 +23,6 @@ Build upon the existing game rather than recreating it. Read root AGENTS.md.
 - `rendering/camera-response.mjs` owns bounded cursor camera offsets; `vehicle/track-path.mjs` owns pure distance-based per-vehicle track sampling; `tread-marks.mjs` owns the shared bounded stamp mesh, and `vehicle-audio.mjs` owns lazy browser audio and its lifecycle. Keep terrain marks independent of physics, stop/mute audio when paused or hidden, and do not allocate render resources per shot. Run `node tests/test-tank-warfare-presentation.cjs`.
 
 - `vehicle/dispersion.mjs` owns arcade accuracy state and HUD scale. `environment/meadow-pattern.mjs` owns continuous world-space field variation; use separate UV channels for warped detail and unwarped macro coverage. Concealment eligibility is data only; keep bushes out of hard collision. Renderer counters count submitted triangles across render passes; do not traverse the scene to estimate them. Run `node tests/test-tank-warfare-meadow.cjs`.
+
+## Team field-test ownership
+- `environment/building-data.mjs` owns deterministic site selection, footprints and team spawn definitions; `buildings.mjs` owns shared rural meshes. Reserve footprints and spawn clearances before placing vegetation. `teams/team-state.mjs` owns fixed-rate roaming and dynamic collision; `team-render.mjs` owns instanced AI presentation and interpolated terrain pose. Player stays at 60 Hz; AI moves at 20 Hz with staggered decisions. Keep player and AI counts within a shared roster. Do not instantiate full detailed tank views for all AI by default. Screen-edge rotation belongs to `rendering/camera-response.mjs`. Run `node tests/test-tank-warfare-teams.cjs`.
