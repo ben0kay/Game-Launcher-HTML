@@ -120,12 +120,32 @@ const ParkDebug=(()=>{
 #park-debug .debug-tabs [aria-selected=true]{background:#47627c;border-color:#a2bfd5}
 #park-debug .debug-page{display:grid;gap:6px;min-height:180px}
 #park-debug[data-tab=cheats]{width:min(460px,calc(100vw - 20px))}
-#park-debug[data-tab=profiler]{width:min(500px,calc(100vw - 20px))}
-#park-debug[data-tab=profiler] .debug-timings,#park-debug[data-tab=profiler] .debug-toggles{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
-#park-debug[data-tab=profiler] .debug-timings>div{min-width:0;align-items:center;border-bottom:1px solid #425a7055;padding:2px 0}
-#park-debug[data-tab=profiler] .debug-timings span{min-width:0;overflow-wrap:anywhere}
-#park-debug[data-tab=profiler] .debug-toggles>strong,#park-debug[data-tab=profiler] .debug-toggles>button,#park-debug[data-tab=profiler] .debug-toggles>label:has(select){grid-column:1/-1}
-#park-debug[data-tab=profiler] .debug-toggles input{flex-shrink:0}
+#park-debug[data-tab=profiler]:not([data-minimized=true]){width:min(500px,calc(100vw - 20px));height:min(72vh,780px);overflow:hidden;grid-template-rows:auto minmax(0,1fr)}
+#park-debug[data-tab=profiler]:not([data-minimized=true]) #park-debug-body{grid-template-rows:auto minmax(0,1fr);min-height:0}
+#park-debug .debug-profiler-page{grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;overflow:hidden}
+#park-debug .debug-profiler-toolbar{display:grid;gap:4px;min-width:0;padding:5px 6px;border:1px solid #425a70;border-radius:5px;background:#14243780}
+#park-debug .debug-profiler-headline{font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;color:#e4edf7}
+#park-debug .debug-profiler-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px}
+#park-debug .debug-profiler-controls button{font-size:11px;padding:4px;text-align:center;min-width:0}
+#park-debug .debug-profiler-controls .debug-actions{gap:4px;min-width:0}
+#park-debug .debug-profiler-scope{display:flex;align-items:center;gap:6px;font-size:11px;min-width:0}
+#park-debug .debug-profiler-scope select{flex:1;min-width:0}
+#park-debug .debug-profiler-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;min-height:0;min-width:0}
+#park-debug .debug-profiler-column{display:grid;grid-template-rows:auto minmax(0,1fr);gap:4px;min-height:0;min-width:0;border:1px solid #425a70;border-radius:5px;padding:5px;background:#14243760}
+#park-debug .debug-profiler-column>strong{font-size:11px;color:#f3c982}
+#park-debug .debug-profiler-scroll{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;min-height:0;min-width:0;display:grid;align-content:start;gap:6px;padding-right:3px}
+#park-debug .debug-profiler-scroll:focus-visible{outline:1px solid #a2bfd5;outline-offset:-1px}
+#park-debug .debug-profiler-page .debug-timings,#park-debug .debug-profiler-page .debug-toggles{grid-template-columns:minmax(0,1fr);gap:3px}
+#park-debug .debug-profiler-page .debug-timings>div{min-width:0;align-items:center;border-bottom:1px solid #425a7055;padding:3px 0}
+#park-debug .debug-profiler-page .debug-timings span{min-width:0;overflow-wrap:anywhere}
+#park-debug .debug-profiler-page .debug-toggles{border-top:0;padding-top:0}
+#park-debug .debug-profiler-page .debug-toggles input{flex-shrink:0}
+#park-debug .debug-profiler-page .debug-toggles label:has(select){display:grid;gap:3px;margin-top:3px}
+#park-debug .debug-profiler-page select{max-width:100%;min-width:0;background:#23394e;color:#eef5ff;border:1px solid #506980;border-radius:4px;padding:3px;font:11px system-ui,sans-serif}
+#park-debug .debug-profiler-scroll details{border-top:1px solid #425a70;padding-top:5px;min-width:0}
+#park-debug .debug-profiler-scroll details .debug-actions{flex-wrap:wrap;margin:4px 0}
+#park-debug .debug-profiler-scroll details .debug-actions button{flex:1 1 auto;font-size:10px;padding:3px}
+@media (max-height:560px){#park-debug[data-tab=profiler]:not([data-minimized=true]){top:8px;height:calc(100vh - 16px);max-height:none}}
 #park-debug .debug-profiler-mode{text-align:center;border-color:#708699;background:#263747}
 #park-debug .debug-profiler-mode[aria-pressed=true]{border-color:#e0ad67;background:#594329;color:#ffe4b6}
 #park-debug .debug-cheats{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:5px}
@@ -214,7 +234,7 @@ const ParkDebug=(()=>{
    onWeather();status.textContent=weather.name+' · Random weather resumes tomorrow';invalidate();
   }));
   const weatherHint=document.createElement('output');weatherHint.textContent='Override for today only; each new day is random.';
-  cheats.className='debug-page debug-cheats';perfPage.className='debug-page';
+  cheats.className='debug-page debug-cheats';perfPage.className='debug-page debug-profiler-page';
   function group(heading,...children){const g=document.createElement('section');g.className='debug-cheat-group';const title=document.createElement('strong');title.textContent=heading;g.append(title,...children);return g}
   function column(...children){const c=document.createElement('div');c.className='debug-cheat-column';c.append(...children);return c}
   const arrivalActions=document.createElement('div');arrivalActions.className='debug-actions';arrivalActions.append(pause,cancel);

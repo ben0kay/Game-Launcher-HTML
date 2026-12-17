@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.645
+# GPT Theme Park — v0.5.646
+
+Compact profiler dashboard — v0.5.646: keep the existing 500px desktop Debug → Profiler width, fixed header/tabs, FPS/CPU/p95 and last capture GPU summary, live toggle, recording scope, Record 10s, Copy report and status. Independently scrolling keyboard-focusable timing and diagnostic-switch columns retain all existing readings and settings; Resource Monitor remains collapsible within the timing column. Short desktop viewports use available height. No changes to timing, capture scope, diagnostic flags, simulation, mobile availability or saves. Focused layout contract added; CI and real browser layout checks pending.
 
 ### Simplified Visitor Brain (Experimental)
 

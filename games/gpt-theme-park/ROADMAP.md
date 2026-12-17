@@ -1,5 +1,7 @@
 # GPT Theme Park — flexible development roadmap
 
+Compact profiler dashboard — v0.5.646: keep the existing 500px desktop Debug → Profiler width, fixed header/tabs, FPS/CPU/p95 and last capture GPU summary, live toggle, recording scope, Record 10s, Copy report and status. Independently scrolling keyboard-focusable timing and diagnostic-switch columns retain all existing readings and settings; Resource Monitor remains collapsible within the timing column. Short desktop viewports use available height. No changes to timing, capture scope, diagnostic flags, simulation, mobile availability or saves. Focused layout contract added; CI and real browser layout checks pending.
+
 Simplified Visitor Brain — v0.5.645: the existing experiment now takes one current-surroundings sample per staggered five-second update. Cached destinations retain half-second validation, ride queue patience retains its one-second interval and movement retains its original cadence.
 
 2D crowd hair colours — v0.5.643: the shared automatic/forced overview billboard now packs nine vertices (three triangles) per ordinary visible visitor or staff member in the existing single dynamic batch. The original clothing quad is unchanged; an attached top triangle uses appearance.hairColor or the existing hair field, with a dark-brown fallback. Updated allocation capacity, triangle counters, debug tooltip and focused regression for colour, geometry, selected detail and normal GPU resume. No new draw call, template, simulation or save data. CI/device validation pending.

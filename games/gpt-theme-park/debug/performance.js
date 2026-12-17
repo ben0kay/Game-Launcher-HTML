@@ -191,11 +191,11 @@ const ParkPerformance=(()=>{
   const mode=el('button','Profiling OFF · Enable live');mode.type='button';mode.className='debug-profiler-mode';mode.title='Enable continuous live profiling, or stop all profiling including an active recording. Record 10s works independently while off.';mode.setAttribute('aria-pressed','false');
   const actions=el('div');actions.className='debug-actions';
   const record=el('button','Record 10s'),copy=el('button','Copy report');record.type=copy.type='button';actions.append(record,copy);
-  const toggles=el('div');toggles.className='debug-toggles';toggles.append(el('strong','Diagnostic switches'));
+  const toggles=el('div');toggles.className='debug-toggles';
   const checks={},scopeRow=el('label'),scopeSelect=el('select');
   scopeSelect.setAttribute('aria-label','Recording scope');scopeSelect.title='Focused recordings omit unrelated instrumentation; all gameplay continues. Visitor scopes automatically enable sampled detail. GPU execution is whole-scene.';
   for(const [value,label] of Object.entries(scopeLabels)){const option=el('option',label);option.value=value;scopeSelect.append(option)}
-  scopeSelect.value='full';scopeRow.append(el('span','Recording scope '),scopeSelect);
+  scopeSelect.value='full';scopeRow.className='debug-profiler-scope';scopeRow.append(el('span','Recording scope '),scopeSelect);
   const getConfig=()=>({...configuration(),recordingScope:scopeSelect.value,diagnostics:{...flags}});
   const profiler=create({createGpuCapture,onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
@@ -230,7 +230,7 @@ const ParkPerformance=(()=>{
    if(!data){notice.textContent='No samples yet';return}
    const text='GPT Theme Park SIM-PROF-02C\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
-    const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
+    const area=el('textarea');area.value=text;area.readOnly=true;liveScroll.append(area);area.focus?.();area.select();notice.textContent='Copy the selected report manually';
    }
   });
   for(const [key,label] of Object.entries(flagLabels)){
@@ -281,11 +281,23 @@ const ParkPerformance=(()=>{
   const restore=el('button','Restore default switches');restore.type='button';
   function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];pageSelect.value=String(flags.gpuAtlasPageSize);displayBrain();displayMovement()}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
-  host.append(mode,summary,gpuSummary,scopeRow,actions);
+  // One fixed toolbar and two independently scrollable regions. Reparent existing controls only.
+  const toolbar=el('div'),controls=el('div'),columns=el('div');
+  toolbar.className='debug-profiler-toolbar';controls.className='debug-profiler-controls';columns.className='debug-profiler-columns';
+  summary.className='debug-profiler-headline';
+  controls.append(mode,actions);toolbar.append(summary,gpuSummary,controls,scopeRow,notice);
+  function column(label){
+   const section=el('div'),heading=el('strong',label),scroll=el('div');
+   section.className='debug-profiler-column';scroll.className='debug-profiler-scroll';
+   scroll.setAttribute('role','region');scroll.setAttribute('aria-label',label);scroll.setAttribute('tabindex','0');
+   section.append(heading,scroll);columns.append(section);return scroll;
+  }
+  const liveScroll=column('Live timings'),settingsScroll=column('Diagnostic switches');
+  liveScroll.append(table,counters);settingsScroll.append(toggles);
   const resourceMonitor=readResources&&typeof ParkResourceMonitor!=='undefined'?ParkResourceMonitor.mount({
-   document,host,enabled,read:()=>readResources(getConfig(),profiler.report)
+   document,host:liveScroll,enabled,read:()=>readResources(getConfig(),profiler.report)
   }):null;
-  host.append(table,counters,toggles,notice);
+  host.append(toolbar,columns);
   function reset(){liveEnabled=false;visible=false;scopeSelect.value='full';rows.other.previousElementSibling.textContent=labels.other;for(const key of ['crowdCpuDraw','crowdFallbackDraw'])rows[key].parentElement.hidden=true;restoreFlags();profiler.reset();paintMode();record.disabled=false;record.textContent='Record 10s';notice.textContent='GPU execution timing is collected only during Record 10s, if supported.';gpuSummary.textContent='GPU execution · Record 10s to measure';summary.textContent='Profiling off · Record 10s for a temporary capture';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
   return {profiler,resourceMonitor,flags,reset,getConfig,setVisible};
  }
