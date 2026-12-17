@@ -13006,8 +13006,8 @@ const GAMES = [
     "roadmapPath": "games/tank-warfare/ROADMAP.md",
     "guidePath": "games/tank-warfare/AGENTS.md",
     "theme": "tank-warfare",
-    "updatedAt": "2026-12-17T15:44:00Z",
-    "summary": "A standalone Three.js vehicle exploration prototype with a deterministic 640 × 640 metre countryside, warm directional light, atmospheric haze, animated tracks and a terrain-following tank. Drive freely, orbit the camera, and compare graphics presets; no combat, enemies or missions in the first build. WebGPU-first with WebGL 2 fallback; the renderer requires a network connection to load its pinned library.",
+    "updatedAt": "2026-12-17T15:50:00Z",
+    "summary": "A standalone Three.js vehicle exploration prototype with a deterministic 640 × 640 metre countryside, detailed branch-and-leaf trees, streamed textured grass, feathered dirt roads, atmospheric haze, animated tracks and a terrain-following tank. Optional CC0 photographic ground and normal maps load from Poly Haven with procedural fallback. Drive freely, orbit the camera and compare graphics presets; no combat, enemies or missions. WebGPU-first with WebGL 2 fallback.",
     "infoStats": [
       {
         "value": "640 × 640 m",
@@ -13030,7 +13030,7 @@ const GAMES = [
       {
         "title": "Free roam",
         "items": [
-          "Countryside — Explore a deterministic range with rolling hills, dirt roads, woodland and rocks.",
+          "Countryside — Explore a deterministic range with rolling hills, feathered dirt roads, layered leaf-and-branch woodland, textured grass and irregular rocks.",
           "Vehicle — Original fictional tank with acceleration, braking, turning, terrain pitch and roll, moving tracks and static obstacle collision."
         ]
       },
@@ -13045,8 +13045,8 @@ const GAMES = [
       {
         "title": "Rendering and scope",
         "items": [
-          "Three.js — WebGPU-first renderer with WebGL 2 fallback, procedural ground texture, instanced scenery, directional shadows and atmospheric fog.",
-          "Graphics — Low, Medium and High presets; network required for pinned Three.js dependency.",
+          "Three.js — WebGPU-first renderer with WebGL 2 fallback, optional Poly Haven photographic terrain materials, procedural fallback textures, instanced foliage, directional shadows and atmospheric fog.",
+          "Graphics — Low, Medium and High presets with bounded near-player grass density; network required for the pinned Three.js dependency. Optional photo materials may fall back if unavailable.",
           "Prototype — Free exploration only; no combat, progression or save system."
         ]
       }
