@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.641
+# GPT Theme Park — v0.5.642
+
+Force 2D visitor LOD — v0.5.642: Debug → Profiler offers a default-off, transient override for the existing two-triangle orthographic crowd billboards at all zoom levels, independent of Astra and the Character LOD switch. Applies to ordinary visitors and staff; selected people retain detailed meshes. People rendering OFF takes precedence; perspective/POV and CCTV preserve normal detail behavior. Automatic zoom hysteresis is tracked independently so disabling the override immediately restores normal LOD selection. Reuses the existing overview upload path and its retained-atlas lifecycle; no simulation, save, camera zoom or new renderer changes. Compare matched Record 10s captures using lodUltraPeople, characterTriangles, crowd CPU, valid GPU execution and frame intervals. Focused regression added; CI/browser/device validation pending.
 
 UI — v0.5.641: the in-game pause menu opens the existing saved park grid via Load park. The pause dialog remains open underneath the browser and shared confirmation; cancelling returns to selection or the pause menu without changing the current park. Confirming closes both dialogs and invokes the existing park-load lifecycle, with explicit warning about unsaved progress. Title-screen loading remains direct; no save format changes. Focused regression fixture added; browser verification pending.
 

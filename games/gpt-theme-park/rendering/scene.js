@@ -217,7 +217,7 @@ const ParkScene=(()=>{
  function bubbleCameraKey(){return perspective?null:view.projectionKey()+'|'+size.w+'|'+size.h}
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
  const gpuCrowd=typeof ParkGpuCrowd==='undefined'?null:ParkGpuCrowd.create(gl,buffers,{...ParkMeshBuffers,worldVertex,worldFragment});
- let gpuActive=false,overviewCrowd=false;
+ let gpuActive=false,overviewCrowd=false,automaticOverviewCrowd=false;
  const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,captureVertices,vertexStride);
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
  const construction=ParkConstructionRenderer.create(geo,ParkModel,{object,upload,replace,releaseMesh,progress:(finish,config)=>ParkTrackPresets.progress(config,finish)});
@@ -580,8 +580,10 @@ const ParkScene=(()=>{
  gpuCrowd?.setBudget(ParkGpuCrowd.budgetFromMiB(graphics?.gpuAtlasBudgetMiB));
  const gpu=diag?.gpuCrowd!==false&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
  const height=capturing?size.h:canvas.clientHeight,pixelsPerUnit=height/(2*view.span);
- const ultra=!capturing&&!perspective&&diag?.characterLOD!==false&&ParkCrowdRenderer.overviewDetail(getZoomPercent(),overviewCrowd);
- if(!capturing)overviewCrowd=ultra;
+ // Keep the automatic zoom hysteresis independent of the diagnostic override.
+ const autoUltra=!capturing&&!perspective&&diag?.characterLOD!==false&&ParkCrowdRenderer.overviewDetail(getZoomPercent(),automaticOverviewCrowd);
+ const ultra=!capturing&&!perspective&&(diag?.force2DCrowd===true||autoUltra);
+ if(!capturing){automaticOverviewCrowd=autoUltra;overviewCrowd=ultra;}
  if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
  if(gpu&&!ultra){
   gpu.configure(directional||reflection>0);
@@ -592,7 +594,7 @@ const ParkScene=(()=>{
   buffers.setProfiler?.(crowdProf);
   const hiddenId=perspective?hiddenPersonId:null;
   const frustum=ultra||diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
-  const lod=diag?.characterLOD===false?null:{advance:!capturing,selected:capturing?null:selectedPeople,
+  const lod=diag?.characterLOD===false&&!ultra?null:{advance:!capturing,selected:capturing?null:selectedPeople,
    billboard:ultra?view.crowdBillboard(height):null,
    now:capturing?undefined:performance.now(),orthographicScale:perspective?undefined:height>0?1.8*pixelsPerUnit:Infinity,
    projectedHeight:perspective?g=>perspective.projectedHeight(g,height):g=>height>0&&g.scale>0?1.8*g.scale*pixelsPerUnit:Infinity};
