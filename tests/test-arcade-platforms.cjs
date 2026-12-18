@@ -9,7 +9,6 @@ for(const g of games){
  assert(['gpt','perchance','unclassified'].includes(g.platform),g.id);
  if(g.planned)assert.equal(g.file,null);
  else assert(fs.existsSync(path.join(root,g.file)),g.file);
- if(g.protectedGamePath){assert(g.planned&&!g.editorAccess);assert(/^games\/[a-z0-9-]+\/index\.html$/.test(g.protectedGamePath));const gate=read(g.protectedGamePath);assert(gate.includes('crypto.subtle.decrypt'));assert(!read('arcade.html').includes('href="'+g.protectedGamePath+'"'));}
  if(g.platform==='gpt')assert(!Object.hasOwn(development,g.id),g.id+' must not have a Perchance editor');
  for(const key of ['sourcePath','roadmapPath','guidePath'])if(g[key])assert(fs.existsSync(path.join(root,g[key])),g[key]);
 }

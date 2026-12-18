@@ -12916,26 +12916,6 @@ const GAMES = [
     }
   },
   {
-    "id": "test-nightclub",
-    "title": "Test",
-    "platform": "gpt",
-    "category": "Other",
-    "description": "Experimental project in development.",
-    "file": null,
-    "theme": "protected-test",
-    "summary": "Password-protected experimental project.",
-    "contents": [
-      {
-        "title": "Development",
-        "items": [
-          "Access — Open the standalone prototype with the developer access code."
-        ]
-      }
-    ],
-    "planned": true,
-    "protectedGamePath": "games/test-nightclub/index.html"
-  },
-  {
     "id": "blob-arena",
     "title": "Blob Arena",
     "category": "Action",
