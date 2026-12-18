@@ -1,0 +1,258 @@
+[
+  {
+    "id": "blackwater-case-files",
+    "title": "Blackwater: Case Files",
+    "platform": "spawn",
+    "category": "Simulation",
+    "description": "Immersive first-person noir detective simulator. Explore a multi-floor precinct, investigate crime scenes and live the routines of a working detective.",
+    "file": null,
+    "planned": true,
+    "theme": "blackwater-case-files",
+    "summary": "An in-development Spawn.co detective simulator, recorded here as a project card until a confirmed launch link or export is supplied. The initial crime-scene interaction prompt has been implemented according to the owner; this catalogue does not independently verify the game build.",
+    "contents": [
+      {
+        "title": "Current project — owner-described",
+        "items": [
+          "First-person precinct — Top-floor offices and an espresso machine, private offices on the floor below, ground-floor interview rooms and basement holding cells.",
+          "Street — An outdoor city street connects to the police building.",
+          "Crime-scene inspection — The initial physical investigation prompt has been implemented; preserve and extend that work.",
+          "Interaction — Terminals and everyday activities such as preparing coffee are part of the experience."
+        ]
+      },
+      {
+        "title": "Planned expansion",
+        "items": [
+          "Detailed simulation — Layer reusable interactions, police work, believable NPC routines, physical equipment, interviews, case management and environmental detail.",
+          "Investigation continuity — Build evidence handling, reports, witness statements and case progression around shared data and persistent state.",
+          "Presentation — Continue refining GPU rendering, audio, animation, menu presentation and performance without rebuilding the existing map."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "main-expansion",
+        "title": "Major Plan 1 — Immersive Detective Simulator",
+        "description": "Continue from the owner-reported completion of original prompt 3 (crime-scene examination). Work through one focused prompt at a time, deepening the four-floor precinct and its surrounding street before adding larger cases. The existing project has not been independently inspected; verify each requested feature and skip or refine anything already implemented.",
+        "preamble": "Build upon the existing game rather than recreating it. First inspect the current Spawn.co project, its scene hierarchy, controls, interaction system, NPCs, evidence and save data; reuse working systems and skip features already implemented. Preserve the existing 3D first-person precinct, street, crime scenes, noir art direction, main menu and gameplay. Implement only this phase; do not attempt the entire roadmap at once. Keep every feature usable in first person, not a decorative prop or fake menu. Prefer shared registries, stable IDs, reusable interaction components and modular feature folders. Preserve saves or migrate them safely, and verify this phase in the running game before reporting what was actually completed and what remains. Prioritize immersive detail and stable GPU performance over expanding the map.",
+        "phases": [
+          {
+            "id": "detective-03b",
+            "title": "03B — Crime-scene integration and interaction foundation",
+            "items": [
+              "Original prompt 3 has reportedly been completed. Do not replace it. Audit the existing examination, search, photography, evidence pickup, notebook and object interaction features; retain what works and address only missing connections or defects.",
+              "Define a reusable interactable component with stable ID, state, available actions, allowed distance, line of sight, interaction anchors, animation and audio hooks. Evidence, furniture, appliances, doors and terminals should all extend it instead of inventing different controls.",
+              "Keep the player in first person; use a subtle crosshair, readable context prompt, consistent interact/cancel keys and a configurable hold action where appropriate. Prioritize the object actually aimed at; do not interact through walls or closed doors.",
+              "Make inspecting documents and small objects comfortable: bring the object to a stable examination position, rotate/zoom, read legible details, then return it or put it in inventory; preserve its original transform and state.",
+              "Give objects persistent states such as open, closed, powered, occupied, examined or collected. Record genuine discoveries once using stable evidence IDs, and retain links to original locations and case IDs.",
+              "Use existing crime-scene objects for the first end-to-end example. Test movement, opening a drawer, examining a clue, returning it, collecting it once, exiting examination and saving/reloading. No new map or NPC system in this pass."
+            ]
+          },
+          {
+            "id": "detective-04",
+            "title": "04 — First-person body, movement and physical interaction",
+            "items": [
+              "Polish walking, sprinting, crouching, leaning or peek movement if compatible, stair climbing, braking and turning. Use believable acceleration and adjustable camera motion rather than exaggerated head bob; maintain responsive mouse input and consistent scale.",
+              "Add optional first-person hands and believable reach/grab animations for door handles, desk objects, drawers and light switches; align hand poses to object-specific interaction anchors and make hands disappear or transition naturally when interrupted.",
+              "Make ordinary objects usable: push/pull doors, open cabinet and desk drawers, sit in appropriate chairs, stand up, turn lights on or off, move blinds and operate switches. Make some props inspectable but not collectible, avoiding cluttered prompts.",
+              "Use physical object collision and reasonable safe placement to prevent doors, drawers and chairs clipping into the player or trapping them. Keep ordinary objects persistent per room with sensible reset rules.",
+              "Add a discreet quick access bar only when needed, plus a clear exit control in any screen/seat/tool mode. Ensure mouse capture, movement and flashlight restore correctly on exit and pause.",
+              "Test all modes in the existing precinct, including repeated desk/door interactions, stairs, narrow corridors, low FPS and game reloads. Keep accessibility controls for motion, FOV and key bindings."
+            ]
+          },
+          {
+            "id": "detective-05",
+            "title": "05 — Top floor: detective office, break room and espresso",
+            "items": [
+              "Keep the current top-floor layout and functioning espresso machine. Refine it into a detailed shared office/bullpen, detective workstation, windows, corridor and break space rather than replacing the floor geometry.",
+              "Give desks drawers, folders, paper stacks, desk lamps, desk phones, keyboards, monitors and chairs. Add readable fictional notices, case labels, calendars and clocks. Make a carefully chosen subset physically functional.",
+              "Expand the existing coffee machine into a first-person preparation sequence: pick a clean cup, place it on the machine, select espresso or coffee, watch the flow/steam, collect the cup, sip, carry, set down and dispose of or wash it. Use restrained timings, natural audio and visual feedback.",
+              "Add believable break-room interactions: water dispenser, kettle, fridge, microwave or vending machine, mugs, sink and seating. Reuse appliance states and inventory anchors; no repetitive survival grind or mandatory coffee meter.",
+              "Give the player a personal desk with a nameplate, lockable drawers, notebook storage and a place for mug/phone/keys. Let players return here between tasks, sit and start/end a shift.",
+              "Make comfort details persistent and optional: lamp switches, blinds, coffee cup placement and desk arrangement. Test repeated coffee cycles, cup state, save/load and interaction while NPCs use nearby furniture."
+            ]
+          },
+          {
+            "id": "detective-06",
+            "title": "06 — Private office floor: administration and detective work",
+            "items": [
+              "Preserve the existing second office level below the top floor. Give individual rooms credible identities: supervisor, case administration, records/archives, shared meeting room and private detective offices only where the layout supports them.",
+              "Refine wall signage, door plaques, key/card access where appropriate, office furniture, bookshelves, personal objects, blinds and subtle distinct lighting. Accessible doors and drawers should use the shared interaction foundation.",
+              "Create functional briefing interactions: sit at a meeting table, review a fictional case folder, receive a supervisor's assignment, view location photographs, sign off on notes and return to ordinary gameplay without an abrupt teleport.",
+              "Introduce physical filing cabinets, folders and document racks. Permit authorized record retrieval by case ID and file a report from the office. Store document unlocks centrally; never duplicate evidence data between rooms.",
+              "Let players converse with coworkers, request follow-up work, leave messages and receive responses later. Keep authorable office roles and access rules data-driven; do not make every door identical.",
+              "Check that vertical circulation, room access, briefing progression and report state remain valid after saving or reloading. Avoid adding new wings until existing rooms feel useful."
+            ]
+          },
+          {
+            "id": "detective-07",
+            "title": "07 — Ground floor: reception, interview rooms and public activity",
+            "items": [
+              "Retain the ground-floor interview room layout and street entrance. Improve the reception counter, waiting area, public corridor, room numbers, signs, coat racks, seating, noticeboards, wall clocks and visitor-facing lighting.",
+              "Give the reception officer a usable desk: greeting visitors, directing them to a waiting area, informing the detective of an interview and recording fictional appointments. Add simple guest arrivals and departures; avoid endless crowds.",
+              "Treat interview rooms as actual workplaces: working doors, tables, chairs, recorder, water cups, notepad, readable signage, light switches and accessible seating positions. Make the player enter, take a seat and leave naturally.",
+              "Allow the player to speak to visitors or collect preliminary witness contact information, escort an eligible witness to a designated room, begin an interview and return them to reception using the shared interaction/NPC system.",
+              "Add a small number of authored ambient events such as a colleague receiving a call, a waiting witness reading or an officer carrying paperwork. Events should not be forced cutscenes.",
+              "Test indoor/outdoor transitions, navigation, room occupancy and cancellation mid-interaction, including cases with no current appointment."
+            ]
+          },
+          {
+            "id": "detective-08",
+            "title": "08 — Basement holding area and evidence operations",
+            "items": [
+              "Preserve the basement holding cells and existing access routes. Improve industrial concrete, barred doors, benches, safety lighting, inspection windows, signage, office equipment and ambient sounds without turning the game into an escape or prison-management game.",
+              "Add a staffed custody desk, fictional custody records, supervised holding-room access, controlled door states and clear role-based interaction prompts. Represent detainees respectfully; detention status is not proof of guilt.",
+              "Create a simple custody workflow: review a fictional record at a terminal, request an interview, have an authorized NPC escort the detainee, and record completion. No actionable real-world security bypass procedures.",
+              "Add a compact evidence intake area or reuse an existing suitable room: labeled storage, a counter, shelves, sealed evidence inventory, receipt printing and transfer records. Use shared evidence IDs and case data instead of duplicate inventory systems.",
+              "Make equipment-room storage useful: issue/return tools and restock fictional supplies, with consistent interaction anchors and persistent equipment states. Allow emergency cancel and safe return from restricted areas.",
+              "Test authorization, occupied rooms, door collisions, handoff receipts and case inventory persistence. Ensure players cannot permanently lock themselves or case-critical NPCs inside rooms."
+            ]
+          },
+          {
+            "id": "detective-09",
+            "title": "09 — Witness and suspect interviews",
+            "items": [
+              "Extend or create a reusable interview engine using stable NPC, question, topic, response and evidence IDs. Support interviews at the existing ground-floor rooms, an office, crime scenes and the street without separate dialogue systems.",
+              "Create grounded personalities and authored backgrounds, prior relationships, memory limitations and different accounts. Witnesses can be sincere but mistaken; nervousness, silence or appearance must never determine guilt.",
+              "Allow introductions, open questions, follow-ups, clarification, revisiting topics, presenting evidence and comparing contradictions. Make useful new questions available when appropriate information is discovered; don't reveal undiscovered facts through menu labels.",
+              "Use believable seated and standing animations, eye contact, gestures, pauses, subtle facial expression, clear subtitles and optional voice audio. Keep conversations grounded in the room; support pause, end and resume.",
+              "Record exact statements and time/context in a shared case notebook, distinguish confirmed facts from allegations, allow the player to flag inconsistencies manually and preserve chronological transcripts.",
+              "Build one witness and one suspect example connected to the existing case. Test different question order, evidence presentation, repeated interviews, interrupted dialogue, conflicting accounts and reload. Do not force a confession as the only way to finish."
+            ]
+          },
+          {
+            "id": "detective-10",
+            "title": "10 — Functional police terminals and case records",
+            "items": [
+              "Use the terminals already present in the precinct, not a separate floating dashboard. Interact at a workstation, approach/sit at a readable screen, control it with mouse/keyboard and leave cleanly. Match the in-world noir aesthetic while maintaining text contrast.",
+              "Create a modular fictional police intranet with case list, case detail, person records, locations, vehicle records, evidence log, reports, internal email and appointment calendar. Start with a small meaningful dataset linked to the existing case, never real personal data.",
+              "Implement text search, filters, record opening, navigation back, meaningful empty/error states, and clear permission differences between public reception, detective and custody/administration terminals.",
+              "Allow players to read and send authored internal messages, request follow-up reports, open attachments and print or save selected fictional records to their notebook. Results should be unlocked by appropriate interactions or case progress.",
+              "Keep shared case data authoritative; facts found at scenes and in interviews appear only when legitimately recorded. Use the same state IDs in the terminal, notebook, custody records, evidence and later case board.",
+              "Check seated camera/input transitions, different resolutions, keyboard navigation, text entry, unread state, search accuracy and save/load. Do not add dead-end pages that only look functional."
+            ]
+          },
+          {
+            "id": "detective-11",
+            "title": "11 — Notebook, evidence board and deduction",
+            "items": [
+              "Refine the existing notebook into a physical first-person tool with tabs for case objectives, scene observations, witness statements, photographs, evidence, people, locations and a free-form note section; offer easy keyboard/controller navigation and legible typography.",
+              "Build a physical wall-mounted investigation board in the personal office. Allow players to place photographs, statements, locations, evidence cards and timeline entries, move them, draw or remove relationships, and label their own hypotheses.",
+              "Distinguish facts, unverified statements, and player-made interpretations visually. The board should never automatically connect every clue or reveal the solution.",
+              "Add a timeline view using known or estimated event times, preserving uncertainty and contradictions. Selecting a card opens its source statement/photo/record in the notebook or terminal without duplicating data.",
+              "Permit case-specific boards, pinned active leads, an undo action for edits and safe persistence of all board arrangements. Keep gamepad/keyboard or a simplified list alternative for anyone unable to drag tiny elements.",
+              "Test one investigation end to end: collect evidence, interview, access a terminal, place related cards, revise a hypothesis and save/reload with all links stable."
+            ]
+          },
+          {
+            "id": "detective-12",
+            "title": "12 — Equipment, photography and forensic workflow",
+            "items": [
+              "Extend the existing flashlight and crime-scene tools with a shared equipment registry. Include flashlight, camera, notebook, radio, evidence bags, gloves, magnifier, evidence markers and an optional UV-style fictional inspection tool where appropriate.",
+              "Use detailed first-person models, context-specific animation, equipment swap and stow states. Keep a minimalist quick selector and show controls only while a tool is active. Make flashlight shadows and direction believable, with optional battery usage rather than mandatory micromanagement.",
+              "Make photography useful: camera viewfinder, focus, capture feedback, case and location metadata, and a photo gallery linked to evidence. Support retaking and reviewing photographs without treating every image as a confirmed clue.",
+              "Give the player an evidence pouch with inventory slots or a lightweight list; items move through discovered, collected, submitted, processed and returned/archive states. Maintain an audit trail by fictional evidence ID and prevent duplicate collection.",
+              "Add forensic request forms, simple fictional analysis queues, technician notifications, and detailed but non-graphic interactive reports that arrive after plausible time. Focus the simulation on evidence interpretation rather than real-world procedural instructions.",
+              "Implement one documented example using an existing clue: inspect, photograph, collect, submit, receive result, compare against known information. Test interruptions and save/load at each step."
+            ]
+          },
+          {
+            "id": "detective-13",
+            "title": "13 — Living precinct: staff, schedules and everyday life",
+            "items": [
+              "Give every recurring staff NPC a stable identity, role, workstation, shift, basic routine, conversation topics and believable appearance. Use an authored roster of officers, detectives, receptionists, custodial staff and technicians instead of random clones.",
+              "Use a reusable activity system with destination anchors and occupancy reservations: desk work, paperwork, walking corridors, stairs or elevator, coffee breaks, briefings, phone calls, conversation and leaving or starting a shift.",
+              "Build credible NPC movement around the current multi-floor layout. NPCs should avoid walls, open permitted doors, queue for shared resources and recover from blocked destinations. Do not allow an ambient routine to steal a required case interaction indefinitely.",
+              "Let the player greet colleagues, ask work-related questions, give/read a message, receive a report, request assistance and interrupt an idle routine appropriately. Add ambient conversations and small workplace events that change through the shift.",
+              "Introduce a consistent in-game clock, synchronized wall clocks, day/night presentation and shift handoff. Keep scene schedules independent from frame rate; use events or staggered thinking for NPCs outside the player's current area.",
+              "Verify floor transitions, resource contention, long-running NPC routines, dialogue interruption, off-screen schedules and reload. Profile rather than assuming every NPC needs a full update every frame."
+            ]
+          },
+          {
+            "id": "detective-14",
+            "title": "14 — Street, neighborhood and travel between locations",
+            "items": [
+              "Deepen the existing street first. Introduce detailed sidewalk materials, puddles, wet reflections, drain covers, storefronts, signage, bus stops, streetlights, parked cars and natural weathered architecture. Avoid constructing a huge empty city.",
+              "Add restrained street activity: pedestrians, passing vehicles, rain umbrellas, distant sirens and occasional officers or witnesses near the precinct. Use authored walk routes, basic avoidance and distance-based rendering.",
+              "Make meaningful street interactions possible: consult a visible address/map, speak to a known witness, inspect an exterior clue, pick up a case-relevant document, and return to the precinct through the existing entrance.",
+              "Introduce a scene travel registry, optionally through a parked unmarked detective car or a map in the terminal. Start with credible door-to-location transitions and a small number of dense interiors; optional driving can follow only if it fits the existing engine.",
+              "Define shared scene load/unload, persistent object states, case relevance, arrival anchors and a safe return route. Preserve weather/time and the equipment carried by the detective across scene transitions.",
+              "Test repeated trips, transitions during rain and night, return to the office, accessible routes, no duplicate NPC/evidence instances and stable GPU memory. Add one new location only once the existing street passes."
+            ]
+          },
+          {
+            "id": "detective-15",
+            "title": "15 — Detective shift, dispatch and immersive task flow",
+            "items": [
+              "Create a shift loop without forced arcade chores: arrive, review the active case, check messages or obtain a briefing, gather equipment, work on leads, take optional breaks and submit updates or return to the desk.",
+              "Use the radio, desk phone or terminal for dispatch messages, new case assignments, requested follow-ups and report-ready notifications. Respect the player's current conversation or inspection; save notifications for later review.",
+              "Provide a small task journal with objectives phrased as investigative leads rather than bright waypoints. Support optional guidance settings with minimal directional hints, and let the player revisit locations freely.",
+              "Add optional routine interactions: coffee, water, meals, toilets, washing hands, seating, locker storage and clocking in/out. They should enrich roleplay rather than punish the player or block deductions; avoid a mandatory needs grind.",
+              "Use the shared clock for report turnaround, appointments, staff availability and narrative pacing. Let the player wait at a sensible location or end a shift while preserving unfinished case work.",
+              "Test a full ordinary shift from office to a scene, back through evidence intake and a follow-up interview. Ensure no task disappears or becomes impossible because a shift changes."
+            ]
+          },
+          {
+            "id": "detective-16",
+            "title": "16 — Case framework, progression and conclusions",
+            "items": [
+              "Make cases data-driven: stable IDs for case, people, scenes, evidence, statements, relationships, leads, conditions, reports, objectives and possible outcomes. Reuse the existing case and migrate its state rather than creating an incompatible second engine.",
+              "Support non-linear investigations with multiple valid ways to establish facts, additional interviews, optional leads, mistaken witness accounts, misleading but fair clues and revisiting locations. Do not require one exact sequence or automatically resolve hypotheses.",
+              "Add a case submission/report workflow at the detective's desk: select a conclusion, cite supporting evidence and uncertainties, identify unresolved leads and submit to a supervisor for feedback. Distinguish insufficient evidence from an incorrect theory.",
+              "Design a fair response to errors: supervisor requests clarification, case stays open, new evidence may reopen it, and consequences appear through narrative feedback rather than a simplistic score based on suspects' demeanor.",
+              "Create an authoring template and one additional compact fictional case only after the first case runs end to end. Vary case types over time with missing persons, theft, fraud, suspicious incidents and corruption; avoid expanding to many unfinished scenarios.",
+              "Maintain versioned saves, case history, a reversible active-case selection, and deterministic test fixtures for evidence order and outcomes. Validate at least correct, incomplete and incorrect submissions plus reopening a case."
+            ]
+          },
+          {
+            "id": "detective-17",
+            "title": "17 — AAA-style interior graphics and material pass",
+            "items": [
+              "Retain the current engine and art direction. Target premium realistic indoor visual quality through high-quality PBR materials, correctly scaled textures, normals/roughness, contact shadows, ambient occlusion and believable indirect light; inspect existing renderer before adding expensive effects.",
+              "Polish each existing floor separately: acoustic ceiling tiles, lighting housings, switches, sockets, baseboards, door frames, realistic glass, scuffed wood, metal, concrete, paper, textiles, cables and appropriately placed architectural props.",
+              "Use a restrained palette: warm office lamps, neutral fluorescent fixtures, cool exterior light, muted materials and subtle noir contrast. Ensure rooms and evidence remain readable; don't simply darken everything or overuse bloom and film grain.",
+              "Add believable handheld flashlight illumination, shadow bias tuning and contact shadows for movable props. Use baked/static lighting or approximations where suitable; avoid rendering shadow maps for every light.",
+              "Reuse instanced repeated props, texture atlases and shared materials. Introduce room/floor occlusion, distance-based LOD, streamed/evicted textures and configurable render scaling where supported. Keep an optional low/medium/high/ultra preset.",
+              "Compare the same indoor camera viewpoints before and after, including flashlight on/off and windows at night. Measure actual frame times, draw calls and memory on representative hardware; favor stable 60 FPS where feasible, not an unsupported guarantee."
+            ]
+          },
+          {
+            "id": "detective-18",
+            "title": "18 — Atmosphere, weather, animation and spatial audio",
+            "items": [
+              "Build an audio environment tied to room and material: surface-specific footsteps, doors and drawers, espresso steam, ventilation, printer, fluorescent hum, radio static, rain on windows, distant traffic and muffled conversations through closed doors.",
+              "Introduce spatial falloff, room-aware attenuation, indoor/outdoor reverb, crossfaded ambience and pooled one-shot sounds. Avoid looping every source at full volume. Provide independent master, ambience, effects, dialogue and music volumes.",
+              "Sync environmental changes with the shared clock and weather: realistic window rain, small puddles, wet road specular highlights, fog, restrained atmospheric light and different interior lighting at night. Prefer inexpensive localized effects.",
+              "Refine NPC animations and first-person actions: believable posture and weight, chair use, typing, handing over documents, sipping drinks, walking stairs, clothing movement and natural transitions that do not interrupt controls.",
+              "Add occasional authored ambient details such as rain gutter dripping, printer paper, a phone call or a coworker opening a cabinet. Keep repeat intervals varied; avoid excessive random events and repetitive voice lines.",
+              "Test silence, rain, multiple floors, transitions and pause/resume; ensure sounds stop when scenes unload and graphics presets reduce costly effects without removing gameplay-relevant feedback."
+            ]
+          },
+          {
+            "id": "detective-19",
+            "title": "19 — Cinematic main menu, accessibility and save experience",
+            "items": [
+              "Polish the existing main menu as a premium noir presentation rather than rebuilding it. Use a real-time fixed cinematic view of the actual detective office or precinct at night with restrained camera movement, rain and ambient sound.",
+              "Offer New Game, Continue, Case Files or Load Game, Settings and Return/Quit as appropriate for the platform. Show save slots with case name, shift/date, location and last saved time only if backed by actual save metadata.",
+              "Make the pause menu consistent with the title menu. Preserve active investigations and camera/input state, request confirmation before replacing a save, and use a versioned migration for existing saves.",
+              "Create practical settings tabs for graphics, sound, controls, accessibility and gameplay hints. Include FOV, sensitivity, invert Y, key rebinding, subtitles, text size, motion reduction, hold/toggle actions and brightness calibration as supported.",
+              "Make loading screens atmospheric but informative: actual load status, no fictitious progress, graceful errors and reliable retry. Maintain keyboard focus, mouse capture and escape/back behavior across menus and in-world terminals.",
+              "Verify new game, continue, load, pause, settings persistence, cancel and return to menu with saves from earlier phases. Verify low and high presets use the same game mechanics."
+            ]
+          },
+          {
+            "id": "detective-20",
+            "title": "20 — Integration, profiling and immersion polish",
+            "items": [
+              "Review the entire existing game after the preceding phases. Fix genuine bugs and inconsistencies without replacing working systems, quietly changing balance, resetting saves or broadening the world.",
+              "Run an end-to-end scenario from the main menu to the precinct desk, coffee preparation, assignment, street/crime scene, evidence inspection, custody or intake, terminal lookup, witness interview, board deduction and conclusion.",
+              "Exercise rapid interaction/cancel, pause during inspection/interview, reload in each floor, occupied chairs, NPC path obstruction, scene transitions, duplicate evidence guards and report delivery while off-screen.",
+              "Measure representative GPU/CPU frame times, draw calls, visible triangles, VRAM or available memory indicators, streaming stalls and long-session resource use. Optimize only measured bottlenecks via culling, shared meshes/materials, pooling and staggered simulation.",
+              "Check visual quality under normal and low settings: legibility, shadow acne, clipping, z-fighting, material scale, lighting transitions, reflection artifacts, animation intersections and audio leaks. Maintain optional settings instead of forcing high-cost rendering.",
+              "Report the implemented work, remaining limitations and verified tests. Keep the project ready for later content-only phases with a short authoring guide for cases, NPCs, rooms, tools and interactive objects."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

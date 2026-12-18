@@ -54,7 +54,7 @@ for(const [f,expected] of Object.entries({'nexus-dashboard.js':"NexusURLs.data('
  for(const file of files){
   if(excluded.has(file)||/^(?:tests|docs|games|\.github)\//.test(file)||!/\.html$|\.js$|\.cjs$|\.css$|\.json$|\.webmanifest$/i.test(file))continue;
   let source=read(file);
-  if(/^arcade\/catalog\/(?:gpt|perchance|unclassified)-games\.json$/.test(file)){
+  if(/^arcade\/catalog\/(?:gpt|perchance|spawn|unclassified)-games\.json$/.test(file)){
    source=JSON.stringify(sanitizeCatalogue(JSON.parse(source)));
   }else if(file==='arcade/catalog.js'){
    // Verify generated bundle parity and inspect GAMES with the same narrow rules.

@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=__dirname,read=name=>JSON.parse(fs.readFileSync(path.join(root,'catalog',name+'.json'),'utf8'));
 function compile(){
  const byId=new Map();
- for(const platform of ['gpt','perchance','unclassified']){
+ for(const platform of ['gpt','perchance','spawn','unclassified']){
   for(const game of read(platform+'-games')){
    if(!game||typeof game.id!=='string'||!game.id||game.platform!==platform||byId.has(game.id))throw Error('Invalid or duplicate catalogue entry: '+game?.id);
    byId.set(game.id,game);
