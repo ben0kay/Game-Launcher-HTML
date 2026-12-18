@@ -26,6 +26,10 @@ assert(!Object.hasOwn(development,spawn.id),'Spawn projects cannot inherit Perch
 assert(!read('arcade.html').includes('games/blackwater-case-files'));
 const plan=spawn.ideas.find(x=>x.id==='main-expansion');
 assert(plan&&plan.title.startsWith('Major Plan 1'));
+assert.equal(plan.phases.length,36,'Expanded detective roadmap must provide 36 independently copyable phases');
+const originalIds=['detective-03b',...Array.from({length:17},(_,i)=>'detective-'+String(i+4).padStart(2,'0'))];
+assert.equal(plan.phases.filter(p=>originalIds.includes(p.id)).map(p=>p.id).join(','),originalIds.join(','),'Preserve original phase IDs and order for existing progress');
+
 assert.equal(new Set(plan.phases.map(p=>p.id)).size,plan.phases.length);
 assert(plan.phases.every(p=>p.items.length>=6));
 const art=vm.runInNewContext(read('arcade/art.js')+'\nART');
